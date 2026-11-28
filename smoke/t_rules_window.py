@@ -299,7 +299,7 @@ def case_quickswitch():
         if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
             pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
         perf0 = [c[0] for c in cells(pg).get('performance', [])]
-        pool0 = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(c => c.textContent.trim())")
+        pool0 = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(c => __chipText(c).trim())")
         pg.click('.dci-head [data-act=rules]'); pg.wait_for_timeout(300)
         a = pg.evaluate(QS)
         box = pg.evaluate("""(() => { const q = document.querySelector('#dci-rules [data-rf=quick] .dci-quick'); const st = getComputedStyle(q);

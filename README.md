@@ -41,6 +41,7 @@ The footer counts what is still open: **must** (orange) before staging, **may** 
 
 | Version | |
 |---|---|
+| 3.239 | Shorter pools: symbols and badges; Mastering and Remastering one column; date forms in a small window; ⓘ at once |
 | 3.237 | A tidier toolbar: “For all rows” and “Show”; the date matrix’s help in one line |
 | 3.235 | Two sources complete each other: Discogs’s performers per track, Bandcamp’s instruments in its titles – both ways |
 | 3.234 | “⚡ Fast”: an import without the lookups in the background – the artists’ works on a click |
@@ -56,7 +57,7 @@ All milestones and every version: [changelog](mb-vibecode-credits-importer-CHANG
 
 ## More
 
-- [Full reference](mb-vibecode-credits-importer-v3.238.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
+- [Full reference](mb-vibecode-credits-importer-v3.239.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
 - [Companion](mb-vibecode-credits-importer-companion-v1.26.0-README.md)
 - [Changelog](mb-vibecode-credits-importer-CHANGELOG.md) · [Code changes](mb-vibecode-credits-importer-CODE-CHANGES.md)
 - Problems and ideas: [issues](https://github.com/proto-beep/MBvibecode/issues)

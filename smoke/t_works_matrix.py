@@ -68,7 +68,7 @@ def case_mxdrop():
             return got
         colkey = lambda name: pg.evaluate(f"[...document.querySelectorAll('.dci-matrix th[data-colhead]')].find(th => th.textContent.includes({name!r})).dataset.colhead")
         cell = lambda name, track: f'.dci-matrix tr[data-work="{track - 1}"] .dci-mx-cell[data-col="{colkey(name)}"]'
-        pool = lambda: pg.evaluate("[...new Set([...document.querySelectorAll('.dci-pchip-tg')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()))]")
+        pool = lambda: pg.evaluate("[...new Set([...document.querySelectorAll('.dci-pchip-tg')].map(c => __chipText(c).replace(/\\s+/g, ' ').trim()))]")
 
         # A) from the notes
         c0 = cols()
@@ -94,13 +94,13 @@ def case_mxdrop():
         # B) a track group onto a column head, with Shift, onto one role
         pg.click('[data-act=tg-new]'); pg.fill('[data-f=tg-name]', 'Side A')
         pg.check('[data-f=tg-track][data-i="0"]'); pg.check('[data-f=tg-track][data-i="1"]'); pg.click('[data-act=tg-save]'); pg.wait_for_timeout(200)
-        gid = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => c.textContent.includes('Side A')).dataset.id")
+        gid = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => __chipText(c).includes('Side A')).dataset.id")
         wz = colkey('Writer Z')
         print('B0) Writer Z vorher:', cols().get('Writer Z'))
         drag(pg, f'.dci-pools-body .dci-pchip-tg[data-id="{gid}"] .dci-chip-main', f'[data-colhead="{wz}"] .dci-mx-card .dci-mx-credit', shift=True)
         b1 = settle(lambda: cols().get('Writer Z'), ['1+', '2+'])
         # without Shift: the group of track 4 added (synthetic events; the hint with and without the Shift key)
-        g4 = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => c.textContent.includes('Ghostpub')).dataset.id")
+        g4 = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => __chipText(c).includes('Ghostpub')).dataset.id")
         hints = pg.evaluate(f"""(() => {{
       const src = document.querySelector('.dci-pools-body .dci-pchip-tg[data-id="{g4}"] .dci-chip-main').closest('[data-drag]');
       const dst = document.querySelector('[data-colhead="{wz}"] .dci-mx-card');
@@ -124,7 +124,7 @@ def case_mxdrop():
         # looked up while they were still changing now and then, and the drop took the tracks of the column)
         H.wait_still(pg, "document.querySelector('.dci-pools-body').innerHTML.length + '|' + document.querySelector('.dci-matrix').innerHTML.length", 15, 700)
         # onto one role: lyricist only on the works of track 1 (group "Pub Co · 1, 3" → track 1 has a work, 3 waits)
-        g13 = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => c.textContent.includes('Pub Co')).dataset.id")
+        g13 = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => __chipText(c).includes('Pub Co')).dataset.id")
         lyr = pg.evaluate(f"[...document.querySelectorAll('[data-colhead=\"{wz}\"] [data-tgrole]')].find(r => r.textContent.trim() === 'lyricist').dataset.tgrole")
         drag(pg, f'.dci-pools-body .dci-pchip-tg[data-id="{g13}"] .dci-chip-main', f'[data-colhead="{wz}"] [data-tgrole="{lyr}"]', shift=True)
         # [3.31.8] a moment for the drop to be drawn (under load the reading came too early now and then)
@@ -237,7 +237,7 @@ def case_matrixcols():
         results.append(ok_b)
 
         # C) column dates for relationships already in MusicBrainz without a date
-        date = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-date')].find(c => c.textContent.includes('Performance 1 ·')).dataset.id")
+        date = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-date')].find(c => __chipText(c).includes('Performance 1 ·')).dataset.id")
         drag(pg, f'.dci-pools-body .dci-pchip-date[data-id="{date}"] .dci-chip-main', f'[data-colhead="{WK}"] .dci-mx-card')
         w0 = f'.dci-mx-cell[data-col="{WK}"][data-mrow^="w:0"] .dci-mx-fill'
         f1 = [re.sub(r'\s+', ' ', x) for x in pg.locator(w0).all_inner_texts()]
@@ -311,7 +311,7 @@ def case_fill():
     attributes: null, entity0_credit: '', entity1_credit: '', _status: 0 }}] }}; }}""")
     ww = '.dci-mx-cell[data-col="k:a15"][data-mrow^="w:0"]'
     pg.click(f'{ww} [data-act=mx-cell]'); pg.wait_for_timeout(200)          # the Discogs writer off: only MB's composer is left
-    date = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-date')].find(c => c.textContent.includes('Performance 1 ·')).dataset.id")
+    date = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-date')].find(c => __chipText(c).includes('Performance 1 ·')).dataset.id")
     drag(pg, f'.dci-pools-body .dci-pchip-date[data-id="{date}"] .dci-chip-main', ww)
     fill = re.sub(r'\s+', ' ', pg.locator(f'{ww} .dci-mx-fill').inner_text()) if pg.locator(f'{ww} .dci-mx-fill').count() else ''
     print('E1) grüne Zelle (nur MB-Composer) – geplant:', fill, '| data-fill:', pg.locator(ww).get_attribute('data-fill'))
@@ -1515,7 +1515,7 @@ def case_awb386():
             pg.check(f'[data-f=tg-track][data-i="{t - 1}"]')
         pg.click('[data-act=tg-save]')
         pg.wait_for_timeout(200)
-        return pg.evaluate(f"[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => c.textContent.includes({name!r})).dataset.id")
+        return pg.evaluate(f"[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => __chipText(c).includes({name!r})).dataset.id")
 
     with sync_playwright() as p:
         b, pg, errs = open_page(p)
@@ -1883,7 +1883,7 @@ def case_workdate3130():
             results.append(b1 == [False, '⌚ 2001-03 onto the link (MusicBrainz: 2001 – more precise) ×'] and b2 == [False, '⌚ 2001-03 not onto the link ↺ take']
                            and h2 == '✓ ⌚ Performance dates onto linked works' and b3 == b1 and b4 and b4[0] and h4 == '⌚ Performance dates onto linked works' and st4 is None)
             # C) a date of the pool dropped onto the link (the switch still off)
-            chip = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => /2001-03-01/.test(c.textContent)).dataset.id")
+            chip = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => /2001-03-01/.test(__chipText(c))).dataset.id")
             pg.click(f'.dci-pchip-date[data-id="{chip}"] [data-act=dm-pick]')
             pg.wait_for_timeout(200)
             pg.click('tr[data-work="0"] .dci-wd-linked')
@@ -1954,7 +1954,7 @@ def case_workdate3130r():
             pg.click('[data-act=dm-apply]')
             pg.wait_for_timeout(800)
             a = pg.evaluate(LINE)
-            chip = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => /2001-03-01/.test(c.textContent)).dataset.id")
+            chip = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => /2001-03-01/.test(__chipText(c))).dataset.id")
             pg.click(f'.dci-pchip-date[data-id="{chip}"] [data-act=dm-pick]')
             pg.wait_for_timeout(200)
             pg.click('tr[data-work="0"] .dci-wd-linked')

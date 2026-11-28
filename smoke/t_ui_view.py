@@ -81,12 +81,12 @@ def case_compact():
         pg.click('[data-act=tg-save]')
         pg.wait_for_timeout(200)
         guitar = line('Guitar Guy')[0]['id']
-        gid = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => c.textContent.includes('Side A')).dataset.id")
+        gid = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => __chipText(c).includes('Side A')).dataset.id")
         # ([3.78.0] Z-DND) with ⇧ Shift: the row gets the group's tracks only (without it they are added)
         drag(pg, f'.dci-pools-body .dci-pchip-tg[data-id="{gid}"] .dci-chip-main', f'tr[data-row="{guitar}"] .dci-cl-tracks', shift=True)
         c1 = line('Guitar Guy')[0]
         date = pg.evaluate("document.querySelector('.dci-pools-body .dci-pchip-date').dataset.id")
-        dlabel = pg.evaluate(f"document.querySelector('.dci-pools-body .dci-pchip-date[data-id=\"{date}\"] .dci-chip-main').textContent.replace(/\\s+/g, ' ').trim()")
+        dlabel = pg.evaluate(f"__chipText(document.querySelector('.dci-pools-body .dci-pchip-date[data-id=\"{date}\"] .dci-chip-main')).replace(/\\s+/g, ' ').trim()")
         drag(pg, f'.dci-pools-body .dci-pchip-date[data-id="{date}"] .dci-chip-main', f'tr[data-row="{guitar}"] .dci-cl-date')
         c2 = line('Guitar Guy')[0]
         print('C) Trackgruppe:', c1['text'], '| Datum', repr(dlabel[:30]), '→', c2['text'], c2['hasDate'])
@@ -1740,7 +1740,8 @@ def case_ui3237():
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         for off in (False, True):
-            H.RULES_OFF = ['S582', 'S583', 'S584'] if off else []
+            # (3.239.0) S597 (the help a tooltip of its own, case pools3239 of t_dates_matrix.py) off: ⓘ shows the help below its line
+            H.RULES_OFF = ['S582', 'S583', 'S584'] if off else ['S597']
             H.MAIN = H.MAIN.replace('  const S = {', '  window.__renderDates = () => renderDates();\n  const S = window.__S = {', 1)
             ctx = H.new_context(b)
             pg, errs = H.open_mb_edit(ctx, companion=False)

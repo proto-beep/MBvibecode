@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-28 | 3.238.0 | – |
+| 2026-11-28 | 3.238.0 – 3.239.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
 | 2026-11-26 | 3.224.0 – 3.230.0 | 1.25.0 |
 | 2026-11-25 | 3.218.0 – 3.223.0 | 1.24.0 |
@@ -71,6 +71,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-11-28 | Import 3.239.0 | Shorter pools: symbols and badges; Mastering and Remastering one column; date forms in a small window; ⓘ at once |
 | 2026-11-27 | Import 3.237.0 | A tidier toolbar: “For all rows” and “Show”; the date matrix’s help in one line |
 | 2026-11-27 | Import 3.235.0 | Two sources complete each other: Discogs’s performers per track, Bandcamp’s instruments in its titles – both ways |
 | 2026-11-27 | Import 3.234.0 | “⚡ Fast”: an import without the lookups in the background – the artists’ works on a click |
@@ -168,6 +169,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-28
+
+### Import 3.239.0
+
+**Shorter pools – symbols, badges, short periods; Mastering and Remastering one column; the date form a small window; ⓘ shows its help at once.**
+
+- **The chips of the pools short** (rule S592): with "Symbols: Emojis" the group's word a symbol (🎙️ Performance, 🎚️ Mix, 🎛️ Mastering, 🎛️↻ Remastering, 🎨 Artwork – 📷 photography –, 🎼 Composition, 🎧 Production; ℗/© and own names stay), the number a badge (pale at 0; its tooltip: on which levels), a whole medium "💿 1" (its format only with mixed formats).
+- **Periods short** (rule S593): "2015-12-11/12", "2015-11-30/12-01", "2015-12-31/2016-01-01" (ISO 8601); "(month)" left out of the name.
+- **"Dates & tracks" 7 · 4 · 6** (rule S594): the counts short, the words in the tooltip; folded, at the end of the track pool's line.
+- **Mastering and ↻ Remastering one column, halved** (rule S595).
+- **The form of a date and of a track group a small window** at its chip or button, ✕ and Esc cancel; "Dates & tracks" folded stays folded (rule S596).
+- **ⓘ a tooltip of its own** (rule S597): the help of the date matrix and of the date form – at once, on focus and tap, in paragraphs.
+- **Tests:** case pools3239 (smoke/t_dates_matrix.py); poolbar (smoke/t_ui_head.py) – the form in its window; ui3237 (smoke/t_ui_view.py) runs with S597 off; the cases written before read a pool chip's whole text (its aria-label) with `window.__chipText` of the harness (dragdates, titledates, workgroups, evdatefields, dnd378, choose, periodsplit, review43, quickswitch, media, fieldpool, prd395, bar, compact, livedate, matrixcols, fill …); the milestone notices (notice, adapter) count 3.239.0.
 
 ### Import 3.238.0
 

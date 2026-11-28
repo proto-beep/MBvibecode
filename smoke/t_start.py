@@ -1085,7 +1085,7 @@ def case_media():
         print('Klick auf Medium 2 hakt an (Index):', checked)
         pg.click('[data-act=tg-cancel]'); pg.wait_for_timeout(100)
         pg.select_option('[data-f=tg-new-pick]', 'all'); pg.wait_for_timeout(200)
-        groups = [re.sub(r'\s+', ' ', g) for g in pg.locator('.dci-tracks-bar .dci-chip-main').all_inner_texts()]
+        groups = [re.sub(r'\s+', ' ', g) for g in pg.evaluate("[...document.querySelectorAll('.dci-tracks-bar .dci-chip-main')].map(b => __chipText(b))")]  # (3.239.0: the whole text of a short chip)
         print('Nach „alle Medien“ (Medium 1 gibt es schon als „Tracks 1-1–1-5“):', groups)
         pg.select_option('[data-f=tg-new-pick]', 'm:2'); pg.wait_for_timeout(200)
         again = len(pg.locator('.dci-tracks-bar .dci-chip-main').all_inner_texts())

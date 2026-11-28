@@ -599,7 +599,7 @@ def case_bar():
         ok1 = ok1 and 'Import credits' in lab()
         print('   Dashboard Deutsch, in den Einstellungen zurück auf Englisch → Seitenleiste:', lab()[:40], ok1)
         # 2) D014: common month / year of recording periods
-        chips = [re.sub(r'\s+', ' ', c) for c in pg.locator('.dci-pchip-date .dci-chip-main').all_inner_texts()]
+        chips = [re.sub(r'\s+', ' ', c) for c in pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(b => __chipText(b))")]
         print('2) Pool:', chips)
         # names are made when the dates are found – here the dashboard was in German
         ok2 = any(c.startswith('Performance 1 (Monat) · 2001-03') for c in chips) and any(c.startswith('Performance 2 (Jahr) · 2002 ') for c in chips) \
@@ -611,7 +611,7 @@ def case_bar():
         print('3) Hinweise:', hints, '| unten eingeklappt → offen:', pg.locator('.dci-pools-toggle').get_attribute('aria-expanded'), '| oben behalten:', kept)
         row = pg.locator('.dci-group').filter(has=pg.locator('.dci-gname', has_text='Drum Guy')).first.locator('tr.dci-row').first
         rid = row.get_attribute('data-row')
-        perf = pg.evaluate("[...document.querySelectorAll('.dci-pools-kept .dci-pchip-date')].find(c => c.textContent.includes('Performance 1 ·')).dataset.id")
+        perf = pg.evaluate("[...document.querySelectorAll('.dci-pools-kept .dci-pchip-date')].find(c => __chipText(c).includes('Performance 1 ·')).dataset.id")
         drag(pg, f'.dci-pools-kept .dci-pchip-date[data-id="{perf}"] .dci-chip-main', f'tr[data-row="{rid}"] .dci-c-date')
         year = date_field(row, 'rd-by')
         print('   eingeklappt auf Drum Guy gezogen:', year)
@@ -1399,7 +1399,8 @@ def case_poolbar():
     A0) While suggestions of this import wait ("not applied yet"), the date pool folds at the first click (until 3.37.14 the
        first click did nothing visible, the second folded it).
     C) "Dates & tracks" folded with the pools kept in the bar: both pools there with "+ New date" / "+ New track group"; "+ New
-       date" opens "Dates & tracks" with the form, "Cancel" folds it again.
+       date" opens "Dates & tracks" with the form, "Cancel" folds it again – (3.239.0, S596) the form in its own window, "Dates & tracks"
+       stays folded.
     (3.232.0) With Z-TRAY (S565) off (rules_off_cases.json): the bar of "Dates & tracks" as it was – folded in one line with the pools is case_head3232."""
     HEAD = """(() => { const h = document.querySelector('.dci-pools-head .dci-pools-fold'); const t = document.querySelector('.dci-pools-toggle');
       const line = document.querySelector('.dci-pools-head'); const c = (e) => { const x = e.getBoundingClientRect(); return Math.round(x.left + x.width / 2); };
@@ -1479,12 +1480,14 @@ def case_poolbar():
         pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]')
         pg.wait_for_timeout(300)
         c1 = pg.evaluate("[!!document.querySelector('.dci-pools-body'), document.querySelectorAll('[data-f=pf-by]').length, document.activeElement && document.activeElement.dataset.f]")
+        # [Z-DATEFORMPOP] (3.239.0, S596) the form in a small window: "Dates & tracks" stays folded
+        pop = 'S596' not in H.RULES_OFF
         pg.click('[data-act=pool-cancel]')
         pg.wait_for_timeout(300)
         c2 = pg.evaluate("[!!document.querySelector('.dci-pools-body'), !!document.querySelector('.dci-pools-kept')]")
         print('C) Leiste:', c0, '| + New date:', c1, '| Cancel:', c2)
         results.append(dates(c0).get('add') == ['pool-new'] and tracks(c0).get('add') in (['tg-new'], ['tg-new-pick'])
-                       and c1 == [True, 1, 'pf-by'] and c2 == [False, True])
+                       and c1 == [not pop, 1, 'pf-by'] and c2 == [False, True])
         print('Fehler:', errs)
         results.append(not errs)
         b.close()

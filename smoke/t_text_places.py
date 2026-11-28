@@ -70,7 +70,7 @@ Ana Ruiz – trumpet on 'Song Three' and 'Missing Song'"""
             print('   ', k, v['kind'], v['sugg'], v['rows'])
         # A)
         xi = g.get('Xixon') or {'rows': [], 'sugg': [], 'head': '', 'create': 1, 'kind': '', 'text': ''}
-        pool = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())")
+        pool = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => __chipText(c).replace(/\\s+/g, ' ').trim())")
         yun = (g.get('Yunclas') or {'rows': [['']]})['rows']
         print('A) Xixon:', xi['kind'], xi['head'], '| Vorschläge:', xi['sugg'], '| Anlegen:', xi['create'], '| Zeilen:', xi['rows'], '| Yunclas:', yun, '| Pool:', pool)
         ok_a = xi['kind'] == 'area' and 'Area' in xi['head'] and '(Asturies, Spain)' in xi['head'] and xi['sugg'][:1] and xi['sugg'][0].startswith('Gijón') \
@@ -1729,7 +1729,7 @@ def case_prd395():
             pg.click('[data-act=text-load]')
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
             H.wait_still(pg, "document.body.innerHTML", 15, 300)
-            pool = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(x => x.textContent.replace(/\\s+/g, ' ').trim().replace(/ \\d+ rows?$/, ''))")
+            pool = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(x => __chipText(x).replace(/\\s+/g, ' ').trim().replace(/ \\d+ rows?$/, ''))")
             dm = C.cells(pg)
             out = {'pool': pool, 'dm': {k: [c[0] for c in v] for k, v in dm.items() if v}}
             if edit:
@@ -1742,7 +1742,7 @@ def case_prd395():
                 pg.fill('[data-f=pf-by]', '2020')
                 pg.locator('[data-act=pool-save]').evaluate('b => b.click()')
                 H.wait_still(pg, "document.body.innerHTML", 10, 200)
-                out['pool2'] = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(x => x.textContent.replace(/\\s+/g, ' ').trim().replace(/ \\d+ rows?$/, ''))")
+                out['pool2'] = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(x => __chipText(x).replace(/\\s+/g, ' ').trim().replace(/ \\d+ rows?$/, ''))")
                 out['dm2'] = {k: [c[0] for c in v] for k, v in C.cells(pg).items() if v}
             else:
                 pg.locator('[data-act=dm-apply]').evaluate('b => b.click()')

@@ -864,7 +864,7 @@ def case_evdatefields():
             for k, v in (('by', '2001'), ('bm', '03'), ('bd', '02'), ('ey', '2001'), ('em', '03'), ('ed', '20')):
                 pg.fill(f'{box} [data-f=ed-{k}]', v)
             pg.click(f'{box} [data-act=em-evdate-apply]'); pg.wait_for_timeout(400)
-            b0 = [pg.evaluate(H.EV_DATES, solo), pg.evaluate(BOX, solo), pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /2001-03-02 – 2001-03-20/.test(t)).length")]
+            b0 = [pg.evaluate(H.EV_DATES, solo), pg.evaluate(BOX, solo), pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => __chipText(c).replace(/\\s+/g, ' ').trim()).filter(t => /2001-03-02( – 2001-03-|\\/)20/.test(t)).length")]  # (3.239.0, S593: in a pool's chip "2001-03-02/20")
             pg.click(btn); pg.wait_for_timeout(250)
             b1 = pg.evaluate(BOX, solo)
             print('B)', b0, b1)
@@ -915,7 +915,7 @@ def case_evdatefields():
             pg.fill(f'{multi} .dci-em-evdatebox-inline [data-f=ed-bm]', '')
             pg.evaluate(f"document.querySelector('{multi} .dci-em-evdatebox-inline [data-f=ed-ended]').checked = true")
             pg.click(f'{multi} .dci-em-evdatebox-inline [data-act=em-evdate-apply]'); pg.wait_for_timeout(400)
-            f1 = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /1998/.test(t))")
+            f1 = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => __chipText(c).replace(/\\s+/g, ' ').trim()).filter(t => /1998/.test(t))")
             f2 = pg.evaluate("(() => { const pool = JSON.parse(localStorage.getItem('dci-date-pool:aaaaaaaa-1111-4111-8111-000000000001') || '[]'); return pool.filter(d => d.begin && d.begin.year === 1998).map(d => !!d.ended); })()")
             print('F) eingefügt „from 2015 to ????“:', f0, '| Pool 1998:', f1, '| ended:', f2)
             results.append(f0 == ['2015', True] and len(f1) == 2 and sorted(f2) == [False, True])
@@ -1889,7 +1889,7 @@ def case_dnd378():
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             pg.wait_for_timeout(800)
-            idof = lambda text: pg.evaluate(f"[...document.querySelectorAll('.dci-pchip-date')].find(c => c.querySelector('.dci-chip-main').textContent.trim().startsWith({text!r})).dataset.id")
+            idof = lambda text: pg.evaluate(f"[...document.querySelectorAll('.dci-pchip-date')].find(c => c.querySelector('.dci-chip-main') && __chipText(c.querySelector('.dci-chip-main')).trim().startsWith({text!r})).dataset.id")
             rows = lambda name: pg.locator('.dci-group').filter(has=pg.locator('.dci-gname', has_text=name)).first.locator('tr.dci-row')
             dsel = lambda name, k=0: f'tr[data-row="{rows(name).nth(k).get_attribute("data-row")}"] .dci-c-date'
             msgs = lambda: [m.replace('\n', ' ') for m in pg.locator('.dci-msg').all_inner_texts()]
@@ -5620,7 +5620,7 @@ def case_evtracksdrop3205():
         pg.check('[data-f=tg-track][data-i="1"]')
         pg.click('[data-act=tg-save]')
         pg.wait_for_timeout(300)
-        gid = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => c.textContent.includes('Side A')).dataset.id")
+        gid = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => __chipText(c).includes('Side A')).dataset.id")
         drum = sec_sel(pg, 'Drum Guy')
         before = pg.evaluate(ROWS)
         drag(pg, f'.dci-pools-body .dci-pchip-tg[data-id="{gid}"] .dci-chip-main', f'{drum} .dci-em-cl[data-emev] .dci-cl-tracks' if compact else f'{drum} th.dci-em-ev .dci-em-evtr', shift=True)
@@ -6068,7 +6068,7 @@ def case_tgdropcol3213():
         pg.check('[data-f=tg-track][data-i="1"]')
         pg.click('[data-act=tg-save]')
         pg.wait_for_timeout(300)
-        gid = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => c.textContent.includes('Side A')).dataset.id")
+        gid = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => __chipText(c).includes('Side A')).dataset.id")
         drum = sec_sel(pg, 'Drum Guy')
         drag(pg, f'.dci-pools-body .dci-pchip-tg[data-id="{gid}"] .dci-chip-main', f'{drum} .dci-em[data-em] tr.dci-em-line td:first-child')
         pg.wait_for_timeout(500)
