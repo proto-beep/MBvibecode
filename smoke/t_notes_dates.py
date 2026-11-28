@@ -409,7 +409,7 @@ def case_choose():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         pg.wait_for_timeout(300)
-        pool = [re.sub(r'\s+', ' ', c) for c in pg.locator('.dci-pchip-date .dci-chip-main').all_inner_texts()]
+        pool = [re.sub(r'\s+', ' ', c) for c in pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(b => __chipText(b))")]
         print('1) Pool:', pool)
         print('   Matrix:', cells(pg)['performance'])
         print('   Kopf:', re.sub(r'\s+', ' ', pg.locator('.dci-pools-head').inner_text()))
@@ -440,7 +440,7 @@ def case_choose():
         pg.locator('.dci-dm-col[data-dmcol=performance] [data-act=dm-remove]').first.click(); pg.wait_for_timeout(150)
         pg.evaluate("document.querySelector('[data-el=datefind]').open = true")
         pg.locator('[data-el=datefind-list] li').first.locator('[data-act=datefind-use][data-group=performance]').click(); pg.wait_for_timeout(200)
-        rid = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => c.textContent.includes('1–2')).dataset.id")
+        rid = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => __chipText(c).includes('1–2')).dataset.id")
         pg.click(f'[data-act=pool-edit][data-id="{rid}"]'); pg.wait_for_timeout(150)
         pg.on('dialog', lambda d: d.accept())
         pg.click('[data-act=pool-remove]'); pg.wait_for_timeout(300)
@@ -547,7 +547,7 @@ def case_periodsplit():
                     and opts == ['2 single days: 2009-01-19 · 2009-01-20 – one relationship per day', 'month only: 2009-01'] \
                     and [c[0].split(' · ')[-1] for c in c2] == ['2009-01-19', '2009-01-20']
             else:
-                CHIPS = "[...document.querySelectorAll('.dci-pchip-date')].map(c => [c.querySelector('.dci-chip-main').textContent.replace(/\\s+/g, ' ').trim(), (c.querySelector('[data-act=pool-split]') || {}).textContent || ''])"
+                CHIPS = "[...document.querySelectorAll('.dci-pchip-date')].map(c => [c.querySelector('.dci-chip-main') && __chipText(c.querySelector('.dci-chip-main')).replace(/\\s+/g, ' ').trim(), (c.querySelector('[data-act=pool-split]') || {}).textContent || ''])"
                 p0 = pg.evaluate(CHIPS)
                 pg.locator('[data-act=pool-split]').first.click(); pg.wait_for_timeout(300)
                 p1 = pg.evaluate(CHIPS)
@@ -619,7 +619,7 @@ def case_trackpool():
     # 2) the second session on two separate days: the matrix asks ("choose"); single days → two rows per track
     b, pg, errs = run(zooid.NOTES_SEPARATE, 'getrennte Tage')
     print('Matrix:', cells(pg)['performance'], '| Wählen:', [re.sub(r'\s+', ' ', x) for x in pg.locator('.dci-dm-choose .dci-dm-opt').all_inner_texts()])
-    print('Pool:', [re.sub(r'\s+', ' ', c) for c in pg.locator('.dci-pchip-date .dci-chip-main').all_inner_texts()])
+    print('Pool:', [re.sub(r'\s+', ' ', c) for c in pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(b => __chipText(b))")])
     pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(400)
     print('  vor der Wahl – Liberty:', lib(pg), '|', [m[:60] for m in pg.locator('.dci-msg').all_inner_texts() if 'choose' in m])
     ok2a = lib(pg) == [([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '')] and pg.locator('.dci-pchip-date').count() == 5
@@ -823,14 +823,14 @@ def case_review43():
         pg.wait_for_timeout(300)
         pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(400)
         a0 = lib(pg)
-        rid = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => c.textContent.includes('1980-06-16')).dataset.id")
+        rid = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => __chipText(c).includes('1980-06-16')).dataset.id")
         pg.click(f'[data-act=pool-edit][data-id="{rid}"]'); pg.wait_for_timeout(150)
         pg.fill('[data-f=pf-bd]', '18')
         pg.fill('[data-f=pf-ed]', '18')
         pg.once('dialog', lambda d: d.dismiss())
         pg.click('[data-act=pool-save]'); pg.wait_for_timeout(500)
         a1 = lib(pg)
-        chip = pg.evaluate(f"document.querySelector('.dci-pchip-date[data-id=\"{rid}\"]').textContent.replace(/\\s+/g, ' ').trim()")
+        chip = pg.evaluate(f"__chipText(document.querySelector('.dci-pchip-date[data-id=\"{rid}\"]')).replace(/\\s+/g, ' ').trim()")
         print('A) Zeilen vorher:', a0, '| Eintrag geändert, nicht übernommen:', a1, '| Pool:', chip, '| Fehler:', errs)
         # (the entry no longer counts the rows: they are their own – until 3.43.2 "4 rows" of the entry with its new date)
         results.append(a0 == [(list(range(1, 11)), '1980-06-16')] and a1 == a0 and '1980-06-18' in chip and '0 rows' in chip and not errs)
@@ -858,7 +858,7 @@ def case_catno():
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
         pg.wait_for_timeout(800)
-        tgs = pg.evaluate("[...document.querySelectorAll('.dci-pchip-tg')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())")
+        tgs = pg.evaluate("[...document.querySelectorAll('.dci-pchip-tg')].map(c => __chipText(c).replace(/\\s+/g, ' ').trim())")
         print('A) Track-Gruppen:', tgs, '| Fehler:', errs)
         results.append(not any('Music & Arts' in t for t in tgs) and any('Pub Co' in t for t in tgs) and not errs)
         b.close()

@@ -1135,7 +1135,7 @@ Ambisonic recordings by Ann Jones 2022-2025"""
         pg.wait_for_timeout(1200)
         if pg.evaluate("!!document.querySelector('.dci-pools-toggle') && document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded') !== 'true'"):
             pg.click('.dci-pools-toggle'); pg.wait_for_timeout(300)
-        chips = pg.evaluate("[...document.querySelectorAll('[data-el=pool-col-dates] .dci-pchip-date')].map(c => [c.dataset.id, c.querySelector('.dci-chip-main').childNodes[0].textContent.replace(/\\s+/g, ' ').trim()])")
+        chips = pg.evaluate("[...document.querySelectorAll('[data-el=pool-col-dates] .dci-pchip-date')].map(c => [c.dataset.id, ((c.querySelector('.dci-chip-main').getAttribute('aria-label') || '').replace(/ – \\d+ rows?$/, '') || c.querySelector('.dci-chip-main').childNodes[0].textContent).replace(/\\s+/g, ' ').trim()])")
         rows = pg.evaluate("""(() => Object.fromEntries([...document.querySelectorAll('section.dci-group')].map(g => [g.querySelector('.dci-gname strong').textContent.trim(),
           [...g.querySelectorAll('tr.dci-row')].map(r => [(r.querySelector('[data-f=type]') || {}).selectedOptions?.[0]?.text || '', (r.querySelector('.dci-datechip-text') || {}).textContent || '',
             (r.querySelector('.dci-datechip') || { dataset: {} }).dataset.date || ''])])))()""")

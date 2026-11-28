@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.238.0
+// @version      3.239.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.238.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.238.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.239.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.239.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.238.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.239.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3028,6 +3028,7 @@
       "ms.3.234.0": "“⚡ Fast”: an import without the lookups in the background – the artists’ works on a click",
       "ms.3.235.0": "Two sources complete each other: Discogs’s performers per track, Bandcamp’s instruments in its titles – both ways",
       "ms.3.237.0": "A tidier toolbar: “For all rows” and “Show”; the date matrix’s help in one line",
+      "ms.3.239.0": "Shorter pools: symbols and badges; Mastering and Remastering one column; date forms in a small window; ⓘ at once",
       "ms.3.230.0": "The times of an import in the log: which steps took how long, per source",
       "ms.3.227.0": "The companion in the dashboard’s language, Bandcamp’s artwork in high resolution",
       "ms.3.226.0": "“✨ Answer all”: a tie decided by the recordings in MusicBrainz, each work to open with ↗",
@@ -4899,6 +4900,20 @@
       "pools.nTracks.one": "{n} track group",
       "pools.nTracks.other": "{n} track groups",
       "pools.nCells": "{n} in the matrix",
+      "pools.useAt.recording.one": "{n} on recordings",
+      "pools.useAt.recording.other": "{n} on recordings",
+      "pools.useAt.release.one": "{n} on the release",
+      "pools.useAt.release.other": "{n} on the release",
+      "pools.useAt.release_group.one": "{n} on the release group",
+      "pools.useAt.release_group.other": "{n} on the release group",
+      "pools.useAt.work.one": "{n} on works",
+      "pools.useAt.work.other": "{n} on works",
+      "pools.useWorks.one": "{n} work of the works matrix",
+      "pools.useWorks.other": "{n} works of the works matrix",
+      "pools.useNone": "No relationship has this date yet – drag it into the matrix or onto a row",
+      "date.formNew": "New date",
+      "date.formHelp": "How to enter a date",
+      "dm.dropRemaster": "dates of a remastering",
       "pools.clearDates": "clear all dates",
       "pools.clearTracks": "clear all track groups",
       "pools.clearDatesAsk.one": "Remove {n} date from the date pool of this release? Rows keep the dates they already have, as their own dates.",
@@ -6231,6 +6246,12 @@
     { id: 'S589', where: 'COVER_TRACK_DUR2, coverLines3223 (trackOf dirt, footnote marks)', note: 'Texts (3.238.0; collected item Z-TRACKMARK; S500, S533): a sign after a track\'s length on a cover – footnote signs (* ° º ˚ † ‡ § # ¹ ² ³) and dirt or strokes (_ ~ ·), as the text recognition reads them ("02 NIGHT FLOWER CODEX (12:36)°", "01 KHALIVERA (6:29) __") – is taken off: the line is the track\'s line (left out as a title, as without the sign). "°", "º", "˚" are often a misread "*": a note beginning with "*" belongs to them too. A footnote without a credit is left out as such ("* BE GLAD FOR THE SONG HAS NO ENDING"); a sign without a footnote and dirt are listed with the lines left out ("a sign after the length …"). Switched off: only * † ‡ ° taken off where a note has the same sign, the line with "°" or "__" not recognized' },
     { id: 'S590', where: 'openSourceTab, srcTabFor, startImport', note: 'Release editor (3.238.0; collected item Z-SRCTABORDER; Z-SRCTABBTN, Z-SRCARROW): "+ ↗" (the source in a background tab) opens the page the import loads – the source chosen for this release, else the first of the order of the sources for physical or digital media (digital: Bandcamp first), of several pages of it the one taken (S591) –, opened as soon as the import has chosen it. Before: the first link of the release (Discogs before Bandcamp), whatever the import took' },
     { id: 'S591', where: 'autoPickLink, startImport', note: 'Sources (3.238.0; collected item Z-LINKAUTO): several linked pages of the source to import (two Discogs releases …): each read and counted, the one with the most relationships (credits and companies) taken – no question; of the same number the first. Tracks that differ from MusicBrainz\'s are said in the log. Not remembered: "Source ▾ → Import from another linked source …" takes another (and remembers it for the release). Switched off: the dialog that compares them (3.24.0)' },
+    { id: 'S592', where: 'datePoolHtml, trackPoolHtml, poolChipNameHtml, tgChipNameHtml, poolUsageText', note: 'Layout (3.239.0; collected item Z-POOLCOMPACT): the chips of the date pool and the track pool short – the date group\'s word as a symbol when ⚙ Appearance → "Symbols" is "Emojis" (🎙️ Performance, 🎚️ Mix, 🎛️ Mastering, 🎛️↻ Remastering, 🎨 Artwork – 📷 a date of the photography –, 🎼 Composition, 🎧 Production; ℗/© and names of your own stay; "Words": the word), the number of relationships as a small badge ("5"; pale at 0; its tooltip: on which levels, "3 on recordings · 2 on the release"), a track group of a whole medium "💿 1" (the format only when the release has media of several formats; in the tooltip). Switched off: "Performance 1 · 2016-05-27 5 rows", "Medium 1 · CD 7 tracks" (as until 3.238.0)' },
+    { id: 'S593', where: 'formatDateShort, poolChipNameHtml', note: 'Layout (3.239.0; collected item Z-POOLCOMPACT): a period in a chip of the date pool as ISO 8601 shortens it – the end without what it shares with the begin: "2015-12-11/12", "2015-11-30/12-01", "2015-12-31/2016-01-01"; "(month)" / "(year)" of a date made of several days (D022) left out of its name – the date shows it. Switched off: "2015-12-11 – 2015-12-12", "Performance 3–4 (month)"' },
+    { id: 'S594', where: 'renderDates (the counts of "Dates & tracks"), CSS (.dci-tray-end)', note: 'Layout (3.239.0; collected item Z-POOLCOMPACT): the counts of "Dates & tracks" short – "7 · 4 · 6" (dates · track groups · in the matrix; the words in its tooltip) –, and folded (S565) at the end of the line of the track pool. Switched off: "7 dates · 4 track groups · 6 in the matrix", in a line of its own when the pools fill theirs' },
+    { id: 'S595', where: 'matrixHtml (.dci-dm-colsplit)', note: 'Layout (3.239.0; collected item Z-MASTERONE): Mastering and Remastering one column of the date matrix, halved – "Mastering" above, "↻ Remastering" below, both always there; a date dropped into a half is for that kind. Switched off: two columns (as until 3.238.0)' },
+    { id: 'S596', where: 'formPopHtml, fitFormPop, poolsOpen, the Escape key', note: 'Layout (3.239.0; collected item Z-DATEFORMPOP): the form of a date (name, begin, end, ended; Save, Delete, Cancel) and of a track group a small window at the chip or the button it was opened from ("＋ New", a date of a row …), with ✕; Esc cancels it. "Dates & tracks" folded stays folded. Switched off: the form opens below the pool (and opens "Dates & tracks")' },
+    { id: 'S597', where: 'infoTipHtml, infoTipShow, matrixHtml, poolFormHtml', note: 'Layout (3.239.0; collected item Z-INFOTIP): the help behind an ⓘ a tooltip of its own – at once on hovering, on the keyboard\'s focus or a tap (a tap again or Esc closes it), in paragraphs: the help of the date matrix (S583) and of the date form (until 3.238.0 a paragraph below the form). Switched off: the help of the matrix below its line on a click, that of the form below it' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -40359,6 +40380,7 @@
     renderGroups();
     renderWorks();
     renderSource();
+    if (ruleOn('S592')) renderDates(); // [Z-POOLCOMPACT] (3.239.0) the symbols of the pools' chips
     if (S.settingsOpen) renderSettings();
     refresh();
   }
@@ -43080,6 +43102,101 @@
     + [...S.workPlan.values()].filter((p) => p.date && p.date.poolId === id).length;
 
   /**
+   * [Z-POOLCOMPACT] (3.239.0, S592) Where a date of the pool is used, for the tooltip of its number: "3 on recordings · 2 on the release ·
+   * 1 work of the works matrix" (the rows by their level, not skipped; the works of the works matrix with it).
+   */
+  function poolUsageText(id) {
+    const by = new Map();
+    S.rows.filter((r) => r.date && r.date.poolId === id && r.level !== 'skip').forEach((r) => by.set(r.level, (by.get(r.level) || 0) + 1));
+    const parts = ['recording', 'release', 'release_group', 'work'].filter((l) => by.get(l)).map((l) => tr(`pools.useAt.${l}`, { n: by.get(l) }));
+    const works = [...S.workPlan.values()].filter((p) => p.date && p.date.poolId === id).length;
+    if (works) parts.push(tr('pools.useWorks', { n: works }));
+    return parts.length ? parts.join(' · ') : tr('pools.useNone');
+  }
+
+  /**
+   * [Z-POOLCOMPACT] (3.239.0, S592) The symbols of the date groups in the chips of the pool (⚙ Appearance → "Symbols: Emojis"); ℗/©
+   * is a symbol already (F-SYMBOLBTN), a name of your own ("Session 2") stays.
+   */
+  const POOL_SYMBOLS = { performance: '🎙️', mix: '🎚️', mastering: '🎛️', remastering: '🎛️↻', artwork: '🎨', composition: '🎼', production: '🎧' };
+
+  /** [Z-POOLCOMPACT] (S592) A date of the artwork that is a photograph's (D025): a cell of it says "photo", or all its rows are photographs. */
+  function poolDatePhoto(d) {
+    if (!ruleOn('D025')) return false;
+    if (dm().cells.some((c) => c.date === d.id && c.col === 'artwork' && c.art === 'photo')) return true;
+    const rows = S.rows.filter((r) => r.date && r.date.poolId === d.id && r.level !== 'skip');
+    return rows.length > 0 && rows.every((r) => rowArtKind(r) === 'photo');
+  }
+
+  /**
+   * [Z-POOLCOMPACT] (3.239.0, S592, S593) The name of a pool date in its chip (HTML): the word of its date group as the symbol ("🎙️1",
+   * the word for screen readers), "(month)" / "(year)" of a date of several days (D022) left out (S593) – the date shows it.
+   */
+  function poolChipNameHtml(d) {
+    let name = String(d.name || '') || tr('date.untitled');
+    if (ruleOn('S593')) {
+      for (const k of ['date.lcdMonth', 'date.lcdYear']) {
+        const suf = ` (${tr(k)})`;
+        if (name.endsWith(suf)) name = name.slice(0, -suf.length);
+      }
+    }
+    if (!ruleOn('S592') || S.emojiText) return esc(name);
+    return name.split(' · ').map((part) => {
+      const g = DATE_GROUPS.find((x) => POOL_SYMBOLS[x.key] && (part === x.label || part.startsWith(`${x.label} `)));
+      if (!g) return esc(part);
+      const sym = g.key === 'artwork' && poolDatePhoto(d) ? '📷' : POOL_SYMBOLS[g.key];
+      return `<span class="dci-pemo" role="img" aria-label="${esc(g.name || g.label)}">${sym}</span>${esc(part.slice(g.label.length).trim())}`;
+    }).join(' · ');
+  }
+
+  /**
+   * [Z-POOLCOMPACT] (3.239.0, S593) A period short, as ISO 8601 writes it: the end without what it shares with the begin – "2015-12-11/12",
+   * "2015-11-30/12-01", "2015-12-31/2016-01-01" (other years: both whole), "2015-11/12"; a single date or an open period as formatDateValue.
+   */
+  function formatDateShort(v) {
+    if (!ruleOn('S593') || !v) return formatDateValue(v);
+    const b = formatDate(v.begin);
+    const e = formatDate(v.end);
+    if (!b || !e || b === e) return formatDateValue(v);
+    const bp = b.split('-');
+    const ep = e.split('-');
+    if (bp.length !== ep.length || bp[0] !== ep[0]) return `${b}/${e}`;
+    let i = 1;
+    while (i < ep.length - 1 && bp[i] === ep[i]) i++;
+    return `${b}/${ep.slice(i).join('-')}`;
+  }
+
+  /** [Z-POOLCOMPACT] (S592) The release has media of several formats (CD and DVD …): then a chip of a medium says its format. */
+  const mixedFormats = () => uniq([...((S.mediaInfo && S.mediaInfo.values()) || [])].map((x) => x.format).filter(Boolean)).length > 1;
+
+  /**
+   * [Z-POOLCOMPACT] (S592) The media of a track group that holds whole media and is named so ("Medium 2 · CD", "Media 1–4 · CD", as
+   * "+ new track group" names them) – [2], [1, 2, 3, 4]; else null (a group of your own keeps its name).
+   */
+  function tgMediaOf(g) {
+    if (!S.mbTracks || !g || !(g.tracks || []).length) return null;
+    const media = uniq(g.tracks.map((i) => (S.mbTracks[i] || {}).medium).filter((x) => x != null)).sort((a, b) => a - b);
+    if (!media.length) return null;
+    const all = S.mbTracks.filter((t) => media.includes(t.medium)).map((t) => t.idx);
+    if (all.length !== g.tracks.length || !all.every((i) => g.tracks.includes(i))) return null;
+    return (media.length === 1 ? g.name === mediumGroupName(media[0]) : g.name === mediaGroupName(media)) ? media : null;
+  }
+
+  /** [Z-POOLCOMPACT] (S592) The name of a track group in its chip (HTML): a whole medium "💿 1" ("Medium 1" with "Words"); else its name. */
+  function tgChipNameHtml(g) {
+    const media = ruleOn('S592') && tgMediaOf(g);
+    if (!media) return esc(g.name);
+    const runs = [];
+    media.forEach((n) => { const r = runs[runs.length - 1]; if (r && n === r[1] + 1) r[1] = n; else runs.push([n, n]); });
+    const nums = runs.map(([x, y]) => (x === y ? `${x}` : `${x}–${y}`)).join(', ');
+    const fmts = uniq(media.map((md) => ((S.mediaInfo && S.mediaInfo.get(md)) || {}).format).filter(Boolean));
+    const fmt = mixedFormats() && fmts.length === 1 ? ` · ${fmts[0]}` : '';
+    const key = media.length === 1 ? 'picker.medium' : 'picker.media';
+    if (S.emojiText) return esc(tr(key, { n: nums }) + fmt);
+    return `<span class="dci-pemo" role="img" aria-label="${esc(tr(key, { n: '' }).trim())}">💿</span>${esc(nums + fmt)}`;
+  }
+
+  /**
    * A date or track group from the Discogs notes is a suggestion (dashed, yellow) until it is used: dropped somewhere,
    * on a row, or in a matrix cell that was placed by hand or applied (a cell the script placed is a suggestion too).
    */
@@ -43135,13 +43252,157 @@
         <button type="button" class="dci-textbtn" data-act="pool-cancel">${esc(tr('common.cancel'))}</button>
       </div>
       <div class="dci-err" aria-live="polite">${esc(f.error || '')}</div>
-      <p class="dci-sub">${esc(tr('date.formHint'))}</p>
+      ${ruleOn('S597') ? '' : `<p class="dci-sub">${esc(tr('date.formHint'))}</p>`}
     </div>`;
+  }
+
+  /**
+   * [Z-DATEFORMPOP] (3.239.0, S596) The form of a date or of a track group in a small window at the chip or the button it was opened from:
+   * its title, [Z-INFOTIP] (S597) ⓘ with the help of the date form, ✕ (as "Cancel"; Esc too).
+   */
+  function formPopHtml() {
+    const date = !!S.poolForm;
+    const title = date ? tr(S.poolForm.id ? 'date.formTitle' : 'date.formNew') : tr('trackpool.formTitle');
+    const cancel = date ? 'pool-cancel' : 'tg-cancel';
+    return `<div class="dci-formpop" data-el="form-pop" role="dialog" aria-label="${esc(title)}">
+      <div class="dci-formpop-head"><strong>${esc(title)}</strong>
+        ${date && ruleOn('S597') ? infoTipHtml(tr('date.formHint'), tr('date.formHelp')) : ''}
+        <button type="button" class="dci-iconbtn dci-formpop-x" data-act="${cancel}" title="${esc(tr('common.cancel'))} (Esc)" aria-label="${esc(tr('common.cancel'))}">✕</button></div>
+      ${date ? poolFormHtml() : trackFormHtml()}
+    </div>`;
+  }
+
+  /** [Z-DATEFORMPOP] (S596) What the form's window stands at: the button it was opened from (found again after a new render). */
+  function formPopAnchor() {
+    const a = S.formPopFrom;
+    if (a && a.isConnected && a.getClientRects().length) return a;
+    if (a && a.dataset && S.overlay) {
+      const sel = ['act', 'id', 'cell', 'f'].filter((k) => a.dataset[k]).map((k) => `[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('');
+      const b = sel && [...S.overlay.querySelectorAll(sel)].find((x) => !x.closest('[data-el="form-pop"]') && x.getClientRects().length);
+      if (b) {
+        S.formPopFrom = b;
+        return b;
+      }
+    }
+    return (S.overlay && (S.overlay.querySelector(S.poolForm ? '[data-act="pool-new"]' : '[data-act="tg-new"], [data-f="tg-new-pick"]')
+      || S.overlay.querySelector('.dci-pools-head'))) || null;
+  }
+
+  /**
+   * [Z-DATEFORMPOP] (S596) The form's window fixed to the browser's window: below its button (above when there is no room), as wide as it
+   * fits; placed again while it is open (the dashboard scrolls or moves).
+   */
+  function fitFormPop() {
+    const pop = S.overlay && S.overlay.querySelector('[data-el="form-pop"]');
+    const a = pop && formPopAnchor();
+    if (!pop || !a) return;
+    const body = S.overlay.querySelector('.dci-body');
+    const br = body ? body.getBoundingClientRect() : { top: 0, bottom: window.innerHeight, left: 0, right: window.innerWidth };
+    const top0 = Math.max(0, Math.min(br.top, a.getBoundingClientRect().top));
+    const bottom0 = Math.min(window.innerHeight, br.bottom);
+    const left0 = Math.max(0, br.left);
+    const right0 = Math.min(window.innerWidth, br.right);
+    const r = a.getBoundingClientRect();
+    const sig = [top0, bottom0, left0, right0, r.top, r.left, r.bottom].map(Math.round).join();
+    if (sig === pop.dataset.fit) return;
+    pop.dataset.fit = sig;
+    const inW = Math.max(200, right0 - left0 - 16);
+    Object.assign(pop.style, { left: '0px', top: '0px', maxHeight: '', maxWidth: `${Math.round(inW)}px` });
+    const w = Math.min(pop.offsetWidth, inW);
+    const h = pop.offsetHeight;
+    const below = bottom0 - r.bottom - 8;
+    const above = r.top - top0 - 8;
+    const up = h > below && above > below;
+    const room = Math.max(140, up ? above : below);
+    pop.style.left = `${Math.round(Math.max(left0 + 8, Math.min(r.left, right0 - w - 8)))}px`;
+    pop.style.maxHeight = `${Math.round(room)}px`;
+    pop.style.top = `${Math.round(up ? Math.max(top0 + 4, r.top - 4 - Math.min(h, room)) : Math.max(top0 + 4, Math.min(r.bottom + 4, bottom0 - Math.min(h, room) - 4)))}px`;
+    if (!fitFormPop.loop) {
+      const tick = () => {
+        if (!S.overlay || !S.overlay.querySelector('[data-el="form-pop"]')) { fitFormPop.loop = 0; return; }
+        fitFormPop();
+        fitFormPop.loop = requestAnimationFrame(tick);
+      };
+      fitFormPop.loop = requestAnimationFrame(tick);
+    }
+  }
+
+  /** [Z-DATEFORMPOP] (S596) ✕ or Esc: the form's window closes as "Cancel" does, its button gets the focus again. */
+  function closeFormPop() {
+    const a = formPopAnchor();
+    const sel = a && a.dataset ? ['act', 'id', 'cell', 'f'].filter((k) => a.dataset[k]).map((k) => `[data-${k}="${CSS.escape(a.dataset[k])}"]`).join('') : '';
+    S.poolForm = null;
+    S.trackForm = null;
+    S.formPopFrom = null;
+    renderDates();
+    const b = a && a.isConnected ? a : sel && S.overlay.querySelector(sel);
+    if (b) b.focus({ preventScroll: true });
+  }
+
+  /**
+   * [Z-INFOTIP] (3.239.0, S597) An ⓘ whose help is a tooltip of its own: at once on hovering or the keyboard's focus, a click (a tap) keeps it
+   * open until a click again or Esc; a line break of the text is a new paragraph.
+   */
+  function infoTipHtml(text, label) {
+    return `<button type="button" class="dci-textbtn dci-infotip" data-act="infotip" data-tip="${esc(text)}" aria-label="${esc(label)}" aria-expanded="false">ⓘ</button>`;
+  }
+
+  let infoTipPinned = null;
+  let infoTipCur = null;
+  function infoTipHide(force = false) {
+    if (infoTipPinned && !force) return;
+    infoTipPinned = null;
+    infoTipCur = null;
+    const el = document.getElementById('dci-infotip');
+    if (el) el.hidden = true;
+    if (S.overlay) S.overlay.querySelectorAll('.dci-infotip[aria-expanded="true"]').forEach((b) => { b.setAttribute('aria-expanded', 'false'); b.removeAttribute('aria-describedby'); });
+  }
+
+  function infoTipShow(btn) {
+    if (!btn || !btn.isConnected) return;
+    let el = document.getElementById('dci-infotip');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'dci-infotip';
+      el.setAttribute('role', 'tooltip');
+      document.body.appendChild(el);
+    }
+    el.innerHTML = String(btn.dataset.tip || '').split(/\n+/).filter((x) => x.trim()).map((p) => `<p>${esc(p.trim())}</p>`).join('');
+    el.style.zIndex = String(topZ + 2);
+    el.hidden = false;
+    infoTipCur = btn;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-describedby', 'dci-infotip');
+    const r = btn.getBoundingClientRect();
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    el.style.left = `${Math.round(Math.max(8, Math.min(r.left - 12, window.innerWidth - 8 - w)))}px`;
+    el.style.top = `${Math.round(r.bottom + 6 + h <= window.innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - 6 - h))}px`;
+  }
+
+  function infoTipOver(e) {
+    const b = e.target.closest && e.target.closest('.dci-infotip');
+    if (b && ruleOn('S597') && (!infoTipPinned || infoTipPinned === b)) infoTipShow(b);
+  }
+
+  /** [Z-INFOTIP] (S597) Scrolled: the tooltip stays at its ⓘ (gone with it). */
+  function infoTipScroll() {
+    const el = document.getElementById('dci-infotip');
+    if (!el || el.hidden) return;
+    const b = infoTipCur;
+    if (b && b.isConnected && b.getClientRects().length) infoTipShow(b);
+    else infoTipHide(true);
+  }
+
+  function infoTipOut(e) {
+    const b = e.target.closest && e.target.closest('.dci-infotip');
+    if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) infoTipHide();
   }
 
   /** Dates & tracks are open: chosen once (remembered), otherwise open when there are dates; forms open it. */
   function poolsOpen() {
-    if (S.poolForm || S.trackForm || S.poolClear) return true;
+    // [Z-DATEFORMPOP] (3.239.0, S596) a form in its own window leaves "Dates & tracks" folded
+    if (((S.poolForm || S.trackForm) && !ruleOn('S596')) || S.poolClear) return true;
     // [3.32.1] suggestions of this import wait for "Apply" (item 109): open, without changing what is remembered
     if (S.poolsForce) return true;
     // [Z-PF2] (3.40.13) folded after "Apply" (for this import)
@@ -43179,6 +43440,10 @@
       tr('pools.nTracks', { n: S.trackPool.length }),
       tr('pools.nCells', { n: m.cells.length }),
     ].join(' · ');
+    // [Z-POOLCOMPACT] (3.239.0, S594) the counts short ("7 · 4 · 6"), the words in the tooltip
+    const summaryHtml = ruleOn('S594') ? `<span class="dci-sub dci-pools-count" title="${esc(summary)}" aria-label="${esc(summary)}">${S.datePool.length} · ${S.trackPool.length} · ${m.cells.length}</span>`
+      : `<span class="dci-sub">${esc(summary)}</span>`;
+    const pop = ruleOn('S596') && !!(S.poolForm || S.trackForm);
     // [Z-RELDATE] (3.132.0, S220) what the notes only mention: the chip "Mentioned dates (n) ▾" at the right, its list below the line
     const mentioned = mentionedItems();
     if (!mentioned.length) S.mentionOpen = false;
@@ -43189,7 +43454,7 @@
     const head = `<div class="dci-pools-head">
         <span class="dci-pools-l"><button type="button" class="dci-pools-toggle" data-act="pools-toggle" aria-expanded="${open}" title="${esc(tr('pools.toggleTitle'))}">
           <span class="dci-chev" aria-hidden="true">${open ? '▲' : '▼'}</span><span class="dci-pools-title">${esc(tr('pools.title'))}</span></button>
-        <span class="dci-sub">${esc(summary)}</span>
+        ${summaryHtml}
         ${dmPendingHtml(m)}
         ${choose ? `<span class="dci-dm-pending">${esc(tr('dm.toChoose', { n: choose }))}</span>` : ''}</span>
         <span class="dci-pools-c">${open && !S.dmAuto && (m.cells.length || m.dirty) ? `<button type="button" class="dci-pools-applyfold" data-act="dm-apply-fold" title="${esc(tr('pools.applyFoldTitle'))}">✓ ${esc(tr('pools.applyFold'))}</button> ` : ''}<button type="button" class="dci-pools-fold" data-act="pools-toggle" aria-expanded="${open}" title="${esc(tr('pools.toggleTitle'))}">${open ? `▲ ${esc(tr('pools.fold'))}` : `▼ ${esc(tr('pools.show'))}`}</button>${open && !S.dmAuto && (m.cells.length || m.dirty) ? ` <button type="button" class="dci-pools-applyfold dci-pools-ghost" aria-hidden="true" tabindex="-1" disabled>✓ ${esc(tr('pools.applyFold'))}</button>` : ''}</span>
@@ -43201,11 +43466,12 @@
       </div>`;
     // [Z-TRAY] (3.232.0, S565) folded: the pools kept and "Dates & tracks" in one line (next to "＋ Entry")
     el.classList.toggle('dci-tray', !open && ruleOn('S565'));
+    el.classList.toggle('dci-tray-end', !open && ruleOn('S565') && ruleOn('S594')); // [Z-POOLCOMPACT] (3.239.0, S594)
     // [Z-TP] (3.42.1) the date pool and the track pool side by side, one below the other only when they do not fit in one line
     el.innerHTML = `${open ? `<div class="dci-pools-body">
         <div class="dci-pools-pair" data-el="pools-pair">
-          <div class="dci-pools-col" data-el="pool-col-dates">${datePoolHtml()}${S.poolForm ? poolFormHtml() : ''}</div>
-          <div class="dci-pools-col" data-el="pool-col-tracks">${trackPoolHtml()}${S.trackForm ? trackFormHtml() : ''}</div>
+          <div class="dci-pools-col" data-el="pool-col-dates">${datePoolHtml()}${S.poolForm && !pop ? poolFormHtml() : ''}</div>
+          <div class="dci-pools-col" data-el="pool-col-tracks">${trackPoolHtml()}${S.trackForm && !pop ? trackFormHtml() : ''}</div>
         </div>
         ${matrixHtml()}
         ${dateFinderHtml()}
@@ -43215,7 +43481,8 @@
       </div>` : S.poolsKeep && (S.datePool.length || S.trackPool.length)
         ? `<div class="dci-pools-kept dci-pools-pair"><div class="dci-pools-col">${datePoolHtml(true)}</div><div class="dci-pools-col">${trackPoolHtml(true)}</div></div>` : ''}
       ${S.poolClear ? poolClearHtml() : ''}
-      ${head}${S.mentionOpen ? mentionPanelHtml(mentioned) : ''}`;
+      ${head}${S.mentionOpen ? mentionPanelHtml(mentioned) : ''}${pop ? formPopHtml() : ''}`;
+    if (pop) fitFormPop();
     refreshPoolSelects();
     // [Z-POOLFLASH] (3.237.0, S584) a date or a track group come into a folded pool: its number lights up a moment
     const now = { dates: S.datePool.length, tracks: S.trackPool.length };
@@ -43253,6 +43520,19 @@
     return `<button type="button" class="dci-pool-label dci-pool-fold" data-act="pool-fold" data-pool="${pool}" aria-expanded="${!folded}" title="${esc(t)}">${folded ? '▸' : '▾'} ${esc(name)}${folded ? ` <span class="dci-pool-n">(${n})</span>` : ''}</button>`;
   }
 
+  /**
+   * [Z-POOLCOMPACT] (3.239.0, S592, S593) The button of a pool date short: "🎙️1 · 2015-12-11/12" and its number as a badge (pale at 0;
+   * its tooltip: on which levels); the whole name, date and number in the button's tooltip and for screen readers.
+   */
+  function poolChipMainHtml(d, sugg) {
+    const n = poolUsage(d.id);
+    const full = `${poolLabel(d)} – ${tr('date.used', { n })}`;
+    const count = ruleOn('S592') ? `<span class="dci-chip-n${n ? '' : ' dci-chip-n0'}" title="${esc(poolUsageText(d.id))}">${n}</span>`
+      : `<span class="dci-chip-count">${esc(tr('date.used', { n }))}</span>`;
+    return `<button type="button" class="dci-chip-main" data-act="pool-edit" data-id="${esc(d.id)}" aria-label="${esc(full)}"
+      title="${esc(full)}&#10;${esc(tr('date.chipTitle'))}${sugg ? ` – ${esc(tr('pools.suggested'))}` : ''}">${poolChipNameHtml(d)} · ${esc(formatDateShort(d) || tr('date.endedOnly'))} ${count}</button>`;
+  }
+
   /** The date pool; "kept": the chips alone, in the folded bar (to drag them onto rows while scrolling). */
   function datePoolHtml(kept = false) {
     const chips = S.datePool.map((d) => {
@@ -43260,8 +43540,8 @@
       return `
       <span class="dci-date-chip dci-pchip-date${sugg ? ' dci-pchip-sugg' : ''}" draggable="true" data-drag="date" data-id="${esc(d.id)}">
         ${gripHtml('date', d.id, poolLabel(d))}
-        <button type="button" class="dci-chip-main" data-act="pool-edit" data-id="${esc(d.id)}" title="${esc(tr('date.chipTitle'))}${sugg ? ` – ${esc(tr('pools.suggested'))}` : ''}">
-          ${esc(poolLabel(d))} <span class="dci-chip-count">${esc(tr('date.used', { n: poolUsage(d.id) }))}</span></button>
+        ${ruleOn('S592') || ruleOn('S593') ? poolChipMainHtml(d, sugg) : `<button type="button" class="dci-chip-main" data-act="pool-edit" data-id="${esc(d.id)}" title="${esc(tr('date.chipTitle'))}${sugg ? ` – ${esc(tr('pools.suggested'))}` : ''}">
+          ${esc(poolLabel(d))} <span class="dci-chip-count">${esc(tr('date.used', { n: poolUsage(d.id) }))}</span></button>`}
         ${!kept && splittable(d) && singleDaysOf(d, { create: false }).some((v) => !S.datePool.some((x) => formatDateValue(x) === formatDateValue(v)))
     ? `<button type="button" class="dci-textbtn dci-pool-split" data-act="pool-split" data-id="${esc(d.id)}" title="${esc(tr('pools.splitTitle'))}">${esc(tr('pools.split', { n: singleDaysOf(d, { create: false }).length }))}</button>` : ''}
       </span>`;
@@ -43286,6 +43566,14 @@
       ${!S.datePool.length && !S.poolForm ? `<p class="dci-sub">${esc(tr('date.poolExplain'))}</p>` : ''}`;
   }
 
+  /** [Z-POOLCOMPACT] (3.239.0, S592) The button of a track group short: "💿 1" and the number of its tracks as a badge. */
+  function tgChipMainHtml(g) {
+    const n = g.tracks.length;
+    const full = `${g.name} – ${tr('trackpool.count', { n })}`;
+    return `<button type="button" class="dci-chip-main" data-act="tg-edit" data-id="${esc(g.id)}" aria-label="${esc(full)}"
+      title="${esc(full)}&#10;${esc(tr('trackpool.editTitle'))}${trackGroupSuggested(g) ? ` – ${esc(tr('pools.suggested'))}` : ''}">${tgChipNameHtml(g)} <span class="dci-chip-n" title="${esc(tr('trackpool.count', { n }))}">${n}</span></button>`;
+  }
+
   /**
    * Track pool: named groups of tracks, used in the matrix and in the track lists of the rows. "kept": the
    * chips alone, in the folded bar (to drag them onto the tracks of rows while scrolling).
@@ -43293,8 +43581,8 @@
   function trackPoolHtml(kept = false) {
     const chips = S.trackPool.map((g) => `<span class="dci-date-chip dci-pchip-tg${trackGroupSuggested(g) ? ' dci-pchip-sugg' : ''}" draggable="true" data-drag="tg" data-id="${esc(g.id)}">
       ${gripHtml('tg', g.id, g.name)}
-      <button type="button" class="dci-chip-main" data-act="tg-edit" data-id="${esc(g.id)}" title="${esc(tr('trackpool.editTitle'))}${trackGroupSuggested(g) ? ` – ${esc(tr('pools.suggested'))}` : ''}">
-      ${esc(g.name)} <span class="dci-chip-count">${esc(tr('trackpool.count', { n: g.tracks.length }))}</span></button></span>`).join('');
+      ${ruleOn('S592') ? tgChipMainHtml(g) : `<button type="button" class="dci-chip-main" data-act="tg-edit" data-id="${esc(g.id)}" title="${esc(tr('trackpool.editTitle'))}${trackGroupSuggested(g) ? ` – ${esc(tr('pools.suggested'))}` : ''}">
+      ${esc(g.name)} <span class="dci-chip-count">${esc(tr('trackpool.count', { n: g.tracks.length }))}</span></button>`}</span>`).join('');
     const hint = `<span class="dci-drag-hint" title="${esc(tr('drop.tracksHintTitle'))}">⠿ ${esc(tr('trackpool.dragHint'))}</span>`;
     // Several media: a whole medium (or one group per medium) in one step (of the chosen media); [165] (3.37.15) also folded
     const media = selMedia();
@@ -43330,9 +43618,13 @@
   }
 
   /** "+ track group" on releases with several media: choose tracks, a whole medium, or one group per medium. */
-  function newTrackGroupFrom(value) {
+  function newTrackGroupFrom(value, from = null) {
     if (value === 'pick') {
       S.trackForm = { id: null, name: '', tracks: new Set(), error: '' };
+      if (ruleOn('S596')) { // [Z-DATEFORMPOP] (3.239.0)
+        S.poolForm = null;
+        S.formPopFrom = from;
+      }
       renderDates();
       return;
     }
@@ -43355,22 +43647,29 @@
     const pick = S.dmPick;
     // [Z-BTW] (3.84.0, review) the optional columns (Composition, Production) only with dates – or while a date is being placed
     const shown = DATE_GROUPS.filter((g) => !g.optional || m.cells.some((c) => c.col === g.key) || (pick && pick.kind === 'date'));
-    const cols = shown.map((g) => {
+    // [Z-MASTERONE] (3.239.0, S595) Mastering and Remastering one column, halved: Mastering above, "↻ Remastering" below
+    const split = ruleOn('S595') && shown.some((g) => g.key === 'mastering') && shown.some((g) => g.key === 'remastering');
+    const colHtml = (g, half = '') => {
       const cells = m.cells.filter((c) => c.col === g.key);
       const target = pick && pick.kind === 'date' && !cells.some((c) => c.date === pick.id);
-      return `<div class="dci-dm-col" data-dmcol="${g.key}">
-        <div class="dci-dm-colhead">${esc(g.label)} <span class="dci-chip-count">${esc(tr('date.used', { n: counts[g.key] || 0 }))}</span></div>
+      return `<div class="dci-dm-col${half ? ` dci-dm-half dci-dm-half-${half}` : ''}" data-dmcol="${g.key}">
+        <div class="dci-dm-colhead">${half === 'low' ? '↻ ' : ''}${esc(g.label)} <span class="dci-chip-count">${esc(tr('date.used', { n: counts[g.key] || 0 }))}</span></div>
         <div class="dci-dm-drop" data-dmdrop="${g.key}">
           ${cells.map(matrixCellHtml).join('')}
           ${target ? `<button type="button" class="dci-dm-target" data-act="dm-drop-here" data-col="${g.key}">${esc(tr('dm.placeHere'))}</button>` : ''}
-          ${!cells.length && !target ? `<span class="dci-dm-empty">${esc(tr('dm.dropDates'))}</span>` : ''}
+          ${!cells.length && !target ? `<span class="dci-dm-empty">${esc(tr(half === 'low' ? 'dm.dropRemaster' : 'dm.dropDates'))}</span>` : ''}
         </div></div>`;
-    }).join('');
+    };
+    const ncols = shown.length - (split ? 1 : 0);
+    const cols = shown.filter((g) => !(split && g.key === 'remastering')).map((g) => (split && g.key === 'mastering'
+      ? `<div class="dci-dm-colsplit" data-el="dm-mastering">${colHtml(g, 'up')}${colHtml(DATE_GROUPS.find((x) => x.key === 'remastering'), 'low')}</div>`
+      : colHtml(g))).join('');
     return `<div class="dci-dm" data-el="dm">
-      ${ruleOn('S583') ? `<p class="dci-sub dci-dm-help dci-dm-help1">${esc(tr('dm.hintShort'))} <button type="button" class="dci-textbtn dci-dm-helpmore" data-act="dm-help-more" aria-expanded="${!!S.dmHelpMore}" title="${esc(tr('dm.hintMore'))}" aria-label="${esc(tr('dm.hintMore'))}">ⓘ</button></p>${S.dmHelpMore ? `<p class="dci-sub dci-dm-help" data-el="dm-help-full">${esc(tr('drop.helpModes'))}</p>` : ''}`
+      ${ruleOn('S583') && ruleOn('S597') ? `<p class="dci-sub dci-dm-help dci-dm-help1">${esc(tr('dm.hintShort'))} ${infoTipHtml(tr('drop.helpModes').replace(/\s+(?=[②③④⑤⠿])/g, '\n'), tr('dm.hintMore'))}</p>` /* [Z-INFOTIP] (3.239.0, S597) */
+        : ruleOn('S583') ? `<p class="dci-sub dci-dm-help dci-dm-help1">${esc(tr('dm.hintShort'))} <button type="button" class="dci-textbtn dci-dm-helpmore" data-act="dm-help-more" aria-expanded="${!!S.dmHelpMore}" title="${esc(tr('dm.hintMore'))}" aria-label="${esc(tr('dm.hintMore'))}">ⓘ</button></p>${S.dmHelpMore ? `<p class="dci-sub dci-dm-help" data-el="dm-help-full">${esc(tr('drop.helpModes'))}</p>` : ''}`
         : `<p class="dci-sub dci-dm-help">${esc(tr('drop.helpModes'))}</p>` /* [Z-DMHINT] (3.237.0, S583) one line, the rest behind ⓘ */}
       ${pick ? `<p class="dci-dm-pickhint" role="status">${esc(tr(pick.kind === 'date' ? 'drop.pickingDateModes' : 'drop.pickingTracksModes', { name: pickName(pick) }))}</p>` : ''}
-      <div class="dci-dm-grid" style="--dm-cols: ${shown.length}">${cols}</div>
+      <div class="dci-dm-grid" style="--dm-cols: ${ncols}">${cols}</div>
       <div class="dci-dm-foot">
         <button type="button" class="dci-apply dci-small" data-act="dm-apply" ${m.cells.length || m.dirty ? '' : 'disabled'} title="${esc(tr('dm.applyTitle'))}">${esc(tr('dm.apply'))}</button>
         <label class="dci-check" title="${esc(tr('dm.autoTitle'))}"><input type="checkbox" data-f="dm-auto" ${S.dmAuto ? 'checked' : ''}> ${esc(tr('dm.auto'))}</label>
@@ -43729,6 +44028,7 @@
 
   function openPoolForm(entry = null, preset = null) {
     const v = entry || preset;
+    if (ruleOn('S596')) S.trackForm = null; // [Z-DATEFORMPOP] (3.239.0) one form in its window at a time
     S.poolForm = { id: entry ? entry.id : null, name: v ? v.name || '' : '', ...fieldsFromDate(v), error: '' };
     renderDates();
     const input = S.overlay.querySelector('[data-f="pf-by"]');
@@ -60329,6 +60629,7 @@
           updateWorkDateUi(i);
           break;
         }
+        S.formPopFrom = btn;
         openPoolForm(null, { ...res.value, name: (idx().performanceLt || {}).name || '' });
         S.poolForm.fromWork = i;
         break;
@@ -60380,6 +60681,7 @@
         }
         const lt = currentLinkType(row);
         const group = dateGroupOf(row);
+        S.formPopFrom = btn;
         openPoolForm(null, { ...res.value, name: group ? `${group.label} ${nextGroupNumber(group)}` : (lt ? lt.name : '') });
         S.poolForm.fromRow = row.id;
         break;
@@ -60453,7 +60755,16 @@
         break;
       }
       case 'pool-new':
+        S.formPopFrom = btn; // [Z-DATEFORMPOP] (3.239.0, S596)
         openPoolForm();
+        break;
+      case 'infotip': // [Z-INFOTIP] (3.239.0, S597) a click (a tap) keeps the tooltip open, a click again closes it
+        if (infoTipPinned === btn) infoTipHide(true);
+        else {
+          infoTipHide(true);
+          infoTipPinned = btn;
+          infoTipShow(btn);
+        }
         break;
       case 'pool-edit': {
         const d = S.datePool.find((x) => x.id === btn.dataset.id);
@@ -60461,6 +60772,7 @@
         // date), a date of its own for this cell – changed in the pool, for all
         const m = btn.dataset.cell ? dm() : null;
         const cell = m && m.cells.find((c) => c.id === btn.dataset.cell);
+        S.formPopFrom = btn;
         openPoolForm(d);
         if (d && cell && S.poolForm && ruleOn('D030') && m.cells.some((c) => c !== cell && c.date === d.id)) S.poolForm.forkCell = cell.id;
         break;
@@ -60626,11 +60938,19 @@
         break;
       case 'tg-new':
         S.trackForm = { id: null, name: '', tracks: new Set(), error: '' };
+        if (ruleOn('S596')) { // [Z-DATEFORMPOP] (3.239.0) one form in its window at a time
+          S.poolForm = null;
+          S.formPopFrom = btn;
+        }
         renderDates();
         break;
       case 'tg-edit': {
         const g = S.trackPool.find((x) => x.id === btn.dataset.id);
         if (g) S.trackForm = { id: g.id, name: g.name, tracks: new Set(g.tracks), error: '' };
+        if (g && ruleOn('S596')) {
+          S.poolForm = null;
+          S.formPopFrom = btn;
+        }
         renderDates();
         break;
       }
@@ -60656,6 +60976,10 @@
         break;
       }
       case 'tg-cancel':
+        if (ruleOn('S596') && S.overlay.querySelector('[data-el="form-pop"]')) {
+          closeFormPop(); // [Z-DATEFORMPOP] (3.239.0)
+          break;
+        }
         S.trackForm = null;
         renderDates();
         break;
@@ -60710,6 +61034,10 @@
         if (S.poolForm && S.poolForm.id) removePoolEntry(S.poolForm.id);
         break;
       case 'pool-cancel':
+        if (ruleOn('S596') && S.overlay.querySelector('[data-el="form-pop"]')) {
+          closeFormPop(); // [Z-DATEFORMPOP] (3.239.0) its button gets the focus again
+          break;
+        }
         S.poolForm = null;
         renderDates();
         break;
@@ -61779,7 +62107,7 @@
     if (f === 'tg-new-pick') {
       const v = el.value;
       el.value = '';
-      if (v) newTrackGroupFrom(v);
+      if (v) newTrackGroupFrom(v, el);
       return;
     }
     if (f === 'dm-fold') {
@@ -63083,6 +63411,12 @@
     overlay.addEventListener('focusin', linePeekOver);
     overlay.addEventListener('focusout', linePeekOut);
     overlay.addEventListener('scroll', linePeekHide, true);
+    // [Z-INFOTIP] (3.239.0, S597) the tooltips of ⓘ
+    overlay.addEventListener('mouseover', infoTipOver);
+    overlay.addEventListener('mouseout', infoTipOut);
+    overlay.addEventListener('focusin', infoTipOver);
+    overlay.addEventListener('focusout', infoTipOut);
+    overlay.addEventListener('scroll', infoTipScroll, true);
   }
 
   /** Re-creates everything that shows text, e.g. after switching the language. */
@@ -63516,7 +63850,7 @@
   // (the page bar and what is in it; (3.46.0, review) the boxes on MusicBrainz's other pages have colours of their own and no
   // stylesheet of the script: as before)
   const DARK_PAGE_ROOTS = ['dci-pagebar', 'dci-controls', 'dci-launcher', 'dci-open', 'dci-open-ocr', 'dci-open-src', 'dci-notice', 'dci-langask', 'dci-qf'];
-  const DARK_WIN_ROOTS = ['dci-ocr', 'dci-ocr-peek', 'dci-line-peek'];
+  const DARK_WIN_ROOTS = ['dci-ocr', 'dci-ocr-peek', 'dci-line-peek', 'dci-infotip'];
   const DARK_ROOTS = ['dci-overlay', 'dci-log', 'dci-rules', ...DARK_WIN_ROOTS, ...DARK_PAGE_ROOTS];
   // (the parts not inside another one: enough for "in a dark part")
   const DARK_TOP_ROOTS = ['dci-overlay', 'dci-log', 'dci-rules', ...DARK_WIN_ROOTS, 'dci-pagebar'];
@@ -67772,6 +68106,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-MILESTONES] (3.158.0) a milestone is a new ability you notice without the docs – a source, a view, a workflow, a
     // file, a changed default –, one line each (at most 120 characters); not a rule of the text recognition, a fix or a test.
     // 3.0.0 and 3.12.0 (rebuilt inside, nothing changed for the user) are none any more.
+    { v: '3.239.0', label: 'Credits Importer 3.239.0' },
     { v: '3.237.0', label: 'Credits Importer 3.237.0' },
     { v: '3.235.0', label: 'Credits Importer 3.235.0' },
     { v: '3.234.0', label: 'Credits Importer 3.234.0' },
@@ -68817,6 +69152,21 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       closeSrcMenu(true);
       return;
     }
+    // [Z-INFOTIP] (3.239.0, S597) a tooltip of an ⓘ
+    const tipEl = document.getElementById('dci-infotip');
+    if (tipEl && !tipEl.hidden) {
+      e.preventDefault();
+      const b = infoTipPinned;
+      infoTipHide(true);
+      if (b && b.isConnected) b.focus({ preventScroll: true });
+      return;
+    }
+    // [Z-DATEFORMPOP] (3.239.0, S596) the window of a date's or a track group's form: as "Cancel"
+    if (ruleOn('S596') && (S.poolForm || S.trackForm) && S.overlay.querySelector('[data-el="form-pop"]')) {
+      e.preventDefault();
+      closeFormPop();
+      return;
+    }
     // [Z-ARQ] (3.86.0) the question of "＋ Another role" (the focus in it – other popovers keep theirs)
     if (S.arq && document.activeElement && document.activeElement.closest && document.activeElement.closest('[data-el="arq"]')) {
       e.preventDefault();
@@ -69305,6 +69655,12 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-line-peek { position: fixed; display: flex; flex-direction: column; gap: 6px; padding: 6px; border: 1px solid #b9b5d6; border-radius: 6px; background: #fff;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); pointer-events: none; font: 12px / 1.4 system-ui, sans-serif; color: #5d5a6e; max-width: min(740px, 92vw); }
       #dci-line-peek[hidden] { display: none; }
+      /* [Z-INFOTIP] (3.239.0, S597) the tooltip of an ⓘ */
+      #dci-infotip { position: fixed; max-width: min(380px, 90vw); padding: 8px 10px; border: 1px solid #b9b5d6; border-radius: 6px; background: #fff; color: #262430;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22); pointer-events: none; font: 12.5px / 1.45 system-ui, sans-serif; }
+      #dci-infotip[hidden] { display: none; }
+      #dci-infotip p { margin: 0; }
+      #dci-infotip p + p { margin-top: 6px; }
       #dci-line-peek figure { margin: 0; }
       #dci-line-peek img { display: block; max-width: min(720px, 90vw); max-height: 30vh; object-fit: contain; background: #eceaf3; }
       #dci-ocr-peek img { display: block; max-width: min(480px, 44vw); max-height: min(480px, 80vh); object-fit: contain; background: #eceaf3; }
@@ -69575,6 +69931,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         border-left-width: 1px; border-radius: 16px; box-shadow: none; gap: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 10); }
       .dci-dates.dci-tray > .dci-pools-head .dci-pools-c { display: none; }
       .dci-dates.dci-tray .dci-pools-toggle { font-size: calc(var(--u, 1px) * 13); }
+      /* [Z-POOLCOMPACT] (3.239.0, S594) folded: "Dates & tracks" at the end of the line of the track pool */
+      .dci-dates.dci-tray.dci-tray-end > .dci-pools-kept > .dci-pools-col:first-child { flex: 1 1 100%; }
+      .dci-dates.dci-tray.dci-tray-end > .dci-pools-kept > .dci-pools-col:last-child { flex: 1 1 0; min-width: min-content; }
       .dci-other { display: inline-flex; gap: calc(var(--u, 1px) * 6); }
       .dci-other input { width: calc(var(--u, 1px) * 330); }
       .dci-ibtn { display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 5); white-space: nowrap; }
@@ -70611,6 +70970,20 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-pools-head .dci-pools-fold { min-width: calc(var(--u, 1px) * 70); font-size: calc(var(--u, 1px) * 12); text-align: center; }
       .dci-pools-kept { margin-top: 0; }
       .dci-pools-kept .dci-date-chip { font-size: calc(var(--u, 1px) * 12); }
+      /* [Z-POOLCOMPACT] (3.239.0, S592) a symbol and the number as a badge */
+      .dci-date-chip .dci-pemo { margin-right: calc(var(--u, 1px) * 2); }
+      .dci-date-chip .dci-chip-n { display: inline-block; min-width: calc(var(--u, 1px) * 16); margin-left: calc(var(--u, 1px) * 3); padding: 0 calc(var(--u, 1px) * 4); box-sizing: border-box;
+        border: 1px solid var(--date-line); border-radius: 8px; background: #fff; color: var(--date-d); font-size: calc(var(--u, 1px) * 10.5); line-height: 1.35; text-align: center; vertical-align: 1px; }
+      .dci-date-chip.dci-pchip-tg .dci-chip-n { border-color: var(--track-line); color: var(--track-d); }
+      .dci-date-chip.dci-pchip-sugg .dci-chip-n { border-color: var(--sugg-line); }
+      .dci-date-chip .dci-chip-n.dci-chip-n0 { color: var(--muted); border-color: #e2e0ee; }
+      .dci-pools-count { font-variant-numeric: tabular-nums; }
+      /* [Z-DATEFORMPOP] (3.239.0, S596) the form of a date or a track group in its own window */
+      .dci-formpop { position: fixed; z-index: 40; box-sizing: border-box; overflow: auto; padding: calc(var(--u, 1px) * 6) calc(var(--u, 1px) * 10) calc(var(--u, 1px) * 8);
+        border: 1px solid var(--purple); border-radius: 6px; background: #fff; box-shadow: 0 6px 22px rgba(38, 36, 48, 0.25); }
+      .dci-formpop-head { display: flex; align-items: center; gap: calc(var(--u, 1px) * 6); margin-bottom: calc(var(--u, 1px) * 2); color: var(--date-d); }
+      .dci-formpop-head .dci-formpop-x { margin-left: auto; border: 0; background: none; }
+      .dci-formpop > .dci-date-form { margin: 0; padding: 0; border: 0; max-width: none; }
       .dci-drag-hint { color: var(--muted); font-size: calc(var(--u, 1px) * 11); font-style: italic; cursor: help; }
       .dci-pools-body { max-height: 42vh; overflow: auto; padding-right: calc(var(--u, 1px) * 4); }
       .dci-pool-clear, .dci-reset { margin: calc(var(--u, 1px) * 6) 0; padding: calc(var(--u, 1px) * 8) calc(var(--u, 1px) * 12); border: 1px solid var(--warn); border-left-width: 4px; border-radius: 3px; background: #fffaf0; max-width: 80ch; }
@@ -70811,6 +71184,12 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-dm-grid { display: grid; grid-template-columns: repeat(var(--dm-cols, 6), minmax(calc(var(--u, 1px) * 140), 1fr)); gap: calc(var(--u, 1px) * 8); overflow-x: auto; }
       .dci-dm-col { display: flex; flex-direction: column; min-width: 0; border: 1px solid #e7e5ef; border-radius: 4px; background: var(--soft); }
       .dci-dm-colhead { padding: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 8); font-weight: 600; color: var(--date-d); border-bottom: 1px solid #e7e5ef; }
+      /* [Z-MASTERONE] (3.239.0, S595) Mastering and "↻ Remastering" one column, halved */
+      .dci-dm-colsplit { display: flex; flex-direction: column; min-width: 0; border: 1px solid #e7e5ef; border-radius: 4px; background: var(--soft); }
+      .dci-dm-colsplit > .dci-dm-col { flex: 1 1 auto; border: 0; border-radius: 0; background: none; }
+      .dci-dm-colsplit > .dci-dm-col + .dci-dm-col { border-top: 1px dashed var(--date-line); }
+      .dci-dm-colsplit > .dci-dm-col .dci-dm-drop { min-height: calc(var(--u, 1px) * 34); }
+      .dci-dm-colsplit > .dci-dm-half-low > .dci-dm-colhead { font-weight: 500; }
       .dci-dm-drop { flex: 1; display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 6); min-height: calc(var(--u, 1px) * 56); }
       .dci-dm-empty { color: var(--muted); font-size: calc(var(--u, 1px) * 11); text-align: center; margin: auto 0; }
       .dci-dm-dragging.dci-dm-drag-date .dci-dm-drop { outline: 2px dashed var(--date-line); outline-offset: -3px; }

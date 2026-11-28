@@ -489,7 +489,7 @@ def case_livedate():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             pg.wait_for_timeout(2500)
-            pool = pg.evaluate("[...document.querySelectorAll('[data-el=dates] .dci-pchip-date, .dci-pchip-date')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())")
+            pool = pg.evaluate("[...document.querySelectorAll('[data-el=dates] .dci-pchip-date, .dci-pchip-date')].map(c => __chipText(c).replace(/\\s+/g, ' ').trim())")
             lst = pg.evaluate(LIST)
             if pg.evaluate("!!document.querySelector('[data-act=livecom-yes]')"):
                 pg.click('[data-act=livecom-yes]'); pg.wait_for_timeout(500)

@@ -143,9 +143,9 @@ def case_dragdates():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         pg.wait_for_timeout(300)
-        chips = lambda: [re.sub(r'\s+', ' ', c) for c in pg.locator('.dci-pchip-date .dci-chip-main').all_inner_texts()]
+        chips = lambda: [re.sub(r'\s+', ' ', c) for c in pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(b => __chipText(b))")]
         ids = lambda: pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => c.dataset.id)")
-        idof = lambda text: pg.evaluate(f"[...document.querySelectorAll('.dci-pchip-date')].find(c => c.querySelector('.dci-chip-main').textContent.trim().startsWith({text!r})).dataset.id")
+        idof = lambda text: pg.evaluate(f"[...document.querySelectorAll('.dci-pchip-date')].find(c => c.querySelector('.dci-chip-main') && __chipText(c.querySelector('.dci-chip-main')).trim().startsWith({text!r})).dataset.id")
         row = lambda name: pg.locator('.dci-group').filter(has=pg.locator('.dci-gname', has_text=name)).first.locator('tr.dci-row').first
         dcell = lambda name: f'tr[data-row="{row(name).get_attribute("data-row")}"] .dci-c-date'
         val = lambda name, f: date_field(row(name), f)
@@ -474,7 +474,7 @@ def case_tracksdrop():
 
 
     def group_id(pg, text, where='.dci-pools-body'):
-        return pg.evaluate(f"[...document.querySelectorAll('{where} .dci-pchip-tg')].find(c => c.textContent.includes({text!r})).dataset.id")
+        return pg.evaluate(f"[...document.querySelectorAll('{where} .dci-pchip-tg')].find(c => __chipText(c).includes({text!r})).dataset.id")
 
 
     # --- B) default release: a release-level row moves to "Recording"; works matrix cells that cannot take a date
@@ -534,7 +534,7 @@ def case_tracksdrop():
     # --- A) Zooid: two track groups from the notes ------------------------------------------------------------
     zooid.setup(zooid.NOTES_TWO_DAYS)
     b, pg, _, errs = open_mb()
-    names = [re.sub(r'\s+', ' ', x) for x in pg.locator('.dci-pools-body .dci-pchip-tg .dci-chip-main').all_inner_texts()]
+    names = [re.sub(r'\s+', ' ', x) for x in pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg .dci-chip-main')].map(b => __chipText(b))")]
     print('A1) Track-Pool:', names, '| Hinweis:', pg.locator('.dci-tracks-bar .dci-drag-hint').get_attribute('title')[:90])
     g2 = group_id(pg, '6')   # tracks 6–10
     g1 = pg.evaluate(f"[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].map(c => c.dataset.id).find(id => id !== {g2!r})")
@@ -611,8 +611,8 @@ def case_titledates():
         return d
 
     H.discogs_release = rel
-    POOL = """[[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(c => c.textContent.trim()),
-      [...new Set([...document.querySelectorAll('.dci-pchip-tg .dci-chip-main')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()))]]"""
+    POOL = """[[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(c => __chipText(c).trim()),
+      [...new Set([...document.querySelectorAll('.dci-pchip-tg .dci-chip-main')].map(c => __chipText(c).replace(/\\s+/g, ' ').trim()))]]"""
     results = []
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -766,7 +766,7 @@ def case_workgroups():
         return d
     H.discogs_release = rel
     TGS = """[...document.querySelectorAll('.dci-pools .dci-pchip-tg, [data-el=dates] .dci-pchip-tg')].filter((c, i, a) => a.indexOf(c) === i)
-      .map(c => [c.querySelector('.dci-chip-main').textContent.replace(/\\s+/g, ' ').trim(), c.classList.contains('dci-pchip-sugg')])"""
+      .map(c => [c.querySelector('.dci-chip-main') && __chipText(c.querySelector('.dci-chip-main')).replace(/\\s+/g, ' ').trim(), c.classList.contains('dci-pchip-sugg')])"""
     BOX = "(() => { const b = document.querySelector('[data-f=work-groups-pool]'); return b ? [b.checked, b.closest('label').textContent.replace(/\\s+/g, ' ').trim()] : null; })()"
     works = lambda tg: [x for x in tg if x[0].startswith('Work ')]
     perf = lambda pg: [c for c in cells(pg).get('performance', []) if c[0].startswith('Session A')]
@@ -794,8 +794,8 @@ def case_workgroups():
             pg.fill('[data-f=pf-bm]', '06')
             pg.click('[data-act=pool-save]')
             pg.wait_for_timeout(300)
-            d_id = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => /Session A/.test(c.textContent)).dataset.id")
-            w_id = pg.evaluate("[...document.querySelectorAll('.dci-pchip-tg')].find(c => /Work One/.test(c.textContent)).dataset.id")
+            d_id = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => /Session A/.test(__chipText(c))).dataset.id")
+            w_id = pg.evaluate("[...document.querySelectorAll('.dci-pchip-tg')].find(c => /Work One/.test(__chipText(c))).dataset.id")
             pg.drag_and_drop(f'.dci-pchip-date[data-id="{d_id}"]', '[data-dmdrop=performance]')
             pg.wait_for_timeout(300)
             cell = pg.evaluate("[...document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell')].find(c => /Session A/.test(c.textContent)).dataset.id")
@@ -1094,6 +1094,124 @@ def case_dateorder3121():
             pg.close()
             ctx.close()
         b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_pools3239():
+    """Credits Importer 3.239.0 (collected items Z-POOLCOMPACT, Z-MASTERONE, Z-DATEFORMPOP, Z-INFOTIP).
+    A) The chips of the date pool short (S592, S593): the symbol of the date group ("🎙️1"), a period "2025-06-23/24", the number as a
+       badge (its tooltip: on which levels; the whole name for screen readers); "Words" (⚙ Appearance): the word again.
+    B) Two media: "+ new track group → all media" makes "Medium 1 · CD", "Medium 2 · CD" – the chips "💿 1", "💿 2" (one format: none
+       shown) with the number of tracks as a badge.
+    C) Mastering and Remastering one column, halved (S595): Mastering above, "↻ Remastering" below; a date dropped below is the
+       remastering's.
+    D) The form of a date in a small window (S596) at "＋ New": "Dates & tracks" folded stays folded; Esc cancels and the focus is on
+       "＋ New" again; ✕ too; a date saved there is in the pool.
+    E) The help of the matrix (S597): ⓘ shows its own tooltip on the keyboard's focus, in paragraphs; Esc closes it; the date form's
+       help behind ⓘ in the window (no paragraph below the form).
+    F) The counts of "Dates & tracks" short ("2 · 2 · 1", the words in the tooltip, S594) – folded, at the end of the track pool's line."""
+    import re
+    import zooid
+    zooid.setup()
+    media0 = H.MEDIA
+    H.MEDIA = [4, 6]
+    results = []
+    CHIPS = """[...document.querySelectorAll('.dci-pools-body .dci-pchip-date .dci-chip-main, .dci-pools-kept .dci-pchip-date .dci-chip-main')].map(b => ({
+      text: b.textContent.replace(/\\s+/g, ' ').trim(), aria: b.getAttribute('aria-label'), n: (b.querySelector('.dci-chip-n') || {}).textContent,
+      tip: (b.querySelector('.dci-chip-n') || { title: '' }).title, pale: !!b.querySelector('.dci-chip-n0'), emo: [...b.querySelectorAll('.dci-pemo')].map(e => e.getAttribute('aria-label')) }))"""
+    TGS = """[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg .dci-chip-main, .dci-pools-kept .dci-pchip-tg .dci-chip-main')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())"""
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            settle(pg)
+            if pg.get_attribute('.dci-pools-toggle', 'aria-expanded') != 'true':
+                pg.click('.dci-pools-toggle'); pg.wait_for_timeout(300)
+            pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            if pg.get_attribute('.dci-pools-toggle', 'aria-expanded') != 'true':
+                pg.click('.dci-pools-toggle'); pg.wait_for_timeout(300)
+            # A)
+            a0 = pg.evaluate(CHIPS)
+            print('A) Chips:', a0)
+            results.append(len(a0) >= 2 and all(c['emo'] == ['Performance'] for c in a0) and any('2025-06-25' in c['text'] for c in a0)
+                           and any(re.search(r'2025-06-23/24\b', c['text']) for c in a0) and not any('(month)' in c['text'] or 'Performance' in c['text'] for c in a0)
+                           and all(c['n'] is not None and c['aria'].startswith('Performance') and re.search(r'– \d+ rows?$', c['aria']) for c in a0)
+                           and all((c['n'] == '0') == c['pale'] for c in a0) and any(c['n'] != '0' for c in a0)
+                           and all(('on recordings' in c['tip'] or 'on the release' in c['tip']) if c['n'] != '0' else c['tip'].startswith('No relationship') for c in a0))
+            H.open_settings(pg, 'appearance')
+            pg.click('[data-act=emoji-mode][data-mode=text]'); pg.wait_for_timeout(400)
+            a1 = pg.evaluate(CHIPS)
+            pg.click('[data-act=emoji-mode][data-mode=emoji]'); pg.wait_for_timeout(400)
+            print('   Wörter:', [c['text'] for c in a1])
+            results.append(bool(a1) and all(c['text'].startswith('Performance') and not c['emo'] for c in a1))
+            pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            # B)
+            pg.select_option('[data-f=tg-new-pick]', 'all'); pg.wait_for_timeout(300)
+            bb = pg.evaluate(TGS)
+            print('B) Track-Chips:', bb)
+            results.append('💿1 4' in bb and '💿2 6' in bb and 'Tracks 6–10 5' in bb)
+            # C)
+            mc = pg.evaluate("""(() => { const s = document.querySelector('.dci-dm-colsplit'); if (!s) return null;
+              const cols = [...s.querySelectorAll(':scope > .dci-dm-col')]; const r = cols.map(c => c.getBoundingClientRect());
+              return { keys: cols.map(c => c.dataset.dmcol), heads: cols.map(c => c.querySelector('.dci-dm-colhead').textContent.replace(/\\s+/g, ' ').trim()),
+                stacked: r.length === 2 && r[1].top >= r[0].bottom - 1 && Math.abs(r[0].left - r[1].left) < 2,
+                ncols: getComputedStyle(document.querySelector('.dci-dm-grid')).getPropertyValue('--dm-cols').trim(),
+                tops: document.querySelectorAll('.dci-dm-grid > .dci-dm-col, .dci-dm-grid > .dci-dm-colsplit').length }; })()""")
+            first = pg.evaluate("document.querySelector('.dci-pools-body .dci-pchip-date').dataset.id")
+            src = pg.locator(f'.dci-pools-body .dci-pchip-date[data-id="{first}"]').bounding_box()
+            tgt = pg.locator('[data-dmdrop=remastering]').bounding_box()
+            pg.mouse.move(src['x'] + src['width'] / 2, src['y'] + src['height'] / 2); pg.mouse.down()
+            for k in range(1, 11):
+                pg.mouse.move(src['x'] + (tgt['x'] + tgt['width'] / 2 - src['x']) * k / 10, src['y'] + (tgt['y'] + tgt['height'] / 2 - src['y']) * k / 10); pg.wait_for_timeout(30)
+            pg.mouse.up(); pg.wait_for_timeout(300)
+            low = pg.evaluate("document.querySelectorAll('.dci-dm-colsplit .dci-dm-half-low .dci-dm-cell').length")
+            print('C) Mastering:', mc, '| unten abgelegt:', low)
+            results.append(bool(mc) and mc['keys'] == ['mastering', 'remastering'] and mc['heads'][0].startswith('Mastering') and mc['heads'][1].startswith('↻ Remastering')
+                           and mc['stacked'] and int(mc['ncols']) == mc['tops'] and low == 1)
+            # E) the matrix's help
+            pg.focus('.dci-dm-help1 .dci-infotip'); pg.wait_for_timeout(200)
+            e0 = pg.evaluate("(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden ? [t.querySelectorAll('p').length, t.textContent.slice(0, 40), t.getBoundingClientRect().width > 100] : null; })()")
+            inline = pg.locator('[data-el=dm-help-full]').count()
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+            e1 = pg.evaluate("(() => { const t = document.getElementById('dci-infotip'); return !t || t.hidden; })()")
+            print('E) Tooltip:', e0, '| inline:', inline, '| Esc:', e1)
+            results.append(bool(e0) and e0[0] >= 3 and e0[1].startswith('① Drag') and e0[2] and inline == 0 and e1)
+            # F) + D) folded, the pools kept
+            if not pg.is_checked('[data-f=pools-keep]'):
+                pg.check('[data-f=pools-keep]')
+            pg.click('.dci-pools-head .dci-pools-fold'); pg.wait_for_timeout(400)
+            f0 = pg.evaluate("""(() => { const h = document.querySelector('.dci-pools-head'); const c = h.querySelector('.dci-pools-count');
+              const tb = document.querySelector('.dci-pools-kept .dci-tracks-bar'); const hr = h.getBoundingClientRect(), tr = tb.getBoundingClientRect();
+              return { text: c ? c.textContent.trim() : null, title: c ? c.title : '', sameLine: hr.top < tr.bottom && hr.bottom > tr.top, right: hr.left >= tr.right - 2 }; })()""")
+            print('F) Zähler:', f0)
+            results.append(bool(re.fullmatch(r'\d+ · \d+ · \d+', f0['text'] or '')) and 'dates' in f0['title'] and 'track groups' in f0['title'] and f0['sameLine'] and f0['right'])
+            n0 = pg.evaluate("document.querySelectorAll('.dci-pools-kept .dci-pchip-date').length")
+            pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]'); pg.wait_for_timeout(400)
+            d0 = pg.evaluate("""(() => { const p = document.querySelector('[data-el=form-pop]'); const a = document.querySelector('.dci-pools-kept [data-act=pool-new]');
+              if (!p) return null; const r = p.getBoundingClientRect(), q = a.getBoundingClientRect();
+              return { body: !!document.querySelector('.dci-pools-body'), focus: document.activeElement && document.activeElement.dataset.f, near: Math.abs(r.top - q.bottom) < 12 || Math.abs(r.bottom - q.top) < 12,
+                fixed: getComputedStyle(p).position, tip: !!p.querySelector('.dci-formpop-head .dci-infotip'), para: [...p.querySelectorAll('.dci-sub')].some(x => /As in MusicBrainz/.test(x.textContent)), x: !!p.querySelector('.dci-formpop-x') }; })()""")
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            d1 = pg.evaluate("[!!document.querySelector('[data-el=form-pop]'), document.activeElement && document.activeElement.dataset.act, !!document.querySelector('.dci-pools-body')]")
+            pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]'); pg.wait_for_timeout(300)
+            pg.click('[data-el=form-pop] .dci-formpop-x'); pg.wait_for_timeout(300)
+            d2 = pg.locator('[data-el=form-pop]').count()
+            pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]'); pg.wait_for_timeout(300)
+            pg.fill('[data-el=form-pop] [data-f=pf-by]', '1999')
+            pg.click('[data-el=form-pop] [data-act=pf-copy]')
+            pg.click('[data-el=form-pop] [data-act=pool-save]'); pg.wait_for_timeout(400)
+            d3 = [pg.locator('[data-el=form-pop]').count(), pg.evaluate("document.querySelectorAll('.dci-pools-kept .dci-pchip-date').length")]
+            print('D) Fenster:', d0, '| Esc:', d1, '| ✕:', d2, '| gespeichert:', d3)
+            results.append(bool(d0) and not d0['body'] and d0['focus'] == 'pf-by' and d0['near'] and d0['fixed'] == 'fixed' and d0['tip'] and not d0['para'] and d0['x']
+                           and d1 == [False, 'pool-new', False] and d2 == 0 and d3 == [0, n0 + 1])
+            print('Fehler:', errs)
+            results.append(not errs)
+            b.close()
+    finally:
+        H.MEDIA = media0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

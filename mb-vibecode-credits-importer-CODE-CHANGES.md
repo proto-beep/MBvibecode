@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.238.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.239.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,17 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.239.0 · 2026-11-28
+
+- S592: `poolChipMainHtml`, `tgChipMainHtml` (new) – the buttons of the pools' chips; `poolChipNameHtml` (the group's word → `POOL_SYMBOLS`, `poolDatePhoto` for 📷), `poolUsageText` (the badge's tooltip by level), `tgMediaOf`, `tgChipNameHtml`, `mixedFormats` (a medium "💿 1"); `setEmojiText` renders the pools again.
+- S593: `formatDateShort` (ISO 8601 with the end shortened); `poolChipNameHtml` leaves `date.lcdMonth` / `date.lcdYear` out.
+- S594: `renderDates` – `summaryHtml` (`.dci-pools-count`, the words in its title), the class `dci-tray-end` (CSS: the dates' column a line of its own, the track pool's column and the head in the next).
+- S595: `matrixHtml` – `colHtml(g, half)`, `.dci-dm-colsplit` with two `.dci-dm-col.dci-dm-half` (`data-dmcol` mastering / remastering, as before); `dm.dropRemaster`.
+- S596: `formPopHtml`, `formPopAnchor`, `fitFormPop` (fixed to the window, placed again in a frame loop while open), `closeFormPop`; `S.formPopFrom` set by pool-new, pool-edit, date-to-pool, wdate-to-pool, tg-new, tg-edit, `newTrackGroupFrom(value, from)`; `poolsOpen` no longer opens for a form; Escape; one form at a time.
+- S597: `infoTipHtml`, `infoTipShow`, `infoTipHide`, `infoTipOver`, `infoTipOut`, `infoTipScroll` (`#dci-infotip`, in `DARK_WIN_ROOTS`); `case 'infotip'`; Escape closes it first; `matrixHtml` and `formPopHtml` use it, `poolFormHtml` leaves the paragraph `date.formHint` out.
+- Texts: `pools.useAt.*`, `pools.useWorks`, `pools.useNone`, `date.formNew`, `date.formHelp`, `dm.dropRemaster`, `ms.3.239.0` (en, de, es, fr).
+- Tests: `case_pools3239` (t_dates_matrix.py); `case_poolbar` (t_ui_head.py) expects the window with S596; `case_ui3237` (t_ui_view.py) with S597 off; harness `CHIP_TEXT_INIT` (`window.__chipText`: a chip's text as before, from its aria-label) for the cases written before.
 
 ## Import 3.238.0 · 2026-11-28
 

@@ -1291,7 +1291,16 @@ def new_context(browser):
         ctx.add_init_script(script=f'({NO_ANIM_INIT})({json.dumps(NO_ANIM_CSS)})')
     install_routes(ctx)
     add_mapping(ctx)
+    ctx.add_init_script(script=CHIP_TEXT_INIT)
     return ctx
+
+
+# [3.239.0] (Z-POOLCOMPACT, S592, S593) the chips of the pools are short ("🎙️1 · 2016-05-27/28 5"); their whole text is their aria-label
+# ("Performance 1 · 2016-05-27 – 2016-05-28 – 5 rows"). The cases written before read the text as it was ("Performance 1 · 2016-05-27 –
+# 2016-05-28 5 rows") with window.__chipText(chip or its button) – in every page of a context, also after a reload
+CHIP_TEXT_INIT = ("""window.__chipText = (el) => { const b = el.matches('.dci-chip-main') ? el : el.querySelector('.dci-chip-main');
+  const l = b && b.getAttribute('aria-label'); if (!l) return el.textContent;
+  const old = l.replace(/ – (\\d+ (?:rows?|tracks?))$/, ' $1'); return b === el ? old : el.textContent.replace(b.textContent, ' ' + old + ' '); };""")
 
 
 # ((3.77.0, review) every error of a page in this run of a case: caserun does not run a case again that had one)
