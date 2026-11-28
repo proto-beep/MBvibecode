@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-11-28 | 3.238.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
 | 2026-11-26 | 3.224.0 – 3.230.0 | 1.25.0 |
 | 2026-11-25 | 3.218.0 – 3.223.0 | 1.24.0 |
@@ -165,6 +166,20 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-11-28
+
+### Import 3.238.0
+
+**Several links of one source: the one with the most relationships, no question – and "+ ↗" opens what is imported; "Bass [Basses]" asks which bass; dedications in titles that are none.**
+
+- **Several linked pages of one source** (rule S591): each read and counted, the one with the most relationships (credits and companies) imported – no dialog; the log says which; another one via "Source ▾ → Import from another linked source …".
+- **"+ ↗" opens the source of the import** (rule S590): the page the import loads (the source chosen for the release, else the order of the sources – digital: Bandcamp first), as soon as it is chosen; until 3.237.0 the first link (Discogs).
+- **"Bass [Basses]"** (rule S585): the detail only repeats the instrument – the question which bass asks (one answer for all); one person alone: role credit "basses"; several people: none. "Double Basses" → double bass, "Electric Basses" → electric bass guitar.
+- **"electric Organ" → "electric organ"** (rule S588): a word MusicBrainz also writes small is small in a role credit.
+- **Signs after a track's length** (rule S589): "(12:36)°", "(6:29) __" taken off, the line a track line; "°" may be a misread "*" (its footnote); footnotes without a credit and signs listed with the lines left out.
+- **Dedications in titles** (rules S586, S587): "A Fire for Reimagining the World" is none (an article after the first word); one without an entry of exactly that name folded as "possible dedication?"; "✕ leave out" beside "Dedication | Tribute".
+- **Tests:** cases plural3238 (smoke/t_mapping.py), trackmark3238 (smoke/t_sources_bandcamp.py), ded3238 (smoke/t_notes_companies.py), links3238 (smoke/t_sources.py); links, tracksfit and adapter run with S591 off (the dialog).
 
 ## 2026-11-27
 

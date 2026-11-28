@@ -3241,4 +3241,32 @@ def case_ocr3225():
 
 
 
+def case_trackmark3238():
+    """Credits Importer 3.238.0 (collected item Z-TRACKMARK; rule S589; S500, S533): the back cover of Ljudkamrater as the text recognition
+    reads it (smoke/data/ljocr3225.json): "01 KHALIVERA (6:29) __", "02 NIGHT FLOWER CODEX (12:36)°".
+    A) Both lines are the tracks' lines – no line "not recognized"; the stroke and the "°" (no footnote with it) are listed with the lines left
+       out ("trackDirt", "trackMark").
+    B) With the footnote as on the cover ("* BE GLAD FOR THE SONG HAS NO ENDING"): "°" read as a misread "*" – the note left out as a footnote,
+       no "trackMark".
+    C) S589 off: both lines not recognized (as until 3.237.0)."""
+    D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'ljocr3225.json'), encoding='utf-8'))
+    L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'lj3223.json'), encoding='utf-8'))
+    text = '\n\n'.join(D['blocks'])
+    note = text.replace('02 NIGHT FLOWER CODEX (12:36)°\n', '02 NIGHT FLOWER CODEX (12:36)°\n* BE GLAD FOR THE SONG HAS NO ENDING\n')
+    tl = lambda xs: [x for x in xs if 'KHALIVERA' in str(x) or 'NIGHT FLOWER' in str(x) or 'BE GLAD' in str(x)]
+    results = []
+    with sync_playwright() as p:
+        H.attr(9596, 'tape', 14, 14)
+        o = bc3222(p, L['url'], text, '', titles=L['titles'], media_format='12" Vinyl')
+        print('A)', tl(o['unrec']), tl(o['ign']))
+        results.append(not tl(o['unrec']) and ['01 KHALIVERA (6:29) __', 'trackDirt'] in o['ign'] and ['02 NIGHT FLOWER CODEX (12:36)°', 'trackMark'] in o['ign'] and not o['errs'])
+        o2 = bc3222(p, L['url'], note, '', titles=L['titles'], media_format='12" Vinyl')
+        print('B)', tl(o2['unrec']), tl(o2['ign']))
+        results.append(not tl(o2['unrec']) and ['* BE GLAD FOR THE SONG HAS NO ENDING', 'footnote'] in o2['ign'] and not any(x[1] == 'trackMark' for x in o2['ign']))
+        o3 = bc3222(p, L['url'], text, '', titles=L['titles'], media_format='12" Vinyl', off=['S589'])
+        print('C)', tl(o3['unrec']))
+        results.append(len(tl(o3['unrec'])) == 2)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

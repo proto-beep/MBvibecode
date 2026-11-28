@@ -2272,4 +2272,71 @@ def case_rgsources3214():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_links3238():
+    """Credits Importer 3.238.0 (collected items Z-LINKAUTO, Z-SRCTABORDER; rules S591, S590): a release linked to three Discogs releases –
+    1234, 1240 (more credits) and 999 (Discogs does not have it).
+    A) "+ ↗" before the dashboard is open: no dialog – each read and counted, Discogs 1240 (the most relationships) imported, the log says so;
+       nothing remembered for the release; the background tab opens Discogs 1240, the page the import took (GM_openInTab).
+    B) S590 off: the tab opens the first link at once (Discogs 1234), whatever the import takes.
+    C) S591 off: the dialog that compares them (3.24.0)."""
+    dg = H.discogs_release()
+    more = dict(dg, id=1240, title='Testalbum (deluxe)')
+    more['extraartists'] = dg['extraartists'] + [{'name': 'Keys Guy', 'anv': '', 'role': 'Piano', 'tracks': '', 'id': 3003, 'join': ''},
+                                                 {'name': 'Guitar Guy', 'anv': '', 'role': 'Mandolin', 'tracks': '', 'id': 3002, 'join': ''}]
+    H.DG_API['/releases/1240'] = more
+    H.DG_API['/releases/999'] = None
+    orig_ws = H.ws_release
+
+    def ws(full=False):
+        d = orig_ws(full)
+        d['relations'] += [{'target-type': 'url', 'type': 'discogs', 'url': {'resource': 'https://www.discogs.com/release/1240'}},
+                           {'target-type': 'url', 'type': 'discogs', 'url': {'resource': 'https://www.discogs.com/release/999'}}]
+        return d
+    H.ws_release = ws
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    SOURCE = "document.querySelector('[data-el=source]').innerText.replace(/\\s+/g, ' ').slice(0, 40)"
+    TABS = "(window.__gmTabs || []).map(t => t[0]).concat(window.__o || []).filter(Boolean)"
+    results = []
+
+    def run(p, off):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        pg.evaluate("window.__o = []; window.open = (u) => { window.__o.push(u); return null; }")
+        pg.evaluate("document.getElementById('dci-open-src').click()")
+        return b, pg, errs
+
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = run(p, [])
+            H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 90)
+            pg.wait_for_timeout(500)
+            src = pg.evaluate(SOURCE)
+            auto = [x for x in pg.evaluate(LOGS) if 'linked Discogs pages' in x]
+            tabs = pg.evaluate(TABS)
+            kept = pg.evaluate("localStorage.getItem('dci-source-pick')")
+            dlg = pg.evaluate("!!document.querySelector('[data-el=links]:not([hidden]) .dci-link-opt')")
+            print('A)', src, '|', auto, '|', tabs, '| gemerkt:', kept, '| Dialog:', dlg, errs)
+            results.append('Discogs 1240' in src and len(auto) == 1 and 'Discogs 1240 taken' in auto[0] and tabs == ['https://www.discogs.com/release/1240']
+                           and kept is None and not dlg and not errs)
+            b.close()
+            b, pg, errs = run(p, ['S590'])
+            H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 90)
+            tabs2 = pg.evaluate(TABS)
+            print('B) S590 off:', tabs2)
+            results.append(tabs2 == ['https://www.discogs.com/release/1234'])
+            b.close()
+            b, pg, errs = run(p, ['S591'])
+            pg.wait_for_selector('[data-el=links]:not([hidden])', timeout=30000)
+            print('C) S591 off: Dialog da')
+            results.append(True)
+            b.close()
+    finally:
+        H.ws_release = orig_ws
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

@@ -103,6 +103,15 @@
     "t_sources.py": {
       "supptable3148": [
         "S575"
+      ],
+      "links": [
+        "S591"
+      ],
+      "tracksfit": [
+        "S591"
+      ],
+      "adapter": [
+        "S591"
       ]
     }
   }

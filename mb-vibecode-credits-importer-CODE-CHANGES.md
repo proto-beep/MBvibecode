@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.237.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.238.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,18 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.238.0 · 2026-11-28
+
+- S585: `joinDetail` – the singular of "-sses/-xes/-ches/-shes/-zzes" too; `mapRoleInner` – `sameWord` (a detail whose `joinDetail` with the base is the base) counts as restated (consumed), the plural as written kept in `res.pluralDetail`; the row takes `pluralDetail`; `applyPluralDetails` (new, after `applyImprovComposers`): one artist alone with the role (`norm(raw)`) → `roleCredit` the plural in lower case (`pluralCredit`).
+- S586: `DED_FOR_STOP` (the stop list of S107, now a constant, used by both), `dedTitlePhrase` (new) in the title branch of `findDedications`; `dedMaybe` (new) – a suggestion from a title (`fromTitle`, `fromTrackTitle` now kept by `dedSuggest`) without hits, not searched, not opened: folded (`.dci-dedmaybe`, `data-act="ded-maybe-open"` → `x.open`); the open items leave it out.
+- S587: `renderDedBox` – "✕ leave out" in `.dci-dedkindrow` beside the kind switch.
+- S588: `caseWord`, `lowerWord` – a word in `vocab.lower` (or `GENERIC_WORDS`) stays small even when `vocab.proper` has it.
+- S589: `COVER_TRACK_DUR0` / `COVER_TRACK_DUR2`, `COVER_TRACK_DUR` now `{ test, re }` by the rule; `coverLines3223` – `trackOf` notes `dirt`; S500's block: dirt taken off (`trackDirt`), "°º˚" also find notes with "*", a mark without a note listed (`trackMark`), all signs taken off.
+- S590: `openSourceTab` – nothing imported yet: `S.srcTabPending`, `launcher.srcSoon`; `srcTabFor(link)` (new) opens the link's page (companion, else `GM_openInTab` in the background, else a new tab) from `startImport` once the link is known (none: `launcher.srcNone`).
+- S591: `autoPickLink(links)` (new): each link read (`source.release`, Bandcamp without track pages) and counted as in `chooseLink`, the most credits + companies taken, `log.linkAuto`; `startImport` uses it instead of `chooseLink` (not remembered).
+- Texts: `dedbox.maybe`, `dedbox.maybeFrom`, `dedbox.maybeTitle`, `launcher.srcSoon`, `links.autoBusy`, `log.linkAuto`, `ignored.why.trackMark`, `ignored.why.trackDirt` (en, de, es, fr).
+- Tests: `case_plural3238` (t_mapping.py), `case_trackmark3238` (t_sources_bandcamp.py), `case_ded3238` (t_notes_companies.py), `case_links3238` (t_sources.py); `rules_off_cases.json`: links, tracksfit, adapter with S591 off; `case_srcbtn3184` reads `__gmTabs` too.
 
 ## Import 3.237.0 · 2026-11-27
 

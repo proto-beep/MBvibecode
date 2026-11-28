@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.237.0
+// @version      3.238.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.237.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.237.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.238.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.238.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.237.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.238.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -920,6 +920,9 @@
       "dedbox.pickTitle": "This entry – on the level chosen",
       "dedbox.dismiss": "leave out",
       "dedbox.dismissTitle": "Leave this suggestion out (for this release)",
+      "dedbox.maybe": "possible dedication?",
+      "dedbox.maybeFrom": "(from {where}; no entry of exactly that name in MusicBrainz)",
+      "dedbox.maybeTitle": "Found in a title, but MusicBrainz has no entry of exactly that name – maybe part of the title. A click shows the fields to add it",
       "dedbox.leftOut": "Left out:",
       "dedbox.place": "“{phrase} {name}”: a place of this release – MusicBrainz has no dedication to a place (a note only)",
       "dedbox.back": "back",
@@ -2916,6 +2919,11 @@
       "launcher.src": "+ ↗",
       "launcher.srcTitle": "Open the dashboard and, with it, the source of the import – the one loaded, else the first linked to the release – in a background tab",
       "launcher.srcNone": "No Discogs or Bandcamp link at this release.",
+      "launcher.srcSoon": "The source opens in a background tab as soon as the import has chosen it …",
+      "links.autoBusy": "{n} linked {src} pages: counting their relationships …",
+      "log.linkAuto": "{n} linked {src} pages: {link} taken – the most relationships ({rels}); another: Source ▾ → Import from another linked source …",
+      "ignored.why.trackMark": "a sign after a track's length without a footnote (a footnote sign or a misreading; taken off)",
+      "ignored.why.trackDirt": "dirt or a stroke after a track's length (taken off)",
       "launcher.srcOpened": "Opened in the background: {url}",
       "log.srcTabOpened": "Source opened in a background tab: {url}",
       "launcher.ocrTitle": "Import the credits from the cover art: the release's images, your own files or addresses are read first – their text is then the source; Discogs or Bandcamp can be added as a source",
@@ -6216,6 +6224,13 @@
     { id: 'S582', where: 'toolbarTidyHtml (buildOverlay), renderMediumFilter (media-btn, mediaShort), renderSortBox, CSS (.dci-tb2)', note: 'Layout (3.237.0; collected item Z-TOOLBARTIDY): the toolbar above the entries in two groups with a heading column – "For all rows" (Level · Media · Role credits · Artist credits: what changes the rows) and "Show" (Works · Order · Medium · the filters · the legend small at the end: what only filters or orders); every control 28 px high, the labels grey without a colon, the credit actions a pair of buttons ("as on Discogs | clear"), the two filters switch chips (✓ and coloured when on), "Choose media …" with its text one button "Media: all · release level ▾". Switched off: the toolbar as until 3.236.0' },
     { id: 'S583', where: 'matrixHtml (dm-help-more), dmPendingHtml, renderDates (the folded line)', note: 'Layout (3.237.0; collected item Z-DMHINT): the help above the date matrix one line – "Drag dates into columns, track groups onto dates." –, the rest (where a drop adds or replaces, ⇧ Shift, ↶, picking with ⠿) behind ⓘ; what the yellow, dashed dates mean says the status at "Apply" while there are any: "3 suggestions not applied yet" (gone once applied). Switched off: the help in four lines (as until 3.236.0)' },
     { id: 'S584', where: 'renderDates (poolCountsWas, .dci-poolflash)', note: 'Layout (3.237.0; collected item Z-POOLFLASH): a date or a track group that comes into a folded pool (or the pools folded with "Dates & tracks") – its number lights up for a moment; folding stays possible at any time. Switched off: no light' },
+    { id: 'S585', where: 'joinDetail (one), mapRoleInner (sameWord, plural), applyPluralDetails', note: 'Discogs (3.238.0; collected item Z-PLURALDETAIL): a detail that is only the role\'s own word again, in the plural or singular – "Bass [Basses]", "Guitar [Guitars]" – is said, no detail of its own: the row asks as for the plain word (S005: Q001, Q002 …, one answer for all). Its plural is the role credit when one person alone has the role on the release (several basses: "basses"); several people with it: the plural means them, no role credit. Plurals in "-es" after s, x, ch, sh are read as their singular too ("Double Basses" → double bass, "Electric Basses" → electric bass guitar). Switched off: "[Basses]" a detail of its own, no question, "basses" read as "basse"' },
+    { id: 'S586', where: 'DED_FOR_STOP, dedTitlePhrase, findDedications (title), dedMaybe, renderDedBox (ded-maybe-open), yellItems', note: 'Dedications (3.238.0; collected item Z-DEDTITLEPHRASE): "for …" in a title is no name when the stop words of sentences (S107: "the", "a", "you", "promotion" …) begin it, or an article or possessive follows its first word ("Social Justice – A Fire for Reimagining the World", "Saving Our Planet", "Building a Bridge"). A dedication from a title with no entry of exactly that name in MusicBrainz is folded – "▸ possible dedication? “for …”" with "✕ leave out" – and opened by a click; it is no open item. Switched off: such a title gives the dedication, shown open' },
+    { id: 'S587', where: 'renderDedBox (.dci-dedkindrow)', note: 'Dedications (3.238.0; collected item Z-DEDLEAVEOUT): "✕ leave out" of a suggestion of the box "Dedications & tributes" beside "Dedication | Tribute", not at the end below the fields. Switched off: at the end' },
+    { id: 'S588', where: 'caseWord, lowerWord', note: 'Role credits (3.238.0; collected item Z-CREDITCASE2; S052): a word MusicBrainz writes in lower case in one of its instrument names is generic – written small in a role credit – also when another of its names writes it with a capital ("electric Organ" → "electric organ"); only words it never writes small stay as it writes them ("Hammond", "Rhodes"). Switched off: one name with a capital made the word a proper name' },
+    { id: 'S589', where: 'COVER_TRACK_DUR2, coverLines3223 (trackOf dirt, footnote marks)', note: 'Texts (3.238.0; collected item Z-TRACKMARK; S500, S533): a sign after a track\'s length on a cover – footnote signs (* ° º ˚ † ‡ § # ¹ ² ³) and dirt or strokes (_ ~ ·), as the text recognition reads them ("02 NIGHT FLOWER CODEX (12:36)°", "01 KHALIVERA (6:29) __") – is taken off: the line is the track\'s line (left out as a title, as without the sign). "°", "º", "˚" are often a misread "*": a note beginning with "*" belongs to them too. A footnote without a credit is left out as such ("* BE GLAD FOR THE SONG HAS NO ENDING"); a sign without a footnote and dirt are listed with the lines left out ("a sign after the length …"). Switched off: only * † ‡ ° taken off where a note has the same sign, the line with "°" or "__" not recognized' },
+    { id: 'S590', where: 'openSourceTab, srcTabFor, startImport', note: 'Release editor (3.238.0; collected item Z-SRCTABORDER; Z-SRCTABBTN, Z-SRCARROW): "+ ↗" (the source in a background tab) opens the page the import loads – the source chosen for this release, else the first of the order of the sources for physical or digital media (digital: Bandcamp first), of several pages of it the one taken (S591) –, opened as soon as the import has chosen it. Before: the first link of the release (Discogs before Bandcamp), whatever the import took' },
+    { id: 'S591', where: 'autoPickLink, startImport', note: 'Sources (3.238.0; collected item Z-LINKAUTO): several linked pages of the source to import (two Discogs releases …): each read and counted, the one with the most relationships (credits and companies) taken – no question; of the same number the first. Tracks that differ from MusicBrainz\'s are said in the log. Not remembered: "Source ▾ → Import from another linked source …" takes another (and remembers it for the release). Switched off: the dialog that compares them (3.24.0)' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -6928,7 +6943,10 @@
   const siteKey = (x) => String(x || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
   const MADE_IN_YEAR = /^made\s+in\s+\p{Lu}[^.;]{1,60}?,?\s+((?:19|20)\d{2})\.?$/iu;
   // [Z-OCRSECTIONS] (3.225.0, S533) a track line of a cover: number, title, length, a mark (the text recognition writes "°", "__")
-  const COVER_TRACK_DUR = /^\s*(\d{1,3})[.)]?\s+(.+?)\s*\(\s*\d{1,2}:\d{2}(?::\d{2})?\s*\)\s*([*†‡°]+)?[\s_]*$/u;
+  const COVER_TRACK_DUR0 = /^\s*(\d{1,3})[.)]?\s+(.+?)\s*\(\s*\d{1,2}:\d{2}(?::\d{2})?\s*\)\s*([*†‡°]+)?[\s_]*$/u;
+  // [Z-TRACKMARK] (3.238.0, S589) more signs after the length: footnote signs (* ° º ˚ † ‡ § # ¹ ² ³) and dirt or strokes (_ ~ ·)
+  const COVER_TRACK_DUR2 = /^\s*(\d{1,3})[.)]?\s+(.+?)\s*\(\s*\d{1,2}:\d{2}(?::\d{2})?\s*\)\s*([*†‡°º˚§#¹²³]+)?[\s_~·]*$/u;
+  const COVER_TRACK_DUR = { test: (t) => (ruleOn('S589') ? COVER_TRACK_DUR2 : COVER_TRACK_DUR0).test(t), get re() { return ruleOn('S589') ? COVER_TRACK_DUR2 : COVER_TRACK_DUR0; } };
   /** [Z-OCRSECTIONS] (3.225.0, S533) A title as the text recognition may read it: "1E" for "I E", "VEGAS" for "VEGA'S" – letters only. */
   const ocrKey = (x) => String(x || '').toLowerCase().replace(/[1|!l]/g, 'i').replace(/0/g, 'o').replace(/5/g, 's').replace(/[^a-z]/g, '');
   /**
@@ -6969,7 +6987,7 @@
     let offset = 0;
     for (const x of secs) {
       for (const k of x.tl) {
-        const m = lines[k].trim().match(COVER_TRACK_DUR);
+        const m = lines[k].trim().match(COVER_TRACK_DUR.re);
         let i = match(m[2]);
         if (i == null && nTracks) { const n = offset + Number(m[1]); if (n >= 1 && n <= nTracks) i = n - 1; }
         if (i == null) return null;
@@ -7648,6 +7666,11 @@
   /** [Z-DEDPLACE] (3.129.0, S214) Words set off with tildes ("~Namba~ ~Bears"~"): the words. */
   // ((review) only tildes tight against a word – "Scott ~ Carter ~ Smith" (names apart, S179) stays)
   const untilde = (t) => (ruleOn('S214') ? String(t || '').replace(/(^|[\s"“(])["“]?~+(?=[^\s~])([^~\n]*?[^\s~])["“”]?~+["“”]?(?=$|[\s"”),.;:!?])/gu, '$1$2') : String(t || ''));
+  // [Z-DED2] (3.71.0, S107) the words after "for" that begin no name ("for the …", "for you", "for promotion only" …); ([Z-DEDTITLEPHRASE]
+  // 3.238.0, S586) in titles too
+  const DED_FOR_STOP = /^(?:the|a|an|this|that|these|all|more|free|sale|promo\w*|promotion|radio|airplay|dj|djs|christmas|xmas|use|info|details|example|fun|life|ever|now|you|your|our|my|everyone|everybody|kids|children|beginners|today|tonight|only|review|reviewers|rental|internal|private|personal)\b/i;
+  /** [Z-DEDTITLEPHRASE] (3.238.0, S586) Words after "for" in a title that are no name: a stop word first, or an article or possessive after the first word. */
+  const dedTitlePhrase = (x) => ruleOn('S586') && (DED_FOR_STOP.test(String(x).trim()) || /^\S+[ \t]+(?:the|a|an|our|my|your|his|her|its|their|this|that|these|those)\b/iu.test(String(x).trim()));
   function findDedications(text, { title = false, titleKind = 'tribute', phrases = true } = {}) {
     const src = untilde(text);
     const out = [];
@@ -7710,7 +7733,7 @@
         if ((prev && /^\p{Lu}/u.test(prev[1]) && sent.trim().split(/\s+/).length > 1) || (m[1] !== m[1].toLowerCase() && sent.trim())) continue;
         const rest = src.slice(m.index + m[0].length);
         const after = DED_AFTER.exec(rest);
-        if (!after || /^(?:the|a|an|this|that|these|all|more|free|sale|promo\w*|promotion|radio|airplay|dj|djs|christmas|xmas|use|info|details|example|fun|life|ever|now|you|your|our|my|everyone|everybody|kids|children|beginners|today|tonight|only|review|reviewers|rental|internal|private|personal)\b/i.test(after[1])) continue;
+        if (!after || DED_FOR_STOP.test(after[1])) continue;
         if (after[1].includes(',')) continue;
         // [Z-EXCEPTC] (3.125.0, S199) "composed for the Roadburn Festival": a commission (COMMISSIONER_WORDS), no dedication
         if (ruleOn('S199') && after[1].toLowerCase().split(/[\s-]+/).some((w) => COMMISSIONER_WORDS.has(w))) continue;
@@ -7725,7 +7748,9 @@
     if (title) {
       // ((review) the last "For" of the title; a part after it in brackets, after ":" or a dash is left out)
       // ([Z-TRIBUTETITLE] 3.207.0, S406) also inside a bracket at the end: "If Ever You Would Leave Us (we play for Rollins)"
-      const m = new RegExp(String.raw`^.*\b(for|For|FOR)[ \t]+(${DED_NAME})[ \t]*(?:[(:\-–—].*|${ruleOn('S406') ? String.raw`[)\]][ \t]*` : '(?!)'})?$`, 'u').exec(src);
+      const m0 = new RegExp(String.raw`^.*\b(for|For|FOR)[ \t]+(${DED_NAME})[ \t]*(?:[(:\-–—].*|${ruleOn('S406') ? String.raw`[)\]][ \t]*` : '(?!)'})?$`, 'u').exec(src);
+      // [Z-DEDTITLEPHRASE] (3.238.0, S586) "A Fire for Reimagining the World", "Songs for the Road", "Music for You": no name
+      const m = m0 && !dedTitlePhrase(m0[2]) ? m0 : null;
       if (m && !out.length) add(titleKind, m[2], m[1], m.index + m[0].lastIndexOf(m[1]), 2);
       // [Z-TRIBUTEWORKS] (3.206.0, S402) a single word ("We Play For Rollins"): a surname – kept only for its works (runDedications)
       if (m && !out.length && ruleOn('S402') && /^\p{Lu}[\p{L}'’-]+$/u.test(m[2].trim())) {
@@ -8188,7 +8213,8 @@
     // ((review) a hyphen as a space, a plural as its singular: "Electric-Bass" + "bass", "Electric Keyboard" + "keyboards")
     const d = norm(detail).split(/[\s-]+/).filter(Boolean);
     const b = norm(base).split(/[\s-]+/).filter(Boolean);
-    const one = (w) => (w.length > 3 ? w.replace(/(?<=[^s])s$/, '') : w);
+    // ([Z-PLURALDETAIL] 3.238.0, S585) also the plurals in "-es" after s, x, ch, sh: "basses" → bass, "boxes" → box, "brushes" → brush
+    const one = (w) => (w.length > 3 ? (ruleOn('S585') ? w.replace(/(?<=ss|x|ch|sh|zz)es$/, '') : w).replace(/(?<=[^s])s$/, '') : w);
     for (let k = Math.min(d.length, b.length); k > 0; k--) {
       if (d.slice(-k).map(one).join(' ') === b.slice(0, k).map(one).join(' ')) return [...d.slice(0, d.length - k), ...b].join(' ');
     }
@@ -8500,8 +8526,13 @@
     // [Z-ASSISTBR] (3.140.0, S228) Discogs's "Recorded By [Recorded By A And B, Assisted By]": "Assisted By" is the attribute assistant,
     // the bracket that only says the role again with the names of others is no detail (no role credit)
     const restates = (m) => ruleOn('S228') && b.length > 3 && / by$/.test(b) && norm(m).startsWith(`${b} `);
-    const restated = (modsIn0 || []).filter(restates).map(norm);
-    const modsIn = (modsIn0 || []).filter((m) => !restates(m)).map((m) => {
+    // [Z-PLURALDETAIL] (3.238.0, S585) a detail that is only the role's own word again, in the plural or singular – "Bass [Basses]",
+    // "Guitar [Guitars]" –: said, no detail of its own (the question of the plain word asks, S005); its plural is the role credit of a
+    // person who alone has it on the release (applyPluralDetails)
+    const sameWord = (m) => ruleOn('S585') && b.length > 2 && !!norm(m) && joinDetail(m, b) === b;
+    const plural = (modsIn0 || []).find((m) => sameWord(m) && norm(m) !== b) || '';
+    const restated = (modsIn0 || []).filter((m) => restates(m) || sameWord(m)).map(norm);
+    const modsIn = (modsIn0 || []).filter((m) => !restates(m) && !sameWord(m)).map((m) => {
       if (ruleOn('S228') && /^\s*assist(?:ed|ing)(?:\s+by)?\s*$/i.test(String(m))) {
         stripped.set('assistant', norm(m));
         return 'assistant';
@@ -8556,6 +8587,7 @@
       res.base = plainBase;
       if (uncredited) res.notes = ['uncredited', ...res.notes];
       res.consumed = [...consumed, ...[...consumed].map((c) => stripped.get(c)).filter(Boolean)];
+      if (plural) res.pluralDetail = String(plural).trim();
       return res;
     };
     const has = (...xs) => {
@@ -8632,7 +8664,9 @@
     if (word.includes('-')) return word.split('-').map((part) => (part ? caseWord(part, vocab, keep) : part)).join('-');
     const generic = GENERIC_WORDS.has(w) || vocab.lower.has(w) || vocab.lower.has(w.replace(/e?s$/, ''))
       || (w.length >= 3 && [...vocab.lower].some((v) => v.length > w.length && v.startsWith(w)));
-    if (generic && !vocab.proper.has(w)) return w;
+    // [Z-CREDITCASE2] (3.238.0, S588) a word MusicBrainz writes small in one of its instruments ("electronic organ") is generic, also when
+    // another of its names writes it with a capital ("electric Organ" → electric organ); only words it never writes small stay proper
+    if (generic && (!vocab.proper.has(w) || (ruleOn('S588') && (vocab.lower.has(w) || GENERIC_WORDS.has(w))))) return w;
     if (vocab.proper.has(w)) return vocab.proper.get(w);
     return word;
   }
@@ -8689,6 +8723,8 @@
     const own = properSpelling(w, keep);
     if (own) return own;
     if (word.includes('-')) return word.split('-').map((part) => (part ? lowerWord(part, vocab, keep) : part)).join('-');
+    // ([Z-CREDITCASE2] 3.238.0, S588) a word MusicBrainz also writes small is generic: small
+    if (ruleOn('S588') && (vocab.lower.has(w) || GENERIC_WORDS.has(w))) return w;
     return vocab.proper.has(w) ? vocab.proper.get(w) : w;
   }
 
@@ -12339,7 +12375,7 @@
       const rawOf = (l) => P.rawOf.get(l) || l;
       const tc = (x) => String(x).toLowerCase().replace(/(^|[\s\-(/])(\p{L})/gu, (w, a, b) => a + b.toUpperCase());
       const upper = (t) => /\p{Lu}{2}/u.test(t) && t === t.toUpperCase() && (t.match(/\p{L}/gu) || []).length >= 6;
-      const TRACK_DUR = ruleOn('S533') ? COVER_TRACK_DUR : /^\s*(\d{1,3})[.)]?\s+(.+?)\s*\(\s*\d{1,2}:\d{2}(?::\d{2})?\s*\)\s*([*†‡]+)?\s*$/u;
+      const TRACK_DUR = ruleOn('S533') ? COVER_TRACK_DUR.re : /^\s*(\d{1,3})[.)]?\s+(.+?)\s*\(\s*\d{1,2}:\d{2}(?::\d{2})?\s*\)\s*([*†‡]+)?\s*$/u;
       const trackOf = (t) => {
         const m = String(t).match(TRACK_DUR);
         if (!m || !P.resolveTitles) return null;
@@ -12348,7 +12384,8 @@
         if (!(res && res.indexes && res.indexes.size === 1 && !(res.unresolved || []).length)) {
           try { res = P.resolveTitles([tc(m[2])]); } catch (e) { res = null; }
         }
-        return res && res.indexes && res.indexes.size === 1 && !(res.unresolved || []).length ? { i: [...res.indexes][0], mark: m[3] || '', title: m[2] } : null;
+        return res && res.indexes && res.indexes.size === 1 && !(res.unresolved || []).length
+          ? { i: [...res.indexes][0], mark: m[3] || '', title: m[2], dirt: ruleOn('S589') && /\)\s*[*†‡°º˚§#¹²³]*[\s]*[_~·]+[\s_~·]*$/u.test(String(t)) } : null;
       };
       const tracks = out.map((l) => (l.trim() ? trackOf(l) : null));
       const nextIdx = (k) => { for (let j = k + 1; j < out.length; j++) if (out[j].trim()) return j; return -1; };
@@ -12359,11 +12396,20 @@
       // [Z-LJ-TRACKLINES] (S500) a footnote mark after a track's length: dropped where no line with that mark gives a credit
       if (ruleOn('S500')) {
         tracks.forEach((x, k) => {
+          // [Z-TRACKMARK] (3.238.0, S589) dirt or a stroke after the length ("(6:29) __"): taken off, listed with the lines left out
+          if (x && x.dirt && !x.mark) {
+            P.ignored.push({ text: String(rawOf(out[k])).trim(), why: 'trackDirt' });
+            set(k, out[k].replace(/[\s_~·]+$/u, ''));
+            return;
+          }
           if (!x || !x.mark) return;
           // (the line of the note as written: a bullet before a line is cut before this – S292)
-          const notes = out.map((l, j) => [String(rawOf(l)).trim(), j]).filter(([l, j]) => j !== k && l.startsWith(x.mark) && !l.startsWith(`${x.mark}${x.mark[0]}`));
-          if (notes.some(([l]) => /\bby\s+\p{L}|:\s*\p{Lu}/iu.test(l.slice(x.mark.length)))) return;
-          set(k, out[k].replace(/\s*[*†‡]+\s*$/u, ''));
+          // ([Z-TRACKMARK] 3.238.0, S589) "°", "º", "˚" are often a "*" the text recognition misread: a note with "*" belongs to it too
+          const signs = ruleOn('S589') && /^[°º˚]+$/u.test(x.mark) ? [x.mark, '*'.repeat(x.mark.length)] : [x.mark];
+          const notes = out.map((l, j) => [String(rawOf(l)).trim(), j]).filter(([l, j]) => j !== k && signs.some((g) => l.startsWith(g) && !l.startsWith(`${g}${g[0]}`)));
+          if (notes.some(([l]) => /\bby\s+\p{L}|:\s*\p{Lu}/iu.test(l.replace(/^[*†‡°º˚§#¹²³]+/u, '')))) return;
+          if (ruleOn('S589') && !notes.length) P.ignored.push({ text: String(rawOf(out[k])).trim(), why: 'trackMark' });
+          set(k, out[k].replace(ruleOn('S589') ? /\s*[*†‡°º˚§#¹²³]+[\s_~·]*$/u : /\s*[*†‡]+\s*$/u, ''));
           notes.forEach(([, j]) => drop(j, 'footnote'));
         });
       }
@@ -23115,6 +23161,7 @@
       base,
       mods,
       consumed: m.consumed,
+      ...(m.pluralDetail ? { pluralDetail: m.pluralDetail } : {}), // [Z-PLURALDETAIL] (3.238.0, S585)
       anv,
       // [S033] (3.28.2) one task of an artwork credit joined by "and": its detail is its role credit ("art"), no repetition
       ...(artTask ? { artTask: true } : {}),
@@ -26217,7 +26264,7 @@
     // [Z-SUITEPROMPT] (3.191.0, S338) a suite accepted that MusicBrainz does not have yet
     if (ruleOn('S338') && !S.worksSkip) [...S.suiteWorks.values()].filter((sw) => isPending(sw.gid)).forEach((sw) => add('must', 'suite', `suite:${sw.key}`, { sk: sw.key }));
     // [Z-INMEM] (3.124.0, S197) a dedication of the box not sure yet ("In memory of …", MusicBrainz has none or several): may
-    if (ruleOn('S197') && dedBoxShown()) (S.dedSugg || []).forEach((x) => add('can', 'ded', `ded:${x.key}`, { dk: x.key }));
+    if (ruleOn('S197') && dedBoxShown()) (S.dedSugg || []).filter((x) => !dedMaybe(x)).forEach((x) => add('can', 'ded', `ded:${x.key}`, { dk: x.key })); // ((S586) folded: none)
     // [Z-LIVEMAY] (3.184.0) "Propose comments" for the live recordings, not answered yet: may
     try {
       if (!S.liveCom && S.liveComOffer == null && S.rows.length && liveProposals().length) add('can', 'livecom', 'livecom');
@@ -30698,6 +30745,53 @@
     });
   }
 
+  /** [Z-SRCTABORDER] (3.238.0, S590) The page of the link the import loads, in a background tab – when "+ ↗" asked for it before. */
+  function srcTabFor(link) {
+    if (!S.srcTabPending) return;
+    S.srcTabPending = false;
+    const say = (key, params) => { S.launchStatus = { key, params: params || {} }; renderLauncher(); };
+    if (!link) {
+      say('launcher.srcNone');
+      return;
+    }
+    const url = link.source === 'discogs' ? DISCOGS.releaseUrl(link.id) : String(link.url || link.id);
+    if (S.sync && S.sync.installed) toDiscogs({ type: 'open', url });
+    else if (typeof GM_openInTab === 'function') GM_openInTab(url, { active: false, insert: true, setParent: true });
+    else window.open(url, '_blank', 'noopener');
+    say('launcher.srcOpened', { url: url.replace(/^https?:\/\//, '') });
+    log('info', 'srcTabOpened', { url });
+  }
+
+  /**
+   * [Z-LINKAUTO] (3.238.0, S591) Several linked pages of the source to import: each read (Bandcamp without its track pages) and counted, the one
+   * with the most relationships (credits and companies) taken – no question; the first of the same number. Tracks that differ from
+   * MusicBrainz's: said in the log. Not remembered: "Source ▾ → Import from another linked source …" takes another (and remembers it).
+   */
+  async function autoPickLink(links) {
+    const source = SOURCES[links[0].source];
+    const ctx = sourceContext();
+    ctx.settings = { ...ctx.settings, bandcampTracks: false };
+    setBusy('links.autoBusy', { n: links.length, src: source.name });
+    let best = null;
+    for (const [i, l] of links.entries()) {
+      try {
+        const rel = await source.release(l.id, ctx);
+        const c = { title: rel.title || '', credits: (rel.credits || []).length, companies: (rel.companies || []).length, tracks: (rel.tracks || []).length, notes: String(rel.notes || '').length };
+        c.fit = trackFit(rel.tracks || [], S.mbTracks);
+        log('info', 'linkCounted', { link: sourceLinkLabel(l), ...c });
+        if (!c.fit.ok) log('warn', 'linkTracksDiffer', { link: sourceLinkLabel(l), what: trackFitText(c.fit) });
+        const score = c.credits + c.companies;
+        if (!best || score > best.score) best = { i, score };
+      } catch (e) {
+        log('warn', 'linkCountFailed', { link: sourceLinkLabel(l), error: (e && e.message) || String(e) });
+      }
+    }
+    setBusy('');
+    const link = links[best ? best.i : 0];
+    log('info', 'linkAuto', { n: links.length, src: source.name, link: sourceLinkLabel(link), rels: best ? best.score : 0 });
+    return link;
+  }
+
   /** Imports the source chosen for this release, else the first linked one of the preference list. */
   async function startImport() {
     // [3.34.8] started with "… from cover art": the text read from the images is the source (Discogs or Bandcamp only through
@@ -30706,24 +30800,31 @@
       const { text, origin } = S.startText;
       S.startText = null;
       S.textInput = { text, origin, ocr: true }; // ([Z-SRCTRUST] 3.148.0, review) trusted as text read from images
+      srcTabFor(null);
       await loadRelease(textSig(text), { source: TEXT });
       return;
     }
     const start = startSource();
+    if (start.link) srcTabFor(start.link); // [Z-SRCTABORDER] (3.238.0, S590)
     if (start.link) {
       if (start.kept) log('info', 'sourceKept', { src: SOURCES[start.link.source].name });
       if (start.fromEditor) log('info', S.autostartFrom === 'link' ? 'sourceFromLink' : 'sourceFromEditor', { src: afterEditLinkLabel(start.link) });
       await loadRelease(start.link.id, { source: SOURCES[start.link.source], confirmed: true });
     } else if (start.multi) {
-      // [3.24.0] several linked releases of one source: a dialog compares them (51)
-      const link = await chooseLink(S.sourceLinks.filter((x) => x.source === start.source));
+      // [3.24.0] several linked releases of one source: a dialog compares them (51); ([Z-LINKAUTO] 3.238.0, S591) the one with the most
+      // relationships, no question
+      const auto = ruleOn('S591');
+      const list = S.sourceLinks.filter((x) => x.source === start.source);
+      const link = auto ? await autoPickLink(list) : await chooseLink(list);
+      srcTabFor(link); // [Z-SRCTABORDER] (3.238.0, S590)
       if (link) {
-        log('info', 'linkChosen', { n: start.multi, src: SOURCES[start.source].name, link: sourceLinkLabel(link) });
+        if (!auto) log('info', 'linkChosen', { n: start.multi, src: SOURCES[start.source].name, link: sourceLinkLabel(link) });
         await loadRelease(link.id, { source: SOURCES[link.source], confirmed: true });
       } else {
         showMessage('info', 'msg.multiLinks', { n: start.multi, src: SOURCES[start.source].name });
       }
     } else {
+      srcTabFor(null);
       showMessage('info', 'msg.noSourceLink');
     }
   }
@@ -34391,6 +34492,7 @@
       // [S078] (3.50.0; Z-TAR) a musician for the whole release on the tracks that name the musician as their artist
       applyTrackArtistTracks();
       applyImprovComposers(); // [Z-TWOSOURCES] (3.235.0, S580)
+      applyPluralDetails(); // [Z-PLURALDETAIL] (3.238.0, S585)
       guestDupMerge(); // [Z-GUESTDUP] (3.200.0, S383)
       cjkCaseStart(rel); // [Z-CAPSJP] (3.202.0, S385)
       runoutDates(rel); // [Z-RUNOUTDATE] (3.205.0, S398)
@@ -46734,6 +46836,8 @@
     log('info', 'dedSearch', { q: text, n: x.hits.length });
     renderDedBox();
   }
+  /** [Z-DEDTITLEPHRASE] (3.238.0, S586) A dedication from a title with no entry of exactly that name: folded until opened. */
+  const dedMaybe = (x) => ruleOn('S586') && !!(x.fromTitle || x.fromTrackTitle) && !(x.hits || []).length && !x.byWorks && !x.searched && !x.open && !x.needTrack;
   function dedSuggest(d, hits) {
     if (!ruleOn('S109')) return;
     S.dedSugg = S.dedSugg || [];
@@ -46746,7 +46850,7 @@
     }
     const choices = dedChoices();
     const sugg = { key: d.key, kind: (choices[d.key] && choices[d.key].kind) || d.kind, name: d.name, phrase: d.phrase, where: d.where, sentence: String(d.sentence || '').slice(0, 200),
-      track: d.track != null ? d.track : null, needTrack: !!d.needTrack, fromTitle: !!d.fromTitle, hits, byWorks: !!d.byWorks,
+      track: d.track != null ? d.track : null, needTrack: !!d.needTrack, fromTitle: !!d.fromTitle, fromTrackTitle: !!d.fromTrackTitle, hits, byWorks: !!d.byWorks,
       // ([Z-DEDSEARCH] 3.206.0, S401) nothing found: the name in the field, to search for it
       ...(ruleOn('S401') && !hits.length && !d.needTrack ? { mbid: d.name } : {}) };
     // [Z-DEDBACK] (3.128.0) one left out before: listed below the box, to be brought back
@@ -46820,11 +46924,21 @@
       const hits = x.hits.length ? `<span class="dci-dedhits">${x.hits.map((h) => `<span><button type="button" class="dci-small" data-act="ded-pick" data-key="${esc(x.key)}" data-gid="${esc(h.gid)}"
         title="${esc(tr('dedbox.pickTitle'))}">${esc(h.name)}${h.comment ? ` <span class="dci-sub">(${esc(h.comment)})</span>` : ''}</button><a class="dci-textbtn" href="/${esc(h.entityType)}/${esc(h.gid)}" target="_blank"
         rel="noopener" title="${esc(tr('dedbox.openTitle'))}" aria-label="${esc(tr('dedbox.openTitle'))}">↗</a></span>`).join('')}</span>` : '';
+      // [Z-DEDTITLEPHRASE] (3.238.0, S586) from a title, no entry of exactly that name in MusicBrainz: folded, "possible dedication?" – a click opens it
+      if (dedMaybe(x)) {
+        return `<div class="dci-dedsugg dci-dedmaybe" data-key="${esc(x.key)}" role="group" aria-label="${esc(`${x.phrase} ${x.name}`)}">
+          <button type="button" class="dci-textbtn" data-act="ded-maybe-open" data-key="${esc(x.key)}" aria-expanded="false" title="${esc(tr('dedbox.maybeTitle'))}">▸ ${esc(tr('dedbox.maybe'))} <strong>“${esc(x.phrase)} ${esc(x.name)}”</strong></button>
+          <span class="dci-sub" title="${esc(x.sentence)}">${esc(tr('dedbox.maybeFrom', { where: x.where || '' }))}</span>
+          <button type="button" class="dci-textbtn" data-act="ded-dismiss" data-key="${esc(x.key)}" title="${esc(tr('dedbox.dismissTitle'))}">✕ ${esc(tr('dedbox.dismiss'))}</button></div>`;
+      }
+      // [Z-DEDLEAVEOUT] (3.238.0, S587) "✕ leave out" beside "Dedication | Tribute"
+      const leave = `<button type="button" class="dci-textbtn" data-act="ded-dismiss" data-key="${esc(x.key)}" title="${esc(tr('dedbox.dismissTitle'))}">✕ ${esc(tr('dedbox.dismiss'))}</button>`;
+      const near = ruleOn('S587');
       return `<div class="dci-dedsugg" data-key="${esc(x.key)}" role="group" aria-label="${esc(`${x.phrase} ${x.name}`)}">
         <div><strong>“${esc(x.phrase)} ${esc(x.name)}”</strong> <span class="dci-sub" title="${esc(x.sentence)}">${esc(x.searched ? tr('dedbox.searched', { q: x.searched, n: x.hits.length }) : tr(x.byWorks ? 'dedbox.byWorks' : x.hits.length ? 'dedbox.several' : x.needTrack ? 'dedbox.noTrack' : ruleOn('S401') ? 'dedbox.noneSearch' : 'dedbox.none', { where: x.where }))}</span></div>
-        <div class="dci-dedrow">${dedKindSeg('ded-sugg-kind', x.kind, `data-key="${esc(x.key)}"`)}${hits}${dedFieldsHtml(x.key, lvl, tr('dedbox.mbidTitle'), x, x.kind)}
+        <div class="dci-dedrow">${near ? `<span class="dci-dedkindrow">${dedKindSeg('ded-sugg-kind', x.kind, `data-key="${esc(x.key)}"`)} ${leave}</span>` : dedKindSeg('ded-sugg-kind', x.kind, `data-key="${esc(x.key)}"`)}${hits}${dedFieldsHtml(x.key, lvl, tr('dedbox.mbidTitle'), x, x.kind)}
           ${ruleOn('S197') && !x.hits.length && !x.needTrack ? `<a class="dci-textbtn" data-el="ded-create" href="/artist/create?${toQuery([['edit-artist.name', x.name]])}" target="_blank" rel="noopener" title="${esc(tr('dedbox.createTitle', { name: x.name }))}">${esc(tr('dedbox.create'))}</a>` : ''}
-          <button type="button" class="dci-textbtn" data-act="ded-dismiss" data-key="${esc(x.key)}" title="${esc(tr('dedbox.dismissTitle'))}">✕ ${esc(tr('dedbox.dismiss'))}</button></div></div>`;
+          ${near ? '' : leave}</div></div>`;
     }).join('');
     const form = S.dedForm ? `<div class="dci-dedsugg dci-dedform" role="group" aria-label="${esc(tr(`dedbox.${S.dedForm.kind}`))}">
         <div class="dci-dedrow">${dedKindSeg('ded-form-kind', S.dedForm.kind)}${dedFieldsHtml('form', 'release_group', tr('dedbox.mbidTitle'), S.dedForm, S.dedForm.kind)}
@@ -48297,6 +48411,25 @@
    * the tracks whose titles say they are improvisations ("Improv 1", S222) – the improvisations of the groups are no works of his; nothing is
    * assumed for them (a work only where a text says who improvised: "All music improvised by …"). The row says so; its other tracks stay.
    */
+  /**
+   * [Z-PLURALDETAIL] (3.238.0, S585) "Bass [Basses]": a person who alone has the role with the plural on the release played several of them –
+   * the plural is the role credit ("basses"); several people with it: the plural means them, no role credit.
+   */
+  function applyPluralDetails() {
+    if (!ruleOn('S585')) return;
+    const by = new Map();
+    for (const r of S.rows) {
+      if (!r.pluralDetail || r.supp || r.manual) continue;
+      const k = norm(r.raw);
+      if (!by.has(k)) by.set(k, []);
+      by.get(k).push(r);
+    }
+    for (const rows of by.values()) {
+      if (uniq(rows.map((r) => r.artistKey)).length !== 1) continue;
+      rows.filter((r) => !r.roleCreditTouched).forEach((r) => { r.roleCredit = r.pluralDetail.toLowerCase(); r.pluralCredit = true; });
+    }
+  }
+
   function applyImprovComposers() {
     if (!ruleOn('S580') || !ruleOn('S222')) return 0;
     const src = S.srcTracks || [];
@@ -58834,6 +58967,13 @@
         S.dedForm = null;
         renderDedBox();
         break;
+      // [Z-DEDTITLEPHRASE] (3.238.0, S586) a possible dedication opened
+      case 'ded-maybe-open': {
+        const x = (S.dedSugg || []).find((s0) => s0.key === btn.dataset.key);
+        if (x) x.open = true;
+        renderDedBox();
+        break;
+      }
       case 'ded-sugg-kind': {
         const x = (S.dedSugg || []).find((s0) => s0.key === btn.dataset.key);
         if (x) x.kind = btn.dataset.kind;
@@ -67936,6 +68076,14 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
    */
   async function openSourceTab() {
     const say = (key, params) => { S.launchStatus = { key, params: params || {} }; renderLauncher(); };
+    // [Z-SRCTABORDER] (3.238.0, S590) nothing imported yet: the page the import loads – as it chooses it (the source chosen for this release,
+    // else the order of the sources for physical or digital media, the page with the most relationships of several) – opens as soon as
+    // it is chosen (startImport, srcTabFor)
+    if (ruleOn('S590') && !S.release) {
+      S.srcTabPending = true;
+      say('launcher.srcSoon');
+      return;
+    }
     let url = (S.release && S.release.url) || ((S.sourceLinks || [])[0] || {}).url || '';
     if (!url && releaseMbid) {
       try {
@@ -70022,6 +70170,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-dedsugg { margin-top: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 5) calc(var(--u, 1px) * 8); border: 1px dashed var(--line); border-radius: 6px; background: var(--soft); }
       .dci-dedrow, .dci-dedfields, .dci-dedhits { display: flex; flex-wrap: wrap; align-items: center; gap: 4px calc(var(--u, 1px) * 8); }
       .dci-dedrow { margin-top: 4px; }
+      .dci-dedkindrow { display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 8); }
+      .dci-dedmaybe { display: flex; flex-wrap: wrap; align-items: center; gap: 2px calc(var(--u, 1px) * 8); border-style: dotted; background: transparent; }
       .dci-dedfields input { min-width: 16em; flex: 1 1 16em; }
       .dci-dedfields select { max-width: 22em; }
       /* [Z-QSP] (3.75.0) the profiles in ⚙ Settings, the log of imports and exports */
