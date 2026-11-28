@@ -2029,4 +2029,63 @@ console.log(JSON.stringify(out));
     print('Ergebnis:', 'OK' if ok else 'FEHLER', [ok])
 
 
+def case_plural3238():
+    """Credits Importer 3.238.0 (collected items Z-PLURALDETAIL, Z-CREDITCASE2; rules S585, S588): a detail that is only the role's own word
+    again, and the case of a role credit.
+    A) "Bass [Basses]" (one person alone): bass, the question which bass (Q001) asks, role credit "basses"; "Guitar [Guitars]" (two people):
+       guitar, Q002 asks, no role credit; "Bass [Double Basses]" → double bass, "Bass [Electric Basses]" → electric bass guitar (the plural
+       "-es" read as its singular).
+    B) "Organ [Electric Organ]" where MusicBrainz writes "organ" small in one instrument and with a capital in another: role credit
+       "electric organ" (S588; off: "electric Organ").
+    C) S585 off: "[Basses]" a detail of its own – no question; "[Double Basses]" not double bass."""
+    orig = H.discogs_release
+    ROLES = [('A One', 'Bass [Basses]'), ('B Two', 'Guitar [Guitars]'), ('C Three', 'Guitar [Guitars]'), ('D Four', 'Bass [Double Basses]'),
+             ('E Five', 'Bass [Electric Basses]'), ('F Six', 'Organ [Electric Organ]')]
+    H.attr(9711, 'organ', 14, 14)
+    H.attr(9712, 'electronic organ', 14, 9711)
+    H.attr(9713, 'Lowrey Organ', 14, 9711)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+
+    def rel():
+        d = orig()
+        d['extraartists'] += [{'name': n, 'anv': '', 'role': r, 'tracks': '', 'id': 3100 + i, 'join': ''} for i, (n, r) in enumerate(ROLES)]
+        return d
+    H.discogs_release = rel
+    ROWS = """[...document.querySelectorAll('[data-group] tr.dci-row')].map(tr => { const v = (f) => { const e = tr.querySelector('[data-f=' + f + ']');
+      return e ? (e.tagName === 'SELECT' ? (e.options[e.selectedIndex] || {}).text : e.value) : '-'; };
+      return [(tr.closest('[data-group]').querySelector('.dci-gname strong') || {}).textContent, tr.querySelector('.dci-drole').dataset.raw.trim(), v('primary'), v('role-credit'),
+        [...tr.querySelectorAll('[data-question]')].map(e => e.dataset.question).join(',')]; })"""
+
+    def run(p, off):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        pg.wait_for_timeout(800)
+        rows = {r[0]: r[2:] for r in pg.evaluate(ROWS) if any(r[1] == x[1] for x in ROLES)}
+        b.close()
+        return rows, errs
+
+    results = []
+    try:
+        with sync_playwright() as p:
+            r, errs = run(p, [])
+            print('A, B)', r, errs)
+            results.append(r.get('A One') == ['bass', 'basses', 'Q001'] and r.get('B Two') == ['guitar', '', 'Q002'] and r.get('C Three') == ['guitar', '', 'Q002']
+                           and (r.get('D Four') or [''])[0] == 'double bass' and (r.get('E Five') or [''])[0] == 'electric bass guitar' and not errs)
+            results.append((r.get('F Six') or ['', ''])[1] == 'electric organ')
+            r2, _ = run(p, ['S588'])
+            print('B) S588 off:', r2.get('F Six'))
+            results.append((r2.get('F Six') or ['', ''])[1] == 'electric Organ')
+            r3, _ = run(p, ['S585'])
+            print('C) S585 off:', r3)
+            results.append((r3.get('A One') or ['', '', 'x'])[2] == '' and (r3.get('D Four') or [''])[0] != 'double bass')
+    finally:
+        H.discogs_release = orig
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

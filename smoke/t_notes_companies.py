@@ -3986,4 +3986,58 @@ def case_covergroup3226():
         H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_ded3238():
+    """Credits Importer 3.238.0 (collected items Z-DEDTITLEPHRASE, Z-DEDLEAVEOUT; rules S586, S587): dedications from the titles of tracks.
+    Track 3 "Social Justice – A Fire for Reimagining the World", track 4 "Blues for Elvin Jones"; MusicBrainz has no artist of either name.
+    A) "Reimagining the World" is no name (an article after its first word): no suggestion. "Elvin Jones": folded – "▸ possible dedication?
+       “for Elvin Jones”" with "✕ leave out" –, no open item; a click opens it, "✕ leave out" beside "Dedication | Tribute".
+    B) S586 off: both suggested, open. S587 off: "✕ leave out" at the end, not beside the switch."""
+    added_lts = {868: ('b41e7530-cde4-459c-b8c5-dfef08fc8295', 'dedicated to', 'artist', 'release_group'),
+                 9440: (H.uid('94409440', 1), 'tribute', 'artist', 'release_group')}
+    for i, (g, n, t0, t1) in added_lts.items():
+        H.lt(i, g, n, t0, t1, dates=False)
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.MB_SEARCH['artist'] = []
+    titles0 = list(H.TITLES)
+    H.TITLES[2] = 'Social Justice – A Fire for Reimagining the World'
+    H.TITLES[3] = 'Blues for Elvin Jones'
+    BOX = """(() => { const b = document.querySelector('[data-el=dedbox]'); if (!b || b.hidden) return null;
+      return [...b.querySelectorAll('.dci-dedsugg')].map(x => ({ text: x.textContent.replace(/\\s+/g, ' ').trim().slice(0, 90), maybe: x.classList.contains('dci-dedmaybe'),
+        nearLeave: !!x.querySelector('.dci-dedkindrow [data-act=ded-dismiss]'), fields: !!x.querySelector('[data-f=ded-mbid]') })); })()"""
+    results = []
+
+    def open_page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        pg.click('#dci-open')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        pg.wait_for_timeout(2500)
+        return b, pg, errs
+
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = open_page(p)
+            a = pg.evaluate(BOX) or []
+            print('A)', a)
+            ok = len(a) == 1 and 'Elvin Jones' in a[0]['text'] and a[0]['maybe'] and 'possible dedication?' in a[0]['text'] and not a[0]['fields']
+            pg.click('[data-el=dedbox] [data-act=ded-maybe-open]')
+            pg.wait_for_timeout(400)
+            a2 = pg.evaluate(BOX) or []
+            print('   geöffnet:', a2, errs)
+            results.append(ok and len(a2) == 1 and not a2[0]['maybe'] and a2[0]['fields'] and a2[0]['nearLeave'] and not errs)
+            b.close()
+            b, pg, errs = open_page(p, off=['S586', 'S587'])
+            c = pg.evaluate(BOX) or []
+            print('B)', c)
+            results.append(len(c) == 2 and any('Reimagining the World' in x['text'] for x in c) and all(x['fields'] and not x['maybe'] and not x['nearLeave'] for x in c))
+            b.close()
+    finally:
+        H.TITLES[:] = titles0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

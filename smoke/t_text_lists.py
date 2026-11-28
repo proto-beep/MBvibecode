@@ -1173,7 +1173,8 @@ def case_srcbtn3184():
         pg.evaluate("document.getElementById('dci-open-src').click()")
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
         pg.wait_for_timeout(500)
-        opened = [u for u in pg.evaluate("window.__o") if u]
+        # ((3.238.0, S590) opened when the import has chosen its source – in a background tab by GM_openInTab where there is one)
+        opened = [u for u in pg.evaluate("window.__o.concat((window.__gmTabs || []).map(t => t[0]))") if u]
         shown = pg.evaluate("(() => { const o = document.getElementById('dci-overlay'); return !!o && !o.hidden; })()")
         print('A)', txt, '|', order, '|', width, '|', opened, '| Dashboard offen:', shown, '|', errs)
         results.append(txt.strip() == '+ ↗' and order == ['dci-open', 'dci-open-src', 'dci-open-ocr'] and width[0] < width[1] / 2)
