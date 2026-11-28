@@ -1030,7 +1030,7 @@ def case_dedtitle3189():
     H.ws_release = ws
     KIND = """(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => /Cecil Taylor/.test(x.querySelector('.dci-gname strong').textContent));
       if (!g) return null; return { chips: [...g.querySelectorAll('.dci-em-chipname')].map(x => x.textContent.trim()), q: g.querySelectorAll('.dci-em-chipq').length,
-        ask: g.querySelectorAll('.dci-em-chip-ask').length, menu: [...g.querySelectorAll('.dci-em-chipmenu button')].map(x => x.textContent.trim()) }; })()"""
+        ask: g.querySelectorAll('.dci-em-chip-ask').length, menu: [...g.querySelectorAll('.dci-em-chipmenu button:not(.dci-em-lvopt)')].map(x => x.textContent.trim()) }; })()"""
     results = []
 
     def run(off=False):

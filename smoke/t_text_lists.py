@@ -777,7 +777,7 @@ def case_poetics3203():
             pg.click('.dci-head [data-act=view-toggle]')
             H.wait_still(pg, "document.body.innerHTML", 10, 400)
             chips = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Mats Gustafsson');
-              return g ? [...g.querySelectorAll('.dci-em-chip')].map(c => [c.querySelector('.dci-em-chipname').textContent.replace(/\\s+/g, ' ').trim(), !!c.querySelector('[data-act=em-chipask]'), !!c.querySelector('a.dci-instlink')]) : null; })()""")
+              return g ? [...g.querySelectorAll('.dci-em-chip')].map(c => [c.querySelector('.dci-em-chipname').textContent.replace(/\\s+/g, ' ').trim(), !!c.querySelector('.dci-em-chipq'), !!c.querySelector('a.dci-instlink')]) : null; })()""")
             print('D)', chips, errs)
             t = [c for c in (chips or []) if c[0].startswith('Tonette')]
             results.append(bool(t) and t[0][0] == 'Tonette “fluteophone”' and t[0][2] and not errs)
