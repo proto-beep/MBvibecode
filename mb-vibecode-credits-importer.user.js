@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.239.0
+// @version      3.240.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.239.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.239.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.240.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.240.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.239.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.240.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -4534,6 +4534,23 @@
       "em.narrow": "Show the roles of {name} compact again",
       "em.chipAskTitle": "A question to answer: opens the full matrix of this entry at this role",
       "em.chipAsk": "Answer the question of {name} here",
+      "em.lvOf": "Level of “{role}”",
+      "em.chipAskLv": "Answer the question of {name} here, or choose its level",
+      "em.lvNow": "✓ now",
+      "em.lvNot": "not for “{role}”",
+      "em.lvWorks": "→ works matrix",
+      "em.lvNew": "→ new event",
+      "em.evLvMenuTitle": "Level of this event: the levels of its roles (⚙ Appearance → Entries → “Level of an event”)",
+      "em.evLvOf.one": "Level of this role",
+      "em.evLvOf.other": "Level of these {n} roles",
+      "em.lvNone": "none can",
+      "em.lvAll": "all {n}",
+      "em.lvSome": "{n} of {m} – {k} stay",
+      "settings.evLevel": "Level of an event",
+      "settings.evLevel.cycle": "click through",
+      "settings.evLevel.menu": "menu",
+      "settings.evLevelTitle": "The level button of an event in an entry: each click the next level (Recording → Release → … → Skip), or a menu of the levels. A single role: ▾ at its chip",
+      "log.emChipLevel": "{name}: “{role}” on the level {level} ({to})",
       "em.chipJoined": "MusicBrainz takes “{name}” once per person and target: one relationship with the other “{name}” of this entry, credited “{credit}”",
       "em.chipNoteType": "“{role}” – chosen: {type}",
       "em.chipOut": "Remove {name} from this event",
@@ -6252,6 +6269,9 @@
     { id: 'S595', where: 'matrixHtml (.dci-dm-colsplit)', note: 'Layout (3.239.0; collected item Z-MASTERONE): Mastering and Remastering one column of the date matrix, halved – "Mastering" above, "↻ Remastering" below, both always there; a date dropped into a half is for that kind. Switched off: two columns (as until 3.238.0)' },
     { id: 'S596', where: 'formPopHtml, fitFormPop, poolsOpen, the Escape key', note: 'Layout (3.239.0; collected item Z-DATEFORMPOP): the form of a date (name, begin, end, ended; Save, Delete, Cancel) and of a track group a small window at the chip or the button it was opened from ("＋ New", a date of a row …), with ✕; Esc cancels it. "Dates & tracks" folded stays folded. Switched off: the form opens below the pool (and opens "Dates & tracks")' },
     { id: 'S597', where: 'infoTipHtml, infoTipShow, matrixHtml, poolFormHtml', note: 'Layout (3.239.0; collected item Z-INFOTIP): the help behind an ⓘ a tooltip of its own – at once on hovering, on the keyboard\'s focus or a tap (a tap again or Esc closes it), in paragraphs: the help of the date matrix (S583) and of the date form (until 3.238.0 a paragraph below the form). Switched off: the help of the matrix below its line on a click, that of the form below it' },
+    { id: 'S598', where: 'emChipHtml, emChipLevelMenuHtml, emChipLevel', note: 'Entries (3.240.0; collected item Z-EVLEVELMENU): a role in the matrix of an entry by event has its own level – ▾ at its chip (shown on hovering or the keyboard\'s focus; on a touch screen always), between its name and ↗: "Level of “producer”" – Recording ✓ now · Release → ② (into the event of that level the entry has, else a new one) · a level MusicBrainz has no such relationship on grey · Skip. A chip with an open question has the levels in its ▾ below the answers. A click on the name opens the entry as before. Switched off: one role alone to another level only by dragging its chip onto another event' },
+    { id: 'S599', where: 'evLevelBtn, evLevelMenuHtml, settings (Appearance → Entries)', note: 'Entries (3.240.0; collected item Z-EVLEVELMENU): ⚙ Appearance → Entries → "Level of an event: click through | menu" – "menu": the level button of an event opens a menu of the levels ("Level of these 8 roles": Recording ✓ now, Release all 8, Release group none can …, Skip) instead of the next level at each click. Default: click through (as before). Switched off: the setting is not offered, always click through' },
+    { id: 'S600', where: 'coverLines3223 (P.secLines), finishMarks, addCreditRows (secTracks), instsRows', note: 'Instruments (3.240.0; collected item Z-INSTSSECTION; S169, S339, S499, S533): instruments whose tracks come only from their section of a split release (the lineup of a band holds for its tracks) count as named without tracks – "⑃ on the release + instrument family on the tracks" is offered (and the quick switch S339 does it): the instruments on the release, the family on the recordings of the section only. Switched off: such instruments count as given per track, nothing is offered' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -12786,6 +12806,9 @@
         }
         out = res;
       }
+      // [Z-INSTSSECTION] (3.240.0, S600) the lines whose tracks are those of their section (a split release): their credits are marked
+      // (the credit keeps its line without the scope at its end: both kept)
+      if (ruleOn('S600') && mine.size) P.secLines = new Set([...(P.secLines || []), ...[...mine].flatMap((x) => [String(x).trim(), String(x).replace(/\s*\((?:tracks?)\s[^)]*\)\s*$/i, '').trim()])]);
       return out;
     }
     /** [F-PARSESTAGES] (3.193.0) tidyLines, part 1: full-width marks, the heading of a lineup, semicolons, asides between dashes, home studios, the inside cover, a line of publishers. */
@@ -16700,6 +16723,8 @@
         // [Z-BRACKETINSTS] (3.229.0, S551) the instruments a bracket names of a head instrument ("percussions (congas, djembé, …)")
         const bk = P.bracketInstLines ? [c.part, c.line].map((x) => String(x || '').trim()).find((x) => P.bracketInstLines.has(x)) : null;
         if (bk) c.bracketHead = P.bracketInstLines.get(bk);
+        // [Z-INSTSSECTION] (3.240.0, S600) a credit of a line whose tracks are its section's
+        if (P.secLines && [c.part, c.line].some((x) => P.secLines.has(String(x || '').trim()))) c.secLine = true;
       }
       // [Z-IZ-JACKETS] (3.222.0, S495) "Pressed by Les Disques Garcia, France": a country after a company of the same line is where it is
       // (its area), no company of its own
@@ -18761,11 +18786,13 @@
         const rKey = `${norm(role.raw)}|${norm(anv)}${c.stackAmbig ? '|stack' : ''}${c.improv ? '|improv' : ''}`; // ([Z-IMPROV] 3.133.0, review) apart from composing
         // ([Z-LOPEZ2] 3.221.0, S476) a role from the lineups of the track titles only (S451): each title names who plays on that track
         if (group.roles.has(rKey) && !c.fromTitle) group.roles.get(rKey).fromTitle = false;
+        if (group.roles.has(rKey) && !c.secLine) group.roles.get(rKey).secLine = false; // [Z-INSTSSECTION] (3.240.0, S600)
         if (!group.roles.has(rKey)) {
           group.roles.set(rKey, { role, anv, ...(ac.from ? { anvFrom: ac.from } : {}), allTracks: false, indexes: new Set(), unresolved: [], specs: [], positions: [], lines: [], refs: [],
             fromAbout: !!c.fromAbout, fromNotes: !!c.fromNotes, titleComposer: !!c.titleComposer, tcpSingle: !!c.tcpSingle, rmxTitle: !!c.rmxTitle, fromTitle: !!c.fromTitle,
             ...(c.thanksFor ? { thanksFor: true } : {}), ...(c.lineup ? { lineup: true } : {}), // [Z-THANKSFOR] [Z-LINEUPHEAD] (3.146.0)
             ...(c.bracketHead ? { bracketHead: c.bracketHead } : {}), // [Z-BRACKETINSTS] (3.229.0, S551)
+            ...(c.secLine ? { secLine: true } : {}), // [Z-INSTSSECTION] (3.240.0, S600)
             ...(c.abbrAlt ? { abbr: c.abbr, abbrAlt: c.abbrAlt } : {}), // ([Z-ABBR] 3.101.0, review)
             ...(c.pkgMedium ? { pkgMedium: c.pkgMedium, fromPkg: c.fromPkg } : {}), // [Z-VINYLONLY] (3.161.0, S293)
             ...(c.promo ? { promo: c.promo } : {}), // [Z-BCEDITION] (3.187.0, S320)
@@ -33856,6 +33883,7 @@
       row.unresolved = c.unresolved;
       // The source names no tracks for this credit (the whole release)
       row.dAllTracks = !!c.allTracks;
+      if (ruleOn('S600') && c.secLine && !c.allTracks) row.secTracks = true; // [Z-INSTSSECTION] (3.240.0) the tracks of its section only
       // ([Z-DGLINEUP] 3.130.0, S217) the tracks a credit of the whole release is named on once more (the same role and spelling there)
       if (c.allTracks && c.indexes.size) row.dTrackIdx = new Set([...c.indexes].filter((i) => i < S.mbTracks.length && inSelection(i)));
       // Credits without track information go onto the tracks of the chosen media (media choice)
@@ -38825,9 +38853,53 @@
   }
   /** [Z-CLV] (3.44.0) The level of an event as a button: a click puts it on the next level (the tooltip names it). */
   function evLevelBtn(e, a = null) {
+    // [Z-EVLEVELMENU] (3.240.0, S599) ⚙ Appearance → Entries → "Level of an event: menu"
+    if (a && S.evLevelMenu && ruleOn('S599')) {
+      const k = `${a.key}|${e.key}`;
+      const open = S.evLvMenu === k;
+      return `<span class="dci-em-lvwrap"><button type="button" class="dci-cl-level dci-em-lvbtn" data-act="em-evlevel-menu" data-ev="${esc(e.key)}" data-n="${e.n}" data-level="${e.level}"
+        aria-haspopup="true" aria-expanded="${open}" title="${esc(tr('em.evLvMenuTitle'))}">${esc(tr(`level.${e.level}`))} ▾</button>${open ? evLevelMenuHtml(e, a) : ''}</span>`;
+    }
     const next = a ? evLevelNext(a, e) : null;
     const title = !next ? '' : e.skip ? tr('em.levelBack', { level: tr(`level.${next}`) }) : next === 'work' ? tr('em.levelNextWork') : tr('cl.levelNext', { level: tr(`level.${next}`) });
     return `<button type="button" class="dci-cl-level dci-em-lvbtn" data-act="em-evlevel-next" data-ev="${esc(e.key)}" data-n="${e.n}" data-level="${e.level}"${title ? ` title="${esc(title)}"` : ''}>${esc(tr(`level.${e.level}`))}</button>`;
+  }
+
+  /**
+   * [Z-EVLEVELMENU] (3.240.0, S599) The menu of an event's level: "Level of these 8 roles" – each level with how many of its roles can be
+   * there ("all 8", "5 of 8 – 3 stay", "none can": grey), the level it has (✓ now), Skip.
+   */
+  function evLevelMenuHtml(e, a) {
+    const rows = rowsInEvent(a, e.key);
+    const n = rows.length;
+    const cur = e.skip ? 'skip' : e.level;
+    const item = (lv) => {
+      const can = lv === 'skip' ? n : rows.filter((r) => typeOnLevel(r, lv)).length;
+      const hint = lv === cur ? tr('em.lvNow') : lv === 'skip' ? '' : !can ? tr('em.lvNone') : can === n ? tr('em.lvAll', { n }) : tr('em.lvSome', { n: can, m: n, k: n - can });
+      return `<button type="button" class="dci-textbtn dci-em-lvopt${lv === cur ? ' dci-em-lvcur' : ''}" data-act="em-evlevel-pick" data-ev="${esc(e.key)}" data-to="${lv}"
+        ${lv === cur || !can ? 'disabled' : ''} aria-current="${lv === cur}"><span class="dci-lvdot" data-level="${lv}" aria-hidden="true"></span>${esc(tr(`level.${lv}`))}${hint ? `<small>${esc(hint)}</small>` : ''}</button>`;
+    };
+    return `<span class="dci-em-chipmenu dci-em-lvmenu dci-em-evlvmenu" data-evlv="${esc(`${a.key}|${e.key}`)}" role="group" aria-label="${esc(tr('em.evLvOf', { n }))}">
+      <span class="dci-em-lvhead">${esc(tr('em.evLvOf', { n }))}</span>${['recording', 'release', 'release_group', 'work'].map(item).join('')}<span class="dci-em-lvsep" aria-hidden="true"></span>${item('skip')}</span>`;
+  }
+
+  /**
+   * [Z-EVLEVELMENU] (3.240.0, S598) A list below a chip or a level button that would run under the dashboard's foot (or out of the window)
+   * opens upwards when there is room above it, else it is scrolled into view.
+   */
+  function fitChipMenu(menu) {
+    if (!menu || !S.overlay || !ruleOn('S598')) return;
+    menu.classList.remove('dci-em-chipmenu-up');
+    const r = menu.getBoundingClientRect();
+    const foot = S.overlay.querySelector('.dci-foot');
+    const bottom = Math.min(window.innerHeight, foot && foot.getClientRects().length ? foot.getBoundingClientRect().top : window.innerHeight);
+    if (r.bottom <= bottom - 4) return;
+    const stick = S.overlay.querySelector('.dci-stick');
+    const body = S.overlay.querySelector('.dci-body');
+    const top = Math.max(body ? body.getBoundingClientRect().top : 0, stick && stick.getClientRects().length ? stick.getBoundingClientRect().bottom : 0);
+    const head = (menu.parentElement || menu).getBoundingClientRect();
+    if (head.top - r.height - 4 >= top) menu.classList.add('dci-em-chipmenu-up');
+    else menu.scrollIntoView({ block: 'nearest' });
   }
 
   /** [Z-CLV] (3.44.0) An event on "Skip" (its rows keep their level, tracks and date to come back to), or taken back from it. */
@@ -39562,6 +39634,69 @@
    * [Z-INSTLINK] (3.203.0) "↗" to MusicBrainz's page of an instrument (its attribute shares the instrument's MBID) – in an entry opened
    * (its matrix, a row, the answers of a question), not in the compact lines; ⚙ → Appearance switches it off.
    */
+  /**
+   * [Z-EVLEVELMENU] (3.240.0, S598) The levels of one role of an event (its chip's ▾): "Level of “producer”" – the level it has (✓ now), the
+   * others with where it goes ("→ ②": the event of that level the entry has, "→ new event", "→ works matrix"), a level none of its
+   * relationships can be on grey, Skip.
+   */
+  function emChipLevelMenuHtml(l, e, a, name) {
+    const rows = l.rows.filter((r) => r.level !== 'skip' && eventKeyOf(r) === e.key);
+    if (!rows.length) return '';
+    const m = entryModel(a, shownRowsOf(a).filter((r) => r.level !== 'work'));
+    const item = (lv) => {
+      const cur = lv === e.level;
+      const can = lv === 'skip' || rows.some((r) => typeOnLevel(r, lv));
+      const target = lv !== 'skip' && lv !== 'work' && !cur ? m.events.filter((x) => !x.skip && x.level === lv && x.key !== e.key).sort((x, y) => x.n - y.n)[0] : null;
+      const hint = cur ? tr('em.lvNow') : !can ? tr('em.lvNot', { role: name }) : lv === 'skip' ? '' : lv === 'work' ? tr('em.lvWorks') : target ? `→ ${circled(target.n)}` : tr('em.lvNew');
+      return `<button type="button" class="dci-textbtn dci-em-lvopt${cur ? ' dci-em-lvcur' : ''}" data-act="em-chiplevel" data-ev="${esc(e.key)}" data-line="${esc(l.id)}" data-to="${lv}"
+        ${cur || !can ? 'disabled' : ''} aria-current="${cur}"><span class="dci-lvdot" data-level="${lv}" aria-hidden="true"></span>${esc(tr(`level.${lv}`))}${hint ? `<small>${esc(hint)}</small>` : ''}</button>`;
+    };
+    const levels = ['recording', 'release', 'release_group', 'work'].filter((lv) => lv === e.level || lv !== 'release_group' || rows.some((r) => typeOnLevel(r, lv)));
+    return `<span class="dci-em-lvhead">${esc(tr('em.lvOf', { role: name }))}</span>${levels.map(item).join('')}<span class="dci-em-lvsep" aria-hidden="true"></span>${item('skip')}`;
+  }
+
+  /**
+   * [Z-EVLEVELMENU] (3.240.0, S598) One role of an event onto another level: into the event of that level the entry has (the first), else on
+   * that level as it is (a new event; on recordings all tracks when it had none); Skip as ✕ does. True if something changed.
+   */
+  function emChipLevel(a, lineId, evKey, lv) {
+    const m = entryModel(a, shownRowsOf(a).filter((r) => r.level !== 'work'));
+    const line = m.lines.find((x) => x.id === lineId);
+    const rows = line ? line.rows.filter((r) => r.level !== 'skip' && eventKeyOf(r) === evKey) : [];
+    if (!rows.length) return false;
+    const name = rowPhrase(rows[0]) || rows[0].primaryText || rows[0].raw;
+    if (lv === 'skip') {
+      emTick(a, line.rows, evKey, false);
+      rerenderGroup(a);
+      refresh();
+      return true;
+    }
+    const fit = rows.filter((r) => typeOnLevel(r, lv));
+    if (!fit.length || rows[0].level === lv) return false;
+    const target = lv !== 'work' ? m.events.filter((x) => !x.skip && x.level === lv && x.key !== evKey).sort((x, y) => x.n - y.n)[0] : null;
+    if (target) {
+      emMoveChip(a, lineId, evKey, target.key, false);
+    } else {
+      let mx = false;
+      for (const r of fit) {
+        const from = r.level;
+        delete r.emLevelKept;
+        levelOf(r, lv);
+        r.levelTouched = true;
+        if (lv === 'recording' && from !== 'recording' && !r.tracks.size) r.tracks = new Set(selTracks().map((x) => x.idx));
+        r.dateKeyed = true;
+        if (matrixDateForLevel(r)) mx = true;
+      }
+      emEventMoved(a, fit);
+      if (mx) renderDates();
+      renderWorks();
+      rerenderGroup(a);
+      refresh();
+    }
+    log('info', 'emChipLevel', { name: a.mbName || a.name, role: name, level: tr(`level.${lv}`), to: target ? circled(target.n) : tr(lv === 'work' ? 'em.lvWorks' : 'em.lvNew') });
+    return true;
+  }
+
   function instLinkHtml(name, lt) {
     if (!S.instLinks || !name || !lt || norm(lt.name) !== 'instrument') return '';
     const root = primaryRootOf(lt);
@@ -39587,14 +39722,19 @@
     const as = String(r.credit || '').trim();
     const ids = l.rows.map((x) => x.id).join(',');
     const key = `${a ? a.key : ''}|${l.id}|${e ? e.key : ''}`;
-    const open = !!answers.length && S.emChipAsk === key;
-    const q = answers.length ? `<button type="button" class="dci-em-chipq" data-act="em-chipask" data-ask="${esc(key)}" aria-expanded="${open}" title="${esc(tr('em.chipAsk', { name }))}" aria-label="${esc(tr('em.chipAsk', { name }))}">▾</button>` : '';
+    // [Z-EVLEVELMENU] (3.240.0, S598) the level of this role alone: ▾ at the chip (in an event, by event), the levels below the answers of a question
+    const lvOn = ruleOn('S598') && !!a && !!e && !e.skip;
+    const open = (!!answers.length || lvOn) && S.emChipAsk === key;
+    const lvMenu = lvOn && open ? emChipLevelMenuHtml(l, e, a, name) : '';
+    const lvBtn = lvOn && !answers.length ? `<button type="button" class="dci-em-chiplv" data-act="em-chipask" data-ask="${esc(key)}" aria-expanded="${open}" title="${esc(tr('em.lvOf', { role: name }))}" aria-label="${esc(tr('em.lvOf', { role: name }))}">▾</button>` : '';
+    const q = answers.length ? `<button type="button" class="dci-em-chipq" data-act="em-chipask" data-ask="${esc(key)}" aria-expanded="${open}" title="${esc(tr(lvOn ? 'em.chipAskLv' : 'em.chipAsk', { name }))}" aria-label="${esc(tr(lvOn ? 'em.chipAskLv' : 'em.chipAsk', { name }))}">▾</button>` : '';
     // [163b] (3.38.6) the notes whose answer is applied: ⓘ with them as tooltip
     const note = ask ? '' : chipNoteText(r);
     const info = note ? `<span class="dci-em-chipinfo" role="img" tabindex="0" title="${esc(note)}" aria-label="${esc(note)}">ⓘ</span>` : '';
-    const menu = open ? `<span class="dci-em-chipmenu dci-em-ask" data-rows="${ids}" data-ask="${esc(key)}" role="group" aria-label="${esc(tr('em.chipAsk', { name }))}">${answers.map((o) => { const lk = o.act === 'instr-pick' ? instLinkHtml(o.value, lt) : ''; const b = `<button type="button" class="dci-textbtn" data-act="${o.act}"${o.attr ? ` data-${o.attr}="${esc(o.value)}"` : ''}>${esc(o.text)}</button>`; return lk ? `<span class="dci-em-chipopt">${b}${lk}</span>` : b; }).join('')}</span>` : '';
+    const menu = open && answers.length ? `<span class="dci-em-chipmenu dci-em-ask" data-rows="${ids}" data-ask="${esc(key)}" role="group" aria-label="${esc(tr('em.chipAsk', { name }))}">${answers.map((o) => { const lk = o.act === 'instr-pick' ? instLinkHtml(o.value, lt) : ''; const b = `<button type="button" class="dci-textbtn" data-act="${o.act}"${o.attr ? ` data-${o.attr}="${esc(o.value)}"` : ''}>${esc(o.text)}</button>`; return lk ? `<span class="dci-em-chipopt">${b}${lk}</span>` : b; }).join('')}${lvMenu}</span>`
+      : open ? `<span class="dci-em-chipmenu dci-em-lvmenu" data-ask="${esc(key)}" role="group" aria-label="${esc(tr('em.lvOf', { role: name }))}">${lvMenu}</span>` : '';
     return `<span class="dci-em-chip${ask ? ' dci-em-chip-ask' : ''}${open ? ' dci-em-chip-open' : ''}${l.rows.some(dsupMark) ? ' dci-dsup-mark' : ''}${r.dedication && ruleOn('S408') ? ` dci-chip-${r.dedication.kind === 'tribute' ? 'tribute' : 'dedicated'}` : ''}" data-rows="${ids}" data-line="${esc(l.id)}"${e && !e.skip ? ` data-drag="em-chip" data-id="${esc(l.id)}" data-ev="${esc(e.key)}" draggable="true"` : e ? ` data-ev="${esc(e.key)}"` : ''}>
-      <button type="button" class="dci-em-chipname" data-act="em-chip" title="${esc([tr(ask ? 'em.chipAskTitle' : 'drop.chipTitle'), roleLabel(r).title].filter(Boolean).join('\n'))}">${ask ? '? ' : ''}${esc(name)}${credit ? ` <em>${esc(tr('common.quoted', { text: credit }))}</em>` : ''}${joinedCredit ? ` <span class="dci-em-chipjoin" title="${esc(tr('em.chipJoined', { name, credit: joinedCredit }))}">⧉ ${esc(tr('common.quoted', { text: joinedCredit }))}</span>` : ''}${flags.length ? ` <span class="dci-sub">· ${esc(flags.join(' · '))}</span>` : ''}${as ? ` <span class="dci-em-chipas">${esc(tr('group.creditedAs', { name: tr('common.quoted', { text: as }) }))}</span>` : ''}</button>${!ask && root ? instLinkHtml(r.primaryText, lt) : ''}${ruleOn('S201') ? rowOriginsHtml(l.rows, a || S.artists.get(r.artistKey)) : ''}${info}${q}${e ? `<button type="button" class="dci-em-chipx" data-act="em-chipout" data-ev="${esc(e.key)}" title="${esc(tr('em.chipOut', { name }))}" aria-label="${esc(tr('em.chipOut', { name }))}">✕</button>` : ''}${menu}</span>`;
+      <button type="button" class="dci-em-chipname" data-act="em-chip" title="${esc([tr(ask ? 'em.chipAskTitle' : 'drop.chipTitle'), roleLabel(r).title].filter(Boolean).join('\n'))}">${ask ? '? ' : ''}${esc(name)}${credit ? ` <em>${esc(tr('common.quoted', { text: credit }))}</em>` : ''}${joinedCredit ? ` <span class="dci-em-chipjoin" title="${esc(tr('em.chipJoined', { name, credit: joinedCredit }))}">⧉ ${esc(tr('common.quoted', { text: joinedCredit }))}</span>` : ''}${flags.length ? ` <span class="dci-sub">· ${esc(flags.join(' · '))}</span>` : ''}${as ? ` <span class="dci-em-chipas">${esc(tr('group.creditedAs', { name: tr('common.quoted', { text: as }) }))}</span>` : ''}</button>${lvBtn}${!ask && root ? instLinkHtml(r.primaryText, lt) : ''}${ruleOn('S201') ? rowOriginsHtml(l.rows, a || S.artists.get(r.artistKey)) : ''}${info}${q}${e ? `<button type="button" class="dci-em-chipx" data-act="em-chipout" data-ev="${esc(e.key)}" title="${esc(tr('em.chipOut', { name }))}" aria-label="${esc(tr('em.chipOut', { name }))}">✕</button>` : ''}${menu}</span>`;
   }
 
   /**
@@ -49659,8 +49799,9 @@
   };
   /** The rows "on the release" moves: the source's instruments and voices of the person without tracks of their own (on the recordings). */
   function instsRows(a) {
-    return S.rows.filter((r) => r.artistKey === a.key && !r.instsAuto && !r.instsCopy && !r.instsCommon && !r.manual && (r.instsPrev || (r.level === 'recording' && r.dAllTracks))
-      && instsKind(r));
+    // [Z-INSTSSECTION] (3.240.0, S600) also those whose tracks are only their section's (a split release)
+    return S.rows.filter((r) => r.artistKey === a.key && !r.instsAuto && !r.instsCopy && !r.instsCommon && !r.manual
+      && (r.instsPrev || (r.level === 'recording' && (r.dAllTracks || (r.secTracks && ruleOn('S600'))))) && instsKind(r));
   }
   const instsAvail = (a) => a.insts === 'release' || (ruleOn('S169') && uniq(instsRows(a).map(lineKeyOf)).length >= 2);
   /**
@@ -60044,6 +60185,15 @@
         if (back) back.focus({ preventScroll: true });
         break;
       }
+      case 'ev-level-mode': // [Z-EVLEVELMENU] (3.240.0, S599)
+        S.evLevelMenu = btn.dataset.mode === 'menu';
+        S.evLvMenu = null;
+        writeJson('localStorage', EV_LEVEL_MENU_KEY, S.evLevelMenu || null);
+        log('info', 'settingValue', { what: tr('settings.evLevel'), value: tr(`settings.evLevel.${S.evLevelMenu ? 'menu' : 'cycle'}`) });
+        renderGroups();
+        refresh();
+        renderSettings();
+        break;
       case 'em-by-default':
         S.emByDefault = btn.dataset.by === 'role' ? 'role' : 'event';
         writeJson('localStorage', EM_BY_KEY, S.emByDefault === 'role' ? 'role' : null);
@@ -60169,6 +60319,42 @@
         if (again) again.focus({ preventScroll: true });
         break;
       }
+      // [Z-EVLEVELMENU] (3.240.0, S599) the menu of an event's level, a level chosen in it
+      case 'em-evlevel-menu': {
+        if (!artist) break;
+        const k = `${artist.key}|${btn.dataset.ev}`;
+        S.evLvMenu = S.evLvMenu === k ? null : k;
+        rerenderGroup(artist);
+        const menu = S.evLvMenu && [...S.overlay.querySelectorAll('[data-evlv]')].find((x) => x.dataset.evlv === k);
+        fitChipMenu(menu);
+        const b1 = menu && menu.querySelector('button:not([disabled])');
+        if (b1) b1.focus({ preventScroll: true });
+        break;
+      }
+      case 'em-evlevel-pick': {
+        if (!artist) break;
+        S.evLvMenu = null;
+        const m = entryModel(artist, shownRowsOf(artist).filter((r) => r.level !== 'work'));
+        const e = m.evByKey.get(btn.dataset.ev);
+        const to = btn.dataset.to;
+        if (!e || !to) {
+          rerenderGroup(artist);
+          break;
+        }
+        if (to === 'skip') emEventSkip(artist, e.key);
+        else if (e.skip) emEventSkip(artist, e.key, to);
+        else emEventLevel(artist, e.key, to);
+        rerenderGroup(artist);
+        break;
+      }
+      // [Z-EVLEVELMENU] (3.240.0, S598) one role onto another level (its chip's ▾)
+      case 'em-chiplevel': {
+        S.emChipAsk = null;
+        if (!artist || !emChipLevel(artist, btn.dataset.line, btn.dataset.ev, btn.dataset.to)) {
+          if (artist) rerenderGroup(artist);
+        }
+        break;
+      }
       case 'em-evpool':
         if (artist) emEventPool(artist, btn.dataset.ev, btn.dataset.id || '');
         break;
@@ -60204,6 +60390,7 @@
         S.emChipAsk = S.emChipAsk === k ? null : k;
         if (artist) rerenderGroup(artist);
         const first = S.emChipAsk && [...S.overlay.querySelectorAll('.dci-em-chipmenu')].find((m) => m.dataset.ask === k);
+        fitChipMenu(first); // [Z-EVLEVELMENU] (3.240.0, S598) a long list near the foot opens upwards
         const b1 = first && first.querySelector('button');
         if (b1) b1.focus({ preventScroll: true });
         else {
@@ -63624,6 +63811,7 @@
   const EM_SHOW_KEY = 'dci-em-show';
   // [E4] (3.35.0) an entry, compact, at first: a line per event (default) or per role
   const EM_BY_KEY = 'dci-em-by';
+  const EV_LEVEL_MENU_KEY = 'dci-ev-level-menu'; // [Z-EVLEVELMENU] (3.240.0, S599) true: the level of an event a menu
   // [Z-ALIGN] (3.100.0) the attributes of a line in the matrix: together in one column (default) or a column each ("split" stored)
   const EM_ATTR_KEY = 'dci-em-attr';
   const clampInt = (v, lo, hi, def) => {
@@ -63664,7 +63852,7 @@
     appearance: ['dci-insts-common', MX_HEADS_KEY, CHROME_KEY, 'dci-sort-on', 'dci-sort', 'dci-scale', 'dci-place', VIEW_KEY, LEVEL_COLORS_KEY, LEVEL_PALETTE_KEY, KIND_COLORS_KEY, KIND_PALETTE_KEY, WORKROW_COLORS_KEY, WORKROW_PALETTE_KEY, RULES_PLACE_KEY, RULES_ROW_KEY, HINT_COMPACT_KEY, ENTRIES_VIEW_KEY, EM_SIDE_KEY, SKIP_HIDE_KEY, DED_BOX_KEY, EMOJI_TEXT_KEY, HEAD_SHRINK_KEY,
       'dci-theme-window', 'dci-theme-page', 'dci-dark-colors', 'dci-level-palette-dark', 'dci-kind-palette-dark',
       // [Z-SETTABS] (3.136.0) the matrix of an entry (from "Staging")
-      EV_SHARED_KEY, EM_SHOW_KEY, EM_BY_KEY, EM_ATTR_KEY, 'dci-inst-links', 'dci-smart-quotes'],
+      EV_SHARED_KEY, EM_SHOW_KEY, EM_BY_KEY, EM_ATTR_KEY, EV_LEVEL_MENU_KEY, 'dci-inst-links', 'dci-smart-quotes'],
     sources: ['dci-source-order', SOURCE_TRUST_KEY, 'dci-bc-tracks', WIKI_BG_KEY, AFTER_EDIT_BTN_KEY, AFTER_EDIT_BG_KEY, GAP_ON_KEY, GAP_NONE_KEY, ALIAS_MAX_KEY, MB_HITS_KEY, FN_YEARS_KEY,
       // [Z-BETAOFF] (3.115.0) the text from cover art (was "Beta"; (review) its frames kept per release are no setting of the topic)
       OCR_ON_KEY, OCR_PRELOAD_KEY, OCR_AUTO_KEY, OCR_FRONT_KEY],
@@ -63700,6 +63888,7 @@
   Object.assign(S, { emOpen: new Set(), emMore: new Set(), emFold: new Set(), emBlockEv: new Map(), emUndo: new Map(), emEvOpen: new Map(), emGhost: new Map() });
   // [E4] (3.35.0) compact as a matrix: by event (default) or by role, per entry; entries opened to their full matrix
   S.emByDefault = readJson('localStorage', EM_BY_KEY, 'event') === 'role' ? 'role' : 'event';
+  S.evLevelMenu = readJson('localStorage', EV_LEVEL_MENU_KEY, false) === true; // [Z-EVLEVELMENU] (3.240.0)
   S.emAttr = readJson('localStorage', EM_ATTR_KEY, 'joint') === 'split' ? 'split' : 'joint';
   Object.assign(S, { emBy: new Map(), emWide: new Set() });
   S.joinUndos = new Map(); // [Z-ENTITYMERGE3] (3.210.0, S412) the joins by hand of this import, to be undone at their entry
@@ -63723,6 +63912,7 @@
   S.yellDone = new Set();
   S.dropModes = dropModesRead(); // [Z-DNDS] (3.86.0)
   S.emChipAsk = null; // [163] (3.37.14) the chip whose answers are open (entry|line|event)
+  S.evLvMenu = null; // [Z-EVLEVELMENU] (3.240.0, S599) the event whose level menu is open (entry|event)
   S.levelColors = readJson('localStorage', LEVEL_COLORS_KEY, true) !== false;
   S.levelPalette = levelPaletteRead();
   S.kindColors = readJson('localStorage', KIND_COLORS_KEY, true) !== false;
@@ -66194,6 +66384,8 @@
         segField(tr('settings.emSide'), 'em-side', 'side', ['beside', 'lines'], S.emSide, 'beside', (v) => tr(`settings.emSide.${v}`), { titles: (v) => tr(`settings.emSide.${v}Title`) }),
         // [E4] (3.35.0) an entry, compact, at first
         segField(tr('settings.emBy'), 'em-by-default', 'by', ['event', 'role'], S.emByDefault, 'event', (v) => tr(`em.by.${v}`)),
+        // [Z-EVLEVELMENU] (3.240.0, S599) the level button of an event: click through or a menu
+        ...(ruleOn('S599') ? [segField(tr('settings.evLevel'), 'ev-level-mode', 'mode', ['cycle', 'menu'], S.evLevelMenu ? 'menu' : 'cycle', 'cycle', (v) => tr(`settings.evLevel.${v}`), { title: tr('settings.evLevelTitle') })] : []),
         // [Z-ALIGN] (3.100.0) the attributes in the full matrix: together in one column or a column each
         segField(tr('settings.emAttr'), 'em-attr', 'attr', ['joint', 'split'], S.emAttr === 'split' ? 'split' : 'joint', 'joint', (v) => tr(`em.attr.${v}`),
           { title: tr('settings.emAttrTitle'), titles: (v) => tr(`em.attr.${v}Title`) }),
@@ -67434,7 +67626,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [3.34.23] the arrow at "Compact | Full" comes back (143), the cover art window in front again (138b)
     HINT_COMPACT_KEY, OCR_FRONT_KEY,
     // [E4] (3.34.29) the entries as a matrix or legacy, joining; (3.34.30) shared events, lines of a block
-    ENTRIES_VIEW_KEY, EM_SIDE_KEY, EMOJI_TEXT_KEY, LOG_LINES_KEY, SKIP_HIDE_KEY, SUITE_NAMING_KEY, JOIN_KEY, EV_SHARED_KEY, EM_SHOW_KEY, EM_BY_KEY, EM_ATTR_KEY, DED_BOX_KEY, HEAD_SHRINK_KEY, FAST_KEY,
+    ENTRIES_VIEW_KEY, EM_SIDE_KEY, EMOJI_TEXT_KEY, LOG_LINES_KEY, SKIP_HIDE_KEY, SUITE_NAMING_KEY, JOIN_KEY, EV_SHARED_KEY, EM_SHOW_KEY, EM_BY_KEY, EM_ATTR_KEY, EV_LEVEL_MENU_KEY, DED_BOX_KEY, HEAD_SHRINK_KEY, FAST_KEY,
     // [145b] (3.35.6) the works of the source as track groups; [146] (3.36.0) remembered per release
     WORK_GROUPS_KEY, REMEMBER_ON_KEY, REMEMBER_MAX_KEY,
     // [3.36.2] the diagnosis in the log – [171] (3.38.5) "Developer mode"
@@ -67569,6 +67761,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     S.evShared = clampInt(readJson('localStorage', EV_SHARED_KEY, 3), 1, 12, 3);
     S.emShow = clampInt(readJson('localStorage', EM_SHOW_KEY, 8), 1, 50, 8);
     S.emByDefault = readJson('localStorage', EM_BY_KEY, 'event') === 'role' ? 'role' : 'event';
+    S.evLevelMenu = readJson('localStorage', EV_LEVEL_MENU_KEY, false) === true; // [Z-EVLEVELMENU] (3.240.0)
     S.emAttr = readJson('localStorage', EM_ATTR_KEY, 'joint') === 'split' ? 'split' : 'joint';
     S.emSide = readJson('localStorage', EM_SIDE_KEY, 'beside') === 'lines' ? 'lines' : 'beside';
     S.emojiText = readJson('localStorage', EMOJI_TEXT_KEY, false) === true; // [Z-SRCTAG] (3.127.0)
@@ -69194,6 +69387,18 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       e.preventDefault();
       const b = closeWorksList();
       if (b) b.focus({ preventScroll: true });
+      return;
+    }
+    // [Z-EVLEVELMENU] (3.240.0, S599) the menu of an event's level
+    if (S.evLvMenu) {
+      e.preventDefault();
+      const k = S.evLvMenu;
+      const a = S.artists.get(k.split('|')[0]);
+      S.evLvMenu = null;
+      if (a) rerenderGroup(a);
+      const grp = a && S.overlay.querySelector(`[data-group="${CSS.escape(a.key)}"]`);
+      const back = grp && [...grp.querySelectorAll('[data-act="em-evlevel-menu"]')].find((x) => `${a.key}|${x.dataset.ev}` === k);
+      if (back) back.focus({ preventScroll: true });
       return;
     }
     // [163] (3.37.14) the answers open at a chip
@@ -71468,6 +71673,23 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         margin-top: 2px; padding: calc(var(--u, 1px) * 3) 0; border: 1px solid var(--sugg-line); border-radius: 4px; background: #fff; box-shadow: 0 4px 12px rgba(38, 36, 48, 0.16); cursor: default; }
       .dci-em-chipmenu .dci-textbtn { text-align: left; white-space: nowrap; padding: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 10); font-size: calc(var(--u, 1px) * 12); color: var(--sugg-ink); }
       .dci-em-chipmenu .dci-textbtn:hover, .dci-em-chipmenu .dci-textbtn:focus-visible { background: var(--sugg-bg); }
+      /* [Z-EVLEVELMENU] (3.240.0, S598, S599) ▾ of a role's level (on hovering, the focus; always on a touch screen) and the menus of the levels */
+      .dci-em-chip .dci-em-chiplv { visibility: hidden; border: 0; background: none; padding: 0 calc(var(--u, 1px) * 3); color: var(--muted); cursor: pointer; font: inherit; }
+      .dci-em-chip:hover .dci-em-chiplv, .dci-em-chip:focus-within .dci-em-chiplv, .dci-em-chip .dci-em-chiplv[aria-expanded="true"] { visibility: visible; }
+      @media (hover: none) { .dci-em-chip .dci-em-chiplv { visibility: visible; } }
+      .dci-em-lvmenu { border-color: #bbb8cc; }
+      .dci-em-chipmenu .dci-em-lvopt { display: flex; align-items: center; gap: calc(var(--u, 1px) * 7); color: var(--ink); }
+      .dci-em-chipmenu .dci-em-lvopt small { margin-left: auto; padding-left: calc(var(--u, 1px) * 14); color: var(--muted); font-size: calc(var(--u, 1px) * 11); }
+      .dci-em-chipmenu .dci-em-lvopt:disabled { color: #a9a6b8; cursor: default; background: none; }
+      .dci-em-chipmenu .dci-em-lvopt.dci-em-lvcur { font-weight: 700; color: var(--ink); background: #f1f2f7; }
+      .dci-em-lvhead { padding: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 10) calc(var(--u, 1px) * 3); color: var(--muted); font-size: calc(var(--u, 1px) * 10.5); text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap; }
+      .dci-em-ask .dci-em-lvhead { border-top: 1px solid #eceaf2; margin-top: calc(var(--u, 1px) * 3); padding-top: calc(var(--u, 1px) * 5); }
+      .dci-em-lvsep { border-top: 1px solid #eceaf2; margin: calc(var(--u, 1px) * 3) 0; }
+      .dci-lvdot { flex: none; width: calc(var(--u, 1px) * 9); height: calc(var(--u, 1px) * 9); border-radius: 50%; background: var(--lvl, #8d8a9c); }
+      .dci-lvdot[data-level="skip"] { background: #b5b2c2; }
+      .dci-em-lvwrap { position: relative; display: inline-block; }
+      .dci-em-chipmenu.dci-em-chipmenu-up { top: auto; bottom: 100%; margin-top: 0; margin-bottom: 2px; }
+      .dci-em-lvwrap > .dci-em-evlvmenu { min-width: calc(var(--u, 1px) * 230); }
       /* [Z-INSTLINK] (3.203.0) an answer with its ↗ in one line of the list */
       .dci-em-chipopt { display: flex; align-items: center; }
       .dci-em-chipopt .dci-textbtn { flex: 1; }

@@ -2868,7 +2868,7 @@ BC3222_ATTRS = ['guitar', 'bass guitar', 'drums (drum set)', 'synthesizer', 'pia
                 'drum machine', 'cymbal', 'voice']
 
 
-def bc3222(p, album, credits, about='', titles=None, packages=None, media=None, media_format='Digital Media', off=(), init=''):
+def bc3222(p, album, credits, about='', titles=None, packages=None, media=None, media_format='Digital Media', off=(), init='', act=None):
     """Imports a Bandcamp album (main source) and gives its rows, the lines not recognized and left out, the date pool and the matrix."""
     for k, n in enumerate(BC3222_ATTRS):
         H.attr(9500 + k, n, 14, 14)
@@ -2910,6 +2910,10 @@ def bc3222(p, album, credits, about='', titles=None, packages=None, media=None, 
             'hints': pg.evaluate("[...document.querySelectorAll('[data-el=event-hint]')].map(x => x.textContent.trim())"),
             'errs': errs,
         }
+        # (3.240.0) what a case does in the dashboard afterwards (its result in out['act'])
+        if act:
+            out['act'] = act(pg)
+            out['errs'] = errs
         b.close()
         return out
     finally:
@@ -3106,6 +3110,109 @@ def case_lj3223():
         o2 = bc3222(p, D['url'], D['credits'], D['about'], titles=D['titles'], media_format='12" Vinyl', off=['S499', 'S500', 'S501', 'S502', 'S503', 'S504', 'S505', 'S506', 'S533'])  # (3.225.0: S533 finds the sections without the headings too)
         print('E)', [r[4] for r in _rows(o2, 'Ulrik Lindblom')][:1], bool(_rows(o2, 'August')))
         results.append([r[4] for r in _rows(o2, 'Ulrik Lindblom')][:1] == ['1,2,3,4,5'] and bool(_rows(o2, 'August')) and not o2['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_lv3240():
+    """Credits Importer 3.240.0 (collected items Z-INSTSSECTION, Z-EVLEVELMENU; rules S598 – S600): the split LP of lj3223 (smoke/data/lj3223.json), the
+    entries as a matrix by event.
+    A) S600: Nik Rayne's instruments come from the lineup of his section (tracks 4–5) – "⑃ on the release" is offered; on the release: the
+       instruments on the release level, the automatic row on the recordings of tracks 4–5 only.
+    B) S598: a role of an event has ▾ (hidden until hovered, between its name and ↗): "Level of “producer”" – Recording ✓ now (disabled), Release
+       (a new event), Work grey (not for producer), Skip; Release puts the producer alone on the release level (the recording engineer stays).
+    C) S599: ⚙ Appearance → Entries → "Level of an event: menu" (dci-ev-level-menu): the level button of an event opens a menu ("Level of these n
+       roles", the current level ✓ now); Release moves the event's rows; Esc closes it.
+    D) The three rules off: nothing offered for Nik Rayne, no ▾ at the chips, the level button clicks through."""
+    D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'lj3223.json'), encoding='utf-8'))
+    ROWS = """(name) => window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === name && r.level !== 'skip')
+      .map(r => [r.raw || '', r.level, [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(','), !!r.instsAuto])"""
+    SEC = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name); return g ? g.dataset.group : ''; }"""
+
+    def act(pg):
+        res = {}
+        key = pg.evaluate(SEC, 'Nik Rayne')
+        sec = f'section[data-group="{key}"]'
+        res['offer'] = pg.locator(f'{sec} [data-act=insts-set][data-insts=release]').count()
+        res['lv'] = pg.locator(f'{sec} .dci-em-chiplv').count()
+        # C) the level of the producer's event as a menu
+        evbtn = pg.locator(f'{sec} .dci-em-cl:has(.dci-em-chipname:text-matches("^producer")) [data-act=em-evlevel-menu]')
+        res['evmenu'] = pg.locator(f'{sec} [data-act=em-evlevel-menu]').count()
+        if evbtn.count():
+            evbtn.first.click(); pg.wait_for_timeout(300)
+            res['evitems'] = pg.evaluate("""(sel) => { const m = document.querySelector(sel + ' .dci-em-evlvmenu'); return m ? [m.querySelector('.dci-em-lvhead').textContent,
+              [...m.querySelectorAll('.dci-em-lvopt')].map(b => [b.dataset.to, b.disabled, (b.querySelector('small') || { textContent: '' }).textContent]),
+              document.activeElement && document.activeElement.dataset.to] : null; }""", sec)
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            res['esc'] = [pg.locator(f'{sec} .dci-em-evlvmenu').count(), pg.evaluate("document.activeElement && document.activeElement.dataset.act")]
+            evbtn.first.click(); pg.wait_for_timeout(300)
+            pg.click(f'{sec} .dci-em-evlvmenu [data-act=em-evlevel-pick][data-to=release]'); pg.wait_for_timeout(500)
+            res['evafter'] = pg.evaluate(ROWS, 'Nik Rayne')
+            return res
+        if pg.locator(f'{sec} [data-act=em-evlevel-next]').count():
+            res['cycle'] = True
+        # B) one role's level at its chip
+        if res['lv']:
+            chip = pg.locator(f'{sec} .dci-em-chip:has(.dci-em-chipname:text-matches("^producer"))').first
+            btn = chip.locator('.dci-em-chiplv')
+            res['hidden'] = btn.evaluate("b => getComputedStyle(b).visibility")
+            chip.hover(); pg.wait_for_timeout(150)
+            res['shown'] = btn.evaluate("b => getComputedStyle(b).visibility")
+            res['order'] = chip.evaluate("c => [...c.children].map(x => x.className.split(' ')[0])")
+            btn.click(); pg.wait_for_timeout(300)
+            res['menu'] = pg.evaluate("""(sel) => { const m = document.querySelector(sel + ' .dci-em-lvmenu'); return m ? { head: m.querySelector('.dci-em-lvhead').textContent,
+              items: [...m.querySelectorAll('.dci-em-lvopt')].map(b => [b.dataset.to, b.disabled, (b.querySelector('small') || { textContent: '' }).textContent]) } : null; }""", sec)
+            pg.click(f'{sec} .dci-em-lvmenu [data-act=em-chiplevel][data-to=release]'); pg.wait_for_timeout(500)
+            res['after'] = pg.evaluate(ROWS, 'Nik Rayne')
+        # A) on the release
+        if res['offer']:
+            pg.locator(f'{sec} [data-act=insts-set][data-insts=release]').first.click(); pg.wait_for_timeout(500)
+            res['insts'] = pg.evaluate(ROWS, 'Nik Rayne')
+        return res
+
+    results = []
+    view0 = H.ENTRIES_VIEW
+    H.ENTRIES_VIEW = 'matrix'
+    try:
+        with sync_playwright() as p:
+            H.attr(9590, 'viola', 14, 14)
+            compact = "localStorage.setItem('dci-view', JSON.stringify('compact'));"
+            init = compact + "if (localStorage.getItem('dci-ev-level-menu') === null) localStorage.setItem('dci-ev-level-menu', 'true');"
+            o = bc3222(p, D['url'], D['credits'], D['about'], titles=D['titles'], media_format='12" Vinyl', act=act, init=compact)
+            a = o['act']
+            print('A/B)', {k: v for k, v in a.items() if k not in ('after', 'insts')})
+            print('   nach Release:', a.get('after'))
+            print('   auf dem Release:', a.get('insts'))
+            prod = [r for r in (a.get('after') or []) if r[0].startswith('Produced')]
+            eng = [r for r in (a.get('after') or []) if r[0].startswith('Recorded By')]
+            menu = a.get('menu') or {}
+            items = {x[0]: x for x in menu.get('items', [])}
+            results.append(a['offer'] >= 1 and a['lv'] >= 3 and a.get('hidden') == 'hidden' and a.get('shown') == 'visible'
+                           and a.get('order', [''])[0] == 'dci-em-chipname' and a['order'][1] == 'dci-em-chiplv'
+                           and menu.get('head') == 'Level of “producer”' and items.get('recording', [0, False])[1:] == [True, '✓ now']
+                           and items.get('release', [0, True])[1] is False and items.get('work', [0, False])[1] is True and items.get('skip', [0, True])[1] is False
+                           and prod and all(r[1] == 'release' for r in prod) and eng and all(r[1] == 'recording' for r in eng))
+            ins = a.get('insts') or []
+            auto = [r for r in ins if r[3]]
+            results.append(bool(ins) and any(r[0] == 'vocals' and r[1] == 'release' for r in ins) and any(r[0] == 'guitar' and r[1] == 'release' for r in ins)
+                           and len(auto) == 1 and auto[0][1] == 'recording' and auto[0][2] == '4,5' and a.get('cycle') and not o['errs'])
+            # C) the event's level as a menu
+            o2 = bc3222(p, D['url'], D['credits'], D['about'], titles=D['titles'], media_format='12" Vinyl', act=act, init=init)
+            c = o2['act']
+            ev = c.get('evitems') or ['', [], '']
+            evi = {x[0]: x for x in ev[1]}
+            after = c.get('evafter') or []
+            print('C)', ev, c.get('esc'), after)
+            results.append(c.get('evmenu', 0) >= 1 and ev[0].startswith('Level of these') and evi.get('recording', [0, False])[1:] == [True, '✓ now']
+                           and evi.get('release', [0, True])[1] is False and evi.get('work', [0, False])[1] is True and ev[2] == 'release'
+                           and c.get('esc') == [0, 'em-evlevel-menu'] and any(r[0].startswith('Produced') and r[1] == 'release' for r in after)
+                           and all(r[1] == 'recording' for r in after if r[0] in ('vocals', 'guitar')) and not o2['errs'])
+            # D) off
+            o3 = bc3222(p, D['url'], D['credits'], D['about'], titles=D['titles'], media_format='12" Vinyl', act=act, init=init, off=['S598', 'S599', 'S600'])
+            d = o3['act']
+            print('D) aus:', d)
+            results.append(d['offer'] == 0 and d['lv'] == 0 and d.get('evmenu') == 0 and d.get('cycle') and not o3['errs'])
+    finally:
+        H.ENTRIES_VIEW = view0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

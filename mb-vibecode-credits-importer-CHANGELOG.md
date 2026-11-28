@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-28 | 3.238.0 – 3.239.0 | – |
+| 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
 | 2026-11-26 | 3.224.0 – 3.230.0 | 1.25.0 |
 | 2026-11-25 | 3.218.0 – 3.223.0 | 1.24.0 |
@@ -169,6 +169,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-28
+
+### Import 3.240.0
+
+**One role to another level at its chip; the level of an event as a menu (a setting); the instruments of a split release's section on the release.**
+
+- **▾ at a role's chip** (rule S598): by event, "Level of “producer”" – ✓ now, → ② (the event of that level), → new event, grey where MusicBrainz has no such relationship, Skip; with a question below its answers. Shown on hovering or focus (always on touch screens).
+- **"Level of an event: click through | menu"** (rule S599; ⚙ Appearance → Entries, `dci-ev-level-menu`): the menu lists the levels with how many roles can be there ("5 of 8 – 3 stay", "none can"); default click through.
+- **Instruments of a section** (rule S600): the lineup of a band on a split release (S499, S533) counts as named without tracks – "⑃ on the release" offered, the instrument family on the section's recordings.
+- **Tests:** case lv3240 (smoke/t_sources_bandcamp.py; `bc3222` takes `act`); chipask, chipinfo, qgtr397 (t_entries.py) and the chips of t_text_lists.py / t_notes_companies.py tell the question's ▾ (`.dci-em-chipq`) from the level's and leave the levels out of the answers. A long list near the dashboard's foot opens upwards.
 
 ### Import 3.239.0
 

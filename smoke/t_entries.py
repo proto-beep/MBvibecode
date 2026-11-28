@@ -1136,7 +1136,7 @@ def case_chipask():
     H.discogs_release = rel
     CHIPS = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name);
       return g ? [...g.querySelectorAll('.dci-em-cl .dci-em-chip')].map(c => ({ name: c.querySelector('.dci-em-chipname').textContent.replace(/\\s+/g, ' ').trim(),
-        q: !!c.querySelector('[data-act=em-chipask]'), menu: [...c.querySelectorAll('.dci-em-chipmenu button')].map(b => b.textContent.trim()), line: c.dataset.line,
+        q: !!c.querySelector('.dci-em-chipq'), menu: [...c.querySelectorAll('.dci-em-chipmenu button:not(.dci-em-lvopt)')].map(b => b.textContent.trim()), line: c.dataset.line,
         rows: c.dataset.rows })) : null; }"""
     ROWS = "(ids) => ids.split(',').map(id => { const r = (window.__dciRows || []).find(x => x.id === id); return r || id; })"
     results = []
@@ -1156,7 +1156,7 @@ def case_chipask():
             a0 = pg.evaluate(CHIPS, 'Low Man')
             bass = next((c for c in a0 or [] if c['name'].startswith('? bass')), None)
             if bass:
-                pg.click(f'{low} .dci-em-chip[data-line="{bass["line"]}"] [data-act=em-chipask]')
+                pg.click(f'{low} .dci-em-chip[data-line="{bass["line"]}"] .dci-em-chipq')
                 pg.wait_for_timeout(400)
             a1 = pg.evaluate(CHIPS, 'Low Man')
             focus = pg.evaluate("(document.activeElement && document.activeElement.closest('.dci-em-chipmenu')) ? document.activeElement.textContent.trim() : ''")
@@ -1174,7 +1174,7 @@ def case_chipask():
             # B) Taischigoto, Esc
             tai = next((c for c in a2 or [] if c['name'].startswith('? Taischigoto')), None)
             if tai:
-                pg.click(f'{low} .dci-em-chip[data-line="{tai["line"]}"] [data-act=em-chipask]')
+                pg.click(f'{low} .dci-em-chip[data-line="{tai["line"]}"] .dci-em-chipq')
                 pg.wait_for_timeout(400)
             b1 = pg.evaluate(CHIPS, 'Low Man')
             pg.keyboard.press('Escape')
@@ -1183,7 +1183,7 @@ def case_chipask():
             open_dash = pg.evaluate("!!document.querySelector('#dci-overlay') && !document.querySelector('#dci-overlay').hidden")
             back = pg.evaluate("(document.activeElement || {}).dataset ? document.activeElement.dataset.act : ''")
             if tai:
-                pg.click(f'{low} .dci-em-chip[data-line="{tai["line"]}"] [data-act=em-chipask]')
+                pg.click(f'{low} .dci-em-chip[data-line="{tai["line"]}"] .dci-em-chipq')
                 pg.wait_for_timeout(400)
                 pg.click(f'{low} .dci-em-chipmenu [data-act=instr-pick][data-instr="taishōgoto"]')
                 pg.wait_for_timeout(500)
@@ -1197,7 +1197,7 @@ def case_chipask():
             dg = sec_sel(pg, 'Drum Guy')
             c0 = pg.evaluate(CHIPS, 'Drum Guy')
             if c0:
-                pg.click(f'{dg} .dci-em-chip [data-act=em-chipask]')
+                pg.click(f'{dg} .dci-em-chip .dci-em-chipq')
                 pg.wait_for_timeout(400)
             c1 = pg.evaluate(CHIPS, 'Drum Guy')
             if c1 and c1[0]['menu']:
@@ -1254,7 +1254,7 @@ def case_chipinfo():
     CHIPS = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name);
       return g ? [...g.querySelectorAll('.dci-em-cl .dci-em-chip')].map(c => { const i = c.querySelector('.dci-em-chipinfo');
         return { name: c.querySelector('.dci-em-chipname').textContent.replace(/\\s+/g, ' ').trim(), line: c.dataset.line,
-          info: i ? i.title : null, color: i ? getComputedStyle(i).color : null, after: i ? i.previousElementSibling.classList.contains('dci-em-chipname') : null }; }) : null; }"""
+          info: i ? i.title : null, color: i ? getComputedStyle(i).color : null, after: i ? (i.previousElementSibling.classList.contains('dci-em-chiplv') ? i.previousElementSibling.previousElementSibling : i.previousElementSibling).classList.contains('dci-em-chipname') : null }; }) : null; }"""
     results = []
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -1282,7 +1282,7 @@ def case_chipinfo():
             bass = by(a, '? bass')
             for c, instr in ((tai, 'taishōgoto'), (bass, 'double bass')):
                 if c:
-                    pg.click(f'{low} .dci-em-chip[data-line="{c["line"]}"] [data-act=em-chipask]'); pg.wait_for_timeout(400)
+                    pg.click(f'{low} .dci-em-chip[data-line="{c["line"]}"] .dci-em-chipq'); pg.wait_for_timeout(400)
                     pg.click(f'{low} .dci-em-chipmenu [data-act=instr-pick][data-instr="{instr}"]'); pg.wait_for_timeout(500)
             b1 = pg.evaluate(CHIPS, 'Low Man')
             print('B)', b1)
@@ -1291,7 +1291,7 @@ def case_chipinfo():
                                                'Written small – unknown to MusicBrainz: Taischigoto → taischigoto') \
                 and bool(b2) and b2['info'] is None
             # C)
-            pg.click(f'{dg} .dci-em-chip [data-act=em-chipask]'); pg.wait_for_timeout(400)
+            pg.click(f'{dg} .dci-em-chip .dci-em-chipq'); pg.wait_for_timeout(400)
             pg.click(f'{dg} .dci-em-chipmenu [data-act=type-pick][data-opt="0"]'); pg.wait_for_timeout(500)
             c1 = pg.evaluate(CHIPS, 'Drum Guy')
             print('C)', c1)
@@ -2398,8 +2398,8 @@ def case_qgtr397():
     H.discogs_release = rel
     CHIPS = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name);
       return g ? [...g.querySelectorAll('.dci-em-cl .dci-em-chip')].map(c => ({ name: c.querySelector('.dci-em-chipname').textContent.replace(/\\s+/g, ' ').trim(),
-        q: !!c.querySelector('[data-act=em-chipask]'), line: c.dataset.line })) : null; }"""
-    MENU = "() => [...document.querySelectorAll('.dci-em-chipmenu button')].map(b => b.textContent.trim())"
+        q: !!c.querySelector('.dci-em-chipq'), line: c.dataset.line })) : null; }"""
+    MENU = "() => [...document.querySelectorAll('.dci-em-chipmenu button:not(.dci-em-lvopt)')].map(b => b.textContent.trim())"
     STAGED = """(() => MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity0.name === 'Low Man').map(r => (r.attributes && r.attributes.__tree ? r.attributes.__tree : [])
       .map(a => (a.type ? a.type.name : '') + (a.credited_as ? ' “' + a.credited_as + '”' : ''))).flat().filter((x, i, a) => a.indexOf(x) === i).sort())()"""
     results = []
@@ -2421,7 +2421,7 @@ def case_qgtr397():
                 c = next((x for x in pg.evaluate(CHIPS, 'Low Man') or [] if word in x['name'].lower()), None)
                 if not c or not c['q'] and word != 'horn':
                     return c, None
-                btn = pg.locator(f'{low} .dci-em-chip[data-line="{c["line"]}"] [data-act=em-chipask]')
+                btn = pg.locator(f'{low} .dci-em-chip[data-line="{c["line"]}"] .dci-em-chipq')
                 if not btn.count():
                     return c, None
                 btn.click(); pg.wait_for_timeout(400)
@@ -2434,7 +2434,7 @@ def case_qgtr397():
             print('A)', a0, '| Guitar:', mg, '| Bass:', mb)
             # ((3.142.0) the instrument as written comes first in its question – "guitar", "bass"; the case was not corrected then and failed unseen)
             results.append(mg == ['guitar', 'electric guitar', 'acoustic guitar'] and mb == ['bass', 'electric bass guitar', 'double bass', 'acoustic bass guitar', 'bass guitar'])
-            pg.click(f'{low} .dci-em-chip[data-line="{g["line"]}"] [data-act=em-chipask]'); pg.wait_for_timeout(400)
+            pg.click(f'{low} .dci-em-chip[data-line="{g["line"]}"] .dci-em-chipq'); pg.wait_for_timeout(400)
             pg.click(f'{low} .dci-em-chipmenu [data-act=instr-pick][data-instr="guitar"]'); pg.wait_for_timeout(500)
             b0 = pg.evaluate(CHIPS, 'Low Man')
             g2 = next((x for x in b0 if x['name'].startswith('guitar') or x['name'] == '? guitar'), None)
@@ -2446,7 +2446,7 @@ def case_qgtr397():
             mh = None
             if h:
                 pg.locator(f'{low} .dci-em-chip[data-line="{h["line"]}"] .dci-em-chipname').first.evaluate('x => 0')
-                btn = pg.locator(f'{low} .dci-em-chip[data-line="{h["line"]}"] [data-act=em-chipask]')
+                btn = pg.locator(f'{low} .dci-em-chip[data-line="{h["line"]}"] .dci-em-chipq')
                 if btn.count():
                     btn.click(); pg.wait_for_timeout(400)
                     mh = pg.evaluate(MENU)
