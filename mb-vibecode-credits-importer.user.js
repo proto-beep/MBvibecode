@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.242.0
+// @version      3.243.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.242.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.242.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.243.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.243.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.242.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.243.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -4566,6 +4566,11 @@
       "log.suppLinked": "{name}: linked with its {src} entry (the added source) – found via the {src} link → {mb}",
       "log.suppLinkedMany": "{name}: linked with its {src} entry (the added source) – {n} MusicBrainz entries have that link: please choose",
       "log.suppLinkedNew": "{name}: linked with its {src} entry (the added source) – not in MusicBrainz yet: “Create artist” fills in its {src} data",
+      "date.daysOf": "days",
+      "date.daySetHelp": "All single days of the group: dragged onto a role it gives one relationship per day; in a column of the date matrix each role of the column gets one per day at “Apply”. It is no date of its own.",
+      "log.daySetSaved": "Date saved: {name} · {list} (all single days of the group)",
+      "log.daySetDropped": "{name}: a relationship per day ({days} days) for {n} roles",
+      "drop.daySet": "{name}: a relationship per day ({days} days) for {n} roles",
       "em.chipJoined": "MusicBrainz takes “{name}” once per person and target: one relationship with the other “{name}” of this entry, credited “{credit}”",
       "em.chipNoteType": "“{role}” – chosen: {type}",
       "em.chipOut": "Remove {name} from this event",
@@ -6305,6 +6310,7 @@
     { id: 'S608', where: 'arqHtml (.dci-arq-flow), CSS', note: 'Entries (3.242.0; collected item Z-ARQCOMPACT): the types of "＋ Another role" as chips in the flow of the text – several in a line –, its levels side by side as long as they fit (until 3.241.0 one type a line, the columns one below the other in a narrow box). Switched off: as before' },
     { id: 'S609', where: 'instsRowsAll, instsAvail, instsSegHtml, instsSet (a.instsAll), instsToRelease', note: 'Instruments (3.242.0; collected item Z-INSTSALWAYS; S169, S339): "Instruments: as given | ⑃ on the release + instrument family on the tracks" is offered for a person with two instruments or more whatever the source says of their tracks – also when it names them (Drums on CD 1, Percussion on CD 3: the instruments on the release, the family on CD 1 and CD 3, a row each date). What the import does is unchanged – no suggestion, the quick switch S339 as before; only the switch is there. The left button reads "as given" (was "all tracks"). Switched off: offered only for instruments without tracks' },
     { id: 'S610', where: 'poolEntryShort, matrixHtml (cell names), emDateChipHtml', note: 'Dates (3.242.0; collected item Z-SHORTDATES2; S592, S593): the dates as the chips of the pool show them (3.239.0) also in the cells of the date matrix and the date chips of the entries\' events – the symbol of the group (⚙ Appearance → Symbols), a period short as ISO 8601 writes it ("2015-12-11/12"), without "(month)": "🎙️3–4 · 2015-12" for "Performance 3–4 (month) · 2015-12". The whole name in the tooltip and for screen readers; the log and the edit note keep it. Switched off: the whole name' },
+    { id: 'S611', where: 'poolDaySet, daySetDays, daySetText, applyMatrixColumn (cellEntriesOf), onDropOn (daySetFanOut), poolFormHtml', note: 'Dates (3.243.0; collected item Z-DAYSET; D013, D022): separate days of a group ("on 1, 2 and 4 October 2022") give the pool one more chip – all its single days ("🎙️1–3 · 2022-10-01, 02, 04", "Performance 1–3 (days)"). Dragged onto a role (a row, an event, a line or a block of an entry) it gives one relationship per day: the role gets the first day, a copy of it each further day. In a column of the date matrix (on the recordings and on the release alike) each role of the column gets one relationship per day at "Apply". Not a date of its own: not in the lists of the pool, not merged with another date; its chip opens a list of its days (to remove it). Switched off: no such chip' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -41220,7 +41226,7 @@
     </div>`;
   }
 
-  const poolLabel = (d) => `${d.name || tr('date.untitled')} · ${formatDateValue(d) || tr('date.endedOnly')}`;
+  const poolLabel = (d) => `${d.name || tr('date.untitled')} · ${(d && d.days ? daySetText(d) : formatDateValue(d)) || tr('date.endedOnly')}`; // ([Z-DAYSET] 3.243.0: its days)
   /** [Z-SHORTDATES2] (3.242.0, S610) A pool date short as its chip shows it ("🎙️3–4 · 2015-12"; HTML) – the whole name in `poolLabel`. */
   const poolShortHtml = (d) => `${poolChipNameHtml(d)} · ${esc(formatDateShort(d) || tr('date.endedOnly'))}`;
   /** The date fields as text, "2001-03-01 – 2001-03-03" (the end only when it differs from the begin). */
@@ -41363,7 +41369,7 @@
       ${mbDateFields('rd', d || {}, 'rows')}
       <div class="dci-mbdate-tools">
         ${S.datePool.length ? `<select data-f="rd-pool" aria-label="${esc(tr('date.fromPool'))}"><option value="">${esc(tr('date.fromPool'))}</option>
-          ${S.datePool.map((x) => `<option value="${esc(x.id)}">${esc(poolLabel(x))}</option>`).join('')}</select>` : ''}
+          ${S.datePool.filter((x) => !x.days).map((x) => `<option value="${esc(x.id)}">${esc(poolLabel(x))}</option>`).join('')}</select>` : ''}
         <button type="button" class="dci-textbtn" data-act="date-to-pool">${esc(tr('date.toPool'))}</button>
         <button type="button" class="dci-iconbtn" data-act="date-clear" title="${esc(tr('date.clear'))}" aria-label="${esc(tr('date.clear'))}">✕</button>
       </div>
@@ -41431,7 +41437,7 @@
       ${mbDateFields('wd', d || {})}
       <div class="dci-mbdate-tools">
         ${S.datePool.length ? `<select data-f="wd-pool" aria-label="${esc(tr('date.fromPool'))}"><option value="">${esc(tr('date.fromPool'))}</option>
-          ${S.datePool.map((x) => `<option value="${esc(x.id)}">${esc(poolLabel(x))}</option>`).join('')}</select>` : ''}
+          ${S.datePool.filter((x) => !x.days).map((x) => `<option value="${esc(x.id)}">${esc(poolLabel(x))}</option>`).join('')}</select>` : ''}
         <button type="button" class="dci-textbtn" data-act="wdate-to-pool">${esc(tr('date.toPool'))}</button>
         <button type="button" class="dci-iconbtn" data-act="wdate-clear" title="${esc(tr('date.clear'))}" aria-label="${esc(tr('date.clear'))}">✕</button>
       </div>
@@ -42599,7 +42605,7 @@
     const items = S.datePool.map((d) => {
       const n = String(d.name || '');
       const m = !d.named && n.startsWith(pre) ? /^(\d+)(?:–(\d+))?(.*)$/.exec(n.slice(pre.length)) : null;
-      return m ? { d, a: Number(m[1]), b: m[2] ? Number(m[2]) : null, rest: m[3], derived: !!m[2] || /:(?:range|lcd)$/.test(String(d.found || '')) } : null;
+      return m ? { d, a: Number(m[1]), b: m[2] ? Number(m[2]) : null, rest: m[3], derived: !!m[2] || /:(?:range|lcd|days)$/.test(String(d.found || '')) || !!d.days } : null;
     }).filter(Boolean);
     const singles = items.filter((x) => !x.derived);
     const nums = singles.map((x) => x.a);
@@ -42624,9 +42630,70 @@
       const i = DATE_GROUPS.findIndex((g) => part === g.label || part.startsWith(`${g.label} `));
       return i < 0 ? DATE_GROUPS.length : i;
     };
+    // ([Z-DAYSET] 3.243.0) a day set by its first and last day
+    const b = (d) => (d.days ? (daySetDays(d)[0] || {}).begin : d.begin);
+    const e = (d) => (d.days ? (daySetDays(d).slice(-1)[0] || {}).begin : d.end || d.begin);
     return S.datePool.map((d, k) => ({ d, k, g: groupOf(d) }))
-      .sort((x, y) => x.g - y.g || poolDayKey(x.d.begin) - poolDayKey(y.d.begin) || poolDayKey(x.d.end || x.d.begin) - poolDayKey(y.d.end || y.d.begin) || x.k - y.k)
+      .sort((x, y) => x.g - y.g || poolDayKey(b(x.d)) - poolDayKey(b(y.d)) || poolDayKey(e(x.d)) - poolDayKey(e(y.d)) || x.k - y.k)
       .map((x) => x.d);
+  }
+
+  /**
+   * [Z-DAYSET] (3.243.0, S611) A day set of the pool: all single days of a group of separate days ("on 1, 2 and 4 October 2022") – an entry
+   * with `days` (the ids of its single days) and no date of its own. Dragged onto a role or applied from the matrix it gives a relationship
+   * per day.
+   */
+  const daySetDays = (d) => (d && d.days ? d.days.map((id) => S.datePool.find((x) => x.id === id && !x.days)).filter(Boolean) : []);
+  /** Its days as text ("2022-10-01, 2022-10-02, 2022-10-04"); short: what the day before shares left out ("2022-10-01, 02, 04"). */
+  function daySetText(d, short = false) {
+    const ds = daySetDays(d).map((x) => formatDate(x.begin)).filter(Boolean);
+    if (!short) return ds.join(', ');
+    return ds.map((t, k) => {
+      if (!k) return t;
+      const p = ds[k - 1].split('-');
+      const q = t.split('-');
+      let i = 0;
+      while (i < q.length - 1 && p[i] === q[i]) i++;
+      return q.slice(i).join('-');
+    }).join(', ');
+  }
+  function poolDaySet(singles, group, key) {
+    const found = `${key}:days`;
+    const ids = uniq(singles.map((d) => d.id));
+    const nums = singles.map((d) => (String(d.name || '').match(/ (\d+)$/) || [])[1]).filter(Boolean).map(Number);
+    const had = S.datePool.find((d) => d.days && d.found === found);
+    if (had) {
+      had.days = uniq([...had.days, ...ids]);
+      return had;
+    }
+    const span0 = nums.length === singles.length && nums.length ? ` ${Math.min(...nums)}–${Math.max(...nums)}` : '';
+    const e = { id: newPoolId(), name: `${group.label}${span0} (${tr('date.daysOf')})`, begin: null, end: null, ended: false, found, days: ids };
+    S.datePool.push(e);
+    log('info', 'daySetSaved', { name: e.name, list: daySetText(e) });
+    return e;
+  }
+  /** [Z-DAYSET] (3.243.0, S611) The dates a cell of the matrix gives: its date, or the single days of its day set. */
+  const cellEntriesOf = (c) => { const e = cellEntry(c); return e && e.days ? (ruleOn('S611') ? daySetDays(e) : []) : [e]; };
+  /**
+   * [Z-DAYSET] (3.243.0, S611) A day set dropped onto a role: it was given its first day (as a date of the pool is); each row that got it
+   * gets a copy right after it for every further day – a relationship per day.
+   */
+  function daySetFanOut(set, rows) {
+    const days = daySetDays(set);
+    let n = 0;
+    for (const r of rows) {
+      let at = S.rows.indexOf(r);
+      if (at < 0) continue;
+      r.dateKeyed = true;
+      days.slice(1).forEach((d) => {
+        const c = copyRowForEvent(r);
+        Object.assign(c, { date: { ...fieldsFromDate(d), poolId: d.id, mx: false }, dateOpen: true, dateKeyed: true });
+        S.rows.splice(++at, 0, c);
+        n++;
+      });
+    }
+    if (rows.length) log('info', 'daySetDropped', { name: set.name, days: days.length, n: rows.length });
+    return n;
   }
 
   /**
@@ -42637,7 +42704,7 @@
     const label = group ? group.label : tr('datefind.poolName');
     const text = formatDateValue(v);
     // ((3.95.0, review) a name of several groups ("Production · Composition 1") is one of each of them
-    const same = S.datePool.find((d) => formatDateValue(d) === text && !!d.ended === !!v.ended
+    const same = S.datePool.find((d) => !d.days && formatDateValue(d) === text && !!d.ended === !!v.ended
       && (d.found === foundKey || String(d.name || '').split(' · ').some((x) => x === label || x.startsWith(`${label} `))));
     if (same) {
       // ([Z-DATESTALE] 3.207.0, S405) placed anew with a group it had not before ("Date 1" → "Performance 1")
@@ -42761,6 +42828,8 @@
       nums.length === singles.length ? `${label} ${nums[0]}–${nums[nums.length - 1]}` : '');
     const lcd = addCommonDate(x.multi[0].begin, x.multi[x.multi.length - 1].end, group, key, range);
     if (!group) return 0;
+    // [Z-DAYSET] (3.243.0, S611) all its single days as one more chip of the pool
+    if (ruleOn('S611') && singles.length >= 2 && singles.every((d) => d.begin && d.begin.day)) poolDaySet(singles, group, key);
     const m = dm();
     const ids = [range.id, ...singles.map((d) => d.id)];
     const related = m.cells.filter((c) => ids.includes(c.date));
@@ -43084,7 +43153,7 @@
         // mastering rows whose tracks it touches (CD 1 mastered by X in May, CD 2 by Y in June), one without to all
         const own = r.tracks && r.tracks.size ? r.tracks : null;
         const fits = mine.filter((c) => { const t = cellTracks(c); return !t || !own || [...t].some((i) => own.has(i)); });
-        parts = [{ dates: uniqEntries(fits.map(cellEntry)), tracks: null }];
+        parts = [{ dates: uniqEntries(fits.flatMap(cellEntriesOf)), tracks: null }];
       } else if (r.level !== 'recording' && r.level !== 'work') {
         // Release level: the dates marked "release level" [3.10.0], else the dates for all tracks
         const rel = mine.filter((c) => c.rel);
@@ -43093,7 +43162,7 @@
         const near = mine.filter((c) => { const t = cellTracks(c); return !t || !r.tracks || !r.tracks.size || [...t].some((i) => r.tracks.has(i)); });
         // ((review) only a row that had a date of the matrix – one without a date stays so; the dates of its tracks only)
         const d032 = !rel.length && !whole.length && ruleOn('D032') && r.date && r.date.mx && !r.instsPrev;
-        parts = [{ dates: uniqEntries((rel.length ? rel : d032 ? near : whole).map(cellEntry)), tracks: null }];
+        parts = [{ dates: uniqEntries((rel.length ? rel : d032 ? near : whole).flatMap(cellEntriesOf)), tracks: null }];
       } else {
         if (company) {
           // [S016] A studio named with track-limited dates was used only for those tracks
@@ -43111,7 +43180,7 @@
         // [S015] Tracks with the same dates stay together
         const byKey = new Map();
         for (const i of [...r.tracks].sort((x, y) => x - y)) {
-          const dates = uniqEntries(mine.filter((c) => { const t = cellTracks(c); return !c.rel && (!t || t.has(i)); }).map(cellEntry));
+          const dates = uniqEntries(mine.filter((c) => { const t = cellTracks(c); return !c.rel && (!t || t.has(i)); }).flatMap(cellEntriesOf)); // ([Z-DAYSET] 3.243.0: a day set its days)
           const key = dates.map((d) => d.id).join(',');
           if (!byKey.has(key)) byKey.set(key, { dates, tracks: new Set() });
           byKey.get(key).tracks.add(i);
@@ -43275,7 +43344,7 @@
     // [3.32.0] the days whose common month or year is in the matrix (D022) are placed too
     const viaLcd = new Set(m.cells.filter((c) => c.lcdOf).map((c) => String((S.datePool.find((d) => d.id === c.date) || {}).found || '').replace(/:lcd$/, '')));
     const unplaced = S.datePool.filter((d) => String(d.found || '').startsWith('notes:') && !m.cells.some((c) => c.date === d.id || (c.alt || []).includes(d.id) || c.lcd === d.id)
-      && !/:(?:range|lcd)$/.test(String(d.found)) && !viaLcd.has(String(d.found))).length;
+      && !/:(?:range|lcd|days)$/.test(String(d.found)) && !viaLcd.has(String(d.found))).length;
     if (unplaced && pooled) showMessage('info', 'dm.autoPooled', { n: unplaced });
     if (placed || pooled) log('info', 'dmAuto', { n: placed, pooled });
     const concertPhotos = photoConcertPool();
@@ -43626,7 +43695,7 @@
   function poolChipNameHtml(d) {
     let name = String(d.name || '') || tr('date.untitled');
     if (ruleOn('S593')) {
-      for (const k of ['date.lcdMonth', 'date.lcdYear']) {
+      for (const k of ['date.lcdMonth', 'date.lcdYear', 'date.daysOf']) { // ([Z-DAYSET] 3.243.0: "(days)" too)
         const suf = ` (${tr(k)})`;
         if (name.endsWith(suf)) name = name.slice(0, -suf.length);
       }
@@ -43645,6 +43714,7 @@
    * "2015-11-30/12-01", "2015-12-31/2016-01-01" (other years: both whole), "2015-11/12"; a single date or an open period as formatDateValue.
    */
   function formatDateShort(v) {
+    if (v && v.days) return daySetText(v, ruleOn('S593')); // [Z-DAYSET] (3.243.0, S611)
     if (!ruleOn('S593') || !v) return formatDateValue(v);
     const b = formatDate(v.begin);
     const e = formatDate(v.end);
@@ -43734,6 +43804,18 @@
 
   function poolFormHtml() {
     const f = S.poolForm;
+    // [Z-DAYSET] (3.243.0, S611) a day set: its days and what it does – no date of its own to change
+    const set = f.id && S.datePool.find((d) => d.id === f.id && d.days);
+    if (set) {
+      return `<div class="dci-date-form dci-dayset-form" role="group" aria-label="${esc(set.name)}">
+        <p><strong>${esc(set.name)}</strong></p>
+        <ul class="dci-dayset-list">${daySetDays(set).map((d) => `<li>${esc(poolLabel(d))}</li>`).join('')}</ul>
+        <p class="dci-sub">${esc(tr('date.daySetHelp'))}</p>
+        <div class="dci-mbdate-tools">
+          <button type="button" class="dci-textbtn" data-act="pool-remove">${esc(tr('date.remove'))}</button>
+          <button type="button" class="dci-textbtn" data-act="pool-cancel">${esc(tr('common.cancel'))}</button>
+        </div></div>`;
+    }
     return `<div class="dci-date-form dci-mbdate" role="group" aria-label="${esc(tr('date.formTitle'))}">
       <label class="dci-pool-name">${esc(tr('date.name'))} <input type="text" data-f="pf-name" value="${esc(f.name)}" placeholder="${esc(tr('date.namePlaceholder'))}" size="16"></label>
       ${mbDateFields('pf', f)}
@@ -44404,7 +44486,7 @@
   }
 
   /** [3.37.12] A period of 2 – 31 days (its single days can be had instead; collected item 162). */
-  const splittable = (d) => { const n = singleDaysOf(d, { create: false }).length; return n >= 2 && n <= 31; };
+  const splittable = (d) => { if (d && d.days) return false; const n = singleDaysOf(d, { create: false }).length; return n >= 2 && n <= 31; };
 
   /**
    * [3.37.12] The ▾ of a cell holding a period of a few days – also one dragged there by hand (collected item 162): instead the single
@@ -44649,7 +44731,7 @@
   /** Brings the pool lists of all rows up to date (an open list is updated once it is closed). */
   function refreshPoolSelects() {
     if (!S.overlay) return;
-    const html = `<option value="">${esc(tr('date.fromPool'))}</option>${S.datePool.map((x) => `<option value="${esc(x.id)}">${esc(poolLabel(x))}</option>`).join('')}`;
+    const html = `<option value="">${esc(tr('date.fromPool'))}</option>${S.datePool.filter((x) => !x.days).map((x) => `<option value="${esc(x.id)}">${esc(poolLabel(x))}</option>`).join('')}`;
     S.overlay.querySelectorAll('select[data-f="rd-pool"], select[data-f="wd-pool"], select[data-f="cd-pool"], select[data-f="xd-pool"]').forEach((sel) => {
       if (sel === document.activeElement) sel.addEventListener('blur', () => { sel.innerHTML = html; }, { once: true });
       else sel.innerHTML = html;
@@ -54042,7 +54124,7 @@
       ${ruleOn('S100') ? `<div class="dci-sub">${esc(tr('matrix.menuSeveral'))}</div>` : ''}
       ${types.map((lt) => option(lt, false) + (norm(lt.name) === 'publishing' ? option(lt, true) : '')).join('')}
       <div class="dci-mbdate dci-mx-date"><span class="dci-sub">${esc(tr('matrix.ownDate'))}</span>${mbDateFields('xd', S.mxMenu.date || emptyDate(), true)}
-        ${S.datePool.length ? `<select data-f="xd-pool" aria-label="${esc(tr('date.fromPool'))}"><option value="">${esc(tr('date.fromPool'))}</option>${S.datePool.map((d) => `<option value="${esc(d.id)}">${esc(poolLabel(d))}</option>`).join('')}</select>` : ''}
+        ${S.datePool.length ? `<select data-f="xd-pool" aria-label="${esc(tr('date.fromPool'))}"><option value="">${esc(tr('date.fromPool'))}</option>${S.datePool.filter((d) => !d.days).map((d) => `<option value="${esc(d.id)}">${esc(poolLabel(d))}</option>`).join('')}</select>` : ''}
         <button type="button" class="dci-textbtn" data-act="mx-celldate-apply">${esc(tr('matrix.applyDate'))}</button>
         <div class="dci-err" data-xd-err aria-live="polite"></div></div>
       <button type="button" class="dci-textbtn" data-act="mx-menu-close">${esc(tr('common.close'))}</button></div>`;
@@ -54088,7 +54170,7 @@
     const cdErr = hasDateInput(cd) ? dateErrorText(cdInfo.error) : '';
     const dateChip = hasDateInput(cd) ? `<span class="dci-mx-datechip${cdErr ? ' dci-bad' : ''}" title="${esc(cdErr || tr('matrix.colDateTitle'))}">${esc(cdErr ? '!' : formatDateValue(cdInfo.value) || tr('date.endedOnly'))}</span>` : '';
     const dateBox = `<div class="dci-mbdate dci-mx-datebox"><span class="dci-sub">${esc(tr('matrix.colDate'))}</span>${mbDateFields('cd', cd, true)}
-        ${S.datePool.length ? `<select data-f="cd-pool" aria-label="${esc(tr('date.fromPool'))}"><option value="">${esc(tr('date.fromPool'))}</option>${S.datePool.map((d) => `<option value="${esc(d.id)}">${esc(poolLabel(d))}</option>`).join('')}</select>` : ''}
+        ${S.datePool.length ? `<select data-f="cd-pool" aria-label="${esc(tr('date.fromPool'))}"><option value="">${esc(tr('date.fromPool'))}</option>${S.datePool.filter((d) => !d.days).map((d) => `<option value="${esc(d.id)}">${esc(poolLabel(d))}</option>`).join('')}</select>` : ''}
         <div class="dci-err" data-cd-err aria-live="polite">${esc(cdErr)}</div></div>`;
     const menu = (inner) => (menuOpen ? `<div class="dci-mx-colmenu" role="group" aria-label="${esc(tr('matrix.colMenu'))}">${foldBtns}${inner}
       <button type="button" class="dci-textbtn" data-act="mx-colmenu" data-col="${esc(col.key)}">${esc(tr('common.close'))}</button></div>` : '');
@@ -57818,7 +57900,7 @@
       if (S.aboutOff && fromAboutText(x)) return;
       const value = formatDateValue(x.value);
       // [3.32.0] also what the days have in common, when the matrix uses that (D022)
-      const ids = S.datePool.filter((d) => d.found === `notes:${i}` || d.found === `notes:${i}:range` || d.found === `notes:${i}:lcd`
+      const ids = S.datePool.filter((d) => d.found === `notes:${i}` || d.found === `notes:${i}:range` || d.found === `notes:${i}:lcd` || d.found === `notes:${i}:days`
         || (String(d.found || '').startsWith('notes:') && formatDateValue(d) === value)).map((d) => d.id);
       if (!ids.length) return;
       const inMatrix = m.cells.some((c) => ids.includes(c.date) || ids.includes(c.lcd) || (c.alt || []).some((a) => ids.includes(a)));
@@ -58562,7 +58644,7 @@
       if (r !== row && r.date && r.date.poolId && (dateGroupOf(r) || {}).key === group.key && (!art || rowArtKind(r) === rowArtKind(row))) counts.set(r.date.poolId, (counts.get(r.date.poolId) || 0) + 1);
     }
     const best = [...counts.entries()].filter(([id]) => fits(id)).sort((a, b) => b[1] - a[1])[0];
-    const named = S.datePool.filter((d) => String(d.name || '').startsWith(`${group.label} `) && fits(d.id)).slice(-1)[0];
+    const named = S.datePool.filter((d) => !d.days && String(d.name || '').startsWith(`${group.label} `) && fits(d.id)).slice(-1)[0];
     const entry = (best && S.datePool.find((d) => d.id === best[0])) || named;
     if (!entry) return;
     // Taken over automatically: "Apply" in the matrix may change it again
@@ -59201,7 +59283,8 @@
       return { el: c, kind: 'merge-cell' };
     }
     const chip = t.closest('.dci-pchip-date');
-    if (chip && d.kind === 'date') return chip.dataset.id === d.id ? null : { el: chip, kind: 'merge-pool' };
+    // ([Z-DAYSET] 3.243.0) a day set merges with no date
+    if (chip && d.kind === 'date') return chip.dataset.id === d.id || [chip.dataset.id, d.id].some((id) => (S.datePool.find((x) => x.id === id) || {}).days) ? null : { el: chip, kind: 'merge-pool' };
     const col = t.closest('[data-dmdrop]');
     if (col) return { el: col, kind: 'place' };
     // ([Z-EMDATEDROP] 3.156.0) a date of the date matrix (its chip in a column) too – its date, as one of the pool
@@ -59512,6 +59595,28 @@
     const dragged = d.kind === 'cell' ? m.cells.find((c) => c.id === d.id) : null;
     const entry = dragged ? cellEntry(dragged) : S.datePool.find((x) => x.id === d.id);
     if (!entry) return;
+    // [Z-DAYSET] (3.243.0, S611) a day set onto a role: its first day as a date of the pool, a copy of each row for every further day
+    if (entry.days && !dragged && ['row', 'em-ev', 'em-line', 'em-block'].includes(t.kind)) {
+      const days = daySetDays(entry);
+      if (!ruleOn('S611') || days.length < 2) return;
+      const had = new Set(S.rows.filter((r) => r.date && r.date.poolId === days[0].id).map((r) => r.id));
+      if (t.kind === 'row') {
+        const snap = dropSnapshot();
+        const done = dropDateOn(t.el, days[0], replace);
+        const got = S.rows.filter((r) => r.date && r.date.poolId === days[0].id && !had.has(r.id));
+        daySetFanOut(entry, got);
+        renderGroups();
+        refresh();
+        if (done) dropDone(snap, 'drop.daySet', { name: entry.name, n: got.length, days: days.length });
+      } else {
+        emDropDate(t, days[0], replace);
+        const got = S.rows.filter((r) => r.date && r.date.poolId === days[0].id && !had.has(r.id));
+        daySetFanOut(entry, got);
+        renderGroups();
+        refresh();
+      }
+      return;
+    }
     if (t.kind === 'em-ev' || t.kind === 'em-line' || t.kind === 'em-block') {
       emDropDate(t, entry, replace);
       return;
@@ -70774,6 +70879,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-entrypop-row input { flex: 1 1 auto; min-width: 0; }
       .dci-entrypop .dci-manual-search { margin-top: calc(var(--u, 1px) * 4); }
       .dci-entrypop .dci-err:empty { display: none; }
+      /* [Z-DAYSET] (3.243.0, S611) the list of a day set's days */
+      .dci-dayset-form p { margin: calc(var(--u, 1px) * 2) 0; }
+      .dci-dayset-list { margin: calc(var(--u, 1px) * 2) 0; padding-left: calc(var(--u, 1px) * 18); }
       .dci-other { display: inline-flex; gap: calc(var(--u, 1px) * 6); }
       .dci-other input { width: calc(var(--u, 1px) * 330); }
       .dci-ibtn { display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 5); white-space: nowrap; }

@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-29 | 3.241.0 – 3.242.0 | – |
+| 2026-11-29 | 3.241.0 – 3.243.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
 | 2026-11-26 | 3.224.0 – 3.230.0 | 1.25.0 |
@@ -171,6 +171,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-29
+
+### Import 3.243.0
+
+**All single days of a group as one chip of the pool: a relationship per day.**
+
+- **Day set** (rule S611): separate days ("on 1, 2 and 4 October 2022") give one more chip – "🎙️1–3 · 2022-10-01, 02, 04". Dragged onto a role: a relationship per day (the role and a copy for each further day); in a column of the date matrix: each role of the column one per day at "Apply" (recordings and release). Not in the lists of the pool, not merged; its chip lists its days.
+- **Tests:** case dayset3243 (smoke/t_dates_matrix.py; the Rammstein text).
 
 ### Import 3.242.0
 

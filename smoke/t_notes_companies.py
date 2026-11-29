@@ -465,7 +465,7 @@ All music mastered ... at Turtle Tone Studio in New York City"""
         pg.click('[data-act=text-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
         pg.wait_for_timeout(1000)
-        pool = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]').filter(d => d.begin.year === 2016).map(d => [d.begin.month, d.begin.day, d.end.day])")
+        pool = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]').filter(d => d.begin && d.begin.year === 2016).map(d => [d.begin.month, d.begin.day, d.end.day])")
         loft = pg.evaluate(GROUP, 'Loft Köln')
         print('B) Pool 2016:', pool, '| Loft Köln:', loft)
         results.append([11, 7, 8] in pool and loft and loft['sugg'][:1] == [[P3, True]] and P4 not in [x[0] for x in loft['sugg']] and '(Köln)' in loft['head'])

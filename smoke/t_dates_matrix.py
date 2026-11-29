@@ -1260,13 +1260,105 @@ def case_poolorder3241():
             results.append(names.get('Performance 1', [0, 0])[1] == 1 and names.get('Performance 2', [0, 0])[1] == 2 and names.get('Performance 3', [0, 0])[1] == 4
                            and 'Performance 1–3' in names and 'Performance 1–3 (month)' in names)
             order = [re.sub(r' \d+ rows?$', '', c) for c in chips]
+            # ((3.243.0, S611) the chip of all single days after the period)
             results.append(order == ['Performance 1–3 (month) · 2022-10', 'Performance 1 · 2022-10-01', 'Performance 1–3 · 2022-10-01 – 2022-10-04',
-                                     'Performance 2 · 2022-10-02', 'Performance 3 · 2022-10-04'])
+                                     'Performance 1–3 (days) · 2022-10-01, 2022-10-02, 2022-10-04', 'Performance 2 · 2022-10-02', 'Performance 3 · 2022-10-04'])
             results.append(len(cells) == 4 and sum('2022-10-0' in c for c in cells) == 3 and any('2022-10' in c and '2022-10-0' not in c for c in cells))
             results.append(not any('no word naming' in m for m in msgs) and not errs)
             pool2, cells2, chips2, msgs2, errs2 = run(p, ['S603'])
             print('B)', pool2, '\n  ', cells2, '\n  ', msgs2, errs2)
             results.append(any(d[0] == 'Performance 2–1' for d in pool2) and len(cells2) == 1 and any('no word naming' in m for m in msgs2) and not errs2)
+    finally:
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_dayset3243():
+    """Credits Importer 3.243.0 (collected item Z-DAYSET, rule S611): Zooid with the Discogs notes "Recorded live at Foro Sol, Mexico City on 4
+    October 2022.", then "+ Source → Text": "… their three concerts … on 1, 2 and 4 October 2022."
+    A) The pool has one more chip – all single days of the group: "Performance 1–3 (days)", "🎙️1–3 · 2022-10-01, 02, 04".
+    B) Dragged onto Liberty Ellman's acoustic guitar: three rows – 2022-10-01, 2022-10-02, 2022-10-04.
+    C) Into the column Performance of the date matrix (instead of its suggestions), "Apply": Henry Threadgill's alto saxophone three times,
+       one row each day.
+    D) S611 off: no such chip."""
+    import zooid
+    TEXT = ("Live In Mexico City is a Rammstein live album due for release on 20 November 2026. It captures the band’s stadium tour in 4K and Dolby "
+            "Atmos, focusing in particular on their three concerts at the Foro Sol in Mexico City on 1, 2 and 4 October 2022. The director is Paul Dugdale.")
+    zooid.setup('Recorded live at Foro Sol, Mexico City on 4 October 2022.')
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ROWS = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name);
+      return g ? [...g.querySelectorAll('tr.dci-row')].map(tr => { const lv = tr.querySelector('[data-act=level][aria-pressed=true]');
+        const by = tr.querySelector('[data-f=by]') || tr.querySelector('[data-f="date-by"]'); return window.__S.rows.find(r => r.id === tr.dataset.row); })
+        .filter(Boolean).map(r => [r.level, r.date ? [r.date.by, r.date.bm, r.date.bd].join('-') : '']) : null; }"""
+    results = []
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        H.ENTRIES_VIEW = 'legacy'
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.set_viewport_size({'width': 1400, 'height': 1000})
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        settle(pg)
+        H.open_supp(pg)
+        pg.click('[data-act=supp-text]'); pg.wait_for_timeout(300)
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=supp-text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: /.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 15, 400)
+        return b, pg, errs
+    def drag(pg, src, dst):
+        a = pg.locator(src).first.bounding_box()
+        pg.mouse.move(a['x'] + 6, a['y'] + a['height'] / 2)
+        pg.mouse.down()
+        d = pg.locator(dst).first.bounding_box()
+        for k in range(1, 9):
+            pg.mouse.move(a['x'] + 6 + (d['x'] + d['width'] / 2 - a['x'] - 6) * k / 8, a['y'] + a['height'] / 2 + (d['y'] + d['height'] / 2 - a['y'] - a['height'] / 2) * k / 8)
+            pg.wait_for_timeout(30)
+        pg.mouse.up()
+        pg.wait_for_timeout(500)
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = run(p)
+            ds = pg.evaluate("window.__S.datePool.filter(d => d.days).map(d => [d.id, d.name, d.days.length])")
+            chip = pg.evaluate("(id) => { const c = document.querySelector(`.dci-pchip-date[data-id='${id}'] .dci-chip-main`); return c ? [c.textContent.replace(/\\s+/g, ' ').trim(), c.getAttribute('aria-label')] : null; }", ds[0][0] if ds else '')
+            print('A)', ds, chip)
+            results.append(len(ds) == 1 and ds[0][1] == 'Performance 1–3 (days)' and ds[0][2] == 3 and bool(chip) and chip[0].startswith('🎙️1–3 · 2022-10-01, 02, 04')
+                           and 'Performance 1–3 (days) · 2022-10-01, 2022-10-02, 2022-10-04' in chip[1])
+            sid = ds[0][0]
+            # (picked at its grip, then the date of the row clicked – as dragging)
+            pg.locator(f'.dci-pchip-date[data-id="{sid}"] [data-act=dm-pick]').first.click()
+            pg.wait_for_timeout(200)
+            tgt = pg.locator('.dci-group:has(.dci-gname strong:text("Liberty Ellman")) tr.dci-row >> nth=0 >> .dci-c-date')
+            tgt.scroll_into_view_if_needed()
+            tgt.click()
+            pg.wait_for_timeout(500)
+            le = pg.evaluate(ROWS, 'Liberty Ellman')
+            print('B)', le)
+            results.append(le is not None and sorted(x[1] for x in le) == ['2022-10-01', '2022-10-02', '2022-10-04'])
+            # C) the matrix: the column's suggestions out, the day set in, applied
+            if pg.evaluate("document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded')") != 'true':
+                pg.click('.dci-pools-head .dci-pools-toggle'); pg.wait_for_timeout(300)
+            for _ in range(8):
+                x = pg.locator('.dci-dm-col[data-dmcol=performance] [data-act=dm-remove]')
+                if not x.count():
+                    break
+                x.first.click(); pg.wait_for_timeout(150)
+            drag(pg, f'.dci-pools-body .dci-pchip-date[data-id="{sid}"]', '[data-dmdrop=performance]')
+            cells = pg.evaluate("[...document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell .dci-dm-date > .dci-chip-main')].map(b => b.textContent.trim())")
+            pg.locator('[data-act=dm-apply], [data-act=dm-apply-fold]').first.click()
+            pg.wait_for_timeout(600)
+            ht = pg.evaluate(ROWS, 'Henry Threadgill')
+            print('C)', cells, ht, errs)
+            results.append(len(cells) == 1 and cells[0].startswith('🎙️1–3') and ht is not None and sorted(x[1] for x in ht if x[0] == 'recording') == ['2022-10-01', '2022-10-02', '2022-10-04'] and not errs)
+            b.close()
+            b, pg, errs = run(p, ['S611'])
+            ds2 = pg.evaluate("window.__S.datePool.filter(d => d.days).length")
+            print('D)', ds2, errs)
+            results.append(ds2 == 0 and not errs)
+            b.close()
     finally:
         H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
