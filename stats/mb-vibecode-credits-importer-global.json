@@ -7,13 +7,13 @@
   "MB x Vibecode: Credits Importer",
   "MB x Vibecode: Import Discogs credits"
  ],
- "dump": "20261125-002239",
- "generated": "2026-11-26T15:41:47Z",
+ "dump": "20261128-002205",
+ "generated": "2026-11-29T14:37:39Z",
  "since": "2026-09-01",
  "privacy": "numbers only: no editors, edits or URLs; \"editors\" is how many different ones; the records (core) name a release and a recording (their MBIDs and titles – public entries of MusicBrainz, no editor)",
  "totals": {
-  "edits": 10481,
-  "submissions": 116,
+  "edits": 10714,
+  "submissions": 119,
   "editors": 1
  },
  "by_month": {
@@ -23,8 +23,8 @@
    "editors": 1
   },
   "2026-11": {
-   "edits": 5621,
-   "submissions": 56,
+   "edits": 5854,
+   "submissions": 59,
    "editors": 1
   }
  },
@@ -260,91 +260,103 @@
   "3.215.0": {
    "edits": 197,
    "submissions": 2
+  },
+  "3.223.0": {
+   "edits": 121,
+   "submissions": 1
+  },
+  "3.229.0": {
+   "edits": 3,
+   "submissions": 1
+  },
+  "3.230.0": {
+   "edits": 109,
+   "submissions": 1
   }
  },
  "by_edit_type": {
-  "90 Add relationship": 9522,
-  "41 Add work": 542,
+  "90 Add relationship": 9743,
+  "41 Add work": 550,
   "72 Edit recording": 175,
   "91 Edit relationship": 124,
-  "1 Add artist": 82,
+  "1 Add artist": 85,
+  "61 Add place": 12,
   "10 Add label": 12,
-  "61 Add place": 11,
   "92 Remove relationship": 11,
-  "140 Add series": 1,
-  "11 other": 1
+  "11 other": 1,
+  "140 Add series": 1
  },
  "by_status": {
-  "applied": 10481
+  "applied": 10714
  },
  "auto_edits": {
-  "auto-edit": 10470,
+  "auto-edit": 10703,
   "voted": 11
  },
  "by_relationship_type": {
-  "instrument": 3229,
-  "composer": 844,
-  "recorded at": 626,
-  "producer": 617,
-  "recording": 604,
-  "performance": 594,
-  "mix": 545,
-  "phonographic copyright": 338,
-  "mixed at": 246,
-  "vocal": 229,
+  "instrument": 3279,
+  "composer": 860,
+  "recorded at": 645,
+  "producer": 628,
+  "recording": 623,
+  "performance": 613,
+  "mix": 564,
+  "phonographic copyright": 349,
+  "mixed at": 257,
+  "vocal": 231,
   "performer": 225,
   "writer": 146,
   "engineer": 138,
   "editor": 111,
-  "discogs": 102,
-  "photography": 81,
-  "mastering": 74,
+  "discogs": 106,
+  "photography": 83,
+  "mastering": 77,
   "arranger": 68,
-  "design": 60,
+  "design": 61,
   "liner notes": 60,
+  "artwork": 57,
   "publishing": 57,
-  "artwork": 55,
-  "copyright": 49,
+  "copyright": 50,
   "lyricist": 49,
   "parts": 44,
-  "other databases": 33,
-  "mastered at": 32,
-  "social network": 30,
+  "mastered at": 34,
+  "other databases": 34,
+  "social network": 34,
   "recorded in": 28,
   "member of band": 26,
+  "graphic design": 20,
+  "misc": 19,
   "manufactured": 17,
-  "graphic design": 17,
   "field recordist": 17,
-  "misc": 16,
+  "official homepage": 16,
   "programming": 15,
   "edited at": 15,
-  "official homepage": 14,
+  "allmusic": 14,
   "conductor": 14,
   "remixer": 13,
-  "allmusic": 12,
   "dedication": 10,
   "composed in": 10,
   "produced in": 10,
   "arrangement": 8,
+  "mixed in": 8,
   "illustration": 7,
   "named after artist": 7,
   "pressed": 6,
   "glass mastered at": 6,
   "commissioned": 6,
-  "part of": 5,
   "distributed": 5,
   "pressed at": 5,
   "official site": 5,
+  "part of": 5,
   "wikidata": 5,
-  "headquarters": 4,
-  "production coordinator": 4,
   "owner": 4,
   "audio": 4,
   "VIAF": 4,
-  "produced for": 3
+  "headquarters": 4,
+  "production coordinator": 4
  },
  "by_source": {
-  "discogs": 84,
+  "discogs": 87,
   "bandcamp": 28,
   "youtube": 3,
   "other": 1
@@ -352,15 +364,16 @@
  "supplements": {
   "bandcamp": 5,
   "wikipedia": 2,
-  "other": 1
+  "other": 1,
+  "discogs": 1
  },
  "supplements_read_only": {},
  "supplemented": {
-  "n": 6,
-  "of": 116
+  "n": 7,
+  "of": 119
  },
  "source_mix": {
-  "discogs": 79,
+  "discogs": 81,
   "bandcamp": 27,
   "youtube": 3,
   "discogs+bandcamp": 2,
@@ -368,7 +381,8 @@
   "discogs+wikipedia": 1,
   "discogs+bandcamp+bandcamp": 1,
   "bandcamp+wikipedia": 1,
-  "discogs+bandcamp+other": 1
+  "discogs+bandcamp+other": 1,
+  "discogs+discogs": 1
  },
  "remixes": {
   "remixer": 13,
@@ -376,60 +390,60 @@
   "commissioned": 6
  },
  "done": {
-  "credit relationships": 8080,
-  "works linked": 574,
+  "credit relationships": 8255,
+  "works linked": 593,
   "dates added": 13
  },
  "done_by_level": {
-  "recording": 6411,
-  "work": 1030,
-  "release": 636,
-  "release group": 3
+  "recording": 6550,
+  "work": 1046,
+  "release": 655,
+  "release group": 4
  },
  "levels": {
   "release_group": {
-   "new": 1,
+   "new": 2,
    "supplemented": 0
   },
   "release": {
-   "new": 17,
-   "supplemented": 2
+   "new": 19,
+   "supplemented": 3
   },
   "recording": {
-   "new": 181,
+   "new": 200,
    "supplemented": 27
   }
  },
  "created": {
-  "artist": 82,
+  "artist": 85,
   "label": 12,
-  "place": 11,
+  "place": 12,
   "series": 1,
   "event": 0,
-  "work": 542
+  "work": 550
  },
  "per_release": {
-  "n": 112,
+  "n": 115,
   "rels": {
-   "mean": 71.77678571428571,
-   "median": 54.0
+   "mean": 71.42608695652174,
+   "median": 56
   },
   "by_level": {
    "recording": {
-    "mean": 57.0625,
-    "median": 42.0
+    "mean": 56.78260869565217,
+    "median": 42
    },
    "release": {
-    "mean": 5.678571428571429,
-    "median": 5.0
+    "mean": 5.695652173913044,
+    "median": 5
    },
    "work": {
-    "mean": 9.008928571428571,
-    "median": 4.5
+    "mean": 8.91304347826087,
+    "median": 4
    },
    "release group": {
-    "mean": 0.026785714285714284,
-    "median": 0.0
+    "mean": 0.034782608695652174,
+    "median": 0
    }
   }
  },
@@ -445,19 +459,19 @@
  },
  "credits": {
   "credited_as": {
-   "n": 1074,
-   "of": 8815
+   "n": 1076,
+   "of": 9008
   }
  },
  "linked": {
   "artist": {
-   "n": 653
+   "n": 670
   },
   "label": {
-   "n": 80
+   "n": 82
   },
   "place": {
-   "n": 108
+   "n": 112
   },
   "area": {
    "n": 8
@@ -466,39 +480,39 @@
    "n": 5
   },
   "work": {
-   "n": 577
+   "n": 596
   }
  },
  "rows_read": {
-  "edit": 152888465,
-  "edit_data": 152888464,
-  "edit_note": 108038409,
-  "edit_release": 221927696
+  "edit": 153129212,
+  "edit_data": 153129210,
+  "edit_note": 108246168,
+  "edit_release": 222495516
  },
  "core": {
-  "dump": "20261125-002239",
+  "dump": "20261128-002205",
   "artists": {
-   "n": 651,
-   "of": 653,
+   "n": 668,
+   "of": 670,
    "types": {
-    "Person": 615,
+    "Person": 632,
     "Group": 18,
     "-": 10,
     "Other": 7,
     "Orchestra": 1
    },
    "genders": {
-    "Male": 486,
-    "Female": 73,
+    "Male": 499,
+    "Female": 76,
     "Not applicable": 2
    },
    "decades": {
     "1950s": 60,
+    "1970s": 51,
     "1940s": 51,
-    "1970s": 49,
-    "1960s": 38,
-    "1930s": 25,
-    "1980s": 15,
+    "1960s": 42,
+    "1930s": 26,
+    "1980s": 18,
     "1920s": 10,
     "1990s": 5,
     "2000s": 5,
@@ -511,11 +525,11 @@
     "1880s": 1
    },
    "countries": {
-    "US": 159,
-    "GB": 58,
-    "DE": 24,
+    "US": 168,
+    "GB": 59,
+    "DE": 25,
     "CH": 22,
-    "FR": 20,
+    "FR": 21,
     "JP": 14,
     "SE": 14,
     "NO": 12,
@@ -546,17 +560,18 @@
     "KR": 1
    },
    "towns": {
-    "Chicago": 13,
-    "New York": 9,
+    "Chicago": 14,
+    "New York": 11,
     "Brooklyn": 7,
     "London": 5,
-    "Philadelphia": 4,
+    "Philadelphia": 5,
     "Los Angeles": 4,
     "Boston": 4,
     "Sogndal": 4,
     "Sheffield": 3,
     "New Orleans": 3,
     "Glasgow": 3,
+    "Harlem": 3,
     "Bristol": 2,
     "Falkirk": 2,
     "Vancouver": 2,
@@ -564,15 +579,14 @@
     "Birmingham": 2,
     "Cleveland": 2,
     "Lisboa": 2,
-    "Berlin": 2,
-    "Amsterdam": 2
+    "Berlin": 2
    },
    "centuries": {
     "1600": 1,
     "1700": 1,
     "1800": 3,
-    "1900": 257,
-    "2000": 250
+    "1900": 267,
+    "2000": 260
    },
    "posthumous": {
     "n": 0,
@@ -580,13 +594,13 @@
    }
   },
   "releases": {
-   "n": 114,
+   "n": 117,
    "media": {
-    "single": 104,
+    "single": 107,
     "multi": 10
    },
    "rg_primary": {
-    "Album": 109,
+    "Album": 112,
     "Broadcast": 3,
     "Single": 1,
     "EP": 1
@@ -596,32 +610,32 @@
     "Soundtrack": 1
    },
    "languages": {
-    "eng": 94,
+    "eng": 96,
     "-": 8,
     "mul": 4,
+    "spa": 3,
     "ita": 2,
-    "spa": 2,
     "deu": 1,
     "fra": 1,
     "cat": 1,
     "nor": 1
    },
    "scripts": {
-    "Latn": 113,
+    "Latn": 116,
     "-": 1
    }
   },
   "lengths": {
-   "recordings": 841,
-   "median_ms": 387213,
-   "mean_ms": 536642.6099881094,
-   "releases": 110,
-   "release_median_ms": 3197500.0,
-   "release_mean_ms": 4098276.3636363638
+   "recordings": 860,
+   "median_ms": 385865.0,
+   "mean_ms": 532959.8546511628,
+   "releases": 112,
+   "release_median_ms": 3230291.5,
+   "release_mean_ms": 4098902.1160714286
   },
   "role_credits": {
-   "n": 1063,
-   "of": 3181
+   "n": 1072,
+   "of": 3231
   },
   "records": {
    "rel": {
@@ -641,13 +655,13 @@
    }
   },
   "per_release": {
-   "n": 112,
+   "n": 115,
    "recordings": {
-    "mean": 7.589285714285714,
-    "median": 7.0
+    "mean": 7.6521739130434785,
+    "median": 7
    },
    "rels_per_recording": {
-    "mean": 7.464944138217164,
+    "mean": 7.394317136983041,
     "median": 7.0
    }
   },
