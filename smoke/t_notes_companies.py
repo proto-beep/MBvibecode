@@ -550,7 +550,8 @@ E1 to F2 recorded 2nd May 1980 at Heiman Recording Studios, London"""
         g_tracks = pg.evaluate("""(name) => [...document.querySelectorAll('section.dci-group')].filter(g => g.querySelector('.dci-gname strong').textContent.trim() === name)
   .flatMap(g => [...g.querySelectorAll('tr.dci-row')]).filter(r => !r.className.includes('dci-lv-skip')).map(r => ((r.textContent.match(/(\\d+) of 13 tracks/) || [])[1] || '') + ' ' + ((r.textContent.match(/Performance \\d · [\\d-]+/) || [''])[0]))""", 'Goldsmiths College')
         print('B) Goldsmiths:', g_tracks, '| Heiman:', n_tracks)
-        results.append(g_tracks == ['4 Performance 1 · 1981-05-22'] and sorted(n_tracks) == ['3 Performance 2 · 1979-10-04', '6 Performance 3 · 1980-05-02'])
+        # ((3.241.0, S603) the numbers of the group by date: 1979, 1980, 1981)
+        results.append(g_tracks == ['4 Performance 3 · 1981-05-22'] and sorted(n_tracks) == ['3 Performance 1 · 1979-10-04', '6 Performance 2 · 1980-05-02'])
         # C) live: a new work for A2, its link "li"; the comment (⚙ Settings → Staging: live comments on)
         # ([3.38.4] clicked in the page: with the lower footer the button may lie below the log window)
         pg.locator('tr[data-work="1"] [data-act=work-pending]').evaluate('b => b.click()')
@@ -3015,7 +3016,7 @@ def case_pcyear3220():
             names = sorted({r[0] for r in rows})
             cc = [r for r in rows if r[0] == 'Creative Control Corp.' or r[0] == 'Creative Control Corp']
             print('A)', cc, [r for r in rows if 'UMG' in r[0]], names, ign.count('copyrightYear'), errs)
-            results.append(any('phonographic copyright' in r[1] for r in cc) and any(r[1] == 'copyright' for r in cc)
+            results.append(any('phonographic copyright' in r[1] for r in cc) and any(r[1].split('|')[0] == 'copyright' for r in cc)
                            and any(r[0] == 'UMG Recordings, Inc' or r[0] == 'UMG Recordings, Inc.' for r in rows) and 'Inc' not in names
                            and 'Blue Note Records' not in names and not ign.count('copyrightYear') and not errs)
             rows2, ign2, errs2 = run(p, off=['S470'])

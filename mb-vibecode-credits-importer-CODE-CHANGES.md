@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.240.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.241.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,17 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.241.0 · 2026-11-29
+
+- S601: `overallRange` (new, beside `positionIndex`): a number or range that is no position, on a list without plain-number positions → [first, last]; `DISCOGS.parseTrackSpec(spec, posMap, groups, tracks)` returns `overall` ({ spec, from, to }); `groupCredits` keeps `entry.overall`; `tracksInText` – `addRange(ends, part)` counts through when no track of the first medium fits (several media), the set carries `overall`; `TEXT.tracksOf` passes it on; `overallCheck` (new): the positions ("2-5 to 2-10"), confirmed by a line of `S.release.notes` naming them or by a whole medium or side, logs `log.overall` once per import (`S.overallLogged`); `addCreditRows` sets `row.overall`; the role cell shows `.dci-overall` (`overall.check`) for unconfirmed ones.
+- S602: `PART_ONLY` (new); `partWithoutPrefix` also strips "Suite, ", "Suite ", "Suite (", "Suite – " before a bare part designation; `suitePartName` is a function declaration now (exported for Node) and names such a part "Suite, Part 2" before the setting.
+- S603: `poolDayKey`, `renumberPool(label)` (new; from `poolDateFor` after a new entry and after S405's renaming; `log.poolRenumbered`), `poolSorted()` (new; `datePoolHtml`); `savePoolForm` marks `entry.named` when the name was typed (`S.poolForm.name0`); `placeSeparateDays`: `dayOnly` – related cells only the script's own of single days → removed, the import's suggestion placed (`log.dmDaysJoined`).
+- S604: `suppLinkEntry(a, g, found)` (new; from `compareSupplement` for a name found as such): `dId`, `links`, `linkSrc`, `textLinks`; status from the supplement's URL lookup (`log.suppLinked`, `log.suppLinkedMany`, `log.suppLinkedNew`); `nameItem` – the "name" item carries `dId`/`links`, applied with it; `linkSource(a)` (new) for the match badges; `startArtistCreate` reads the person from `artist.linkSrc` (`psrc`), adds `textLinks`; `sourceUrlLtId(entityType, src)`.
+- S605: `videoCopyTypes(row)` (new; `makeRow`, `remapRow`, `setCompanyEntityType`) adds "video copyright" to a © row's types and type options; `VIDEO_MEDIA`, `videoTrackAt(i)`, `VIDEO_COPY`, `videoCopyFor(row, lines)` (new; `addCreditRows`, `addCompanyEntry`, `remapRow`, `setCompanyEntityType`): on the recordings of the videos (`row.vcAll` keeps all), note `videoCopy`; `videoCopyTracks(row)` (from `levelOf`); `DATE_GROUPS` copyright and `PC_TYPES` include "video copyright".
+- Exports for Node: `partWithoutPrefix`, `suitePartName`, `overallRange`.
+- Texts: `overall.check`, `overall.why.*`, `log.overall`, `log.poolRenumbered`, `log.dmDaysJoined`, `log.suppLinked`, `log.suppLinkedMany`, `log.suppLinkedNew`, `note.videoCopy` (en, de, es, fr).
+- Tests: `case_overall3241`, `case_supplink3241`, `case_videocopy3241` (t_sources.py), `case_suitecomma3241` (t_works_more.py), `case_poolorder3241` (t_dates_matrix.py); register golden (the pool of the corpus page numbered by date).
 
 ## Import 3.240.0 · 2026-11-28
 
