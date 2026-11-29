@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-29 | 3.241.0 – 3.243.0 | – |
+| 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
 | 2026-11-26 | 3.224.0 – 3.230.0 | 1.25.0 |
@@ -72,6 +72,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-11-29 | Import 3.244.0 | Focus on the entries (F); “＋ Entry” and the pools in a column at the right of a wide window (⇥) |
 | 2026-11-29 | Import 3.242.0 | The pools in one line (⇕); “＋ Entry” a small window – its role asked next; roles as chips; short dates everywhere |
 | 2026-11-28 | Import 3.239.0 | Shorter pools: symbols and badges; Mastering and Remastering one column; date forms in a small window; ⓘ at once |
 | 2026-11-27 | Import 3.237.0 | A tidier toolbar: “For all rows” and “Show”; the date matrix’s help in one line |
@@ -171,6 +172,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-29
+
+### Import 3.244.0
+
+**Focus on the entries; "＋ Entry" and the pools in a column at the right of a wide window; the pools side by side on a wide line.** Milestone.
+
+- **Focus** (rule S612): "Focus" in "More" of the head or the key F – everything above the entries hidden; "⤡ Focus · F", F or Esc back; kept for the tab. With all the symbols in the head ("More" unfolded) they stand a little closer below 760 px, so the one more button keeps them in one line.
+- **The column at the right** (rule S614): ⇥ / ⇤ in the line of the pools (a dashboard 1200 px wide and more; remembered, `dci-side-rail`, off by default); "Dates & tracks" opened brings the line back above the entries while it is open.
+- **Side by side** (rule S613): the date pool and the track pool in one line on a line of 1100 px and more, while they fit.
+- **Tests:** case ui3244 (smoke/t_ui_head.py); the notice of milestones (t_ui_settings.py, t_sources.py) with 3.244.0.
 
 ### Import 3.243.0
 

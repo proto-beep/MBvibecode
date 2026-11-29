@@ -79,8 +79,8 @@ def case_head():
         # [F-HEADCOUNT] (3.170.0) what is used all the time first, the list of "More" after it (in the open for this test: H.CHROME), ✕ last;
         # the case chrome3170 has the default (words, the list folded)
         # (the head with words takes a second line where the source and its buttons are wide: no longer "one line")
-        # ((3.232.0, S567) "Slim head" in "More"; (3.234.0, S573) "⚡ Fast" after it)
-        results.append([x[0] for x in a1['btns']] == ['search-open', 'rules', 'stats-open', 'settings-open', 'head-more', 'view-toggle', 'head-shrink', 'fast-mode', 'window-reset', 'log', 'keys-open', 'help-mode', 'close']
+        # ((3.232.0, S567) "Slim head" in "More"; (3.234.0, S573) "⚡ Fast" after it; (3.244.0, S612) "Focus" after "Compact")
+        results.append([x[0] for x in a1['btns']] == ['search-open', 'rules', 'stats-open', 'settings-open', 'head-more', 'view-toggle', 'focus-toggle', 'head-shrink', 'fast-mode', 'window-reset', 'log', 'keys-open', 'help-mode', 'close']
                        and a1['groups'] == [['search-open', 'rules', 'stats-open', 'settings-open', 'dci-head-more'], ['close']]
                        and all(x[1] and x[2] and x[3] for x in a1['btns']) and a1['btns'][3][2] == 'Settings' and a1['btns'][5][2] == 'Compact' and a1['zoom'] == '100 %'
                        and a1['lang'] == 0 and a1['place'] == 0 and a1['switches'] == 0 and a1['status'] and a1['label'] == 'none'
@@ -671,14 +671,15 @@ def case_chrome3170():
                        and not any(x in fa['acts'] for x in ('jump-top', 'jump-bottom', 'inc-prev', 'yell-prev')))
         pg.click('.dci-head [data-act=head-more]'); pg.wait_for_timeout(200)
         b1 = pg.evaluate(HEAD)
-        more = [x for x in b1 if x[0] in ('view-toggle', 'zoom-out', 'zoom-in', 'window-reset', 'log', 'keys-open', 'help-mode')]
+        more = [x for x in b1 if x[0] in ('view-toggle', 'focus-toggle', 'zoom-out', 'zoom-in', 'window-reset', 'log', 'keys-open', 'help-mode')]
         pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
         b2 = [pg.evaluate(HEAD), pg.evaluate("(document.activeElement || {}).dataset && document.activeElement.dataset.act")]
         v0 = pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-compact')")
         pg.click('.dci-head [data-act=head-more]'); pg.click('.dci-head-morelist [data-act=view-toggle]'); pg.wait_for_timeout(400)
         v1 = [pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-compact')"), pg.evaluate("document.querySelector('[data-el=head-more]').classList.contains('dci-open')")]
         print('B)', more, '| nach Escape:', len(b2[0]), b2[1], '| Ansicht:', v0, v1)
-        results.append([x[0] for x in more] == ['view-toggle', 'zoom-out', 'zoom-in', 'window-reset', 'log', 'keys-open', 'help-mode'] and all(x[1] for x in more if not x[0].startswith('zoom'))
+        # ((3.244.0, S612) "Focus" in "More" too)
+        results.append([x[0] for x in more] == ['view-toggle', 'focus-toggle', 'zoom-out', 'zoom-in', 'window-reset', 'log', 'keys-open', 'help-mode'] and all(x[1] for x in more if not x[0].startswith('zoom'))
                        and len(b2[0]) == 6 and b2[1] == 'head-more' and v1 == [not v0, False])
         c = pg.evaluate(FOOT)
         pg.click('[data-act=foot-opts]'); pg.wait_for_timeout(200)
@@ -2377,6 +2378,85 @@ def case_ui3242():
     finally:
         H.RULES_OFF = []
         H.ENTRIES_VIEW = 'legacy'
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_ui3244():
+    """Credits Importer 3.244.0 (collected items Z-FOCUS, Z-SIDERAIL, "pools side by side"; rules S612 – S614). Zooid, the browser 1600 px wide.
+    A) "Focus" in "More" of the head: everything above the entries hidden (the head, the messages, "＋ Entry" and the pools, "For all rows"), the entries
+       and "⤡ Focus · F" at the top right; F brings it back, F again hides it, Esc brings it back; kept for the tab.
+    B) "Dates & tracks" folded: ⇥ puts "＋ Entry" and the pools in a column at the right of the entries (remembered); "Dates & tracks" opened
+       brings them back above the entries while it is open; ⇤ ends the column.
+    C) The pools kept in two lines on a wide line: the class of "side by side" (S613).
+    D) S612, S614 off: no "Focus", no ⇥."""
+    import zooid
+    zooid.setup()
+    ST = """(() => { const o = document.querySelector('#dci-overlay'); const vis = (sel) => { const e = o.querySelector(sel); return !!e && getComputedStyle(e).display !== 'none'; };
+      const body = o.querySelector('[data-el=body]'); const stick = o.querySelector('[data-el=stick]'); const fr = o.querySelector('[data-el=entries-frame]');
+      return { focus: o.classList.contains('dci-focus'), head: vis('.dci-head'), stick: vis('[data-el=stick]'), toolbar: vis('[data-el=toolbar]'), entries: vis('[data-el=entries-frame]'),
+        exit: vis('.dci-focus-exit'), rail: body.classList.contains('dci-rail'), railBtn: [...o.querySelectorAll('[data-act=side-rail]')].map(b => b.textContent.trim()),
+        beside: !!(stick && fr) && stick.getBoundingClientRect().left > fr.getBoundingClientRect().right - 2, wide: o.querySelector('[data-el=dates]').classList.contains('dci-tray-wide') }; })()"""
+    results = []
+
+    def start(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.set_viewport_size({'width': 1600, 'height': 950})
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 15, 300)
+        if pg.evaluate("document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded')") == 'true':
+            pg.click('.dci-pools-head .dci-pools-fold')
+            pg.wait_for_timeout(300)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = start(p)
+            a0 = pg.evaluate(ST)
+            if pg.locator('#dci-overlay .dci-head [data-act=head-more]').is_visible():  # ("More" unfolded in the tests: no such button)
+                pg.click('#dci-overlay .dci-head [data-act=head-more]')
+                pg.wait_for_timeout(200)
+            pg.click('#dci-overlay .dci-head [data-act=focus-toggle]')
+            pg.wait_for_timeout(300)
+            a1 = pg.evaluate(ST)
+            kept = pg.evaluate("sessionStorage.getItem('dci-focus')")
+            pg.keyboard.press('f'); pg.wait_for_timeout(200)
+            a2 = pg.evaluate(ST)['focus']
+            pg.keyboard.press('f'); pg.wait_for_timeout(200)
+            a3 = pg.evaluate(ST)['focus']
+            pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+            a4 = pg.evaluate(ST)
+            print('A)', a0, '\n  ', a1, kept, a2, a3, a4['focus'], a4['head'])
+            results.append(not a0['focus'] and a0['head'] and a1['focus'] and not a1['head'] and not a1['stick'] and not a1['toolbar'] and a1['entries'] and a1['exit'] and kept == '1'
+                           and a2 is False and a3 is True and not a4['focus'] and a4['head'])
+            # B) the column at the right
+            b0 = pg.evaluate(ST)
+            pg.click('[data-act=side-rail]'); pg.wait_for_timeout(400)
+            b1 = pg.evaluate(ST)
+            keep = pg.evaluate("localStorage.getItem('dci-side-rail')")
+            pg.click('.dci-pools-head .dci-pools-toggle'); pg.wait_for_timeout(400)
+            b2 = pg.evaluate(ST)
+            pg.click('.dci-pools-head .dci-pools-fold'); pg.wait_for_timeout(400)
+            b3 = pg.evaluate(ST)
+            pg.click('[data-act=side-rail]'); pg.wait_for_timeout(400)
+            b4 = pg.evaluate(ST)
+            print('B)', b0['railBtn'], b1['rail'], b1['beside'], keep, b2['rail'], b3['rail'], b4['rail'], b4['railBtn'])
+            results.append(b0['railBtn'] == ['⇥'] and b1['rail'] and b1['beside'] and keep == 'true' and not b2['rail'] and b3['rail'] and not b4['rail'] and b4['railBtn'] == ['⇥'])
+            print('C)', b4['wide'], errs)
+            results.append(b4['wide'] and not errs)
+            b.close()
+            b, pg, errs = start(p, ['S612', 'S614'])
+            d = pg.evaluate("[document.querySelectorAll('[data-act=focus-toggle]').length, document.querySelectorAll('[data-act=side-rail]').length]")
+            pg.keyboard.press('f'); pg.wait_for_timeout(200)
+            d.append(pg.evaluate("document.querySelector('#dci-overlay').classList.contains('dci-focus')"))
+            print('D)', d, errs)
+            results.append(d == [0, 0, False] and not errs)
+            b.close()
+    finally:
+        H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
