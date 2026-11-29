@@ -824,8 +824,8 @@ def case_evdatefields():
     has it. Solo Man's ① (no date):
     A) The head shows "no date" as a button (until 3.42.0 a text field); clicked: below it the fields Begin and End (year, month,
        day) and "ended", "⇣" (the begin into the end), "Apply", "no date", ✕.
-    B) Begin 2001-03-02, End 2001-03-20, Apply: the head shows "2001-03-02 – 2001-03-20", the rows have the date (a new date of the
-       pool); opened again: the fields hold it.
+    B) Begin 2001-03-02, End 2001-03-20, Apply: the head shows "2001-03-02 – 2001-03-20" ((3.242.0, S610) short as the pool's chip:
+       "2001-03-02/20"), the rows have the date (a new date of the pool); opened again: the fields hold it.
     C) Month 13: "Apply" says what is wrong, nothing changes. "2004-05-06 – 2004-05-09" pasted into the year of Begin: the fields of
        begin and end filled. ✕ closes the fields.
     D) "no date": the event without a date again.
@@ -868,7 +868,7 @@ def case_evdatefields():
             pg.click(btn); pg.wait_for_timeout(250)
             b1 = pg.evaluate(BOX, solo)
             print('B)', b0, b1)
-            results.append(b0[0] == ['2001-03-02 – 2001-03-20'] and b0[1] is None and b0[2] == 1 and b1 and b1['f'] == ['2001', '03', '02', '2001', '03', '20'])
+            results.append(b0[0] == ['2001-03-02/20'] and b0[1] is None and b0[2] == 1 and b1 and b1['f'] == ['2001', '03', '02', '2001', '03', '20'])
             pg.fill(f'{box} [data-f=ed-bm]', '13')
             pg.click(f'{box} [data-act=em-evdate-apply]'); pg.wait_for_timeout(300)
             c0 = [pg.evaluate(BOX, solo), pg.evaluate(H.EV_DATES, solo)]
@@ -879,7 +879,7 @@ def case_evdatefields():
             pg.click(f'{box} [data-act=em-evdate-open]'); pg.wait_for_timeout(250)
             c2 = pg.evaluate(BOX, solo)
             print('C)', c0, '| eingefügt:', c1 and c1['f'], '| ✕:', c2)
-            results.append(c0[0] and c0[0]['err'] and c0[1] == ['2001-03-02 – 2001-03-20'] and c1 and c1['f'] == ['2004', '05', '06', '2004', '05', '09'] and c2 is None)
+            results.append(c0[0] and c0[0]['err'] and c0[1] == ['2001-03-02/20'] and c1 and c1['f'] == ['2004', '05', '06', '2004', '05', '09'] and c2 is None)
             pg.click(btn); pg.wait_for_timeout(250)
             pg.click(f'{box} [data-act=em-evdate-clear]'); pg.wait_for_timeout(400)
             d0 = pg.evaluate(H.EV_DATES, solo)
@@ -6173,6 +6173,77 @@ def case_dsupclear3214():
         H.MB_EXTRA.clear(); H.MB_EXTRA.update(extra0)
         for k, v in linked0.items():
             H.LINKED[k] = v
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_insts3242():
+    """Credits Importer 3.242.0 (collected item Z-INSTSALWAYS, rule S609): Discogs "Guitar – Drum Guy (tracks: 1)", "Bass – Drum Guy
+    (tracks: 3)" – two instruments, each with its tracks.
+    A) The switch is offered (the import unchanged: per track, no suggestion): "as given" pressed, "⑃ on the release + instrument family on the
+       tracks" beside it.
+    B) "⑃ on the release": both instruments on the release, one row on the recordings – tracks 1 and 3 (2 of 4).
+    C) S609 off: no switch (as 3.241.0)."""
+    import copy
+    orig = H.discogs_release
+    lts0, attrs0 = copy.deepcopy(H.LTS), copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': 'Drum Guy', 'anv': '', 'role': 'Guitar', 'tracks': '1', 'id': 3004, 'join': ''},
+                             {'name': 'Drum Guy', 'anv': '', 'role': 'Bass', 'tracks': '3', 'id': 3004, 'join': ''}]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    ENT = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name);
+      if (!g) return null;
+      return { sugg: !!g.querySelector('.dci-insts-sugg'), btns: [...g.querySelectorAll('[data-act=insts-set]')].map(b => [b.dataset.insts, b.textContent.trim(), b.getAttribute('aria-pressed')]),
+        rows: [...g.querySelectorAll('tr.dci-row')].map(tr => { const lv = tr.querySelector('[data-act=level][aria-pressed=true]'); const pr = tr.querySelector('[data-f=primary]');
+          return [lv ? lv.dataset.level : '', pr ? pr.value : '', (tr.querySelector('[data-tcount]') || { textContent: '' }).textContent.trim()]; }) }; }"""
+    results = []
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        H.ENTRIES_VIEW = 'legacy'
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = run(p)
+            a = pg.evaluate(ENT, 'Drum Guy')
+            print('A)', a)
+            results.append(bool(a) and not a['sugg'] and [x[0] for x in a['btns']] == ['track', 'release'] and a['btns'][0][1] == 'as given' and a['btns'][0][2] == 'true'
+                           and a['btns'][1][1].startswith('⑃ ') and all(r[0] == 'recording' for r in a['rows']) and len(a['rows']) == 2)
+            pg.click(f"{sec_sel(pg, 'Drum Guy')} [data-act=insts-set][data-insts=release]")
+            H.wait_still(pg, "document.body.innerHTML", 10, 200)
+            bb = pg.evaluate(ENT, 'Drum Guy')
+            print('B)', bb, errs)
+            rel_rows = [r for r in bb['rows'] if r[0] == 'release']
+            rec_rows = [r for r in bb['rows'] if r[0] == 'recording']
+            results.append(len(rel_rows) == 2 and len(rec_rows) == 1 and '2 of 4' in rec_rows[0][2] and bb['btns'][1][2] == 'true' and not errs)
+            b.close()
+            b, pg, errs = run(p, ['S609'])
+            c = pg.evaluate(ENT, 'Drum Guy')
+            print('C)', c, errs)
+            results.append(bool(c) and not c['btns'] and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.LTS.clear(); H.LTS.update(lts0)
+        H.ATTRS.clear(); H.ATTRS.update(attrs0)
+        H.LINKED.update(linked0)
+        H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

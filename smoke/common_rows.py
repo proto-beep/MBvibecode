@@ -29,7 +29,8 @@ def cells(pg):
     return pg.evaluate("""(() => { const out = {}; document.querySelectorAll('.dci-dm-col').forEach(c => {
       out[c.dataset.dmcol] = [...c.querySelectorAll('.dci-dm-cell')].map(x => [x.classList.contains('dci-dm-choose')
         ? 'choose: ' + [...x.querySelectorAll('.dci-dm-opt')].map(o => o.textContent.trim().replace(/\\s+/g, ' ')).join(' | ')
-        : x.querySelector('.dci-dm-date .dci-chip-main').textContent.trim(),
+        // ((3.242.0, S610) a cell shows its date short as the pool's chip – its whole name is its aria-label, read as before)
+        : (window.__chipText ? window.__chipText(x.querySelector('.dci-dm-date .dci-chip-main')) : x.querySelector('.dci-dm-date .dci-chip-main').textContent).trim(),
         [...x.querySelectorAll('.dci-tg-chip')].map(t => t.firstChild.textContent.trim()), x.classList.contains('dci-dm-auto')]);
     }); return out; })()""")
 

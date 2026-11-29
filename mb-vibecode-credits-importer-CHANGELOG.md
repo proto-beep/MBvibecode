@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-29 | 3.241.0 | – |
+| 2026-11-29 | 3.241.0 – 3.242.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
 | 2026-11-26 | 3.224.0 – 3.230.0 | 1.25.0 |
@@ -72,6 +72,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-11-29 | Import 3.242.0 | The pools in one line (⇕); “＋ Entry” a small window – its role asked next; roles as chips; short dates everywhere |
 | 2026-11-28 | Import 3.239.0 | Shorter pools: symbols and badges; Mastering and Remastering one column; date forms in a small window; ⓘ at once |
 | 2026-11-27 | Import 3.237.0 | A tidier toolbar: “For all rows” and “Show”; the date matrix’s help in one line |
 | 2026-11-27 | Import 3.235.0 | Two sources complete each other: Discogs’s performers per track, Bandcamp’s instruments in its titles – both ways |
@@ -170,6 +171,17 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-29
+
+### Import 3.242.0
+
+**The pools in one line; "＋ Entry" as a small window that asks the role next; the types of "＋ Another role" as chips; "⑃ on the release" always offered; short dates in the matrix and the events.** Milestone.
+
+- **One line** (rule S606): ⇕ at the front of the pools kept in the bar – 📅 dates (those in use first), "+N ▾" for those that do not fit (a small window, its chips draggable), ＋; 💿 track groups the same way; "＋ Entry" short ("＋ MB"); remembered (`dci-pool-oneline`).
+- **"＋ Entry"** (rule S607): one field (URL or MBID), Add/Enter, ✕/Esc, "?" with the search links; "＋ Another role for <name>" opens right after with its search focused; both views.
+- **"＋ Another role"** (rule S608): the types as chips, several in a line; the levels side by side while they fit.
+- **Instruments** (rule S609): "as given | ⑃ on the release + instrument family on the tracks" from two instruments on, also with tracks of their own (Drums on CD 1, Percussion on CD 3); the import itself unchanged.
+- **Short dates** (rule S610): the cells of the date matrix and the event heads as the pool's chips ("🎙️3–4 · 2015-12"), the whole name in the tooltip.
+- **Tests:** cases ui3242 (smoke/t_ui_head.py), insts3242 (t_entries.py); the notice of milestones (t_ui_settings.py, t_sources.py) with 3.242.0.
 
 ### Import 3.241.0
 
