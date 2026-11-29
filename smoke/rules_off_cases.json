@@ -49,11 +49,20 @@
     "t_mapping.py": {
       "mbnames": [
         "D035"
+      ],
+      "assistants": [
+        "S607"
       ]
     },
     "t_notes_companies.py": {
       "discnotes": [
         "D035"
+      ],
+      "camd388": [
+        "S607"
+      ],
+      "evl388": [
+        "S607"
       ]
     },
     "t_sources_bandcamp.py": {
@@ -85,11 +94,32 @@
       ],
       "camd385": [
         "D035"
+      ],
+      "artkinds": [
+        "S607"
       ]
     },
     "t_ui_head.py": {
       "poolbar": [
         "S565"
+      ],
+      "eva385": [
+        "S607"
+      ],
+      "evask": [
+        "S607"
+      ],
+      "evnote392": [
+        "S607"
+      ],
+      "head3232": [
+        "S607"
+      ],
+      "manualtop": [
+        "S607"
+      ],
+      "search3137": [
+        "S607"
       ]
     },
     "t_works_more.py": {

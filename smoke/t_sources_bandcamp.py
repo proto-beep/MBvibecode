@@ -3207,7 +3207,7 @@ def case_lv3240():
                            and c.get('esc') == [0, 'em-evlevel-menu'] and any(r[0].startswith('Produced') and r[1] == 'release' for r in after)
                            and all(r[1] == 'recording' for r in after if r[0] in ('vocals', 'guitar')) and not o2['errs'])
             # D) off
-            o3 = bc3222(p, D['url'], D['credits'], D['about'], titles=D['titles'], media_format='12" Vinyl', act=act, init=init, off=['S598', 'S599', 'S600'])
+            o3 = bc3222(p, D['url'], D['credits'], D['about'], titles=D['titles'], media_format='12" Vinyl', act=act, init=init, off=['S598', 'S599', 'S600', 'S609'])  # ((3.242.0) S609 offers the switch from two instruments with tracks too)
             d = o3['act']
             print('D) aus:', d)
             results.append(d['offer'] == 0 and d['lv'] == 0 and d.get('evmenu') == 0 and d.get('cycle') and not o3['errs'])

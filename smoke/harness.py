@@ -1588,8 +1588,11 @@ def toggle_place(pg):
 
 def manual_open(pg):
     """[3.232.0] (Z-ADDENTRYFOLD, S566) "Add entry manually" is folded to "＋ Entry": its fields opened (nothing when they are open or the
-    rule is off)."""
-    pg.evaluate("(() => { const b = document.querySelector('#dci-overlay [data-act=manual-open]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click(); })()")
+    rule is off). [3.242.0] (Z-ENTRYPOP, S607) "＋ Entry" opens a small window instead: the cases written before use the fields of the line
+    (as with S607 off) – the window closed, the line unfolded."""
+    pg.evaluate("""(() => { const b = document.querySelector('#dci-overlay [data-act=manual-open]'); if (b && b.getAttribute('aria-expanded') !== 'true') b.click();
+      const pop = document.querySelector('#dci-overlay [data-el=entry-pop]');
+      if (pop) { const x = pop.querySelector('[data-act=ep-close]'); if (x) x.click(); const m = document.querySelector('#dci-overlay [data-el=manual]'); if (m) m.classList.remove('dci-manual-folded'); } })()""")
 
 
 def open_settings(pg, tab=None):

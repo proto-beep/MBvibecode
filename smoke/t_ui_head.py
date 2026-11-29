@@ -2176,7 +2176,8 @@ def case_head3232():
             b = p.chromium.launch(args=H.LAUNCH_ARGS)
             for off in (False, True):
                 H.CHROME = 'words'
-                H.RULES_OFF = ['S564', 'S565', 'S566', 'S567'] if off else []
+                # ((3.242.0) S607 off: the line "Add entry manually" folded to "＋ Entry" as in 3.232.0 – its small window is case ui3242)
+                H.RULES_OFF = ['S564', 'S565', 'S566', 'S567', 'S607'] if off else ['S607']
                 ctx = b.new_context(viewport={'width': 900, 'height': 1000})
                 H.install_routes(ctx)
                 H.add_mapping(ctx)
@@ -2271,6 +2272,111 @@ def case_head3232():
         H.CHROME = chrome0
         H.HEAD_SHRINK = False
         H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_ui3242():
+    """Credits Importer 3.242.0 (collected items Z-POOLONELINE, Z-ENTRYPOP, Z-ARQCOMPACT, Z-SHORTDATES2; rules S606 – S608, S610). Zooid (two
+    sessions: dates and track groups in the pools), the dashboard 1100 px wide.
+    A) "Dates & tracks" folded with the pools kept: ⇕ at the front of the dates; a click puts the pools in one line (remembered) – 📅 the dates,
+       as many as fit, "+N ▾" for the others, ＋; 💿 the track groups; "＋ Entry" short with the MusicBrainz tag. "+N ▾" shows the N others
+       (draggable); Esc closes them.
+    B) "＋ Entry": a small window with one field; a text that is no MBID says so; Writer W's address adds the entry and "＋ Another role for
+       Writer W" opens with its search focused – the types as chips, several in a line; a type chosen: its rows (one per date of the matrix's
+       column), no empty line.
+    C) The date matrix (open, "Apply"): its cells short as the pool's chips ("🎙️…"), the whole name their aria-label; the events of the
+       entries (by event) the same.
+    D) S606, S607 off: two lines and the fields of "Add entry manually" as before."""
+    import re
+    import zooid
+    zooid.setup()
+    ONE = """(() => { const d = document.querySelector('[data-el=dates]'); const st = document.querySelector('[data-el=stick]'); const mb = document.querySelector('.dci-manual .dci-me-mb');
+      const word = document.querySelector('.dci-manual .dci-me-word');
+      return { one: d.classList.contains('dci-tray-one'), on: st.classList.contains('dci-ol-on'), tog: [...document.querySelectorAll('[data-act=pool-oneline]')].map(b => b.getAttribute('aria-pressed')),
+        mb: !!mb && getComputedStyle(mb).display !== 'none', word: !!word && getComputedStyle(word).display !== 'none',
+        shown: [...d.querySelectorAll('[data-ol=dates] > .dci-date-chip')].filter(c => !c.hidden).length, all: d.querySelectorAll('[data-ol=dates] > .dci-date-chip').length,
+        more: (d.querySelector('[data-act=ol-more][data-pool=dates]:not([hidden])') || { textContent: '' }).textContent.trim(),
+        tracks: d.querySelectorAll('[data-ol=tracks] > .dci-date-chip').length, height: Math.round(d.querySelector('[data-el=oneline]') ? d.querySelector('[data-el=oneline]').getBoundingClientRect().height : 0) }; })()"""
+    results = []
+
+    def start(p, off=()):
+        H.RULES_OFF = list(off)
+        H.ENTRIES_VIEW = 'matrix'
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.set_viewport_size({'width': 1100, 'height': 900})
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 15, 300)
+        if pg.evaluate("document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded')") == 'true':
+            pg.click('.dci-pools-head .dci-pools-fold')
+            pg.wait_for_timeout(300)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = start(p)
+            a0 = pg.evaluate(ONE)
+            pg.click('[data-act=pool-oneline]')
+            pg.wait_for_timeout(300)
+            a1 = pg.evaluate(ONE)
+            kept = pg.evaluate("localStorage.getItem('dci-pool-oneline')")
+            n = int(re.sub(r'\D', '', a1['more']) or 0)
+            pop = []
+            if n:
+                pg.click('[data-act=ol-more][data-pool=dates]')
+                pg.wait_for_timeout(300)
+                pop = pg.evaluate("[...document.querySelectorAll('[data-el=ol-pop] .dci-date-chip')].map(c => [c.getAttribute('draggable'), c.querySelector('.dci-chip-main').getAttribute('aria-label')])")
+                pg.keyboard.press('Escape')
+                pg.wait_for_timeout(200)
+            closed = pg.evaluate("!document.querySelector('[data-el=ol-pop]')")
+            print('A)', a0, '\n  ', a1, kept, pop, closed)
+            results.append(a0['tog'] == ['false'] and not a0['one'] and a1['one'] and a1['on'] and a1['tog'] == ['true'] and a1['mb'] and not a1['word'] and kept == 'true'
+                           and a1['shown'] + n == a1['all'] == 5 and a1['tracks'] == 2 and a1['height'] < 40 and n >= 1 and len(pop) == n and all(x[0] == 'true' for x in pop) and closed)
+            # B) the small window of "＋ Entry"
+            pg.click('[data-act=manual-open]')
+            pg.wait_for_timeout(200)
+            ep = pg.evaluate("(() => { const p = document.querySelector('[data-el=entry-pop]'); return p ? [p.querySelectorAll('input').length, document.activeElement && document.activeElement.dataset.f] : null; })()")
+            pg.keyboard.type('nothing')
+            pg.keyboard.press('Enter')
+            pg.wait_for_timeout(200)
+            err = pg.evaluate("(document.querySelector('[data-el=ep-err]') || { textContent: '' }).textContent.trim()")
+            pg.fill('[data-f=ep-url]', f'https://musicbrainz.org/artist/{H.ARTISTS[3007][0]}')
+            pg.keyboard.press('Enter')
+            H.wait_for(pg, "!!document.querySelector('[data-el=arq]')", 20)
+            pg.wait_for_timeout(300)
+            arq = pg.evaluate("""(() => { const q = document.querySelector('[data-el=arq]'); const col = q.querySelector('.dci-arq-col'); const t = [...col.querySelectorAll('.dci-arq-type')];
+              return { flow: q.classList.contains('dci-arq-flow'), focus: document.activeElement && document.activeElement.dataset.f, popGone: !document.querySelector('[data-el=entry-pop]'),
+                sameLine: t.length > 1 && Math.abs(t[0].getBoundingClientRect().top - t[1].getBoundingClientRect().top) < 3, name: q.textContent.includes('Writer W') }; })()""")
+            pg.locator('[data-el=arq] .dci-arq-type').first.click()
+            pg.wait_for_timeout(500)
+            rows = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Writer W');
+              return g ? [...g.querySelectorAll('tr.dci-row')].map(tr => (tr.querySelector('[data-f=role-text]') || { value: '?' }).value) : null; })()""")
+            print('B)', ep, repr(err), arq, rows)
+            results.append(ep == [1, 'ep-url'] and 'MBID' in err and arq['flow'] and arq['focus'] == 'arq-q' and arq['popGone'] and arq['sameLine'] and arq['name'] and bool(rows) and all(x == 'performer' for x in rows))
+            # C) short in the matrix and at the events
+            pg.click('.dci-pools-head .dci-pools-toggle')
+            pg.wait_for_timeout(300)
+            cells = pg.evaluate("[...document.querySelectorAll('.dci-dm-cell .dci-dm-date > .dci-chip-main')].map(b => [b.textContent.trim(), b.getAttribute('aria-label')])")
+            if pg.locator('.dci-pools-c [data-act=dm-apply-fold]').count():
+                pg.click('.dci-pools-c [data-act=dm-apply-fold]')
+                pg.wait_for_timeout(500)
+            evs = pg.evaluate("[...document.querySelectorAll('.dci-em-evname')].map(s => [s.textContent.trim(), s.getAttribute('title') || ''])")
+            print('C)', cells[:3], evs[:3], errs)
+            results.append(bool(cells) and all(c[0].startswith('🎙️') and c[1].startswith('Performance') for c in cells) and bool(evs) and any(e[0].startswith('🎙️') and e[1].startswith('Performance') for e in evs) and not errs)
+            b.close()
+            b, pg, errs = start(p, ['S606', 'S607'])
+            d1 = pg.evaluate("[document.querySelectorAll('[data-act=pool-oneline]').length, document.querySelectorAll('.dci-pools-kept .dci-pools-col').length]")
+            pg.click('[data-act=manual-open]')
+            pg.wait_for_timeout(200)
+            d2 = pg.evaluate("[!!document.querySelector('[data-el=entry-pop]'), !document.querySelector('[data-el=manual]').classList.contains('dci-manual-folded'), document.activeElement && document.activeElement.dataset.f]")
+            print('D)', d1, d2, errs)
+            results.append(d1 == [0, 2] and d2 == [False, True, 'manual-artist'] and not errs)
+            b.close()
+    finally:
+        H.RULES_OFF = []
+        H.ENTRIES_VIEW = 'legacy'
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
