@@ -2338,5 +2338,207 @@ def case_links3238():
         H.ws_release = orig_ws
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_overall3241():
+    """Credits Importer 3.241.0 (collected item Z-TRACKOVERALL, rule S601): two CDs of 11 and 10 tracks, Discogs numbers them "1-1" … "2-10".
+    "Producer [Session Originally Produced For VARA Radio By] – Aad Bos" and "Recorded By – Jan Schelling" on tracks "16 to 21", "Bass – Bass Man"
+    on "3 to 5", "Synth – Keys Guy" on "25"; the notes: "2-5 to 2-10 recorded November 9, 1964 in Hilversum, The Netherlands." and a line
+    "Mastered By – Mas Ter (tracks 12-14)".
+    A) 16 to 21 = 2-5 to 2-10 for both, confirmed by the notes: no mark, the log says so once. 3 to 5 = 1-3 to 1-5 (not confirmed): yellow,
+       "Counted through: 3 to 5 = 1-3 to 1-5 – please check". "25": beyond the last track – "Not matched: 25". The notes' "tracks 12-14":
+       2-1 to 2-3, yellow.
+    B) S601 off: "Not matched: 16 to 21" as before."""
+    T = [f'Take {i + 1}' for i in range(21)]
+    rec0, titles0, media0, dg0 = list(H.REC), list(H.TITLES), H.MEDIA, H.discogs_release
+    H.TITLES[:] = T
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, 22)]
+    H.MEDIA = [11, 10]
+    POS = [f'1-{i + 1}' for i in range(11)] + [f'2-{i + 1}' for i in range(10)]
+    ex = lambda name, role, i, tracks: {'name': name, 'anv': '', 'role': role, 'tracks': tracks, 'id': i, 'join': ''}  # noqa: E731
+
+    def dg():
+        d = dg0()
+        d['notes'] = ('2-5 to 2-10 recorded November 9, 1964 in Hilversum, The Netherlands.\n'
+                      'Mastered By – Mas Ter (tracks 12-14)')
+        d['extraartists'] = [ex('Aad Bos', 'Producer [Session Originally Produced For VARA Radio By]', 3201, '16 to 21'),
+                             ex('Jan Schelling', 'Recorded By', 3202, '16 to 21'), ex('Bass Man', 'Bass', 3001, '3 to 5'),
+                             ex('Keys Guy', 'Synth', 3003, '25')]
+        for i, t in enumerate(d['tracklist']):
+            t['position'] = POS[i]
+            t['extraartists'] = []
+        return d
+    H.discogs_release = dg
+    ROWS = """(() => Object.fromEntries([...document.querySelectorAll('section.dci-group')].map(g => [g.querySelector('.dci-gname strong').textContent.trim(),
+      [...g.querySelectorAll('tr.dci-row')].map(r => [(r.querySelector('.dci-drole') || { dataset: {} }).dataset.raw || '',
+        (r.querySelector('.dci-c-tracks') || { textContent: '' }).textContent.replace(/\\s+/g, ' ').trim().slice(0, 40),
+        [...r.querySelectorAll('.dci-warn')].map(x => x.textContent.trim()).join(' | ')])])))()"""
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim())"
+    results = []
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 90)
+        pg.wait_for_timeout(800)
+        got, logs = pg.evaluate(ROWS), pg.evaluate(LOGS)
+        b.close()
+        return got, logs, errs
+    try:
+        with sync_playwright() as p:
+            got, logs, errs = run(p)
+            ov = [x for x in logs if 'counted through' in x]
+            print('A)', got.get('Aad Bos'), got.get('Jan Schelling'), got.get('Bass Man'), got.get('Keys Guy'), got.get('Mas Ter'), '|', ov, errs)
+            first = lambda k: (got.get(k) or [['', '', '']])[0]  # noqa: E731
+            results.append('6 of 21' in first('Aad Bos')[1] and not first('Aad Bos')[2] and '6 of 21' in first('Jan Schelling')[1] and not first('Jan Schelling')[2])
+            results.append(len([x for x in ov if '16 to 21 = 2-5 to 2-10' in x and 'notes name them' in x]) == 1)
+            results.append('3 of 21' in first('Bass Man')[1] and 'Counted through: 3 to 5 = 1-3 to 1-5 – please check' in first('Bass Man')[2])
+            results.append('Not matched: 25' in first('Keys Guy')[2])
+            results.append('Counted through: 12-14 = 2-1 to 2-3 – please check' in first('Mas Ter')[2] and not errs)
+            got2, logs2, errs2 = run(p, ['S601'])
+            print('B)', got2.get('Aad Bos'), errs2)
+            results.append('Not matched: 16 to 21' in ((got2.get('Aad Bos') or [['', '', '']])[0][2]) and not any('counted through' in x for x in logs2) and not errs2)
+    finally:
+        H.REC[:], H.TITLES[:], H.MEDIA = rec0, titles0, media0
+        H.discogs_release = dg0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_supplink3241():
+    """Credits Importer 3.241.0 (collected item Z-SUPPLINK, rule S604): a pasted text "Bass Man – bass", "New Drummer – drums" (no entries of
+    MusicBrainz by name), then "+ Source" with the release's Discogs page (Bass Man and New Drummer there with their Discogs entries).
+    A) Bass Man takes his Discogs entry: "found via Discogs link" (MusicBrainz has that link); the log says so; no line "new entry" for him.
+    B) New Drummer (MusicBrainz has no artist with his Discogs link): "Create artist" fills in the Discogs link and his web address of Discogs
+       ("not in MusicBrainz yet" in the log).
+    C) S604 off: Bass Man stays without an entry of MusicBrainz."""
+    import urllib.parse
+    TEXT = 'Bass Man – bass\nNew Drummer – drums'
+    H.MB_SEARCH['artist'] = []
+    H.DG_API['/artists/3301'] = {'id': 3301, 'name': 'New Drummer', 'profile': '', 'urls': ['https://newdrummer.example/'], 'aliases': []}
+    dg0 = H.discogs_release
+
+    def dg():
+        d = dg0()
+        d['extraartists'].append({'name': 'New Drummer', 'anv': '', 'role': 'Drums', 'tracks': '', 'id': 3301, 'join': ''})
+        return d
+    H.discogs_release = dg
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim())"
+    BADGE = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === name);
+      return g ? (g.querySelector('.dci-badge') || { textContent: '' }).textContent.replace(/\\s+/g, ' ').trim() : null; }"""
+    results = []
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        H.ENTRIES_VIEW = 'legacy'
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, f"{LOGS}.filter(x => /Import complete/.test(x)).length >= 2", 90)
+        H.wait_still(pg, "document.body.innerHTML", 15, 400)
+        H.open_supp(pg)
+        bar = pg.evaluate("[...document.querySelectorAll('.dci-suppbar .dci-supp-btn')].map(b => b.textContent.trim())")
+        pg.locator('.dci-suppbar [data-act=supp-load]', has_text='Discogs').first.click()
+        H.wait_for(pg, f"{LOGS}.some(x => /Added source: Discogs/.test(x))", 60)
+        H.wait_for(pg, "!document.querySelector('[data-el=busy]').textContent", 30)
+        H.wait_still(pg, "document.body.innerHTML", 15, 400)
+        out = {'bar': bar, 'bass': pg.evaluate(f"({BADGE})('Bass Man')"), 'drum': pg.evaluate(f"({BADGE})('New Drummer')"), 'logs': [x for x in pg.evaluate(LOGS) if 'linked with its Discogs' in x],
+               'items': pg.evaluate("[...document.querySelectorAll('.dci-supp-row')].map(tr => [tr.querySelector('.dci-supp-kind').textContent.trim(), tr.children[2].textContent.trim().slice(0, 12)])")}
+        if not off:
+            gid = pg.evaluate("[...document.querySelectorAll('section.dci-group')].filter(g => g.querySelector('.dci-gname strong').textContent.trim() === 'New Drummer').map(g => g.dataset.group)[0]")
+            pg.click(f'section[data-group="{gid}"] [data-act=artist-create]')
+            pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
+            url = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query))
+            out['urls'] = [q.get('edit-artist.url.0.text'), q.get('edit-artist.url.1.text')]
+        b.close()
+        return out, errs
+    try:
+        with sync_playwright() as p:
+            a, errs = run(p)
+            print('A/B)', a, errs)
+            results.append('found via Discogs link' in (a['bass'] or '') and any('Bass Man: linked with its Discogs entry' in x and '→ Bass Man' in x for x in a['logs'])
+                           and not any(k == 'new entry' and n.startswith('Bass Man') for k, n in a['items']))
+            results.append(any('New Drummer: linked with its Discogs entry' in x and 'not in MusicBrainz yet' in x for x in a['logs']) and 'Discogs link' in (a['drum'] or '')
+                           and a.get('urls') == ['https://www.discogs.com/artist/3301', 'https://newdrummer.example/'] and not errs)
+            c, errs2 = run(p, ['S604'])
+            print('C)', c, errs2)
+            results.append('found via' not in (c['bass'] or '') and not c['logs'] and not errs2)
+    finally:
+        H.RULES_OFF = []
+        H.discogs_release = dg0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_videocopy3241():
+    """Credits Importer 3.241.0 (collected item Z-VIDEOCOPY, rule S605): Discogs "Copyright (c) – Sony" on a release of four tracks.
+    A) Tracks 1 and 2 are videos: Sony's © on the recordings – "video copyright", tracks 1 and 2 only (2 of 4), the note says why.
+    B) The level "Release": copyright (©) on the release; "Recording" again: video copyright on the two videos.
+    C) No video: © on the release as before. D) S605 off, videos: on the release."""
+    H.lt(1330, '1d4c0b5b-0000-4000-8000-000000001330', 'copyright', 'label', 'release', ())
+    H.lt(1331, '1d4c0b5b-0000-4000-8000-000000001331', 'video copyright', 'label', 'recording', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    orig = H.discogs_release
+
+    def rel():
+        d = orig()
+        d['companies'].append({'name': 'Sony', 'entity_type_name': 'Copyright (c)', 'id': 1001, 'catno': ''})
+        return d
+    H.discogs_release = rel
+    ROW = """(() => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Sony');
+      if (!g) return null; return [...g.querySelectorAll('tr.dci-row')].filter(r => /^Copyright/.test((r.querySelector('.dci-drole') || { dataset: {} }).dataset.raw || '')).map(r => [
+        (r.querySelector('[data-act=level][aria-pressed=true]') || { dataset: {} }).dataset.level || '',
+        (r.querySelector('.dci-drole') || { textContent: '' }).textContent.trim(),
+        (r.querySelector('.dci-c-tracks') || { textContent: '' }).textContent.replace(/\\s+/g, ' ').trim().slice(0, 40), /video recordings/.test(r.textContent)]); })()"""
+    results = []
+
+    def run(b, videos, off=(), clicks=False):
+        H.RULES_OFF = list(off)
+        H.VIDEO_TRACKS.clear()
+        H.VIDEO_TRACKS.update(videos)
+        H.ENTRIES_VIEW = 'legacy'
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        pg.wait_for_timeout(800)
+        got = [pg.evaluate(ROW)]
+        if clicks:
+            for lv in ('release', 'recording'):
+                sel = "[...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Sony')"
+                pg.evaluate(f"(() => {{ const g = {sel}; const r = [...g.querySelectorAll('tr.dci-row')].find(r => /^Copyright/.test(r.querySelector('.dci-drole').dataset.raw)); r.querySelector('[data-act=level][data-level={lv}]').click(); }})()")
+                pg.wait_for_timeout(500)
+                got.append(pg.evaluate(ROW))
+        ctx.close()
+        return got, errs
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            a, errs = run(b, [0, 1], clicks=True)
+            print('A/B)', a, errs)
+            results.append(a[0] and a[0][0][0] == 'recording' and 'video' in a[0][0][1].lower() and '2 of 4' in a[0][0][2] and a[0][0][3] and not errs)
+            results.append(a[1] and a[1][0][0] == 'release' and 'video' not in a[1][0][1].lower() and a[2] and a[2][0][0] == 'recording' and '2 of 4' in a[2][0][2])
+            c, errs = run(b, [])
+            print('C)', c, errs)
+            results.append(c[0] and c[0][0][0] == 'release' and 'video' not in c[0][0][1].lower() and not errs)
+            d, errs = run(b, [0, 1], off=['S605'])
+            print('D)', d, errs)
+            results.append(d[0] and d[0][0][0] == 'release' and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.VIDEO_TRACKS.clear()
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if results and all(results) else 'FEHLER', results)
+
 
 run_cases(globals())

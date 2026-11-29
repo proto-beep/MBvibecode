@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.240.0
+// @version      3.241.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.240.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.240.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.241.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.241.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.240.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.241.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -729,6 +729,11 @@
       "log.perfTracks": "{name}: “Performer” on {list} – the instruments for the whole release go onto these tracks (S046)",
       "log.tarTracks": "{name} ({role}): on tracks {list} – the tracks whose artist credit names this person (S078)",
       "role.unresolved": "Not matched: {list}",
+      "overall.check": "Counted through: {spec} = {as} – please check",
+      "overall.why.notes": "the notes name them: “{line}”",
+      "overall.why.medium": "a whole medium",
+      "overall.why.side": "a whole side",
+      "overall.why.none": "not confirmed – please check",
       "note.uncredited": "According to {src} not named on the release (Uncredited).",
       "note.atPerson": "Discogs gives this person a role of a company (“… At”): read as what the person did (“… By”) – a person linked on Discogs is no place (S066).",
       "note.companyPerson": "Discogs gives this person a role of a company (pressing, manufacturing, distribution, printing, licence): MusicBrainz has no such relationship for a person – left out (S066).",
@@ -2851,6 +2856,7 @@
       "note.seriesMissing": "No MusicBrainz series has this Discogs link, so the series is only shown and not added.",
       "note.rsocOff": "Rights societies are not taken (quick switch “Take rights societies” off): this one is on Skip – choose its level to take it.",
       "note.directorConductor": "Read as conductor: “director” on a release without video is the musical direction (a video director only where there is video).",
+      "note.videoCopy": "© on the video recordings: MusicBrainz’s “video copyright” (on recordings only) – the release keeps no © of it. The level button: Release – copyright (©).",
       "note.supportLabel": "MusicBrainz has no relationship of a label for support: switch the kind of the entry to Artist (miscellaneous support, credited “support”).",
       "note.fundingLabel": "MusicBrainz has no relationship of a label for funding: switch the kind of the entry to Artist (miscellaneous support, credited “funding”).",
       "note.fromSoloist": "From “Soloist”: the instrument with the attribute solo.",
@@ -4551,6 +4557,12 @@
       "settings.evLevel.menu": "menu",
       "settings.evLevelTitle": "The level button of an event in an entry: each click the next level (Recording → Release → … → Skip), or a menu of the levels. A single role: ▾ at its chip",
       "log.emChipLevel": "{name}: “{role}” on the level {level} ({to})",
+      "log.overall": "Tracks {spec} = {as} (counted through all media; {why})",
+      "log.poolRenumbered": "{group}: numbered anew by date ({list})",
+      "log.dmDaysJoined": "Days {days} belong together: suggested as at an import – {month} for the recordings, the days for the release",
+      "log.suppLinked": "{name}: linked with its {src} entry (the added source) – found via the {src} link → {mb}",
+      "log.suppLinkedMany": "{name}: linked with its {src} entry (the added source) – {n} MusicBrainz entries have that link: please choose",
+      "log.suppLinkedNew": "{name}: linked with its {src} entry (the added source) – not in MusicBrainz yet: “Create artist” fills in its {src} data",
       "em.chipJoined": "MusicBrainz takes “{name}” once per person and target: one relationship with the other “{name}” of this entry, credited “{credit}”",
       "em.chipNoteType": "“{role}” – chosen: {type}",
       "em.chipOut": "Remove {name} from this event",
@@ -6272,6 +6284,11 @@
     { id: 'S598', where: 'emChipHtml, emChipLevelMenuHtml, emChipLevel', note: 'Entries (3.240.0; collected item Z-EVLEVELMENU): a role in the matrix of an entry by event has its own level – ▾ at its chip (shown on hovering or the keyboard\'s focus; on a touch screen always), between its name and ↗: "Level of “producer”" – Recording ✓ now · Release → ② (into the event of that level the entry has, else a new one) · a level MusicBrainz has no such relationship on grey · Skip. A chip with an open question has the levels in its ▾ below the answers. A click on the name opens the entry as before. Switched off: one role alone to another level only by dragging its chip onto another event' },
     { id: 'S599', where: 'evLevelBtn, evLevelMenuHtml, settings (Appearance → Entries)', note: 'Entries (3.240.0; collected item Z-EVLEVELMENU): ⚙ Appearance → Entries → "Level of an event: click through | menu" – "menu": the level button of an event opens a menu of the levels ("Level of these 8 roles": Recording ✓ now, Release all 8, Release group none can …, Skip) instead of the next level at each click. Default: click through (as before). Switched off: the setting is not offered, always click through' },
     { id: 'S600', where: 'coverLines3223 (P.secLines), finishMarks, addCreditRows (secTracks), instsRows', note: 'Instruments (3.240.0; collected item Z-INSTSSECTION; S169, S339, S499, S533): instruments whose tracks come only from their section of a split release (the lineup of a band holds for its tracks) count as named without tracks – "⑃ on the release + instrument family on the tracks" is offered (and the quick switch S339 does it): the instruments on the release, the family on the recordings of the section only. Switched off: such instruments count as given per track, nothing is offered' },
+    { id: 'S601', where: 'overallRange, DISCOGS.parseTrackSpec, tracksInText, overallCheck, roleCell', note: 'Tracks (3.241.0; collected item Z-TRACKOVERALL): a number or range of tracks that is no position of the track list, on a release numbered by medium or side ("1-1", "A1") – "Producer – Aad Bos (tracks: 16 to 21)" on two CDs of 11 and 10 tracks – is counted through all media: 16 to 21 = 2-5 to 2-10 (also in a text: "tracks 16–21"). Not when the track list has a position "16" or the number is beyond the last track ("Not matched" as before). Checked in the background: confirmed silently when the notes name that range ("2-5 to 2-10 recorded November 9, 1964 …") or it is a whole medium or side (the log says so); else taken all the same and the row marked yellow, "Counted through: 16 to 21 = 2-5 to 2-10 – please check". Switched off: "Not matched" as before' },
+    { id: 'S602', where: 'partWithoutPrefix, suitePartName (PART_ONLY)', note: 'Works (3.241.0; collected item Z-SUITEPARTCOMMA; S353, S358, Z-SUITEPREFIX): a part of a suite that has no name of its own, only "Part 2" ("Part", "Pt.", "Teil", "Parte", "Partie", "Book", "Act", "Chapter" … and a number) – the suite "Nyoto", its tracks "Nyoto, Part 1", "Nyoto, Part 2" – is named "Nyoto, Part 2" with a comma, whatever the setting (also "the part only"); the suite\'s name before a comma, a space, a bracket or a dash is taken off the track\'s title as before a colon (it was "Nyoto: Nyoto, Part 2"). Parts with a name keep the setting ("Bosque de niebla, Part I: Entre helechos"). Switched off: as before' },
+    { id: 'S603', where: 'renumberPool, poolDateFor, savePoolForm (named), datePoolHtml (poolSorted), placeSeparateDays', note: 'Date pool (3.241.0; collected item Z-POOLORDER; D013, D022, D035): the numbers of a date group follow its dates – "Performance 1" the earliest, numbered anew when a date is added (a name typed by hand stays); its periods and months follow their days ("Performance 1–3", not "2–1"). The chips of the pool are sorted by group, then by date. Days found in a further text of which one is a day of the group already (from another source or a saved import – "Recorded live … on 4 October 2022", then "three concerts … on 1, 2 and 4 October 2022") belong to it and are suggested as at an import: what they have in common (the month) for the recordings, the days for the release (D022, D035) – the script\'s own suggestion of the day before is replaced (one touched by hand stays). Switched off: as before (numbered in the order found; no suggestion when one of the days was placed before)' },
+    { id: 'S604', where: 'compareSupplement (suppLinkEntry), applySupplement (name), startArtistCreate, matchBadge', note: 'Supplement (3.241.0; collected item Z-SUPPLINK): a free text supplemented by a source with entries of its own (Discogs) – a name of the text without an entry of MusicBrainz, the same name with its entry at the added source: the dashboard\'s entry takes it (its link, its id; no line of the table for it). Found in MusicBrainz by that link: "found via Discogs link"; else "Create artist" fills in the source\'s data – its link, its other web addresses, groups and members, "performs as", born/died. A name written otherwise (initials, a slip of reading) is joined by hand as before (the line "look up the fuller name" takes the link too). Switched off: only "join entries" by hand takes the link' },
+    { id: 'S605', where: 'makeRow, videoCopyFor, videoCopyTracks (levelOf), DATE_GROUPS (copyright), PC_TYPES', note: 'Copyright (3.241.0; collected item Z-VIDEOCOPY; C002, R090, S296, S460): MusicBrainz has "holds copyright (©) for video" / "video copyrighted (©) by" on recordings only (artist and label). A © on a release with video recordings goes onto the video recordings as "video copyright" – there only, not on the release as well; so does an explicit video copyright ("Video ©", "Film ©", "© … (video)", "audiovisual ©") where the release is a video. Videos as for video credits (S296, S460): a medium of video (DVD, Blu-ray, VHS …), MusicBrainz\'s flag or the title of the track, a video at the source. The level button and its menu: Release – copyright (©), Recording – video copyright (the video tracks). Its date is the ℗/© column\'s. Switched off: © on the release as before; the recording level not offered' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -8190,7 +8207,7 @@
     { key: 'remastering', label: 'Remastering', types: ['mastering', 'mastered at', 'mastered in'], onlyNote: 'mastering with "re", or a role "Remastered …"',
       only: (n, row) => (n === 'mastering' && row.flags.has('re')) || ((n === 'mastered at' || n === 'mastered in') && /^remastered/i.test(row.raw || '')), releaseOnly: true },
     { key: 'mastering', label: 'Mastering', types: ['mastering', 'mastered at', 'mastered in'], releaseOnly: true },
-    { key: 'copyright', label: '℗/©', name: 'Phonographic copyright (℗) and copyright (©)', types: ['phonographic copyright', 'copyright'] }, // [F-SYMBOLBTN] (3.162.0) name: what a screen reader says
+    { key: 'copyright', label: '℗/©', name: 'Phonographic copyright (℗) and copyright (©)', types: ['phonographic copyright', 'copyright', 'video copyright'] }, // ([Z-VIDEOCOPY] 3.241.0: © for video too) // [F-SYMBOLBTN] (3.162.0) name: what a screen reader says
     // [3.37.9] the artwork: "Cover Painting: “View at Nice” (1992)" for "Painting [Cover Painting] – Mary Vernon" (collected item 159);
     // photographs are not in it (their date is the concert's, see rowDateSugg)
     // [Z-CPI] (3.73.0, D025) photographs too: a date the text gives a photograph ("Cover Photo … (1985)") is theirs – a date of
@@ -9666,6 +9683,22 @@
     return map;
   }
 
+  /**
+   * [Z-TRACKOVERALL] (3.241.0, S601) "16 to 21" on a release numbered by medium or side ("1-1", "A1"; no position is a plain number):
+   * the 16th to 21st track counted through all media → [first, last] (indexes), null when it is none – a position of the list, beyond its
+   * last track, or no number.
+   */
+  function overallRange(part, tracks, posMap) {
+    if (!ruleOn('S601')) return null;
+    const m = String(part || '').trim().match(/^(\d{1,3})(?:\s*(?:-|–|—|to|bis|thru|through)\s*(\d{1,3}))?$/i);
+    const list = tracks || [];
+    if (!m || !list.length || list.some((t) => !normPos(t && t.position) || /^\d+$/.test(normPos(t.position)))) return null;
+    const a = Number(m[1]);
+    const b = m[2] ? Number(m[2]) : a;
+    if (posMap && (posMap.has(String(a)) || posMap.has(String(b)))) return null;
+    return a >= 1 && b >= a && b <= list.length ? [a - 1, b - 1] : null;
+  }
+
   function positionIndex(tracks) {
     const map = new Map();
     tracks.forEach((t, i) => {
@@ -9714,10 +9747,11 @@
       return res.json();
     }
 
-    /** "A1 to A3, B2" → indexes into the track list. */
-    function parseTrackSpec(spec, posMap, groups = null) {
+    /** "A1 to A3, B2" → indexes into the track list ([Z-TRACKOVERALL] 3.241.0: `tracks` – "16 to 21" counted through all media, `overall`). */
+    function parseTrackSpec(spec, posMap, groups = null, tracks = null) {
       const indexes = new Set();
       const unresolved = [];
+      const overall = [];
       // [Z-SUB] (3.41.15, review) a position of a split index stands for all its tracks ("3", "1 to 3")
       const group = (p) => (groups && groups.get(normPos(p))) || null;
       for (const part of String(spec || '').split(',').map((s) => s.trim()).filter(Boolean)) {
@@ -9758,9 +9792,16 @@
             }
           }
         }
+        // [Z-TRACKOVERALL] (3.241.0, S601) no position: a number counted through all media ("16 to 21" = 2-5 to 2-10)
+        const ov = tracks ? overallRange(part, tracks, posMap) : null;
+        if (ov) {
+          for (let i = ov[0]; i <= ov[1]; i++) indexes.add(i);
+          overall.push({ spec: part, from: ov[0], to: ov[1] });
+          continue;
+        }
         unresolved.push(part);
       }
-      return { indexes, unresolved };
+      return { indexes, unresolved, ...(overall.length ? { overall } : {}) };
     }
 
     /** A Discogs artist (a credit) as "who". */
@@ -9911,8 +9952,8 @@
       for (const ea of d.extraartists || []) {
         const spec = String(ea.tracks || '').trim();
         if (spec) {
-          const { indexes, unresolved } = parseTrackSpec(spec, posMap, groups);
-          add(ea, { indexes: [...indexes], spec, unresolved });
+          const { indexes, unresolved, overall } = parseTrackSpec(spec, posMap, groups, tracks);
+          add(ea, { indexes: [...indexes], spec, unresolved, ...(overall ? { overall } : {}) });
         } else {
           add(ea, { all: true });
         }
@@ -10238,6 +10279,8 @@
   const TRACK_NOTE_PART = /^(?:([IVXLC]{1,6})|(\d{1,2})|([a-z]))[.)]\s+(\S.*)$/;
 
   // [Z-PARTHEADS] (3.196.0, S353) a heading that names a part of something (the suite of the release): its word and its number
+  // [Z-SUITEPARTCOMMA] (3.241.0, S602) a part designation and nothing more ("Part 2", "Pt. II", "Teil 3", "Act I")
+  const PART_ONLY = /^(?:part|pt\.?|teil|parte|partie|book|buch|libro|livre|act|akt|acto|acte|chapter|kapitel|cap[ií]tulo|chapitre)\s*(?:[IVXLC]{1,6}|\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eins|zwei|drei|vier|fünf|uno|dos|tres|une?|deux|trois)\b\.?$/i;
   const PART_HEAD = /^(?:part|pt\.?|teil|parte|partie|book|buch|libro|livre|act|akt|acto|acte|chapter|kapitel|cap[ií]tulo|chapitre)\s*(?:[IVXLC]{1,6}|\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eins|zwei|drei|vier|fünf|uno|dos|tres|une?|deux|trois)\b\.?(?:\s*[:–—-]\s*\S.*)?$/i;
   // [Z-BCWHAT] (3.194.0, S349) "… by Frank Diedrich November 2024 - June 2025": a date right after the name of a "by" (no "in" before it)
   // [Z-PACKAGEDESIGN] (3.194.0, S347) "Glass mastered CD edition of "X" housed in our six panel digisleeve designed by Y": what the
@@ -10608,7 +10651,8 @@
 
     const who = (P, name) => ({ id: 0, name, rawName: name, links: [] });
 
-    const tracksOf = (P, scope) => (scope ? { indexes: [...scope.set], spec: scope.spec, unresolved: scope.unresolved || [] } : { all: true });
+    // ([Z-TRACKOVERALL] 3.241.0) tracks counted through all media: their set says so (tracksInText)
+    const tracksOf = (P, scope) => (scope ? { indexes: [...scope.set], spec: scope.spec, unresolved: scope.unresolved || [], ...(scope.set && scope.set.overall ? { overall: scope.set.overall } : {}) } : { all: true });
 
     const at = (P) => ({ line: P.line0, part: P.part0, pi: P.pi0, n: P.n0 });
 
@@ -18833,6 +18877,8 @@
         if (at.all) entry.allTracks = true;
         (at.indexes || []).forEach((i) => entry.indexes.add(i));
         (at.unresolved || []).forEach((u) => entry.unresolved.includes(u) || entry.unresolved.push(u));
+        // [Z-TRACKOVERALL] (3.241.0, S601) tracks counted through all media
+        (at.overall || []).forEach((o) => { entry.overall = entry.overall || []; if (!entry.overall.some((x) => x.spec === o.spec)) entry.overall.push(o); });
         if (at.spec && !entry.specs.includes(at.spec)) entry.specs.push(at.spec);
         if (at.position && !entry.positions.includes(at.position)) entry.positions.push(at.position);
       }
@@ -19476,6 +19522,7 @@
   if (IS_NODE_TEST) {
     module.exports = {
       planWorkLinks, planWorkEdits, // [W-MODEL] (3.174.0)
+      partWithoutPrefix, suitePartName, overallRange, // [3.241.0] (Z-SUITEPARTCOMMA, Z-TRACKOVERALL)
       suggestFromWorks, modelSpelling, splitTopLevel, parseRoles, parseRoleNotation, positionIndex, DISCOGS, SOURCES, groupCredits, groupCompanies,
       instrumentCandidates, mapRole, suggestRoleCredit, roleCreditOptions, liveTracksText, liveTracksCount, liveScopeText, findDedications,
       lucenePhrase, buildWorkQuery, buildArtistSeed, buildWorkSeed, toQuery,
@@ -21857,8 +21904,8 @@
    * MB's URL relationship type for a link to the source's page of an artist, label or place ("discogs"); the id
    * musicbrainz.org uses when the page data lacks it. null for other entity types (the form then chooses).
    */
-  function sourceUrlLtId(entityType) {
-    const def = S.source.urlLinkType;
+  function sourceUrlLtId(entityType, src = S.source) {
+    const def = (src || S.source).urlLinkType;
     if (!def || !(entityType in def.ids)) return null;
     return (idx().findUrlLt(entityType, def.name) || { id: def.ids[entityType] }).id;
   }
@@ -22804,7 +22851,9 @@
         row.level = 'skip';
         if (!(row.notes || []).includes('engStudio')) row.notes = [...(row.notes || []), 'engStudio'];
       }
+      videoCopyTypes(row); // [Z-VIDEOCOPY] (3.241.0, S605)
       resolveRowType(row);
+      videoCopyFor(row);
     }
     if (entityType === 'event') eventLinked(company);
   }
@@ -22994,6 +23043,7 @@
       creditFromRole: row.artCredit || m.credit || '', ruleId: m.rule || '', linkTypeId: null, translated: m.translated || '', translatedBase: m.translatedBase || '',
       prefix: m.prefix || null, prefixCredit: false });
     if (!row.company && m.base) row.base = m.base;
+    videoCopyTypes(row); // [Z-VIDEOCOPY] (3.241.0, S605)
     row.flags = new Set((m.flags || []).map(norm));
     // [Z-SOLOIST] (3.140.0, S226, review) the solo of a soloist joined to this row stays; a row of "Soloist" keeps its question or instrument
     if (row.soloJoined && ruleOn('S226')) row.soloJoined.forEach((f) => row.flags.add(f));
@@ -23034,6 +23084,7 @@
         if (row.s046Out) row.s046Out.level = lv;
         row.level = 'skip';
       } else row.level = lv;
+      if (row.level === 'release') videoCopyFor(row); // [Z-VIDEOCOPY] (3.241.0, S605)
     }
     // [3.32.7] a row of poems whose level was clicked: the type of its level (item 104b)
     if (row.poemLevels && isPoemRow(row) && row.level !== 'skip') {
@@ -23234,6 +23285,7 @@
       tracksOpen: false,
     };
     row.creditFromRole = m.credit || '';
+    videoCopyTypes(row); // [Z-VIDEOCOPY] (3.241.0, S605)
     // [S065] (3.39.4) the word before the role ("Assistant Arranger"): attribute or role credit, as the type has it
     if (m.prefix) Object.assign(row, { prefix: m.prefix, prefixCredit: false });
     // [S033] (3.28.4) tasks of one type joined: their credit ("design and layout")
@@ -25661,6 +25713,8 @@
   const trSrc = (key, params = {}) => (S.release && S.source === DISCOGS ? tr(key, params) : tr(`${key}Any`, { ...params, src: srcLabel() }));
   /** [3.39.1] The source of an entry: a supplement's entries keep theirs (collected item 185). */
   const entrySource = (a) => (a && a.src) || S.source;
+  /** [Z-SUPPLINK] (3.241.0, S604) The source of an entry's link: the added source whose entry it took, else its own. */
+  const linkSource = (a) => (ruleOn('S604') && a && a.linkSrc) || entrySource(a);
   /** [3.39.1] A source as texts name it: "Bandcamp", "pasted text". */
   const sourceLabel = (src) => (src === TEXT ? tr('src.textLabel') : (src && src.name) || '');
   /** [3.39.1] trSrc for a given source, an entry's: "the Bandcamp spelling", not "the Discogs spelling" (collected item 185). */
@@ -31368,6 +31422,30 @@
     return rest.length ? [...out, { ...info, tracks: rest }] : out;
   }
 
+  /**
+   * [Z-SUPPLINK] (3.241.0, S604) A name of the dashboard without an entry of MusicBrainz and without one at its source (a free text), the
+   * same name with its entry at the added source (Discogs): the entry takes it – the link and the id (its web addresses kept for "Create
+   * artist"); MusicBrainz's entry of that link (`found`, looked up with the supplement's) assigned – one: "found via Discogs link"; several:
+   * to choose; none: "Create artist" fills in the source's data.
+   */
+  function suppLinkEntry(a, g, found) {
+    const sp = S.supp;
+    if (!ruleOn('S604') || !a || a.company || a.mbid || a.dId || !g.dId || !(g.links || [])[0] || !sp || !sp.source || sp.source === TEXT) return false;
+    const own = (a.links || []).filter((u) => /^https?:\/\//i.test(u) && !g.links.includes(u));
+    Object.assign(a, { dId: g.dId, links: uniq([...g.links, ...own]), linkSrc: sp.source, ...(own.length ? { textLinks: own } : {}) });
+    if (found.length === 1) {
+      Object.assign(a, { status: 'linked', mbid: found[0].mbid, mbName: found[0].name, mbComment: found[0].disambiguation || '', candidates: [found[0]], nameHits: null, error: '' });
+      log('ok', 'suppLinked', { name: a.name, src: sp.source.name, mb: a.mbName });
+    } else if (found.length > 1) {
+      Object.assign(a, { status: 'ambiguous', candidates: found });
+      log('warn', 'suppLinkedMany', { name: a.name, src: sp.source.name, n: found.length });
+    } else {
+      log('info', 'suppLinkedNew', { name: a.name, src: sp.source.name });
+    }
+    try { updateGroupHeader(a); } catch (e) { /* drawn with the next render */ }
+    return true;
+  }
+
   async function compareSupplement() {
     const sp = S.supp;
     const short = sp.source.short;
@@ -31538,13 +31616,16 @@
       if (!a || named.has(a.key)) return;
       named.add(a.key);
       // a fuller name (initials in the dashboard) for an entry not yet found in MusicBrainz: preselected, to look it up again
-      if (how === 'initials' && fuller && !a.mbid) items.push({ id: id(), kind: 'name', sel: true, artistKey: a.key, name: g.name, from: a.name, line: g.name, rel: '', tracks: [], all: false });
+      // ([Z-SUPPLINK] 3.241.0, S604: with the source's link of the name, when the entry has none)
+      if (how === 'initials' && fuller && !a.mbid) items.push({ id: id(), kind: 'name', sel: true, artistKey: a.key, name: g.name, from: a.name, line: g.name, rel: '', tracks: [], all: false,
+        ...(ruleOn('S604') && !a.dId && g.dId && (g.links || [])[0] ? { dId: g.dId, links: g.links } : {}) });
       // [Z-OCRNAMES] (3.148.0) read from an image and one letter off (not a slip of reading): to check by hand
       if (how === 'near') items.push({ id: id(), kind: 'spell', sel: false, artistKey: a.key, name: g.name, from: a.name, line: g.name, rel: '', tracks: [], all: false });
     };
     for (const g of groups) {
       const mbids = (linked.get((g.links || [])[0]) || []).map((c) => c.mbid);
       const a = suppEntryFor(g.name, mbids, false, !!sp.ocr);
+      if (a && !suppEntryFor.how) suppLinkEntry(a, g, linked.get((g.links || [])[0]) || []); // [Z-SUPPLINK] (3.241.0, S604)
       nameItem(a, g, suppEntryFor.how, suppEntryFor.fuller);
       const fresh = [];
       for (const c of g.roles.values()) {
@@ -32080,6 +32161,8 @@
         if (!a || a.mbid) continue;
         a.suppNameTook = { short: sp.source.short, name: sp.source.name, from: a.name, to: it.name };
         Object.assign(a, { name: it.name, status: 'pending', candidates: [], nameHits: null, error: '' });
+        // [Z-SUPPLINK] (3.241.0, S604) with the source's link of the fuller name: looked up by it
+        if (it.dId && !a.dId && ruleOn('S604')) Object.assign(a, { dId: it.dId, links: uniq([...it.links, ...(a.links || [])]), linkSrc: sp.source });
         added.push(a);
       } else if (it.kind === 'entry') {
         const g = it.g;
@@ -33795,6 +33878,54 @@
     resolveRowType(row);
     if (!primaryIsValid(row) || !norm(row.primaryText)) row.primaryText = pickPrimary(row);
   }
+  /**
+   * [Z-VIDEOCOPY] (3.241.0, S605) A track is a video: MusicBrainz's flag or its title (S132), a medium of video (DVD, Blu-ray, VHS …), the
+   * source's track.
+   */
+  const VIDEO_MEDIA = /dvd|blu-?ray|vhs|video|vcd|laserdisc|umd/i;
+  function videoTrackAt(i) {
+    const t = S.mbTracks[i];
+    if (!t) return false;
+    if (trackIsVideo(t)) return true;
+    const m = S.mediaInfo && S.mediaInfo.get(t.medium);
+    return !!(m && VIDEO_MEDIA.test(String(m.format || ''))) || !!(((S.release && S.release.tracks) || [])[i] || {}).video;
+  }
+  // "Video ©", "Film ©", "© 2026 X (video)", "audiovisual ©"
+  const VIDEO_COPY = /\b(?:video|film|audio-?visual)\s*(?:©|\(c\)|copyright)|(?:©|\(c\)|copyright)[^\n]{0,80}\((?:video|film)\)/i;
+  /**
+   * [Z-VIDEOCOPY] (3.241.0, S605) © of a release with video recordings: "video copyright" on its video recordings only (the release keeps no
+   * © of it); an explicit video copyright of a video release: on all its tracks when none is known as a video. `lines`: the lines of the credit.
+   */
+  function videoCopyFor(row, lines = []) {
+    if (!ruleOn('S605') || !row || row.level !== 'release' || row.levelTouched || norm(rowTypeName(row) || '') !== 'copyright' || !findRowType(row, 'recording')) return;
+    const all = row.vcAll ? [...row.vcAll] : [...(row.tracks || [])].length ? [...row.tracks] : selIdx();
+    let videos = all.filter(videoTrackAt);
+    if (!videos.length && (lines || []).some((l) => VIDEO_COPY.test(String(l || ''))) && videoContext(S.release, [])) videos = all;
+    if (!videos.length) return;
+    Object.assign(row, { level: 'recording', vcAll: new Set(all), tracks: new Set(videos), suggested: new Set(videos), notes: uniq([...(row.notes || []), 'videoCopy']) });
+    if (videos.length < all.length) row.videoOnly = all.length - videos.length;
+    resolveRowType(row);
+  }
+  /** [Z-VIDEOCOPY] (3.241.0, S605) © (copyright): MusicBrainz's "video copyright" on the recordings too (the level of the video tracks). */
+  function videoCopyTypes(row) {
+    if (!ruleOn('S605') || !row || !(row.types || []).some((t) => norm(t) === 'copyright') || row.types.some((t) => norm(t) === 'video copyright')) return;
+    row.types = [...row.types, 'video copyright'];
+    if (row.typeOptions) row.typeOptions = Object.fromEntries(Object.entries(row.typeOptions).map(([k, v]) => [k, (v || []).some((t) => norm(t) === 'copyright') && !(v || []).some((t) => norm(t) === 'video copyright') ? [...v, 'video copyright'] : v]));
+  }
+  /** [Z-VIDEOCOPY] (3.241.0, S605) The level changed by hand: "video copyright" on the recordings – their videos; back on the release – all. */
+  function videoCopyTracks(row) {
+    if (!ruleOn('S605') || !row) return;
+    const name = norm(rowTypeName(row) || '');
+    if (row.level === 'recording' && name === 'video copyright') {
+      const all = row.vcAll || new Set(row.tracks);
+      const videos = [...all].filter(videoTrackAt);
+      row.vcAll = all;
+      if (videos.length) row.tracks = new Set(videos);
+    } else if (row.vcAll && row.level !== 'skip') {
+      row.tracks = new Set(row.vcAll);
+    }
+  }
+
   /** [F-DJMIX] (3.164.0) The release group is a DJ mix (its secondary type). */
   const rgIsDjMix = () => ((S.releaseGroup && (S.releaseGroup['secondary-types'] || S.releaseGroup.secondaryTypes)) || []).map(norm).some((t) => /^dj[- ]?mix$/.test(t));
 
@@ -33881,6 +34012,7 @@
       row.dSpec = c.specs.join(', ');
       row.dPositions = c.positions;
       row.unresolved = c.unresolved;
+      if (c.overall && ruleOn('S601')) row.overall = c.overall.map(overallCheck); // [Z-TRACKOVERALL] (3.241.0)
       // The source names no tracks for this credit (the whole release)
       row.dAllTracks = !!c.allTracks;
       if (ruleOn('S600') && c.secLine && !c.allTracks) row.secTracks = true; // [Z-INSTSSECTION] (3.240.0) the tracks of its section only
@@ -33912,6 +34044,7 @@
         resolveRowType(row);
       }
       videoLevelFor(row); // [F-VIDEOLEVEL] (3.164.0, S296)
+      videoCopyFor(row, c.lines); // [Z-VIDEOCOPY] (3.241.0, S605)
       // [Z-RAMMSTEIN] (3.215.0, S438) "The director is …" of a text: a video's director – only on a release with videos
       if (c.videoProse && ruleOn('S438') && !selTracks().some(trackIsVideo)) {
         log('info', 'videoProseNoVideo', { name: artist.name });
@@ -34379,6 +34512,7 @@
       if (r.catno) Object.assign(row, { dSpec: r.catno, dSpecTracks: false });
       // [Z-RSOC] (3.101.0, S160) a rights society only with the quick switch "Take rights societies" (off by default): else on Skip, with a note
       if (/^rights societ/i.test(String(r.role || '')) && !ruleOn('S160')) Object.assign(row, { level: 'skip', notes: [...(row.notes || []), 'rsocOff'], rsocOff: true });
+      videoCopyFor(row, [r.line || '', r.role || '', r.catno || '']); // [Z-VIDEOCOPY] (3.241.0, S605)
       if (!releaseLevelChosen(row) || noMediaFor(row)) continue;
       suggestCommissioned(row);
       partScopeAsk(row, r.partScope); // [Z-PARTSCOPE] (3.197.0, S361)
@@ -37872,7 +38006,7 @@
         + (companyTypes(a).includes('area') ? `<span class="dci-sub">${esc(tr('match.areaNoCreate'))}</span>` : '')
       : `<button type="button"${miss} data-act="artist-create">${esc(tr('match.create'))}</button>`;
     const editor = (labelKey) => `
-      <span class="dci-badge dci-badge-bad">${esc(tr(labelKey, { src: sourceLabel(entrySource(a)), kind: kindWord(a), kinds: kindWord(a, true) }))}</span>
+      <span class="dci-badge dci-badge-bad">${esc(tr(labelKey, { src: sourceLabel(linkSource(a)), kind: kindWord(a), kinds: kindWord(a, true) }))}</span>
       ${mbsKindHtml(a)}<input type="text" data-f="artist-input" placeholder="${esc(a.other ? tr('match.placeholderOther', { type: tr(`entity.${a.entityType}`) }) : tr(a.company ? 'match.placeholderCompany' : 'match.placeholder'))}" aria-label="${esc(tr('match.inputAria', { name: a.name, kind: kindWord(a) }))}">
       <button type="button" data-act="artist-set" title="${esc(tr('match.applyTitle'))}">${esc(tr(ruleOn('S193') ? 'match.searchLink' : 'match.apply'))}</button>
       <a href="${esc(searchUrl)}" target="_blank" rel="noopener">${esc(tr('match.search'))}</a>
@@ -37891,7 +38025,7 @@
       const okText = a.viaAlias ? tr('match.viaAlias', { alias: a.viaAlias }) : a.viaMapping ? tr('match.viaMapping')
         : viaReleaseOf(a) ? tr('match.viaRelease', { where: a.viaRelease.where }) // [Z-NOIDNAME] (3.144.0, S242)
         : a.artl && a.company && !a.matchTouched && a.artl.ev.mbid === a.mbid ? tr('match.viaArtl') // ([Z-ARTL] 3.100.0, review)
-        : tr(`match.${a.status}`, { src: sourceLabel(entrySource(a)) });
+        : tr(`match.${a.status}`, { src: sourceLabel(linkSource(a)) }); // ([Z-SUPPLINK] 3.241.0: the source of its link)
       const short = a.status === 'linked' && !a.viaAlias && !viaReleaseOf(a) && S.emSide === 'lines' && mxCompact(a) && !mxEntry(a);
       // [Z-MBAS] (3.142.0) "place as MB Regent Sound Studios": the entry is MusicBrainz's, as MusicBrainz writes it
       return `<span class="dci-badge dci-badge-ok"${short ? ` title="${esc(okText)}"` : ''}>${esc(short ? tr('match.linkedShort') : okText)}</span>
@@ -37903,7 +38037,7 @@
     if (a.status === 'ambiguous') {
       // [Z-TCPMULTI] (3.117.0) a surname alone: which of the persons of that name
       // ((review) and another one: "change")
-      return `${a.tcpSurname ? `<span class="dci-sub">${esc(tr('tcp.surnameAsk', { word: a.name }))}</span> <button type="button" class="dci-textbtn" data-act="artist-edit">${esc(tr('match.change'))}</button> ` : ''}<span class="dci-badge dci-badge-bad">${esc(tr(a.tcpSurname ? 'tcp.surnameBadge' : 'match.ambiguous', { kinds: kindWord(a, true, candKinds(a)), src: sourceLabel(entrySource(a)) }))}</span>
+      return `${a.tcpSurname ? `<span class="dci-sub">${esc(tr('tcp.surnameAsk', { word: a.name }))}</span> <button type="button" class="dci-textbtn" data-act="artist-edit">${esc(tr('match.change'))}</button> ` : ''}<span class="dci-badge dci-badge-bad">${esc(tr(a.tcpSurname ? 'tcp.surnameBadge' : 'match.ambiguous', { kinds: kindWord(a, true, candKinds(a)), src: sourceLabel(linkSource(a)) }))}</span>
         <select data-f="artist-pick" aria-label="${esc(tr('match.pick'))}">
           <option value="">${esc(tr('match.pick'))}</option>
           ${a.candidates.map((c) => `<option value="${esc(c.mbid)}">${esc(c.name)}${c.disambiguation ? ` (${esc(c.disambiguation)})` : ''}${a.company ? ` – ${esc(tr(`entity.${c.entityType}`))}` : ''}</option>`).join('')}
@@ -40807,6 +40941,7 @@
     : esc(where.length ? tr('role.source', { where: where.join('; ') }) : tr('role.wholeRelease'))}
         ${ruleInfoHtml(row)}</div>${srcRefsHtml(row)}${coverFromHtml(row)}${srcOffHtml(row)}${prefixNoteHtml(row)}${notesFromHtml(row)}
       ${row.unresolved.length ? `<div class="dci-note dci-warn">${esc(tr('role.unresolved', { list: row.unresolved.join(', ') }))}</div>` : ''}
+      ${ruleOn('S601') ? (row.overall || []).filter((o) => !o.ok).map((o) => `<div class="dci-note dci-warn dci-overall">${esc(tr('overall.check', { spec: o.spec, as: o.as }))}</div>`).join('') : ''}
       <button type="button" class="dci-textbtn dci-row-remove" data-act="remove-row" title="${esc(tr('role.removeTitle'))}">${esc(tr('role.remove'))}</button>
       ${notes}`;
   }
@@ -41524,6 +41659,47 @@
     return { indexes, unresolved };
   }
 
+  /**
+   * [Z-TRACKOVERALL] (3.241.0, S601) Tracks counted through all media ({ spec, from, to }): their positions ("2-5 to 2-10") and whether the
+   * source confirms them – a line of its notes names that range (a session: "2-5 to 2-10 recorded November 9, 1964 …") or they are a
+   * whole medium or side – → { spec, from, to, as, ok, why, line }; said in the log once per import.
+   */
+  function overallCheck(o) {
+    const posOf = (i) => {
+      const t = S.mbTracks[i];
+      return uniq([((S.srcTracks || [])[i] || {}).position, t ? `${t.medium}-${plainNo(t.number)}` : ''].filter(Boolean).map((x) => String(x).trim()));
+    };
+    const label = (i) => posOf(i)[0] || String(i + 1);
+    const as = o.from === o.to ? label(o.from) : `${label(o.from)} to ${label(o.to)}`;
+    const rx = (p) => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const lines = String((S.release && S.release.notes) || '').split(/\n+/);
+    let line = '';
+    for (const a of posOf(o.from)) {
+      for (const b of posOf(o.to)) {
+        const re = o.from === o.to ? new RegExp(`(?<![\\w-])${rx(a)}(?![\\w-])`, 'i')
+          : new RegExp(`(?<![\\w-])${rx(a)}\\s*(?:to|through|thru|bis|-|–|—)\\s*${rx(b)}(?![\\w-])`, 'i');
+        line = line || (lines.find((l) => re.test(l)) || '').trim();
+      }
+    }
+    const whole = (f) => {
+      const v = f(o.from);
+      if (!v) return false;
+      for (let i = o.from; i <= o.to; i++) if (f(i) !== v) return false;
+      return (o.from === 0 || f(o.from - 1) !== v) && (o.to >= S.mbTracks.length - 1 || f(o.to + 1) !== v);
+    };
+    const medium = (i) => String((S.mbTracks[i] || {}).medium || '');
+    const side = (i) => (String(((S.srcTracks || [])[i] || {}).position || '').match(/^([A-Z])\d/i) || [])[1] || '';
+    const why = line ? 'notes' : whole(medium) ? 'medium' : whole(side) ? 'side' : '';
+    const out = { ...o, as, ok: !!why, why, line };
+    const key = `${(S.release && S.release.id) || ''}|${o.spec}|${as}`;
+    S.overallLogged = S.overallLogged || new Set();
+    if (!S.overallLogged.has(key)) {
+      S.overallLogged.add(key);
+      log(why ? 'info' : 'warn', 'overall', { spec: o.spec, as, why: tr(`overall.why.${why || 'none'}`, { line: line.length > 90 ? `${line.slice(0, 89)}…` : line }) });
+    }
+    return out;
+  }
+
   function tracksInText(text, srcTracks = S.srcTracks) {
     const out = new Set();
     let named = false;
@@ -41551,14 +41727,21 @@
       const hit = S.mbTracks.find((x) => x.medium === firstMedium && plainNo(x.number) === t);
       return hit ? hit.idx : undefined;
     };
-    const addRange = (ends) => {
+    const addRange = (ends, part = '') => {
       const gs = disc ? [] : ends.map((e) => groups.get(normPos(plainNo(e))) || null);
       if (ends.length === 1 && gs[0]) {
         gs[0].filter((i) => i < S.mbTracks.length).forEach((i) => out.add(i));
         return;
       }
       const idx = ends.map((e, k) => (gs[k] ? gs[k][k === 0 ? 0 : gs[k].length - 1] : resolve(e)));
-      if (idx.some((x) => x === undefined)) return;
+      if (idx.some((x) => x === undefined)) {
+        // [Z-TRACKOVERALL] (3.241.0, S601) "tracks 16–21" on several media, no such track on the first: counted through all of them
+        const n = ends.map((e) => (/^\d{1,3}$/.test(String(e).trim()) ? Number(e) : NaN));
+        if (!ruleOn('S601') || disc || !multiMedium() || n.some((x) => Number.isNaN(x)) || n[0] < 1 || n[n.length - 1] < n[0] || n[n.length - 1] > S.mbTracks.length) return;
+        for (let i = n[0] - 1; i <= n[n.length - 1] - 1; i++) out.add(i);
+        out.overall = [...(out.overall || []), { spec: part || ends.join('–'), from: n[0] - 1, to: n[n.length - 1] - 1 }];
+        return;
+      }
       if (idx.length === 2) for (let i = Math.min(...idx); i <= Math.max(...idx); i++) out.add(i);
       else out.add(idx[0]);
     };
@@ -41584,7 +41767,7 @@
           // "1-5": a Discogs position on releases with several media, otherwise a range
           ends = multiMedium() && (posMap.has(normPos(part)) || mediumTrack(part) !== undefined) ? [part] : part.split(/\s*-\s*/);
         }
-        addRange(ends);
+        addRange(ends, part);
       }
     }
     // [Z-DTRK] (3.121.0, S189) a line that begins with its tracks, numbered by medium ("1-1 to 1-6 recorded …"; no word for tracks)
@@ -42292,6 +42475,48 @@
   }
 
   /**
+   * [Z-POOLORDER] (3.241.0, S603) The numbers of a date group in the pool follow its dates: "Performance 1" the earliest – numbered anew when
+   * a date is added; a name typed by hand (`named`) stays. Periods and months of several days (":range", ":lcd", "Performance 2–1") follow
+   * their days ("Performance 1–3"). The numbers the group has are kept, only given in the order of the dates.
+   */
+  const poolDayKey = (p) => (p && p.year ? p.year * 10000 + (p.month || 0) * 100 + (p.day || 0) : 0);
+  function renumberPool(label) {
+    if (!ruleOn('S603') || !label) return;
+    const pre = `${label} `;
+    const items = S.datePool.map((d) => {
+      const n = String(d.name || '');
+      const m = !d.named && n.startsWith(pre) ? /^(\d+)(?:–(\d+))?(.*)$/.exec(n.slice(pre.length)) : null;
+      return m ? { d, a: Number(m[1]), b: m[2] ? Number(m[2]) : null, rest: m[3], derived: !!m[2] || /:(?:range|lcd)$/.test(String(d.found || '')) } : null;
+    }).filter(Boolean);
+    const singles = items.filter((x) => !x.derived);
+    const nums = singles.map((x) => x.a);
+    if (singles.length < 2 || new Set(nums).size !== nums.length) return;
+    const order = singles.slice().sort((x, y) => poolDayKey(x.d.begin) - poolDayKey(y.d.begin) || poolDayKey(x.d.end || x.d.begin) - poolDayKey(y.d.end || y.d.begin));
+    const sorted = nums.slice().sort((x, y) => x - y);
+    const map = new Map(order.map((x, k) => [x.a, sorted[k]]));
+    if ([...map].every(([o, n]) => o === n)) return;
+    order.forEach((x) => { x.d.name = `${pre}${map.get(x.a)}${x.rest}`; });
+    items.filter((x) => x.derived).forEach((x) => {
+      const a = map.get(x.a) || x.a;
+      const b = x.b != null ? map.get(x.b) || x.b : null;
+      x.d.name = `${pre}${b != null ? `${Math.min(a, b)}–${Math.max(a, b)}` : a}${x.rest}`;
+    });
+    log('info', 'poolRenumbered', { group: label, list: order.map((x) => `${map.get(x.a)} = ${formatDate(x.d.begin)}`).sort((p, q) => parseInt(p, 10) - parseInt(q, 10)).join(', ') });
+  }
+
+  /** [Z-POOLORDER] (3.241.0, S603) The chips of the pool by group (as the matrix's columns; names of your own after them), then by date. */
+  function poolSorted() {
+    const groupOf = (d) => {
+      const part = String(d.name || '').split(' · ')[0];
+      const i = DATE_GROUPS.findIndex((g) => part === g.label || part.startsWith(`${g.label} `));
+      return i < 0 ? DATE_GROUPS.length : i;
+    };
+    return S.datePool.map((d, k) => ({ d, k, g: groupOf(d) }))
+      .sort((x, y) => x.g - y.g || poolDayKey(x.d.begin) - poolDayKey(y.d.begin) || poolDayKey(x.d.end || x.d.begin) - poolDayKey(y.d.end || y.d.begin) || x.k - y.k)
+      .map((x) => x.d);
+  }
+
+  /**
    * The pool entry for a found date: one that already has this value (from the same place in the text, or
    * named after the group), otherwise a new one ("Performance 2" …).
    */
@@ -42304,7 +42529,10 @@
     if (same) {
       // ([Z-DATESTALE] 3.207.0, S405) placed anew with a group it had not before ("Date 1" → "Performance 1")
       const plain = tr('datefind.poolName');
-      if (ruleOn('S405') && group && same.found === foundKey && String(same.name || '').startsWith(`${plain} `)) same.name = name || `${label} ${nextGroupNumber({ label })}`;
+      if (ruleOn('S405') && group && same.found === foundKey && String(same.name || '').startsWith(`${plain} `)) {
+        same.name = name || `${label} ${nextGroupNumber({ label })}`;
+        renumberPool(label); // [Z-POOLORDER] (3.241.0, S603)
+      }
       return same;
     }
     const e = { id: newPoolId(), name: name || `${label} ${nextGroupNumber({ label })}`, begin: v.begin, end: v.end, ended: v.ended, found: foundKey };
@@ -42316,6 +42544,7 @@
       const line = f && f.sentence ? String(f.sentence).replace(/\s+/g, ' ').trim() : '';
       if (line) log('info', 'dateFrom', { line: line.length > 160 ? `${line.slice(0, 160)} …` : line });
     }
+    renumberPool(label); // [Z-POOLORDER] (3.241.0, S603) the numbers by date
     return e;
   }
 
@@ -42423,7 +42652,16 @@
     const ids = [range.id, ...singles.map((d) => d.id)];
     const related = m.cells.filter((c) => ids.includes(c.date));
     const tgs = tg ? [tg.id] : [];
-    if (related.length) {
+    // [Z-POOLORDER] (3.241.0, S603) one of the days placed before by the script alone (another source, a saved import): the days belong
+    // together – suggested as at an import (the month for the recordings, the days for the release); its suggestion gives way
+    const dayOnly = ruleOn('S603') && auto && related.length && group.key === 'performance' && lcd && ruleOn('D022')
+      && related.every((c) => c.auto && c.col === group.key && !c.rel && !c.lcdOf && !(c.alt || []).length && singles.some((d) => d.id === c.date))
+      && !m.cells.some((c) => c.col === group.key && (c.date === lcd.id || c.date === range.id));
+    if (dayOnly) {
+      related.forEach((c) => { tgs.push(...c.tgs.filter((t) => !tgs.includes(t))); studios.push(...c.studios.filter((t) => !studios.includes(t))); });
+      m.cells = m.cells.filter((c) => !related.includes(c));
+      log('info', 'dmDaysJoined', { days: singles.map((d) => formatDate(d.begin)).join(', '), month: formatDateValue(lcd) });
+    } else if (related.length) {
       // Placed before (chosen or not): it moves to this column
       // Placed before (by the script and not looked at: only its track groups and studios come back)
       if (auto) {
@@ -43675,7 +43913,7 @@
 
   /** The date pool; "kept": the chips alone, in the folded bar (to drag them onto rows while scrolling). */
   function datePoolHtml(kept = false) {
-    const chips = S.datePool.map((d) => {
+    const chips = (ruleOn('S603') ? poolSorted() : S.datePool).map((d) => { // [Z-POOLORDER] (3.241.0, S603) by group, then date
       const sugg = poolDateSuggested(d);
       return `
       <span class="dci-date-chip dci-pchip-date${sugg ? ' dci-pchip-sugg' : ''}" draggable="true" data-drag="date" data-id="${esc(d.id)}">
@@ -44169,7 +44407,7 @@
   function openPoolForm(entry = null, preset = null) {
     const v = entry || preset;
     if (ruleOn('S596')) S.trackForm = null; // [Z-DATEFORMPOP] (3.239.0) one form in its window at a time
-    S.poolForm = { id: entry ? entry.id : null, name: v ? v.name || '' : '', ...fieldsFromDate(v), error: '' };
+    S.poolForm = { id: entry ? entry.id : null, name: v ? v.name || '' : '', name0: v ? v.name || '' : '', ...fieldsFromDate(v), error: '' };
     renderDates();
     const input = S.overlay.querySelector('[data-f="pf-by"]');
     if (input) input.focus();
@@ -44210,6 +44448,8 @@
       id: f.id || newPoolId(),
       name: f.name.trim(), ...res.value,
     };
+    // [Z-POOLORDER] (3.241.0, S603) a name typed by hand keeps its number when the group is numbered by date
+    if (f.name.trim() && f.name.trim() !== String(f.name0 || '').trim()) entry.named = true;
     if (i >= 0) {
       S.datePool[i] = entry;
       const using = S.rows.filter((r) => r.date && r.date.poolId === entry.id);
@@ -45952,10 +46192,13 @@
     const notInMb = [];
     const aliasGroup = [];
     const aliasAsk = [];
-    if (artist.dId && S.source.person) {
+    // [Z-SUPPLINK] (3.241.0, S604) an entry linked by a supplement: the data of that source
+    const psrc = (ruleOn('S604') && artist.linkSrc) || S.source;
+    if (artist.dId && psrc.person) {
       try {
         setBusy('busy.discogsArtist', { name: artist.name });
-        person = await S.source.person(artist.dId);
+        person = await psrc.person(artist.dId);
+        if (artist.textLinks && person) person = { ...person, urls: uniq([...(person.urls || []), ...artist.textLinks]) };
         // Members (for a group) or groups (for a person) that already exist in MB
         const related = person.related || [];
         if (related.length) {
@@ -46032,7 +46275,7 @@
       sourceUrl: srcUrlOf(artist),
       person: person || (web.length ? { urls: web } : null),
       typeId: type === 'group' ? 2 : type === 'person' ? 1 : null,
-      sourceLinkTypeId: sourceUrlLtId('artist'),
+      sourceLinkTypeId: sourceUrlLtId('artist', psrc),
       dates,
       rels: [...rels, ...aliasAsk.filter((m) => asked.get(m.mbid)).map((m) => ({ ...m, linkTypeId: x.isPersonLtId, backward: asked.get(m.mbid) === 'back', alias: true }))],
       editNote: createNoteSources(artist).length ? formEditNote(createNoteSources(artist), prefilledBy(true)) : '',
@@ -48986,7 +49229,7 @@
   // copyright); an artist of that name linked in this release becomes its MB entity; otherwise its name is searched – artists
   // and labels of that name offered, each named as such.
 
-  const PC_TYPES = ['phonographic copyright', 'copyright'];
+  const PC_TYPES = ['phonographic copyright', 'copyright', 'video copyright']; // ([Z-VIDEOCOPY] 3.241.0)
   /** A company entry with a person's name and only ℗ / © rows. */
   const personCopyright = (a) => ruleOn('S057') && a.company && !a.other && personLikeName(a.name)
     && S.rows.some((r) => r.artistKey === a.key) && S.rows.filter((r) => r.artistKey === a.key).every((r) => r.company && PC_TYPES.includes(norm(rowTypeName(r) || (r.types || [])[0] || '')));
@@ -52254,7 +52497,15 @@
   function partWithoutPrefix(title, name) {
     const t = String(title || '');
     const m = /^(.{3,}?):\s+(\S.*)$/u.exec(t);
-    return m && foldWord(m[1].trim()) === foldWord(name) ? m[2].trim() : t;
+    if (m && foldWord(m[1].trim()) === foldWord(name)) return m[2].trim();
+    // [Z-SUITEPARTCOMMA] (3.241.0, S602) "Nyoto, Part 2", "Nyoto Part 2", "Nyoto (Part 2)", "Nyoto – Part 2": the part designation alone
+    const nm = String(name || '').trim();
+    const tt = t.trim();
+    if (!ruleOn('S602') || nm.length < 3 || tt.length <= nm.length || foldWord(tt.slice(0, nm.length)) !== foldWord(nm)) return t;
+    const tail = tt.slice(nm.length);
+    if (!/^[\s,([–—-]/.test(tail)) return t;
+    const rest = tail.replace(/^\s*(?:,|[-–—]|\(|\[)?\s*/, '').replace(/\s*[)\]]\s*$/, '').trim();
+    return PART_ONLY.test(rest) ? rest : t;
   }
 
   function titleComposerNames(title) {
@@ -53987,11 +54238,13 @@
     const label = tr(level === 'up' ? 'suite.attrUp' : 'suite.attr');
     return `<label class="dci-suite-attr">${esc(label)} <select data-f="suite-attr" data-key="${esc(sw.key)}" data-level="${level}">${opts.map((n) => `<option value="${esc(n)}"${n === cur ? ' selected' : ''}>${esc(n || tr('suite.attrNone'))}</option>`).join('')}</select></label>`;
   }
-  const suitePartName = (suite, part, key = '') => {
+  function suitePartName(suite, part, key = '') {
+    // [Z-SUITEPARTCOMMA] (3.241.0, S602) a part without a name of its own: "Nyoto, Part 2" (whatever the setting)
+    if (ruleOn('S602') && PART_ONLY.test(String(part || '').trim())) return `${suite}, ${String(part).trim()}`;
     const nm = suiteNamingOf(key);
     if (nm === 'part' && ruleOn('S358')) return part;
     return nm === 'comma' ? `${suite}, ${part}` : `${suite}: ${part}`;
-  };
+  }
   /** [Z-SU] (3.41.1) The naming chosen: the new works of the parts named anew (a work of MusicBrainz keeps its name). */
   function setSuiteNaming(v) {
     S.suiteNaming = v === 'comma' || (v === 'part' && ruleOn('S358')) ? v : 'colon';
@@ -57917,6 +58170,7 @@
     // [3.32.7] a row of poems: the type of this level (item 104b)
     if (isPoemRow(row) && level !== 'skip') poemTypeForLevel(row, level);
     resolveRowType(row);
+    videoCopyTracks(row); // [Z-VIDEOCOPY] (3.241.0, S605)
     if (!primaryIsValid(row) || !norm(row.primaryText)) row.primaryText = pickPrimary(row);
     refreshRowDetails(row);
     return toOrFromWork;

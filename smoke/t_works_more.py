@@ -3211,5 +3211,23 @@ def case_awcount3226():
         H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_suitecomma3241():
+    """Credits Importer 3.241.0 (collected item Z-SUITEPARTCOMMA, rule S602), in Node: a part of a suite with no name of its own.
+    A) "Nyoto, Part 2", "Nyoto (Part II)", "Nyoto – Pt. 3", "Nyoto Part 2": the suite's name taken off – the part designation alone; "Nyoto, Dance"
+       and "Nyotos Part 2" kept; "Trisect: Phase 1" → "Phase 1" as before.
+    B) Named "Nyoto, Part 2" and "Sacred, Teil 3" – with a comma, before the setting is asked."""
+    import json, subprocess
+    node = r"""
+global.localStorage = { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+console.log(JSON.stringify([['Nyoto, Part 2', 'Nyoto (Part II)', 'Nyoto – Pt. 3', 'Nyoto Part 2', 'Nyoto, Dance', 'Nyotos Part 2'].map((t) => m.partWithoutPrefix(t, 'Nyoto')),
+  m.partWithoutPrefix('Trisect: Phase 1', 'Trisect'), m.suitePartName('Nyoto', 'Part 2'), m.suitePartName('Sacred', 'Teil 3')]));
+"""
+    o = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js')], capture_output=True, text=True)
+    res = json.loads(o.stdout) if o.returncode == 0 else o.stderr[-300:]
+    print('A/B)', res)
+    results = [res == [['Part 2', 'Part II', 'Pt. 3', 'Part 2', 'Nyoto, Dance', 'Nyotos Part 2'], 'Phase 1', 'Nyoto, Part 2', 'Sacred, Teil 3']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 
 run_cases(globals())

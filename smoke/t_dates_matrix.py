@@ -1214,5 +1214,62 @@ def case_pools3239():
         H.MEDIA = media0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_poolorder3241():
+    """Credits Importer 3.241.0 (collected item Z-POOLORDER, rule S603): the Discogs notes "Recorded live at Foro Sol, Mexico City on 4 October
+    2022." (Performance 1 placed), then "+ Source → Text": "… their three concerts at the Foro Sol in Mexico City on 1, 2 and 4 October 2022."
+    A) The group numbered by date: Performance 1 = 2022-10-01, 2 = 10-02, 3 = 10-04; "Performance 1–3" and its month (not "2–1"); the chips
+       by group and date; the column Performance suggests the month 2022-10 for the recordings and the three days for the release – the
+       script's own cell of 4 October gave way; no message "no word naming their group".
+    B) S603 off: as 3.240.0 – "Performance 2–1", no month suggested, the message about dates without a group."""
+    import re
+    import zooid
+    TEXT = ("Live In Mexico City is a Rammstein live album due for release on 20 November 2026. It captures the band’s stadium tour in 4K and Dolby "
+            "Atmos, focusing in particular on their three concerts at the Foro Sol in Mexico City on 1, 2 and 4 October 2022. The director is Paul Dugdale.")
+    zooid.setup('Recorded live at Foro Sol, Mexico City on 4 October 2022.')
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    POOL = "window.__S.datePool.map(d => [d.name, d.begin && d.begin.day, d.found || ''])"
+    CHIPS = "[...document.querySelectorAll('.dci-pool-dates .dci-pchip-date')].map(c => window.__chipText(c.querySelector('.dci-chip-main')))"
+    MSGS = "[...document.querySelectorAll('.dci-msg')].map(x => x.textContent.trim())"
+    results = []
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        settle(pg)
+        H.open_supp(pg)
+        pg.click('[data-act=supp-text]'); pg.wait_for_timeout(300)
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=supp-text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: /.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 15, 400)
+        pool = pg.evaluate(POOL)
+        cells = pg.evaluate("[...document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell')].map(c => c.textContent.replace(/\\s+/g, ' ').trim().slice(0, 50))")
+        chips = pg.evaluate(CHIPS)
+        msgs = pg.evaluate(MSGS)
+        b.close()
+        return pool, cells, chips, msgs, errs
+    try:
+        with sync_playwright() as p:
+            pool, cells, chips, msgs, errs = run(p)
+            print('A)', pool, '\n  ', cells, '\n  ', chips, '\n  ', msgs, errs)
+            names = {d[0]: d for d in pool}
+            results.append(names.get('Performance 1', [0, 0])[1] == 1 and names.get('Performance 2', [0, 0])[1] == 2 and names.get('Performance 3', [0, 0])[1] == 4
+                           and 'Performance 1–3' in names and 'Performance 1–3 (month)' in names)
+            order = [re.sub(r' \d+ rows?$', '', c) for c in chips]
+            results.append(order == ['Performance 1–3 (month) · 2022-10', 'Performance 1 · 2022-10-01', 'Performance 1–3 · 2022-10-01 – 2022-10-04',
+                                     'Performance 2 · 2022-10-02', 'Performance 3 · 2022-10-04'])
+            results.append(len(cells) == 4 and sum('2022-10-0' in c for c in cells) == 3 and any('2022-10' in c and '2022-10-0' not in c for c in cells))
+            results.append(not any('no word naming' in m for m in msgs) and not errs)
+            pool2, cells2, chips2, msgs2, errs2 = run(p, ['S603'])
+            print('B)', pool2, '\n  ', cells2, '\n  ', msgs2, errs2)
+            results.append(any(d[0] == 'Performance 2–1' for d in pool2) and len(cells2) == 1 and any('no word naming' in m for m in msgs2) and not errs2)
+    finally:
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 
 run_cases(globals())

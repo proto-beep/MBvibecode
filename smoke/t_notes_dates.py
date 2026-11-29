@@ -416,7 +416,9 @@ def case_choose():
         pg.click('[data-el=datefind] summary')
         item = re.sub(r'\s+', ' ', pg.locator('[data-el=datefind-list] li').first.inner_text())
         print('   Fundliste:', item[:150])
-        ok1 = len(pool) == 4 and 'Performance 1–2 · 1980-06-16 – 1980-06-19' in pool[2] and 'Performance 1–2 (month) · 1980-06' in pool[3] \
+        # ((3.241.0, S603) the chips by group, then date – the month first; (3.243.0, S611) one more chip of the single days)
+        plain = [x for x in pool if '(days)' not in x]
+        ok1 = len(plain) == 4 and any('Performance 1–2 · 1980-06-16 – 1980-06-19' in x for x in plain) and any('Performance 1–2 (month) · 1980-06' in x for x in plain) \
             and cells(pg)['performance'][0][0].startswith('choose: 2 dates as on Discogs: 1980-06-16 · 1980-06-19') and 'month only: 1980-06' in cells(pg)['performance'][0][0] \
             and 'also as a period: 1980-06-16 – 1980-06-19' in item and '1 to choose' in pg.locator('.dci-pools-head').inner_text()
         # 2) Apply before choosing: nothing on the rows
@@ -429,7 +431,7 @@ def case_choose():
         pg.evaluate("document.querySelector('[data-el=datefind]').open = true")
         pg.locator('[data-el=datefind-list] li').first.locator('[data-act=datefind-use][data-group=performance]').click(); pg.wait_for_timeout(200)
         print('3) per Knopf nach Mix (Mix, Performance):', moved, '| zurück:', (len(cells(pg)['mix']), len(cells(pg)['performance'])), '| Pool:', pg.locator('.dci-pchip-date').count())
-        ok3 = moved == (1, 0) and len(cells(pg)['performance']) == 1 and pg.locator('.dci-pchip-date').count() == 4
+        ok3 = moved == (1, 0) and len(cells(pg)['performance']) == 1 and pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].filter(c => !__chipText(c).includes('(days)')).length") == 4
         # 4) choose the period: it goes onto the rows (the studio too)
         pg.click('.dci-dm-choose [data-act=dm-choose][data-pick=range]'); pg.wait_for_timeout(200)
         pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(400)
@@ -440,7 +442,7 @@ def case_choose():
         pg.locator('.dci-dm-col[data-dmcol=performance] [data-act=dm-remove]').first.click(); pg.wait_for_timeout(150)
         pg.evaluate("document.querySelector('[data-el=datefind]').open = true")
         pg.locator('[data-el=datefind-list] li').first.locator('[data-act=datefind-use][data-group=performance]').click(); pg.wait_for_timeout(200)
-        rid = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => __chipText(c).includes('1–2')).dataset.id")
+        rid = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => __chipText(c).includes('1–2 ·')).dataset.id")
         pg.click(f'[data-act=pool-edit][data-id="{rid}"]'); pg.wait_for_timeout(150)
         pg.on('dialog', lambda d: d.accept())
         pg.click('[data-act=pool-remove]'); pg.wait_for_timeout(300)

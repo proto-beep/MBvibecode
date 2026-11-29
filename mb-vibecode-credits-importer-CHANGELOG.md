@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-11-29 | 3.241.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
 | 2026-11-26 | 3.224.0 – 3.230.0 | 1.25.0 |
@@ -167,6 +168,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-11-29
+
+### Import 3.241.0
+
+**Tracks counted through all media; parts of a suite without a name; the date pool numbered by date; a text's names take the entries of an added Discogs; © for video.**
+
+- **Tracks counted through** (rule S601): "16 to 21" on a release numbered "1-1", "2-1" … is 2-5 to 2-10 (two CDs of 11 and 10 tracks); confirmed by the notes ("2-5 to 2-10 recorded …") or a whole medium or side, else marked yellow "please check". Texts too ("tracks 16–21").
+- **"Nyoto, Part 2"** (rule S602): a part of a suite that is only a part designation is named with a comma, whatever the setting; the suite's name is taken off its title before a comma, a space, a bracket or a dash too (was "Nyoto: Nyoto, Part 2").
+- **The date pool by date** (rule S603): "Performance 1" the earliest – numbered anew when a date comes (names typed by hand stay); "1–3", not "2–1"; the chips by group, then date. Days of a further text with a day of the group already (Rammstein: 4 October, then 1, 2 and 4 October) are suggested as at an import – the month for the recordings, the days for the release.
+- **A supplement links names** (rule S604): a name of a pasted text without an entry of MusicBrainz takes the Discogs entry of the same name from an added Discogs – "found via Discogs link", else "Create artist" with Discogs's link, web addresses, groups, members, dates.
+- **© for video** (rule S605): MusicBrainz's "video copyright" (recordings only): a © on a release with video recordings goes onto the videos; the level button cycles Release – copyright, Recording – video copyright.
+- **Tests:** cases overall3241, supplink3241, videocopy3241 (smoke/t_sources.py), suitecomma3241 (t_works_more.py, in Node), poolorder3241 (t_dates_matrix.py; the Rammstein text).
 
 ## 2026-11-28
 
