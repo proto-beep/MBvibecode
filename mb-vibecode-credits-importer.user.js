@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.243.0
+// @version      3.244.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.243.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.243.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.244.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.244.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.243.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.244.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3038,6 +3038,7 @@
       "ms.3.237.0": "A tidier toolbar: “For all rows” and “Show”; the date matrix’s help in one line",
       "ms.3.239.0": "Shorter pools: symbols and badges; Mastering and Remastering one column; date forms in a small window; ⓘ at once",
       "ms.3.242.0": "The pools in one line (⇕); “＋ Entry” a small window – its role asked next; roles as chips; short dates everywhere",
+      "ms.3.244.0": "Focus on the entries (F); “＋ Entry” and the pools in a column at the right of a wide window (⇥)",
       "ms.3.230.0": "The times of an import in the log: which steps took how long, per source",
       "ms.3.227.0": "The companion in the dashboard’s language, Bandcamp’s artwork in high resolution",
       "ms.3.226.0": "“✨ Answer all”: a tie decided by the recordings in MusicBrainz, each work to open with ↗",
@@ -3645,6 +3646,7 @@
       "search.hidden": "hidden",
       "search.hiddenTitle": "In a folded block or not shown in this view: the place lit up is the nearest one you can see",
       "keys.search": "Search in the dashboard (Esc closes it)",
+      "keys.focus": "Focus on the entries: everything above them hidden, and back (Esc too)",
       "stats.foldTitle": "Fold the statistics in (as their button does)",
       "stats.t.releases": "releases",
       "stats.t.rels": "relationships",
@@ -4942,6 +4944,17 @@
       "pools.oneLineSetting": "Pools kept in the bar",
       "pools.moreDates": "{n} more dates – a click shows them (to drag or open)",
       "pools.moreTracks": "{n} more track groups – a click shows them (to drag or open)",
+      "focus.word": "Focus",
+      "focus.title": "Only the entries: everything above them hidden (key F; again or Esc: back)",
+      "focus.exitTitle": "Back: everything above the entries again (F or Esc)",
+      "focus.on": "on",
+      "focus.off": "off",
+      "log.focusMode": "Focus on the entries: {state}",
+      "rail.setting": "“＋ Entry” and the pools",
+      "rail.on": "in a column at the right",
+      "rail.off": "above the entries",
+      "rail.onTitle": "“＋ Entry” and the pools in a column at the right (wide windows)",
+      "rail.offTitle": "“＋ Entry” and the pools back above the entries",
       "ep.title": "Add an entry of MusicBrainz",
       "ep.placeholder": "URL or MBID of a MusicBrainz entry",
       "ep.openTitle": "Add an entry of MusicBrainz – its URL or MBID; the role is asked next",
@@ -6311,6 +6324,9 @@
     { id: 'S609', where: 'instsRowsAll, instsAvail, instsSegHtml, instsSet (a.instsAll), instsToRelease', note: 'Instruments (3.242.0; collected item Z-INSTSALWAYS; S169, S339): "Instruments: as given | ⑃ on the release + instrument family on the tracks" is offered for a person with two instruments or more whatever the source says of their tracks – also when it names them (Drums on CD 1, Percussion on CD 3: the instruments on the release, the family on CD 1 and CD 3, a row each date). What the import does is unchanged – no suggestion, the quick switch S339 as before; only the switch is there. The left button reads "as given" (was "all tracks"). Switched off: offered only for instruments without tracks' },
     { id: 'S610', where: 'poolEntryShort, matrixHtml (cell names), emDateChipHtml', note: 'Dates (3.242.0; collected item Z-SHORTDATES2; S592, S593): the dates as the chips of the pool show them (3.239.0) also in the cells of the date matrix and the date chips of the entries\' events – the symbol of the group (⚙ Appearance → Symbols), a period short as ISO 8601 writes it ("2015-12-11/12"), without "(month)": "🎙️3–4 · 2015-12" for "Performance 3–4 (month) · 2015-12". The whole name in the tooltip and for screen readers; the log and the edit note keep it. Switched off: the whole name' },
     { id: 'S611', where: 'poolDaySet, daySetDays, daySetText, applyMatrixColumn (cellEntriesOf), onDropOn (daySetFanOut), poolFormHtml', note: 'Dates (3.243.0; collected item Z-DAYSET; D013, D022): separate days of a group ("on 1, 2 and 4 October 2022") give the pool one more chip – all its single days ("🎙️1–3 · 2022-10-01, 02, 04", "Performance 1–3 (days)"). Dragged onto a role (a row, an event, a line or a block of an entry) it gives one relationship per day: the role gets the first day, a copy of it each further day. In a column of the date matrix (on the recordings and on the release alike) each role of the column gets one relationship per day at "Apply". Not a date of its own: not in the lists of the pool, not merged with another date; its chip opens a list of its days (to remove it). Switched off: no such chip' },
+    { id: 'S612', where: 'setFocus, buildOverlay (focus-toggle), keydown F, CSS (.dci-focus)', note: 'Layout (3.244.0; collected item Z-FOCUS): "Focus" in "More" of the head (and the key F, not while typing) hides everything above the entries – the head, the source\'s panels, the messages, "＋ Entry" and the pools, an added source, "For all rows" –; the entries, the works and the footer stay. "⤡ Focus · F" at the top right (or F, or Esc) brings it back. For this tab (sessionStorage). With all the symbols in the head ("More" unfolded) they stand a little closer below 760 px, so they keep one line. Switched off: no such button or key' },
+    { id: 'S613', where: 'renderDates (.dci-tray-wide), CSS', note: 'Pools (3.244.0; Z-POOLCOMPACT, "pools side by side"): with "Dates & tracks" folded and the pools kept in two lines, a line of the dashboard of 1100 px or more puts the date pool and the track pool side by side (one line while they fit; until 3.243.0 the dates always had a line of their own). Switched off: as before' },
+    { id: 'S614', where: 'railFit, renderDates (.dci-rail), the tray button ⇥, CSS', note: 'Layout (3.244.0; collected item Z-SIDERAIL): on a wide dashboard (1200 px and more) "＋ Entry" and the pools kept can stand in a narrow column at the right beside the entries (⇥ in the line of the pools; ⇤ back; remembered) – a chip a line, "Dates & tracks" at its foot; opening "Dates & tracks" brings the line above the entries back while it is open (its matrix needs the width), so does a narrower window. Off by default. Switched off: no such column' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -24360,6 +24376,7 @@
   // Folded, the date pool stays in the bar (on by default)
   S.poolsKeep = readJson('localStorage', 'dci-pools-keep', true) !== false;
   S.poolOneLine = readJson('localStorage', 'dci-pool-oneline', false) === true; // [Z-POOLONELINE] (3.242.0, S606)
+  S.sideRail = readJson('localStorage', 'dci-side-rail', false) === true; // [Z-SIDERAIL] (3.244.0, S614)
   // [E8] (3.38.0) the statistics: their period over time; the records once the tab is shown
   S.statsPeriod = readJson('localStorage', STATS_PERIOD_KEY, 'month');
   S.statsScope = readJson('localStorage', STATS_SCOPE_KEY, 'local') === 'global' ? 'global' : 'local';
@@ -44041,7 +44058,10 @@
     el.classList.toggle('dci-tray', !open && ruleOn('S565'));
     el.classList.toggle('dci-tray-end', !open && ruleOn('S565') && ruleOn('S594')); // [Z-POOLCOMPACT] (3.239.0, S594)
     // [Z-POOLONELINE] (3.242.0, S606) the pools kept in one line (⇕); "＋ Entry" beside them short
-    const one = !open && ruleOn('S565') && ruleOn('S606') && S.poolOneLine && S.poolsKeep && !!(S.datePool.length || S.trackPool.length);
+    // [Z-SIDERAIL] (3.244.0, S614) in the column at the right the pools are a chip a line (no one line)
+    S.railOn = !open && ruleOn('S565') && ruleOn('S614') && S.sideRail && S.overlay && ($('body') || {}).clientWidth >= 1200;
+    const one = !open && !S.railOn && ruleOn('S565') && ruleOn('S606') && S.poolOneLine && S.poolsKeep && !!(S.datePool.length || S.trackPool.length);
+    el.classList.toggle('dci-tray-wide', !open && ruleOn('S565') && ruleOn('S613') && !one && !S.railOn); // [Z-POOLSWIDE] (3.244.0, S613)
     el.classList.toggle('dci-tray-one', one);
     const stick = $('stick');
     if (stick) stick.classList.toggle('dci-ol-on', one);
@@ -44062,6 +44082,21 @@
       ${S.poolClear ? poolClearHtml() : ''}
       ${head}${S.mentionOpen ? mentionPanelHtml(mentioned) : ''}${pop ? formPopHtml() : ''}`;
     if (pop) fitFormPop();
+    railFit(); // [Z-SIDERAIL] (3.244.0, S614)
+    // ((the dashboard's width changes: the column at the right fits it again – or not)
+    if (ruleOn('S614') && !S.railRO && typeof ResizeObserver !== 'undefined' && $('body')) {
+      S.railRO = new ResizeObserver(() => {
+        const body = S.overlay && $('body');
+        if (!body) return;
+        const wide = body.clientWidth >= 1200;
+        if (wide !== S.railWide) {
+          S.railWide = wide;
+          renderDates();
+        }
+      });
+      S.railRO.observe($('body'));
+      S.railWide = $('body').clientWidth >= 1200;
+    }
     if (one) {
       fitOneLine();
       // ((the dashboard's width changes: fitted again – the line's own content does not change its width)
@@ -44131,6 +44166,36 @@
       </span>`;
   }
 
+  /**
+   * [Z-FOCUS] (3.244.0, S612) Only the entries (and the works and the footer): everything above them hidden – kept for the tab. The button
+   * "⤡ Focus · F" at the top right brings it back, so do F and Esc.
+   */
+  function setFocus(on) {
+    if (!S.overlay || !ruleOn('S612')) return;
+    S.focus = !!on;
+    try { sessionStorage.setItem(FOCUS_KEY, S.focus ? '1' : ''); } catch (err) { /* private mode */ }
+    S.overlay.classList.toggle('dci-focus', S.focus);
+    S.overlay.querySelectorAll('[data-act="focus-toggle"]').forEach((b) => b.setAttribute('aria-pressed', String(S.focus)));
+    log('info', 'focusMode', { state: tr(S.focus ? 'focus.on' : 'focus.off') });
+    if (S.headMoreOpen) setHeadMore(false);
+    const b = S.overlay.querySelector(S.focus ? '.dci-focus-exit' : '.dci-head [data-act="head-more"]');
+    if (b && b.getClientRects().length) b.focus({ preventScroll: true });
+  }
+
+  /**
+   * [Z-SIDERAIL] (3.244.0, S614) The column at the right: chosen (⇥), "Dates & tracks" folded and the dashboard 1200 px wide or more.
+   */
+  function railFit() {
+    const body = S.overlay && $('body');
+    const dates = S.overlay && $('dates');
+    if (!body || !dates) return false;
+    const want = ruleOn('S614') && S.sideRail && dates.classList.contains('dci-tray') && body.clientWidth >= 1200;
+    body.classList.toggle('dci-rail', want);
+    return want;
+  }
+  const railBtnHtml = () => (ruleOn('S614') && S.overlay && ($('body') || {}).clientWidth >= 1200
+    ? `<button type="button" class="dci-rail-toggle" data-act="side-rail" aria-pressed="${!!S.sideRail}" title="${esc(tr(S.sideRail ? 'rail.offTitle' : 'rail.onTitle'))}" aria-label="${esc(tr(S.sideRail ? 'rail.offTitle' : 'rail.onTitle'))}">${S.sideRail ? '⇤' : '⇥'}</button>` : '');
+
   /** [Z-POOLONELINE] (3.242.0, S606) The switch of the folded bar: the pools in one line ⇄ in two. */
   const oneLineToggleHtml = (on) => `<button type="button" class="dci-oneline-toggle" data-act="pool-oneline" aria-pressed="${on}" title="${esc(tr(on ? 'pools.twoLines' : 'pools.oneLine'))}" aria-label="${esc(tr(on ? 'pools.twoLines' : 'pools.oneLine'))}">⇕</button>`;
 
@@ -44143,7 +44208,7 @@
     const hint = S.datePool.length ? `<span class="dci-drag-hint" title="${esc(tr('drop.dateHintTitle'))}">⠿ ${esc(tr('date.dragHint'))}</span>` : '';
     // [165] (3.37.15) "+ New date" also in a folded pool and in the bar kept while "Dates & tracks" is folded
     const add = `<button type="button" class="dci-textbtn" data-act="pool-new">${esc(tr('date.poolNew'))}</button>`;
-    const ol = kept && ruleOn('S606') ? oneLineToggleHtml(false) : ''; // [Z-POOLONELINE] (3.242.0)
+    const ol = kept ? `${ruleOn('S606') && !S.railOn ? oneLineToggleHtml(false) : ''}${railBtnHtml()}` : ''; // [Z-POOLONELINE] (3.242.0); [Z-SIDERAIL] (3.244.0)
     if (poolFolded('dates')) return `<div class="dci-dates-bar dci-pool-dates dci-pool-folded">${ol}${poolLabelHtml('dates', S.datePool.length)}${add}</div>`;
     if (kept) {
       return `<div class="dci-dates-bar dci-pool-dates">${ol}${poolLabelHtml('dates', S.datePool.length)}${chips}${add}${hint}</div>`;
@@ -44199,7 +44264,7 @@
     const tUsed = S.trackPool.filter((g) => cells.some((c) => (c.tgs || []).includes(g.id)));
     const label = (sym, key) => `<span class="dci-ol-label" role="img" aria-label="${esc(tr(key))}" title="${esc(tr(key))}">${sym}${S.emojiText ? '\uFE0E' : ''}</span>`;
     const more = (pool) => `<button type="button" class="dci-ol-more dci-ol-more-${pool}" data-act="ol-more" data-pool="${pool}" aria-expanded="${S.olPop === pool}" aria-haspopup="true" hidden>+0 ▾</button>`;
-    return `<div class="dci-pools-kept dci-oneline" data-el="oneline">${oneLineToggleHtml(true)}
+    return `<div class="dci-pools-kept dci-oneline" data-el="oneline">${oneLineToggleHtml(true)}${railBtnHtml()}
       ${label('📅', 'date.title')}<span class="dci-ol-chips" data-ol="dates">${[...dUsed, ...dates.filter((d) => !dUsed.includes(d))].map((d) => dateChipHtml(d, true)).join('')}</span>${more('dates')}
       <button type="button" class="dci-ol-add" data-act="pool-new" title="${esc(tr('date.poolNew'))}" aria-label="${esc(tr('date.poolNew'))}">＋</button>
       <span class="dci-ol-sep" aria-hidden="true"></span>
@@ -62238,6 +62303,20 @@
         runArtistWorks();
         renderWorksBackground();
         break;
+      case 'focus-toggle': // [Z-FOCUS] (3.244.0, S612)
+        setFocus(!S.focus);
+        break;
+      // [Z-SIDERAIL] (3.244.0, S614) the pools and "＋ Entry" in a column at the right ⇄ above the entries
+      case 'side-rail':
+        S.sideRail = !S.sideRail;
+        writeJson('localStorage', SIDE_RAIL_KEY, S.sideRail || null);
+        log('info', 'settingValue', { what: tr('rail.setting'), value: tr(S.sideRail ? 'rail.on' : 'rail.off') });
+        renderDates();
+        {
+          const b = S.overlay.querySelector('[data-act="side-rail"]');
+          if (b) b.focus({ preventScroll: true });
+        }
+        break;
       case 'head-unshrink': // [Z-HEADSHRINK] (3.232.0, S567) the whole head again until the entries are back at the top
         S.shrinkHold = true;
         headShrinkCheck();
@@ -63981,6 +64060,8 @@
     // [3.36.3] the keyboard shortcuts
     keys: '<rect x="1.5" y="4" width="13" height="8.5" rx="1.5"/><path d="M4 6.9h.01M6.7 6.9h.01M9.3 6.9h.01M12 6.9h.01M4.6 9.8h6.8"/>',
     fit: '<path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4"/>',
+    // [Z-FOCUS] (3.244.0) the entries alone: corners round two lines
+    focus: '<path d="M2 5V2h3M11 2h3v3M14 11v3h-3M5 14H2v-3"/><path d="M5.5 6.5h5M5.5 9.5h5"/>',
     close: '<path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/>',
     down: '<path d="M4 6l4 4 4-4"/>',
     more: '<path d="M3 8h.01M8 8h.01M13 8h.01" stroke-width="2.6"/>',
@@ -64094,6 +64175,7 @@
               ${headBtn('head-more', 'more', tr('head.more'), tr('head.moreTitle'), 'aria-expanded="false" aria-controls="dci-head-morelist"')}
               <span class="dci-head-morelist" id="dci-head-morelist">
                 ${headBtn('view-toggle', 'compact', tr('view.compact'), tr(S.view === 'compact' ? 'view.toFull' : 'view.toCompact'), `aria-pressed="${S.view === 'compact'}"`)}
+                ${ruleOn('S612') ? headBtn('focus-toggle', 'focus', tr('focus.word'), tr('focus.title'), 'aria-pressed="false"') : '' /* [Z-FOCUS] (3.244.0, S612) */}
                 ${ruleOn('S567') ? headBtn('head-shrink', 'slim', tr('head.shrinkWord'), tr('settings.headShrinkTitle'), `aria-pressed="${!!S.headShrink}"`) : '' /* [Z-HEADSHRINK] (3.232.0, S567) also here */}
                 ${ruleOn('S573') ? headBtn('fast-mode', 'fast', tr('head.fastWord'), tr('settings.fastTitle'), `aria-pressed="${!!S.fast}"`) : '' /* [Z-FASTMODE] (3.234.0, S573) */}
                 <span class="dci-zoom" role="group" aria-label="${esc(tr('zoom.label'))}">
@@ -64112,6 +64194,7 @@
           </div>
         </header>
         <div class="dci-body" data-el="body">
+          ${ruleOn('S612') ? `<button type="button" class="dci-focus-exit" data-act="focus-toggle" aria-pressed="true" title="${esc(tr('focus.exitTitle'))}">⤡ ${esc(tr('focus.word'))} · F</button>` : ''}
           <div class="dci-searchbar" id="dci-search" data-el="search" hidden></div>
           <div class="dci-settings" data-el="settings" role="region" aria-label="${esc(tr('settings.title'))}" hidden></div>
           <div class="dci-settings dci-stats-dock" data-el="stats" role="region" aria-label="${esc(tr('stats.title'))}" hidden></div>
@@ -64230,6 +64313,9 @@
       document.addEventListener('dragend', () => { if (S.dmDrag) setTimeout(() => { if (S.dmDrag) dmDragEnd(); }, 0); }, true);
     }
     S.overlay = overlay;
+    // [Z-FOCUS] (3.244.0, S612) the entries alone, as this tab had it
+    try { S.focus = ruleOn('S612') && sessionStorage.getItem(FOCUS_KEY) === '1'; } catch (err) { S.focus = false; }
+    overlay.classList.toggle('dci-focus', !!S.focus);
     overlay.classList.toggle('dci-emtext', !!S.emojiText); // [Z-SRCTAG] (3.127.0)
     overlay.classList.add(`dci-chrome-${S.chrome}`); // [F-HEADCOUNT] (3.170.0)
     S.footOptsOpen = false;
@@ -64507,6 +64593,8 @@
   const EM_BY_KEY = 'dci-em-by';
   const EV_LEVEL_MENU_KEY = 'dci-ev-level-menu'; // [Z-EVLEVELMENU] (3.240.0, S599) true: the level of an event a menu
   const POOL_ONELINE_KEY = 'dci-pool-oneline'; // [Z-POOLONELINE] (3.242.0, S606) true: the pools kept in one line
+  const SIDE_RAIL_KEY = 'dci-side-rail'; // [Z-SIDERAIL] (3.244.0, S614) true: "＋ Entry" and the pools in a column at the right (wide windows)
+  const FOCUS_KEY = 'dci-focus'; // [Z-FOCUS] (3.244.0, S612) sessionStorage '1': the entries alone
   // [Z-ALIGN] (3.100.0) the attributes of a line in the matrix: together in one column (default) or a column each ("split" stored)
   const EM_ATTR_KEY = 'dci-em-attr';
   const clampInt = (v, lo, hi, def) => {
@@ -64559,7 +64647,7 @@
     discogs: ['dci-sync-mode', 'dci-dg-status', 'dci-dg-hover', 'dci-dg-jump', 'dci-dg-release', 'dci-dg-artwork', 'dci-click-toggle', 'dci-keep-marks', 'dci-bc-hires'],
     works: ['dci-aw-on', ...Object.values(AW_SETTINGS).map((d) => d.key), 'dci-role-codes', 'dci-wattr-long', 'dci-mx-skiprows', SUITE_NAMING_KEY, 'dci-work-dates', 'dci-magic-level', 'dci-magic-off'],
     staging: [QF_KEY, 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', LIVE_COM_KEY, JOIN_KEY, EDIT_NOTE_KEY, 'dci-note-dup', 'dci-yell-one'],
-    dates: ['dci-dm-auto', DM_FOLD_KEY, 'dci-pools-keep', POOL_ONELINE_KEY, WORK_GROUPS_KEY, DROP_KEY],
+    dates: ['dci-dm-auto', DM_FOLD_KEY, 'dci-pools-keep', POOL_ONELINE_KEY, SIDE_RAIL_KEY, WORK_GROUPS_KEY, DROP_KEY],
     // [Z-BETAOFF] (3.115.0) no beta function at the moment: the tab greyed out
     beta: [], // [Z-QFBETA] (3.156.0) QF_KEY under "staging"
     // [146] (3.36.0) the switch and the number (what is remembered stays: "Forget all remembered releases …"); [Z-SC] (3.40.14)
@@ -67427,6 +67515,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       ['dashboard', [
         [kbd(k('enter')), 'keys.enter'],
         [kbd('/'), 'keys.search'], // [Z-SEARCH] (3.137.0)
+        ...(ruleOn('S612') ? [[kbd('F'), 'keys.focus']] : []), // [Z-FOCUS] (3.244.0)
         [`${kbd('↑', '↓', '←', '→')} · ${kbd(k('home'), k('end'))}`, 'keys.tabs'],
         [kbd([k('alt'), '↑'], [k('alt'), '↓']), 'keys.lines'],
         [kbd(k('shift')), 'keys.shiftDrop'],
@@ -68301,7 +68390,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
 
   /** Settings of this script in the browser's storage for musicbrainz.org (see "Settings" in the README). */
   const SETTINGS_KEYS = ['dci-lang', 'dci-scale', 'dci-log-open', 'dci-sync-mode', 'dci-dg-status', 'dci-dg-release', 'dci-dg-artwork', 'dci-bc-hires',
-    'dci-dg-hover', 'dci-dg-jump', 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', 'dci-role-codes', 'dci-pools-open', 'dci-pools-keep', POOL_ONELINE_KEY, 'dci-dm-auto', DM_FOLD_KEY,
+    'dci-dg-hover', 'dci-dg-jump', 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', 'dci-role-codes', 'dci-pools-open', 'dci-pools-keep', POOL_ONELINE_KEY, SIDE_RAIL_KEY, 'dci-dm-auto', DM_FOLD_KEY,
     'dci-place', 'dci-log-place', 'dci-log-dock-h', 'dci-log-note-w', 'dci-media-sel', 'dci-media-load', 'dci-wattr-long', 'dci-work-dates', 'dci-magic-level', 'dci-magic-off', 'dci-qs-perm', 'dci-ign-order', 'dci-source-order', 'dci-source-trust', 'dci-wiki-bg', 'dci-beta-qf', 'dci-source-pick', 'dci-bc-tracks',
     'dci-aw-on', ...Object.values(AW_SETTINGS).map((d) => d.key), 'dci-click-toggle', 'dci-keep-marks', AFTER_EDIT_BTN_KEY, AFTER_EDIT_BG_KEY, 'dci-mx-skiprows', 'dci-weblinks-show', 'dci-inst-links', 'dci-smart-quotes',
     SETTINGS_TAB_KEY, VIEW_KEY, LEVEL_COLORS_KEY, LEVEL_PALETTE_KEY, RULES_PLACE_KEY, RULES_ROW_KEY, POOL_FOLD_KEY,
@@ -68425,6 +68514,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     S.dmFold = readJson('localStorage', DM_FOLD_KEY, true) !== false;
     S.poolsKeep = readJson('localStorage', 'dci-pools-keep', true) !== false;
     S.poolOneLine = readJson('localStorage', POOL_ONELINE_KEY, false) === true; // [Z-POOLONELINE] (3.242.0)
+    S.sideRail = readJson('localStorage', SIDE_RAIL_KEY, false) === true; // [Z-SIDERAIL] (3.244.0)
     S.devMode = readJson('localStorage', DEV_KEY, false) === true;
     S.rulesPlace = readJson('localStorage', RULES_PLACE_KEY, 'dashboard') === 'window' ? 'window' : 'dashboard';
     S.rulesRowPlace = readJson('localStorage', RULES_ROW_KEY, 'window') === 'symbol' ? 'symbol' : 'window';
@@ -68995,6 +69085,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-MILESTONES] (3.158.0) a milestone is a new ability you notice without the docs – a source, a view, a workflow, a
     // file, a changed default –, one line each (at most 120 characters); not a rule of the text recognition, a fix or a test.
     // 3.0.0 and 3.12.0 (rebuilt inside, nothing changed for the user) are none any more.
+    { v: '3.244.0', label: 'Credits Importer 3.244.0' },
     { v: '3.242.0', label: 'Credits Importer 3.242.0' },
     { v: '3.239.0', label: 'Credits Importer 3.239.0' },
     { v: '3.237.0', label: 'Credits Importer 3.237.0' },
@@ -69967,6 +70058,13 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       else showDashboard();
       return;
     }
+    // [Z-FOCUS] (3.244.0, S612) F: the entries alone (and back) – not while typing in a field, nor with a modifier
+    if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !e.altKey && ruleOn('S612') && S.overlay && !S.overlay.hidden && S.initialized && !typingIn(e.target)
+      && (S.overlay.contains(document.activeElement) || !document.activeElement || document.activeElement === document.body)) {
+      e.preventDefault();
+      setFocus(!S.focus);
+      return;
+    }
     // [Z-SEARCH] (3.137.0) "/" opens the search of the open dashboard (not while typing in a field)
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && S.overlay && !S.overlay.hidden && !typingIn(e.target)
       && (S.overlay.contains(document.activeElement) || !document.activeElement || document.activeElement === document.body)) {
@@ -70040,6 +70138,12 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     if (S.srcMenuOpen) {
       e.preventDefault();
       closeSrcMenu(true);
+      return;
+    }
+    // [Z-FOCUS] (3.244.0, S612) the focus on the entries ends (the dashboard stays open)
+    if (S.focus && !S.olPop && !S.entryPop && !(ruleOn('S596') && (S.poolForm || S.trackForm))) {
+      e.preventDefault();
+      setFocus(false);
       return;
     }
     // [Z-INFOTIP] (3.239.0, S597) a tooltip of an ⓘ
@@ -70872,6 +70976,32 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-stick.dci-ol-on > .dci-manual.dci-manual-folded .dci-me-word { display: none; }
       .dci-stick.dci-ol-on > .dci-manual.dci-manual-folded .dci-me-mb { display: inline-block; }
       .dci-stick.dci-ol-on > .dci-manual.dci-manual-folded .dci-manual-open { padding: calc(var(--u, 1px) * 1) calc(var(--u, 1px) * 8); }
+      /* [Z-FOCUS] (3.244.0, S612) the entries alone */
+      .dci-focus-exit { display: none; }
+      #dci-overlay.dci-focus .dci-body.dci-rail { display: block; }
+      #dci-overlay.dci-focus .dci-focus-exit { display: inline-flex; position: sticky; top: 0; float: right; justify-self: end; width: auto; z-index: 6; margin: 0 0 calc(var(--u, 1px) * 6) calc(var(--u, 1px) * 8);
+        border: 1px solid var(--purple); border-radius: 4px; background: var(--purple); color: #fff; font-weight: 600; padding: calc(var(--u, 1px) * 3) calc(var(--u, 1px) * 10); }
+      #dci-overlay.dci-focus .dci-head, #dci-overlay.dci-focus [data-el="srcpanels"], #dci-overlay.dci-focus [data-el="msgs"], #dci-overlay.dci-focus [data-el="stick"],
+      #dci-overlay.dci-focus [data-el="supp"], #dci-overlay.dci-focus [data-el="toolbar"], #dci-overlay.dci-focus [data-el="search"], #dci-overlay.dci-focus [data-el="busy"] { display: none !important; }
+      /* [Z-POOLSWIDE] (3.244.0, S613) the pools side by side on a wide line */
+      .dci-dates.dci-tray.dci-tray-wide { container-type: inline-size; container-name: dcitray; }
+      @container dcitray (min-width: 1100px) {
+        .dci-dates.dci-tray.dci-tray-wide.dci-tray-end > .dci-pools-kept > .dci-pools-col:first-child { flex: 0 1 auto; }
+      }
+      /* [Z-SIDERAIL] (3.244.0, S614) "＋ Entry" and the pools in a column at the right */
+      .dci-rail-toggle { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 4px; background: #fff; color: var(--purple-d); padding: 0 calc(var(--u, 1px) * 5); line-height: 1.4; margin-right: calc(var(--u, 1px) * 4); }
+      .dci-rail-toggle[aria-pressed="true"] { background: #ecebf6; }
+      .dci-body.dci-rail { display: grid; grid-template-columns: minmax(0, 1fr) calc(var(--u, 1px) * 270); column-gap: calc(var(--u, 1px) * 14); align-items: start; }
+      .dci-body.dci-rail > * { grid-column: 1; min-width: 0; }
+      .dci-body.dci-rail > .dci-stick { grid-column: 2; grid-row: 1 / span 40; position: sticky; top: 0; margin: 0; flex-direction: column; align-items: stretch; flex-wrap: nowrap;
+        border: 1px solid var(--line); border-radius: 6px; box-shadow: none; padding: calc(var(--u, 1px) * 8); max-height: calc(100vh - 160px); overflow: auto; }
+      .dci-body.dci-rail > .dci-stick > .dci-manual.dci-manual-folded { flex: 0 0 auto; }
+      .dci-body.dci-rail > .dci-stick > .dci-manual.dci-manual-folded + .dci-dates.dci-tray { flex: 0 0 auto; min-width: 0; padding-left: 0; }
+      .dci-body.dci-rail .dci-dates.dci-tray { flex-direction: column; align-items: stretch; flex-wrap: nowrap; }
+      .dci-body.dci-rail .dci-dates.dci-tray > .dci-pools-kept { display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 8); }
+      .dci-body.dci-rail .dci-dates.dci-tray .dci-pools-col { flex: 0 0 auto !important; }
+      .dci-body.dci-rail .dci-dates-bar { flex-direction: column; align-items: flex-start; flex-wrap: nowrap; }
+      .dci-body.dci-rail .dci-dates.dci-tray > .dci-pools-head { margin: calc(var(--u, 1px) * 6) 0 0; }
       /* [Z-ENTRYPOP] (3.242.0, S607) "＋ Entry" as a small window */
       .dci-manual.dci-manual-folded > .dci-entrypop { display: block; }
       .dci-entrypop { width: min(calc(var(--u, 1px) * 440), calc(100vw - 16px)); }
@@ -70909,6 +71039,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-head-morelist .dci-zoom { justify-content: space-between; }
       #dci-overlay.dci-chrome-full .dci-head-more, #dci-overlay.dci-chrome-full .dci-head-morelist { display: contents; }
       #dci-overlay.dci-chrome-full [data-act="head-more"] { display: none; }
+      @container (max-width: 759px) { #dci-overlay.dci-chrome-full .dci-head-tools { column-gap: calc(var(--u, 1px) * 4); } }
       /* the footer: a counter without anything open is not shown with words (as a symbol: green, "● 0") */
       #dci-overlay.dci-chrome-words .dci-yell-c.dci-yell-zero { display: none; }
       #dci-overlay.dci-chrome-words .dci-yell-c { padding: 0 calc(var(--u, 1px) * 8); }
