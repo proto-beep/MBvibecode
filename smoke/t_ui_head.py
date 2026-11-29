@@ -2278,7 +2278,7 @@ def case_ui3242():
     """Credits Importer 3.242.0 (collected items Z-POOLONELINE, Z-ENTRYPOP, Z-ARQCOMPACT, Z-SHORTDATES2; rules S606 – S608, S610). Zooid (two
     sessions: dates and track groups in the pools), the dashboard 1100 px wide.
     A) "Dates & tracks" folded with the pools kept: ⇕ at the front of the dates; a click puts the pools in one line (remembered) – 📅 the dates,
-       as many as fit, "+N ▾" for the others, ＋; 💿 the track groups; "＋ Entry" short with the MusicBrainz tag. "+N ▾" shows the N others
+       as many as fit, "+N ▾" for the others, ＋ ((3.243.0) six dates with the chip of the single days); 💿 the track groups; "＋ Entry" short with the MusicBrainz tag. "+N ▾" shows the N others
        (draggable); Esc closes them.
     B) "＋ Entry": a small window with one field; a text that is no MBID says so; Writer W's address adds the entry and "＋ Another role for
        Writer W" opens with its search focused – the types as chips, several in a line; a type chosen: its rows (one per date of the matrix's
@@ -2333,7 +2333,7 @@ def case_ui3242():
             closed = pg.evaluate("!document.querySelector('[data-el=ol-pop]')")
             print('A)', a0, '\n  ', a1, kept, pop, closed)
             results.append(a0['tog'] == ['false'] and not a0['one'] and a1['one'] and a1['on'] and a1['tog'] == ['true'] and a1['mb'] and not a1['word'] and kept == 'true'
-                           and a1['shown'] + n == a1['all'] == 5 and a1['tracks'] == 2 and a1['height'] < 40 and n >= 1 and len(pop) == n and all(x[0] == 'true' for x in pop) and closed)
+                           and a1['shown'] + n == a1['all'] == 6 and a1['tracks'] == 2 and a1['height'] < 40 and n >= 1 and len(pop) == n and all(x[0] == 'true' for x in pop) and closed)
             # B) the small window of "＋ Entry"
             pg.click('[data-act=manual-open]')
             pg.wait_for_timeout(200)
