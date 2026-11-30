@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.248.0
+// @version      3.249.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.248.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.248.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.249.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.249.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.248.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.249.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -6370,6 +6370,10 @@
     { id: 'S630', where: 'TEXT.parse (shapes3248: dotLine)', note: 'Texts (3.248.0; collected item Z-ROLEDOT): a full stop between roles in brackets – "Zac Anderson (guitar. vocals)" – is a comma: guitar and vocals. Only when every part is roles ("(acc. guitar)" stays). Switched off: the line not recognized' },
     { id: 'S631', where: 'addCredit', note: 'Names (3.248.0; collected item Z-TMSIGN): the sign of a trade mark at a name – "Jonás®", "Name™" – is no part of the name the dashboard searches; the credit keeps it ("credited as Jonás®"). Switched off: the name with the sign' },
     { id: 'S632', where: 'TEXT.parse (finishPlaces)', note: 'Names (3.248.0; collected item Z-ACCENTNAME): one name written with and without its accents in the same text – "Mateo Sanchez Galán" (Grabación) and "Mateo Sánchez Galán" (Producido y mezclado) – is one entry: the spelling with the most accents its name, the other credited as written. Switched off: two entries' },
+    { id: 'S633', where: 'TEXT.parse (shapes3248: foreignBy, foreignLines; SENT_VERB, SENT_NOUN), mapRole (ROLE_TERMS)', note: 'Texts (3.249.0; collected item Z-ROLESES; T039): roles in Spanish, German, French, Italian and Portuguese – "Portada", "Mezcla", "Máster", "Grabación", "Producción", "Letra", "Diseño", "Ingeniero de sonido", "Gemischt von", "Aufgenommen von", "Mixé par", "Pochette", "Paroles", "Prodotto da", "Copertina", "Testi", "Gravado por", "Capa" … (and "Master" alone) – are the English roles of the register (a translation: no role credit, S032); a sentence of them – "Producido por X", "Mezcla y Masterización por X", "Portada digital por X", "Todas las canciones fueron compuestas y ejecutadas por" / "Diles que no me maten." – is read as the same sentence in English ("Mixed and mastered by X", "Digital artwork by X", "All songs were composed and performed by …"; a line that ends with "por", "von", "par", "da" with the next one). Words that differ by language are asked as before (Q006). Switched off: such sentences not recognized (the words of a role alone are S032\'s, with the table T039)' },
+    { id: 'S634', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs, sentenceAlt, TEXT.parse (shapeRes)', note: 'Texts (3.249.0; collected item Z-LANGTAGS; T069): the words of a sentence – "and", "by", "on" (tracks), the words for tracks, "the", "all", "except", "were", "additional" – are a table of the mapping file, each spelling with its language (y@es, e@it,pt, por@es,pt, canciones@es …; the search field filters "@es"), as the roles and instruments. A text reads the words of the languages it has – English and each language of its words of four letters or more that a table has ("Sintetizador", "canciones" → Spanish) –, so short words of one language ("e", "en", "da", "su", "em") do not read an English text. Switched off: every language for every text' },
+    { id: 'S635', where: 'mapRole (ARR_OF_RE, ARR_AFTER_RE, ARR_FAMILY), TEXT.parse (shapes3248: arrLine)', note: 'Roles (3.249.0; collected item Z-ARREGLO; R051): the arrangement of instruments – "Arreglo de vientos", "Arreglos de cuerdas", "arrangement of winds", "string arrangements", "horn arrangement" – is arranged by with those instruments (the instrument arranger: wind instruments, strings, horn); "Arreglo de vientos y cuerdas" an arrangement of each (until 3.248.0 "Arreglo de vientos" was left out as a role of fantasy and "cuerdas" a row of its own). In another language a translation (no role credit). Switched off: as until 3.248.0' },
+    { id: 'S636', where: 'TEXT.parse (shapes3248: twiceLine), INSTRUMENT_ALIASES', note: 'Instruments (3.249.0; collected item Z-INSTRWORDS): a word written once alone and once with the next word – "Guitarra y Drum Drummachine" – is the longer one (drum machine); "Drummachine", "drum-machine" are the drum machine, "Sinte" the synthesizer (credited "sinte"), "Delay" the effects (credited "delay"), "winds" the wind instruments (the last four words of the mapping file, INSTRUMENT_ALIASES). Switched off: "Drum Drummachine" not recognized' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -6919,8 +6923,10 @@
       show: () => ({ pairs: [['verb before “by”', PROSE_FILLER_VERB], ['before the name', PROSE_FILLER_BEFORE_NAME]] }) },
     { id: 'T043', where: 'TEXT_MEMBERS, TEXT_BAND_SELF', note: 'Texts (3.30.7): the members of a band – the release\'s artist (or the band named by itself: "the band", "the trio", "we") before "are", "is", "consists of" …, then the names (S041)',
       show: () => ({ pairs: [['the sentence', TEXT_MEMBERS], ['the band by itself', TEXT_BAND_SELF]] }) },
-    { id: 'T039', where: 'ROLE_TERMS, ROLE_INDEX, foldWord', note: 'All sources (3.28.2): roles in Norwegian, Swedish and Danish, each spelling with its language (word@no, word@sv, word@da; the search field filters "@no") → the English role the register maps; in a Discogs bracket or as a role of a text, a translation gets no role credit (S032)',
+    { id: 'T039', where: 'ROLE_TERMS, ROLE_INDEX, foldWord', note: 'All sources (3.28.2): roles in Norwegian, Swedish and Danish (3.249.0, S633: also in German, Spanish, French, Italian and Portuguese), each spelling with its language (word@no, word@sv, word@da, word@de, word@es, word@fr, word@it, word@pt; the search field filters "@no") → the English role the register maps; in a Discogs bracket or as a role of a text, a translation gets no role credit (S032)',
       show: () => ({ pairs: ROLE_TERMS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
+    { id: 'T069', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs', note: 'Texts (3.249.0; S634): the words of a sentence by language – "and" (y, und, et, e), "by" (por, von, par, da), "on" for tracks (en, auf, sur, su, em), the words for tracks (canciones, Stücke, morceaux, brani, faixas …), "the", "all" (todas las, alle, tous les …), "except", "were" (fueron, wurden, ont été …), "additional" (adicional, zusätzlich …): each spelling with its language (word@es, word@it,pt; the search field filters "@es"); a spelling without accents counts too',
+      show: () => ({ pairs: SENTENCE_WORDS.map(([kind, cell]) => [kind, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T040', where: 'ART_TASKS, ART_TASK_INDEX, splitArtTasks', note: 'All sources (3.28.2): the tasks of an artwork credit that "and" (og, och, und, et, y, &, +) joins, with the role each becomes (S033)',
       show: () => ({ pairs: ART_TASKS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T044', where: 'COMPANY_FORM, withoutCompanyForm, suggestByName', note: 'All sources (3.30.9): the legal form at the end of a company\'s name (Oy, AB, AS, ApS, Ltd, GmbH, KG, Inc., LLC, Corp., S.A., S.L., S.r.l., B.V., N.V., Pty …): a name without a link is also searched without it – "TUM Records Oy" offers TUM Records Oy and TUM Records',
@@ -7073,6 +7079,47 @@
   };
   const ROLE_INDEX = termIndex(ROLE_TERMS);
   const ART_TASK_INDEX = termIndex(ART_TASKS);
+  // [Z-LANGTAGS] (3.249.0, S634, T069) the words of a sentence by language – "and", "by", "on" (tracks), the words for tracks, "the", "all",
+  // "except", "were", "additional": each spelling with its language (word@es, word@it,pt; the search field filters "@es"), as the tables of
+  // roles and instruments; a spelling without accents counts too ("canciones", "cancion"). The shapes of a line (shapes3248) and the
+  // sentences of roles in other languages (S633) are built from it, for the languages the text has (sentenceLangs)
+  const SENTENCE_WORDS = MAP.SENTENCE_WORDS;
+  const SENTENCE_INDEX = (() => {
+    const by = new Map();
+    for (const [kind, cell] of SENTENCE_WORDS) {
+      const list = [];
+      for (const part of cell.split(/\s*;\s*/)) {
+        const m = part.match(/^(.+?)@([a-z]{2}(?:,[a-z]{2})*)$/);
+        if (!m) continue;
+        const langs = m[2].split(',');
+        list.push({ word: m[1], langs });
+        const f = foldWord(m[1]);
+        if (f !== m[1].toLowerCase()) list.push({ word: f, langs });
+      }
+      by.set(kind, list);
+    }
+    return by;
+  })();
+  /** [Z-LANGTAGS] (3.249.0, S634) The languages of a text: English, and each language of its words of four letters or more that a table
+   *  of instruments, roles or sentence words has ("Sintetizador", "canciones" → es). With S634 off: every language. */
+  const SENTENCE_ALL_LANGS = new Set(['en', 'no', 'sv', 'da', 'de', 'es', 'fr', 'it', 'pt']);
+  const SENTENCE_LONG = new Map([...SENTENCE_INDEX.values()].flat().filter((x) => foldWord(x.word).length >= 4).map((x) => [foldWord(x.word), x]));
+  function sentenceLangs(text) {
+    if (!ruleOn('S634')) return SENTENCE_ALL_LANGS;
+    const out = new Set(['en']);
+    const ws = String(text || '').match(/\p{L}[\p{L}'’-]*/gu) || [];
+    for (let i = 0; i < ws.length; i++) {
+      for (const k of [ws[i], `${ws[i]} ${ws[i + 1] || ''}`, `${ws[i]} ${ws[i + 1] || ''} ${ws[i + 2] || ''}`]) {
+        const f = foldWord(k.trim());
+        const hit = f.length >= 4 && (FOREIGN_INDEX.get(f) || ROLE_INDEX.get(f) || SENTENCE_LONG.get(f));
+        if (hit) hit.langs.forEach((l) => out.add(l));
+      }
+    }
+    return out;
+  }
+  /** [Z-LANGTAGS] (3.249.0, S634) The words of one kind for these languages, as alternatives of a regular expression (the longest first). */
+  const sentenceAlt = (kind, langs) => uniq((SENTENCE_INDEX.get(kind) || []).filter((x) => x.langs.some((l) => langs.has(l))).map((x) => escRe(x.word).replace(/\s+/g, '\\s+')))
+    .sort((a, b) => b.length - a.length).join('|');
 
   // [T011] Texts (3.6.0): words that name a kind of an instrument and share its noun; not "bass" ("bass & electric
   // guitar" are two)
@@ -8559,12 +8606,30 @@
     const k = words.findIndex((w, i) => i > 0 && MODEL_CODE.test(w));
     return k > 0 ? { model: words[k], rest: words.filter((w, i) => i !== k).join(' ') } : null;
   }
+  // [Z-ARREGLO] (3.249.0, S635) "Arreglo(s) de …", "arrangement of …"; "… arrangement(s)"; the families of instruments an arrangement names
+  const ARR_OF_RE = /^(?:arreglos?|arranjos?|arrangiament[oi]|arrangements?)\s+(?:de|di|des|du|of|for|für|para|per)\s+(?:(?:los|las|la|el|lo|i|gli|le|les|os|as|the)\s+)?(.+)$/i;
+  const ARR_AFTER_RE = /^(.+?)\s+arrangements?$/i;
+  const ARR_FAMILY = /^(?:strings?|horns?|winds?|brass|woodwinds?|reeds?|wind instruments|vocals?|choir|percussion|keyboards?|guitars?)$/i;
   function mapRole(baseIn, modsIn, { noTranslation = false } = {}) {
     // [S025, T034] a German, Spanish or French instrument or voice: mapped as its English term, without role credit
     // [S032, T039] (3.28.2) a role in Norwegian, Swedish or Danish ("Miksa av", "Produsert av"): the same
     const tr0 = !noTranslation ? (ruleOn('S025') && FOREIGN_INDEX.get(foldWord(baseIn))) || (ruleOn('S032') && ROLE_INDEX.get(foldWord(baseIn))) || null : null;
     if (tr0 && foldWord(tr0.term) !== foldWord(baseIn)) {
       return { ...mapRole(tr0.term, modsIn, { noTranslation: true }), base: String(baseIn || '').trim(), translated: tr0.word, translatedBase: tr0.term, langs: tr0.langs };
+    }
+    // [Z-ARREGLO] (3.249.0, S635) the arrangement of instruments – "Arreglo de vientos", "Arreglos de cuerdas", "arrangement of winds", "string
+    // arrangements", "horn arrangement": arranged by, with the instruments (the instrument arranger, R051); in another language a translation
+    if (ruleOn('S635') && !noTranslation) {
+      const b0 = String(baseIn || '').trim();
+      const am = b0.match(ARR_OF_RE) || b0.match(ARR_AFTER_RE);
+      const inst = am ? am[1].trim() : '';
+      const itr = inst && FOREIGN_INDEX.get(foldWord(inst));
+      const known = inst && (itr || INSTRUMENT_ALIASES[norm(inst)] || ARR_FAMILY.test(inst) || (() => { const r = mapRole(inst, [], { noTranslation: true }); return !r.fallback && (r.types || []).length > 0 && r.types.every((t) => t === 'instrument' || t === 'vocal'); })());
+      if (known) {
+        const res = mapRole('Arranged By', [...(modsIn || []), itr ? itr.term : inst], { noTranslation: true });
+        const foreign = !!itr || !/^(?:arrangements?)\b/i.test(b0) && !/\barrangements?$/i.test(b0);
+        return { ...res, base: b0, ...(foreign ? { translated: b0, translatedBase: `Arranged By [${itr ? itr.term : inst}]`, langs: itr ? itr.langs : [] } : {}) };
+      }
     }
     // [Z-HONORARY] (3.187.0, S323) "Producer [Honorary]", "Honorary Producer": a title of honour says nothing of single tracks – the role
     // on the release, credited with the word ("honorary producer"; MusicBrainz has no such attribute)
@@ -10751,7 +10816,7 @@
       const name = tm || name0;
       const extra0 = tm ? { credited: String(name0).trim(), ...extra00 } : extra00;
       // [Z-NOTRACKNAME] (3.248.0, S628) no name: only tracks ("en 5 y 7", "En Todas Las Canciones") – the line not recognized
-      if (ruleOn('S628') && /\p{L}/u.test(String(name || '')) && SHAPE_NOT_NAME.test(clean(String(name || '')))) {
+      if (ruleOn('S628') && /\p{L}/u.test(String(name || '')) && shapeRes(P).notName.test(clean(String(name || '')))) {
         if (P.curLine && !P.unrecognized.includes(P.curLine) && !P.unrecognized.includes(P.line0)) P.unrecognized.push(P.line0 || P.curLine);
         return false;
       }
@@ -12523,24 +12588,50 @@
      *   "Guitar on 5 and 7"): each such line "Name - role …" (two lines of roles at least, or one with its tracks – a name and one role is a
      *   pair of S058).
      */
-    const SHAPE_PREP = String.raw`(?:on|en|auf|sur|su|em)`;
-    const SHAPE_ART = String.raw`(?:(?:the|las|los|la|el|den|die|les|le|i|gli|nei|nelle|sui|sulle|os|as|nas|nos)\s+)?`;
-    const SHAPE_TRK = String.raw`(?:tracks?|songs?|titles?|pieces?|canciones?|temas?|cortes?|pistas?|st[üu]cke?n?|titeln?|morceaux|plages?|brani|tracce|canzoni|faixas?|m[úu]sicas?)`;
-    const SHAPE_NUMS = String.raw`\d{1,2}(?:\s*(?:,|&|\+|[–-]|\b(?:and|y|und|et|e)\b)\s*\d{1,2})*(?!\d)`;
-    const SHAPE_TRACKS_RE = new RegExp(String.raw`(^|.)\b(${SHAPE_PREP})\s+${SHAPE_ART}(${SHAPE_TRK}\s+)?(${SHAPE_NUMS})(?=\s*(?:[.,;:)]|$)|\s+(?:and|y|und|et|e|&)\s+\p{L})`, 'giu');
-    const SHAPE_ALL_RE = new RegExp(String.raw`\s*\b${SHAPE_PREP}\s+(?:all(?:\s+the)?|todas\s+las|todos\s+los|allen|tous\s+les|toutes\s+les|tutti\s+i|tutte\s+le|todas\s+as|todos\s+os)\s+${SHAPE_TRK}\b(?!\s+(?:except|but|save|apart|excepto|salvo|menos|au(?:ß|ss)er|ausser|sauf|tranne|exceto))`, 'giu');
-    /** [Z-NOTRACKNAME] (3.248.0, S628) What is no name: only tracks ("en 5 y 7", "on tracks 3", "todas las canciones", "all tracks"). */
-    const SHAPE_NOT_NAME = new RegExp(String.raw`^(?:${SHAPE_PREP}\s+|in\s+)?${SHAPE_ART}(?:(?:${SHAPE_TRK}\s*)?${SHAPE_NUMS}|(?:all(?:\s+the)?|todas\s+las|todos\s+los|allen|tous\s+les|toutes\s+les|tutti\s+i|tutte\s+le|todas\s+as|todos\s+os)\s+${SHAPE_TRK})\.?$`, 'iu');
+    /**
+     * [3.248.0] (S626, S628) [Z-LANGTAGS] (3.249.0, S634) The patterns of tracks in a line ("on 1, 2 and 3", "en 5 y 7", "en todas las
+     * canciones"; only tracks: no name), built from SENTENCE_WORDS for the languages of the text – one set per set of languages.
+     */
+    const SHAPE_CACHE = new Map();
+    const shapeRes = (P) => {
+      const langs = P.langs || SENTENCE_ALL_LANGS;
+      const key = [...langs].sort().join(',');
+      if (SHAPE_CACHE.has(key)) return SHAPE_CACHE.get(key);
+      const prep = `(?:${sentenceAlt('on', langs)})`;
+      const art = `(?:(?:${sentenceAlt('the', langs)})\\s+)?`;
+      const trk = `(?:${sentenceAlt('tracks', langs)})`;
+      const and = sentenceAlt('and', langs);
+      const nums = String.raw`\d{1,2}(?:\s*(?:,|&|\+|[–-]|\b(?:${and})\b)\s*\d{1,2})*(?!\d)`;
+      const all = `(?:${sentenceAlt('all', langs)})`;
+      const res = {
+        tracks: new RegExp(String.raw`(^|.)\b(${prep})\s+${art}(${trk}\s+)?(${nums})(?=\s*(?:[.,;:)]|$)|\s+(?:${and}|&)\s+\p{L})`, 'giu'),
+        all: new RegExp(String.raw`\s*\b${prep}\s+${all}\s+${trk}\b(?!\s+(?:${sentenceAlt('except', langs)}))`, 'giu'),
+        notName: new RegExp(String.raw`^(?:${prep}\s+|in\s+)?${art}(?:(?:${trk}\s*)?${nums}|${all}\s+${trk})\.?$`, 'iu'),
+      };
+      SHAPE_CACHE.set(key, res);
+      return res;
+    };
+    // [Z-ROLESES] (3.249.0, S633) a role of a sentence in English: as a verb ("produced by") and as a noun ("additional recording by")
+    const SENT_VERB = { Producer: 'produced', 'Mixed By': 'mixed', 'Mastered By': 'mastered', 'Recorded By': 'recorded', Engineer: 'engineered', Artwork: 'artwork', Design: 'design',
+      'Graphic Design': 'graphic design', 'Photography By': 'photography', 'Lyrics By': 'lyrics', 'Music By': 'music', 'Composed By': 'composed', 'Arranged By': 'arranged',
+      Performer: 'performed', 'Written-By': 'written', 'Edited By': 'edited' };
+    const SENT_NOUN = { Producer: 'production', 'Mixed By': 'mixing', 'Mastered By': 'mastering', 'Recorded By': 'recording', Engineer: 'engineering', 'Composed By': 'composition',
+      'Arranged By': 'arrangement', Performer: 'performance', 'Written-By': 'writing', 'Edited By': 'editing' };
+    // [Z-ARREGLO] (3.249.0, S635) "Arreglo de vientos y cuerdas": the arrangement of each instrument
+    const ARR_WORDS = String.raw`(?:arreglos?|arranjos?|arrangiament[oi]|arrangements?)`;
+    const ARR_OF = String.raw`(?:de|di|des|du|of|for|für|para|per)`;
+
     function shapes3248(P, lines0, keep) {
       const roleish = (x) => { const t = clean(x); return !!t && (isRole(P, cap(t)) || isRole(P, t) || isRole(P, `${cap(t)} By`) || playable(P, t)); };
       // (a line made here: kept with the line as written, also when a later rule of tidyLines rewrites it again – P.shaped)
       const shaped = (t, l) => { P.shaped.add(keep(t, P.rawOf.get(l) || l)); return t; };
       const rolesOnly = (t) => { const parts = splitRoles(P, t); return parts.length > 0 && parts.length <= 8 && parts.every(roleish); };
       const n = P.trackCount || 0;
+      const R = shapeRes(P);
       // S626: the tracks of a role
       const tracksLine = (l) => {
         const s0 = String(l);
-        let s = s0.replace(SHAPE_TRACKS_RE, (m0, pre, prep, word, nums, off) => {
+        let s = s0.replace(R.tracks, (m0, pre, prep, word, nums, off) => {
           // (as written already: "on tracks 1, 2 and 3")
           if (/^on$/i.test(prep) && word && /^tracks?\s/i.test(word)) return m0;
           const list = nums.split(/\s*(?:,|&|\+|\b(?:and|y|und|et|e)\b)\s*/i).map((x) => x.trim()).filter(Boolean);
@@ -12551,7 +12642,7 @@
           return `${pre}on tracks ${list.map((x) => x.replace(/\s*[–-]\s*/, '–')).join(', ')}`;
         });
         // ((review) a lineup of S298 says "on all tracks" itself
-        if (!(HT_TRACKS.test(s) && HT_HYPHEN.test(s))) s = s.replace(SHAPE_ALL_RE, (m0, off, str) => (clean(str.slice(0, off)) ? '' : m0));
+        if (!(HT_TRACKS.test(s) && HT_HYPHEN.test(s))) s = s.replace(R.all, (m0, off, str) => (clean(str.slice(0, off)) ? '' : m0));
         return s === s0 ? l : shaped(s, l);
       };
       // S629: the hyphen after a name
@@ -12586,7 +12677,78 @@
         });
         return s === s0 ? l : shaped(s, l);
       };
+      // S636: a word written twice, once on its own and once with the next word ("Drum Drummachine")
+      const twiceLine = (l) => {
+        const s0 = String(l);
+        const s = s0.replace(/(^|[^\p{L}])(\p{L}{3,})\s+(\p{L}+)(?=$|[^\p{L}])/gu, (m0, pre, a, b) => (b.length > a.length && b.toLowerCase().startsWith(a.toLowerCase()) && roleish(b) && !roleish(`${a} ${b}`) ? `${pre}${b}` : m0));
+        return s === s0 ? l : shaped(s, l);
+      };
+      // S635: "Arreglo de vientos y cuerdas" – "Arreglo de vientos, Arreglo de cuerdas" (an arrangement of each; S635 in mapRole reads them)
+      const ARR_SPLIT = new RegExp(String.raw`\b(${ARR_WORDS})\s+(${ARR_OF})\s+((?:(?:${sentenceAlt('the', P.langs || SENTENCE_ALL_LANGS)})\s+)?)(\p{L}+)\s+(?:${sentenceAlt('and', P.langs || SENTENCE_ALL_LANGS)}|&)\s+(\p{L}+)`, 'giu');
+      const arrLine = (l) => {
+        const s0 = String(l);
+        // (an instrument, or a family of them in a table of instruments: "vientos", "cuerdas")
+        const instish = (x) => playable(P, x) || FOREIGN_INDEX.has(foldWord(x)) || !!INSTRUMENT_ALIASES[norm(x)] || ARR_FAMILY.test(x);
+        const s = s0.replace(ARR_SPLIT, (m0, w, of, art, a, b) => (instish(a) && instish(b) ? `${w} ${of} ${art}${a}, ${w} ${of} ${art}${b}` : m0));
+        return s === s0 ? l : shaped(s, l);
+      };
+      // S633: a sentence of roles in another language – "Producido por X", "Mezcla y Masterización por X", "Portada digital por X", "Todas las
+      // canciones fueron compuestas y ejecutadas por" / "Diles que no me maten." – as the same sentence in English (a translation: no role credit)
+      const L = P.langs || SENTENCE_ALL_LANGS;
+      const byx = sentenceAlt('by', new Set([...L].filter((x) => x !== 'en')));
+      const andAlt = sentenceAlt('and', L);
+      const SUBJ = new RegExp(String.raw`^(?:(?:${sentenceAlt('all', L)})\s+)?(?:(?:${sentenceAlt('the', L)})\s+)?(?:${sentenceAlt('tracks', L)})\s+(?:${sentenceAlt('were', L)})\s+(.+)$`, 'iu');
+      const ADDS = new RegExp(`^(?:${sentenceAlt('additional', L)})$`, 'iu');
+      const termOf = (part, by) => { const f = foldWord(clean(part)); return ROLE_INDEX.get(`${f} ${foldWord(by)}`) || ROLE_INDEX.get(f) || null; };
+      const foreignBy = (t0) => {
+        const m = byx && String(t0).match(new RegExp(String.raw`^(.*?\S)\s+(${byx})\s+(\S.*)$`, 'iu'));
+        if (!m) return null;
+        let left = clean(m[1]);
+        const sm = left.match(SUBJ);
+        if (sm) left = sm[1];
+        const parts = left.split(new RegExp(String.raw`\s*(?:,|&|\+|\s(?:${andAlt})\s)\s*`, 'iu')).map(clean).filter(Boolean);
+        if (!parts.length || parts.length > 4) return null;
+        const got = [];
+        for (const p of parts) {
+          let t = termOf(p, m[2]);
+          let mod = '';
+          const ws = p.split(/\s+/);
+          if (!t && ws.length >= 2 && /^\p{Ll}/u.test(ws[ws.length - 1])) {
+            t = termOf(ws.slice(0, -1).join(' '), m[2]);
+            mod = ws[ws.length - 1];
+          }
+          if (!t || !SENT_VERB[t.term]) return null;
+          got.push({ term: t.term, mod: mod && ADDS.test(mod) ? 'additional' : mod });
+        }
+        const nouns = !sm && got.some((x) => x.mod);
+        const phrase = got.map((x) => `${x.mod ? `${x.mod} ` : ''}${(nouns && SENT_NOUN[x.term]) || SENT_VERB[x.term]}`).join(' and ');
+        const names = m[3].replace(new RegExp(String.raw`\s+(?:${andAlt})\s+`, 'giu'), ' and ');
+        return `${sm ? 'All songs were ' : ''}${phrase} by ${names}`.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+      };
+      const ENDBY = byx ? new RegExp(String.raw`\s(?:${byx})\s*$`, 'iu') : null;
+      const foreignLines = (ls) => {
+        const out0 = [];
+        for (let i = 0; i < ls.length; i++) {
+          const l = ls[i];
+          const t = String(l).trim();
+          // (a line that ends with "por": read with the next line, as S316 does in English)
+          if (ENDBY && ENDBY.test(t) && i + 1 < ls.length && clean(String(ls[i + 1])) && !/:/.test(String(ls[i + 1]))) {
+            const tr2 = foreignBy(`${t} ${String(ls[i + 1]).trim()}`);
+            if (tr2) {
+              out0.push(shaped(tr2, l));
+              i++;
+              continue;
+            }
+          }
+          const tr1 = foreignBy(t);
+          out0.push(tr1 ? shaped(tr1, l) : l);
+        }
+        return out0;
+      };
       let lines = lines0;
+      if (ruleOn('S636')) lines = lines.map(twiceLine);
+      if (ruleOn('S635')) lines = lines.map(arrLine);
+      if (ruleOn('S633')) lines = foreignLines(lines);
       if (ruleOn('S626')) lines = lines.map(tracksLine);
       if (ruleOn('S629')) lines = lines.map(dashLine);
       if (ruleOn('S630')) lines = lines.map(dotLine);
@@ -17613,6 +17775,7 @@
     /** [F-PARSESTAGES] (3.193.0) The state of one reading: the options, the release, and what the stages collect (lists, sets, maps). */
     function parseState(text, ctx0) {
       const P = { text, ctx0 };
+      P.langs = sentenceLangs(text); // [Z-LANGTAGS] (3.249.0, S634) the languages of the text
       ({ isRole: P.isRoleKnown, isCompanyRole: P.isCompanyRoleKnown, resolveTracks: P.resolveTracks, resolveTitles: P.resolveTitles, artistNames: P.artistNames0 = [], stackUp: P.stackUp = false, placeNames: P.placeNames = [], titleNames: P.titleNames = [],
         ownTexts: P.ownTexts = [], trackCount: P.trackCount = 0, oneTrack: P.oneTrack = false, players: P.players = [], guessedWords: P.guessedWords = [], releaseTitle: P.releaseTitle = '' } = P.ctx0);
       // [3.39.2] each name once: Bandcamp adds its album's artist to the release's, mostly the same – a line "With …" (S061) then
