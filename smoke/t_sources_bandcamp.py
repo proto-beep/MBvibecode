@@ -3376,4 +3376,31 @@ def case_trackmark3238():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_woodblock3245():
+    """Credits Importer 3.245.0 (collected item Z-WOODBLOCK2, rule S616): "Woodblock printing album artwork by RYOCK" (the Bandcamp release of case
+    iz3222) where MusicBrainz has the instrument "wood block" (alias "woodblock"), as musicbrainz.org has it.
+    A) RYOCK artwork, credited "woodblock printing"; the line is no line not recognized.
+    B) S616 off: the line is not recognized (as on musicbrainz.org until 3.244.0)."""
+    D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'iz3222.json'), encoding='utf-8'))
+    results = []
+    ac0 = list(H.RELEASE_AC)
+    H.RELEASE_AC[:] = [(H.uid('dddddddd', 3801), 'Richard Maye', 'Richard Maye', ' & '), (H.uid('dddddddd', 3802), 'Devin Brahja Waldman', 'Devin Brahja Waldman', '')]
+    H.attr(9590, 'wood block', 14, 14, aliases=['woodblock'])
+    LINE = 'Woodblock printing album artwork by RYOCK'
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, D['url'], D['credits'], D['about'], packages=D['packages'], media_format='12" Vinyl')
+            ry = [(r[1], r[2], r[6]) for r in o['rows'] if r[0] in ('RYOCK', 'Ryock')]
+            print('A)', ry, [u for u in o['unrec'] if 'RYOCK' in u], o['errs'])
+            results.append(any(c == 'woodblock printing' and 'artwork' in t for _, t, c in ry) and not [u for u in o['unrec'] if 'RYOCK' in u] and not o['errs'])
+            o2 = bc3222(p, D['url'], D['credits'], D['about'], packages=D['packages'], media_format='12" Vinyl', off=['S616'])
+            print('B)', [u for u in o2['unrec'] if 'RYOCK' in u])
+            results.append(LINE in o2['unrec'] and not o2['errs'])
+    finally:
+        H.ATTRS.pop(9590, None)
+        H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+        H.RELEASE_AC[:] = ac0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

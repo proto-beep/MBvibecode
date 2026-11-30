@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.244.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.245.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,15 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.245.0 · 2026-11-30
+
+- S615: `SPECIAL_ARTIST_WORDS` (new mapping key: pattern, MBID, MusicBrainz name), `specialByName(list)` (new; from `resolveArtists` before the aliases: a person still missing with such a name only – linked, `a.special`, `log.specialLinked`); `writersForTrack` gives a special purpose artist no `credit` (the forms of new works and suites, `buildWorkSeed` → `rels.N.target_credit`).
+- S616: `tidyLines` (S486) – `BK_ART_TECH` of the words before "artwork by" counts before the test of roles (an instrument "wood block" of MusicBrainz).
+- S617: the button `manual-open` has `.dci-me-only` ("＋" and the MB badge), the line `.dci-manual-keep` (not hidden in the slim head, S567); CSS.
+- S618: `suppItemLine`, `suppTipText` (new); `suppBarHtml` – the chip of the source added is a button `.dci-supp-on.dci-infotip` (`data-tip-from="supp"`); `infoTipShow` makes its text when shown (`#dci-infotip.dci-infotip-wide`, `p.dci-tip-li`); `applySupplement` keeps what is taken over (`sp.taken`). Texts `supptip.*`.
+- S619: `levelCopyHint`, `levelCopyKey`, `levelCopyAfter`, `evCopyLevel`, `levelCopy` (new; `cloneRow` with `levelCopyOf`, then `levelOf`, the tracks, `matrixDateForLevel`; `log.levelCopy`, `msg.levelCopyThere`, `msg.levelCopyNone`); the click with Ctrl or ⌘ in the cases `level`, `level-next`, `em-evlevel-next`, `em-evlevel-pick`, `em-chiplevel` (`ev0`: the click, as some cases name an event of an entry `e`); the tooltips `level.copyHint`, `level.copyTitle`.
+- Tests: `case_unknown3245` (t_works_matrix.py), `case_woodblock3245` (t_sources_bandcamp.py), `case_ui3245` (t_ui_head.py).
 
 ## Import 3.244.0 · 2026-11-29
 

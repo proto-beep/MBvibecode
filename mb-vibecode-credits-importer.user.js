@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.244.0
+// @version      3.245.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.244.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.244.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.245.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.245.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.244.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.245.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1914,6 +1914,24 @@
       "log.viewSet": "View of the entries: {view}",
       "cl.openTitle": "Open this row to change it",
       "cl.levelNext": "Level – a click switches to “{level}”",
+      "log.specialLinked": "{name}: MusicBrainz’s special purpose artist {mb} (no search, no credit)",
+      "supptip.head": "From {name}:",
+      "supptip.wikiRead": "Articles read: {list}",
+      "supptip.wikiBox": "Its infobox:",
+      "supptip.label": "Label: {list}",
+      "supptip.genres": "Genres: {list}",
+      "supptip.taken": "Taken over ({n}):",
+      "supptip.confirmed": "Rows of the dashboard it confirmed: {n}",
+      "supptip.open": "Waiting in its table ({n}):",
+      "supptip.unrec": "Lines not recognized: {n}",
+      "supptip.nothing": "Nothing new: everything it says is in the dashboard already.",
+      "supptip.more": "… and {n} more",
+      "supptip.aria": "{name} added – what came from it",
+      "level.copyHint": "Ctrl/⌘ + click: a second row on the next level (this one stays)",
+      "level.copyTitle": "Ctrl/⌘ + click: a second row on “{level}” (this one stays)",
+      "msg.levelCopyThere": "{name} has this role on “{level}” already – no second row.",
+      "msg.levelCopyNone": "MusicBrainz has no such relationship on “{level}” – no second row for {name}.",
+      "log.levelCopy": "{name}: {list} once more on “{level}” (Ctrl/⌘ + click)",
       "cl.close": "compact",
       "cl.closeTitle": "Back to the compact line",
       "cl.noType": "no type",
@@ -6327,6 +6345,11 @@
     { id: 'S612', where: 'setFocus, buildOverlay (focus-toggle), keydown F, CSS (.dci-focus)', note: 'Layout (3.244.0; collected item Z-FOCUS): "Focus" in "More" of the head (and the key F, not while typing) hides everything above the entries – the head, the source\'s panels, the messages, "＋ Entry" and the pools, an added source, "For all rows" –; the entries, the works and the footer stay. "⤡ Focus · F" at the top right (or F, or Esc) brings it back. For this tab (sessionStorage). With all the symbols in the head ("More" unfolded) they stand a little closer below 760 px, so they keep one line. Switched off: no such button or key' },
     { id: 'S613', where: 'renderDates (.dci-tray-wide), CSS', note: 'Pools (3.244.0; Z-POOLCOMPACT, "pools side by side"): with "Dates & tracks" folded and the pools kept in two lines, a line of the dashboard of 1100 px or more puts the date pool and the track pool side by side (one line while they fit; until 3.243.0 the dates always had a line of their own). Switched off: as before' },
     { id: 'S614', where: 'railFit, renderDates (.dci-rail), the tray button ⇥, CSS', note: 'Layout (3.244.0; collected item Z-SIDERAIL): on a wide dashboard (1200 px and more) "＋ Entry" and the pools kept can stand in a narrow column at the right beside the entries (⇥ in the line of the pools; ⇤ back; remembered) – a chip a line, "Dates & tracks" at its foot; opening "Dates & tracks" brings the line above the entries back while it is open (its matrix needs the width), so does a narrower window. Off by default. Switched off: no such column' },
+    { id: 'S615', where: 'specialByName (SPECIAL_ARTIST_WORDS), writersForTrack', note: 'Entries (3.245.0; collected item Z-UNKNOWNARTIST): a person named only "Unknown Artist", "Unknown", "Anonymous", "Anon.", "Traditional" or "Trad." (Discogs: "Words By [18th Century Haiku] – Unknown Artist") is MusicBrainz\'s [unknown], [anonymous] or [traditional] at once, without a search (a link of the source to another MusicBrainz artist wins); the form of a new work ("Add work", also of a suite) gives such an artist no credit – [unknown], not "Unknown Artist" (staging does so since 3.99.0). Switched off: looked up by its name; the form of a new work with the name of the source as credit' },
+    { id: 'S616', where: 'tidyLines (BK_ART_TECH)', note: 'Texts (3.245.0; collected item Z-WOODBLOCK2): a technique of a picture before "artwork by" ("Woodblock printing album artwork by RYOCK", "Linocut cover artwork by …") is read as such (S486) also where a word of it is an instrument of MusicBrainz – "wood block" made the line one not recognized on musicbrainz.org. Switched off: as until 3.244.0' },
+    { id: 'S617', where: 'buildOverlay (manual-open .dci-me-only, .dci-manual-keep), CSS', note: 'Layout (3.245.0; collected item Z-ENTRYMB): "＋ Entry" is "＋ MB" (the purple badge of the links to MusicBrainz entries) in every view, not only with the pools in one line (S606) – "Entry" in its tooltip and for screen readers; it stays in the slim head while the entries are scrolled down (S567 hid it). Switched off: "＋ Entry", hidden in the slim head' },
+    { id: 'S618', where: 'suppTipText, suppItemLine, suppBarHtml (chip dci-infotip), applySupplement (sp.taken), infoTipShow', note: 'Sources (3.245.0; collected item Z-SUPPTIP): the chip "✓ added" of an added source has a tooltip of its own (as S597: at once on hovering, on the keyboard\'s focus or a tap) with what came from it – of Wikipedia the articles read and the values of their infobox (recorded, studio, venue, producer, label, genres) –, what was taken over (each line: name, relationship, tracks), how many rows it confirmed, what still waits in its table, how many lines were not recognized. Switched off: no tooltip' },
+    { id: 'S619', where: 'levelCopy, levelCopyAfter, evCopyLevel, levelCopyKey, levelCell, compact line (level-next), evLevelBtn, the menus of the levels (em-evlevel-pick, em-chiplevel)', note: 'Entries (3.245.0; collected item Z-LEVELCTRL): Ctrl + click (Mac: ⌘ + click) on a level leaves the row where it is and adds a copy on that level – in the compact line the next level the row can have (Skip left out), in the full row the level clicked, at the level of an event (by event) all its roles on the next level (a new event), in the menus of the levels the level clicked. The copy is a role of its own there (compared with MusicBrainz, its date, its tracks, staged with the others). A role the level has already (the same person, type and instrument) is not doubled; a level without such a relationship is said. Switched off: Ctrl + click is a click' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -7587,6 +7610,9 @@
   // Besides these, any MB name entirely in square brackets ("[soundtrack]", "[classical music]") counts as one.
   const SPECIAL_ARTISTS = MAP.SPECIAL_ARTISTS;
   const SPECIAL_ARTIST_NAME = MAP.SPECIAL_ARTIST_NAME;
+  // [Z-UNKNOWNARTIST] (3.245.0, S615) names that mean a special purpose artist ("Unknown Artist", "Anonymous", "Traditional", "Trad."):
+  // [pattern, MBID, MusicBrainz name]
+  const SPECIAL_ARTIST_WORDS = MAP.SPECIAL_ARTIST_WORDS;
   /** A special purpose artist: one of SPECIAL_ARTISTS, or a name entirely in square brackets. */
   const isSpecialArtist = (mbid, ...names) => SPECIAL_ARTISTS.some(([id]) => id === mbid)
     || names.some((n) => SPECIAL_ARTIST_NAME.test(String(n || '').trim()));
@@ -12994,8 +13020,11 @@
         if (ruleOn('S486') && (m = t.match(/^\s*(images?|pictures?|paintings?|illustrations?|drawings?)\s+(?:taken\s+)?from\s+(?:the\s+)?(?:works?|paintings?|art)\s+of\s+(.+?)\.?\s*$/i))) {
           return [keep(`Artwork [${cap(m[1].toLowerCase())}] by ${m[2]}`, P.rawOf.get(l) || l)];
         }
-        if (ruleOn('S486') && (m = t.match(/^\s*([\p{L}][\p{L}\s-]{2,40}?)\s+(?:album\s+|cover\s+)?artwork\s+by\s+(.+)$/iu)) && !isRole(P, cap(m[1])) && !/\b(?:design|layout|cover|album|photo|photography|original|additional|front|back|inner|inside|sleeve|booklet|insert|digital|all)\b/i.test(m[1])
-          && !m[1].split(/\s+/).some((w) => isRole(P, cap(w)))) {
+        // [Z-WOODBLOCK2] (3.245.0, S616) a technique of a picture ("Woodblock printing", "Linocut") counts as one even where a word of it is an
+        // instrument of MusicBrainz ("wood block")
+        if (ruleOn('S486') && (m = t.match(/^\s*([\p{L}][\p{L}\s-]{2,40}?)\s+(?:album\s+|cover\s+)?artwork\s+by\s+(.+)$/iu))
+          && ((ruleOn('S616') && BK_ART_TECH.test(m[1])) || (!isRole(P, cap(m[1])) && !/\b(?:design|layout|cover|album|photo|photography|original|additional|front|back|inner|inside|sleeve|booklet|insert|digital|all)\b/i.test(m[1])
+          && !m[1].split(/\s+/).some((w) => isRole(P, cap(w)))))) {
           return [keep(`Artwork [${cap(m[1].toLowerCase())}] by ${m[2]}`, P.rawOf.get(l) || l)];
         }
         // [Z-IZ-RELEASEDPC] (S484) "Released by RR GEMS Records ℗ ©": the signs after the name – the label's line and its ℗ / ©
@@ -32168,6 +32197,8 @@
     const sp = S.supp;
     if (!sp) return;
     const chosen = sp.items.filter((it) => it.sel && it.kind !== 'unrec' && it.kind !== 'spell');
+    // [Z-SUPPTIP] (3.245.0, S618) what is taken over, for the tooltip of the source's chip
+    sp.taken = [...(sp.taken || []), ...chosen.map(suppItemLine)];
     const added = [];
     for (const it of chosen) {
       if (it.kind === 'role') {
@@ -32297,13 +32328,52 @@
   const rgLinkLabel = (l) => [sourceLinkLabel(l), l.format, l.catno].filter(Boolean).join(' · ');
   const RG_SHOWN = 8;
 
+  /** [Z-SUPPTIP] (3.245.0, S618) One thing of an added source as a line: "Jan Schelling: recorded by (2-5 – 2-10)". */
+  function suppItemLine(it) {
+    const name = it.name || (S.artists.get(it.artistKey) || {}).name || '';
+    const what = it.kind === 'precise' && it.toPrimary ? it.toPrimary : it.rel || it.line || '';
+    const tracks = it.tracks && it.tracks.length && !it.all ? trackSetText(it.tracks, false) : '';
+    return `${name ? `${name}: ` : ''}${what}${tracks ? ` (${tracks})` : ''}`.trim();
+  }
+  /**
+   * [Z-SUPPTIP] (3.245.0, S618) The tooltip of the chip "✓ added" of an added source: what came from it – Wikipedia's articles read and the values
+   * of their infobox, what was taken over, how many rows it confirmed, what still waits in its table, what was not recognized.
+   */
+  function suppTipText() {
+    const sp = S.supp;
+    if (!sp) return '';
+    const MAX = 12;
+    const list = (lines) => [...lines.slice(0, MAX).map((x) => `• ${x}`), ...(lines.length > MAX ? [tr('supptip.more', { n: lines.length - MAX })] : [])];
+    const out = [tr('supptip.head', { name: sp.ocr ? tr('supp.fromCover') : sourceLabel(sp.source) })];
+    const rel = sp.rel || {};
+    if (sp.source === WIKIPEDIA) {
+      if ((rel.wikiRead || []).length) out.push(tr('supptip.wikiRead', { list: rel.wikiRead.map((a) => a.lang).join(', ') }));
+      const box = String(rel.notes || '').split('\n').map((x) => x.trim()).filter(Boolean);
+      if (box.length) out.push(tr('supptip.wikiBox'), ...list(box));
+      const lab = (rel.ignored || []).find((x) => x && x.why === 'labels');
+      if (lab && lab.list) out.push(tr('supptip.label', { list: lab.list }));
+      if ((rel.genres || []).length) out.push(tr('supptip.genres', { list: rel.genres.join(', ') }));
+    }
+    const taken = sp.taken || [];
+    if (taken.length) out.push(tr('supptip.taken', { n: taken.length }), ...list(taken));
+    if (sp.confirmed) out.push(tr('supptip.confirmed', { n: sp.confirmed }));
+    const open = (sp.items || []).filter((it) => it.kind !== 'unrec' && it.kind !== 'spell');
+    if (open.length) out.push(tr('supptip.open', { n: open.length }), ...list(open.map(suppItemLine)));
+    const unrec = (sp.items || []).filter((it) => it.kind === 'unrec').length;
+    if (unrec) out.push(tr('supptip.unrec', { n: unrec }));
+    if (out.length === 1) out.push(tr('supptip.nothing'));
+    return out.join('\n');
+  }
+
   function suppBarHtml() {
     if (!S.release || !S.rows.length) return '';
     const sp = S.supp;
     const isCurrent = (l) => l.source === S.source.id && l.id === S.release.id;
     // [Z-SUPPICONS] (3.141.0) each with the symbol of its source
     const ico = (k) => (k ? srcIconHtml(k) : '');
-    const on = (label, k = '') => `<span class="dci-supp-on">${ico(k)}${esc(label)} ✓ ${esc(tr('supp.on'))}</span>
+    // [Z-SUPPTIP] (3.245.0, S618) the chip of the source added: what came from it in a tooltip of its own (made when it is shown)
+    const on = (label, k = '') => `${ruleOn('S618') ? `<button type="button" class="dci-supp-on dci-infotip" data-act="infotip" data-tip-from="supp" aria-expanded="false" aria-label="${esc(tr('supptip.aria', { name: label }))}">`
+      : '<span class="dci-supp-on">'}${ico(k)}${esc(label)} ✓ ${esc(tr('supp.on'))}${ruleOn('S618') ? '</button>' : '</span>'}
       <button type="button" class="dci-textbtn" data-act="supp-remove">${esc(tr('supp.remove'))}</button>`;
     const links = S.sourceLinks.filter((l) => !isCurrent(l)).map((l) => (sp && sp.source.id === l.source && sp.id === l.id ? on(sourceLinkLabel(l), SRC_OF_LINK[l.source])
       : `<button type="button" class="dci-supp-btn" data-act="supp-load" data-link="${esc(`${l.source}|${l.id}`)}">＋ ${ico(SRC_OF_LINK[l.source])}${esc(sourceLinkLabel(l))}</button>`));
@@ -35441,6 +35511,7 @@
         else log('warn', 'artistMissing', { name: a.name, ek: entryKinds(a), src: sourceLabel(entrySource(a)) });
       }
     }
+    specialByName(pending); // [Z-UNKNOWNARTIST] (3.245.0, S615)
     // Not found by their own link: try their aliases at the source
     await resolveViaAliases(pending.filter((a) => !a.company && a.dId && a.status === 'missing'), source);
     // [E1] Names without a link (a text): MusicBrainz entries of the same name, as suggestions only; [3.22.1] also people
@@ -35463,6 +35534,23 @@
       else updateGroupHeader(a);
     }
     refresh();
+  }
+
+  /**
+   * [Z-UNKNOWNARTIST] (3.245.0, S615) A person named only "Unknown Artist", "Unknown", "Anonymous", "Anon.", "Traditional" or "Trad." (not found
+   * through a link of its own – a link to another MusicBrainz artist wins): linked to MusicBrainz's special purpose artist without a search;
+   * its relationships never get a credit (creditOf, writersForTrack).
+   */
+  function specialByName(list) {
+    if (!ruleOn('S615')) return;
+    for (const a of list) {
+      if (a.company || a.other || a.status !== 'missing' || a.mbid || a.matchTouched) continue;
+      const name = String(a.name || '').trim();
+      const hit = SPECIAL_ARTIST_WORDS.find(([re]) => re.test(name));
+      if (!hit) continue;
+      Object.assign(a, { status: 'linked', mbid: hit[1], mbName: hit[2], mbComment: '', candidates: [{ mbid: hit[1], name: hit[2], disambiguation: '' }], nameHits: null, error: '', special: true });
+      log('ok', 'specialLinked', { name: a.name, mb: hit[2] });
+    }
   }
 
   /**
@@ -39128,7 +39216,7 @@
     }
     const next = a ? evLevelNext(a, e) : null;
     const title = !next ? '' : e.skip ? tr('em.levelBack', { level: tr(`level.${next}`) }) : next === 'work' ? tr('em.levelNextWork') : tr('cl.levelNext', { level: tr(`level.${next}`) });
-    return `<button type="button" class="dci-cl-level dci-em-lvbtn" data-act="em-evlevel-next" data-ev="${esc(e.key)}" data-n="${e.n}" data-level="${e.level}"${title ? ` title="${esc(title)}"` : ''}>${esc(tr(`level.${e.level}`))}</button>`;
+    return `<button type="button" class="dci-cl-level dci-em-lvbtn" data-act="em-evlevel-next" data-ev="${esc(e.key)}" data-n="${e.n}" data-level="${e.level}"${title ? ` title="${esc(title + (e.skip || e.level === 'skip' ? '' : levelCopyHint()))}"` : ''}>${esc(tr(`level.${e.level}`))}</button>`;
   }
 
   /**
@@ -41232,9 +41320,70 @@
     return list[(i + 1) % list.length];
   }
 
+  /**
+   * [Z-LEVELCTRL] (3.245.0, S619) Ctrl (⌘ on a Mac) + click on a level: the rows stay where they are, a copy of each comes on that level – a
+   * row of its own as a role added there (compared with MusicBrainz, its date, its tracks, staged with the others). A row the level has
+   * already (the same person, type and instrument) is not copied; a level its type does not have is said.
+   */
+  const levelCopyHint = () => (ruleOn('S619') ? ` · ${tr('level.copyHint')}` : '');
+  const levelCopyKey = (e) => ruleOn('S619') && !!e && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey;
+  /** [Z-LEVELCTRL] (S619) The level a copy of the row goes to: the next of its levels after its own (Skip left out). */
+  function levelCopyAfter(row) {
+    const list = (isPoemRow(row) ? POEM_LEVELS : rowLevels(row).levels).filter((l) => !workLevelOff(row, l));
+    if (row.level === 'skip') return list[0] || null;
+    const i = list.indexOf(row.level);
+    for (let k = 1; k <= list.length; k++) {
+      const lv = list[(i + k) % list.length];
+      if (lv !== row.level) return lv;
+    }
+    return null;
+  }
+  /** [Z-LEVELCTRL] (S619) The level a copy of an event goes to: the next of its levels (Skip left out). */
+  function evCopyLevel(a, e) {
+    const list = evLevels(a, e).filter((l) => l !== 'skip');
+    const cur = e.skip ? e.from : e.level;
+    const i = list.indexOf(cur);
+    for (let k = 1; k <= list.length; k++) {
+      const lv = list[(i + k) % list.length];
+      if (lv !== cur) return lv;
+    }
+    return null;
+  }
+  function levelCopy(rows, lv) {
+    const a = rows.length ? S.artists.get(rows[0].artistKey) : null;
+    if (!a || !lv || lv === 'skip') return false;
+    const same = (x, r) => x !== r && x.artistKey === r.artistKey && x.level === lv && rowTypeName(x) === rowTypeName(r) && norm(x.primaryText || '') === norm(r.primaryText || '');
+    const fit = rows.filter((r) => r.level !== 'skip' && r.level !== lv && typeOnLevel(r, lv));
+    const fresh = fit.filter((r) => !S.rows.some((x) => same(x, r)));
+    const name = a.mbName || a.name;
+    if (!fresh.length) {
+      showMessage('info', fit.length ? 'msg.levelCopyThere' : 'msg.levelCopyNone', { name, level: tr(`level.${lv}`) });
+      return false;
+    }
+    let mx = false;
+    const copies = fresh.map((r) => {
+      const c = cloneRow(r, { splitFrom: undefined, levelCopyOf: r.id, emLevelKept: undefined, emSkipEv: undefined });
+      const from = c.level;
+      levelOf(c, lv);
+      c.levelTouched = true;
+      if (lv === 'recording' && from !== 'recording' && !c.tracks.size) c.tracks = new Set(selTracks().map((x) => x.idx));
+      c.dateKeyed = true;
+      if (matrixDateForLevel(c)) mx = true;
+      return c;
+    });
+    log('info', 'levelCopy', { name, n: copies.length, level: tr(`level.${lv}`), list: uniq(copies.map((c) => rowPhrase(c) || c.primaryText || c.raw)).join(', ') });
+    if (mx) renderDates();
+    renderGroups();
+    renderWorks();
+    refresh();
+    return true;
+  }
+
   function levelCell(row) {
     const off = (level) => (workLevelOff(row, level) ? ` disabled title="${esc(tr('level.workSkipped'))}"` : '');
-    const btn = (level) => `<button type="button" data-act="level" data-level="${level}" aria-pressed="${row.level === level}"${off(level)}>${esc(tr(`level.${level}`))}</button>`;
+    // ([Z-LEVELCTRL] 3.245.0, S619) Ctrl/⌘ + click: a second row on that level – said in the tooltip
+    const copyT = (level) => (level !== 'skip' && level !== row.level && ruleOn('S619') && !workLevelOff(row, level) ? ` title="${esc(tr('level.copyTitle', { level: tr(`level.${level}`) }))}"` : '');
+    const btn = (level) => `<button type="button" data-act="level" data-level="${level}" aria-pressed="${row.level === level}"${off(level) || copyT(level)}>${esc(tr(`level.${level}`))}</button>`;
     const { levels, names } = rowLevels(row);
     // [3.15.1] one level only (mastering: MusicBrainz has it on the release only) – the button says so on mouse-over
     const only = levels.length === 1 && names.length ? ` title="${esc(tr('level.onlyHere', { level: tr(`level.${levels[0]}`) }))}"` : '';
@@ -43957,7 +44106,10 @@
       el.setAttribute('role', 'tooltip');
       document.body.appendChild(el);
     }
-    el.innerHTML = String(btn.dataset.tip || '').split(/\n+/).filter((x) => x.trim()).map((p) => `<p>${esc(p.trim())}</p>`).join('');
+    // [Z-SUPPTIP] (3.245.0, S618) the text of an added source's chip made now (what was taken over meanwhile counts)
+    const tip = btn.dataset.tipFrom === 'supp' ? suppTipText() : btn.dataset.tip;
+    el.classList.toggle('dci-infotip-wide', btn.dataset.tipFrom === 'supp');
+    el.innerHTML = String(tip || '').split(/\n+/).filter((x) => x.trim()).map((p) => `<p${/^•/.test(p.trim()) ? ' class="dci-tip-li"' : ''}>${esc(p.trim())}</p>`).join('');
     el.style.zIndex = String(topZ + 2);
     el.hidden = false;
     infoTipCur = btn;
@@ -45328,7 +45480,7 @@
     // [3.29.2] the level a button: a click switches to the next one (item 81; the dates follow as in the full row)
     const next = nextLevel(row);
     parts.push(next === row.level ? `<span class="dci-cl-level" data-level="${row.level}">${esc(tr(`level.${row.level}`))}</span>`
-      : `<button type="button" class="dci-cl-level" data-act="level-next" data-level="${row.level}" data-next="${next}" title="${esc(tr('cl.levelNext', { level: tr(`level.${next}`) }))}">${esc(tr(`level.${row.level}`))}</button>`);
+      : `<button type="button" class="dci-cl-level" data-act="level-next" data-level="${row.level}" data-next="${next}" title="${esc(tr('cl.levelNext', { level: tr(`level.${next}`) }) + (row.level === 'skip' ? '' : levelCopyHint()))}">${esc(tr(`level.${row.level}`))}</button>`);
     if (row.level === 'recording' || row.level === 'release') parts.push(open('dci-cl-tracks', esc(tracksShort(row)), tr('cl.tracksTitle')));
     if (!skip && !(lt && lt.has_dates === false)) {
       const d = row.date;
@@ -46846,7 +46998,10 @@
       const lt = currentLinkType(row);
       if (!artist || !artist.mbid || !lt) continue;
       if (!out.some((w) => w.mbid === artist.mbid && w.linkTypeId === lt.id)) {
-        out.push({ mbid: artist.mbid, name: artist.mbName || artist.name, linkTypeId: lt.id, typeName: lt.name, credit: row.credit.trim() });
+        // [Z-UNKNOWNARTIST] (3.245.0, S615) the form of a new work: no credit for a special purpose artist either ([unknown], not "Unknown
+        // Artist" – as staging does since 3.99.0, Z-TRADC)
+        const special = ruleOn('S615') && isSpecialArtist(artist.mbid, artist.mbName || artist.name);
+        out.push({ mbid: artist.mbid, name: artist.mbName || artist.name, linkTypeId: lt.id, typeName: lt.name, credit: special ? '' : row.credit.trim() });
       }
     }
     // [Z-CWR] (3.56.0, S082, review) the forms of new works and suites: no writer beside composer, lyricist or librettist of the person
@@ -59845,6 +60000,7 @@
     if (!btn || !S.overlay.contains(btn)) return;
     S.lastActEl = btn;
     const act = btn.dataset.act;
+    const ev0 = e; // ([Z-LEVELCTRL] 3.245.0, S619) the click itself – some cases name an event of an entry "e"
     // ([Z-DUR] 3.65.0, S095, review) the time of creating a new entry from the click on "Create …" (its form opens after lookups)
     if (['artist-create', 'company-create', 'other-create', 'work-create', 'works-create-all', 'suite-create'].includes(act)) S.crClick = { at: Date.now(), idle: S.statIdle || 0 };
     if ((act.startsWith('mx-') || act.startsWith('wone-') || act === 'cd-copy' || act === 'xd-copy' || act === 'wd-drop' || act === 'wd-back') && matrixAction(act, btn)) return;
@@ -60438,6 +60594,11 @@
         }
         break;
       case 'level':
+        // [Z-LEVELCTRL] (3.245.0, S619) Ctrl/⌘ + click: a second row on the level clicked
+        if (row && levelCopyKey(ev0) && btn.dataset.level !== 'skip') {
+          levelCopy([row], btn.dataset.level);
+          break;
+        }
         if (row) {
           // [3.17.1] a level chosen for a credit switched off on Bandcamp switches it on again
           if (row.srcOff && btn.dataset.level !== 'skip') creditOn(row);
@@ -60446,6 +60607,11 @@
         break;
       // [3.29.2] the level in the compact line: the next one (item 81); the focus stays on it
       case 'level-next':
+        // [Z-LEVELCTRL] (3.245.0, S619) Ctrl/⌘ + click: a second row on the next level, this one stays
+        if (row && row.level !== 'skip' && levelCopyKey(ev0)) {
+          levelCopy([row], levelCopyAfter(row));
+          break;
+        }
         if (row) {
           const next = nextLevel(row);
           if (row.srcOff && next !== 'skip') creditOn(row);
@@ -61005,6 +61171,11 @@
         const m = entryModel(artist, shownRowsOf(artist).filter((r) => r.level !== 'work'));
         const e = m.evByKey.get(btn.dataset.ev);
         if (!e) break;
+        // [Z-LEVELCTRL] (3.245.0, S619) Ctrl/⌘ + click: the roles of the event once more on the next level (a new event there)
+        if (!e.skip && e.level !== 'skip' && levelCopyKey(ev0)) {
+          levelCopy(rowsInEvent(artist, e.key), evCopyLevel(artist, e));
+          break;
+        }
         const next = evLevelNext(artist, e);
         const moved = rowsInEvent(artist, e.key);
         if (e.skip || next === 'skip') emEventSkip(artist, e.key, e.skip ? next : null);
@@ -61041,6 +61212,11 @@
           rerenderGroup(artist);
           break;
         }
+        // [Z-LEVELCTRL] (3.245.0, S619) Ctrl/⌘ + click on a level of the menu: the roles of the event once more there
+        if (levelCopyKey(ev0) && to !== 'skip' && !e.skip) {
+          if (!levelCopy(rowsInEvent(artist, e.key), to)) rerenderGroup(artist);
+          break;
+        }
         if (to === 'skip') emEventSkip(artist, e.key);
         else if (e.skip) emEventSkip(artist, e.key, to);
         else emEventLevel(artist, e.key, to);
@@ -61050,6 +61226,14 @@
       // [Z-EVLEVELMENU] (3.240.0, S598) one role onto another level (its chip's ▾)
       case 'em-chiplevel': {
         S.emChipAsk = null;
+        // [Z-LEVELCTRL] (3.245.0, S619) Ctrl/⌘ + click: this role once more on that level
+        if (artist && levelCopyKey(ev0) && btn.dataset.to !== 'skip') {
+          const m = entryModel(artist, shownRowsOf(artist).filter((r) => r.level !== 'work'));
+          const line = m.lines.find((x) => x.id === btn.dataset.line);
+          const rows = line ? line.rows.filter((r) => r.level !== 'skip' && eventKeyOf(r) === btn.dataset.ev) : [];
+          if (!levelCopy(rows, btn.dataset.to)) rerenderGroup(artist);
+          break;
+        }
         if (!artist || !emChipLevel(artist, btn.dataset.line, btn.dataset.ev, btn.dataset.to)) {
           if (artist) rerenderGroup(artist);
         }
@@ -64204,8 +64388,8 @@
           <div class="dci-busy" data-el="busy" role="status" hidden></div>
           <div class="dci-msgs" data-el="msgs" aria-live="polite"></div>
           <div class="dci-stick${ruleOn('S543') ? ' dci-stick-gap' : ''}${ruleOn('S565') || ruleOn('S566') ? ' dci-stick-row' : ''}" data-el="stick">
-            <div class="dci-manual${ruleOn('S566') ? ' dci-manual-folded' : ''}" data-el="manual" role="group" aria-label="${esc(tr('manual.title'))}" hidden>
-              ${ruleOn('S566') ? `<button type="button" class="dci-manual-open" data-act="manual-open" aria-expanded="false" title="${esc(tr(ruleOn('S607') ? 'ep.openTitle' : 'manual.openTitle'))}" aria-label="${esc(tr('manual.entry'))}"><span aria-hidden="true">＋</span> <span class="dci-me-word">${esc(tr('manual.entry'))}</span><span class="dci-src dci-src-mb dci-me-mb" aria-hidden="true">MB</span></button>` : ''}
+            <div class="dci-manual${ruleOn('S566') ? ' dci-manual-folded' : ''}${ruleOn('S617') ? ' dci-manual-keep' : ''}" data-el="manual" role="group" aria-label="${esc(tr('manual.title'))}" hidden>
+              ${ruleOn('S566') ? `<button type="button" class="dci-manual-open${ruleOn('S617') ? ' dci-me-only' : ''}" data-act="manual-open" aria-expanded="false" title="${esc(tr(ruleOn('S607') ? 'ep.openTitle' : 'manual.openTitle'))}" aria-label="${esc(tr('manual.entry'))}"><span aria-hidden="true">＋</span> <span class="dci-me-word">${esc(tr('manual.entry'))}</span><span class="dci-src dci-src-mb dci-me-mb" aria-hidden="true">MB</span></button>` : ''}
               <strong class="dci-manual-title" title="${esc(tr('manual.hint'))}">${esc(tr('manual.title'))}</strong>
               <input type="text" data-f="manual-artist" placeholder="${esc(tr('manual.entityPlaceholder'))}" aria-label="${esc(tr('manual.artistAria'))}" title="${esc(tr('manual.hint'))}">
               <input type="text" data-f="manual-role" list="dci-dl-roles-artist" placeholder="${esc(tr('manual.rolePlaceholder'))}" aria-label="${esc(tr('role.aria'))}">
@@ -70679,6 +70863,10 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-infotip[hidden] { display: none; }
       #dci-infotip p { margin: 0; }
       #dci-infotip p + p { margin-top: 6px; }
+      /* [Z-SUPPTIP] (3.245.0, S618) the tooltip of an added source: wider, its lists close together */
+      #dci-infotip.dci-infotip-wide { max-width: min(480px, 92vw); }
+      #dci-infotip p.dci-tip-li { margin-top: 1px; padding-left: 10px; text-indent: -8px; }
+      button.dci-supp-on { font: inherit; cursor: help; }
       #dci-line-peek figure { margin: 0; }
       #dci-line-peek img { display: block; max-width: min(720px, 90vw); max-height: 30vh; object-fit: contain; background: #eceaf3; }
       #dci-ocr-peek img { display: block; max-width: min(480px, 44vw); max-height: min(480px, 80vh); object-fit: contain; background: #eceaf3; }
@@ -70928,7 +71116,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-overlay.dci-shrunk:not(.dci-shrink-peek) .dci-head > .dci-sync,
       #dci-overlay.dci-shrunk:not(.dci-shrink-peek) .dci-head > .dci-source > :not(a:first-child):not(span:first-child),
       #dci-overlay.dci-shrunk:not(.dci-shrink-peek) .dci-head-tools > :not(.dci-close):not(.dci-head-sep),
-      #dci-overlay.dci-shrunk:not(.dci-shrink-peek) .dci-manual.dci-manual-folded { display: none; }
+      #dci-overlay.dci-shrunk:not(.dci-shrink-peek) .dci-manual.dci-manual-folded:not(.dci-manual-keep) { display: none; }
       #dci-overlay.dci-shrunk:not(.dci-shrink-peek) .dci-head { flex-wrap: nowrap; padding-top: calc(var(--u, 1px) * 3); padding-bottom: calc(var(--u, 1px) * 3); }
       #dci-overlay.dci-shrunk:not(.dci-shrink-peek) .dci-head .dci-ibtn { padding-top: calc(var(--u, 1px) * 2); padding-bottom: calc(var(--u, 1px) * 2); }
       /* [Z-ADDENTRYFOLD] (3.232.0, S566) "＋ Entry"; [Z-TRAY] (3.232.0, S565) the pools and "Dates & tracks" folded in one line beside it */
@@ -70975,6 +71163,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-manual-open .dci-me-mb { display: none; margin-left: calc(var(--u, 1px) * 2); }
       .dci-stick.dci-ol-on > .dci-manual.dci-manual-folded .dci-me-word { display: none; }
       .dci-stick.dci-ol-on > .dci-manual.dci-manual-folded .dci-me-mb { display: inline-block; }
+      /* [Z-ENTRYMB] (3.245.0, S617) "＋ MB" always (the word in the tooltip and for screen readers), also in the slim head */
+      .dci-manual-open.dci-me-only .dci-me-word { display: none; }
+      .dci-manual.dci-manual-folded .dci-manual-open.dci-me-only .dci-me-mb { display: inline-block; }
       .dci-stick.dci-ol-on > .dci-manual.dci-manual-folded .dci-manual-open { padding: calc(var(--u, 1px) * 1) calc(var(--u, 1px) * 8); }
       /* [Z-FOCUS] (3.244.0, S612) the entries alone */
       .dci-focus-exit { display: none; }
