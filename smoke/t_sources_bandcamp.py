@@ -3453,4 +3453,58 @@ def case_erasure3247():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_diles3248():
+    """Credits Importer 3.248.0 (collected items Z-NAMEBLOCK, Z-TRACKSON, Z-NOTRACKNAME, Z-DASHTIGHT, Z-ROLEDOT, Z-TMSIGN, Z-ACCENTNAME; rules S626 – S632):
+    the Bandcamp albums of Diles Que No Me Maten.
+    A) "Obrigaggi" (8 tracks, vinyl): each musician's name in a line of its own, the lines of the roles below it with their tracks in Spanish
+       ("Sintetizador en 1, 2, 3, 4, 6 y 8", "Guitarra en 5 y 7", "Batería en todas las canciones") – each role of the name above with its tracks;
+       no entry named after tracks ("en 5 y 7", "En Todas Las Canciones").
+    B) "Cayó de su gloria el diablo" (3 tracks): "Raúl Ponce Ramírez- Batería y sintetizador", "Jonás®- Voz y sintetizador", "Jerónimo García
+       Elizondo-Guitarra", "Andrés Lupone- Bajo" – each read; "Jonás" searched, credited "Jonás®"; no hyphen in a name.
+    C) A text: "Zac Anderson (guitar. vocals)", "Ben Dos: synthesizer on 1, 2, 3", "Gus Siete: drums on all tracks", "Jean-Pierre Durand-Guitar",
+       "Co-Producer" (no entry), "Mateo Sanchez Galán - guitar" with "Produced by Mateo Sánchez Galán" (one entry, the guitar credited as written).
+    D) S626 – S632 off: "Obrigaggi" as until 3.247.0 – entries named "en 3" and so on."""
+    for k, n in enumerate(['trumpet', 'violin', 'acoustic guitar', 'clarinet']):
+        H.attr(9620 + k, n, 14, 14)
+    OBRI = ('Todas las canciones fueron compuestas y ejecutadas por\nDiles que no me maten.\n\nGerardo Ponce\nSintetizador en 1, 2, 3, 4, 6 y 8\nGuitarra en 5 y 7\n'
+            'Trompeta en 3\nBajo en 8\n\nAndres Lupone\nBajo en 1, 2, 3, 4, 6, 7.\nSintetizador en 4 y 5\nGuitarra acústica en 4 y 8\nViolín en 3\n\nRaúl Ponce\n'
+            'Batería en todas las canciones\nDelay en 4\n\nJerónimo Garcia\nGuitarra en 1, 2, 3, 4, 6, 8\nClarinete en 5\nSaxofón en 3\nSinte en 4 y 7.\n\n'
+            'Jonás Arenas\nVoz en 1, 2, 3, 4, 5, 6, 7\nGuitarra en 2, 5 y 7\nFlauta en 3 y 8\nSaxofón en 4\n\nMateo Sanchez Galán\nGrabación\nGuitarra en 7\nVoz en 5\n\n'
+            'Máster por Jari Anti\nPortada por Melissa Lunar')
+    T8 = ['6:15', 'El Circo', 'Obrigaggi', 'Cuando el sueño se rompió', '(Radio Sonora Edit)', 'Pajaritos y Derrumbes', '1/2 Día', 'La forma del esqueleto']
+    CAYO = ('Raúl Ponce Ramírez- Batería y sintetizador \nJonás®- Voz y sintetizador \nJerónimo García Elizondo-Guitarra \nAndrés Lupone- Bajo \n'
+            'Gerardo Ponce Ramírez- Guitarra \n\nFrida Enciso- Portada')
+    TEXT = ('Zac Anderson (guitar. vocals)\n\nBen Dos: synthesizer on 1, 2, 3\n\nGus Siete: drums on all tracks\n\nJean-Pierre Durand-Guitar\n\nCo-Producer\n\n'
+            'Mateo Sanchez Galán - guitar\n\nProduced by Mateo Sánchez Galán')
+    BAND = 'Diles Que No Me Maten'
+    who = lambda o: sorted({r[0] for r in o['rows']})  # noqa: E731
+    tr = lambda o, n, inst: [r[4] for r in _rows(o, n) if r[1] == inst]  # noqa: E731
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/obrigaggi', OBRI, titles=T8, media_format='12" Vinyl', band=BAND, page=BAND)
+        print('A)', who(a), [(r[0], r[1], r[4]) for r in a['rows']][:8], a['unrec'])
+        results.append({'Andres Lupone', 'Gerardo Ponce', 'Jerónimo Garcia', 'Jonás Arenas', 'Mateo Sanchez Galán', 'Raúl Ponce'} <= set(who(a))
+                       and tr(a, 'Gerardo Ponce', 'Sintetizador') == ['1,2,3,4,6,8'] and tr(a, 'Gerardo Ponce', 'Guitarra') == ['5,7']
+                       and tr(a, 'Andres Lupone', 'Bajo') == ['1,2,3,4,6,7'] and tr(a, 'Raúl Ponce', 'Batería') == ['1,2,3,4,5,6,7,8']
+                       and tr(a, 'Jonás Arenas', 'Guitarra') == ['2,5,7'] and tr(a, 'Mateo Sanchez Galán', 'Voz') == ['5']
+                       and not any(n.lower().startswith(('en ', 'on ')) for n in who(a)) and not a['errs'])
+        b = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', CAYO,
+                   titles=['Cayó de su Gloria el Diablo I', 'Cayó de su Gloria el Diablo II', 'Cayó de su Gloria el Diablo III'], band=BAND, page=BAND)
+        print('B)', who(b), [(r[0], r[1], r[6]) for r in b['rows']], b['unrec'])
+        results.append({'Andrés Lupone', 'Gerardo Ponce Ramírez', 'Jerónimo García Elizondo', 'Jonás', 'Raúl Ponce Ramírez'} <= set(who(b))
+                       and len(_rows(b, 'Raúl Ponce Ramírez')) == 2 and all(r[6] == 'Jonás®' for r in _rows(b, 'Jonás')) and len(_rows(b, 'Jonás')) == 2
+                       and not b['errs'])
+        c = bc3222(p, 'https://other.bandcamp.com/album/z', TEXT, titles=T8, band='Some Band')
+        print('C)', who(c), [(r[0], r[1], r[4], r[6]) for r in c['rows']], c['unrec'])
+        m = _rows(c, 'Mateo Sánchez Galán')
+        results.append(who(c) == sorted(['Ben Dos', 'Gus Siete', 'Jean-Pierre Durand', 'Mateo Sánchez Galán', 'Zac Anderson'])
+                       and len(_rows(c, 'Zac Anderson')) == 2 and tr(c, 'Ben Dos', 'synthesizer') == ['1,2,3'] and tr(c, 'Gus Siete', 'drums') == ['1,2,3,4,5,6,7,8']
+                       and len(m) == 2 and any(r[1] == 'guitar' and r[6] == 'Mateo Sanchez Galán' for r in m) and 'Co-Producer' in c['unrec'] and not c['errs'])
+        d = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/obrigaggi', OBRI, titles=T8, media_format='12" Vinyl', band=BAND, page=BAND,
+                   off=['S626', 'S627', 'S628', 'S629', 'S630', 'S631', 'S632'])
+        print('D)', who(d))
+        results.append(any(n.lower().startswith('en ') for n in who(d)) and not d['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

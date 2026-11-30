@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.247.0
+// @version      3.248.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.247.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.247.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.248.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.248.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.247.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.248.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -6363,6 +6363,13 @@
     { id: 'S623', where: 'TEXT.parse (webAddressesOnly)', note: 'Texts (3.247.0; collected item Z-THISIS): "This is ZD-050." – a catalogue number in a sentence of its own, with web addresses after it ("This is ZD-050. zakedrone.com / bvdub.org") – is left out as a catalogue number. Switched off: not recognized' },
     { id: 'S624', where: 'TEXT.parse (shopLines: shopName)', note: 'Texts (3.247.0; collected item Z-ALSOAVAIL): the shops below "Also available at:" (also "Available from:", "Buy it at:") – a flag and a name of a few words ("🇬🇧 Juno Records", "🇬🇧 Norman Records") – are left out as the shop\'s, up to the next line of another kind. Switched off: these lines not recognized' },
     { id: 'S625', where: 'TEXT.parse (shopLines: shopSentence)', note: 'Texts (3.247.0; collected item Z-PKGSENTENCES; S299, S463): a paragraph of a shop with credits in it ("180g black vinyl … Mixed and mastered by Brock Van Wey. Photographic compositing, layout, and design by zakè. Edition of 100.") is read sentence by sentence: the credits are read (a Bandcamp edition\'s text compared with the credits), the shop\'s sentences left out. Switched off: the whole paragraph left out as the shop\'s' },
+    { id: 'S626', where: 'TEXT.parse (shapes3248: tracksLine; SHAPE_TRACKS_RE, SHAPE_ALL_RE)', note: 'Texts (3.248.0; collected item Z-TRACKSON; T010): tracks named without the word "tracks" – "Synthesizer on 1, 2, 3, 4, 6 and 8", "Bass on 4 and 5", "Guitarra en 5 y 7", "Sintetizador en canciones 2 y 9", "en las pistas 1, 2, 3", "Gitarre auf 3 und 5", "sur 2", "em 4" – are the tracks of that role ("on tracks …"): numbers only, each one a track of the release; without a word for the tracks only with a role before it in the line. "on all tracks", "en todas las canciones", "auf allen Stücken", "sur tous les morceaux" … say nothing new: all tracks (not before "except"). Switched off: such a line not recognized, or its numbers read as a name' },
+    { id: 'S627', where: 'TEXT.parse (shapes3248: nameLine, roleLine)', note: 'Texts (3.248.0; collected item Z-NAMEBLOCK; S058, S087): a name alone in a line (after an empty line) with the lines of its roles below it, up to the next empty line – "Gerardo Ponce" / "Sintetizador en 1, 2, 3, 4, 6 y 8" / "Guitarra en 5 y 7" / "Trompeta en 3" – each role line is that person\'s ("Gerardo Ponce - Guitarra on tracks 5, 7"); two lines of roles at least, or one with its tracks (a name and one role is a pair of S058); a word not known in a line of one or two words is asked as usual, while most lines are roles. Not a group\'s heading (S087: names below it). Switched off: only the first line below the name was read with it (S058), the others not recognized' },
+    { id: 'S628', where: 'addCredit (SHAPE_NOT_NAME)', note: 'Texts (3.248.0; collected item Z-NOTRACKNAME): a "name" that is only tracks – "en 5 y 7", "on tracks 3", "En Todas Las Canciones", "all tracks" – is never an entry: the line is not recognized. Switched off: such words could become an entry' },
+    { id: 'S629', where: 'TEXT.parse (shapes3248: dashLine)', note: 'Texts (3.248.0; collected item Z-DASHTIGHT; S298): a hyphen only after a name – "Raúl Ponce Ramírez- Batería y sintetizador", "Jerónimo García Elizondo-Guitarra" – reads as "Name - Role" when everything after it is roles; written tight ("Name-Role") the name has two words at least ("Co-Producer" is a role), with a space after it one ("Jonás®- Voz"); a name with a hyphen of its own keeps it ("Jean-Pierre Durand-Guitar"). Switched off: not recognized, or the hyphen kept in the name ("Andrés Lupone-")' },
+    { id: 'S630', where: 'TEXT.parse (shapes3248: dotLine)', note: 'Texts (3.248.0; collected item Z-ROLEDOT): a full stop between roles in brackets – "Zac Anderson (guitar. vocals)" – is a comma: guitar and vocals. Only when every part is roles ("(acc. guitar)" stays). Switched off: the line not recognized' },
+    { id: 'S631', where: 'addCredit', note: 'Names (3.248.0; collected item Z-TMSIGN): the sign of a trade mark at a name – "Jonás®", "Name™" – is no part of the name the dashboard searches; the credit keeps it ("credited as Jonás®"). Switched off: the name with the sign' },
+    { id: 'S632', where: 'TEXT.parse (finishPlaces)', note: 'Names (3.248.0; collected item Z-ACCENTNAME): one name written with and without its accents in the same text – "Mateo Sanchez Galán" (Grabación) and "Mateo Sánchez Galán" (Producido y mezclado) – is one entry: the spelling with the most accents its name, the other credited as written. Switched off: two entries' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -10738,7 +10745,16 @@
 
     const at = (P) => ({ line: P.line0, part: P.part0, pi: P.pi0, n: P.n0 });
 
-    const addCredit = (P, name, role0, scope, extra0 = {}) => {
+    const addCredit = (P, name0, role0, scope, extra00 = {}) => {
+      // [Z-TMSIGN] (3.248.0, S631) "Jonás®": the name without the sign of a trade mark (searched so), credited as written
+      const tm = ruleOn('S631') && /[®™]/.test(String(name0 || '')) ? String(name0).replace(/\s*[®™]\s*/g, ' ').replace(/\s+/g, ' ').trim() : '';
+      const name = tm || name0;
+      const extra0 = tm ? { credited: String(name0).trim(), ...extra00 } : extra00;
+      // [Z-NOTRACKNAME] (3.248.0, S628) no name: only tracks ("en 5 y 7", "En Todas Las Canciones") – the line not recognized
+      if (ruleOn('S628') && /\p{L}/u.test(String(name || '')) && SHAPE_NOT_NAME.test(clean(String(name || '')))) {
+        if (P.curLine && !P.unrecognized.includes(P.curLine) && !P.unrecognized.includes(P.line0)) P.unrecognized.push(P.line0 || P.curLine);
+        return false;
+      }
       // [Z-AMPNAME] (3.216.0, S445) a name that begins with "&", "+" or "and" is none: the line not recognized
       if (ruleOn('S445') && /^\s*(?:&|\+|and\s)/i.test(String(name || ''))) {
         if (P.curLine && !P.unrecognized.includes(P.curLine)) P.unrecognized.push(P.curLine);
@@ -12494,13 +12510,143 @@
       return [...out.slice(0, last + 1), '', ...made, '', ...out.slice(last + 1)];
     }
 
+    /**
+     * [3.248.0] (S626, S627, S629, S630; collected items Z-TRACKSON, Z-NAMEBLOCK, Z-DASHTIGHT, Z-ROLEDOT) Shapes of a lineup made ready for the
+     * reader of lines, before anything else of tidyLines (the line as written kept – rawOf):
+     * - S626 tracks named without the word "tracks" – "Synthesizer on 1, 2, 3, 4, 6 and 8", "Guitarra en 5 y 7", "en canciones 2 y 9",
+     *   "en las pistas 1, 2, 3", "auf 3 und 5", "sur 2", "em 4" → "on tracks …" (numbers only; without a word for tracks each number a track
+     *   of the release and a role before it); "on all tracks", "en todas las canciones", "auf allen Stücken" … say nothing new (all tracks);
+     * - S629 "Name- Role" and "Name-Role" (a hyphen only after the name): "Name - Role" when everything after it is roles ("Jerónimo García
+     *   Elizondo-Guitarra"; a name with a hyphen of its own keeps it: "Jean-Pierre Durand-Guitar");
+     * - S630 "(guitar. vocals)": a full stop between roles in brackets is a comma;
+     * - S627 a name alone in a line with the lines of its roles below it, up to an empty line ("Gerardo Ponce" / "Synthesizer on 1, 2, 3" /
+     *   "Guitar on 5 and 7"): each such line "Name - role …" (two lines of roles at least, or one with its tracks – a name and one role is a
+     *   pair of S058).
+     */
+    const SHAPE_PREP = String.raw`(?:on|en|auf|sur|su|em)`;
+    const SHAPE_ART = String.raw`(?:(?:the|las|los|la|el|den|die|les|le|i|gli|nei|nelle|sui|sulle|os|as|nas|nos)\s+)?`;
+    const SHAPE_TRK = String.raw`(?:tracks?|songs?|titles?|pieces?|canciones?|temas?|cortes?|pistas?|st[üu]cke?n?|titeln?|morceaux|plages?|brani|tracce|canzoni|faixas?|m[úu]sicas?)`;
+    const SHAPE_NUMS = String.raw`\d{1,2}(?:\s*(?:,|&|\+|[–-]|\b(?:and|y|und|et|e)\b)\s*\d{1,2})*(?!\d)`;
+    const SHAPE_TRACKS_RE = new RegExp(String.raw`(^|.)\b(${SHAPE_PREP})\s+${SHAPE_ART}(${SHAPE_TRK}\s+)?(${SHAPE_NUMS})(?=\s*(?:[.,;:)]|$)|\s+(?:and|y|und|et|e|&)\s+\p{L})`, 'giu');
+    const SHAPE_ALL_RE = new RegExp(String.raw`\s*\b${SHAPE_PREP}\s+(?:all(?:\s+the)?|todas\s+las|todos\s+los|allen|tous\s+les|toutes\s+les|tutti\s+i|tutte\s+le|todas\s+as|todos\s+os)\s+${SHAPE_TRK}\b(?!\s+(?:except|but|save|apart|excepto|salvo|menos|au(?:ß|ss)er|ausser|sauf|tranne|exceto))`, 'giu');
+    /** [Z-NOTRACKNAME] (3.248.0, S628) What is no name: only tracks ("en 5 y 7", "on tracks 3", "todas las canciones", "all tracks"). */
+    const SHAPE_NOT_NAME = new RegExp(String.raw`^(?:${SHAPE_PREP}\s+|in\s+)?${SHAPE_ART}(?:(?:${SHAPE_TRK}\s*)?${SHAPE_NUMS}|(?:all(?:\s+the)?|todas\s+las|todos\s+los|allen|tous\s+les|toutes\s+les|tutti\s+i|tutte\s+le|todas\s+as|todos\s+os)\s+${SHAPE_TRK})\.?$`, 'iu');
+    function shapes3248(P, lines0, keep) {
+      const roleish = (x) => { const t = clean(x); return !!t && (isRole(P, cap(t)) || isRole(P, t) || isRole(P, `${cap(t)} By`) || playable(P, t)); };
+      // (a line made here: kept with the line as written, also when a later rule of tidyLines rewrites it again – P.shaped)
+      const shaped = (t, l) => { P.shaped.add(keep(t, P.rawOf.get(l) || l)); return t; };
+      const rolesOnly = (t) => { const parts = splitRoles(P, t); return parts.length > 0 && parts.length <= 8 && parts.every(roleish); };
+      const n = P.trackCount || 0;
+      // S626: the tracks of a role
+      const tracksLine = (l) => {
+        const s0 = String(l);
+        let s = s0.replace(SHAPE_TRACKS_RE, (m0, pre, prep, word, nums, off) => {
+          // (as written already: "on tracks 1, 2 and 3")
+          if (/^on$/i.test(prep) && word && /^tracks?\s/i.test(word)) return m0;
+          const list = nums.split(/\s*(?:,|&|\+|\b(?:and|y|und|et|e)\b)\s*/i).map((x) => x.trim()).filter(Boolean);
+          const all = list.flatMap((x) => x.split(/\s*[–-]\s*/)).map(Number);
+          if (!all.length || all.some((x) => !x || (n && x > n))) return m0;
+          // (no word for tracks: only with the release's tracks known, and a role before it in the line)
+          if (!word && (!n || !clean(s0.slice(0, off + pre.length)))) return m0;
+          return `${pre}on tracks ${list.map((x) => x.replace(/\s*[–-]\s*/, '–')).join(', ')}`;
+        });
+        // ((review) a lineup of S298 says "on all tracks" itself
+        if (!(HT_TRACKS.test(s) && HT_HYPHEN.test(s))) s = s.replace(SHAPE_ALL_RE, (m0, off, str) => (clean(str.slice(0, off)) ? '' : m0));
+        return s === s0 ? l : shaped(s, l);
+      };
+      // S629: the hyphen after a name
+      const dashLine = (l) => {
+        const s = String(l).trim();
+        if (/\s[-–]\s/.test(s) || HT_TRACKS.test(s) || /:/.test(s)) return l;
+        const re = /(?<=\S)[-–](\s*)(?=\p{L})/gu;
+        let m;
+        while ((m = re.exec(s))) {
+          const left = s.slice(0, m.index).trim();
+          const right = s.slice(m.index + m[0].length).trim();
+          const bare = left.replace(/[®™]/g, '').trim();
+          const ws = bare.split(/\s+/);
+          // (tight "Name-Role": a name of two words at least – "Co-Producer" is a role; "Jonás®- Voz" one word with a space after)
+          if (!bare || !/^\p{Lu}/u.test(bare) || ws.length > 5 || (!m[1] && ws.length < 2 && !/[®™]/.test(left)) || /\d/.test(left) || !looksLikeName(bare)) continue;
+          // ((review) a word of a role before the hyphen is a compound of roles: "ANNA CAREWE Continuo-Cello")
+          if (roleish(left) || ws.some((w) => roleish(w)) || !rolesOnly(right.replace(/[.\s]+$/, ''))) continue;
+          // ((review) a name in capitals and a word after it that is not: the word is the role's – "ANNA CAREWE Continuo-Cello"
+          const last = ws[ws.length - 1];
+          if (!m[1] && ws.length > 1 && ws.slice(0, -1).every((w) => /\p{Lu}{2}/u.test(w) && w === w.toUpperCase()) && last !== last.toUpperCase()) continue;
+          if (roleish(`${last} ${right}`) || roleish(`${last}-${right}`)) continue;
+          return shaped(`${left} - ${right}`, l);
+        }
+        return l;
+      };
+      // S630: "(guitar. vocals)"
+      const dotLine = (l) => {
+        const s0 = String(l);
+        const s = s0.replace(/\(([^()]*\.[^()]*)\)/g, (m0, inner) => {
+          const parts = inner.split(/\.\s*/).map(clean).filter(Boolean);
+          return parts.length >= 2 && parts.every(rolesOnly) ? `(${parts.join(', ')})` : m0;
+        });
+        return s === s0 ? l : shaped(s, l);
+      };
+      let lines = lines0;
+      if (ruleOn('S626')) lines = lines.map(tracksLine);
+      if (ruleOn('S629')) lines = lines.map(dashLine);
+      if (ruleOn('S630')) lines = lines.map(dotLine);
+      if (!ruleOn('S627')) return lines;
+      // S627: a name above the lines of its roles
+      const nameLine = (l) => {
+        const t = clean(String(l));
+        const bare = t.replace(/[®™]/g, '').trim();
+        const ws = bare.split(/\s+/);
+        if (!bare || ws.length > 5 || (ws.length < 2 && !/[®™]/.test(t)) || !/^\p{Lu}/u.test(bare) || /[\d,;()[\]@/+&=]|https?:|www\./.test(t) || !looksLikeName(bare)) return false;
+        return !roleish(bare) && !ws.some((w) => roleish(w)) && !TEXT_PLACE_WORDS.test(bare) && !regionOf(bare) && !TEXT_MONTH_WORD.test(bare) && !CREDITS_HEADING.test(bare)
+          && !TEXT_NOT_NAME.test(bare) && !/\b(?:additional|musicians|crew|staff|team|credits|lineup|line-up|personnel|band|guests?)\b/i.test(bare) && !trackListLine(P, l);
+      };
+      const TRACK_TAIL = /\s+on\s+tracks?\s+[\d\s,&–-]*\d\.?$|\s*\((?:tracks?\s+)?[\d\s,&–-]*\d\)\.?$/i;
+      // a line of roles: { known, tracks } – known: every role known; a word not known is asked as usual (a line of a single word or two)
+      const roleLine = (l) => {
+        const t = clean(String(l));
+        if (!t || /[:@]|https?:/.test(t) || /\s(?:by|von|par|por|da|at|with|mit|con|avec)\s/i.test(` ${t} `)) return null;
+        const tracks = TRACK_TAIL.test(t);
+        const core = clean(t.replace(TRACK_TAIL, ''));
+        if (!core || /\d/.test(core)) return null;
+        if (rolesOnly(core)) return { known: true, tracks };
+        // ((review) one word only: two words may be the next name – "Agusti FERNANDEZ" below "SAXOPHONES & TRUMPET" (S058)
+        return !/\s/.test(core) && /^\p{L}[\p{L}'’.-]*$/u.test(core) ? { known: false, tracks } : null;
+      };
+      const out = [];
+      for (let i = 0; i < lines.length; i++) {
+        const l = lines[i];
+        const prevEmpty = i === 0 || !clean(String(lines[i - 1]));
+        if (!prevEmpty || !nameLine(l)) { out.push(l); continue; }
+        const rs = [];
+        let j = i + 1;
+        for (; j < lines.length; j++) {
+          const r = roleLine(lines[j]);
+          if (!r) break;
+          rs.push(r);
+        }
+        const known = rs.filter((r) => r.known).length;
+        const ends = j === lines.length || !clean(String(lines[j]));
+        if (!ends || !known || known < rs.length - known || (rs.length < 2 && !rs.some((r) => r.tracks))) { out.push(l); continue; }
+        const name = clean(String(l));
+        for (let k = i + 1; k < j; k++) out.push(shaped(`${name} - ${clean(String(lines[k]))}`, lines[k]));
+        i = j - 1;
+      }
+      return out;
+    }
+
     function tidyLines(P, lines0) {
-      const keep = (t, raw) => {
+      P.shaped = new Set();
+      const keep = (t, raw0) => {
+        // ([3.248.0] a line of shapes3248 rewritten again: the line as written before it)
+        const raw = P.shaped.has(raw0) ? P.rawOf.get(raw0) || raw0 : raw0;
         if (t !== raw && !P.rawOf.has(t)) P.rawOf.set(t, raw);
         return t;
       };
+      // [3.248.0] (S626, S627, S629, S630) the shapes of a lineup first: tracks without the word "tracks", a hyphen after a name, a full stop
+      // between roles, a name above the lines of its roles
+      const lines1 = shapes3248(P, lines0, keep);
       // [Z-BOOKLET] (3.176.0, S300–S306) the shapes of a booklet first: its lines made ready for everything below
-      let lines = [...BK_RULES].some(ruleOn) ? bookletLines(P, lines0) : lines0;
+      let lines = [...BK_RULES].some(ruleOn) ? bookletLines(P, lines1) : lines1;
       // [Z-CLASSICALLIST] (3.177.0, S307) a classical track list: its composers, works, soloists and authors as lines of their own
       if (ruleOn('S307')) lines = classicalLines(P, lines);
       // [Z-HYPHENTRACKS] (3.169.0, S298) "Pete Callard-Acoustic Guitar On Tracks 1,2,3, Electric Guitar on Tracks 18,19": a hyphen without
@@ -17398,6 +17544,22 @@
           if (hits.length !== 1) return;
           c.credited = c.credited || n;
           c.who = { ...c.who, name: hits[0], rawName: hits[0], surnameOf: n };
+        });
+      }
+      // [Z-ACCENTNAME] (3.248.0, S632) one name written with and without its accents ("Mateo Sanchez Galán", "Mateo Sánchez Galán"): one
+      // entry – the spelling with the most accents its name, the other credited as written
+      if (ruleOn('S632')) {
+        const fold = (x) => norm(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const marks = (x) => (String(x).normalize('NFD').match(/[\u0300-\u036f]/g) || []).length;
+        const own = (c) => { const x = String((c.who && c.who.name) || '').trim(); return x && !(c.who.id || c.who.placeholder) ? x : ''; };
+        const best = new Map();
+        P.credits.forEach((c) => { const x = own(c); if (!x) return; const b = best.get(fold(x)); if (!b || marks(x) > marks(b)) best.set(fold(x), x); });
+        P.credits.forEach((c) => {
+          const x = own(c);
+          const b = x && best.get(fold(x));
+          if (!b || norm(b) === norm(x)) return;
+          c.credited = c.credited || x;
+          c.who = { ...c.who, name: b, rawName: b, accentOf: x };
         });
       }
     }
