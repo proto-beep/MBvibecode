@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-30 | 3.245.0 | – |
+| 2026-11-30 | 3.245.0 – 3.246.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
@@ -173,6 +173,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-30
+
+### Import 3.246.0
+
+**Wikipedia earlier: read beside the import, compared within it.**
+
+- **The order of the look-ups** (rule S620): Wikipedia in the background is read at the start of the import, beside the source (other servers – MusicBrainz's queue of one request a second is not used), and compared before "Import complete": its names are looked up right after those of the source – until 3.245.0 only after the import, behind the searches of the works. The import waits for the reading at most 5 s; with "⚡ Fast" it does not wait (compared after the import, still first). The background then: the events, the works of the tracks, the sources of the other editions and the home studio, the works of the artists last.
+- **Tests:** case order3246 (smoke/t_sources.py): before "Import complete"; after it with "⚡ Fast" and with the rule off.
 
 ### Import 3.245.0
 
