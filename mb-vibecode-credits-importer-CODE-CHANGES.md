@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.246.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.247.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,16 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.247.0 · 2026-11-30
+
+- S621: `loadArtistWorks` – with the rule `work?artist=…&inc=aliases+artist-rels` only (`entry.worksOnly`; `via` "linked" when the artist has a relationship to the work, else "recorded"), no `recording?artist=`; `runArtistWorks` – the messages `msg.artistWorksSlowW`, `msg.artistWorksCappedW` (works); `matchArtistWorks` – `works.viaRecordedBy`; `awDupPick` – with the rule the counts of `awCountLoad` (the release's and the read artists' recordings first: `S.awRecMine`, then all: `S.awRecCount`); `awCountLoad` – `recording?work=…&inc=artist-credits&limit=100`; the settings hint `settings.awMaxHintW`.
+- S622: `bandPair(P, parts)` (new; the MusicBrainz credit of the release, `ctx.bandPage`, a part alone in the text; `ctx.mbArtistNames`: MusicBrainz's names without Bandcamp's band), used by `namesScoped` (`bandApart`, the joining back); Bandcamp `toRelease`: `bandPage` (the page of one artist of a pair), `linkBand` gives that artist the page's link.
+- S623: `webAddressesOnly` (new); the units "This is <catalogue number>." (`catnoNamed`) and web addresses alone (`promo`).
+- S624, S625: `shopLines` – `availOpen`, `shopName` ("Also available at:" and the shops below it), `shopSentence` (a paragraph with credits read sentence by sentence).
+- R133 (mapping, ROLE_RULE_DATA): "photographic compositing" → photography, credited as written.
+- Harness: `ws_browse` – "work?artist=" with `artist-rels` answers as MusicBrainz (the works of ARTIST_RECORDINGS too, relationships for ARTIST_WORKS unless `performed`; a number of works: a large catalogue), "recording?work=" (BROWSES: `recording-of-work`); `bc3222(band=, page=)`. rules_off_cases.json: artistworks, awstop3218 (t_works_more.py) with S621 off; awstop3220 (t_notes_companies.py) switches it off itself; t_ui_settings `settings` counts one request (works) per artist.
+- Tests: `case_awnorec3247` (t_works_more.py), `case_erasure3247` (t_sources_bandcamp.py); `case_awcount3226` counts by either way, its part B with S621 off too.
 
 ## Import 3.246.0 · 2026-11-30
 

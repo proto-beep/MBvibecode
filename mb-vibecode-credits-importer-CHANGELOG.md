@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-30 | 3.245.0 – 3.246.0 | – |
+| 2026-11-30 | 3.245.0 – 3.247.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
@@ -173,6 +173,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-30
+
+### Import 3.247.0
+
+**The works of the artists without their recordings; a pair of artists as two entries; more of a Bandcamp edition's text read.**
+
+- **Works of the artists** (rule S621): only MusicBrainz's list of an artist's works is read – it has the works of the artist's recordings too (as the tab "Works"); the recordings are not read any more (until 3.246.0 page by page: "906 recordings, 100 read so far"). A work the artist has a relationship to is "work of …", any other "recorded by …". Of several works of a track's title, one request each for its recordings: those by the release's artists first, then all. The limit of the setting and "a large catalogue" count works.
+- **A pair of artists** (rule S622): "Written, recorded, and produced by zakè and bvdub" – Bandcamp's band "zakè & bvdub" – two entries when MusicBrainz's credit of the release has both, the Bandcamp page is one of theirs (that one gets the page's link), or one is named alone in the text; "Simon & Garfunkel" (one artist in MusicBrainz) stays whole.
+- **"Photographic compositing"** (rule R133): photography, credited "photographic compositing".
+- **"This is ZD-050. zakedrone.com / bvdub.org"** (rule S623): a catalogue number and web addresses – left out.
+- **"Also available at:"** (rule S624): the shops below it ("🇬🇧 Juno Records") left out as the shop's.
+- **An edition's paragraph with credits** (rule S625): read sentence by sentence – the credits read, the shop's sentences left out.
+- **Tests:** cases awnorec3247 (smoke/t_works_more.py), erasure3247 (smoke/t_sources_bandcamp.py); the harness answers "work?artist=" with the relationships of the artists as MusicBrainz does (the works of the artist's recordings too) and "recording?work="; the older cases of large catalogues of recordings (artistworks, awstop3218, awstop3220) run with S621 off; t_ui_settings counts one request per artist.
 
 ### Import 3.246.0
 

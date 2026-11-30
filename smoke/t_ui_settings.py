@@ -284,7 +284,8 @@ def case_settings():
         n2 = len([1 for k, a, _ in H.BROWSES if a == TB])
         print('D) Anfragen an Test Band:', n0, '→ nach Neuladen', n1, '→ nach Leeren und Neuladen', n2, '|', stored_log, '| Treffer:', hit == [W4])
         print('   Menü:', count, '| Frage:', asked, '|', cleared)
-        results.append(n0 == 2 and n1 == 2 and n2 == 4 and len(stored_log) == 1 and 'Test Band: 1 work from the store' in stored_log[0]
+        results.append(n0 == 1 and n1 == 1 and n2 == 2 and len(stored_log) == 1  # ((3.247.0, S621) one request: the works, no recordings)
+                       and 'Test Band: 1 work from the store' in stored_log[0]
                        and hit == [W4] and '7 artists stored' in count and asked and 'of 7 artists' in asked[0] and cleared == ['Stored works cleared (7 artists)'])
         # E) switched off
         open_set(pg, 'works')

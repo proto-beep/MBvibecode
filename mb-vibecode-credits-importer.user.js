@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.246.0
+// @version      3.247.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.246.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.246.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.247.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.247.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.246.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.247.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2594,6 +2594,12 @@
       "matrix.worksPick.one": "{n} work",
       "matrix.worksPick.other": "{n} works",
       "works.viaLinked": "work of {name}",
+      "works.viaRecordedBy": "recorded by {name}",
+      "msg.artistWorksSlowW": "Comparing the tracks with the works of {name} takes a while: a large catalogue ({n} works, {done} read so far). It goes on in the background.",
+      "log.artistWorksSlowW": "Works of {name}: a large catalogue ({n} works, {done} read so far)",
+      "msg.artistWorksCappedW": "{name} has {n} works; only the first {max} were compared with the tracks.",
+      "log.artistWorksCappedW": "Works of {name}: {n} works, only the first {max} compared",
+      "settings.awMaxHintW": "Works (also those of their recordings)",
       "works.viaRecorded": "recorded by {name} (“{recording}”)",
       "works.viaComposer": "work of {name}, the composer of the track (similar title)",
       "works.viaTitleComposer": "work of {name} – the title names “{said}”",
@@ -6352,6 +6358,11 @@
     { id: 'S618', where: 'suppTipText, suppItemLine, suppBarHtml (chip dci-infotip), applySupplement (sp.taken), infoTipShow', note: 'Sources (3.245.0; collected item Z-SUPPTIP): the chip "✓ added" of an added source has a tooltip of its own (as S597: at once on hovering, on the keyboard\'s focus or a tap) with what came from it – of Wikipedia the articles read and the values of their infobox (recorded, studio, venue, producer, label, genres) –, what was taken over (each line: name, relationship, tracks), how many rows it confirmed, what still waits in its table, how many lines were not recognized. Switched off: no tooltip' },
     { id: 'S619', where: 'levelCopy, levelCopyAfter, evCopyLevel, levelCopyKey, levelCell, compact line (level-next), evLevelBtn, the menus of the levels (em-evlevel-pick, em-chiplevel)', note: 'Entries (3.245.0; collected item Z-LEVELCTRL): Ctrl + click (Mac: ⌘ + click) on a level leaves the row where it is and adds a copy on that level – in the compact line the next level the row can have (Skip left out), in the full row the level clicked, at the level of an event (by event) all its roles on the next level (a new event), in the menus of the levels the level clicked. The copy is a role of its own there (compared with MusicBrainz, its date, its tracks, staged with the others). A role the level has already (the same person, type and instrument) is not doubled; a level without such a relationship is said. Switched off: Ctrl + click is a click' },
     { id: 'S620', where: 'wikiEarlyStart, wikiInImport, wikiBackground, loadSupplement (pre, prio), lookupUrls (prio), loadRelease (the order of the background)', note: 'Import (3.246.0; collected item Z-ORDER): Wikipedia in the background (Z-WIKIBG) is read at the start of the import, beside the source (other servers – no time of MusicBrainz\'s queue), and compared within the import, before "Import complete": its names are looked up right after those of the source, ahead of the steps in the background (it waits for the reading at most 5 s, else after the import as before). With "⚡ Fast" the import does not wait: compared after it, still first. The background then: events, the works of the tracks, the sources of the other editions and the home studio, the works of the artists last. Switched off: Wikipedia read and compared after "Import complete", its look-ups behind those of the other steps – as until 3.245.0' },
+    { id: 'S621', where: 'loadArtistWorks (worksOnly), awDupPick, awCountLoad (S.awRecMine), matchArtistWorks (works.viaRecordedBy), runArtistWorks (messages), the settings (Works)', note: 'Works of the artists (3.247.0; collected item Z-AWNOREC): only MusicBrainz\'s list of an artist\'s works is read ("work?artist=", as the tab "Works" – it has the works of the artist\'s recordings too), with the relationships of the artists: a work this artist has a relationship to is "linked" (written, arranged …), any other "recorded by" (without the title of the recording); the recordings of the artist are not read any more (until 3.246.0 page by page after the works: "906 recordings, 100 read so far"). The limit of the setting and "a large catalogue" count works. Several works of exactly a track\'s title (S496, S538): of each, one request for its recordings – those by the release\'s artists and the artists read decide first, then how many MusicBrainz links. Switched off: the recordings read after the works, as until 3.246.0' },
+    { id: 'S622', where: 'TEXT.parse (namesScoped, bandPair), BANDCAMP.toRelease (bandPage, linkBand)', note: 'Texts (3.247.0; collected item Z-BANDSPLIT; S077, S489): the name of the release\'s artists that is a pair of artists, not a band ("Written, recorded, and produced by zakè and bvdub" – Bandcamp\'s band "zakè & bvdub") is two names when MusicBrainz\'s credit of the release has each part as an artist of its own, when the Bandcamp page is one part\'s ("zakè"), or when a part is named alone in the text ("design by zakè"; not as the start of a longer name: "Zakè Drone Recordings"); the page\'s link goes to the part whose page it is. A name MusicBrainz has as one artist ("Simon & Garfunkel") stays whole. Switched off: one entry "zakè & bvdub" with the page\'s link' },
+    { id: 'S623', where: 'TEXT.parse (webAddressesOnly)', note: 'Texts (3.247.0; collected item Z-THISIS): "This is ZD-050." – a catalogue number in a sentence of its own, with web addresses after it ("This is ZD-050. zakedrone.com / bvdub.org") – is left out as a catalogue number. Switched off: not recognized' },
+    { id: 'S624', where: 'TEXT.parse (shopLines: shopName)', note: 'Texts (3.247.0; collected item Z-ALSOAVAIL): the shops below "Also available at:" (also "Available from:", "Buy it at:") – a flag and a name of a few words ("🇬🇧 Juno Records", "🇬🇧 Norman Records") – are left out as the shop\'s, up to the next line of another kind. Switched off: these lines not recognized' },
+    { id: 'S625', where: 'TEXT.parse (shopLines: shopSentence)', note: 'Texts (3.247.0; collected item Z-PKGSENTENCES; S299, S463): a paragraph of a shop with credits in it ("180g black vinyl … Mixed and mastered by Brock Van Wey. Photographic compositing, layout, and design by zakè. Edition of 100.") is read sentence by sentence: the credits are read (a Bandcamp edition\'s text compared with the credits), the shop\'s sentences left out. Switched off: the whole paragraph left out as the shop\'s' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -10704,6 +10715,11 @@
 
     const isRole = (P, r) => P.isRoleKnown(r) || (P.typoMode && !!typoFix(P, r, 'r'));
 
+    /** [Z-THISIS] (3.247.0, S623) Only web addresses ("zakedrone.com / bvdub.org", "www.example.com"). */
+    const webAddressesOnly = (s) => {
+      const parts = String(s || '').trim().replace(/[.;]+$/, '').split(/\s+[\/|·•]\s+|\s*[,;]\s*|\s+(?:&|and)\s+/).map((x) => x.trim()).filter(Boolean);
+      return !!parts.length && parts.every((x) => /^(?:https?:\/\/)?(?:www\.)?[\p{L}\p{N}-]+(?:\.[\p{L}\p{N}-]+)*\.[a-z]{2,12}(?:\/\S*)?$/iu.test(x));
+    };
     const roleWord =(P, x) => cap(String(x || '').replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim());
 
     const isCompanyRole = (P, r) => P.isCompanyRoleKnown(r) || (P.typoMode && !!typoFix(P, r, 'c'));
@@ -10921,13 +10937,37 @@
      * before, a comma inside the brackets cut the name and the brackets were dropped); [S077] (3.43.0, review) a name of the release's
      * artists is never cut at its "&" or "and" ("Simon & Garfunkel", "Florence and the Machine"), nor is a part joined back to one.
      */
+    /**
+     * [Z-BANDSPLIT] (3.247.0, S622) The name of the release's artists that is a pair of artists, not a band of its own ("Written, recorded, and
+     * produced by zakè and bvdub" – Bandcamp's band "zakè & bvdub"): two names when MusicBrainz's credit of the release has each part as an
+     * artist of its own, when the Bandcamp page is one part's ("zakè"), or when a part is named alone in the text ("design by zakè"; not as
+     * the start of a longer name: "Zakè Drone Recordings"). A name MusicBrainz has as one artist ("Simon & Garfunkel") stays whole (S077).
+     */
+    const bandPair = (P, parts) => {
+      if (!ruleOn('S622') || !parts || parts.length < 2) return false;
+      // MusicBrainz has the pair as one artist ("Simon & Garfunkel" in the credit of the release): whole
+      const mb = (P.ctx0 && (P.ctx0.mbArtistNames || P.ctx0.artistNames)) || [];
+      if ([' & ', ' and ', ', ', ' + ', ' und ', ' et ', ' y '].some((s) => mb.some((n) => norm(n) === norm(parts.join(s))))) return false;
+      const keys = parts.map((x) => norm(x));
+      const own = new Set(P.artistNames.map((n) => norm(n)));
+      if (keys.every((k) => own.has(k))) return true;
+      const page = norm((P.ctx0 && P.ctx0.bandPage) || '');
+      if (page && keys.includes(page)) return true;
+      const text = String(P.text || '');
+      const count = (re) => (text.match(re) || []).length;
+      const wholeRe = new RegExp(parts.map(escRe).join('\\s*(?:&|and|und|et|y|,)\\s*'), 'giu');
+      // a part alone: not inside a longer name (a word with a capital right before or after it – "Zakè Drone Recordings")
+      const alone = (x) => [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}])${escRe(x)}(?![\\p{L}\\p{N}])`, 'giu'))]
+        .filter((m) => !/^\s+\p{Lu}/u.test(text.slice(m.index + m[0].length)) && !/\p{Lu}[\p{L}'’-]*\s$/u.test(text.slice(0, m.index))).length;
+      return parts.some((x) => alone(x) > count(wholeRe));
+    };
     const namesScoped = (P, side) => {
       const whole = clean(side).replace(/\s*\([^)]*\)$/, '');
       // ([Z-IZ-COMPJOINT] 3.222.0, S489) "Composition by Richard Maye and Devin Brahja Waldman" – the name of the release's artists, but each
       // part a person with a line of their own in the text ("Richard Maye - beats …", "Devin Brahja Waldman - saxophone …"): two names
       const ownLines = (x) => (P.allLines || []).some((l) => new RegExp(`^\\s*${escRe(x)}\\s*(?:[-–—:(]|\\s+-)`, 'u').test(String(l || '')));
-      const splitBand = ruleOn('S489') && whole && P.bandNames.has(norm(whole)) ? whole.split(/\s+(?:&|and|und|et|y)\s+|\s*,\s*/).map(clean).filter(Boolean) : [];
-      const bandApart = splitBand.length >= 2 && splitBand.every((x) => x.split(/\s+/).length >= 2 && ownLines(x));
+      const splitBand = (ruleOn('S489') || ruleOn('S622')) && whole && P.bandNames.has(norm(whole)) ? whole.split(/\s+(?:&|and|und|et|y)\s+|\s*,\s*/).map(clean).filter(Boolean) : [];
+      const bandApart = splitBand.length >= 2 && ((ruleOn('S489') && splitBand.every((x) => x.split(/\s+/).length >= 2 && ownLines(x))) || bandPair(P, splitBand));
       if (ruleOn('S077') && whole && P.bandNames.has(norm(whole)) && !bandApart) return [{ name: whole, scope: null }];
       if (bandApart) return splitBand.map((name) => ({ name, scope: null }));
       // commas, "&" and "and" inside brackets do not separate names
@@ -10943,6 +10983,8 @@
             const sep = [' & ', ' and ', ', ', ' und ', ' et ', ' y '].find((s) => P.bandNames.has(norm(seg.join(s))));
             // ([Z-IZ-COMPJOINT] 3.222.0, S489) each part a person with a line of their own: not joined
             if (sep && ruleOn('S489') && seg.every((x) => x.split(/\s+/).length >= 2 && ownLines(x))) break;
+            // ([Z-BANDSPLIT] 3.247.0, S622) a pair of artists, not a band: not joined
+            if (sep && bandPair(P, seg)) break;
             if (sep) {
               took = j - i;
               parts.push(seg.join(sep));
@@ -11088,6 +11130,14 @@
       const fmtLabelish = fmtAll.some((x) => FORMAT_LABEL_NAME.test(x[2]));
       const fmtKinds = new Set(fmtAll.map((x) => x[1].toLowerCase().replace(/s$/, '')));
       let prevShop = false; // ([Z-SHOPMORE] 3.194.0) the line above was the shop's
+      let availOpen = false; // ([Z-ALSOAVAIL] 3.247.0, S624) below "Also available at:"
+      // ([Z-ALSOAVAIL] 3.247.0, S624) a shop's name: flags before it, a few words with a capital, no "by", no colon
+      const shopName = (x) => /^(?:\p{Regional_Indicator}{2}\s*|\p{Extended_Pictographic}\uFE0F?\s*)*\p{Lu}[\p{L}\p{N}&'’.\- ]{1,40}$/u.test(x)
+        && x.replace(/^[^\p{L}]+/u, '').split(/\s+/).length <= 5 && !/\bby\b|[:：]/i.test(x) && !isRole(P, roleWord(P, x.replace(/^[^\p{L}]+/u, '')));
+      // ([Z-PKGSENTENCES] 3.247.0, S625) a sentence of a shop (made, sold, shipped, what a purchase includes)
+      const shopSentence = (x) => (SHOP_MADE.test(x) && SHOP_MADE_THING.test(x)) || SHOP_EDITION_SIZE.test(x) || SHOP_MORE_LINES.some((re) => re.test(x))
+        || SHOP_SELL_LINES.some((re) => re.test(x)) || SHOP_BLOCK_LINES.some((re) => re.test(x)) || SHOP_LINES.some((re) => re.test(x))
+        || LEFTOUT_LINES.some(([re, , r]) => leftOutOn(r) && re.test(x));
       const WEB_ONLY = /^\[?(?:https?:\/\/|www\.)?[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|de|uk|fr|es|it|nl|pl|jp|space|info|music|io|eu|be|at|ch|se|no|dk|fi)(?:\/\S*)?\]?(?:\(\S+\))?\s*$/i;
       const nextFull = (i) => { for (let k = i + 1; k < lines.length; k++) if (String(lines[k] || '').trim()) return String(lines[k]).trim(); return ''; };
       return lines.map((l0, li) => {
@@ -11096,6 +11146,34 @@
         if (!t) return l;
         const wasShop = prevShop;
         prevShop = false;
+        const b0 = t.replace(LEAD_MARK, '').replace(/^[-–•*]\s+/, '').trim();
+        // [Z-ALSOAVAIL] (3.247.0, S624) "Also available at:" and the shops below it ("🇬🇧 Juno Records", "🇬🇧 Norman Records"): no credits
+        if (ruleOn('S624')) {
+          if (/^(?:also\s+)?(?:available|buy\s+it|order\s+it|get\s+it)\s+(?:at|from|on|in|via|through)\s*:\s*$/i.test(b0)) {
+            availOpen = true;
+            P.ignored.push({ text: t, why: 'shop' });
+            prevShop = true;
+            return '';
+          }
+          if (availOpen && shopName(b0)) {
+            P.ignored.push({ text: t, why: 'shop' });
+            prevShop = true;
+            return '';
+          }
+          availOpen = false;
+        }
+        // [Z-PKGSENTENCES] (3.247.0, S625) a paragraph of a shop with credits in it ("180g black vinyl … Mixed and mastered by Brock Van Wey.
+        // Photographic compositing, layout, and design by zakè. Edition of 100."): its sentences apart – the credits read, the shop's left out
+        if (ruleOn('S625')) {
+          const sents = b0.split(/(?<=[.!?])\s+(?=\p{Lu})/u).map((x) => x.trim()).filter(Boolean);
+          const credit = (x) => /\bby\s+\p{L}/u.test(x);
+          const rest = sents.filter((x) => !credit(x)).join(' ');
+          // (the rest a shop's text as a whole – as S299 and the others read a paragraph)
+          if (sents.length >= 2 && sents.some(credit) && rest && shopSentence(rest)) {
+            P.ignored.push({ text: rest, why: 'shop' });
+            return sents.filter(credit).join('\n');
+          }
+        }
         // [Z-SHOPMORE] (3.194.0, S345) more of the shop's lines; a line just below one of them that goes on talking ("And I'm keeping two of
         // them for the CiS archive.") – no colon, no "by", no dash between a name and a role
         // [Z-BCWHAT] (3.194.0, S349) "Label:" with the label's website (on the line or below it): no credit
@@ -16483,6 +16561,16 @@
           P.ignored.push({ text: whole, why: 'catno' });
           continue;
         }
+        // [Z-THISIS] (3.247.0, S623) "This is ZD-050." – a catalogue number in a sentence of its own, web addresses after it
+        // ("zakedrone.com / bvdub.org"): no credit (web addresses alone: as before, "web")
+        if (ruleOn('S623')) {
+          const u = clean(unit);
+          const m = u.match(/^[Tt]his\s+(?:(?:release|album|record|edition|EP|LP)\s+)?is\s+([A-Z]{1,6}(?:\s*[-.]\s*|\s+)?\d{1,6}[A-Z]?)(?![\p{L}\p{N}])\s*[.!]?\s*(.*)$/u);
+          if (m && (!m[2] || webAddressesOnly(m[2]))) {
+            P.ignored.push({ text: whole, why: 'catnoNamed' });
+            continue;
+          }
+        }
         // [Z-BCGROSSMANN] (3.219.0, S462) "Catalog Number: DR 42126 LP", "Catalogue number: DR 21 CD" – a catalogue number named so, the release's
         // or another edition's: no credit
         if (ruleOn('S462') && /^\s*cat(?:alog(?:ue)?)?\.?\s*(?:number|no\.?|nr\.?|#)\s*[:.]?\s*[\p{L}\d][\p{L}\d .\/-]{0,28}$/iu.test(clean(unit)) && /\d/.test(unit)) {
@@ -18010,7 +18098,9 @@
       const titleNames = [...(ctx.titleNames || []), cur.title || '', ...tracks.map((t) => t.title)].filter(Boolean);
       // ([Z-CATNOLINE] 3.146.0, S249) a label's own page: its name a label of the release
       const labelNames = [...(ctx.labelNames || []), ...(band.own || !pageName ? [] : [pageName])];
-      const albumCtx = { ...ctx, labelNames, resolveTracks, resolveTitles, titleNames, trackCount: tracks.length, trackTitles: tracks.map((t) => t.title), artistNames: [...(ctx.artistNames || []), bandName], songsOk: tracks.length <= 1 };
+      // ([Z-BANDSPLIT] 3.247.0, S622) the page of one artist of a pair ("zakè" for "zakè & bvdub")
+      const bandPage = band.own && pageName && foldName(pageName) !== foldName(bandName) ? pageName : '';
+      const albumCtx = { ...ctx, labelNames, resolveTracks, resolveTitles, titleNames, trackCount: tracks.length, trackTitles: tracks.map((t) => t.title), artistNames: [...(ctx.artistNames || []), bandName], songsOk: tracks.length <= 1, bandPage, mbArtistNames: ctx.artistNames || [] };
       const album = TEXT.parse(cur.credits || '', albumCtx);
       const credits = [...album.credits];
       // [S058] (3.38.12) the other reading of lines whose order was not clear ("⇅")
@@ -18019,7 +18109,7 @@
       // [3.7.0] The "about" text is mostly prose: only its places ("recorded at Loft in Cologne, june 16/17 2018");
       // its dates are found in the notes like those of the credits
       // [3.22.0] and its areas ("recorded in Berlin")
-      const aboutRes = TEXT.parse(cur.about || '', { ...ctx, labelNames, resolveTracks, resolveTitles, titleNames, trackCount: tracks.length, trackTitles: tracks.map((t) => t.title), artistNames: [...(ctx.artistNames || []), bandName], songsOk: tracks.length <= 1 });
+      const aboutRes = TEXT.parse(cur.about || '', { ...ctx, labelNames, resolveTracks, resolveTitles, titleNames, trackCount: tracks.length, trackTitles: tracks.map((t) => t.title), artistNames: [...(ctx.artistNames || []), bandName], songsOk: tracks.length <= 1, bandPage, mbArtistNames: ctx.artistNames || [] });
       // [3.30.7] the members of the band from the "about" text too (S041); [S049] (3.32.6) every credit of it (collected item 115) –
       // marked as from there, left out with it; its lines not recognized are not listed (mostly prose)
       const aboutAll = ruleOn('S049');
@@ -18102,8 +18192,11 @@
       const aboutAt = cur.about ? (cur.credits ? cur.credits.length + 2 : 0) : null;
       // [rule 4] The band's own name links to its Bandcamp page (found in MB only with exactly this spelling); [3.22.1] not
       // the page of a label: the name is searched like any other, and the entry says whose page it is
-      const linkBand = (w) => (!band.url || w.name !== band.name ? w : band.own ? { ...w, id: band.url, links: [band.url] }
-        : { ...w, pageOf: { name: band.page, url: band.url } });
+      const linkBand = (w) => (!band.url ? w
+        // ([Z-BANDSPLIT] 3.247.0, S622) the artist of a pair whose page it is ("zakè" of "zakè & bvdub" on zakè's page): the page's link
+        : w.name !== band.name ? (ruleOn('S622') && bandPage && foldName(w.name) === foldName(bandPage) ? { ...w, id: band.url, links: [band.url] } : w)
+        : band.own && !(ruleOn('S622') && bandPage) ? { ...w, id: band.url, links: [band.url] }
+        : band.own ? w : { ...w, pageOf: { name: band.page, url: band.url } });
       // [Z-BCLBL] (3.118.0, S185) a company of the credits named as the label's own page ("© 2026 WEWANTSOUNDS" on wewantsounds.bandcamp.com,
       // a label's page): linked to it – MusicBrainz's label with that page is found by it (its spelling apart from case)
       const pageKey = (x) => String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
@@ -53473,15 +53566,21 @@
       : { name, works: new Map(), recordings: 0, total: 0, linked: 0, linkedRead: 0, capped: false, max };
     const at = (resume && resume.at) || { phase: 'linked', offset: 0 };
     const paused = (phase, offset) => (ruleOn('S456') && S.awPaused ? Object.assign(entry, { stopped: true, paused: true, at: { phase, offset } }) : null);
+    // [Z-AWNOREC] (3.247.0, S621) MusicBrainz's list of an artist's works ("work?artist=", the tab "Works") has the works of the artist's
+    // recordings too (find_by_artist: the works of the recordings with the artist in their credit and those related to the artist) – read
+    // with the relationships of the artists: "linked" when this artist has one, else "recorded"; no reading of the recordings
+    const worksOnly = ruleOn('S621');
+    if (worksOnly) entry.worksOnly = true;
     for (let offset = at.phase === 'linked' ? at.offset : max; offset < max; offset += 100) {
       // [3.18.0] the works matrix skipped (or "Not now"): stopped between two requests
       if (awResting()) return Object.assign(entry, { stopped: true });
       if (paused('linked', offset)) return entry;
-      const d = await mbWsIdle(`work?artist=${mbid}&inc=aliases&limit=100&offset=${offset}`);
+      const d = await mbWsIdle(`work?artist=${mbid}&inc=aliases${worksOnly ? '+artist-rels' : ''}&limit=100&offset=${offset}`);
       const list = (d && d.works) || [];
       // ([Z-WTS] 3.52.0: with its lyrics languages, for the suggestion of new works)
+      const viaOf = (w) => (!worksOnly || (w.relations || []).some((r) => r['target-type'] === 'artist' && r.artist && r.artist.id === mbid) ? 'linked' : 'recorded');
       list.forEach((w) => entry.works.set(w.id, { gid: w.id, title: w.title, aliases: (w.aliases || []).map((x) => x.name).filter(Boolean),
-        type: w.type || '', disambiguation: w.disambiguation || '', via: 'linked', languages: workLangs(w) }));
+        type: w.type || '', disambiguation: w.disambiguation || '', via: viaOf(w), languages: workLangs(w) }));
       entry.linkedRead += list.length;
       entry.linked = (d && d['work-count']) || entry.works.size;
       onPage(entry);
@@ -53489,6 +53588,8 @@
     }
     // [3.16.0] linked works beyond the limit were left out silently before
     if (entry.linked > entry.linkedRead) entry.capped = true;
+    // ([Z-AWNOREC] 3.247.0, S621) the works are all of it
+    if (worksOnly) return entry;
     const rest = max - entry.linkedRead;
     if (rest <= 0) {
       // the works took all of it: how many recordings there are, for the message
@@ -53562,7 +53663,8 @@
           if (!same && !similar) continue;
           const via = comp && comp.named ? tr('works.viaTitleComposer', { name: info.name, said: comp.names[comp.names.length - 1] })
             : similar ? tr('works.viaComposer', { name: info.name })
-            : tr(w.via === 'recorded' ? 'works.viaRecorded' : 'works.viaLinked', { name: info.name, recording: w.recording || '' });
+            // ([Z-AWNOREC] 3.247.0, S621) recorded – the title of the recording is not read any more
+            : tr(w.via === 'recorded' ? (w.recording ? 'works.viaRecorded' : 'works.viaRecordedBy') : 'works.viaLinked', { name: info.name, recording: w.recording || '' });
           const hit = found.get(w.gid) || { gid: w.gid, title: w.title, type: w.type, disambiguation: w.disambiguation, aliases: w.aliases, writerIds: [], writers: [], artistWork: true };
           // [Z-AWONEWORDING] (3.226.0, S539) whose works it was found among ("the only work of this title among the works of …")
           if (!hit.awArtist) hit.awArtist = info.name;
@@ -53887,6 +53989,12 @@
               S.awLong = true;
               renderWorksBackground();
             }
+            // ([Z-AWNOREC] 3.247.0, S621) a large catalogue of works
+            if (entry.worksOnly) {
+              showMessage('info', 'msg.artistWorksSlowW', { name: info.name, n: entry.linked, done: entry.linkedRead }, { aw: ruleOn('S466') });
+              log('info', 'artistWorksSlowW', { name: info.name, n: entry.linked, done: entry.linkedRead });
+              return;
+            }
             showMessage('info', 'msg.artistWorksSlow', { name: info.name, n: entry.total || entry.linked, done: entry.recordings }, { aw: ruleOn('S466') });
             log('info', 'artistWorksSlow', { name: info.name, n: entry.total || entry.linked, done: entry.recordings });
           }, part);
@@ -53907,8 +54015,9 @@
           awPut(awPack(mbid, e, e.readAt));
           if (e.works.size) log('info', 'artistWorks', { name: info.name, n: e.works.size });
           if (e.capped) {
-            showMessage('info', 'msg.artistWorksCapped', { name: info.name, n: e.linked + e.total, max: e.max });
-            log('warn', 'artistWorksCapped', { name: info.name, n: e.linked + e.total, max: e.max });
+            const k = e.worksOnly ? 'artistWorksCappedW' : 'artistWorksCapped'; // ([Z-AWNOREC] 3.247.0, S621) works only
+            showMessage('info', `msg.${k}`, { name: info.name, n: e.linked + e.total, max: e.max });
+            log('warn', k, { name: info.name, n: e.linked + e.total, max: e.max });
           }
         }
         if (matchArtistWorks() || suggestionChanged()) renderWorksBackground();
@@ -55899,6 +56008,26 @@
     const top1 = Math.max(...ex.map(writer));
     const byWriter = ex.filter((w) => writer(w) === top1);
     if (byWriter.length === 1 && top1) return { pick: byWriter[0], why: 'magic.why.dupWriter' };
+    // [Z-AWNOREC] (3.247.0, S621) the artists' recordings are not read any more: of each work tied, its recordings in MusicBrainz – those of
+    // the release's artists and the artists read first, then all of them (one request a work: awCountLoad)
+    if (ruleOn('S621')) {
+      const cnt = S.awRecCount || (S.awRecCount = new Map());
+      const missing = byWriter.filter((w) => !cnt.has(w.gid));
+      if (missing.length) {
+        missing.forEach((w) => awCountLoad(w.gid));
+        return { pending: true };
+      }
+      if (byWriter.some((w) => cnt.get(w.gid) === 'loading')) return { pending: true };
+      const mine = (w) => (S.awRecMine && S.awRecMine.get(w.gid)) || 0;
+      const bestM = Math.max(...byWriter.map(mine));
+      const topM = byWriter.filter((w) => mine(w) === bestM);
+      if (bestM > 0 && topM.length === 1) return { pick: topM[0], why: 'magic.why.dupRecs' };
+      const pool = bestM > 0 ? topM : byWriter;
+      const n = (w) => (typeof cnt.get(w.gid) === 'number' ? cnt.get(w.gid) : -1);
+      const most = Math.max(...pool.map(n));
+      const top2 = pool.filter((w) => n(w) === most);
+      return most > 0 && top2.length === 1 ? { pick: top2[0], why: 'magic.why.dupCount' } : null;
+    }
     const recs = (w) => w.awRecs || 0;
     const best = Math.max(...byWriter.map(recs));
     const top = byWriter.filter((w) => recs(w) === best);
@@ -55924,6 +56053,19 @@
     if (cnt.has(gid) || !MBID_RE.test(String(gid || ''))) return;
     cnt.set(gid, 'loading');
     const rel = S.release;
+    // [Z-AWNOREC] (3.247.0, S621) the recordings of the work with their artists – one request: how many there are (as the work's page says)
+    // and how many of the first 100 are by the release's artists or an artist whose works were read
+    if (ruleOn('S621')) {
+      const ours = new Set([...(S.releaseCredit || []).map((p) => p.mbid), ...(S.artistWorkTargets ? [...S.artistWorkTargets.keys()] : [])].filter(Boolean));
+      mbWs(`recording?work=${gid}&inc=artist-credits&limit=100`).then((d) => {
+        const list = (d && d.recordings) || [];
+        cnt.set(gid, Number((d && d['recording-count']) != null ? d['recording-count'] : list.length));
+        S.awRecMine = S.awRecMine || new Map();
+        S.awRecMine.set(gid, list.filter((r) => (r['artist-credit'] || []).some((c) => c && c.artist && ours.has(c.artist.id))).length);
+      }).catch((e) => { cnt.set(gid, -1); console.warn('[Credits-Importer]', e); })
+        .finally(() => { if (S.release === rel) { renderWorks(); refresh(); } });
+      return;
+    }
     mbWs(`work/${gid}?inc=recording-rels`).then((w) => {
       cnt.set(gid, new Set(((w && w.relations) || []).filter((r) => r['target-type'] === 'recording' && r.recording).map((r) => r.recording.id)).size);
     }).catch((e) => { cnt.set(gid, -1); console.warn('[Discogs-Credits]', e); })
@@ -67510,7 +67652,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         sh('lookups'),
         cb('data-set="aw-on"', S.awOn, tr('settings.awOn'), '', { def: true, hint: tr('settings.awOnHint') }),
         field(tr('settings.awMax'), `${num('awMax', awOff)} <span class="dci-sub" data-el="aw-cost">${esc(tr('settings.awCost', { req, sec: Math.round(req * 1.1) }))}</span>`,
-          { off: awOff, dflt: awDef('awMax'), hint: tr('settings.awMaxHint') }),
+          { off: awOff, dflt: awDef('awMax'), hint: tr(ruleOn('S621') ? 'settings.awMaxHintW' : 'settings.awMaxHint') }),
         field(tr('settings.awSlow'), `${num('awSlowSec', awOff)} ${esc(tr('settings.awSlowSec'))} ${num('awSlowN', awOff)} ${esc(tr('settings.awSlowN'))}`,
           { off: awOff, dflt: [awDef('awSlowSec')[0] || awDef('awSlowN')[0], `${AW_SETTINGS.awSlowSec.def} · ${AW_SETTINGS.awSlowN.def}`] }),
         field(tr('settings.awDays'), num('awDays', awOff), { off: awOff, dflt: awDef('awDays') }),

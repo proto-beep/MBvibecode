@@ -3178,7 +3178,7 @@ def case_awstop3220():
     results = []
 
     def open_page(p, off=()):
-        H.RULES_OFF = list(off)
+        H.RULES_OFF = list(off) + ['S621']  # ((3.247.0) a long reading of recordings: as until 3.246.0)
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
         ctx.add_init_script("localStorage.setItem('dci-aw-ask', '2'); localStorage.setItem('dci-mb-hits', '1');")
