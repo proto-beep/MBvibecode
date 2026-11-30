@@ -1685,7 +1685,8 @@ def case_levelclick():
             levels = [s0[0][1] if s0 else None for s0 in seq]
             tracks = pg.evaluate("(sel) => (document.querySelector(sel + ' .dci-em-cl[data-emev] .dci-cl-tracks') || {}).textContent", solo)
             print('A) Ebenen:', levels, '| Tooltip:', seq[0][0][2] if seq[0] else None, '| Skip am Platz:', skip_line, '| Tracks danach:', tracks)
-            results.append(levels == ['recording', 'release', 'skip', 'recording'] and seq[0][0][2].endswith('“Release”')
+            # ((3.245.0, S619) the hint of Ctrl/⌘ + click after it)
+            results.append(levels == ['recording', 'release', 'skip', 'recording'] and seq[0][0][2].split(' · ')[0].endswith('“Release”')
                            and skip_line and skip_line.startswith('① Skip') and seq[2][0][2].endswith('“Recording” again'))
             # B) the arranger: Work in the circle
             arr = sec_sel(pg, 'Arr Man')

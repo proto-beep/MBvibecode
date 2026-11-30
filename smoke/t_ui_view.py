@@ -310,7 +310,7 @@ def case_levels():
         levels = [x[0] for x in seq]
         print('B) Ebenen nacheinander:', levels)
         results.append(levels[:2] == ['recording', 'release'] and levels[-2:] == ['skip', 'recording'] and len(set(levels)) == len(levels) - 1
-                       and seq[0][2] == 'Level – a click switches to “Release”' and seq[0][3] == 'rgb(47, 109, 181)' and seq[0][6] == 'BUTTON'
+                       and seq[0][2].split(' · ')[0] == 'Level – a click switches to “Release”' and seq[0][3] == 'rgb(47, 109, 181)' and seq[0][6] == 'BUTTON'  # ((3.245.0, S619) the hint of Ctrl/⌘ + click after it)
                        # [3.32.0] the March days as their common month (D022)
                        and seq[0][5].endswith('· 2001-03') and seq[1][5].endswith('2001-06-05') and seq[1][3] == 'rgb(39, 121, 75)'
                        and seq[-1][5].endswith('· 2001-03') and seq[-2][5] == '' and all(x[7] for x in seq[1:]))

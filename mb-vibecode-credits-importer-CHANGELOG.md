@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-11-30 | 3.245.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
@@ -170,6 +171,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-11-30
+
+### Import 3.245.0
+
+**[unknown] without a credit, a picture's technique read, "＋ MB", what an added source brought, a second row on another level.**
+
+- **[unknown]** (rule S615): a person named only "Unknown Artist", "Unknown", "Anonymous", "Anon.", "Traditional" or "Trad." (Discogs: "Words By [18th Century Haiku] – Unknown Artist") is MusicBrainz's [unknown], [anonymous] or [traditional] at once, without a search; the form of a new work ("Add work", also of a suite) gives it no credit – until 3.244.0 "Unknown Artist" (staging left it out already).
+- **"Woodblock printing album artwork by RYOCK"** (rule S616): read on musicbrainz.org too – there "wood block" is an instrument, and the line was not recognized.
+- **"＋ MB"** (rule S617): "＋ Entry" is "＋" with the purple MB badge in every view ("Entry" in its tooltip), also in the slim head while the entries are scrolled down.
+- **What an added source brought** (rule S618): its chip "✓ added" has a tooltip – of Wikipedia the articles read and the values of their infobox, what was taken over, how many rows it confirmed, what still waits in its table, the lines not recognized.
+- **Ctrl/⌘ + click on a level** (rule S619): the row stays, a second row comes on that level (in the compact view: the next one) – as a role added there. Also the level of an event (all its roles) and the levels of the menus. A role the level has already is not doubled (said).
+- **Tests:** cases unknown3245 (smoke/t_works_matrix.py), woodblock3245 (smoke/t_sources_bandcamp.py, MusicBrainz's "wood block" in the harness), ui3245 (smoke/t_ui_head.py).
 
 ## 2026-11-29
 

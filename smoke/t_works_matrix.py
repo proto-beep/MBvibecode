@@ -2064,4 +2064,63 @@ def case_workperfdate3213():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_unknown3245():
+    """Credits Importer 3.245.0 (collected item Z-UNKNOWNARTIST, rule S615): Discogs "Words By [18th Century Haiku] – Unknown Artist" (Discogs's
+    artist 355, not linked in MusicBrainz) on track 3, which has no work yet.
+    A) The entry is MusicBrainz's [unknown] at once (no search); the log says so.
+    B) The form of the new work of track 3: [unknown] as lyricist – without a credit (until 3.244.0 "Unknown Artist").
+    C) S615 off: the entry is looked up by its name (not linked)."""
+    import urllib.parse
+    UNK = '125ec42a-7229-4250-afc5-e057484327fe'
+    orig = H.discogs_release
+
+    def rel():
+        d = orig()
+        d['tracklist'][2]['extraartists'] = d['tracklist'][2]['extraartists'] + [
+            {'name': 'Unknown Artist', 'anv': '', 'role': 'Words By [18th Century Haiku]', 'tracks': '', 'id': 355, 'join': ''}]
+        return d
+    H.discogs_release = rel
+    MAIN0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ENT = "(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Unknown Artist'); return a ? [a.status, a.mbid || '', a.mbName || ''] : null; })()"
+    results = []
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        pg.wait_for_timeout(1500)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = run(p)
+            a = pg.evaluate(ENT)
+            logl = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /special purpose artist .*no search/.test(t))")
+            print('A)', a, logl)
+            results.append(a == ['linked', UNK, '[unknown]'] and len(logl) == 1 and 'Unknown Artist' in logl[0])
+            pg.locator('tr[data-work="2"] [data-act=mx-newmenu]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('tr[data-work="2"] [data-act=work-create]').first.evaluate('b => b.click()')
+            H.wait_for(pg, "!!document.querySelector('[data-el=sub-frame]') && /work\\/create/.test(document.querySelector('[data-el=sub-frame]').src)", 20)
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(pg.evaluate("document.querySelector('[data-el=sub-frame]').src")).query)
+            rels = [(q.get(f'rels.{k}.target', [''])[0], q.get(f'rels.{k}.target_credit', [''])[0]) for k in range(8) if f'rels.{k}.target' in q]
+            print('B)', rels, errs)
+            results.append(any(t == UNK and c == '' for t, c in rels) and not errs)
+            b.close()
+            b, pg, errs = run(p, ['S615'])
+            c = pg.evaluate(ENT)
+            print('C)', c, errs)
+            results.append(bool(c) and c[0] != 'linked' and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = MAIN0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

@@ -2460,4 +2460,116 @@ def case_ui3244():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_ui3245():
+    """Credits Importer 3.245.0 (collected items Z-ENTRYMB, Z-SUPPTIP, Z-LEVELCTRL; rules S617 – S619).
+    A) "＋ MB": the word not shown, the badge shown; the entries scrolled down (the slim head): still there. S617 off: "＋ Entry", hidden then.
+    B) A text added as a source ("Mastered by New Masterer", "Bass: Bass Man"): its chip "✓ added" has a tooltip of its own – what waits in its
+       table (New Masterer), the rows it confirmed; after "Take over": "Taken over (1)".
+    C) Ctrl + click on the level of Bob Producer's row in the compact view: a second row on the next level, the first stays; again: no third row (said).
+       Ctrl + click on "Recording" of a row of the full view: a second row there.
+    D) S617 – S619 off: no tooltip at the chip; Ctrl + click is a click."""
+    MAIN0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    BTN = """(() => { const b = document.querySelector('[data-act=manual-open]'); if (!b) return null; const vis = (x) => !!x && getComputedStyle(x).display !== 'none' && x.offsetParent !== null;
+      return { btn: vis(b), word: vis(b.querySelector('.dci-me-word')), mb: vis(b.querySelector('.dci-me-mb')), shrunk: document.getElementById('dci-overlay').classList.contains('dci-shrunk') }; })()"""
+    SCROLL = "(y) => { document.querySelector('#dci-overlay [data-el=body]').scrollTop = y; }"
+    ROWS = "(name) => window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === name).map(r => [r.id, r.level, (r.types || [])[0] || ''])"
+    TIP = "(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden ? t.innerText : ''; })()"
+    TEXT = 'Mastered by New Masterer\nBass: Bass Man'
+    results = []
+    shrink0 = H.HEAD_SHRINK
+    H.HEAD_SHRINK = None  # (the slim head as the script has it)
+
+    def start(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = b.new_context(viewport={'width': 1300, 'height': 640})
+        H.install_routes(ctx)
+        H.add_mapping(ctx)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 15, 300)
+        if pg.evaluate("document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded')") == 'true':
+            pg.click('.dci-pools-head .dci-pools-fold')
+            pg.wait_for_timeout(300)
+        return b, pg, errs
+
+    def supp(pg):
+        H.open_supp(pg)
+        pg.click('[data-act=supp-text]'); pg.wait_for_timeout(300)
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=supp-text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: /.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+
+    def tip(pg):
+        pg.mouse.move(2, 2); pg.wait_for_timeout(150)
+        pg.hover('.dci-supp-on'); pg.wait_for_timeout(250)
+        return pg.evaluate(TIP)
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = start(p)
+            a0 = pg.evaluate(BTN)
+            pg.evaluate(SCROLL, 900); pg.wait_for_timeout(500)
+            a1 = pg.evaluate(BTN)
+            pg.evaluate(SCROLL, 0); pg.wait_for_timeout(300)
+            print('A)', a0, a1)
+            results.append(a0 == {'btn': True, 'word': False, 'mb': True, 'shrunk': False} and a1['btn'] and a1['mb'] and a1['shrunk'])
+            supp(pg)
+            t0 = tip(pg)
+            pg.click('[data-el=supp] [data-act=supp-apply]'); pg.wait_for_timeout(800)
+            t1 = tip(pg)
+            print('B)', repr(t0[:300]), '\n  ', repr(t1[:300]))
+            results.append(t0.startswith('From pasted text') and 'Waiting in its table (1)' in t0 and 'New Masterer' in t0 and 'Rows of the dashboard it confirmed: 1' in t0
+                           and 'Taken over (1)' in t1 and 'New Masterer' in t1 and 'Waiting in its table' not in t1)
+            pg.mouse.move(2, 2)
+            # C) the compact view
+            r0 = pg.evaluate(ROWS, 'Bob Producer')
+            pg.locator('#dci-overlay .dci-head [data-act=view-toggle]').evaluate('b => b.click()'); pg.wait_for_timeout(500)
+            lv = pg.locator(f'tr[data-row="{r0[0][0]}"] [data-act=level-next]')
+            lv.click(modifiers=['Control']); pg.wait_for_timeout(500)
+            r1 = pg.evaluate(ROWS, 'Bob Producer')
+            pg.locator(f'tr[data-row="{r0[0][0]}"] [data-act=level-next]').click(modifiers=['Control']); pg.wait_for_timeout(500)
+            r2 = pg.evaluate(ROWS, 'Bob Producer')
+            msg = pg.evaluate("[...document.querySelectorAll('#dci-overlay .dci-msgs')].map(x => x.textContent).join(' ')")
+            logl = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /once more on/.test(t))")
+            pg.locator('#dci-overlay .dci-head [data-act=view-toggle]').evaluate('b => b.click()'); pg.wait_for_timeout(500)
+            # a row of the full view with another level than its own (not Bob Producer's)
+            pick = pg.evaluate("""(skip) => { for (const tr of document.querySelectorAll('tr[data-row]')) { if (skip.includes(tr.dataset.row)) continue;
+              const b = [...tr.querySelectorAll('[data-act=level]')].find(x => x.getAttribute('aria-pressed') !== 'true' && x.dataset.level !== 'skip' && !x.disabled);
+              if (b) return [tr.dataset.row, b.dataset.level]; } return null; }""", [x[0] for x in r2])
+            who = pg.evaluate("(id) => { const r = window.__S.rows.find(x => x.id === id); return (window.__S.artists.get(r.artistKey) || {}).name; }", pick[0])
+            g0 = pg.evaluate(ROWS, who)
+            pg.locator(f'tr[data-row="{pick[0]}"] [data-act=level][data-level={pick[1]}]').click(modifiers=['Control']); pg.wait_for_timeout(500)
+            g1 = pg.evaluate(ROWS, who)
+            print('C)', r0, r1, r2, 'has this role' in msg, logl, '\n  ', g0, g1, errs)
+            results.append(len(r0) == 1 and len(r1) == 2 and r1[0] == r0[0] and r1[1][1] not in (r0[0][1], 'skip') and r2 == r1 and 'has this role' in msg and len(logl) == 1
+                           and len(g1) == len(g0) + 1 and any(x[0] not in [y[0] for y in g0] and x[1] == pick[1] for x in g1) and not errs)
+            b.close()
+            b, pg, errs = start(p, ['S617', 'S618', 'S619'])
+            d0 = pg.evaluate(BTN)
+            pg.evaluate(SCROLL, 900); pg.wait_for_timeout(500)
+            d1 = pg.evaluate(BTN)
+            pg.evaluate(SCROLL, 0); pg.wait_for_timeout(300)
+            supp(pg)
+            dt = pg.evaluate("document.querySelector('.dci-supp-on').tagName")
+            pick = pg.evaluate("""() => { for (const tr of document.querySelectorAll('tr[data-row]')) {
+              const b = [...tr.querySelectorAll('[data-act=level]')].find(x => x.getAttribute('aria-pressed') !== 'true' && x.dataset.level !== 'skip' && !x.disabled);
+              if (b) return [tr.dataset.row, b.dataset.level]; } return null; }""")
+            n0 = pg.evaluate("window.__S.rows.length")
+            pg.locator(f'tr[data-row="{pick[0]}"] [data-act=level][data-level={pick[1]}]').click(modifiers=['Control']); pg.wait_for_timeout(500)
+            g1 = [pg.evaluate("window.__S.rows.length"), pg.evaluate("(id) => window.__S.rows.find(x => x.id === id).level", pick[0])]
+            print('D)', d0, d1, dt, pick, n0, g1, errs)
+            results.append(d0['word'] and not d0['mb'] and not d1['btn'] and dt == 'SPAN' and g1 == [n0, pick[1]] and not errs)
+            b.close()
+    finally:
+        H.HEAD_SHRINK = shrink0
+        H.MAIN = MAIN0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
