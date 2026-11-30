@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-30 | 3.245.0 – 3.249.0 | – |
+| 2026-11-30 | 3.245.0 – 3.250.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
@@ -173,6 +173,20 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-30
+
+### Import 3.250.0
+
+**A place after a name, an area MusicBrainz lacks, additional musicians, tracks by their initials, C+P – the lines of "Sun" and Diles Que No Me Maten.**
+
+- **A place and its state after a name** (rule S637, table T070): "Engineered and mastered by George Bennett, The Gap, QLD" – the area The Gap (Queensland, Australia), engineered in and mastered in (until 3.249.0 "The Gap" and "QLD" were people).
+- **An area MusicBrainz does not have** (rule S638): the area it lies in after Wikidata as the first suggestion ("The Gap" → City of Brisbane), said at the suggestion.
+- **"Additional musicians on this album:"** (rule S639): a heading; the musicians below it additional on their instruments.
+- **A track by its initials** (rule S640): "(additional drummer on AOI)" – track 7, "Art of Invisibility"; **a bracket of roles with tracks** (rule S647): "Ann Lee (drums on track 5)"; "drummer", "guitarist", "bassist" … the instruments, without role credit (W009).
+- **"C+P All rights reserved by Dreamtime (Brisbane Psych Band) 2012"** (rule S641): ℗ and © of Dreamtime; a bracket after a name left out only when it says what the name is.
+- **An edition's words between stars** (rule S642), **"This is a Sam Giles Hand Made … Sleeve"** (rule S643: design, credited "sleeve"), **the things of an edition with catalogue numbers and the carriers of a shipping** (rule S644: the shop's, the numbers to the hint above the entries).
+- **"Producción - Hugo Quezada en Progreso Nacional"** (rule S645): producer, produced at.
+- **One role on several groups of tracks** (rule S646): "Captura de audio adicional en canciones 2 y 9 por A y B; en 6 por C y en 4 por D" – a line for each group.
+- **Tests:** case sun3250 (smoke/t_sources_bandcamp.py, the page in smoke/data/sun3250.json); the harness answers Wikidata's search of items (WD_SEARCH).
 
 ### Import 3.249.0
 

@@ -634,6 +634,8 @@ GROUP_RELEASES = {}
 # [3.214.0] (Z-RGSOURCES) more releases of the group in the browse of the release group, as MusicBrainz gives them (url-rels, labels, media)
 RG_BROWSE = []
 WD_ITEMS = {}
+# [3.250.0] (Z-AREAUP) Wikidata's search: text → [{'id': 'Q…', 'label': …, 'description': …}]
+WD_SEARCH = {}
 
 
 def ws_url(query):
@@ -1252,6 +1254,9 @@ def install_routes(ctx):
             return json_route(route, {'entities': {m.group(1): {'claims': claims, 'sitelinks': {k: {'title': t} for k, t in it.get('sitelinks', {}).items()}}}})
         if u.path == '/w/api.php':
             q = dict(urllib.parse.parse_qsl(u.query))
+            # [3.250.0] (Z-AREAUP) Wikidata's search of items: WD_SEARCH (text → [{'id', 'label', 'description'}])
+            if q.get('action') == 'wbsearchentities':
+                return json_route(route, {'search': WD_SEARCH.get(q.get('search', ''), [])})
             ents = {i: {'labels': {k: {'value': v} for k, v in WD_ITEMS.get(i, {}).get('labels', {}).items()}} for i in q.get('ids', '').split('|') if i}
             return json_route(route, {'entities': ents})
         return route.fulfill(status=404, body='', headers={'Access-Control-Allow-Origin': '*'})

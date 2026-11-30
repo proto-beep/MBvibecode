@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.249.0
+// @version      3.250.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.249.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.249.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.250.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.250.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.249.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.250.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -546,6 +546,8 @@
       "log.linkedSuggested": "{name}: in this release in MusicBrainz already – {list} (first among the suggestions, marked)",
       "log.webSuggested": "{name}: MusicBrainz artist with the web link from the text (only a suggestion): {list}",
       "log.regionSuggested": "{name}: a region – {area} suggested (T059)",
+      "log.areaUpSuggested": "{name} is not in MusicBrainz – {area}, the area it lies in (Wikidata), suggested (S638)",
+      "area.upFrom": "{name} is not in MusicBrainz: the area it lies in (Wikidata)",
       "match.nameSuggest": "Same name in MusicBrainz (a suggestion – check before assigning):",
       "match.linkSuggest": "Found via the {src} link, but spelled differently ({mb}) – a suggestion, check before assigning:",
       "match.nameUseTitle": "Assign this MusicBrainz entry",
@@ -6374,6 +6376,17 @@
     { id: 'S634', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs, sentenceAlt, TEXT.parse (shapeRes)', note: 'Texts (3.249.0; collected item Z-LANGTAGS; T069): the words of a sentence – "and", "by", "on" (tracks), the words for tracks, "the", "all", "except", "were", "additional" – are a table of the mapping file, each spelling with its language (y@es, e@it,pt, por@es,pt, canciones@es …; the search field filters "@es"), as the roles and instruments. A text reads the words of the languages it has – English and each language of its words of four letters or more that a table has ("Sintetizador", "canciones" → Spanish) –, so short words of one language ("e", "en", "da", "su", "em") do not read an English text. Switched off: every language for every text' },
     { id: 'S635', where: 'mapRole (ARR_OF_RE, ARR_AFTER_RE, ARR_FAMILY), TEXT.parse (shapes3248: arrLine)', note: 'Roles (3.249.0; collected item Z-ARREGLO; R051): the arrangement of instruments – "Arreglo de vientos", "Arreglos de cuerdas", "arrangement of winds", "string arrangements", "horn arrangement" – is arranged by with those instruments (the instrument arranger: wind instruments, strings, horn); "Arreglo de vientos y cuerdas" an arrangement of each (until 3.248.0 "Arreglo de vientos" was left out as a role of fantasy and "cuerdas" a row of its own). In another language a translation (no role credit). Switched off: as until 3.248.0' },
     { id: 'S636', where: 'TEXT.parse (shapes3248: twiceLine), INSTRUMENT_ALIASES', note: 'Instruments (3.249.0; collected item Z-INSTRWORDS): a word written once alone and once with the next word – "Guitarra y Drum Drummachine" – is the longer one (drum machine); "Drummachine", "drum-machine" are the drum machine, "Sinte" the synthesizer (credited "sinte"), "Delay" the effects (credited "delay"), "winds" the wind instruments (the last four words of the mapping file, INSTRUMENT_ALIASES). Switched off: "Drum Drummachine" not recognized' },
+    { id: 'S637', where: 'TEXT.parse (readClause: STATE_ABBR, stateOf)', note: 'Texts (3.250.0; collected item Z-PLACEAFTER; S028, T070): a place and the abbreviation of its state after a name – "Engineered and mastered by George Bennett, The Gap, QLD", "Mixed by Ann Lee, Brooklyn, NY" – is the area of each verb (engineered in, mastered in), its state written out ("Queensland, Australia"); the name is the person. Switched off: "The Gap" and "QLD" are people (as until 3.249.0)' },
+    { id: 'S638', where: 'suggestByName, areaUp', note: 'Areas (3.250.0; collected item Z-AREAUP; S028): an area MusicBrainz does not have – "The Gap" (Queensland, Australia) – gets the area it lies in as its first suggestion: Wikidata\'s item of the name whose description names the area after it ("suburb of Brisbane, Queensland, Australia"), then "located in" (P131) upwards, three steps at most, each looked up in MusicBrainz by its Wikidata link (City of Brisbane); the suggestion says why ("The Gap is not in MusicBrainz: the area it lies in"). Only a suggestion, as every area. Switched off: the search\'s own hits only' },
+    { id: 'S639', where: 'TEXT.parse (shapes3248: addHead), addCredit (P.addLines)', note: 'Texts (3.250.0; collected item Z-ADDHEAD): "Additional musicians on this album:" (also "Additional musicians:", "Additional personnel", "Músicos adicionales", "Musiciens additionnels", "Zusätzliche Musiker") is a heading, left out; the names below it, up to an empty line, are additional on their instruments and voices (not on other roles). Switched off: the heading not recognized, the musicians without the attribute' },
+    { id: 'S640', where: 'TEXT.parse (shapes3248: initLine)', note: 'Texts (3.250.0; collected item Z-TRACKINITIALS): a track named by the initials of its title – "Henry Bennett (additional drummer on AOI)" on "Art of Invisibility" – is that track, when exactly one title has them (not CD, LP, EP, UK, US …). Switched off: the line not recognized' },
+    { id: 'S641', where: 'TEXT.parse (coverLines3223)', note: 'Texts (3.250.0; collected item Z-CPLETTERS; S512, T033): "C+P All rights reserved by Dreamtime (Brisbane Psych Band) 2012" – the letters C and P (also "P & C", "(C)(P)") are © and ℗, "all rights reserved by" names the holder: ℗ and © 2012 Dreamtime. A bracket after the name is left out only when it says what the name is (band, group, duo, collective, ensemble …) – any other stays with the name (it may say more). Switched off: not recognized' },
+    { id: 'S642', where: 'TEXT.parse (shopLines: SHOUT_EDITION)', note: 'Texts (3.250.0; collected item Z-SHOUTEDITION): an edition\'s words between stars – "***EXTREMELY LIMITED EDITION*** ***100 COPIES*** ***ONLY 30 IN AUSTRALIA***" – are left out as the edition\'s. Switched off: not recognized' },
+    { id: 'S643', where: 'TEXT.parse (shopLines, coverLines3223: HANDMADE_BY2)', note: 'Texts (3.250.0; collected item Z-HANDMADE3; S513): "This is a Sam Giles Hand Made Vinyl Replica Sleeve (Gatefold with insert) …" – "This is a" before the name and "Hand Made" in two words – is the design of Sam Giles, credited "sleeve", as "Sam Giles Gatefold Handmade CD sleeve" (S513). Switched off: left out as prose' },
+    { id: 'S644', where: 'TEXT.parse (shopLines: PKG_THING_WORD, SHIP_CARRIERS), labelHintHtml (S249)', note: 'Texts (3.250.0; collected item Z-PKGSHOP2): the things of an edition with its catalogue numbers – "ORANGE vinyl + gatefold insert Free mp3 download card. COMAL002 MR003" – are the shop\'s, the catalogue numbers go to the hint above the entries when MusicBrainz has another or none (S249); shipping by carriers – "Para opciones de Fedex, UPS, DHL, etc. manda nos mensaje directo para hacer el upgrade." – the shop\'s. The heading of a medium ("CD 1", "LP 2") is none. Switched off: not recognized' },
+    { id: 'S645', where: 'TEXT.parse (shapes3248: atPlaceLine)', note: 'Texts (3.250.0; collected item Z-ROLEATPLACE): "Role - Name at/en Place" – "Producción - Hugo Quezada en Progreso Nacional", "Producer - Hugo Quezada at Progreso Nacional" – is read as "Produced by Hugo Quezada at Progreso Nacional": the person, and the place of that role (produced at); for production, mix, mastering, recording, engineering and remix. Switched off: "Hugo Quezada en Progreso Nacional" one name, or not recognized' },
+    { id: 'S646', where: 'TEXT.parse (shapes3248: segLines, foreignLines)', note: 'Texts (3.250.0; collected item Z-ADDLREC; S633): one role on several groups of tracks, each by other names – "Captura de audio adicional en canciones 2 y 9 por Santiago Mijares y Patricio Mijares; en 6 por Eduardo Hernandez Saucedo y en 4 por" / "Rogelio the IIIrd.", "Additional recording on tracks 2 and 9 by A and B; on 6 by C and on 4 by D" – is a line of each group ("Tracks 2, 9: additional recording by Santiago Mijares and Patricio Mijares"); a line ending with "by"/"por" is read with the next. Switched off: not recognized' },
+    { id: 'S647', where: 'TEXT.parse (shapes3248), INSTRUMENT_ALIASES', note: 'Texts (3.250.0; collected item Z-TRACKINITIALS): a bracket of roles with their tracks after a name – "Henry Bennett (additional drummer on tracks 7)", "Ann Lee (drums on track 5)" – is that person\'s roles on those tracks; the players are their instruments: drummer (drums), guitarist, bassist, pianist, percussionist, saxophonist, keyboardist, violinist, cellist, trumpeter, flautist, organist, harpist, clarinetist, trombonist, accordionist, banjoist, mandolinist (INSTRUMENT_ALIASES). Switched off: the bracket not recognized' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -6927,6 +6940,8 @@
       show: () => ({ pairs: ROLE_TERMS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T069', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs', note: 'Texts (3.249.0; S634): the words of a sentence by language – "and" (y, und, et, e), "by" (por, von, par, da), "on" for tracks (en, auf, sur, su, em), the words for tracks (canciones, Stücke, morceaux, brani, faixas …), "the", "all" (todas las, alle, tous les …), "except", "were" (fueron, wurden, ont été …), "additional" (adicional, zusätzlich …): each spelling with its language (word@es, word@it,pt; the search field filters "@es"); a spelling without accents counts too',
       show: () => ({ pairs: SENTENCE_WORDS.map(([kind, cell]) => [kind, cell.split(/\s*;\s*/).join(' · ')]) }) },
+    { id: 'T070', where: 'STATE_ABBR, stateOf', note: 'Texts (3.250.0; S637): the abbreviations of the states of Australia, Canada and the United States after a place ("The Gap, QLD", "Brooklyn, NY") with the area each stands for ("Queensland, Australia"); "WA" (Western Australia or Washington) stays as written',
+      show: () => ({ pairs: (STATE_ABBR || []).map(([a, b]) => [a, b || '–']) }) },
     { id: 'T040', where: 'ART_TASKS, ART_TASK_INDEX, splitArtTasks', note: 'All sources (3.28.2): the tasks of an artwork credit that "and" (og, och, und, et, y, &, +) joins, with the role each becomes (S033)',
       show: () => ({ pairs: ART_TASKS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T044', where: 'COMPANY_FORM, withoutCompanyForm, suggestByName', note: 'All sources (3.30.9): the legal form at the end of a company\'s name (Oy, AB, AS, ApS, Ltd, GmbH, KG, Inc., LLC, Corp., S.A., S.L., S.r.l., B.V., N.V., Pty …): a name without a link is also searched without it – "TUM Records Oy" offers TUM Records Oy and TUM Records',
@@ -7384,6 +7399,14 @@
   const TEXT_FIELD_KINDS = MAP.TEXT_FIELD_KINDS;
   // [T059] (3.39.2) regions read as an area in any case (✎)
   const TEXT_REGIONS = MAP.TEXT_REGIONS;
+  // [Z-PLACEAFTER] (3.250.0, S637, T070) the abbreviations of the states of Australia, Canada and the United States ("QLD", "NY") with the
+  // area each stands for ("Queensland, Australia"); one of two countries ("WA": Western Australia or Washington) stays as written
+  const STATE_ABBR = MAP.STATE_ABBR;
+  const stateOf = (x) => {
+    const t = String(x || '').trim().replace(/\.$/, '');
+    const hit = /^[A-Z]{2,3}$/.test(t) ? (STATE_ABBR || []).find(([a]) => a === t) : null;
+    return hit ? hit[1] || t : '';
+  };
   /** [Z-RG] (3.40.5) The region of T059 of a name, however written: [region, the area it lies in ('' unknown)], or null. */
   const regionOf = (name) => (TEXT_REGIONS || []).map((x) => (Array.isArray(x) ? x : [String(x), ''])).find(([r]) => norm(r) === norm(name)) || null;
   const isSoftware = (x) => { const k = norm(x).replace(/\s*\/\s*/g, '/'); return TEXT_SOFTWARE.some((w) => norm(w).replace(/\s*\/\s*/g, '/') === k); };
@@ -8171,6 +8194,17 @@
   // ([Z-HANDMADE2] 3.224.0, S530) "Limited Sam Giles edition of 75 handmade mini-LP CDR": the name of a limited edition made by hand – its
   // design, credited "sleeve"
   const HANDMADE_ED_BY = /^(?:[Ll]imited|LIMITED|[Ss]pecial|[Dd]eluxe)\s+(\p{Lu}\p{Ll}[\p{L}'’.-]*(?:\s+\p{Lu}\p{Ll}[\p{L}'’.-]*){1,2}?)\s+(?:[Ee]dition|EDITION)\b.*\b(?:[Hh]and-?[Mm]ade|HANDMADE)\b/u;
+  // [Z-HANDMADE3] (3.250.0, S643) also "This is a Sam Giles Hand Made Vinyl Replica Sleeve (Gatefold with insert) …" – "This is a" before the
+  // name, "Hand Made" in two words
+  const HANDMADE_BY2 = /^(?:[Tt]his\s+is\s+an?\s+)?(\p{Lu}\p{Ll}[\p{L}'’.-]*(?:\s+\p{Lu}\p{Ll}[\p{L}'’.-]*){1,2}?)\s+(?:\p{L}+\s+){0,3}(?:[Hh]and-?[Mm]ade|[Hh]and\s+[Mm]ade|HANDMADE|HAND\s+MADE)\s+(?:\p{L}+\s+){0,2}([Ss]leeve|[Cc]over|[Bb]ox|[Cc]ase|[Jj]acket|[Pp]ackaging)s?\b/u;
+  // [Z-SHOUTEDITION] (3.250.0, S642) the words of an edition between stars ("***EXTREMELY LIMITED EDITION***", "***100 COPIES***", "***ONLY 30
+  // IN AUSTRALIA***")
+  const SHOUT_EDITION = /^(?:(?:extremely|very|super|ultra|strictly|highly)\s+)?(?:limited(?:\s+(?:edition|run|pressing))?|(?:special|first|1st|second|2nd|numbered)\s+(?:edition|pressing)|edition\s+of\s+\d+|\d+\s+(?:copies|made|pressed|units|pieces|only)|only\s+\d+(?:\s+(?:copies|left|made|available|pressed))?(?:\s+(?:in|for|to)\s+[\p{L} ]{2,30})?|sold\s+out|pre-?order(?:\s+now)?|(?:hand-?)?numbered|exclusive|out\s+now|in\s+stock|last\s+copies|few\s+left|new)$/iu;
+  // [Z-PKGSHOP2] (3.250.0, S644) the things an edition has ("ORANGE vinyl + gatefold insert Free mp3 download card"); the carriers of a
+  // shipping ("Fedex, UPS, DHL")
+  const PKG_THING_WORD = /^(?:\d+\s*(?:g|gr|gram|"|”|inch|in)?|red|orange|yellow|green|blue|purple|violet|pink|black|white|clear|transparent|splatter|marbled?|colou?red|smoke|smoky|gold|golden|silver|grey|gray|translucent|opaque|swirl|half|vinyl|vinilo|lp|lps|ep|cd|cds|cdr|tape|tapes|cassette|cassettes|gatefold|insert|inserts|inner|sleeve|sleeves|jacket|download|downloads|card|cards|code|codes|free|mp3|flac|wav|digital|poster|posters|lyric|lyrics|sheet|sheets|booklet|obi|sticker|stickers|printed|print|full|colou?r|with|and|plus|incl|includes?|including|a|an|the|of|on|edition|limited|numbered|hand-?numbered|copies|x)$/i;
+  const PKG_THING_CORE = /^(?:vinyl|vinilo|lp|lps|ep|cd|cds|cdr|tape|tapes|cassette|cassettes|gatefold|insert|inserts|sleeve|sleeves|jacket|download|downloads|card|cards|poster|posters|booklet|obi|sticker|stickers)$/i;
+  const SHIP_CARRIERS = /\b(?:FedEx|Fedex|FEDEX|UPS|DHL|USPS|TNT|GLS|DPD)\b/g;
   const HANDMADE_BY = /^(\p{Lu}\p{Ll}[\p{L}'’.-]*(?:\s+\p{Lu}\p{Ll}[\p{L}'’.-]*){1,2}?)\s+(?:\p{L}+\s+){0,3}(?:[Hh]and-?[Mm]ade|HANDMADE)\s+(?:\p{L}+\s+){0,2}([Ss]leeve|[Cc]over|[Bb]ox|[Cc]ase|[Jj]acket|[Pp]ackaging)s?\b/u;
   const SHOP_MADE_THING = /\b(?:cassettes?|tapes?|vinyl|cds?|lps?|covers?|sleeves?|j-?cards?|inlays?|copies)\b/i;
   const REVIEW_NOT_SOURCE = /^(?:cd|lp|dvd|sacd|ep|disc|side|track|tracks|vol|bonus|remaster(?:ed)?|recorded|live)\b|\d:\d|\s[–—-]\s|:/i;
@@ -10820,6 +10854,11 @@
         if (P.curLine && !P.unrecognized.includes(P.curLine) && !P.unrecognized.includes(P.line0)) P.unrecognized.push(P.line0 || P.curLine);
         return false;
       }
+      // [Z-ADDHEAD] (3.250.0, S639) a name below "Additional musicians on this album:": additional on its instruments and voices
+      if (ruleOn('S639') && P.addLines && P.addLines.size && P.addLines.has(P.line0) && !/\badditional\b/i.test(String(role0)) && playable(P, role0)) {
+        const pa = parseRoleNotation(role0)[0];
+        if (pa) role0 = `${pa.base} [${[...pa.mods, 'Additional'].join(', ')}]`;
+      }
       // [Z-AMPNAME] (3.216.0, S445) a name that begins with "&", "+" or "and" is none: the line not recognized
       if (ruleOn('S445') && /^\s*(?:&|\+|and\s)/i.test(String(name || ''))) {
         if (P.curLine && !P.unrecognized.includes(P.curLine)) P.unrecognized.push(P.curLine);
@@ -11255,6 +11294,40 @@
             return sents.filter(credit).join('\n');
           }
         }
+        // [Z-SHOUTEDITION] (3.250.0, S642) an edition's words between stars – "***EXTREMELY LIMITED EDITION*** ***100 COPIES*** ***ONLY 30 IN
+        // AUSTRALIA***": left out as the edition's
+        if (ruleOn('S642') && /[*#!~=]{2,}/.test(b0)) {
+          const parts = b0.split(/[*#!~=]{2,}/).map((x) => x.trim()).filter(Boolean);
+          if (parts.length && parts.every((x) => SHOUT_EDITION.test(x))) {
+            P.ignored.push({ text: t, why: 'edition' });
+            prevShop = true;
+            return '';
+          }
+        }
+        // [Z-PKGSHOP2] (3.250.0, S644) the things of an edition and its catalogue numbers – "ORANGE vinyl + gatefold insert Free mp3 download card.
+        // COMAL002 MR003": the shop's, the numbers to the hint of S249 (MusicBrainz has another or none); shipping by carriers – "Para opciones de
+        // Fedex, UPS, DHL, etc. manda nos mensaje directo para hacer el upgrade.": the shop's
+        if (ruleOn('S644') && !/\bby\s+\p{Lu}/u.test(b0)) {
+          const cm = b0.match(/^(.*?)[.\s]+((?:[A-Z]{2,8}[-\s]?\d{2,5}[A-Z]?)(?:\s+[A-Z]{2,8}[-\s]?\d{2,5}[A-Z]?){0,3})\.?$/u);
+          const things = (cm ? cm[1] : b0).replace(/[.!]+$/, '').split(/[\s,+&/]+/).filter(Boolean);
+          // ((review) a thing among them – a barcode "5 060179 090115" is none; two words besides numbers – the heading of a medium "CD 1" is none)
+          if (things.filter((w) => !/^\d+$/.test(w)).length >= 2 && things.every((w) => PKG_THING_WORD.test(w)) && things.some((w) => PKG_THING_CORE.test(w))) {
+            P.ignored.push({ text: cm ? cm[1].trim() : t, why: 'shop' });
+            if (cm) {
+              cm[2].split(/\s+(?=[A-Z]{2,8}[-\s]?\d)/u).forEach((c) => {
+                const known = P.catKeys.includes(P.catKey(c));
+                P.ignored.push({ text: c, why: known ? 'catno' : 'catnoNew', catno: c, mb: ((P.ctx0 && P.ctx0.catnos) || []).join(', ') || '–' });
+              });
+            }
+            prevShop = true;
+            return '';
+          }
+          if ((b0.match(SHIP_CARRIERS) || []).length >= 2 && !/:\s*\p{Lu}/u.test(b0)) {
+            P.ignored.push({ text: t, why: 'shop' });
+            prevShop = true;
+            return '';
+          }
+        }
         // [Z-SHOPMORE] (3.194.0, S345) more of the shop's lines; a line just below one of them that goes on talking ("And I'm keeping two of
         // them for the CiS archive.") – no colon, no "by", no dash between a name and a role
         // [Z-BCWHAT] (3.194.0, S349) "Label:" with the label's website (on the line or below it): no credit
@@ -11268,7 +11341,7 @@
         if (ruleOn('S345')) {
           const b = t.replace(LEAD_MARK, '').replace(/^[-–•*]\s+/, '').trim();
           // ([Z-DT-HANDMADE] 3.223.0, S513) a name before a handmade package ("Sam Giles Gatefold Handmade CD sleeve …") is its designer
-          const made = SHOP_MADE.test(b) && SHOP_MADE_THING.test(b) && !/\bby\s+\p{Lu}/u.test(b) && !(ruleOn('S513') && HANDMADE_BY.test(b)) && !(ruleOn('S530') && HANDMADE_ED_BY.test(b));
+          const made = SHOP_MADE.test(b) && SHOP_MADE_THING.test(b) && !/\bby\s+\p{Lu}/u.test(b) && !(ruleOn('S513') && HANDMADE_BY.test(b)) && !(ruleOn('S643') && HANDMADE_BY2.test(b)) && !(ruleOn('S530') && HANDMADE_ED_BY.test(b));
           const goesOn = wasShop && /^(?:and|but|so|also|plus|which|that)\b|\b(?:I['’]m|I\s+am|I['’]ll|we['’]re|we\s+are|we['’]ll|our|my)\b/i.test(b) && !/:|\sby\s|\s[–—-]\s/.test(b);
           // (a credit after it – "…, cover art by Jane Doe" – keeps the line for the reader)
           // ([3.222.0] S485) more lines of a shop, an edition or a package – each with its reason
@@ -12607,6 +12680,8 @@
         tracks: new RegExp(String.raw`(^|.)\b(${prep})\s+${art}(${trk}\s+)?(${nums})(?=\s*(?:[.,;:)]|$)|\s+(?:${and}|&)\s+\p{L})`, 'giu'),
         all: new RegExp(String.raw`\s*\b${prep}\s+${all}\s+${trk}\b(?!\s+(?:${sentenceAlt('except', langs)}))`, 'giu'),
         notName: new RegExp(String.raw`^(?:${prep}\s+|in\s+)?${art}(?:(?:${trk}\s*)?${nums}|${all}\s+${trk})\.?$`, 'iu'),
+        // ([3.250.0] S646: the parts, for a sentence of several groups of tracks)
+        src: { prep, art, trk, nums, and },
       };
       SHAPE_CACHE.set(key, res);
       return res;
@@ -12725,31 +12800,130 @@
         const names = m[3].replace(new RegExp(String.raw`\s+(?:${andAlt})\s+`, 'giu'), ' and ');
         return `${sm ? 'All songs were ' : ''}${phrase} by ${names}`.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
       };
-      const ENDBY = byx ? new RegExp(String.raw`\s(?:${byx})\s*$`, 'iu') : null;
+      // S646: one role on several groups of tracks, each by other names – "Captura de audio adicional en canciones 2 y 9 por A y B; en 6 por C y
+      // en 4 por D", "Additional recording on tracks 2 and 9 by A and B; on 6 by C and on 4 by D": one line each group ("Tracks 2, 9: additional
+      // recording by A and B")
+      const segLines = (t0) => {
+        if (!ruleOn('S646')) return null;
+        const src = shapeRes(P).src;
+        const BYA = sentenceAlt('by', L);
+        const SEGNC = String.raw`(?:${src.prep})\s+${src.art}(?:${src.trk}\s+)?\d{1,2}(?:\s*(?:,|&|\+|[–-]|\b(?:${src.and})\b)\s*\d{1,2})*\s+(?:${BYA})\s`;
+        const SEG = String.raw`(?:${src.prep})\s+${src.art}(?:${src.trk}\s+)?(${src.nums})\s+(?:${BYA})\s+`;
+        const m = String(t0).match(new RegExp(String.raw`^(.*?\S)\s+${SEG}(.+)$`, 'iu'));
+        if (!m || !new RegExp(SEGNC, 'iu').test(m[3])) return null;
+        // the role: English as written, another language by the table of roles ("Captura de audio adicional" – additional recording)
+        const r0 = clean(m[1]);
+        let role = isRole(P, cap(r0)) || isRole(P, `${cap(r0)} By`) ? r0 : '';
+        if (!role) {
+          let t = termOf(r0, '');
+          let mod = '';
+          const ws = r0.split(/\s+/);
+          if (!t && ws.length >= 2 && /^\p{Ll}/u.test(ws[ws.length - 1])) {
+            t = termOf(ws.slice(0, -1).join(' '), '');
+            mod = ws[ws.length - 1];
+          }
+          if (!t || !SENT_VERB[t.term]) return null;
+          role = `${mod ? `${ADDS.test(mod) ? 'additional' : mod} ` : ''}${(mod && SENT_NOUN[t.term]) || SENT_VERB[t.term]}`;
+        }
+        const groups = [{ nums: m[2], names: '' }];
+        const parts = m[3].split(new RegExp(String.raw`\s*[;,]?\s*(?:\b(?:${src.and})\s+)?(?=${SEGNC})`, 'iu'));
+        groups[0].names = parts[0];
+        for (const p of parts.slice(1)) {
+          const g = p.match(new RegExp(String.raw`^${SEG}(.+)$`, 'iu'));
+          if (!g) return null;
+          groups.push({ nums: g[1], names: g[2] });
+        }
+        const numList = (x) => x.split(new RegExp(String.raw`\s*(?:,|&|\+|\b(?:${src.and})\b)\s*`, 'iu')).map((y) => y.trim()).filter(Boolean).join(', ');
+        const nameList = (x) => clean(x.replace(/[;,]\s*$/, '')).replace(new RegExp(String.raw`\s+(?:${andAlt})\s+`, 'giu'), ' and ');
+        if (groups.some((g) => !nameList(g.names))) return null;
+        return groups.map((g) => `Tracks ${numList(g.nums)}: ${role} by ${nameList(g.names)}`);
+      };
+      const ENDBY = new RegExp(String.raw`\s(?:${sentenceAlt('by', L)})\s*$`, 'iu');
+      const ENDBYX = byx ? new RegExp(String.raw`\s(?:${byx})\s*$`, 'iu') : null;
       const foreignLines = (ls) => {
         const out0 = [];
         for (let i = 0; i < ls.length; i++) {
           const l = ls[i];
           const t = String(l).trim();
-          // (a line that ends with "por": read with the next line, as S316 does in English)
-          if (ENDBY && ENDBY.test(t) && i + 1 < ls.length && clean(String(ls[i + 1])) && !/:/.test(String(ls[i + 1]))) {
-            const tr2 = foreignBy(`${t} ${String(ls[i + 1]).trim()}`);
-            if (tr2) {
-              out0.push(shaped(tr2, l));
+          // (a line that ends with "por" – or with "by" before more groups of tracks: read with the next line, as S316 does in English)
+          if (ENDBY.test(t) && i + 1 < ls.length && clean(String(ls[i + 1])) && !/:/.test(String(ls[i + 1]))) {
+            const both = `${t} ${String(ls[i + 1]).trim()}`;
+            const sl2 = segLines(both);
+            const tr2 = sl2 ? null : ruleOn('S633') && ENDBYX && ENDBYX.test(t) ? foreignBy(both) : null;
+            if (sl2 || tr2) {
+              (sl2 || [tr2]).forEach((x) => out0.push(shaped(x, l)));
               i++;
               continue;
             }
           }
-          const tr1 = foreignBy(t);
+          const sl1 = segLines(t);
+          if (sl1) {
+            sl1.forEach((x) => out0.push(shaped(x, l)));
+            continue;
+          }
+          const tr1 = ruleOn('S633') ? foreignBy(t) : null;
           out0.push(tr1 ? shaped(tr1, l) : l);
         }
         return out0;
       };
+      // S639: "Additional musicians on this album:" – a heading; the lines below it (up to an empty line) additional on their instruments and
+      // voices (addCredit, P.addLines)
+      const ADD_HEAD = new RegExp(String.raw`^(?:(?:${sentenceAlt('additional', L)})\s+(?:musicians?|players?|personnel|musiker(?:innen)?|músicos|musiciens|musicisti)|(?:músicos|musiciens|musicisti|musicians)\s+(?:${sentenceAlt('additional', L)}))(?:\s+(?:on|in|en|auf|sur|su|em|for)\s+(?:this|the|este|el|diesem|dem|cet|ce|le|questo|esse)\s+(?:album|record|release|disco|álbum|platte|disque|lp|cd))?\s*:?\s*$`, 'iu');
+      const addHead = (ls) => {
+        const out0 = [];
+        let open = false;
+        for (const l of ls) {
+          const t = String(l).trim();
+          if (ADD_HEAD.test(t)) {
+            P.ignored.push({ text: String(P.rawOf.get(l) || l).trim(), why: 'heading' });
+            open = true;
+            continue;
+          }
+          if (!t) open = false;
+          else if (open) P.addLines.add(String(P.rawOf.get(l) || l).trim());
+          out0.push(l);
+        }
+        return out0;
+      };
+      // S640: "(additional drummer on AOI)" – a track named by the initials of its title ("Art Of Invisibility"): "on tracks 7"
+      const titles = ctxTitles(P);
+      const initialsOf = (t) => String(t || '').split(/[\s-]+/).map((w) => (w.match(/\p{L}/u) || [''])[0].toUpperCase()).join('');
+      const initLine = (l) => {
+        const s0 = String(l);
+        const s = s0.replace(/\b(on|en|auf|sur|in)\s+([A-Z]{2,6})\b(?=\s*[).,;]|\s*$)/g, (m0, prep, abbr) => {
+          if (/^(?:CD|LP|EP|DVD|MC|BD|SACD|TV|DJ|UK|US|USA|EU|NYC|LA)$/.test(abbr)) return m0;
+          const hits = titles.map((t, i) => (initialsOf(t) === abbr ? i + 1 : 0)).filter(Boolean);
+          return hits.length === 1 ? `on tracks ${hits[0]}` : m0;
+        });
+        return s === s0 ? l : shaped(s, l);
+      };
+      // S645: "Producción - Hugo Quezada en Progreso Nacional", "Producer - Hugo Quezada at Progreso Nacional": the role, the name and the place
+      // of the role – "Produced by Hugo Quezada at Progreso Nacional" (producer, produced at)
+      const ATPLACE = /^(\p{L}[\p{L} ]{1,40}?)\s+[-–—:]\s+(\p{Lu}[\p{L}'’. -]{1,60}?)\s+(?:at|en|bei|im|chez|presso|no|na|em)\s+(\p{Lu}[\p{L}\p{N}'’&. -]{1,60})$/u;
+      const TYPE_VERB = { producer: 'Produced', mix: 'Mixed', mastering: 'Mastered', recording: 'Recorded', engineer: 'Engineered', remixer: 'Remixed' };
+      const atPlaceLine = (l) => {
+        const m = clean(String(l)).match(ATPLACE);
+        if (!m || playable(P, m[1]) || !looksLikeName(m[2])) return l;
+        const p = parseRoleNotation(cap(m[1].trim()))[0];
+        const r = p ? mapRole(p.base, p.mods) : null;
+        const v = r && !r.fallback && TYPE_VERB[(r.types || [])[0]];
+        return v ? shaped(`${v} by ${m[2].trim()} at ${m[3].trim()}`, l) : l;
+      };
       let lines = lines0;
       if (ruleOn('S636')) lines = lines.map(twiceLine);
       if (ruleOn('S635')) lines = lines.map(arrLine);
-      if (ruleOn('S633')) lines = foreignLines(lines);
+      if (ruleOn('S639')) lines = addHead(lines);
+      if (ruleOn('S640') && titles.length) lines = lines.map(initLine);
+      if (ruleOn('S645')) lines = lines.map(atPlaceLine);
+      if (ruleOn('S633') || ruleOn('S646')) lines = foreignLines(lines);
       if (ruleOn('S626')) lines = lines.map(tracksLine);
+      // S647: "Henry Bennett (additional drummer on tracks 7)" – a bracket of roles with their tracks after a name: "Name - roles on tracks 7"
+      if (ruleOn('S647')) {
+        lines = lines.map((l) => {
+          const m = clean(String(l)).match(/^(\p{Lu}[^()]{1,50}?)\s*\(([^()]+?)\s+on\s+tracks?\s+([\d\s,&–-]*\d)\)$/u);
+          return m && looksLikeName(m[1].trim()) && !roleish(m[1].trim()) && rolesOnly(m[2]) ? shaped(`${m[1].trim()} - ${m[2].trim()} on tracks ${m[3].trim()}`, l) : l;
+        });
+      }
       if (ruleOn('S629')) lines = lines.map(dashLine);
       if (ruleOn('S630')) lines = lines.map(dotLine);
       if (!ruleOn('S627')) return lines;
@@ -13179,9 +13353,19 @@
         if (m && m[2]) m = [m[0], m[1], m[3]];
         else m = null;
         if (m && !/\d/.test(m[1])) return [fin(`© ${m[2]} ${m[1].trim()}`)];
+        // [Z-CPLETTERS] (S641) "C+P All rights reserved by Dreamtime (Brisbane Psych Band) 2012": the letters C and P as © and ℗, "all rights reserved
+        // by" before the holder – ℗ © 2012 Dreamtime; a bracket after the name left out only when it says what the name is (band, group, duo …),
+        // any other kept with the name (it may say more)
+        m = ruleOn('S641') ? t.match(/^\(?([CP©℗])\)?\s*(?:\+|&|and|\/|,)?\s*\(?([CP©℗])\)?\s+(?:(?:all\s+rights\s+reserved|copyright)\s+(?:by|to)\s+)?(\p{Lu}.*?)\s*(\([^()]*\))?\s*,?\s+((?:19|20)\d{2})\.?$/iu) : null;
+        // ((review) a letter at least – "© & ℗ TUM Records Oy 2021" is read as before)
+        if (m && /[CP]/i.test(`${m[1]}${m[2]}`) && /^\p{Lu}/u.test(m[3]) && new Set([m[1], m[2]].map((x) => x.replace('©', 'C').replace('℗', 'P').toUpperCase())).size === 2 && !/\d/.test(m[3])) {
+          const desc = !!m[4] && /\b(?:band|group|duo|trio|quartet|quintet|collective|project|ensemble|orchestra|artists?|banda|grupo|gruppe|groupe|gruppo|kollektiv|colectivo)\b/i.test(m[4]);
+          return [fin(`℗ © ${m[5]} ${desc || !m[4] ? m[3].trim() : `${m[3].trim()} ${m[4]}`}`)];
+        }
         // [Z-DT-HANDMADE] (S513) "Sam Giles Gatefold Handmade CD sleeve and vinyl replica CDr.": a name before a handmade package – its design,
         // credited "sleeve"
         m = ruleOn('S513') ? t.match(HANDMADE_BY) : null;
+        if (!m && ruleOn('S643')) m = t.match(HANDMADE_BY2); // [Z-HANDMADE3] (3.250.0, S643)
         if (!m && ruleOn('S530') && HANDMADE_ED_BY.test(t)) m = [t, t.match(HANDMADE_ED_BY)[1], 'sleeve'];
         if (m && !/^(?:limited|special|deluxe|original)$/i.test(m[1].split(/\s+/)[0])) {
           // (credited with the part alone – "sleeve" – as decided for a handmade one, not "sleeve design" of S037)
@@ -15174,6 +15358,19 @@
               if (k > 0) atVerbs.forEach((v) => places(v, tail.join(', ')));
               else inArea(verb, area);
               right = segs.slice(0, restAt).join(', ');
+            }
+          }
+          // [Z-PLACEAFTER] (3.250.0, S637) a place and the abbreviation of its state after the name – "Engineered and mastered by George
+          // Bennett, The Gap, QLD", "Mixed by Ann Lee, Brooklyn, NY": the name; the place the area of each verb (engineered in, mastered in),
+          // its state written out ("Queensland, Australia"; T070). Until 3.249.0 "The Gap" and "QLD" were people
+          if (ruleOn('S637') && /,/.test(right)) {
+            const segs = right.split(/\s*,\s*/).map((x) => clean(x));
+            const st = segs.length >= 3 ? stateOf(segs[segs.length - 1]) : '';
+            const mid = segs.slice(1, -1);
+            if (st && looksLikeName(segs[0]) && mid.every((x) => /^\p{Lu}/u.test(x) && !/\d/.test(x) && x.split(/\s+/).length <= 4)) {
+              const where = { name: mid[0], area: [...mid.slice(1), st].join(', ') };
+              atVerbs.forEach((v) => inArea(v, where));
+              right = segs[0];
             }
           }
           // [3.21.0] "…, courtesy of the X Estate" is no name (T031)
@@ -17776,6 +17973,7 @@
     function parseState(text, ctx0) {
       const P = { text, ctx0 };
       P.langs = sentenceLangs(text); // [Z-LANGTAGS] (3.249.0, S634) the languages of the text
+      P.addLines = new Set(); // [Z-ADDHEAD] (3.250.0, S639) the lines below "Additional musicians on this album:" (as written)
       ({ isRole: P.isRoleKnown, isCompanyRole: P.isCompanyRoleKnown, resolveTracks: P.resolveTracks, resolveTitles: P.resolveTitles, artistNames: P.artistNames0 = [], stackUp: P.stackUp = false, placeNames: P.placeNames = [], titleNames: P.titleNames = [],
         ownTexts: P.ownTexts = [], trackCount: P.trackCount = 0, oneTrack: P.oneTrack = false, players: P.players = [], guessedWords: P.guessedWords = [], releaseTitle: P.releaseTitle = '' } = P.ctx0);
       // [3.39.2] each name once: Bandcamp adds its album's artist to the release's, mostly the same – a line "With …" (S061) then
@@ -35641,6 +35839,40 @@
   /** [3.22.0] An area of MusicBrainz's search: its type and the area it is part of ("City, Asturias"; S028). */
   const areaContext = (x) => [x.type, ...((x.relations || []).filter((r) => r.type === 'part of' && r.direction === 'backward' && r.area).slice(0, 1).map((r) => r.area.name))];
 
+  /**
+   * [Z-AREAUP] (3.250.0, S638) The area MusicBrainz has that an area of a text lies in, when MusicBrainz has not that one ("The Gap, Queensland,
+   * Australia"): Wikidata's item of the name whose description names the area after it ("suburb of Brisbane, Queensland, Australia"), then
+   * "located in the administrative territorial entity" (P131) upwards – three steps at most –, each looked up in MusicBrainz by its Wikidata
+   * link. { mbid, name } or null.
+   */
+  async function areaUp(a) {
+    const ctxWords = nameKey(a.area || '').split(' ').filter((w) => w.length >= 3);
+    if (!ctxWords.length) return null;
+    const wd = async (u) => {
+      const r = await httpFetch(u);
+      return r.status >= 200 && r.status < 300 ? JSON.parse(r.body) : null;
+    };
+    const s = await wd(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbsearchentities', search: a.name, language: 'en', uselang: 'en', type: 'item', limit: '10', format: 'json', origin: '*' })}`);
+    const item = ((s && s.search) || []).find((x) => nameKey(x.label || '') === nameKey(a.name) && ctxWords.some((w) => nameKey(x.description || '').split(' ').includes(w)));
+    let q = item && item.id;
+    for (let step = 0; q && step < 3; step++) {
+      const d = await wd(`https://www.wikidata.org/wiki/Special:EntityData/${q}.json`);
+      const ent = d && d.entities && d.entities[q];
+      const ups = ((ent && ent.claims && ent.claims.P131) || []).map((c) => c && c.mainsnak && c.mainsnak.datavalue && c.mainsnak.datavalue.value && c.mainsnak.datavalue.value.id).filter(Boolean);
+      for (const u of ups) {
+        let r = null;
+        try {
+          r = await mbWs(`url?resource=${encodeURIComponent(`https://www.wikidata.org/wiki/${u}`)}&inc=area-rels`);
+        } catch (e) { r = null; }
+        // (one resource: the url itself; several: a list – MusicBrainz answers either way)
+        const one = r && (r.relations ? r : ((r.urls || []).find((x) => x && x.relations) || null));
+        const rel = ((one && one.relations) || []).find((x) => x['target-type'] === 'area' && x.area);
+        if (rel) return { mbid: rel.area.id, name: rel.area.name };
+      }
+      q = ups[0];
+    }
+    return null;
+  }
   async function suggestByName(list) {
     for (const a of list) {
       // [3.14.0] an artist of the release offered for a credit without a name: that artist is the suggestion
@@ -35823,6 +36055,17 @@
               disambiguation: hit.disambiguation || '' }, ...a.nameHits.filter((h) => h.mbid !== hit.id)];
             log('info', 'regionSuggested', { name: a.name, area: hit.name });
           }
+        }
+        // [Z-AREAUP] (3.250.0, S638) an area MusicBrainz has not ("The Gap", Queensland): the area it lies in after Wikidata (City of Brisbane)
+        // – suggested first, said why; only a suggestion, as every area
+        if (type === 'area' && ruleOn('S638') && !a.nameHits.some((h) => !h.similar)) {
+          try {
+            const up = await areaUp(a);
+            if (up && !a.nameHits.some((h) => h.mbid === up.mbid)) {
+              a.nameHits = [{ mbid: up.mbid, name: up.name, entityType: 'area', similar: true, upFrom: a.name, disambiguation: tr('area.upFrom', { name: a.name }) }, ...a.nameHits];
+              log('info', 'areaUpSuggested', { name: a.name, area: up.name });
+            }
+          } catch (e) { /* (Wikidata not reached: the search's own hits) */ }
         }
         // [3.22.1] an artist of the release's artist credit with this name: first, marked "release artist" (46)
         if (!a.company) {
