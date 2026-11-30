@@ -2541,4 +2541,61 @@ def case_videocopy3241():
     print('Ergebnis:', 'OK' if results and all(results) else 'FEHLER', results)
 
 
+def case_order3246():
+    """Credits Importer 3.246.0 (collected item Z-ORDER, rule S620): the release group links to the Wikidata item Q900 (as case wiki3149).
+    A) Wikipedia is read beside the import and compared within it: "Added source: Wikipedia" before "Import complete"; read once.
+    B) "⚡ Fast": the import does not wait for it – compared after "Import complete" (still read once, added as before).
+    C) S620 off: compared after "Import complete" (as until 3.245.0)."""
+    import re
+    H.MB_EXTRA[H.RG] = [{'target-type': 'url', 'type': 'wikidata', 'url': {'resource': 'https://www.wikidata.org/wiki/Q900'}}]
+    EN = """{{Infobox album
+| name = Testalbum
+| recorded = March 2001
+| studio = [[Abbey Road Studios]], London
+| producer = {{hlist|[[Bob Producer]]|[[Wiki Prod]]}}
+}}"""
+    H.WIKI_PAGES[('en', 'Testalbum (album)')] = {'text': EN, 'qid': 'Q900', 'langlinks': []}
+    H.WD_ITEMS['Q900'] = {'claims': {'P162': ['Q910', 'Q911']}, 'sitelinks': {'enwiki': 'Testalbum (album)'}}
+    H.WD_ITEMS['Q910'] = {'labels': {'en': 'Bob Producer'}}
+    H.WD_ITEMS['Q911'] = {'labels': {'en': 'Wiki Prod'}}
+    H.WEB_URLS['https://www.wikidata.org/wiki/Q911'] = (H.uid('dddddddd', 51), 'Wiki Prod')
+    FAST = "if (localStorage.getItem('dci-fast') === null && !sessionStorage.getItem('dci-t')) { localStorage.setItem('dci-fast', 'true'); sessionStorage.setItem('dci-t', '1'); }"
+    results = []
+
+    def run(p, off=(), init=''):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        if init:
+            ctx.add_init_script("if (/musicbrainz/.test(location.hostname)) {" + init + " }")
+        pg, errs = H.open_mb_edit(ctx, companion=False, gm_xhr=True)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Wikipedia/.test(li.textContent))", 90)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        pg.wait_for_timeout(800)
+        lines = pg.locator('#dci-log li').all_inner_texts()
+        idx = lambda pat: next((i for i, x in enumerate(lines) if re.search(pat, x)), -1)  # noqa: E731
+        out = {'supp': idx('Added source: Wikipedia'), 'done': idx('Import complete'), 'bg': len([x for x in lines if 'Wikipedia read in the background' in x]),
+               'on': pg.evaluate("[...document.querySelectorAll('.dci-supp-on')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())"), 'errs': errs}
+        b.close()
+        return out
+    try:
+        with sync_playwright() as p:
+            a = run(p)
+            print('A)', a)
+            results.append(0 <= a['supp'] < a['done'] and a['bg'] == 1 and any('Wikipedia (all languages) ✓ added' in x for x in a['on']) and not a['errs'])
+            f = run(p, init=FAST)
+            print('B)', f)
+            results.append(0 <= f['done'] < f['supp'] and f['bg'] == 1 and any('Wikipedia (all languages)' in x for x in f['on']) and not f['errs'])
+            c = run(p, off=['S620'])
+            print('C)', c)
+            results.append(0 <= c['done'] < c['supp'] and c['bg'] == 1 and not c['errs'])
+    finally:
+        H.MB_EXTRA.pop(H.RG, None)
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

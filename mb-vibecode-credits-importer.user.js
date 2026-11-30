@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.245.0
+// @version      3.246.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.245.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.245.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.246.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.246.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.245.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.246.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1728,6 +1728,7 @@
       "wiki.otherLangs": "Other languages – not read by the script:",
       "log.wikiBg": "Wikipedia in the background: {state}",
       "log.wikiBgStart": "Wikipedia read in the background: {what}",
+      "log.wikiEarlyLate": "Wikipedia: not read after {s} s – compared after the import",
       "log.wikiBgFailed": "Wikipedia in the background: not read – {error}",
       "log.wikiConflict": "Wikipedia’s languages differ – both offered: {list}",
       "stats.src.wikipedia": "Wikipedia",
@@ -6350,6 +6351,7 @@
     { id: 'S617', where: 'buildOverlay (manual-open .dci-me-only, .dci-manual-keep), CSS', note: 'Layout (3.245.0; collected item Z-ENTRYMB): "＋ Entry" is "＋ MB" (the purple badge of the links to MusicBrainz entries) in every view, not only with the pools in one line (S606) – "Entry" in its tooltip and for screen readers; it stays in the slim head while the entries are scrolled down (S567 hid it). Switched off: "＋ Entry", hidden in the slim head' },
     { id: 'S618', where: 'suppTipText, suppItemLine, suppBarHtml (chip dci-infotip), applySupplement (sp.taken), infoTipShow', note: 'Sources (3.245.0; collected item Z-SUPPTIP): the chip "✓ added" of an added source has a tooltip of its own (as S597: at once on hovering, on the keyboard\'s focus or a tap) with what came from it – of Wikipedia the articles read and the values of their infobox (recorded, studio, venue, producer, label, genres) –, what was taken over (each line: name, relationship, tracks), how many rows it confirmed, what still waits in its table, how many lines were not recognized. Switched off: no tooltip' },
     { id: 'S619', where: 'levelCopy, levelCopyAfter, evCopyLevel, levelCopyKey, levelCell, compact line (level-next), evLevelBtn, the menus of the levels (em-evlevel-pick, em-chiplevel)', note: 'Entries (3.245.0; collected item Z-LEVELCTRL): Ctrl + click (Mac: ⌘ + click) on a level leaves the row where it is and adds a copy on that level – in the compact line the next level the row can have (Skip left out), in the full row the level clicked, at the level of an event (by event) all its roles on the next level (a new event), in the menus of the levels the level clicked. The copy is a role of its own there (compared with MusicBrainz, its date, its tracks, staged with the others). A role the level has already (the same person, type and instrument) is not doubled; a level without such a relationship is said. Switched off: Ctrl + click is a click' },
+    { id: 'S620', where: 'wikiEarlyStart, wikiInImport, wikiBackground, loadSupplement (pre, prio), lookupUrls (prio), loadRelease (the order of the background)', note: 'Import (3.246.0; collected item Z-ORDER): Wikipedia in the background (Z-WIKIBG) is read at the start of the import, beside the source (other servers – no time of MusicBrainz\'s queue), and compared within the import, before "Import complete": its names are looked up right after those of the source, ahead of the steps in the background (it waits for the reading at most 5 s, else after the import as before). With "⚡ Fast" the import does not wait: compared after it, still first. The background then: events, the works of the tracks, the sources of the other editions and the home studio, the works of the artists last. Switched off: Wikipedia read and compared after "Import complete", its look-ups behind those of the other steps – as until 3.245.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -21841,10 +21843,11 @@
    * disambiguation, entityType }]), keyed as the source adapter keys its URLs. kind: 'artist' (people),
    * 'label' (companies: MB labels or places – studios, pressing plants – and sometimes persons) or 'series'.
    */
-  async function lookupUrls(urls, kind = 'artist', urlKey = S.source.urlKey) {
+  async function lookupUrls(urls, kind = 'artist', urlKey = S.source.urlKey, { prio = false } = {}) {
     const qs = urls.map((u) => `resource=${encodeURIComponent(u)}`).join('&');
     const targetTypes = kind === 'label' ? ['label', 'place', 'artist'] : kind === 'series' ? ['series'] : ['artist'];
-    const data = await mbWs(`url?${qs}&inc=${targetTypes.map((x) => `${x}-rels`).join('+')}`);
+    // ([Z-ORDER] 3.246.0, S620) an added source's look-ups ahead of the background's (Wikipedia read beside the import)
+    const data = await mbWs(`url?${qs}&inc=${targetTypes.map((x) => `${x}-rels`).join('+')}`, prio ? { prio: true } : {});
     let list = [];
     if (data && Array.isArray(data.urls)) list = data.urls;
     else if (data && data.resource) list = [data];
@@ -31264,7 +31267,42 @@
     if (!id) return;
     S.wikiBgDone.add(releaseMbid);
     log('info', 'wikiBgStart', { what: S.wikiQid ? WIKIPEDIA.wikidataUrl(S.wikiQid) : WIKIPEDIA.pageUrl(id) });
-    await loadSupplement(WIKIPEDIA, id, null, false, { quiet: true });
+    // ([Z-ORDER] 3.246.0, S620) what was read beside the import, and its look-ups in MusicBrainz before those of the other steps
+    const early = S.wikiEarly && S.wikiEarly.id === id ? S.wikiEarly.p : null;
+    await loadSupplement(WIKIPEDIA, id, null, false, { quiet: true, pre: early, prio: !!early });
+  }
+
+  /**
+   * [Z-ORDER] (3.246.0, S620) Wikipedia read beside the import: as Z-WIKIBG reads it (once per release, Source ▾ → "Wikipedia in the
+   * background"), but at the start of the import, while the source is read and its entries are looked up – Wikipedia and Wikidata are other
+   * servers, MusicBrainz's queue (one request a second) is not used.
+   */
+  const WIKI_EARLY_WAIT = 5000;
+  function wikiEarlyStart(source) {
+    S.wikiEarly = null;
+    if (!ruleOn('S620') || !S.wikiBg || !releaseMbid || S.wikiBgDone.has(releaseMbid) || source === WIKIPEDIA || S.autostartFrom === 'count') return;
+    const id = S.wikiQid ? `auto:${S.wikiQid}` : ((S.wikiLinks || [])[0] || {}).id;
+    if (!id) return;
+    const w = { id, at: Date.now(), rel: null, error: null };
+    w.p = WIKIPEDIA.release(id, sourceContext()).then((rel) => { w.rel = rel; return rel; }, (e) => { w.error = e; throw e; });
+    w.p.catch(() => {}); // (said when it is compared)
+    S.wikiEarly = w;
+  }
+
+  /**
+   * [Z-ORDER] (3.246.0, S620) Wikipedia compared within the import, before "Import complete": its names looked up right after those of the
+   * source, ahead of what runs in the background. Waits for the reading at most WIKI_EARLY_WAIT; slower – compared after the import as
+   * before. With "⚡ Fast" (S573) the import does not wait for it: compared after it, still first of the background.
+   */
+  async function wikiInImport(seq) {
+    const w = S.wikiEarly;
+    if (!w || !ruleOn('S620') || fastOn() || seq !== importSeq) return;
+    if (!w.rel && !w.error) await Promise.race([w.p.catch(() => null), sleep(WIKI_EARLY_WAIT)]);
+    if (!w.rel || seq !== importSeq) {
+      if (!w.rel && !w.error) log('info', 'wikiEarlyLate', { s: Math.round(WIKI_EARLY_WAIT / 1000) });
+      return;
+    }
+    await wikiBackground(seq);
   }
 
   /**
@@ -31282,7 +31320,7 @@
   }
 
   /** Reads the second source and compares it with the rows of the dashboard. */
-  async function loadSupplement(source, id, input = null, typed = false, { quiet = false } = {}) {
+  async function loadSupplement(source, id, input = null, typed = false, { quiet = false, pre = null, prio = false } = {}) {
     if (!S.release || !S.rows.length) {
       if (input && input.ocr && S.ocr) Object.assign(S.ocr, { suppBusy: false, suppNote: '' });
       return;
@@ -31296,7 +31334,8 @@
         clearMessages();
         setBusy('busy.supp', { source: source.name });
       }
-      const rel = await source.release(id, { ...sourceContext(), input });
+      // ([Z-ORDER] 3.246.0, S620) read already beside the import (Wikipedia)
+      const rel = await (pre || source.release(id, { ...sourceContext(), input }));
       // [Z-COVERLAYOUT] (3.236.0, S581) the back of a box: track lines, groups, the lineup of a composition, the places of the media
       if (source === TEXT) coverLayout(rel, (input && input.text) || String(rel.notes || ''));
       if (token !== S.suppSeq || seq !== importSeq || (quiet && S.supp)) {
@@ -31307,7 +31346,7 @@
       // [Z-SUPPNAV] (3.116.0) the text read from the cover art: its rows marked 🖼️, the images of its lines ((review) kept beside those
       // of a supplement read before)
       // ([Z-WIKI] 3.149.0, review) the badge's link one address (Wikipedia: its first article); the edit note names them all
-      S.supp = { source, id, rel, open: true, items: [], url: (source === WIKIPEDIA ? rel.url : rel.noteSource || rel.url) || '', typed, ocr: !!(input && input.ocr), rg: S.suppRgNext || null };
+      S.supp = { source, id, rel, open: true, items: [], url: (source === WIKIPEDIA ? rel.url : rel.noteSource || rel.url) || '', typed, ocr: !!(input && input.ocr), rg: S.suppRgNext || null, prio };
       S.suppRgNext = null;
       // [Z-SUPPGROUPS] (3.225.0, S536) the groups of the added source's text ("Dreamtime is:" with its members): with those of the source
       // imported – checked again, so "＋ member of …" and "Create artist" fill in the group and the instruments from it too
@@ -31530,7 +31569,7 @@
     const linked = new Map();
     if (urls.length) {
       try {
-        (await lookupUrls(urls, 'artist', sp.source.urlKey)).forEach((v, k) => linked.set(k, v));
+        (await lookupUrls(urls, 'artist', sp.source.urlKey, { prio: !!sp.prio })).forEach((v, k) => linked.set(k, v));
       } catch (e) {
         console.warn('[Credits-Importer] supplement links', e);
       }
@@ -31751,7 +31790,7 @@
     const coUrls = sp.source === WIKIPEDIA ? uniq(companies.filter((g) => g.dId && (g.links || [])[0]).map((g) => g.links[0])) : [];
     if (coUrls.length) {
       try {
-        (await lookupUrls(coUrls, 'label', sp.source.urlKey)).forEach((v, k) => linkedCo.set(k, v));
+        (await lookupUrls(coUrls, 'label', sp.source.urlKey, { prio: !!sp.prio })).forEach((v, k) => linkedCo.set(k, v));
       } catch (e) {
         console.warn('[Credits-Importer] supplement company links', e);
       }
@@ -34660,6 +34699,7 @@
     // [3.21.1] the chosen media are opened in MB's editor at once, while the source is read (before: once it was read)
     if (choice.load) loadMediaInEditor([...choice.media], { quiet: true });
     S.repeatOpen = false; // (3.40.17, review) its question belongs to the import before
+    wikiEarlyStart(source); // [Z-ORDER] (3.246.0, S620) Wikipedia read beside the source (other servers: no time of MusicBrainz's queue)
     try {
       clearMessages();
       setBusy(source === DISCOGS ? 'busy.discogs' : 'busy.source', { id, source: source.name });
@@ -34949,12 +34989,18 @@
         }
         if (recDisambSuggest()) renderDates(); // [Z-RECDISAMB] (3.213.0, S431)
         bonusCheck(S.release, ''); // [Z-BONUSLINE] (3.216.0, S447)
+        // [Z-ORDER] (3.246.0, S620) Wikipedia (read meanwhile) compared now, its names looked up right after the source's – not with "⚡ Fast"
+        await wikiInImport(seq);
+        if (seq !== importSeq) return;
         log('ok', 'importDone', { rows: S.rows.length, entries: S.artists.size, existing: S.rows.filter((r) => r.existingAll).length });
         if (TIMING.at && !TIMING.ready) TIMING.ready = Date.now(); // ([Z-TIMING] 3.230.0, S557) the dashboard ready
         renderSync(); // [Z-NOTABSRC] (3.157.0) the status names the source of this import
         wikiBackground(seq); // [Z-WIKIBG] (3.149.0)
-        rgSourcesLoad(seq).catch((e) => console.warn('[Credits-Importer] release group sources', e)); // [Z-RGSOURCES] (3.214.0)
-        homeStudioFind(seq).catch((e) => console.warn('[Credits-Importer] home studio', e)); // [Z-HOMESTUDIO] (3.153.0)
+        // ([Z-ORDER] 3.246.0, S620) with S620 these two start after the works of the tracks (below)
+        if (!ruleOn('S620')) {
+          rgSourcesLoad(seq).catch((e) => console.warn('[Credits-Importer] release group sources', e)); // [Z-RGSOURCES] (3.214.0)
+          homeStudioFind(seq).catch((e) => console.warn('[Credits-Importer] home studio', e)); // [Z-HOMESTUDIO] (3.153.0)
+        }
         // ([Z-OCRSUPP] 3.115.0, review) the window of the text from cover art open at its result: its buttons as the import now is
         if (S.ocr && !S.ocr.hidden && S.ocr.step === 'result') renderOcr();
         // [Z-EXC] (3.49.0) covers and quotes of the text: their works looked up (in the background)
@@ -34993,6 +35039,12 @@
         findLiveHeads(seq); // [Z-LIVEEVENT] (3.147.0, S264)
         if (S.mediumAuto) showMessage('info', 'msg.mediumAuto', S.mediumAuto);
         autoSearchWorks();
+        // [Z-ORDER] (3.246.0, S620) the background in the order of what helps most: Wikipedia, events, the works of the tracks, then the
+        // sources of the other editions and the home studio, the works of the artists last
+        if (ruleOn('S620')) {
+          rgSourcesLoad(seq).catch((e) => console.warn('[Credits-Importer] release group sources', e)); // [Z-RGSOURCES] (3.214.0)
+          homeStudioFind(seq).catch((e) => console.warn('[Credits-Importer] home studio', e)); // [Z-HOMESTUDIO] (3.153.0)
+        }
         runArtistWorks();
       } else {
         // [3.36.1] also a release without credits at the source (rows added by hand)
