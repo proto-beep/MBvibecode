@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.250.0
+// @version      3.251.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.250.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.250.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.251.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.251.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.250.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.251.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -4710,6 +4710,7 @@
       "bc.editionOf": "edition “{name}”",
       "bc.editionTextTitle": "From the text of this edition on Bandcamp's album page",
       "about.from": "From the “about” text",
+      "about.fromLine": "From the sentence: {text}",
       "liner.poolName": "Liner notes – {name}",
       "log.linerFound": "Liner notes found below the “about” text, signed “{name}” (the name only suggested)",
       "dgStatus.off": "click: skip this credit (its row goes to “Skip”)",
@@ -6387,6 +6388,10 @@
     { id: 'S645', where: 'TEXT.parse (shapes3248: atPlaceLine)', note: 'Texts (3.250.0; collected item Z-ROLEATPLACE): "Role - Name at/en Place" – "Producción - Hugo Quezada en Progreso Nacional", "Producer - Hugo Quezada at Progreso Nacional" – is read as "Produced by Hugo Quezada at Progreso Nacional": the person, and the place of that role (produced at); for production, mix, mastering, recording, engineering and remix. Switched off: "Hugo Quezada en Progreso Nacional" one name, or not recognized' },
     { id: 'S646', where: 'TEXT.parse (shapes3248: segLines, foreignLines)', note: 'Texts (3.250.0; collected item Z-ADDLREC; S633): one role on several groups of tracks, each by other names – "Captura de audio adicional en canciones 2 y 9 por Santiago Mijares y Patricio Mijares; en 6 por Eduardo Hernandez Saucedo y en 4 por" / "Rogelio the IIIrd.", "Additional recording on tracks 2 and 9 by A and B; on 6 by C and on 4 by D" – is a line of each group ("Tracks 2, 9: additional recording by Santiago Mijares and Patricio Mijares"); a line ending with "by"/"por" is read with the next. Switched off: not recognized' },
     { id: 'S647', where: 'TEXT.parse (shapes3248), INSTRUMENT_ALIASES', note: 'Texts (3.250.0; collected item Z-TRACKINITIALS): a bracket of roles with their tracks after a name – "Henry Bennett (additional drummer on tracks 7)", "Ann Lee (drums on track 5)" – is that person\'s roles on those tracks; the players are their instruments: drummer (drums), guitarist, bassist, pianist, percussionist, saxophonist, keyboardist, violinist, cellist, trumpeter, flautist, organist, harpist, clarinetist, trombonist, accordionist, banjoist, mandolinist (INSTRUMENT_ALIASES). Switched off: the bracket not recognized' },
+    { id: 'S648', where: 'TEXT.parse (shapes3248: verbsIn)', note: 'Texts (3.251.0; collected item Z-ABOUTREC; S313): the verbs of one place – "Originally written and recorded in Brisbane, Australia 2012" – apart: written in Brisbane (the works) and recorded in Brisbane (the recordings), the year as a date; in Bandcamp\'s "about" text too, as all its places. Switched off: not recognized' },
+    { id: 'S649', where: 'TEXT.parse (stagePrefilter: weLines, WE_RE)', note: 'Texts (3.251.0; collected item Z-ABOUTPLACE; S313): what "we" did and where – "Este Disco lo compusimos en Xalapa y lo grabamos durante la neonormalidad", "We recorded this album in Berlin" – composed in Xalapa, recorded in Berlin (only with a place; Spanish, Portuguese, English). Switched off: left out as prose' },
+    { id: 'S650', where: 'TEXT.parse (shapes3248: improvNoName), improvOf', note: 'Improvisations (3.251.0; collected item Z-IMPROVABOUT; S222): the whole improvised with no one named – "Esta canción fue improvisada en su totalidad", "This album was entirely improvised" – marks every track "improvisation" in the works matrix, the line quoted (no composer: no one is named); "Leave out the about text" leaves it out. Switched off: not marked' },
+    { id: 'S651', where: 'srcRefsHtml', note: 'Bandcamp (3.251.0; collected item Z-ABOUTMARK): a row from the "about" text says so ("From the “about” text") with ⓘ: the sentence it comes from. Switched off: without ⓘ' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -11918,6 +11923,27 @@
     }
 
     /** Stage 1, the pre-filter: the lines of the text; press quotes (S244), what a shop writes (S287, S299) and the prose of a free text are left out. */
+    /**
+     * [Z-ABOUTPLACE] (3.251.0, S649) What "we" did and where – "Este Disco lo compusimos en Xalapa y lo grabamos durante la neonormalidad", "We
+     * recorded this album in Berlin": a line of its own after the sentence ("Composed in Xalapa"; only with a place), before the sentence is left
+     * out as prose. Spanish, Portuguese, English.
+     */
+    const WE_VERB = { compusimos: 'Composed', compusemos: 'Composed', composed: 'Composed', escribimos: 'Written', escrevemos: 'Written', wrote: 'Written', grabamos: 'Recorded',
+      gravamos: 'Recorded', recorded: 'Recorded', mezclamos: 'Mixed', mixamos: 'Mixed', mixed: 'Mixed', produjimos: 'Produced', produzimos: 'Produced', produced: 'Produced' };
+    // ((review) the place with its capitals – apart from the verbs, which are read in any case: \p{Lu} with the flag "i" takes small letters too)
+    const WE_PLACE = /^(\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){0,3}(?:\s*,\s*\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){0,3})?)/u;
+    const WE_RE = new RegExp(String.raw`\b(?:(compusimos|escribimos|grabamos|mezclamos|produjimos|compusemos|escrevemos|gravamos|mixamos|produzimos)\s+(?:(?:este|el|esta|la|o|esse)\s+(?:disco|álbum|album|canción|cancion|canções|discos)\s+)?(?:en|em)\s+|we\s+(composed|wrote|recorded|mixed|produced)\s+(?:(?:it|this(?:\s+(?:album|record|ep|song|music))?|the\s+(?:album|record|songs|music)|these\s+songs)\s+)?in\s+)`, 'giu');
+    function weLines(P, lines) {
+      return lines.flatMap((l) => {
+        const t = String(l == null ? '' : l);
+        // (each with the sentence it comes from as its line – not the whole paragraph, which is left out as prose)
+        const sentenceAt = (k) => { const a = t.slice(0, k).search(/(?:[.!?…]\s+)(?!.*[.!?…]\s+)/su); const from = a >= 0 ? a + t.slice(a).match(/^[.!?…]\s+/u)[0].length : 0; const b = t.slice(k).search(/[.!?…](?:\s|$)/u); return t.slice(from, b >= 0 ? k + b + 1 : t.length).trim(); };
+        const got = [...t.matchAll(WE_RE)].map((m) => ({ m, place: (t.slice(m.index + m[0].length).match(WE_PLACE) || [])[1] })).filter((x) => x.place)
+          .map(({ m, place }) => ({ line: `${WE_VERB[(m[1] || m[2]).toLowerCase()]} in ${place}`, from: sentenceAt(m.index) }));
+        got.forEach((x) => { if (!P.rawOf.has(x.line)) P.rawOf.set(x.line, x.from); });
+        return got.length ? [l, ...got.map((x) => x.line)] : [l];
+      });
+    }
     function stagePrefilter(P) {
       // [S069] (3.42.3) without the companion's status marks (a text copied from a page it marked: "○ Chris Lippincott — …")
       // [Z-REVIEW] (3.144.0, S244) the press quotes (with their sources) out first: left out as "review (press quote)"
@@ -11927,7 +11953,8 @@
       if (reviewed) P.ignored.push(...reviewed.out);
       // [Z-SHOPPROSE] (3.157.0, S287) the texts of a shop (shipping, formats, downloads) out first: left out as "shop"
       // [Z-BCPROMO] [Z-BCCONDITION] [Z-BCEDITION] (3.187.0, S320) what sells an edition out too
-      const shopped0 = ruleOn('S287') ? shopLines(P, reviewed ? reviewed.lines : P.lines0) : (reviewed ? reviewed.lines : P.lines0);
+      const lines1 = ruleOn('S649') ? weLines(P, reviewed ? reviewed.lines : P.lines0) : (reviewed ? reviewed.lines : P.lines0); // [Z-ABOUTPLACE] (3.251.0, S649)
+      const shopped0 = ruleOn('S287') ? shopLines(P, lines1) : lines1;
       const shopped = ruleOn('S344') ? trackNotesLines(P, shopped0) : shopped0; // [Z-NOTESPARTS] (3.192.0, S344)
       const sold = ruleOn('S320') ? promoLines(P, shopped) : shopped;
       P.pre = freeTextPre(P, ruleOn('S321') ? editionLines(P, sold) : sold); // [Z-BCEDITION] … (3.187.0, S321)
@@ -12912,6 +12939,28 @@
       let lines = lines0;
       if (ruleOn('S636')) lines = lines.map(twiceLine);
       if (ruleOn('S635')) lines = lines.map(arrLine);
+      // S648: "Originally written and recorded in Brisbane, Australia 2012" – the verbs of one place apart ("Written in …", "Recorded in …"), as the
+      // reader knows them (S313)
+      const VERB_IN = String.raw`(?:written|composed|recorded|mixed|mastered|produced|engineered|arranged|edited|remixed)`;
+      const VERBS_IN = new RegExp(String.raw`^((?:originally|first|all|everything|entirely|mostly|partly)\s+)?(${VERB_IN}(?:\s*(?:,|&|\+|\band\b)\s*${VERB_IN})*)\s+in\s+(\p{Lu}.+)$`, 'iu');
+      const verbsIn = (ls) => ls.flatMap((l) => {
+        const m = clean(String(l)).match(VERBS_IN);
+        const vs = m ? m[2].split(/\s*(?:,|&|\+|\band\b)\s*/i).filter(Boolean) : [];
+        if (!m || (vs.length < 2 && !m[1]) || !/^\p{Lu}/u.test(m[3])) return [l];
+        return vs.map((v) => shaped(`${cap(v.toLowerCase())} in ${m[3]}`, l));
+      });
+      // S650: the whole improvised, no one named – "Esta canción fue improvisada en su totalidad", "This album was entirely improvised": every track
+      // marked "improvisation" (improvOf), the line left out
+      const IMPROV_NONAME = /^(?:(?:this|the|esta|este|la|el|dieses|das|cet|ce|questo|este)\s+)?(?:(?:song|album|record|music|piece|canción|cancion|disco|álbum|música|musica|pieza|tema|stück|musik|morceau|musique|brano|canzone)\s+)?(?:(?:was|were|is|fue|fueron|es|wurde|ist|a\s+été|est|è\s+stat[oa]|foi)\s+)?(?:(?:entirely|completely|totally|fully|completamente|totalmente|enteramente|vollständig|entièrement|interamente)\s+)?(?:improvis(?:ed|ada|ado|adas|ados|iert|é|ée|ées|és|ata|ato|ate|ati))(?:\s+(?:en\s+su\s+totalidad|in\s+its\s+entirety|entirely|completely|vollständig|entièrement|interamente|por\s+completo|na\s+íntegra))?\s*[.!]?$/iu;
+      const improvNoName = (ls) => ls.filter((l) => {
+        const t = clean(String(l));
+        if (!t || !IMPROV_NONAME.test(String(l).trim())) return true;
+        if (!P.improvAll) P.improvAll = String(P.rawOf.get(l) || l).trim();
+        P.ignored.push({ text: String(P.rawOf.get(l) || l).trim(), why: 'improvisations' });
+        return false;
+      });
+      if (ruleOn('S648')) lines = verbsIn(lines);
+      if (ruleOn('S650') && ruleOn('S222')) lines = improvNoName(lines);
       if (ruleOn('S639')) lines = addHead(lines);
       if (ruleOn('S640') && titles.length) lines = lines.map(initLine);
       if (ruleOn('S645')) lines = lines.map(atPlaceLine);
@@ -17942,7 +17991,7 @@
       }
       if (!P.ctx0.noAlt && P.credits.some((c) => c.stackAmbig)) {
         const alt = parse(P.text, { ...P.ctx0, stackUp: !P.stackUp, noAlt: true });
-        return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: alt.credits.filter((c) => c.stackAmbig), stackAltUnrec: alt.unrecognized, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based };
+        return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: alt.credits.filter((c) => c.stackAmbig), stackAltUnrec: alt.unrecognized, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based, improvAll: P.improvAll || '' };
       }
       // [Z-VINYLONLY] (3.161.0, S293) "Vinyl distribution: X", "Digital distribution by X": the distributor of that medium only
       if (P.distMedium.size) {
@@ -17967,7 +18016,7 @@
       // (the last stage returns the result itself when the text is read a second time the other way round, S058)
       const early = stageFinish(P);
       if (early) return early;
-      return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: [], stackAltUnrec: null, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based };
+      return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: [], stackAltUnrec: null, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based, improvAll: P.improvAll || '' };
     }
     /** [F-PARSESTAGES] (3.193.0) The state of one reading: the options, the release, and what the stages collect (lists, sets, maps). */
     function parseState(text, ctx0) {
@@ -18253,6 +18302,7 @@
         ensembles: res.ensembles || [], // [Z-CIMP] (3.101.0, S162)
         firstPerson: res.firstPerson || [], // [Z-PLAYS] (3.102.0, S168)
         liveHeads: res.liveHeads || [], // [Z-LIVEEVENT] (3.147.0, S264)
+        improvAll: res.improvAll || '', // [Z-IMPROVABOUT] (3.251.0, S650)
         unrecognized: res.unrecognized,
         ignored: res.ignored,
         stackAlt: res.stackAlt || [], // [S058] (3.38.12)
@@ -18763,6 +18813,9 @@
         ensembles: extras ? extras.ensembles : album.ensembles || [], // [Z-CIMP] (3.101.0, S162)
         firstPerson: [...(album.firstPerson || []), ...((aboutRes && aboutRes.firstPerson) || []).map((x) => ({ ...x, from: 'about' }))], // [Z-PLAYS] (3.102.0, S168)
         liveHeads: extras ? textExtras([extras, aboutRes]).liveHeads : [...(album.liveHeads || []), ...((aboutRes && aboutRes.liveHeads) || [])], // [Z-LIVEEVENT] (3.147.0, S264)
+        // [Z-IMPROVABOUT] (3.251.0, S650) the whole improvised, no one named ("Esta canción fue improvisada en su totalidad"): every track marked
+        improvAll: album.improvAll || (aboutRes && aboutRes.improvAll) || '',
+        improvAllAbout: !album.improvAll && !!(aboutRes && aboutRes.improvAll),
         // [Z-BCTRACKSRC] (3.219.0, S464) a line of several pages once: the album's line holds for all its tracks (the track pages' same line
         // goes), the same line of several track pages one line with their positions ("1, 2, 5: …")
         unrecognized: ruleOn('S464') ? bcLinesOnce(unrecognized, tracks) : unrecognized,
@@ -41677,7 +41730,9 @@
       });
       out.push(`<div class="dci-sub dci-bcpages">${esc(tr('bc.fromTrackPage', { n: pages.length }))} ${links.join(', ')}</div>`);
     }
-    if (refs.length && refs.every((r) => r.about)) out.push(`<div class="dci-sub">${esc(tr('about.from'))}</div>`);
+    // [Z-ABOUTMARK] (3.251.0, S651) the sentence of the "about" text it comes from: ⓘ
+    const aboutLines = ruleOn('S651') ? uniq(refs.filter((r) => r.about && r.line).map((r) => r.line)) : [];
+    if (refs.length && refs.every((r) => r.about)) out.push(`<div class="dci-sub dci-aboutfrom" data-el="about-from">${esc(tr('about.from'))}${aboutLines.length ? ` <span class="dci-info" title="${esc(tr('about.fromLine', { text: aboutLines.join(' · ') }))}">ⓘ</span>` : ''}</div>`);
     return out.join('');
   }
 
@@ -54816,6 +54871,8 @@
     if (!ruleOn('S222')) return null;
     const r = S.rows.find((x) => x.improv && x.level === 'work' && x.tracks && x.tracks.has(i));
     if (r) return { line: r.improv };
+    // [Z-IMPROVABOUT] (3.251.0, S650) the whole improvised, no one named: every track ("Leave out the about text" leaves it out)
+    if (ruleOn('S650') && S.release && S.release.improvAll && !(S.aboutOff && S.release.improvAllAbout)) return { line: S.release.improvAll };
     const t = S.mbTracks.find((x) => x.idx === i);
     const st = (S.srcTracks || [])[i];
     const title = [t && t.title, st && st.title].find(improvTitle);

@@ -169,7 +169,7 @@ def case_bcview():
         e6 = pg.evaluate("document.querySelector('.dci-matrix tr.dci-mx-hover').dataset.work")
         print('   Track:', e5, '| Maus auf Track 3 → Matrix-Zeile', e6)
         results.append(e1 == 'Trumpet: Peter Evans' and e2 == 'mixed by Bob Mix' and e3 == 'Mixed and mastered by Mark Master'
-                       and e4 == 'Recorded at Loft in Cologne, june 16/17 2018.' and about_open == [''] and hint == ['From the “about” text']
+                       and e4 == 'Recorded at Loft in Cologne, june 16/17 2018.' and about_open == [''] and [h.replace('ⓘ', '').strip() for h in (hint or [])] == ['From the “about” text']  # ((3.251.0, S651) with ⓘ)
                        and e5 == 'tracknum=2' and e6 == '2')
         # F) track pages
         links = pg.evaluate("""(() => [...document.querySelectorAll('.dci-bcpages')].map(d => [d.closest('section').querySelector('.dci-gname strong').textContent.trim(),

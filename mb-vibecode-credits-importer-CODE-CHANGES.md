@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.250.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.251.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,14 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.251.0 · 2026-11-30
+
+- S648: `shapes3248` – `verbsIn` (`VERBS_IN`: a place after two verbs or more, or after "originally", "first" …; a capital required).
+- S649: `weLines(P, lines)` (new; `WE_RE`, `WE_VERB`, `WE_PLACE` read with its capitals apart from the verbs) – in `stagePrefilter` before the shop's and the prose's lines; the new line keeps its sentence as its line (rawOf).
+- S650: `shapes3248` – `improvNoName` (`IMPROV_NONAME`, `P.improvAll`); the results of `TEXT.parse` (`improvAll`), `TEXT.toRelease`, `BANDCAMP.toRelease` (`improvAll`, `improvAllAbout`); `improvOf` – every track.
+- S651: `srcRefsHtml` – ⓘ with the sentences of the "about" text (`about.fromLine`).
+- Tests: `case_about3251` (t_sources_bandcamp.py); parse_golden.json written anew (`improvAll` in every reading).
 
 ## Import 3.250.0 · 2026-11-30
 

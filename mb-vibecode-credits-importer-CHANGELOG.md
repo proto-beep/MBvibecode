@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-30 | 3.245.0 – 3.250.0 | – |
+| 2026-11-30 | 3.245.0 – 3.251.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
@@ -173,6 +173,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-30
+
+### Import 3.251.0
+
+**Places and improvisations of an "about" text.**
+
+- **The verbs of one place apart** (rule S648): "Originally written and recorded in Brisbane, Australia 2012" – Brisbane written in (the works) and recorded in (the recordings).
+- **What "we" did and where** (rule S649): "Este Disco lo compusimos en Xalapa y lo grabamos durante la neonormalidad" – Xalapa composed in (Spanish, Portuguese, English; only with a place).
+- **The whole improvised, no one named** (rule S650): "Esta canción fue improvisada en su totalidad" – every track marked "improvisation".
+- **A row from the "about" text** (rule S651): "From the “about” text" with ⓘ – the sentence it comes from.
+- **Tests:** case about3251 (smoke/t_sources_bandcamp.py); the reading of a text gives `improvAll` too (smoke/parse_golden.json written anew).
 
 ### Import 3.250.0
 

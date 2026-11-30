@@ -488,7 +488,7 @@ console.log(JSON.stringify(out));
         b1 = pg.evaluate(ENTRY)
         pool = pg.evaluate(POOL)
         print('B) Eintrag:', b1, '| Pool:', pool)
-        results.append(b1 is not None and b1[1] == 'Liner Notes' and b1[3] == 'release' and b1[4] == ['From the “about” text'] and b1[5] >= 1
+        results.append(b1 is not None and b1[1] == 'Liner Notes' and b1[3] == 'release' and [x.replace('ⓘ', '').strip() for x in b1[4]] == ['From the “about” text'] and b1[5] >= 1  # ((3.251.0, S651) with ⓘ)
                        and b1[0] != 'linked' and ['Liner notes – Jane Roe', [2019, 5]] in pool)
         # D) the jump: the sentence with the name; ([Z-BCAM] Companion 1.14.0) its mark in the about text
         rid = pg.evaluate("(() => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Jane Roe'); return g.querySelector('tr.dci-row').dataset.row; })()")
@@ -3627,6 +3627,46 @@ def case_sun3250():
         H.WD_SEARCH.pop('The Gap', None)
         H.WD_ITEMS.pop('Q900002', None)
         H.WEB_ENTITIES.pop('https://www.wikidata.org/wiki/Q900003', None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_about3251():
+    """Credits Importer 3.251.0 (collected items Z-ABOUTREC, Z-ABOUTPLACE, Z-IMPROVABOUT, Z-ABOUTMARK; rules S648 – S651): the "about" texts of "Sun"
+    (Dreamtime) and of Diles Que No Me Maten.
+    A) "Sun": "Originally written and recorded in Brisbane, Australia 2012" – Brisbane written in (the works) and recorded in (the recordings), the
+       row "From the “about” text" with ⓘ – the sentence.
+    B) "La vida de alguien más": "Este Disco lo compusimos en Xalapa y lo grabamos durante la neonormalidad. …" – Xalapa composed in.
+    C) "Cayó de su gloria el diablo": "Esta canción fue improvisada en su totalidad" – each of the three tracks marked "improvisation".
+    D) S648 – S651 off: no Brisbane, no Xalapa, no mark."""
+    import json as _json
+    sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sun3250.json'), encoding='utf-8'))
+    VIDA = ('Este Disco lo compusimos en Xalapa y lo grabamos durante la neonormalidad. Es un album donde pusimos los sentimientos engendrados en una larga '
+            'amistad y cuenta la historia de otra persona. \nUna persona que se vuelve otra. Que se libera de sí. \n"Hoy es un día cualquiera pero yo ya no soy yo"')
+    CAYO = 'Esta canción fue improvisada en su totalidad \n\nI, II, III por el diablo y todos sus amigos'
+    BAND = 'Diles Que No Me Maten'
+    MARKS = lambda pg: [pg.evaluate("[...document.querySelectorAll('[data-el=about-from] .dci-info')].map(x => x.title)"),  # noqa: E731
+                        pg.evaluate("window.__S.mbTracks.map(t => t.idx)")]
+    IMPROV = lambda pg: pg.evaluate("[...document.querySelectorAll('.dci-improv-mark')].map(x => x.title)")  # noqa: E731
+    types = lambda o, n: sorted(r[2] for r in _rows(o, n))  # noqa: E731
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, sun['url'], 'Zac Anderson (guitar, vocals)', sun['about'], titles=sun['titles'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime', act=MARKS)
+        print('A)', [(r[0], r[1], r[2]) for r in a['rows']], a['act'][0])
+        results.append(types(a, 'Brisbane') == ['recorded in', 'written in'] and any('Originally written and recorded in Brisbane' in t for t in a['act'][0]) and not a['errs'])
+        b = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/la-vida-de-alguien-m-s-2', 'Bajo - Mabe Fratti', VIDA, titles=[f'T{i}' for i in range(1, 10)], band=BAND, page=BAND)
+        print('B)', [(r[0], r[1], r[2]) for r in b['rows']])
+        results.append(types(b, 'Xalapa') == ['composed in'] and not b['errs'])
+        c = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', 'Andrés Lupone - Bajo', CAYO,
+                   titles=['Cayó de su Gloria el Diablo I', 'Cayó de su Gloria el Diablo II', 'Cayó de su Gloria el Diablo III'], band=BAND, page=BAND, act=IMPROV)
+        print('C)', c['act'])
+        results.append(len(c['act']) == 3 and all('improvisada en su totalidad' in t for t in c['act']) and not c['errs'])
+        off = ['S648', 'S649', 'S650', 'S651']
+        d1 = bc3222(p, sun['url'], 'Zac Anderson (guitar, vocals)', sun['about'], titles=sun['titles'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime', off=off)
+        d2 = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/la-vida-de-alguien-m-s-2', 'Bajo - Mabe Fratti', VIDA, titles=[f'T{i}' for i in range(1, 10)], band=BAND, page=BAND, off=off)
+        d3 = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', 'Andrés Lupone - Bajo', CAYO,
+                    titles=['Cayó de su Gloria el Diablo I', 'Cayó de su Gloria el Diablo II', 'Cayó de su Gloria el Diablo III'], band=BAND, page=BAND, act=IMPROV, off=off)
+        print('D)', _rows(d1, 'Brisbane'), _rows(d2, 'Xalapa'), d3['act'])
+        results.append(not _rows(d1, 'Brisbane') and not _rows(d2, 'Xalapa') and not d3['act'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
