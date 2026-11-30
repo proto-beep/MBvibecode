@@ -3190,14 +3190,17 @@ def case_awcount3226():
     try:
         with sync_playwright() as p:
             H.WORK_LOOKUPS.clear()
+            H.BROWSES.clear()
             items, skip, errs = run(p)
             has = lambda xs, a, b: any(a in x and b in x for x in xs)
             print('A)', items, skip, H.WORK_LOOKUPS)
-            results.append(has(items, '“Spirits”', 'most recordings in MusicBrainz') and W(1) in H.WORK_LOOKUPS and W(11) in H.WORK_LOOKUPS
+            # ((3.247.0, S621) the recordings of each work browsed with their artists instead of the work's lookup)
+            counted = lambda w: w in H.WORK_LOOKUPS or ('recording-of-work', w, 0) in H.BROWSES  # noqa: E731
+            results.append(has(items, '“Spirits”', 'most recordings in MusicBrainz') and counted(W(1)) and counted(W(11))
                            and any('“Spirits”' in x and '↗' in x for x in items) and has(items, '“Vibrations”', 'among the works of Albert Ayler')
                            and any(w == 'several' and 'Children' in t for w, t in skip) and not errs)
             H.WORK_LOOKUPS.clear()
-            items2, skip2, errs2 = run(p, off=['S538'])
+            items2, skip2, errs2 = run(p, off=['S538', 'S621'])  # ((3.247.0) S621 counts the works' recordings itself)
             print('B)', items2, skip2, H.WORK_LOOKUPS)
             results.append(not any('“Spirits”' in x for x in items2) and any(w == 'several' and 'Spirits' in t for w, t in skip2) and W(11) not in H.WORK_LOOKUPS and not errs2)
     finally:
@@ -3227,6 +3230,75 @@ console.log(JSON.stringify([['Nyoto, Part 2', 'Nyoto (Part II)', 'Nyoto – Pt. 
     res = json.loads(o.stdout) if o.returncode == 0 else o.stderr[-300:]
     print('A/B)', res)
     results = [res == [['Part 2', 'Part II', 'Pt. 3', 'Part 2', 'Nyoto, Dance', 'Nyotos Part 2'], 'Phase 1', 'Nyoto, Part 2', 'Sacred, Teil 3']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_awnorec3247():
+    """Credits Importer 3.247.0 (collected item Z-AWNOREC, rule S621): the works of the artists only through MusicBrainz's list of an artist's works
+    ("work?artist=", which has the works of the artist's recordings too – as the tab "Works"), with the relationships of the artists.
+    A) Track 4: the release artist's own work ("work of Test Band"); track 3: the work of a recording of the bassist ("recorded by Bass Man", without the
+       title of the recording); the bassist's recordings are not read (no browse of recordings).
+    B) A large catalogue: Guitar Guy with 2,500 works, the setting "at most 2,000": 20 pages of works read, the message "Guitar Guy has 2500 works;
+       only the first 2000 were compared" – no recordings read.
+    C) S621 off: the bassist's recordings read (as until 3.246.0), the hit with the title of the recording."""
+    TB = H.uid('dddddddd', 60)
+    BASS, GUITAR = H.ARTISTS[3001][0], H.ARTISTS[3002][0]
+    W3, W4 = H.uid('cccccccc', 73), H.uid('cccccccc', 74)
+    ac0 = list(H.RELEASE_AC)
+    H.RELEASE_AC[:] = [(TB, 'Test Band', 'Test Band', '')]
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    SAME = """(i) => { const td = document.querySelector(`tr[data-work="${i}"]`); const s = td && td.querySelector('.dci-same');
+  return s ? [...s.querySelectorAll('li')].map(li => [li.querySelector('[data-act=work-pick]').dataset.gid, li.querySelector('.dci-sub').textContent.trim()]) : null; }"""
+    results = []
+
+    def setup():
+        H.ARTIST_WORKS.clear()
+        H.ARTIST_RECORDINGS.clear()
+        H.ARTIST_WORKS.update({TB: [{'id': W4, 'title': H.TITLES[3], 'type': 'Song', 'aliases': []}]})
+        H.ARTIST_RECORDINGS.update({BASS: [{'title': 'Song Three (live)', 'work': {'id': W3, 'title': H.TITLES[2], 'type': 'Song'}}, {'title': 'Jam', 'work': None}]})
+
+    def run(p, off=(), init=''):
+        H.RULES_OFF = list(off)
+        H.BROWSES.clear()
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        ctx.add_init_script("localStorage.setItem('dci-aw-ask', '0');" + init)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 120)
+        pg.wait_for_timeout(500)
+        out = {'t3': pg.evaluate(f"({SAME})(2)"), 't4': pg.evaluate(f"({SAME})(3)"), 'browses': list(H.BROWSES), 'errs': errs,
+               'msgs': [re.sub(r'\s+', ' ', m) for m in pg.locator('.dci-msg').all_inner_texts()], 'log': pg.evaluate(LOGS)}
+        b.close()
+        return out
+    import re
+    try:
+        with sync_playwright() as p:
+            setup()
+            a = run(p)
+            recs = [x for x in a['browses'] if x[0] == 'recording' and x[1] == BASS]
+            print('A)', a['t3'], a['t4'], recs, a['errs'])
+            results.append(a['t3'] == [[W3, 'Song – recorded by Bass Man']] and a['t4'] == [[W4, 'Song – work of Test Band']] and not recs
+                           and ('work', BASS, 0) in a['browses'] and not a['errs'])
+            setup()
+            H.ARTIST_WORKS[GUITAR] = 2500
+            g = run(p, init="localStorage.setItem('dci-aw-max', '2000');")
+            pages = [x[2] for x in g['browses'] if x[0] == 'work' and x[1] == GUITAR]
+            print('B)', len(pages), max(pages) if pages else None, [m for m in g['msgs'] if 'Guitar Guy' in m], [x for x in g['log'] if 'Guitar Guy' in x][-2:])
+            results.append(len(pages) == 20 and max(pages) == 1900 and any('Guitar Guy has 2500 works; only the first 2000 were compared' in m for m in g['msgs'])
+                           and not [x for x in g['browses'] if x[0] == 'recording'] and not g['errs'])
+            setup()
+            c = run(p, off=['S621'])
+            recs = [x for x in c['browses'] if x[0] == 'recording' and x[1] == BASS]
+            print('C)', c['t3'], recs)
+            results.append(c['t3'] == [[W3, 'Song – recorded by Bass Man (“Song Three (live)”)']] and recs and not c['errs'])
+    finally:
+        H.ARTIST_WORKS.clear()
+        H.ARTIST_RECORDINGS.clear()
+        H.RELEASE_AC[:] = ac0
+        H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

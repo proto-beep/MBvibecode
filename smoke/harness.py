@@ -525,7 +525,39 @@ def ws_browse(kind, query):
     BROWSES.append((kind, artist, offset))
     if kind == 'work':
         works = ARTIST_WORKS.get(artist, [])
+        # [3.247.0] (Z-AWNOREC, S621) asked with the relationships of the artists – as MusicBrainz answers (find_by_artist): the works related
+        # to the artist (a composer relationship, unless 'performed') and those of the artist's recordings (ARTIST_RECORDINGS, none of their own);
+        # a number: that many works of the artist (a large catalogue)
+        if 'artist-rels' in q.get('inc', [''])[0]:
+            if isinstance(works, int):
+                works = [{'id': uid('99999996', k), 'title': f'Work {k}', 'aliases': []} for k in range(works)]
+            rel = lambda w: [] if w.get('performed') else [{'target-type': 'artist', 'type': 'composer', 'direction': 'backward', 'artist': {'id': artist, 'name': ''}}]  # noqa: E731
+            out = [{**w, 'relations': rel(w)} for w in works]
+            seen = {w['id'] for w in out}
+            recs = ARTIST_RECORDINGS.get(artist, [])
+            for r in recs if isinstance(recs, list) else []:
+                w = r.get('work')
+                if w and w['id'] not in seen:
+                    seen.add(w['id'])
+                    out.append({'id': w['id'], 'title': w.get('title', ''), 'type': w.get('type', ''), 'aliases': [], 'relations': []})
+            return {'work-count': len(out), 'work-offset': offset, 'works': out[offset:offset + limit]}
+        if isinstance(works, int):
+            works = []
         return {'work-count': len(works), 'work-offset': offset, 'works': works[offset:offset + limit]}
+    # [3.247.0] (Z-AWNOREC, S621) the recordings of a work with their artists: those of ARTIST_RECORDINGS and the recordings MB_EXTRA links to
+    # the work (other artists)
+    if q.get('work'):
+        wid = q['work'][0]
+        BROWSES.append(('recording-of-work', wid, offset))
+        found = []
+        for a, recs in ARTIST_RECORDINGS.items():
+            for r in recs if isinstance(recs, list) else []:
+                if (r.get('work') or {}).get('id') == wid:
+                    found.append({'id': uid('99999995', len(found)), 'title': r['title'], 'artist-credit': [{'name': '', 'joinphrase': '', 'artist': {'id': a, 'name': ''}}]})
+        for x in MB_EXTRA.get(wid, []):
+            if x.get('target-type') == 'recording' and x.get('recording'):
+                found.append({'id': x['recording']['id'], 'title': x['recording'].get('title', ''), 'artist-credit': []})
+        return {'recording-count': len(found), 'recording-offset': offset, 'recordings': found[offset:offset + limit]}
     recs = ARTIST_RECORDINGS.get(artist, [])
     if isinstance(recs, int):
         page = [{'id': uid('99999999', k), 'title': f'Recording {k}', 'relations': []} for k in range(offset, min(recs, offset + limit))]
@@ -1005,7 +1037,7 @@ def install_routes(ctx):
             return json_route(route, ws_work(m.group(1)))
         if p.startswith('/ws/2/release-group/'):
             return json_route(route, {'id': RG, 'relations': MB_EXTRA.get(RG, [])})
-        if p in ('/ws/2/work', '/ws/2/recording') and 'artist' in urllib.parse.parse_qs(u.query):
+        if p in ('/ws/2/work', '/ws/2/recording') and ('artist' in urllib.parse.parse_qs(u.query) or (p == '/ws/2/recording' and 'work' in urllib.parse.parse_qs(u.query))):
             return json_route(route, ws_browse(p.rsplit('/', 1)[1], u.query))
         if p == '/ws/2/work':
             q = urllib.parse.parse_qs(u.query).get('query', [''])[0]

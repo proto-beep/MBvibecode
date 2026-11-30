@@ -2868,7 +2868,7 @@ BC3222_ATTRS = ['guitar', 'bass guitar', 'drums (drum set)', 'synthesizer', 'pia
                 'drum machine', 'cymbal', 'voice']
 
 
-def bc3222(p, album, credits, about='', titles=None, packages=None, media=None, media_format='Digital Media', off=(), init='', act=None):
+def bc3222(p, album, credits, about='', titles=None, packages=None, media=None, media_format='Digital Media', off=(), init='', act=None, band='Test Band', page=None):
     """Imports a Bandcamp album (main source) and gives its rows, the lines not recognized and left out, the date pool and the matrix."""
     for k, n in enumerate(BC3222_ATTRS):
         H.attr(9500 + k, n, 14, 14)
@@ -2880,8 +2880,9 @@ def bc3222(p, album, credits, about='', titles=None, packages=None, media=None, 
     H.MEDIA = media
     H.MEDIA_FORMAT = media_format
     H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
-    H.BC_PAGES[album] = H.bc_page({'artist': 'Test Band', 'current': {'title': 'Testalbum', 'credits': credits, 'about': about}, 'packages': packages or [],
-                                   'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 300.0} for i, t in enumerate(titles)]})
+    # ((3.247.0) the band of the page and the name of its account – "zakè & bvdub" on the page of "zakè")
+    H.BC_PAGES[album] = H.bc_page({'artist': band, 'current': {'title': 'Testalbum', 'credits': credits, 'about': about}, 'packages': packages or [],
+                                   'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 300.0} for i, t in enumerate(titles)]}, band=page)
 
     def ws(full=False):
         d = ws0(full)
@@ -3399,6 +3400,55 @@ def case_woodblock3245():
     finally:
         H.ATTRS.pop(9590, None)
         H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+        H.RELEASE_AC[:] = ac0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_erasure3247():
+    """Credits Importer 3.247.0 (collected items Z-BANDSPLIT, Z-PHOTOCOMP, Z-THISIS, Z-ALSOAVAIL, Z-PKGSENTENCES; rules S622 – S625, R133): the Bandcamp
+    release "erasure" of "zakè & bvdub" on the page of "zakè" – its credits ("Written, recorded, and produced by zakè and bvdub. Mixed and mastered by
+    Brock Van Wey. Photographic compositing, layout, and design by zakè. ©℗ 2026 Zakè Drone Recordings. This is ZD-050. zakedrone.com / bvdub.org")
+    and the text of its vinyl edition (made, credits, "Edition of 100.", "Also available at:" with two shops, streaming, download).
+    A) Two entries zakè and bvdub (writer, recording engineer, producer each); zakè with the page's link, photography credited "photographic
+       compositing", layout and design; no line not recognized: "This is ZD-050 …" a catalogue number, the shops left out, the edition's credits read.
+    B) Only "Written, recorded, and produced by zakè and bvdub." on another page, MusicBrainz's credit of the release zakè & bvdub (two artists): two entries.
+    C) "Produced by Simon & Garfunkel." – the band, one artist in MusicBrainz: one entry (S077).
+    D) S622 – S625 and R133 off: one entry "zakè & bvdub", four lines not recognized (as until 3.246.0)."""
+    CREDITS = ('Written, recorded, and produced by zakè and bvdub. Mixed and mastered by Brock Van Wey. Photographic compositing, layout, and design by zakè. '
+               '©℗ 2026 Zakè Drone Recordings. This is ZD-050. zakedrone.com / bvdub.org')
+    PKG = [{'type_name': 'Vinyl LP', 'title': '180g black vinyl', 'description': '180g black vinyl record housed in a full color, double-sided 350 GSM C2S board '
+            'stock wraparound jacket. Anti-static, scratch-resistant inner sleeve. Full color center labels. Packaged in a premium protective poly bag. '
+            'Includes a unique 35mm slide. Mixed and mastered by Brock Van Wey. Photographic compositing, layout, and design by zakè. Edition of 100.\n\n'
+            'Also available at:\n\n🇬🇧 Juno Records\n🇬🇧 Norman Records \n\nIncludes unlimited streaming of erasure via the free Bandcamp app, plus '
+            'high-quality download in MP3, FLAC and more. \nDownload available in 24-bit/44.1kHz.'}]
+    URL = 'https://zakedrone.bandcamp.com/album/erasure'
+    LINKS = lambda pg: pg.evaluate("Object.fromEntries([...window.__S.artists.values()].map(a => [a.name, (a.links || []).join(' ')]))")  # noqa: E731
+    who = lambda o: sorted({r[0] for r in o['rows']})  # noqa: E731
+    results = []
+    ac0 = list(H.RELEASE_AC)
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, URL, CREDITS, packages=PKG, media_format='12" Vinyl', band='zakè & bvdub', page='zakè', act=LINKS)
+            z = _rows(o, 'zakè')
+            print('A)', who(o), [(r[2], r[3], r[6]) for r in z], o['unrec'], [x[1] for x in o['ign']], o['act'].get('zakè'))
+            results.append(who(o) == ['Brock Van Wey', 'Zakè Drone Recordings', 'bvdub', 'zakè'] and len(_rows(o, 'bvdub')) == 3
+                           and any(r[2] == 'photography' and r[6] == 'photographic compositing' for r in z) and any(r[6] == 'layout' for r in z)
+                           and not o['unrec'] and ['This is ZD-050. zakedrone.com / bvdub.org', 'catnoNamed'] in o['ign']
+                           and ['Vinyl LP: 🇬🇧 Juno Records', 'shop'] in o['ign'] and not any('Mixed and mastered' in x[0] for x in o['ign'])
+                           and URL.split('/album')[0] in (o['act'].get('zakè') or '') and not o['errs'])
+            H.RELEASE_AC[:] = [(H.uid('dddddddd', 3901), 'zakè', 'zakè', ' & '), (H.uid('dddddddd', 3902), 'bvdub', 'bvdub', '')]
+            b = bc3222(p, 'https://other.bandcamp.com/album/x', 'Written, recorded, and produced by zakè and bvdub.', band='zakè & bvdub')
+            print('B)', who(b), o['errs'])
+            results.append(who(b) == ['bvdub', 'zakè'] and not b['errs'])
+            H.RELEASE_AC[:] = [(H.uid('dddddddd', 3903), 'Simon & Garfunkel', 'Simon & Garfunkel', '')]
+            c = bc3222(p, 'https://other.bandcamp.com/album/y', 'Produced by Simon & Garfunkel.', band='Simon & Garfunkel')
+            print('C)', who(c))
+            results.append(who(c) == ['Simon & Garfunkel'] and not c['errs'])
+            H.RELEASE_AC[:] = ac0
+            d = bc3222(p, URL, CREDITS, packages=PKG, media_format='12" Vinyl', band='zakè & bvdub', page='zakè', off=['S622', 'S623', 'S624', 'S625', 'R133'])
+            print('D)', who(d), d['unrec'])
+            results.append('zakè & bvdub' in who(d) and len(d['unrec']) == 4 and not d['errs'])
+    finally:
         H.RELEASE_AC[:] = ac0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
