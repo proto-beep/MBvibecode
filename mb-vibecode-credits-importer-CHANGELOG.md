@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-30 | 3.245.0 – 3.251.0 | – |
+| 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
@@ -173,6 +173,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-30
+
+### Import 3.252.0
+
+**The artwork of one edition; Stage waits for the open questions.**
+
+- **The artwork of one edition on Bandcamp** (rule S652): "Second edition pressing artwork by Meg Adamson" – asked at the entry whether this release is that edition (worded by its format); "Yes" takes it without the credit of the edition, "No" and no answer leave it out, "Ask again" opens it again. 🖼 compares Bandcamp's front artwork, the photos of the editions in the release's format and the cover in the Cover Art Archive (small sizes), and says what is missing. The answer stays with "Keep my changes", "Start afresh" asks again, "Remember changes" keeps it per release.
+- **Stage waits for the questions that must be answered** (rule S653): the button says how many are open, a click shows the first; ⚙ Settings → Staging "Stage with open questions (must)" stages anyway, as before.
+- **Tests:** cases edition3252, mustgate3252 (smoke/t_sources_bandcamp.py); the cases written before stage with open questions (smoke/harness.py `STAGE_OPEN_MUST`).
 
 ### Import 3.251.0
 

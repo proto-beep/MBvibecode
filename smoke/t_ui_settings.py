@@ -2254,6 +2254,8 @@ def case_editnote():
         H.open_settings(pg, 'staging')
         pg.click('[data-el=settings] [data-act=settings-reset][data-topic=staging]'); pg.wait_for_timeout(300)
         d1 = [pg.evaluate("localStorage.getItem('dci-edit-note')"), pg.evaluate("document.querySelector('[data-el=settings] [data-act=edit-note-mode][aria-pressed=true]').dataset.mode")]
+        # ((3.252.0, S653) the reset of the tab switches "Stage with open questions (must)" off too: on again for E, as the harness has it)
+        pg.evaluate("document.querySelector('[data-el=settings] [data-f=stage-open-must]').click()")
         n2 = q2.get('edit-work.edit_note') or ''
         print('D)', d3, d0, '| Werk:', repr(n2), '| ↺:', d1)
         results.append(d3 == [['full', 'false'], ['simple', 'true']] and len(d0) == 2 and d0[1].startswith('Script: ')
