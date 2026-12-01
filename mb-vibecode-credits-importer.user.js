@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.251.0
+// @version      3.252.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.251.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.251.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.252.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.252.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.251.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.252.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2379,6 +2379,31 @@
       "uncr.some": "Not named on the release ({src}: uncredited) – on Skip:",
       "uncr.take": "Take anyway",
       "pkg.ask": "Named only in the text of the edition “{name}” – on Skip for this release:",
+      "edition.ask": "Bandcamp names an artwork of one edition (“{edition}”) but shows one front artwork for all its editions. Is this release ({format}) that edition?",
+      "edition.askDigital": "Bandcamp names an artwork of one edition (“{edition}”). Is it the front artwork Bandcamp shows now – the cover of this digital release?",
+      "edition.thisFormat": "physical",
+      "edition.yes": "Yes, this edition",
+      "edition.yesTitle": "The artwork is taken for this release, without the credit “{edition}”",
+      "edition.no": "No",
+      "edition.noTitle": "The artwork belongs to another edition: left out",
+      "edition.unanswered": "Without an answer: left out",
+      "edition.tookYes": "This release has the artwork of the “{edition}”: taken (without that credit).",
+      "edition.tookNo": "The artwork of the “{edition}” belongs to another edition: left out.",
+      "edition.again": "Ask again",
+      "edition.tipAria": "Compare the covers",
+      "edition.tipHead": "Which edition has the artwork “{edition}”? What there is to compare:",
+      "edition.tipBc": "Bandcamp’s front artwork (now)",
+      "edition.tipPkg": "Photos of the editions ({format})",
+      "edition.tipCaa": "This release in the Cover Art Archive",
+      "edition.noBc": "Bandcamp shows no front artwork.",
+      "edition.noPkg": "No photos of an edition in this format.",
+      "edition.noCaa": "No front cover in the Cover Art Archive.",
+      "edition.caaError": "The Cover Art Archive could not be reached.",
+      "edition.caaLoading": "Loading the cover …",
+      "yell.kind.edition": "artwork of an edition",
+      "apply.must": "open questions: {n}",
+      "apply.mustTitle": "{n} questions that must be answered (orange) are open – a click goes to the first. To stage anyway: ⚙ Settings → Staging → “Stage with open questions (must)”.",
+      "msg.stageMust": "Not staged yet: {n} questions that must be answered (orange) are open – the first is shown. To stage anyway: ⚙ Settings → Staging → “Stage with open questions (must)”.",
       "rmx.ask": "Remixer only from the title {titles} (MusicBrainz) – take it?",
       "rmx.take": "Take as remixer",
       "rmx.takeTitle": "The title names this artist as the remixer",
@@ -2547,6 +2572,10 @@
       "log.dateOrderKept": "{name} ({role}): {date} kept, though before {other}",
       "log.dateOrderDropped": "{name} ({role}): {date} removed (before {other})",
       "log.uncrTaken": "Taken though uncredited: {n} roles ({list})",
+      "log.editionYes": "Artwork of an edition: {name} – this release is the “{edition}” (taken without that credit)",
+      "log.editionNo": "Artwork of an edition: {name} – the “{edition}” is another edition (left out)",
+      "log.editionAgain": "Artwork of an edition: {name} – the “{edition}” asked again",
+      "log.stageMust": "Stage waits: {n} questions (must) open",
       "log.rmxTaken": "Taken as the remixer from the title: {name} ({n} roles)",
       "log.playsTaken": "From the notes for {name}: {list}",
       "log.ensembleApplied": "Only those named play on the tracks of “{line}”",
@@ -2854,6 +2883,8 @@
       "log.yellUndo": "Opened again: {what}",
       "settings.yellOne": "One counter of open points",
       "settings.yellOneTitle": "One counter in the footer for questions and suggestions together, not two",
+      "settings.stageOpenMust": "Stage with open questions (must)",
+      "settings.stageOpenMustTitle": "Off: “Stage in the relationship editor” waits until every question that must be answered (orange) is answered. On: staged anyway – the rows with an open question are left out.",
       "matrix.rowType": "Work type",
       "matrix.rowLangs": "Lyrics languages",
       "matrix.langAdd": "add a language …",
@@ -6392,6 +6423,8 @@
     { id: 'S649', where: 'TEXT.parse (stagePrefilter: weLines, WE_RE)', note: 'Texts (3.251.0; collected item Z-ABOUTPLACE; S313): what "we" did and where – "Este Disco lo compusimos en Xalapa y lo grabamos durante la neonormalidad", "We recorded this album in Berlin" – composed in Xalapa, recorded in Berlin (only with a place; Spanish, Portuguese, English). Switched off: left out as prose' },
     { id: 'S650', where: 'TEXT.parse (shapes3248: improvNoName), improvOf', note: 'Improvisations (3.251.0; collected item Z-IMPROVABOUT; S222): the whole improvised with no one named – "Esta canción fue improvisada en su totalidad", "This album was entirely improvised" – marks every track "improvisation" in the works matrix, the line quoted (no composer: no one is named); "Leave out the about text" leaves it out. Switched off: not marked' },
     { id: 'S651', where: 'srcRefsHtml', note: 'Bandcamp (3.251.0; collected item Z-ABOUTMARK): a row from the "about" text says so ("From the “about” text") with ⓘ: the sentence it comes from. Switched off: without ⓘ' },
+    { id: 'S652', where: 'editionAskSkip, editionHtml, editionTipHtml, editionAnswer, editionLoad, editionSave, BANDCAMP.toRelease (bcArtId, bcPkgArts)', note: 'Bandcamp (3.252.0; collected item Z-EDITIONART): an artwork credit that names one edition ("Second edition pressing artwork by Meg Adamson") – Bandcamp lists several editions but shows one front artwork – is asked at its entry: is this release (worded by its format: "this digital release", "this 12\" Vinyl release") the one with that artwork? A question that may be answered (yellow); without an answer the credit is left out. "Yes": the artwork taken without the credit naming the edition; "No": left out; "Ask again" opens it again. 🖼 shows what there is to compare – the front artwork Bandcamp shows now (350 px), the photos of the editions in the release\'s format (210 px, at most 4; none for a digital release), the release\'s cover in the Cover Art Archive (its 250 px thumbnail) – and says what is missing. The answer stays with "↻ Repeat import" → "Keep my changes", "Start afresh" forgets it; kept per release with "Remember changes". Switched off: taken as before (artwork with the credit of the edition)' },
+    { id: 'S653', where: 'stageMustGate, stageMustMark, settings (stage-open-must)', note: 'Staging (3.252.0; collected item Z-MUSTGATE): "Stage in the relationship editor" waits while questions that must be answered (orange) are open – the button says how many, a click shows the message and goes to the first; questions of entries on Skip do not count, suggestions (may, yellow) never hold. ⚙ Settings → Staging "Stage with open questions (must)" (off) stages anyway – the rows with an open question are left out, as before. Switched off: as before' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -18797,6 +18830,13 @@
         bcTags: tags,
         // [Z-BCIMAGES] (3.141.0) its images: the cover and the photos of its physical editions (for the window of the text from cover art)
         bcImages: pageImageUrls(data),
+        // [Z-EDITIONART] (3.252.0, S652) the front artwork and the photos of each edition with its kind of medium (to compare the covers)
+        bcArtId: Number(data.art_id) || 0,
+        bcPkgArts: (data.packages || []).map((pk) => {
+          const name = String((pk && (pk.type_name || pk.title)) || '').trim();
+          const ids = uniq([...((pk && pk.arts) || []).map((x) => Number(x && (x.image_id || x.id)) || 0), Number(pk && pk.image_id) || 0].filter(Boolean));
+          return { title: String((pk && (pk.title || pk.type_name)) || '').trim(), kind: pkgMediumWord(name), ids };
+        }),
         // [Z-BCTRACKSRC] (3.219.0, S464) its track pages – position, path, title – for the source of a line ("1: …")
         bcSpellings: bcSpell, // [Z-BCGROSSMANN] (3.219.0, S465) one letter apart: read as one (a hint)
         bcPerTrack: ruleOn('S465') ? bcPerTrackPeople(credits, tracks.length) : [],
@@ -22985,6 +23025,7 @@
     // [Z-SU] (3.41.1) the parts of a track as works of their own (track → [part plan]), the answers to the suites offered
     workParts: new Map(),
     suiteAnswers: new Map(),
+    edAns: new Map(), // [Z-EDITIONART] (3.252.0, S652) the answers of the questions of an edition (key → 'yes' | 'no')
     magicNames: new Map(), // [Z-SUITERENAME] (3.196.0) the names of suites changed in the preview of "✨ Answer all"
     suiteRenaming: '', // [Z-SUITERENAME] (3.196.0) the suite whose name is being changed in its line
     sameWork: new Map(), // [Z-SAMEWORK] (3.192.0) the answers to "one work for these tracks?" (key → { answer, before })
@@ -24795,7 +24836,7 @@
   S.rememberRead = remembering();
   // the stores of one release (the key ends with its MBID), and those of all releases in one (keyed by the MBID)
   // [3.37.5] 'ocr': the window "Text from cover art" as it was left (item 155)
-  const REL_PREFIXES = ['date-pool', 'track-pool', 'date-matrix', 'about-off', 'notes-off', 'bc-off', 'src-off', 'works-skip', 'remember', 'ocr', 'yell'];
+  const REL_PREFIXES = ['date-pool', 'track-pool', 'date-matrix', 'about-off', 'notes-off', 'bc-off', 'src-off', 'works-skip', 'remember', 'ocr', 'yell', 'edition'];
   const REL_KEY_RE = new RegExp(`^dci-(${REL_PREFIXES.join('|')}):([0-9a-f-]{36})$`);
   const REL_MAPS = ['dci-source-pick', 'dci-media-sel', 'dci-ocr-frames', 'dci-removed-in-editor']; // ([Z-GAPREFRESH2] 3.135.0, review) forgotten with the release
   // the maps while nothing is remembered: the choices hold in this tab only
@@ -27090,7 +27131,10 @@
       const rows = S.rows.filter((r) => r.artistKey === a.key);
       if (!a.mbid && rows.some((r) => r.level !== 'skip')) add('must', 'link', `link:${a.key}`, { a });
       // ([Z-VINYLONLY] 3.161.0, S293) held only because an edition's text names it: a suggestion (may), not a question (must)
-      if (rows.some(uncrPending)) add(rows.filter(uncrPending).every((r) => r.pkgAsk) ? 'can' : 'must', 'uncr', `uncr:${a.key}`, { a });
+      const held = rows.filter((r) => uncrPending(r) && !r.edAsk);
+      if (held.length) add(held.every((r) => r.pkgAsk) ? 'can' : 'must', 'uncr', `uncr:${a.key}`, { a });
+      // [Z-EDITIONART] (3.252.0, S652) the artwork of an edition: may (without an answer left out)
+      rows.filter((r) => r.edAsk && uncrPending(r) && !r.edAnswer).forEach((r) => add('can', 'edition', `edition:${r.id}`, { a, er: r }));
       // [Z-RMXTITLE] (3.126.0, S200) a remixer of a title, a "remix of" not taken: may be answered
       if (ruleOn('S200') && (rows.some(rmxAsk) || remixOfFor(a).some((x) => !x.taken))) add('can', 'rmx', `rmx:${a.key}`, { a });
       if (rows.some((r) => r.dsupHold && r.level === 'skip' && ['conflict', 'update'].includes(r.dsupHold.kind) && !dsupSameOf(r))) add('must', 'dsup', `dsup:${a.key}`, { a }); // ([Z-DSUPASK] 3.188.0: answered "the same": no question)
@@ -27153,6 +27197,7 @@
     } else if (it.rows.length) el = byRows();
     else if (it.kind === 'link') el = sec && sec.querySelector(`[data-match="${it.a.key}"]`);
     else if (it.kind === 'uncr') el = sec && sec.querySelector('[data-el=uncr] > span');
+    else if (it.kind === 'edition') el = sec && sec.querySelector(`[data-el=edition][data-row="${it.er.id}"] > span`); // [Z-EDITIONART] (3.252.0)
     else if (it.kind === 'rmx') el = sec && sec.querySelector('[data-el=rmx]');
     else if (it.kind === 'dsup') el = sec && (sec.querySelector('[data-el=dsup] .dci-dsup-ask, [data-el=dsup] [data-dsup=update]') || sec.querySelector('[data-el=dsup] .dci-dsup-h')); // ([Z-DSUPASK] 3.188.0: the question itself)
     else if (it.kind === 'plays') el = ov.querySelector(`[data-el=plays] [data-plays="${it.q.id}"]`);
@@ -27186,6 +27231,7 @@
     const items = yellItems();
     S.yellList = items;
     renderYell(items);
+    stageMustMark(items); // [Z-MUSTGATE] (3.252.0, S653)
     // ((review) all places found first, then written: one layout, not one per item)
     const ix = yellIndex();
     const found = items.map((it) => {
@@ -34875,6 +34921,7 @@
       if (ruleOn('S296') && row.ruleId === 'R033' && rgIsDjMix()) row.djMixRg = true;
       if (!releaseLevelChosen(row) || noMediaFor(row)) continue;
       suggestCommissioned(row);
+      editionAskSkip(row, c, source, g.name || artist.name); // [Z-EDITIONART] (3.252.0, S652; once its level is settled)
       uncrSkip(row); // [Z-UNCR] (3.102.0, S167; review: once its level is settled)
       if (c.rmxTitle) rmxSkip(row); // [Z-RMXTITLE] (3.126.0, S200)
       S.rows.push(row);
@@ -35117,6 +35164,76 @@
   function promoAskSkip(row, c) {
     if (!ruleOn('S320') || !c.promo || row.level === 'skip' || row.uncrTaken) return;
     Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: c.promo, promoAsk: c.promo });
+  }
+  // --- [Z-EDITIONART] (3.252.0, S652) the artwork of one edition named on Bandcamp ---------------------------------------------------------
+  // "Second edition pressing", "1st edition", "2014 reissue", "deluxe edition", "repress" – words of an edition in the role
+  const EDITION_ART = /\b(?:(?:first|second|third|fourth|fifth|1st|2nd|3rd|4th|5th|new|original|deluxe|limited|special|anniversary|expanded|re-?issue|re-?press|vinyl|cd|cassette|tape|\d{4})\s+)*(?:edition|pressing|re-?press(?:ing)?|re-?issue)\b/i;
+  const EDITION_ART_TYPES = ['artwork', 'design', 'illustration', 'design/illustration', 'graphic design', 'art direction'];
+  /**
+   * [Z-EDITIONART] (3.252.0, S652) An artwork credit of a Bandcamp page that names one edition: held on Skip with the question whether this
+   * release is that edition (may – without an answer it is left out); an answer given before (this import, "Keep my changes", "Remember")
+   * applied at once.
+   */
+  function editionAskSkip(row, c, source, name) {
+    if (!ruleOn('S652') || source !== BANDCAMP || row.company || row.level === 'skip' || row.uncrTaken) return;
+    if (!(row.types || []).some((t) => EDITION_ART_TYPES.includes(norm(t)))) return;
+    const said = (c.role.mods || []).map((x) => String(x || '').trim()).find((x) => EDITION_ART.test(x))
+      || ((String(c.role.raw || '').match(EDITION_ART) || [])[0] || '').trim();
+    if (!said) return;
+    row.edAsk = { edition: said, key: `${nameKey(name)}|${nameKey(said)}`, name: String(name || ''), line: String((c.lines || [])[0] || '').trim() };
+    const ans = S.edAns && S.edAns.get(row.edAsk.key);
+    if (ans === 'yes') {
+      editionCreditOff(row);
+      return;
+    }
+    Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: said, edAnswer: ans === 'no' ? 'no' : '' });
+  }
+  /** [Z-EDITIONART] (3.252.0) "Yes": the credit naming the edition goes (what it was kept for "Ask again"). */
+  function editionCreditOff(row) {
+    Object.assign(row, { edCredit0: { text: row.roleCredit || '', touched: !!row.roleCreditTouched }, roleCredit: '', roleCreditTouched: true, edAnswer: 'yes' });
+  }
+  /** [Z-EDITIONART] (3.252.0) The release is digital only (its media all "Digital Media"). */
+  const editionDigital = () => {
+    const kinds = [...((S.mediaInfo && S.mediaInfo.values()) || [])].map((m) => formatKind(String(m.format || '')));
+    return kinds.length > 0 && kinds.every((k) => k === 'digital');
+  };
+  /** [Z-EDITIONART] (3.252.0) An answer: 'yes', 'no' or '' (asked again); kept for this release (and remembered with "Remember changes"). */
+  function editionAnswer(row, ans) {
+    if (!row || !row.edAsk) return;
+    const a = S.artists.get(row.artistKey) || {};
+    const what = { name: a.mbName || a.name || row.edAsk.name, edition: row.edAsk.edition };
+    if (ans === 'yes') {
+      if (uncrPending(row)) uncrTake([row], true);
+      editionCreditOff(row);
+      refreshRowDetails(row);
+      S.edAns.set(row.edAsk.key, 'yes');
+      log('info', 'editionYes', what);
+    } else if (ans === 'no') {
+      row.edAnswer = 'no';
+      S.edAns.set(row.edAsk.key, 'no');
+      log('info', 'editionNo', what);
+    } else {
+      if (row.edAnswer === 'yes' && row.edCredit0) Object.assign(row, { roleCredit: row.edCredit0.text, roleCreditTouched: row.edCredit0.touched });
+      if (row.level !== 'skip') Object.assign(row, { uncrOff: true, uncrTaken: false, uncrLevel: row.level, level: 'skip' });
+      delete row.edCredit0;
+      row.edAnswer = '';
+      S.edAns.delete(row.edAsk.key);
+      refreshRowDetails(row);
+      log('info', 'editionAgain', what);
+    }
+    editionSave();
+  }
+  /** [Z-EDITIONART] (3.252.0) The answers of this release: in the browser only with "Remember changes" (⚙ Settings → Cache). */
+  function editionSave() {
+    if (!remembering() || !releaseMbid) return;
+    writeJson('localStorage', `dci-edition:${releaseMbid}`, S.edAns && S.edAns.size ? Object.fromEntries(S.edAns) : null);
+  }
+  /** [Z-EDITIONART] (3.252.0) At an import: "Keep my changes" keeps the answers given; otherwise those remembered for this release. */
+  function editionLoad(repeat) {
+    S.caaThumb = undefined;
+    if (repeat && !repeat.fresh && S.edAns) return;
+    const o = remembering() && releaseMbid ? readJson('localStorage', `dci-edition:${releaseMbid}`, null) : null;
+    S.edAns = new Map(Object.entries(o && typeof o === 'object' ? o : {}).filter(([, v]) => v === 'yes' || v === 'no'));
   }
   /** [Z-RMXONLY] (3.128.0, S210) The tracks that are remixes by their title ("(X Remix)", "[Dub]") – not all of the release's (one remix alone stays). */
   function remixTrackIdx() {
@@ -35422,6 +35539,7 @@
       S.rows = [];
       S.emGhost = new Map(); // [Z-EVCOL] (3.103.0)
       yellLoad(); // [Z-YELL] (3.110.0) what was confirmed: open again unless remembered
+      editionLoad(repeat); // [Z-EDITIONART] (3.252.0, S652) the answers of the questions of an edition
       S.yellStat = null; // ([Z-STATS] 3.131.0, review) the ✓ / ✕ of this import
       S.scope = 'all'; // [Z-SCOPE] (3.112.0) the works' filter back on "with" at each import
       if (S.overlay) S.overlay.querySelectorAll('[data-act="scope"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scope === 'all')));
@@ -38519,7 +38637,7 @@
     writeJson('localStorage', MERGES_KEY, null);
     Object.assign(S, { datePool: [], trackPool: [], poolForm: null, trackForm: null, dm: { cells: [], found: '', dirty: false }, notesDatesFor: null,
       aboutStash: null, workGroupsStash: null, freshRows: null, rememberReady: false, aboutOff: false, notesOff: false, worksSkip: false, srcOff: new Set(),
-      yellDone: new Set(), rmdAsk: null, dedForm: null });
+      yellDone: new Set(), rmdAsk: null, dedForm: null, edAns: new Map() }); // ([Z-EDITIONART] 3.252.0, S652: asked again)
     S.suiteAnswers.clear();
     S.suiteNoLoaded = true; // (nothing stored any more – and nothing read again)
   }
@@ -41680,7 +41798,8 @@
         ${a.pageOf ? pageOfHtml(a) : ''}
         ${a.artl ? artlNoteHtml(a) : ''}
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
-        ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r)) ? uncrHtml(a) : ''}
+        ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? uncrHtml(a) : ''}
+        ${S.rows.some((r) => r.artistKey === a.key && r.edAsk) ? editionHtml(a) : ''}
         ${ruleOn('S200') ? rmxHtml(a) : ''}
         ${a.company || a.other ? '' : instsBarHtml(a)}
         ${a.other ? '' : dsupBoxHtml(a)}
@@ -44877,7 +44996,10 @@
     // [Z-SUPPTIP] (3.245.0, S618) the text of an added source's chip made now (what was taken over meanwhile counts)
     const tip = btn.dataset.tipFrom === 'supp' ? suppTipText() : btn.dataset.tip;
     el.classList.toggle('dci-infotip-wide', btn.dataset.tipFrom === 'supp');
-    el.innerHTML = String(tip || '').split(/\n+/).filter((x) => x.trim()).map((p) => `<p${/^•/.test(p.trim()) ? ' class="dci-tip-li"' : ''}>${esc(p.trim())}</p>`).join('');
+    // [Z-EDITIONART] (3.252.0, S652) the covers to compare
+    const edRow = btn.dataset.tipFrom === 'edition' && S.rows.find((r) => String(r.id) === String(btn.dataset.row) && r.edAsk);
+    el.classList.toggle('dci-infotip-ed', !!edRow);
+    el.innerHTML = edRow ? editionTipHtml(edRow) : String(tip || '').split(/\n+/).filter((x) => x.trim()).map((p) => `<p${/^•/.test(p.trim()) ? ' class="dci-tip-li"' : ''}>${esc(p.trim())}</p>`).join('');
     el.style.zIndex = String(topZ + 2);
     el.hidden = false;
     infoTipCur = btn;
@@ -51728,14 +51850,15 @@
   // --- [Z-UNCR] (3.102.0, S167) credits Discogs marks [Uncredited]: on Skip until taken
   /** At the entry: all its roles uncredited – one "Take anyway"; some – each role with its button; "Take all uncredited" of the release. */
   function uncrHtml(a) {
-    const rows = S.rows.filter((r) => r.artistKey === a.key && !r.manual);
+    // ([Z-EDITIONART] 3.252.0, S652) a credit of an edition has a question of its own
+    const rows = S.rows.filter((r) => r.artistKey === a.key && !r.manual && !(r.edAsk && uncrPending(r)));
     const off = rows.filter(uncrPending);
     const all = off.length === rows.length;
     // ((review) the role without its details: "Producer", not "Producer [Uncredited]")
     const name = (r) => (r.primaryText || String(r.raw || '').replace(/\s*\[[^\]]*\]/g, '').trim() || rowTypeName(r));
     const per = all ? '' : ` ${uniq(off.map(name)).map((n) => `<button type="button" class="dci-small" data-act="uncr-take" data-rows="${esc(off.filter((r) => name(r) === n).map((r) => r.id).join(','))}"
       title="${esc(tr('uncr.takeOneTitle', { role: n }))}">${esc(tr('uncr.takeOne', { role: n }))}</button>`).join(' ')}`;
-    const many = S.rows.filter((r) => uncrPending(r) && !r.entrySkip).length > off.length;
+    const many = S.rows.filter((r) => uncrPending(r) && !r.entrySkip && !r.edAsk).length > off.length;
     // ([Z-VINYLONLY] 3.161.0, S293) held because only an edition's text names it
     const pkg = off.every((r) => r.pkgAsk) ? off[0].pkgAsk : '';
     // [Z-BCEDITION] (3.187.0, S320) held because only a description names it; all such of the import with one click
@@ -51751,8 +51874,68 @@
       ? ` <button type="button" class="dci-small" data-act="uncr-take" data-rows="${esc(off.map((r) => r.id).join(','))}">${esc(tr('uncr.take'))}</button>` : per}${many
       ? ` <button type="button" class="dci-textbtn" data-act="uncr-all" title="${esc(tr('uncr.allTitle'))}">${esc(tr('uncr.takeAll'))}</button>` : ''}</div>`;
   }
+  /**
+   * [Z-EDITIONART] (3.252.0, S652) At the entry: per credit of an edition the question (worded by the release's format), 🖼 to compare the
+   * covers, "Yes" / "No"; answered: the answer with "Ask again".
+   */
+  function editionHtml(a) {
+    const rows = S.rows.filter((r) => r.artistKey === a.key && r.edAsk && (uncrPending(r) || r.edAnswer));
+    if (!rows.length) return '';
+    const digital = editionDigital();
+    const fmt = releaseFormats();
+    const tip = (r) => `<button type="button" class="dci-textbtn dci-infotip dci-edtip-btn" data-act="infotip" data-tip-from="edition" data-row="${r.id}" aria-expanded="false"
+      aria-label="${esc(tr('edition.tipAria'))}">🖼</button>`;
+    return rows.map((r) => {
+      const ed = r.edAsk.edition;
+      if (r.edAnswer) {
+        return `<div class="dci-note dci-uncr dci-edition dci-edition-done" data-el="edition" data-row="${r.id}"><span>${esc(tr(r.edAnswer === 'yes' ? 'edition.tookYes' : 'edition.tookNo', { edition: ed }))}</span> ${tip(r)}
+          <button type="button" class="dci-textbtn" data-act="edition-again" data-row="${r.id}">${esc(tr('edition.again'))}</button></div>`;
+      }
+      return `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}"><span title="${esc(r.edAsk.line)}">${esc(tr(digital ? 'edition.askDigital' : 'edition.ask', { edition: ed, format: fmt || tr('edition.thisFormat') }))}</span> ${tip(r)}
+        <button type="button" class="dci-small" data-act="edition-yes" data-row="${r.id}" title="${esc(tr('edition.yesTitle', { edition: ed }))}">${esc(tr('edition.yes'))}</button>
+        <button type="button" class="dci-small" data-act="edition-no" data-row="${r.id}" title="${esc(tr('edition.noTitle'))}">${esc(tr('edition.no'))}</button>
+        <span class="dci-sub">${esc(tr('edition.unanswered'))}</span></div>`;
+    }).join('');
+  }
+  /**
+   * [Z-EDITIONART] (3.252.0, S652) What 🖼 shows: the front artwork Bandcamp shows now (350 px), the photos of the editions in the release's
+   * format (210 px, at most 4; none for a digital release), the release's cover in the Cover Art Archive (250 px) – what is missing said.
+   */
+  function editionTipHtml(row) {
+    const rel = S.release || {};
+    const digital = editionDigital();
+    const kinds = uniq([...((S.mediaInfo && S.mediaInfo.values()) || [])].map((m) => formatKind(String(m.format || ''))));
+    const id10 = (n) => String(Number(n) || 0).padStart(10, '0');
+    const bc = rel.bcArtId ? `https://f4.bcbits.com/img/a${id10(rel.bcArtId)}_2.jpg` : '';
+    const pk = digital ? [] : (rel.bcPkgArts || []).filter((p) => p.kind && kinds.includes(p.kind) && (p.ids || []).length).slice(0, 4);
+    if (S.caaThumb === undefined) editionCaaLoad();
+    const caa = S.caaThumb;
+    const img = (src, alt, px) => `<img src="${esc(src)}" alt="${esc(alt)}" width="${px}" height="${px}" loading="lazy" referrerpolicy="no-referrer">`;
+    const miss = (k) => `<p class="dci-sub dci-edtip-miss">${esc(tr(k))}</p>`;
+    const col = (cls, head, body) => `<div class="dci-edtip-col dci-edtip-${cls}"><strong>${esc(head)}</strong>${body}</div>`;
+    return `<p>${esc(tr('edition.tipHead', { edition: row.edAsk.edition }))}</p><div class="dci-edtip">${col('bc', tr('edition.tipBc'), bc ? img(bc, tr('edition.tipBc'), 160) : miss('edition.noBc'))}${digital ? ''
+      : col('pkg', tr('edition.tipPkg', { format: releaseFormats() || tr('edition.thisFormat') }), pk.length ? pk.map((p) => `<figure>${img(`https://f4.bcbits.com/img/${id10(p.ids[0])}_9.jpg`, p.title, 96)}<figcaption>${esc(p.title)}</figcaption></figure>`).join('') : miss('edition.noPkg'))}${col('caa', tr('edition.tipCaa'),
+      caa ? img(caa, tr('edition.tipCaa'), 160) : miss(caa === '' ? 'edition.noCaa' : caa === null ? 'edition.caaError' : 'edition.caaLoading'))}</div>`;
+  }
+  /** [Z-EDITIONART] (3.252.0) The release's front cover in the Cover Art Archive: its 250 px thumbnail ('' none, null not reached); the tip drawn again. */
+  let edCaaLoading = null;
+  function editionCaaLoad() {
+    if (edCaaLoading || !releaseMbid) return;
+    edCaaLoading = httpFetch(`${CAA_URL}${releaseMbid}`).then((r) => {
+      if (r.status === 404) return '';
+      if (r.status < 200 || r.status >= 300) return null;
+      const images = JSON.parse(r.body).images || [];
+      const front = images.find((im) => im.front) || images.find((im) => (im.types || []).includes('Front'));
+      const th = (front && front.thumbnails) || {};
+      return front ? String(th['250'] || th.small || front.image || '').replace(/^http:\/\//, 'https://') : '';
+    }).catch(() => null).then((u) => {
+      S.caaThumb = u;
+      edCaaLoading = null;
+      if (infoTipCur && infoTipCur.isConnected && infoTipCur.dataset.tipFrom === 'edition' && infoTipCur.getAttribute('aria-expanded') === 'true') infoTipShow(infoTipCur);
+    });
+  }
   /** Rows taken anyway: their level back – placed by what holds now (the works matrix skipped, the scope), as unskipEntry does. */
-  function uncrTake(rows) {
+  function uncrTake(rows, quiet = false) {
     for (const r of rows) {
       if (!uncrPending(r)) continue;
       const lv = r.uncrLevel || r.defaultLevel || 'recording';
@@ -51770,7 +51953,7 @@
       } else levelOf(r, lv);
       r.levelTouched = touched;
     }
-    if (rows.length) log('info', 'uncrTaken', { n: rows.length, list: uniq(rows.map((r) => (S.artists.get(r.artistKey) || {}).name).filter(Boolean)).join(', ') });
+    if (rows.length && !quiet) log('info', 'uncrTaken', { n: rows.length, list: uniq(rows.map((r) => (S.artists.get(r.artistKey) || {}).name).filter(Boolean)).join(', ') });
   }
 
   // --- [Z-PLAYS] (3.102.0, S168) "I played …" of the one who writes: an instrument no one is credited with, asked above the entries
@@ -56077,6 +56260,35 @@
    * title, the type and languages of the first track and the writers all of them share); created, every track gets it and staging goes
    * on. The form closed: nothing staged. true: staging held.
    */
+  /**
+   * [Z-MUSTGATE] (3.252.0, S653) "Stage" waits while questions that must be answered (orange) are open – the message, the first of them
+   * shown; ⚙ Settings → Staging "Stage with open questions (must)" stages anyway (the rows with an open question left out, as before).
+   */
+  const stageMustOpen = (items) => (ruleOn('S653') && !S.stageOpenMust ? (items || yellItems()).filter((x) => x.cls === 'must' && !x.done).length : 0);
+  function stageMustGate() {
+    const n = stageMustOpen();
+    if (!n) return false;
+    clearMessages();
+    showMessage('warn', 'msg.stageMust', { n });
+    log('info', 'stageMust', { n });
+    if (S.yellIdx) delete S.yellIdx.must;
+    gotoYell('must', 1);
+    return true;
+  }
+  /** [Z-MUSTGATE] (3.252.0, S653) The button says how many questions (must) are open (its text stays). */
+  function stageMustMark(items) {
+    const b = S.overlay && S.overlay.querySelector('[data-act="apply"]');
+    if (!b) return;
+    const n = stageMustOpen(items);
+    b.classList.toggle('dci-apply-wait', n > 0);
+    if (n) {
+      b.title = tr('apply.mustTitle', { n });
+      b.dataset.must = tr('apply.must', { n });
+    } else {
+      b.removeAttribute('title');
+      delete b.dataset.must;
+    }
+  }
   function sameWorkGate() {
     if (!ruleOn('S342') || S.worksSkip) return false;
     for (const [key, a] of S.sameWork) {
@@ -61280,7 +61492,20 @@
       case 'promo-all': // [Z-BCEDITION] (3.187.0, S320) every credit only a description names
       case 'uncr-all': {
         const ids = new Set(String(btn.dataset.rows || '').split(','));
-        uncrTake(S.rows.filter((r) => uncrPending(r) && (act === 'promo-all' ? r.promoAsk && !r.entrySkip : act === 'uncr-all' ? !r.entrySkip : ids.has(String(r.id)))));
+        uncrTake(S.rows.filter((r) => uncrPending(r) && (act === 'promo-all' ? r.promoAsk && !r.entrySkip : act === 'uncr-all' ? !r.entrySkip && !r.edAsk : ids.has(String(r.id)))));
+        renderGroups();
+        renderWorks();
+        refresh();
+        break;
+      }
+      // [Z-EDITIONART] (3.252.0, S652) the artwork of an edition: this release is that edition, it is not, ask again
+      case 'edition-yes':
+      case 'edition-no':
+      case 'edition-again': {
+        const row = S.rows.find((r) => String(r.id) === String(btn.dataset.row));
+        if (!row) break;
+        infoTipHide(true);
+        editionAnswer(row, act === 'edition-yes' ? 'yes' : act === 'edition-no' ? 'no' : '');
         renderGroups();
         renderWorks();
         refresh();
@@ -63631,6 +63856,7 @@
         renderPreview();
         break;
       case 'apply':
+        if (stageMustGate()) break; // [Z-MUSTGATE] (3.252.0, S653) the questions (must) first
         // [Z-SUITEPROMPT] (3.191.0, S338) a suite accepted is created (or linked) first
         if (suiteGate() || sameWorkGate()) break; // ([Z-SAMEWORK] 3.192.0) a work shared by several tracks: its form first
         applyPlan();
@@ -64090,6 +64316,13 @@
       S.yellOne = el.checked;
       writeJson('localStorage', 'dci-yell-one', el.checked ? true : null);
       log('info', 'settingValue', { what: tr('settings.yellOne'), value: tr(el.checked ? 'common.on' : 'common.off') });
+      yellPaint();
+      return;
+    }
+    if (f === 'stage-open-must') { // [Z-MUSTGATE] (3.252.0, S653)
+      S.stageOpenMust = el.checked;
+      writeJson('localStorage', 'dci-stage-open-must', el.checked ? true : null);
+      log('info', 'settingValue', { what: tr('settings.stageOpenMust'), value: tr(el.checked ? 'common.on' : 'common.off') });
       yellPaint();
       return;
     }
@@ -65649,7 +65882,7 @@
     connections: [],
     discogs: ['dci-sync-mode', 'dci-dg-status', 'dci-dg-hover', 'dci-dg-jump', 'dci-dg-release', 'dci-dg-artwork', 'dci-click-toggle', 'dci-keep-marks', 'dci-bc-hires'],
     works: ['dci-aw-on', ...Object.values(AW_SETTINGS).map((d) => d.key), 'dci-role-codes', 'dci-wattr-long', 'dci-mx-skiprows', SUITE_NAMING_KEY, 'dci-work-dates', 'dci-magic-level', 'dci-magic-off'],
-    staging: [QF_KEY, 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', LIVE_COM_KEY, JOIN_KEY, EDIT_NOTE_KEY, 'dci-note-dup', 'dci-yell-one'],
+    staging: [QF_KEY, 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', LIVE_COM_KEY, JOIN_KEY, EDIT_NOTE_KEY, 'dci-note-dup', 'dci-yell-one', 'dci-stage-open-must'],
     dates: ['dci-dm-auto', DM_FOLD_KEY, 'dci-pools-keep', POOL_ONELINE_KEY, SIDE_RAIL_KEY, WORK_GROUPS_KEY, DROP_KEY],
     // [Z-BETAOFF] (3.115.0) no beta function at the moment: the tab greyed out
     beta: [], // [Z-QFBETA] (3.156.0) QF_KEY under "staging"
@@ -65690,6 +65923,7 @@
   // [Z-SNW] (3.83.0) the edit note names works of the same title when new ones are created anyway (on)
   S.noteDupWorks = readJson('localStorage', 'dci-note-dup', true) !== false;
   S.yellOne = readJson('localStorage', 'dci-yell-one', false) === true; // [Z-YELL] (3.110.0)
+  S.stageOpenMust = readJson('localStorage', 'dci-stage-open-must', false) === true; // [Z-MUSTGATE] (3.252.0, S653)
   S.sortOn = readJson('localStorage', 'dci-sort-on', true) !== false; // [Z-SORT] (3.112.0)
   S.mxHeads = readJson('localStorage', MX_HEADS_KEY, 'compact') === 'full' ? 'full' : 'compact'; // [W-COLHEAD] (3.165.0)
   S.chrome = chromeRead(); // [F-HEADCOUNT] (3.170.0)
@@ -68322,6 +68556,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         // [Z-YELL] (3.110.0) what is open: two counters (must, can) or one
         sh('yell'),
         cb('data-f="yell-one"', S.yellOne, tr('settings.yellOne'), tr('settings.yellOneTitle'), { def: false, hint: tr('settings.yellOneHint') }),
+        // [Z-MUSTGATE] (3.252.0, S653) Stage although questions (must) are open
+        cb('data-f="stage-open-must"', S.stageOpenMust, tr('settings.stageOpenMust'), tr('settings.stageOpenMustTitle'), { def: false }),
       ],
       dates: () => [
         cb('data-f="dm-auto"', S.dmAuto, tr('dm.auto'), tr('dm.autoTitle'), { def: false }),
@@ -69369,7 +69605,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     } else if (t === 'staging') {
       S.qfOn = false; // [Z-QFBETA] (3.156.0) from "Beta"
       renderLauncher();
-      Object.assign(S, { fillCredits: false, capOn: true, capLimit: 500, capRun: null, liveCom: false, joinAuto: true, editNoteMode: 'full', noteDupWorks: true, yellOne: false });
+      Object.assign(S, { fillCredits: false, capOn: true, capLimit: 500, capRun: null, liveCom: false, joinAuto: true, editNoteMode: 'full', noteDupWorks: true, yellOne: false, stageOpenMust: false });
       // ([Z-SNW] 3.83.0, review) the edit note as the defaults write it (Full, works of the same title named)
       if (S.staged.size) writeEditNote();
       S.rows.forEach(updateHint);
@@ -69423,6 +69659,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     EDIT_NOTE_KEY, 'dci-note-dup',
     // [Z-YELL] (3.110.0) one counter of what is open, not two
     'dci-yell-one',
+    'dci-stage-open-must', // [Z-MUSTGATE] (3.252.0)
     // [Z-SORT] (3.112.0) the choice of the order and whether it is offered
     'dci-sort-on', 'dci-sort',
     // [Z-INSTLCA] (3.113.0) the button ⑃ offered
@@ -69564,6 +69801,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     S.editNoteMode = ['simple', 'none'].includes(readJson('localStorage', EDIT_NOTE_KEY, 'full')) ? 'simple' : 'full';
     S.noteDupWorks = readJson('localStorage', 'dci-note-dup', true) !== false;
     S.yellOne = readJson('localStorage', 'dci-yell-one', false) === true;
+    S.stageOpenMust = readJson('localStorage', 'dci-stage-open-must', false) === true;
     S.sortOn = readJson('localStorage', 'dci-sort-on', true) !== false;
     S.instsCommonOn = true;
     S.mxHeads = readJson('localStorage', MX_HEADS_KEY, 'compact') === 'full' ? 'full' : 'compact';
@@ -71684,6 +71922,17 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-infotip p + p { margin-top: 6px; }
       /* [Z-SUPPTIP] (3.245.0, S618) the tooltip of an added source: wider, its lists close together */
       #dci-infotip.dci-infotip-wide { max-width: min(480px, 92vw); }
+      #dci-infotip.dci-infotip-ed { max-width: min(640px, 94vw); }
+      .dci-edtip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; align-items: flex-start; }
+      .dci-edtip-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; max-width: 220px; }
+      .dci-edtip-pkg { flex-direction: row; flex-wrap: wrap; max-width: 220px; }
+      .dci-edtip-pkg > strong { flex-basis: 100%; }
+      .dci-edtip img { display: block; object-fit: cover; border: 1px solid #ccc8de; border-radius: 3px; background: #f3f2f8; }
+      .dci-edtip figure { margin: 0; width: 96px; }
+      .dci-edtip figcaption { font-size: 0.85em; overflow-wrap: anywhere; }
+      .dci-edtip-miss { max-width: 160px; }
+      .dci-apply[data-must]::after { content: " · " attr(data-must); font-weight: normal; }
+      .dci-apply.dci-apply-wait { outline: 2px solid #e8892b; outline-offset: 1px; }
       #dci-infotip p.dci-tip-li { margin-top: 1px; padding-left: 10px; text-indent: -8px; }
       button.dci-supp-on { font: inherit; cursor: help; }
       #dci-line-peek figure { margin: 0; }

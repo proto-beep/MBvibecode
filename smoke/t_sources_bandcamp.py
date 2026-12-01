@@ -2868,7 +2868,7 @@ BC3222_ATTRS = ['guitar', 'bass guitar', 'drums (drum set)', 'synthesizer', 'pia
                 'drum machine', 'cymbal', 'voice']
 
 
-def bc3222(p, album, credits, about='', titles=None, packages=None, media=None, media_format='Digital Media', off=(), init='', act=None, band='Test Band', page=None):
+def bc3222(p, album, credits, about='', titles=None, packages=None, media=None, media_format='Digital Media', off=(), init='', act=None, band='Test Band', page=None, extra=None):
     """Imports a Bandcamp album (main source) and gives its rows, the lines not recognized and left out, the date pool and the matrix."""
     for k, n in enumerate(BC3222_ATTRS):
         H.attr(9500 + k, n, 14, 14)
@@ -2882,7 +2882,7 @@ def bc3222(p, album, credits, about='', titles=None, packages=None, media=None, 
     H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
     # ((3.247.0) the band of the page and the name of its account – "zakè & bvdub" on the page of "zakè")
     H.BC_PAGES[album] = H.bc_page({'artist': band, 'current': {'title': 'Testalbum', 'credits': credits, 'about': about}, 'packages': packages or [],
-                                   'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 300.0} for i, t in enumerate(titles)]}, band=page)
+                                   'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 300.0} for i, t in enumerate(titles)], **(extra or {})}, band=page)
 
     def ws(full=False):
         d = ws0(full)
@@ -3667,6 +3667,149 @@ def case_about3251():
                     titles=['Cayó de su Gloria el Diablo I', 'Cayó de su Gloria el Diablo II', 'Cayó de su Gloria el Diablo III'], band=BAND, page=BAND, act=IMPROV, off=off)
         print('D)', _rows(d1, 'Brisbane'), _rows(d2, 'Xalapa'), d3['act'])
         results.append(not _rows(d1, 'Brisbane') and not _rows(d2, 'Xalapa') and not d3['act'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_edition3252():
+    """Credits Importer 3.252.0 (collected item Z-EDITIONART; rule S652): "Second edition pressing artwork by Meg Adamson" of the Bandcamp album "Sun" –
+    Bandcamp lists four editions but shows one front artwork; whether this release is that edition is asked at the entry.
+    A) As a 12" vinyl: the row held (not staged), the question worded by the format ("Is this release (12\" Vinyl) that edition?"), a suggestion
+       (may, yellow); 🖼 shows Bandcamp's front artwork (350 px, "_2"), the photos of the two vinyl editions (210 px, "_9" – not those of the CD and
+       the cassette) and the cover of the Cover Art Archive (its 250 px thumbnail); "Yes": artwork on the release without the credit "second edition
+       pressing", logged; "Ask again": back on Skip with the credit.
+    B) As a digital release without images in the Cover Art Archive: "Is it the front artwork Bandcamp shows now – the cover of this digital release?",
+       no column of the editions' photos, "No front cover in the Cover Art Archive."; "No": left out, said at the entry; "↻ Repeat import" → "Keep my
+       changes": still answered "No" (no question); → "Start afresh": asked again.
+    C) S652 off: artwork with the credit "second edition pressing", no question."""
+    import json as _json
+    sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sun3250.json'), encoding='utf-8'))
+    for k, n in enumerate(['sitar', 'whistle', 'organ']):
+        H.attr(9650 + k, n, 14, 14)
+    pkgs = [dict(x) for x in sun['packages']]
+    for x, ids in zip(pkgs, ([111], [222, 223], [333], [444])):
+        x['arts'] = [{'image_id': i} for i in ids]
+    NOTE = "[...document.querySelectorAll('[data-el=edition]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())"
+    ED = "window.__S.rows.filter(r => r.edAsk).map(r => [r.level, r.roleCredit || '', r.edAnswer || ''])"
+    LOG = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /Artwork of an edition/.test(t))"
+
+    def tip(pg):
+        pg.locator('[data-el=edition] .dci-edtip-btn').first.click()
+        H.wait_for(pg, "!/Loading the cover/.test((document.getElementById('dci-infotip') || {}).innerHTML || 'Loading the cover')", 15)
+        html = pg.evaluate("document.getElementById('dci-infotip').innerHTML")
+        pg.locator('[data-el=edition] .dci-edtip-btn').first.click()
+        return html
+
+    def act_a(pg):
+        out = {'note': pg.evaluate(NOTE), 'yell': pg.evaluate("(window.__S.yellList || []).filter(x => x.kind === 'edition').map(x => x.cls)"), 'ed': pg.evaluate(ED), 'tip': tip(pg)}
+        pg.locator('[data-el=edition] [data-act=edition-yes]').first.click()
+        H.wait_still(pg, "document.body.innerHTML", 10, 200)
+        out['yes'] = pg.evaluate(ED)
+        out['note2'] = pg.evaluate(NOTE)
+        out['log'] = pg.evaluate(LOG)
+        pg.locator('[data-el=edition] [data-act=edition-again]').first.click()
+        H.wait_still(pg, "document.body.innerHTML", 10, 200)
+        out['again'] = pg.evaluate(ED)
+        return out
+
+    def repeat(pg, how):
+        n = pg.evaluate("[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length")
+        pg.click('[data-el=source] [data-act=repeat-open]')
+        pg.wait_for_timeout(200)
+        pg.evaluate(f"document.querySelector('[data-el=repeat] input[data-f=repeat-keep][value={how}]').click()")
+        pg.click('[data-el=repeat] [data-act=repeat-do]')
+        H.wait_for(pg, f"[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length > {n}", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return [pg.evaluate(ED), pg.evaluate(NOTE)]
+
+    def act_b(pg):
+        out = {'note': pg.evaluate(NOTE), 'tip': tip(pg)}
+        pg.locator('[data-el=edition] [data-act=edition-no]').first.click()
+        H.wait_still(pg, "document.body.innerHTML", 10, 200)
+        out['no'] = [pg.evaluate(ED), pg.evaluate(NOTE)]
+        out['keep'] = repeat(pg, 'keep')
+        out['fresh'] = repeat(pg, 'fresh')
+        return out
+    results = []
+    cov0 = list(H.COVER_ART)
+    try:
+        with sync_playwright() as p:
+            H.COVER_ART[:] = [(7001, ['Front'], '', 600, 600)]
+            a = bc3222(p, sun['url'], sun['credits'], sun['about'], titles=sun['titles'], packages=pkgs, media_format='12" Vinyl', band='Dreamtime', page='Dreamtime',
+                       act=act_a, extra={'art_id': 4242})
+            x = a['act']
+            print('A)', x['note'], x['yell'], x['ed'], x['yes'], x['note2'], x['log'], x['again'])
+            print('   tip:', x['tip'][:900])
+            results.append(not _rows(a, 'Meg Adamson') and len(x['note']) == 1 and 'Is this release (12" Vinyl) that edition?' in x['note'][0] and x['yell'] == ['can']
+                           and x['ed'] == [['skip', 'second edition pressing', '']] and 'a0000004242_2.jpg' in x['tip'] and '0000000111_9.jpg' in x['tip'] and '0000000222_9.jpg' in x['tip']
+                           and '0000000333_9.jpg' not in x['tip'] and '0000000444_9.jpg' not in x['tip'] and '7001-250.jpg' in x['tip']
+                           and x['yes'] == [['release', '', 'yes']] and 'This release has the artwork' in x['note2'][0] and len(x['log']) == 1
+                           and x['again'] == [['skip', 'second edition pressing', '']] and not a['errs'])
+            H.COVER_ART[:] = []
+            b = bc3222(p, sun['url'], sun['credits'], sun['about'], titles=sun['titles'], packages=pkgs, media_format='Digital Media', band='Dreamtime', page='Dreamtime',
+                       act=act_b, extra={'art_id': 4242})
+            y = b['act']
+            print('B)', y['note'], y['no'], y['keep'], y['fresh'])
+            print('   tip:', y['tip'][:600])
+            results.append(len(y['note']) == 1 and 'the cover of this digital release?' in y['note'][0] and 'dci-edtip-pkg' not in y['tip'] and 'No front cover in the Cover Art Archive.' in y['tip']
+                           and y['no'][0] == [['skip', 'second edition pressing', 'no']] and 'left out' in y['no'][1][0] and y['keep'][0] == [['skip', 'second edition pressing', 'no']] and 'left out' in y['keep'][1][0]
+                           and y['fresh'][0] == [['skip', 'second edition pressing', '']] and 'digital release?' in y['fresh'][1][0] and not b['errs'])
+            c = bc3222(p, sun['url'], sun['credits'], sun['about'], titles=sun['titles'], packages=pkgs, media_format='12" Vinyl', band='Dreamtime', page='Dreamtime',
+                       act=lambda pg: pg.evaluate(NOTE), extra={'art_id': 4242}, off=['S652'])
+            print('C)', [(r[2], r[3], r[6]) for r in _rows(c, 'Meg Adamson')], c['act'])
+            results.append([(r[3], r[6]) for r in _rows(c, 'Meg Adamson')] == [('release', 'second edition pressing')] and not c['act'] and not c['errs'])
+    finally:
+        H.COVER_ART[:] = cov0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_mustgate3252():
+    """Credits Importer 3.252.0 (collected item Z-MUSTGATE; rule S653): "Stage in the relationship editor" waits while questions that must be answered
+    (orange) are open.
+    A) "Sun" with entries not linked to MusicBrainz (must): the button says how many ("open questions: n"); a click stages nothing – the message
+       "Not staged yet: …", the log "Stage waits: …", the first question shown.
+    B) ⚙ Settings → Staging "Stage with open questions (must)" on: staged (the rows with an open question left out, as before); the button says nothing.
+    C) S653 off: staged."""
+    import json as _json
+    sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sun3250.json'), encoding='utf-8'))
+    for k, n in enumerate(['sitar', 'whistle', 'organ']):
+        H.attr(9650 + k, n, 14, 14)
+    BTN = "(() => { const b = document.querySelector('[data-act=apply]'); return [b.dataset.must || '', b.title || '', b.classList.contains('dci-apply-wait')]; })()"
+    DONE = "[...document.querySelectorAll('#dci-log li')].filter(li => /Staging complete/.test(li.textContent)).length"
+
+    def act_a(pg):
+        out = {'btn': pg.evaluate(BTN)}
+        pg.click('[data-act=apply]')
+        H.wait_still(pg, "document.querySelectorAll('#dci-log li').length", 10, 400)
+        out['msg'] = pg.evaluate("[...document.querySelectorAll('[data-msgkey=\"msg.stageMust\"]')].map(x => x.textContent).filter(t => /Not staged yet/.test(t))")
+        out['log'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /Stage waits/.test(t))")
+        out['done'] = pg.evaluate(DONE)
+        out['mark'] = pg.evaluate("document.querySelectorAll('.dci-yell-must').length")
+        H.open_settings(pg, 'staging')
+        out['cb'] = pg.evaluate("!!document.querySelector('[data-el=settings] [data-f=stage-open-must]')")
+        pg.evaluate("document.querySelector('[data-el=settings] [data-f=stage-open-must]').click()")
+        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
+        H.wait_still(pg, "document.body.innerHTML", 10, 200)
+        out['btn2'] = pg.evaluate(BTN)
+        out['staged'] = H.stage(pg, 40)
+        out['done2'] = pg.evaluate(DONE)
+        return out
+    results = []
+    must0 = H.STAGE_OPEN_MUST
+    H.STAGE_OPEN_MUST = None  # (the gate as the script has it; the older cases stage with open questions)
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, sun['url'], sun['credits'], sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime',
+                       act=act_a)
+            x = a['act']
+            print('A/B)', x)
+            results.append(x['btn'][0].startswith('open questions: ') and x['btn'][2] and 'questions that must be answered' in x['btn'][1] and len(x['msg']) == 1 and len(x['log']) == 1
+                           and x['done'] == 0 and x['mark'] > 0 and x['cb'] and x['btn2'] == ['', '', False] and x['staged'] and x['done2'] == 1 and not a['errs'])
+            c = bc3222(p, sun['url'], sun['credits'], sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime',
+                       act=lambda pg: [pg.evaluate(BTN), H.stage(pg, 40)], off=['S653'])
+            print('C)', c['act'])
+            results.append(c['act'][0] == ['', '', False] and c['act'][1] and not c['errs'])
+    finally:
+        H.STAGE_OPEN_MUST = must0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

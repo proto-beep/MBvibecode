@@ -1307,6 +1307,9 @@ def case_fable3152():
         pg.click('[data-act=reset-cancel]')
         print('A)', name, '|', a1, '|', a2)
         results.append(bool(name) and a1 == f'Reset all settings of the profile “{name}” to their defaults?' and a2 == 'Reset all settings to their defaults?')
+        # ((3.252.0, S653) "Standard" has "Stage with open questions (must)" off: on again, as the harness has it)
+        H.open_settings(pg, 'staging')
+        pg.evaluate("document.querySelector('[data-el=settings] [data-f=stage-open-must]').click()")
         # B) staged, Bass Man's relationships taken out by hand, "Enter edit"
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
         pg.wait_for_timeout(200)
