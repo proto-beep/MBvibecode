@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.253.0
+// @version      3.254.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.253.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.253.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.254.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.254.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.253.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.254.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2337,6 +2337,9 @@
       "matrix.liveWhy.creditAll": "{src} credits “{role}” ({name}) for the whole release",
       "matrix.liveWhy.notesTracks": "the notes say these tracks were recorded live (“in live concert” …)",
       "matrix.liveWhy.concert": "the text names a concert at {place}",
+      "matrix.liveWhy.liveAt": "the text says “{line}” for these tracks",
+      "matrix.liveWhy.liveAtAll": "the text says “{line}”",
+      "matrix.liveWhy.session": "a session series: {name}",
       "matrix.liveOfferRec": "Live recording – {reason}. This link exists in MusicBrainz without “live”: a click adds it (an edit). It is not set by itself.",
       "matrix.songAuto": "Preselected (rule S020) because {src} names music and lyrics in one credit; a type you choose stays",
       "preview.attrFillTitle": "Link exists in MusicBrainz; the attributes are added",
@@ -6452,6 +6455,9 @@
     { id: 'S660', where: 'pageLines (LINEAGE_*)', note: 'Texts (3.253.0; collected item Z-LINEAGE): "Lineage:" and the chain of a transfer – "ITT HiFi4060 Tuner > Audacity 2.0 via … soundcard > 44100hz/16bit .aup > flac level 8" (two signs ">" at least and a word of equipment or files) – are left out as the lineage of the recording; the other lines below "Lineage:" are read (the broadcast, S661). Switched off: not recognized (as until 3.252.0)' },
     { id: 'S661', where: 'pageLines (BROADCAST_LINE), finishPage, TEXT_BROADCASTER', note: 'Texts (3.253.0; collected item Z-BROADCASTBY; S121): "FM radio broadcast by “Battiti dal Vivo”, Radio3 RAI [third channel of Italian national radio]" – the broadcaster a label with "broadcast" on the recordings (C044, as "recorded by" a broadcaster, S121), the programme in quotation marks its credit (MusicBrainz has no field for it: in the edit note), what stands in brackets left out; "Radio3 RAI", "Radio 3 RAI" are broadcasters (T066). Switched off: not recognized (as until 3.252.0)' },
     { id: 'S662', where: 'TEXT.parse (readLine: bandHead), checkGroupMembers, startArtistCreate', note: 'Members (3.253.0; collected item Z-BANDHEADMEMBER; S087, S213): the release\'s artist that is a band – a word of groups in its name: band, orchestra, ensemble, quartet … – alone in a line above the lines of its players ("RAI Big Band" / "Pino Rucher - guitar") is the heading of the group, its players its members: "Create artist" fills in "member of band" with that group and the instruments of this release, also on a release of two artists (S426 only with one). Switched off: the line left out as the release\'s artist, no member (as until 3.252.0)' },
+    { id: 'S663', where: 'livePlaceLine, liveAtTracks, applyLiveDefault, liveWhyText', note: 'Live (3.254.0; collected item Z-LIVEATTRACKS; S021, S189, S394, S654): a line "Live at <place>" (in, from; with or without its date, no sentence: "Live In Mexico City is a … album" stays as it is) makes the links of the tracks to their works live – the tracks of the line above it ("1-1 to 1-6 recorded September 3rd, 1964" / "Live at Club Montmartre, Copenhagen, Denmark"), else the tracks the line names, else – no tracks named in the whole text – the whole release. A session series (S394: Live on KEXP, Peel Sessions …) is live too, on its tracks. Preselected as every "live" (S021), the reason at the cell' },
+    { id: 'S664', where: 'TEXT.parse (addCredit)', note: 'Texts (3.254.0; collected item Z-PREPNAME): the word for "by" of another language after a role – "Cover von Kim Kroll", "Notas por Mia Moll", "Copertina di …", "Fotografie di …", "Omslag av …" (par, da, door, przez) – is no part of the name (until 3.253.0 the entry was "von Kim Kroll")' },
+    { id: 'S665', where: 'TEXT.parse (foreignPlaceLines)', note: 'Texts (3.254.0; collected item Z-PLACEASNAME; S483): "Grabado en Estudio Norte, Madrid", "Aufgenommen im Studio Nord, Bremen", "Enregistré au Studio Nord, Paris", "Registrato allo Studio …", "Gravado no Estúdio …" – recorded (mixed, mastered) at that place, read as "Recorded at …" (a studio, a hall, a club …) or "Recorded in …" (a town); until 3.253.0 the Spanish line gave a person "en Estudio Norte, Madrid", the others were not recognized' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -7233,6 +7239,26 @@
     if (place.split(/[\s,;]+/u).filter(Boolean).some((w) => !/^[\p{Lu}\d]/u.test(w) && !small.test(w) && !/^(?:d|l|dell|dall|nell|sull|all)['’]\p{Lu}/u.test(w))
       || place.split(/\s+/).length > 12) return null;
     return { line: `Recorded live ${m[1].toLowerCase()} ${place}, ${d.text}`, rest };
+  }
+  /**
+   * [Z-LIVEATTRACKS] (3.254.0, S663) A line that is only "Live at <place>" (in, from) – its place and town, its date maybe, a sentence after the
+   * date –, not a sentence ("Live In Mexico City is a … album") nor a heading ("Live at Montreux 1985:"): true.
+   */
+  function livePlaceLine(t0) {
+    const t = String(t0 || '').trim();
+    const m = t.match(/^live\s+(?:at|in|from)\s+(\S.*)$/iu);
+    if (!m || /:\s*$/.test(t)) return false;
+    const p0 = t.length - m[1].length;
+    const d = findDates(t).find((x) => x.text && x.text.length >= 4 && t.indexOf(x.text, p0) > p0);
+    let place = d ? t.slice(p0, t.indexOf(d.text, p0)) : t.slice(p0);
+    if (d) {
+      const after = t.slice(t.indexOf(d.text, p0) + d.text.length);
+      if (after.trim() && !/^\s*[.;]/u.test(after)) return false;
+    } else place = place.replace(/[.;].*$/su, '');
+    place = place.replace(/[\s,;:–—-]+$/u, '').trim();
+    const small = /^(?:the|of|de|di|da|du|del|della|des|der|den|la|le|las|los|el|y|e|et|and|und|&|am|an|im|in|at|on|op|van|von)$/iu;
+    const ws = place.split(/[\s,;]+/u).filter(Boolean);
+    return !!ws.length && ws.length <= 12 && ws.every((w) => /^[\p{Lu}\d]/u.test(w) || small.test(w) || /^(?:d|l|dell|dall|nell|sull|all)['’]\p{Lu}/u.test(w));
   }
   /**
    * [Z-POSTDATE] (3.253.0, D043) A line of a date with its time of day – "February 26, 2017 – 4:55 am", "Posted on 12 May 2019 at 10:31": when a
@@ -10970,7 +10996,8 @@
     const addCredit = (P, name0, role0, scope, extra00 = {}) => {
       // [Z-TMSIGN] (3.248.0, S631) "Jonás®": the name without the sign of a trade mark (searched so), credited as written
       const tm = ruleOn('S631') && /[®™]/.test(String(name0 || '')) ? String(name0).replace(/\s*[®™]\s*/g, ' ').replace(/\s+/g, ' ').trim() : '';
-      const name = tm || name0;
+      // [Z-PREPNAME] (3.254.0, S664) the word for "by" of another language left before the name ("Cover von Kim Kroll", "Notas por …", "Foto av …")
+      const name = (tm || name0) && ruleOn('S664') ? String(tm || name0).replace(/^\s*(?:von|vom|por|par|di|da|av|door|przez)\s+(?=\p{Lu})/u, '') : tm || name0;
       const extra0 = tm ? { credited: String(name0).trim(), ...extra00 } : extra00;
       // [Z-NOTRACKNAME] (3.248.0, S628) no name: only tracks ("en 5 y 7", "En Todas Las Canciones") – the line not recognized
       if (ruleOn('S628') && /\p{L}/u.test(String(name || '')) && shapeRes(P).notName.test(clean(String(name || '')))) {
@@ -12051,6 +12078,26 @@
     // ((review) the place with its capitals – apart from the verbs, which are read in any case: \p{Lu} with the flag "i" takes small letters too)
     const WE_PLACE = /^(\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){0,3}(?:\s*,\s*\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){0,3})?)/u;
     const WE_RE = new RegExp(String.raw`\b(?:(compusimos|escribimos|grabamos|mezclamos|produjimos|compusemos|escrevemos|gravamos|mixamos|produzimos)\s+(?:(?:este|el|esta|la|o|esse)\s+(?:disco|álbum|album|canción|cancion|canções|discos)\s+)?(?:en|em)\s+|we\s+(composed|wrote|recorded|mixed|produced)\s+(?:(?:it|this(?:\s+(?:album|record|ep|song|music))?|the\s+(?:album|record|songs|music)|these\s+songs)\s+)?in\s+)`, 'giu');
+    /**
+     * [Z-PLACEASNAME] (3.254.0, S665) "Grabado en Estudio Norte, Madrid", "Aufgenommen im Studio Nord, Bremen", "Enregistré au Studio Nord, Paris":
+     * recorded (mixed, mastered) at that place – read as "Recorded at …" (a word of a place: studio, hall, club, church …; "bei", "chez",
+     * "presso") or "Recorded in …" (a town). The line as written stays its line (rawOf).
+     */
+    const FOREIGN_PLACE = /^\s*(aufgenommen|eingespielt|gemischt|abgemischt|gemastert|grabad[oa]s?|mezclad[oa]s?|masterizad[oa]s?|enregistr[ée]e?s?|mix[ée]e?s?|masteris[ée]e?s?|registrat[oaie]|mixat[oaie]|missat[oaie]|masterizzat[oaie]|gravad[oa]s?|mixad[oa]s?)\s+(im|in|am|beim|bei|en|el|au|aux|à|a|al|allo|alla|alle|presso|nello|nella|nei|chez|no|na|nos|nas|em)\s+(\p{Lu}[^;]*?)\s*\.?\s*$/iu;
+    const FOREIGN_VENUE = /\b(?:studios?|estudios?|estúdios?|studi|tonstudio|sala|salle|teatro|théâtre|theater|theatre|club|klub|hall|halle|kirche|church|iglesia|église|chiesa|igreja|auditori(?:um|o)|auditório|casa|haus|maison|centre|center|centro|zentrum|arena|kerk|kyrka|filharmonia|philharmonie|cathedral|kathedrale|catedral|abbey|abtei)\b/iu;
+    function foreignPlaceLines(P, lines) {
+      return lines.map((l) => {
+        const m = String(l || '').match(FOREIGN_PLACE);
+        if (!m || /\s(?:by|von|por|par|da|di)\s+\p{Lu}/u.test(m[3])) return l;
+        const v = m[1].toLowerCase();
+        const verb = /^(?:gemischt|abgemischt|mezcl|mix|missat)/u.test(v) ? 'Mixed' : /^(?:gemastert|masteri)/u.test(v) ? 'Mastered' : 'Recorded';
+        const where = m[3].replace(/[\s,]+$/u, '');
+        const at = /^(?:bei|beim|chez|presso)$/i.test(m[2]) || FOREIGN_VENUE.test(where.split(',')[0]);
+        const out = `${verb} ${at ? 'at' : 'in'} ${where}`;
+        if (!P.rawOf.has(out)) P.rawOf.set(out, P.rawOf.get(l) || l);
+        return out;
+      });
+    }
     function weLines(P, lines) {
       return lines.flatMap((l) => {
         const t = String(l == null ? '' : l);
@@ -12154,7 +12201,8 @@
       // [Z-BCPROMO] [Z-BCCONDITION] [Z-BCEDITION] (3.187.0, S320) what sells an edition out too
       const lines1 = ruleOn('S649') ? weLines(P, reviewed ? reviewed.lines : P.lines0) : (reviewed ? reviewed.lines : P.lines0); // [Z-ABOUTPLACE] (3.251.0, S649)
       // [3.253.0] a web page's text (S654, S655, S659 – S661, D043) – after the shop's lines (a shop's heading in capitals stays the shop's)
-      const shopped0 = pageLines(P, ruleOn('S287') ? shopLines(P, lines1) : lines1);
+      const lines1p = ruleOn('S665') ? foreignPlaceLines(P, lines1) : lines1; // [Z-PLACEASNAME] (3.254.0, S665)
+      const shopped0 = pageLines(P, ruleOn('S287') ? shopLines(P, lines1p) : lines1p);
       const shopped = ruleOn('S344') ? trackNotesLines(P, shopped0) : shopped0; // [Z-NOTESPARTS] (3.192.0, S344)
       const sold = ruleOn('S320') ? promoLines(P, shopped) : shopped;
       P.pre = freeTextPre(P, ruleOn('S321') ? editionLines(P, sold) : sold); // [Z-BCEDITION] … (3.187.0, S321)
@@ -48638,10 +48686,13 @@
     const cr = reason === 'concert' && concertLiveRow(i);
     const ca = cr && S.artists.get(cr.artistKey);
     const c = reason === 'credit' ? (S.liveAuto.credits || new Map()).get(i) : reason === 'creditAll' ? S.liveAuto.releaseCredit : cr ? { place: (ca && (ca.mbName || ca.name)) || '' } : null;
+    // [Z-LIVEATTRACKS] (3.254.0, S663) the line, the session series
+    if (['liveAt', 'liveAtAll'].includes(reason)) return tr(`matrix.liveWhy.${reason}`, { line: S.liveAuto.liveAtLine || '' });
+    if (reason === 'session') return tr('matrix.liveWhy.session', { name: S.liveAuto.sessionName || '' });
     return tr(`matrix.liveWhy.${reason}`, c || { role: 'Live Recording By', name: '?' });
   }
   /** [S021] "li?": the track itself is a live recording (credit, title) or the release is live (group, format, notes). */
-  const liveOfferText = (i) => tr(['credit', 'creditAll', 'title', 'notesTracks'].includes(liveReason(i)) ? 'matrix.liveOfferRec' : 'matrix.liveOffer', { reason: liveWhyText(i) });
+  const liveOfferText = (i) => tr(['credit', 'creditAll', 'title', 'notesTracks', 'liveAt', 'session'].includes(liveReason(i)) ? 'matrix.liveOfferRec' : 'matrix.liveOffer', { reason: liveWhyText(i) });
   /** Attributes a link has in MusicBrainz already (existing links only). */
   const mbLinkAttrs = (work) => new Set(work && !work.planned ? work.linkAttrs || [] : []);
   /**
@@ -50073,6 +50124,28 @@
     return out;
   }
 
+  /**
+   * [Z-LIVEATTRACKS] (3.254.0, S663) The tracks a line "Live at <place>" makes live: those of the line above it (S189: "1-1 to 1-6 recorded …"), else
+   * those it names itself; `all` when no line of the text names tracks; `line` the first such line (the reason at the cell).
+   */
+  function liveAtTracks(notes) {
+    const out = { tracks: new Set(), all: false, line: '' };
+    const lines = String(notes || '').split(/\r?\n/).map((l) => l.trim());
+    const leads = lines.map((l) => DTRK_LEAD.test(l));
+    let bare = '';
+    lines.forEach((l, i) => {
+      if (!livePlaceLine(l)) return;
+      out.line = out.line || l;
+      const own = tracksInText(l);
+      if (own && own.size) { own.forEach((x) => out.tracks.add(x)); return; }
+      const above = i > 0 && leads[i - 1] ? tracksInText(lines[i - 1]) : null;
+      if (above && above.size) { above.forEach((x) => out.tracks.add(x)); return; }
+      bare = bare || l;
+    });
+    out.all = !!bare && !out.tracks.size && !leads.some(Boolean) && !lines.some((l) => /\btracks?\s+\d/i.test(l));
+    return out;
+  }
+
   // --- [3.32.9] Disambiguation comments of live recordings (collected item 113) ----------------------------------------
   //  The comments are those of "MB: QoL: Seed the batch
   // recording comments script" (ROpdebee, v2022.6.13) for "Set recording comments for a release" (murdos): "live, 2004‐03‐23:
@@ -50464,6 +50537,18 @@
     else if (LIVE_NOTES.test(d.notes || '') && !liveNotesTracks(d.notes || '').size) reasons.release = 'notes';
     // [3.28.6] a sentence that says live and names tracks: only those ("A1 to B2 recorded … in live concert …"; item 64c)
     liveNotesTracks(d.notes || '').forEach((i) => { if (!reasons.tracks.has(i)) reasons.tracks.set(i, 'notesTracks'); });
+    // [Z-LIVEATTRACKS] (3.254.0, S663) "Live at <place>": the tracks of its line (or of the line above it), else the release; a session series (S394) too
+    if (ruleOn('S663')) {
+      const la = liveAtTracks(d.notes || '');
+      la.tracks.forEach((i) => { if (!reasons.tracks.has(i)) reasons.tracks.set(i, 'liveAt'); });
+      if (la.all && !reasons.release) reasons.release = 'liveAtAll';
+      reasons.liveAtLine = la.line;
+      for (const se of (d.series || []).filter((x) => x && x.session)) {
+        if (se.tracks && se.tracks.length) se.tracks.forEach((i) => { if (!reasons.tracks.has(i)) reasons.tracks.set(i, 'session'); });
+        else if (!reasons.release) reasons.release = 'session';
+        reasons.sessionName = reasons.sessionName || se.name;
+      }
+    }
     S.mbTracks.forEach((t) => {
       const dt = (S.srcTracks || [])[t.idx];
       if (LIVE_TITLE.test(t.title || '') || (dt && LIVE_TITLE.test(dt.title || ''))) reasons.tracks.set(t.idx, 'title');
@@ -57119,7 +57204,7 @@
   const magicKindOn = (k) => !(S.magicOff || []).includes(k);
   const magicAt = (lv) => MAGIC_LEVELS.indexOf(magicLevel()) >= MAGIC_LEVELS.indexOf(lv);
   /** The live reasons answered at each level: the track itself says so – then the release group, a concert, a credit for all – then all. */
-  const MAGIC_LIVE = { careful: ['title', 'credit', 'notesTracks'], balanced: ['rg', 'concert', 'creditAll'], bold: ['format', 'notes'] };
+  const MAGIC_LIVE = { careful: ['title', 'credit', 'notesTracks', 'liveAt'], balanced: ['rg', 'concert', 'creditAll', 'liveAtAll', 'session'], bold: ['format', 'notes'] };
   /**
    * The medleys asked before the preview: the works of the track's writers of each part's title (one lookup a part, in the queue of
    * MusicBrainz's requests) – i → { parts, hits: [{ gid, title } | null] }. Read once per track and import.
