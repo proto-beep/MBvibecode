@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.250.0",
+  "version": "3.251.0",
   "about": "MB x Vibecode: Credits Importer – the texts of its dashboard in German, Spanish and French (English, the base of the keys and what shows when a text or this file is missing, stays in the script). Loaded by the script (@resource languages). Placeholders {name} are filled in by the script; keys ending in .one / .other are plural forms.",
   "de": {
     "title": "Credits Importer",
@@ -3529,6 +3529,7 @@
     "bc.editionOf": "Edition „{name}“",
     "bc.editionTextTitle": "Aus dem Text dieser Edition auf der Albumseite von Bandcamp",
     "about.from": "Aus dem „about“-Text",
+    "about.fromLine": "Aus dem Satz: {text}",
     "liner.poolName": "Liner Notes – {name}",
     "log.linerFound": "Liner Notes unter dem „about“-Text gefunden, unterzeichnet „{name}“ (der Name nur vorgeschlagen)",
     "dgStatus.off": "Klick: diesen Credit überspringen (seine Zeile kommt auf „Überspringen“)",
@@ -8476,6 +8477,7 @@
     "bc.editionOf": "edición «{name}»",
     "bc.editionTextTitle": "Del texto de esta edición en la página del álbum de Bandcamp",
     "about.from": "Del texto «about»",
+    "about.fromLine": "De la frase: {text}",
     "liner.poolName": "Notas del disco – {name}",
     "log.linerFound": "Notas del disco encontradas bajo el texto «about», firmadas «{name}» (el nombre solo sugerido)",
     "dgStatus.off": "clic: omitir este crédito (su fila pasa a «Omitir»)",
@@ -13440,6 +13442,7 @@
     "bc.editionOf": "édition « {name} »",
     "bc.editionTextTitle": "Du texte de cette édition sur la page de l’album de Bandcamp",
     "about.from": "Du texte « about »",
+    "about.fromLine": "De la phrase : {text}",
     "liner.poolName": "Notes de pochette – {name}",
     "log.linerFound": "Notes de pochette trouvées sous le texte « about », signées « {name} » (le nom seulement suggéré)",
     "dgStatus.off": "clic : ignorer ce crédit (sa ligne passe à « Ignorer »)",
