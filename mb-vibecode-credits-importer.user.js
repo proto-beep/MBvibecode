@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.252.0
+// @version      3.253.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.252.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.252.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.253.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.253.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.252.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.253.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2400,6 +2400,15 @@
       "edition.noCaa": "No front cover in the Cover Art Archive.",
       "edition.caaError": "The Cover Art Archive could not be reached.",
       "edition.caaLoading": "Loading the cover …",
+      "hint.withOnly": "Named only in “{line}”: {list} – no role of them in the text (a contradiction?); no row made.",
+      "hint.noLabel": "The text says the release has no label (“{line}”): in the release editor, MusicBrainz’s special label “[no label]”.",
+      "titleBy.ask": "The title names {name}: is {name} the composer of {titles}?",
+      "titleBy.yes": "Yes, the composer",
+      "titleBy.yesTitle": "{name} becomes the composer of these tracks; the work is named without “by …”",
+      "titleBy.noTitle": "Leaves the composer out",
+      "titleBy.tookYes": "{name} is the composer of {titles} (the work named without “by …”).",
+      "titleBy.tookNo": "{name} is not the composer of {titles}: left out.",
+      "yell.kind.titleby": "composer named in a title",
       "yell.kind.edition": "artwork of an edition",
       "apply.must": "open questions: {n}",
       "apply.mustTitle": "{n} questions that must be answered (orange) are open – a click goes to the first. To stage anyway: ⚙ Settings → Staging → “Stage with open questions (must)”.",
@@ -2575,6 +2584,9 @@
       "log.editionYes": "Artwork of an edition: {name} – this release is the “{edition}” (taken without that credit)",
       "log.editionNo": "Artwork of an edition: {name} – the “{edition}” is another edition (left out)",
       "log.editionAgain": "Artwork of an edition: {name} – the “{edition}” asked again",
+      "log.titleByYes": "Composer named in a title: {name} – the composer of {titles}",
+      "log.titleByNo": "Composer named in a title: {name} – not the composer of {titles} (left out)",
+      "log.titleByAgain": "Composer named in a title: {name} – asked again for {titles}",
       "log.stageMust": "Stage waits: {n} questions (must) open",
       "log.rmxTaken": "Taken as the remixer from the title: {name} ({n} roles)",
       "log.playsTaken": "From the notes for {name}: {list}",
@@ -4437,6 +4449,12 @@
       "improv.from": "Improvisation – from: “{line}”",
       "improv.fromTitle": "Improvisation – by its title: “{title}”",
       "ignored.why.improv": "improvisations (no works: switched off)",
+      "ignored.why.pageDate": "the date of the page (when it was written) – no date of the credits",
+      "ignored.why.link": "a link of the page (“Click here …”)",
+      "ignored.why.noteBy": "who wrote the note below",
+      "ignored.why.lineage": "the lineage of the recording (tuner, software, files) – no credit",
+      "ignored.why.withList": "who plays, listed again (“with …”) – their roles are those of the text",
+      "ignored.why.withOnly": "who plays (“with …”) – no role of them in the text: see the hint above the entries",
       "quick.S046": "“Performer” on tracks → the instruments on those tracks",
       "quick.D026": "Photographs of the concert → the concert’s date",
       "quick.S114": "Heading of a group above its members → the group as performer too",
@@ -6425,6 +6443,15 @@
     { id: 'S651', where: 'srcRefsHtml', note: 'Bandcamp (3.251.0; collected item Z-ABOUTMARK): a row from the "about" text says so ("From the “about” text") with ⓘ: the sentence it comes from. Switched off: without ⓘ' },
     { id: 'S652', where: 'editionAskSkip, editionHtml, editionTipHtml, editionAnswer, editionLoad, editionSave, BANDCAMP.toRelease (bcArtId, bcPkgArts)', note: 'Bandcamp (3.252.0; collected item Z-EDITIONART): an artwork credit that names one edition ("Second edition pressing artwork by Meg Adamson") – Bandcamp lists several editions but shows one front artwork – is asked at its entry: is this release (worded by its format: "this digital release", "this 12\" Vinyl release") the one with that artwork? A question that may be answered (yellow); without an answer the credit is left out. "Yes": the artwork taken without the credit naming the edition; "No": left out; "Ask again" opens it again. 🖼 shows what there is to compare – the front artwork Bandcamp shows now (350 px), the photos of the editions in the release\'s format (210 px, at most 4; none for a digital release), the release\'s cover in the Cover Art Archive (its 250 px thumbnail) – and says what is missing. The answer stays with "↻ Repeat import" → "Keep my changes", "Start afresh" forgets it; kept per release with "Remember changes". Switched off: taken as before (artwork with the credit of the edition)' },
     { id: 'S653', where: 'stageMustGate, stageMustMark, settings (stage-open-must)', note: 'Staging (3.252.0; collected item Z-MUSTGATE): "Stage in the relationship editor" waits while questions that must be answered (orange) are open – the button says how many, a click shows the message and goes to the first; questions of entries on Skip do not count, suggestions (may, yellow) never hold. ⚙ Settings → Staging "Stage with open questions (must)" (off) stages anyway – the rows with an open question are left out, as before. Switched off: as before' },
+    { id: 'S654', where: 'liveAtLine, pageLines, notesForDates', note: 'Texts (3.253.0; collected item Z-LIVEATLINE; BigO "Roma 1980"): a line that begins with "Live at" (in, from) – "Live at the Teatro dell’Opera di Roma, Roma, Italy; April 14, 1980. Very good FM broadcast." – is read as "Recorded live at the Teatro dell’Opera di Roma, Roma, Italy, April 14, 1980": recorded at the place (Roma its area), the date the recording\'s (Performance, its tracks) – a sentence after the date ("Very good FM broadcast.") is left out as prose. Only with a date and nothing but a sentence after it, the place written as names ("Live at KEXP.", "Live In Mexico City is a … album" stay as they are). Switched off: not recognized, the date without a group (as until 3.252.0)' },
+    { id: 'S655', where: 'pageLines (TRACK_WORD)', note: 'Texts (3.253.0; collected item Z-TRACKWORD): a line of a track list with the word "Track" before its number – "Track 01. Smatta (Kenny Wheeler) 6:01", "Track 1: …", "Tr. 1 …" – is read as "1. Smatta (Kenny Wheeler) 6:01": the composer in brackets writes that track (S088), the list is compared with MusicBrainz\'s tracks (S281). Only with a length at the end, or a name in brackets after a title of the release. Switched off: not recognized (as until 3.252.0)' },
+    { id: 'S656', where: 'titleByCredits, titleByAsk, editionHtml (titleby), workTitleOf (titleByWork)', note: 'Works (3.253.0; collected item Z-TITLEBY): a track whose title in MusicBrainz names who wrote it after "by" – "Conversations by Paul Rutherford", "Conversations by Barry Guy, Part I" – and that person is an entry of the source (plays, or is credited): a question at the entry, "Is Paul Rutherford the composer of “Conversations by Paul Rutherford”? The title names him." – may be answered (yellow), without an answer left out; "Yes" makes the composer of those tracks, "No" leaves it out, "Ask again" opens it again (the answer kept as that of the artwork of an edition, S652). The work of such a track is named without "by …": "Conversations", "Conversations, Part I" (search and "Add work"); no hint about the track\'s title. Switched off: as before (the works of the person are compared, 179)' },
+    { id: 'S657', where: 'TEXT.parse (readClause: S061), finishPage', note: 'Texts (3.253.0; collected item Z-WITHHEAD; S061): a line "with …" lists who plays – on the release or not, as the artwork has it –, it makes nobody a guest: "with Kenny Wheeler, Paul Rutherford, Evan Parker" gives the names that have roles in the text (a lineup below) nothing more (the line left out: "who plays, listed again"); a name of it with no role anywhere in the text gets no row – a hint above the entries says so (a contradiction?). "with Oliver Lake on saxophone": the saxophone, not as a guest. Switched off: guest performer and guest instruments (S061, as until 3.252.0)' },
+    { id: 'S658', where: 'mapRole (itRangeTerm)', note: 'Roles (3.253.0; collected item Z-ITSAXRANGE): the range of an instrument in Italian – "tenore saxophone", "sax tenore", "sassofono contralto", "clarinetto basso", "flauto contralto" – is the English instrument (tenor saxophone, alto saxophone, bass clarinet, alto flute), a translation (no role credit, S025). Switched off: the instrument without its range, credited as written (as until 3.252.0)' },
+    { id: 'S659', where: 'pageLines, labelHintHtml (noLabel), notesForDates', note: 'Texts (3.253.0; collected item Z-PAGECHROME; BigO "Roma 1980"): what a web page puts around the credits is left out – its title (a column\'s name, then the release\'s artist and title: "JAZZ ON SUNDAY: BARRY GUY - ROMA 1980"), the title line of the release with what it is in brackets ("Roma 1980 [no label, 1CD]" – its year no date of the recordings), headings in capitals above a paragraph ("TO DONATE TO BigO, USE SKRILL", "JUST TO LET YOU KNOW"), link texts ("Click here …", "Click on …"), a sentence in brackets ("(Readers can email us …)"), who wrote the note below ("survivor69 noted:"), the total length ("84 mins"). "no label" in the title line: a hint to MusicBrainz\'s label "[no label]" only when the release\'s format is the one the line names (a CD for "1CD"; a digital release: nothing). Switched off: not recognized (as until 3.252.0)' },
+    { id: 'S660', where: 'pageLines (LINEAGE_*)', note: 'Texts (3.253.0; collected item Z-LINEAGE): "Lineage:" and the chain of a transfer – "ITT HiFi4060 Tuner > Audacity 2.0 via … soundcard > 44100hz/16bit .aup > flac level 8" (two signs ">" at least and a word of equipment or files) – are left out as the lineage of the recording; the other lines below "Lineage:" are read (the broadcast, S661). Switched off: not recognized (as until 3.252.0)' },
+    { id: 'S661', where: 'pageLines (BROADCAST_LINE), finishPage, TEXT_BROADCASTER', note: 'Texts (3.253.0; collected item Z-BROADCASTBY; S121): "FM radio broadcast by “Battiti dal Vivo”, Radio3 RAI [third channel of Italian national radio]" – the broadcaster a label with "broadcast" on the recordings (C044, as "recorded by" a broadcaster, S121), the programme in quotation marks its credit (MusicBrainz has no field for it: in the edit note), what stands in brackets left out; "Radio3 RAI", "Radio 3 RAI" are broadcasters (T066). Switched off: not recognized (as until 3.252.0)' },
+    { id: 'S662', where: 'TEXT.parse (readLine: bandHead), checkGroupMembers, startArtistCreate', note: 'Members (3.253.0; collected item Z-BANDHEADMEMBER; S087, S213): the release\'s artist that is a band – a word of groups in its name: band, orchestra, ensemble, quartet … – alone in a line above the lines of its players ("RAI Big Band" / "Pino Rucher - guitar") is the heading of the group, its players its members: "Create artist" fills in "member of band" with that group and the instruments of this release, also on a release of two artists (S426 only with one). Switched off: the line left out as the release\'s artist, no member (as until 3.252.0)' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -7181,6 +7208,49 @@
   // ([Z-WEBDOM] 3.124.0; [Z-NAMEURL] 3.228.0: early, the text recognition uses it) the letters of a name or a site
   const siteKey = (x) => String(x || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '');
   const MADE_IN_YEAR = /^made\s+in\s+\p{Lu}[^.;]{1,60}?,?\s+((?:19|20)\d{2})\.?$/iu;
+  // --- [3.253.0] a web page's text around the credits (BigO "Jazz on Sunday: Barry Guy – Roma 1980") ---------------------------------------------
+  /**
+   * [Z-LIVEATLINE] (3.253.0, S654) "Live at the Teatro dell’Opera di Roma, Roma, Italy; April 14, 1980. Very good FM broadcast.": a line that begins
+   * with "Live at" (in, from) – recorded live there, its date the recording's: { line: "Recorded live at …, April 14, 1980", rest: the sentence
+   * after the date } – or null (also without a date – "Live at KEXP." – and with more than a sentence after it: "… 1980 by John Doe").
+   */
+  function liveAtLine(t0) {
+    const t = String(t0 || '').trim();
+    const m = ruleOn('S654') ? t.match(/^live\s+(at|in|from)\s+(\S.*)$/iu) : null;
+    if (!m) return null;
+    const p0 = t.length - m[2].length;
+    const d = findDates(t).find((x) => x.text && x.text.length >= 4 && t.indexOf(x.text, p0) > p0);
+    // ((review) only with its date: "Live at KEXP." alone is the name of a session, a title)
+    if (!d) return null;
+    const at = t.indexOf(d.text, p0);
+    const place = t.slice(p0, at).replace(/[\s,;:–—-]+$/u, '').trim();
+    const after = t.slice(at + d.text.length);
+    const rest = after.replace(/^[\s.;,]+/u, '').trim();
+    if (!place || (rest && !/^\s*[.;]/u.test(after))) return null;
+    // ((review) a place and its town, not a sentence – "Live In Mexico City is a Rammstein live album due for release on 20 November 2026": every
+    // word with a capital, but for the small words of names ("the", "of", "di", "dell’Opera")
+    const small = /^(?:the|of|de|di|da|du|del|della|des|der|den|la|le|las|los|el|y|e|et|and|und|&|am|an|im|in|at|on|op|van|von)$/iu;
+    if (place.split(/[\s,;]+/u).filter(Boolean).some((w) => !/^[\p{Lu}\d]/u.test(w) && !small.test(w) && !/^(?:d|l|dell|dall|nell|sull|all)['’]\p{Lu}/u.test(w))
+      || place.split(/\s+/).length > 12) return null;
+    return { line: `Recorded live ${m[1].toLowerCase()} ${place}, ${d.text}`, rest };
+  }
+  /**
+   * [Z-POSTDATE] (3.253.0, D043) A line of a date with its time of day – "February 26, 2017 – 4:55 am", "Posted on 12 May 2019 at 10:31": when a
+   * page was written, no date of the credits.
+   */
+  const PAGE_TIME = /(?<![\d:.])\d{1,2}[:.]\d{2}(?:[:.]\d{2})?\s*(?:[ap]\.?\s?m\.?|uhr|h)?(?![\p{L}\d])/iu;
+  function pageDateLine(t0) {
+    const t = String(t0 || '').trim();
+    if (!ruleOn('D043') || !t || t.length > 80 || !PAGE_TIME.test(t)) return false;
+    const ds = findDates(t.replace(PAGE_TIME, ' ')).filter((x) => x.text && x.text.length >= 6 && x.value && x.value.begin && x.value.begin.month);
+    if (!ds.length) return false;
+    let rest = t.replace(PAGE_TIME, ' ');
+    ds.forEach((x) => { rest = rest.replace(x.text, ' '); });
+    rest = rest.replace(/\b(?:posted|published|updated|written|on|at|um|am|le|el|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\b\.?/giu, ' ');
+    return !/[\p{L}\p{N}]/u.test(rest);
+  }
+  /** [Z-PAGECHROME] (3.253.0, S659) The lines of the text a web page put around the credits (marked "page"): left out of the dates too. */
+  const pageIgnored = (rel) => new Set(((rel && rel.ignored) || []).filter((x) => x && x.page).map((x) => String(x.text || '').trim()));
   // [Z-OCRSECTIONS] (3.225.0, S533) a track line of a cover: number, title, length, a mark (the text recognition writes "°", "__")
   const COVER_TRACK_DUR0 = /^\s*(\d{1,3})[.)]?\s+(.+?)\s*\(\s*\d{1,2}:\d{2}(?::\d{2})?\s*\)\s*([*†‡°]+)?[\s_]*$/u;
   // [Z-TRACKMARK] (3.238.0, S589) more signs after the length: footnote signs (* ° º ˚ † ‡ § # ¹ ² ³) and dirt or strokes (_ ~ ·)
@@ -8682,6 +8752,17 @@
   const ARR_OF_RE = /^(?:arreglos?|arranjos?|arrangiament[oi]|arrangements?)\s+(?:de|di|des|du|of|for|für|para|per)\s+(?:(?:los|las|la|el|lo|i|gli|le|les|os|as|the)\s+)?(.+)$/i;
   const ARR_AFTER_RE = /^(.+?)\s+arrangements?$/i;
   const ARR_FAMILY = /^(?:strings?|horns?|winds?|brass|woodwinds?|reeds?|wind instruments|vocals?|choir|percussion|keyboards?|guitars?)$/i;
+  // [Z-ITSAXRANGE] (3.253.0, S658) the range of an instrument in Italian – "tenore saxophone", "sax tenore", "sassofono contralto", "clarinetto
+  // basso", "flauto contralto": the English instrument (one Italian word in it at least – "soprano sax" is English)
+  const IT_RANGE = { tenore: 'tenor', contralto: 'alto', baritono: 'baritone', basso: 'bass', sopranino: 'sopranino', soprano: 'soprano' };
+  const IT_RANGE_INST = { sax: 'saxophone', saxophone: 'saxophone', sassofono: 'saxophone', saxofono: 'saxophone', clarinet: 'clarinet', clarinetto: 'clarinet', flute: 'flute', flauto: 'flute', trombone: 'trombone', tuba: 'tuba' };
+  function itRangeTerm(b) {
+    const w = foldWord(b).split(/\s+/).filter(Boolean);
+    if (w.length !== 2) return '';
+    const pick = (r, i) => (IT_RANGE[r] && IT_RANGE_INST[i] ? `${IT_RANGE[r]} ${IT_RANGE_INST[i]}` : '');
+    const out = pick(w[0], w[1]) || pick(w[1], w[0]);
+    return out && w.some((x) => /^(?:tenore|contralto|baritono|basso|sassofono|saxofono|clarinetto|flauto)$/.test(x)) ? out : '';
+  }
   function mapRole(baseIn, modsIn, { noTranslation = false } = {}) {
     // [S025, T034] a German, Spanish or French instrument or voice: mapped as its English term, without role credit
     // [S032, T039] (3.28.2) a role in Norwegian, Swedish or Danish ("Miksa av", "Produsert av"): the same
@@ -8689,6 +8770,9 @@
     if (tr0 && foldWord(tr0.term) !== foldWord(baseIn)) {
       return { ...mapRole(tr0.term, modsIn, { noTranslation: true }), base: String(baseIn || '').trim(), translated: tr0.word, translatedBase: tr0.term, langs: tr0.langs };
     }
+    // [Z-ITSAXRANGE] (3.253.0, S658) "tenore saxophone" → tenor saxophone (a translation: no role credit)
+    const rng = !noTranslation && ruleOn('S658') ? itRangeTerm(baseIn) : '';
+    if (rng) return { ...mapRole(rng, modsIn, { noTranslation: true }), base: String(baseIn || '').trim(), translated: String(baseIn || '').trim(), translatedBase: rng, langs: ['it'] };
     // [Z-ARREGLO] (3.249.0, S635) the arrangement of instruments – "Arreglo de vientos", "Arreglos de cuerdas", "arrangement of winds", "string
     // arrangements", "horn arrangement": arranged by, with the instruments (the instrument arranger, R051); in another language a translation
     if (ruleOn('S635') && !noTranslation) {
@@ -9234,6 +9318,7 @@
     { id: 'D040', where: 'findDates (DATE_TYPO_WORDS)', note: 'Dates (3.213.0; collected item Z-MASTERDATETYPO): a word one letter off a word of a date group – "Masterded by Grzegorz Piwkowski, Hi End Studio 2022" – is read as that word (as the credits are, S050): the date goes to its group (Mastering 2022). Only recorded, recording, (re)mastered, (re)mastering; words of seven letters or more. Off (as until 3.212.0): the date without a group' },
     { id: 'D041', where: 'findDates', note: 'Dates (3.215.0; collected item Z-RAMMSTEIN): a date in a sentence about the release, its announcement or a screening – "due for release on 20 November 2026", "Officially announced on 15 September 2026", "screened … in cinemas worldwide from 4 November 2026" – is an issue\'s date: not in the pool (D018). Off (as until 3.214.0): in the pool without a group' },
     { id: 'D042', where: 'findDates', note: 'Dates (3.216.0; collected item Z-RECCONT): a line that begins with a date and a place ("October 13, 2018 at Radio Kraków (CD#5)") right below "Recorded: …" (or "Mixed: …", "Mastered: …") is the same group – Performance. Off (as until 3.215.0): the date without a group' },
+    { id: 'D043', where: 'pageDateLine, pageLines, notesForDates', note: 'Dates (3.253.0; collected item Z-POSTDATE): a line of a date with its time of day – "February 26, 2017 – 4:55 am", "Posted on 12 May 2019 at 10:31" – is when a page was written: left out ("the date of the page"), no date of the pool. Switched off: the date in the pool (as until 3.252.0)' },
     { id: 'D034', note: 'Relative dates (3.132.0; collected item Z-RELDATE; a quick switch): "last September", "earlier this year", "the following spring", "that summer", "two years ago", "letzten September", "im Frühjahr darauf", "vor zwei Jahren", "el pasado septiembre", "hace dos años", "en septembre dernier", "il y a deux ans" – reckoned from a date of the text itself: a dateline ("Berlin, June 2019") or a date of the same paragraph, never the date of the release (a text of a reissue belongs to the original); two possible dates or none: nothing. A season is a period (spring March–May, summer June–August, autumn September–November, winter December–February); "earlier this year" the year only' },
     { id: 'D025', note: 'The kinds of the artwork (3.73.0): a date of the column Artwork goes to the kind its words name – "Cover Painting: “View at Nice” (1992)" to the illustration only (not to design), "Cover Photo: “…” (1985)" to the photography, "Cover design … 1992" to design; "cover art", "artwork": illustration and design. Each date of the column says its kind (to change). The date of a concert is no date the photographs get by themselves: it goes into the pool named for them ("Photography By") and is suggested at their row' },
   ];
@@ -11977,6 +12062,87 @@
         return got.length ? [l, ...got.map((x) => x.line)] : [l];
       });
     }
+    // --- [3.253.0] a web page's text (BigO "Jazz on Sunday: Barry Guy – Roma 1980") ----------------------------------------------------------
+    const PAGE_LINK = /^\(?\s*click\s+(?:here|on|the|this)\b/i;
+    const NOTE_BY = /^[\p{L}\p{N}_.\-]{2,30}(?:\s+[\p{L}\p{N}_.\-]{2,30})?\s+(?:noted|notes|wrote|writes|says|said|commented|comments|adds|added|remarks|remarked)\s*:\s*$/iu;
+    const TOTAL_LENGTH = /^(?:(?:total(?:\s+(?:time|length|running\s+time|playing\s+time))?|running\s+time|playing\s+time|duration)\s*[:.]?\s*)?\d{1,3}\s*(?:mins?\.?|minutes?)$|^(?:total(?:\s+(?:time|length))?|running\s+time|playing\s+time|duration)\s*[:.]?\s*\d{1,2}(?::\d{2}){1,2}$/i;
+    const LINEAGE_HEAD = /^(?:source\s+)?lineage\s*:\s*$/i;
+    const LINEAGE_WORDS = /\b(?:tuner|audacity|flac|wav|aiff|cd-?r|dat|soundcard|sound\s+card|\d+\s*k?hz|\d+\s*-?\s*bits?|mp3|shn|ape|foobar|cool\s*edit|sound\s*forge|wavelab|cdwav|xact|tlh|cassette|minidisc|deck|sbd|aud|usb|adc|interface|s\/?pdif|optical|\.aup|\.wav|\.flac)\b/i;
+    const lineageChain = (t) => (t.match(/\s(?:>|->|→|=>)\s/g) || []).length >= 2 && LINEAGE_WORDS.test(t);
+    // "FM radio broadcast by “Battiti dal Vivo”, Radio3 RAI [third channell of Italian national radio]"
+    const BROADCAST_LINE = /^(?:(?:fm|am|dab|web|internet|live)\s+)?(?:radio\s+|tv\s+|television\s+)?(?:re-?)?broadcast(?:ed)?\s+(?:by|on|from)\s+(\S.*)$/iu;
+    const TRACK_WORD = /^(?:track|tr\.|trk\.?)\s*0*(\d{1,3})\s*[.:)]\s*(\S.*)$/iu;
+    /** [3.253.0] What a web page puts around the credits, and two lines of it read in another form (see the rules S654, S655, S659 – S661, D043). */
+    function pageLines(P, lines) {
+      const titleKey = (x) => norm(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+      const relT = titleKey(P.releaseTitle || '');
+      const nextFull = (i) => { for (let k = i + 1; k < lines.length; k++) if (String(lines[k] || '').trim()) return String(lines[k]).trim(); return ''; };
+      const put = (line, from) => { if (!P.rawOf.has(line)) P.rawOf.set(line, from); return line; };
+      return lines.flatMap((l0, li) => {
+        const l = String(l0 == null ? '' : l0);
+        const t = l.trim();
+        if (!t) return [l];
+        const drop = (why, extra = {}) => { P.ignored.push({ text: t, why, page: true, ...extra }); return ['']; };
+        if (pageDateLine(t)) return drop('pageDate'); // D043
+        if (ruleOn('S659')) {
+          if (PAGE_LINK.test(t)) return drop('link');
+          if (NOTE_BY.test(t)) return drop('noteBy');
+          if (TOTAL_LENGTH.test(t)) return drop('legal');
+          // the title line of the release with what it is in brackets ("Roma 1980 [no label, 1CD]")
+          const tb = relT.length >= 3 ? t.match(/^(.+?)\s*((?:[[(][^\])]*[\])]\s*)+)$/u) : null;
+          if (tb && titleKey(tb[1]) === relT) {
+            const info = tb[2];
+            const formats = uniq((info.replace(/(\d)(?=\p{L})/gu, '$1 ').match(/\b(?:cd-?r?|lp|vinyl|cassette|tape|dvd|digital|files?|flac|mp3)\b/giu) || []).map((x) => x.toLowerCase()));
+            return drop('releaseTitle', /\bno[\s-]+label\b/i.test(info) ? { noLabel: { formats } } : {});
+          }
+          // the page's title: a column's name, then the release's artist and title ("JAZZ ON SUNDAY: BARRY GUY - ROMA 1980")
+          const cm = relT.length >= 3 ? t.match(/^[^:]{2,40}:\s+(.+)$/u) : null;
+          const at = cm ? cm[1].match(/^(.+?)\s+[-–—:]\s+(.+)$/u) : null;
+          if (at && titleKey(at[2]) === relT && P.artistNames.some((a) => titleKey(a).length >= 3 && titleKey(at[1]).includes(titleKey(a)))) return drop('releaseTitle');
+          // a heading in capitals above a paragraph ("JUST TO LET YOU KNOW")
+          const letters = t.replace(/[^\p{L}]/gu, '');
+          const ws = t.split(/\s+/);
+          const next = nextFull(li);
+          // ((review) no title of a work – "A TRITON SUITE OP. 46" above a booklet's text: no digits, no word of a work)
+          if (letters.length >= 6 && letters.replace(/[^\p{Lu}]/gu, '').length / letters.length >= 0.8 && ws.length >= 2 && ws.length <= 10 && !/[:：]$/.test(t)
+            && !/\d/.test(t) && !/\b(?:suite|sonata|sonate|symphon\w*|concerto|op|opus|mass|messe|requiem|quartet|trio|quintet|partita|fantasia|prelude|fugue|variations?|part|act|movement)\b/i.test(t)
+            && !/\bby\b/i.test(t) && !isRole(P, cap(t.toLowerCase())) && next.split(/\s+/).length >= 15 && /[.!?]/.test(next)) return drop('heading');
+          // a sentence in brackets ("(Readers can email us a request to reopen closed shows.)")
+          const pm = t.match(/^\((.+)\)\.?$/u);
+          if (pm && pm[1].split(/\s+/).length >= 6 && /[.!?]$/.test(pm[1].trim()) && !/\d/.test(pm[1]) && !REC_SENTENCE.test(pm[1]) && !/\bby\b/i.test(pm[1])) return drop('prose');
+        }
+        if (ruleOn('S660') && (LINEAGE_HEAD.test(t) || lineageChain(t))) return drop('lineage');
+        // [Z-BROADCASTBY] (S661) the broadcaster a label with "broadcast", the programme its credit
+        const bm = ruleOn('S661') ? t.match(BROADCAST_LINE) : null;
+        if (bm) {
+          const prog = (bm[1].match(/["“„«‘']([^"”“»’']{2,60})["”“»’']/u) || [])[1] || '';
+          const name = clean(bm[1].replace(/["“„«‘']([^"”“»’']{2,60})["”“»’']/u, ' ').replace(/\s*[[(][^\])]*[\])]/gu, ' ').replace(/^[\s,;:–—-]+|[\s,;:.–—-]+$/gu, '').replace(/\s+,/g, ','));
+          if (name && !/,/.test(name) && name.split(/\s+/).length <= 6) {
+            // (the reader knows "broadcast by" only as a broadcaster's "recorded by" – the company here, the line read)
+            P.companies.push({ who: who(P, name), role: 'Broadcast By', catno: '', tracks: null, line: t, part: t, pi: 0, n: 0, entity: 'label', ...(prog ? { roleCredit: prog.trim() } : {}) });
+            return [''];
+          }
+        }
+        // [Z-LIVEATLINE] (S654) "Live at …; April 14, 1980. Very good FM broadcast."
+        const la = liveAtLine(t);
+        if (la) {
+          if (la.rest) P.ignored.push({ text: la.rest, why: 'prose' });
+          return [put(la.line, t)];
+        }
+        // [Z-TRACKWORD] (S655) "Track 01. Smatta (Kenny Wheeler) 6:01"
+        const tw = ruleOn('S655') ? t.match(TRACK_WORD) : null;
+        if (tw) {
+          const n = Number(tw[1]);
+          const named = (() => {
+            const b = tw[2].match(/^(.+?)\s*\(([^()]+)\)\s*$/u);
+            const r = b && P.resolveTitles ? P.resolveTitles([b[1].trim()]) : null;
+            return !!(r && r.indexes && r.indexes.has(n - 1));
+          })();
+          if (n >= 1 && (!P.trackCount || n <= P.trackCount) && (/\d{1,2}:\d{2}(?::\d{2})?\s*$/.test(tw[2]) || named)) return [put(`${n}. ${tw[2]}`, t)];
+        }
+        return [l];
+      });
+    }
     function stagePrefilter(P) {
       // [S069] (3.42.3) without the companion's status marks (a text copied from a page it marked: "○ Chris Lippincott — …")
       // [Z-REVIEW] (3.144.0, S244) the press quotes (with their sources) out first: left out as "review (press quote)"
@@ -11987,7 +12153,8 @@
       // [Z-SHOPPROSE] (3.157.0, S287) the texts of a shop (shipping, formats, downloads) out first: left out as "shop"
       // [Z-BCPROMO] [Z-BCCONDITION] [Z-BCEDITION] (3.187.0, S320) what sells an edition out too
       const lines1 = ruleOn('S649') ? weLines(P, reviewed ? reviewed.lines : P.lines0) : (reviewed ? reviewed.lines : P.lines0); // [Z-ABOUTPLACE] (3.251.0, S649)
-      const shopped0 = ruleOn('S287') ? shopLines(P, lines1) : lines1;
+      // [3.253.0] a web page's text (S654, S655, S659 – S661, D043) – after the shop's lines (a shop's heading in capitals stays the shop's)
+      const shopped0 = pageLines(P, ruleOn('S287') ? shopLines(P, lines1) : lines1);
       const shopped = ruleOn('S344') ? trackNotesLines(P, shopped0) : shopped0; // [Z-NOTESPARTS] (3.192.0, S344)
       const sold = ruleOn('S320') ? promoLines(P, shopped) : shopped;
       P.pre = freeTextPre(P, ruleOn('S321') ? editionLines(P, sold) : sold); // [Z-BCEDITION] … (3.187.0, S321)
@@ -12560,6 +12727,14 @@
       const between = others > 0 && others * 2 <= at.length && !mid.some((l) => /\s\/\s|\b(?:BMI|ASCAP|GEMA|SACEM|SESAC|SOCAN|PRS|SUISA|SIAE|JASRAC)\b/.test(l));
       const classical = between || lines.slice(start, first).some((l) => CL_COMPOSER.test(l.trim())) || at.some((i) => tm(lines[i])[2] || /\((?!\d{1,2}[.:]\d{2}\))[^)]*\p{L}/u.test(tm(lines[i])[3]));
       if (!classical) return lines0;
+      // [Z-TRACKWORD] (3.253.0, S655) a list whose brackets each hold one name – the release's artist, or a name a line of the text begins with
+      // ("1. Smatta (Kenny Wheeler) 6:01" / "Kenny Wheeler - trumpet") – no movements, no composers as headings: a list of composers (S088),
+      // no classical one (whose names would be asked, Q024)
+      if (ruleOn('S655') && !between && !lines.slice(start, first).some((l) => CL_COMPOSER.test(l.trim())) && !at.some((i) => tm(lines[i])[2])) {
+        const inBr = at.flatMap((i) => [...tm(lines[i])[3].matchAll(/\(([^()]+)\)/g)].map((m) => m[1].trim()).filter((c) => !/^\d{1,2}[.:]\d{2}$/.test(c)));
+        const named = (x) => P.artistNames0.some((a) => norm(a) === norm(x)) || new RegExp(`(?:^|\\n)[ \\t]*${escRe(x)}[ \\t]*(?:[,:–—-]|$)`, 'imu').test(String(P.text || ''));
+        if (inBr.length && inBr.every((c) => c.split(/\s*,\s*|\s+(?:&|and|und|et|y)\s+/).length === 1 && bkNameLike(P, c) && named(c))) return lines0;
+      }
       const keep = (t, raw) => {
         if (t !== raw && !P.rawOf.has(t)) P.rawOf.set(t, raw);
         return t;
@@ -15734,10 +15909,19 @@
             if (ours.length === 1 && guess.length <= band.length) guess.forEach((r) => { if (addCredit(P, ours[0], r, cScope, { guess: true })) found++; });
             else unknown.push(...guess);
             const asGuest = (r) => {
+              // [Z-WITHHEAD] (3.253.0, S657) a list of who plays: nobody a guest
+              if (ruleOn('S657')) return r;
               const p = parseRoleNotation(r)[0];
               return p ? `${p.base} [${[...p.mods, 'Guest'].join(', ')}]` : r;
             };
-            guests.forEach(([n, roles]) => (roles && roles.length ? roles.map(asGuest) : ['Guest']).forEach((r) => { if (addCredit(P, n, r, cScope)) found++; }));
+            // [Z-WITHHEAD] (3.253.0, S657) a name without its roles here: those of the text (a lineup) – none anywhere: said above the entries
+            // (finishPage), no row
+            const listed = ruleOn('S657') ? guests.filter(([, roles]) => !(roles && roles.length)).map(([n]) => n) : [];
+            if (listed.length) {
+              P.ignored.push({ text: P.line0, why: 'withList', names: listed });
+              found += listed.length;
+            }
+            guests.filter(([n]) => !listed.includes(n)).forEach(([n, roles]) => (roles && roles.length ? roles.map(asGuest) : ['Guest']).forEach((r) => { if (addCredit(P, n, r, cScope)) found++; }));
             if (soft.length) P.ignored.push({ text: soft.join(', '), why: 'software' });
             unknownParts.push(...unknown);
             return;
@@ -16153,6 +16337,18 @@
         P.prevBy = null;
         P.definitionNext = false;
       };
+      // [Z-BANDHEADMEMBER] (3.253.0, S662) the release's artist that is a band, alone in a line above the lines of its players ("RAI Big Band" /
+      // "Pino Rucher - guitar"): the heading of the group – its players its members (S087, S213)
+      const band = ruleOn('S662') && t && !P.groupHead ? bandHead(P, t) : '';
+      if (band) {
+        startLine(P, raw);
+        ends();
+        const ign = { text: P.line0, why: 'groupHeading' };
+        P.groupHead = { name: band, members: [], line: t1, ign, band: true };
+        P.groups.push(P.groupHead);
+        P.ignored.push(ign);
+        return;
+      }
       if (ruleOn('S087') && t && groupHeading(P, t1)) {
         startLine(P, raw);
         ends();
@@ -16226,6 +16422,17 @@
       noteCredited(P, c0, k0, raw);
     };
 
+    // [Z-BANDHEADMEMBER] (3.253.0, S662) a word of groups in a name
+    const BAND_WORD = /\b(?:band|orchestra|orchestre|orchester|orquesta|orquestra|ensemble|quartet|quintet|sextet|septet|octet|nonet|tentet|trio|quartett|quintett|choir|chor|chorus|coro|collective|group|symphony|philharmonic|philharmonie|sinfonietta|consort|big\s+band)\b/iu;
+    /** The release's artist that is a band, alone in its line, right above a line "Name - instrument" (as written: the artist's name) or ''. */
+    const bandHead = (P, t) => {
+      const nm = t.replace(/[:.]$/, '').trim();
+      const own = BAND_WORD.test(nm) ? P.artistNames.find((a) => norm(a) === norm(nm)) : null;
+      const next = own ? clean((P.allLines || [])[P.curLi + 1] || '') : '';
+      // ((review) names first, then what they play – "Violins: Anna Berg, …" below a quartet's name is a list of roles, its name the title)
+      const pair = next.match(/^(\S.{0,80}?)\s[–—-]\s+\S/u);
+      return own && pair && !/:/.test(pair[1]) && !isRole(P, cap(pair[1].toLowerCase())) && !isRole(P, cap(nm)) ? own : '';
+    };
     const memberLine = (P, t) => {
       const ws = t.split(/\s+/);
       return looksLikeName(t) && ws.length >= 2 && ws.length <= 4 && !/\d/.test(t)
@@ -17418,6 +17625,8 @@
       const out = new Map();
       for (const g of P.groups) {
         if (!g.members.length) {
+          // ((review, S662) the release's band without players below it: its name a title line, as before (S068))
+          if (g.band) { g.ign.why = 'releaseArtist'; continue; }
           const k = P.ignored.indexOf(g.ign);
           if (k >= 0) P.ignored.splice(k, 1);
           if (!P.unrecognized.includes(g.ign.text)) P.unrecognized.push(g.ign.text);
@@ -17460,7 +17669,17 @@
       finishPlaces(P);
       finishPartScope(P);
       finishProseDetails(P);
+      finishPage(P); // [3.253.0]
       return finishTracks(P);
+    }
+    /** [3.253.0] Stage 4: the names of "with …" that have no role anywhere in the text ([Z-WITHHEAD] S657: said above the entries). */
+    function finishPage(P) {
+      P.ignored.filter((x) => x && x.why === 'withList' && x.names).forEach((x) => {
+        const only = x.names.filter((n) => !P.credits.some((c) => c.who && nameKey(c.who.name) === nameKey(n)));
+        if (only.length) x.withOnly = only;
+        // ((review) nobody of the line has a role in the text: not "their roles are those of the text")
+        if (only.length === x.names.length) x.why = 'withOnly';
+      });
     }
     /**
      * [Z-SURNAMESHARED] (3.198.0, S367) The words of a sentence before its verb are no role credit: "The entire music material has been
@@ -17915,19 +18134,24 @@
       if (P.scanTracks.length) {
         const mb = Array.isArray(P.ctx0.tracks) ? P.ctx0.tracks : [];
         const diffs = [];
+        // ([Z-TRACKWORD] 3.253.0, S655) numbered tracks compared by their numbers – part of a list whose other lines name composers ("4. Statement
+        // IX (Barry Guy) 6:13" read as a credit, S088); a note of the source in square brackets no part of the title ("encore [maybe last part of
+        // Conversations ?]")
+        const byNo = ruleOn('S655') && P.scanTracks.every((x) => /^\d{1,3}$/.test(String(x.pos)) && Number(x.pos) >= 1);
         P.scanTracks.forEach((x, i) => {
-          const t = mb[i];
+          const t = byNo ? mb[Number(x.pos) - 1] : mb[i];
           if (!t) {
             diffs.push({ pos: x.pos, title: x.title, why: 'extra' });
             return;
           }
-          const a = nameKey(x.title);
+          const a = nameKey(ruleOn('S655') ? String(x.title).replace(/\s*\[[^\]]*\]/g, '') : x.title);
           const b = nameKey(t.title);
           if (!(a === b || (a.length > 3 && b.includes(a)) || (b.length > 3 && a.includes(b)))) diffs.push({ pos: x.pos, title: x.title, mbTitle: t.title, why: 'title' });
           else if (t.length && Math.abs(Math.round(t.length / 1000) - x.len) > 5) diffs.push({ pos: x.pos, title: x.title, len: x.len, mbLen: Math.round(t.length / 1000), why: 'length' });
         });
         // ([Z-TRACKNONUM] 3.157.0) MusicBrainz's tracks beyond the list all bonus tracks: as expected (an edition without them)
-        if (mb.length > P.scanTracks.length && !mb.slice(P.scanTracks.length).every((t) => /\bbonus\b/i.test(t.title || ''))) diffs.push({ why: 'fewer', n: P.scanTracks.length, mb: mb.length });
+        const upTo = byNo ? Math.max(...P.scanTracks.map((x) => Number(x.pos))) : P.scanTracks.length;
+        if (mb.length > upTo && !mb.slice(upTo).every((t) => /\bbonus\b/i.test(t.title || ''))) diffs.push({ why: 'fewer', n: P.scanTracks.length, mb: mb.length });
         P.scanTracks.forEach((x, i) => P.ignored.push({ text: x.line, why: 'scantrack', ...(i === 0 ? { check: { n: P.scanTracks.length, mb: mb.length, diffs } } : {}) }));
       }
       // [Z-COVERCO] (3.154.0, S276) "cover by cooke-key associates, london": a company for the cover is its design; the one word after it its town (no person)
@@ -19605,7 +19829,7 @@
       for (const role of splitEngineerTasks({ raw: c.role, base: c.base, mods: [...(c.details || [])] }).flatMap(splitArtTasks)) {
         // [S058] (3.38.12) a credit of lines whose order was not clear is a row of its own: "⇅" swaps it without taking a clear
         // credit of the same role with it (the same relationship of both is staged once)
-        const rKey = `${norm(role.raw)}|${norm(anv)}${c.stackAmbig ? '|stack' : ''}${c.improv ? '|improv' : ''}`; // ([Z-IMPROV] 3.133.0, review) apart from composing
+        const rKey = `${norm(role.raw)}|${norm(anv)}${c.stackAmbig ? '|stack' : ''}${c.improv ? '|improv' : ''}${c.titleBy ? '|titleby' : ''}`; // ([Z-IMPROV] 3.133.0, review) apart from composing; ([Z-TITLEBY] 3.253.0) apart from a credit of the source
         // ([Z-LOPEZ2] 3.221.0, S476) a role from the lineups of the track titles only (S451): each title names who plays on that track
         if (group.roles.has(rKey) && !c.fromTitle) group.roles.get(rKey).fromTitle = false;
         if (group.roles.has(rKey) && !c.secLine) group.roles.get(rKey).secLine = false; // [Z-INSTSSECTION] (3.240.0, S600)
@@ -19620,7 +19844,8 @@
             ...(c.promo ? { promo: c.promo } : {}), // [Z-BCEDITION] (3.187.0, S320)
             ...(c.textConflict ? { textConflict: c.textConflict } : {}), // [Z-BCWHAT] (3.194.0, S349)
             ...(c.partScope ? { partScope: c.partScope } : {}), // [Z-PARTSCOPE] (3.197.0, S361)
-            ...(c.videoProse ? { videoProse: true } : {}) }); // [Z-RAMMSTEIN] (3.215.0, S438)
+            ...(c.videoProse ? { videoProse: true } : {}), // [Z-RAMMSTEIN] (3.215.0, S438)
+            ...(c.titleBy ? { titleBy: c.titleBy } : {}) }); // [Z-TITLEBY] (3.253.0, S656)
         }
         const entry = group.roles.get(rKey);
         // [Z-TCP] (3.60.0) a name in brackets after a title only while every credit of the role is one
@@ -27134,7 +27359,7 @@
       const held = rows.filter((r) => uncrPending(r) && !r.edAsk);
       if (held.length) add(held.every((r) => r.pkgAsk) ? 'can' : 'must', 'uncr', `uncr:${a.key}`, { a });
       // [Z-EDITIONART] (3.252.0, S652) the artwork of an edition: may (without an answer left out)
-      rows.filter((r) => r.edAsk && uncrPending(r) && !r.edAnswer).forEach((r) => add('can', 'edition', `edition:${r.id}`, { a, er: r }));
+      rows.filter((r) => r.edAsk && uncrPending(r) && !r.edAnswer).forEach((r) => add('can', r.edAsk.kind === 'titleby' ? 'titleby' : 'edition', `edition:${r.id}`, { a, er: r })); // ([Z-TITLEBY] 3.253.0)
       // [Z-RMXTITLE] (3.126.0, S200) a remixer of a title, a "remix of" not taken: may be answered
       if (ruleOn('S200') && (rows.some(rmxAsk) || remixOfFor(a).some((x) => !x.taken))) add('can', 'rmx', `rmx:${a.key}`, { a });
       if (rows.some((r) => r.dsupHold && r.level === 'skip' && ['conflict', 'update'].includes(r.dsupHold.kind) && !dsupSameOf(r))) add('must', 'dsup', `dsup:${a.key}`, { a }); // ([Z-DSUPASK] 3.188.0: answered "the same": no question)
@@ -27197,7 +27422,7 @@
     } else if (it.rows.length) el = byRows();
     else if (it.kind === 'link') el = sec && sec.querySelector(`[data-match="${it.a.key}"]`);
     else if (it.kind === 'uncr') el = sec && sec.querySelector('[data-el=uncr] > span');
-    else if (it.kind === 'edition') el = sec && sec.querySelector(`[data-el=edition][data-row="${it.er.id}"] > span`); // [Z-EDITIONART] (3.252.0)
+    else if (it.kind === 'edition' || it.kind === 'titleby') el = sec && sec.querySelector(`[data-el=edition][data-row="${it.er.id}"] > span`); // [Z-EDITIONART] (3.252.0) [Z-TITLEBY] (3.253.0)
     else if (it.kind === 'rmx') el = sec && sec.querySelector('[data-el=rmx]');
     else if (it.kind === 'dsup') el = sec && (sec.querySelector('[data-el=dsup] .dci-dsup-ask, [data-el=dsup] [data-dsup=update]') || sec.querySelector('[data-el=dsup] .dci-dsup-h')); // ([Z-DSUPASK] 3.188.0: the question itself)
     else if (it.kind === 'plays') el = ov.querySelector(`[data-el=plays] [data-plays="${it.q.id}"]`);
@@ -34922,6 +35147,7 @@
       if (!releaseLevelChosen(row) || noMediaFor(row)) continue;
       suggestCommissioned(row);
       editionAskSkip(row, c, source, g.name || artist.name); // [Z-EDITIONART] (3.252.0, S652; once its level is settled)
+      titleByAskSkip(row, c, g.name || artist.name); // [Z-TITLEBY] (3.253.0, S656)
       uncrSkip(row); // [Z-UNCR] (3.102.0, S167; review: once its level is settled)
       if (c.rmxTitle) rmxSkip(row); // [Z-RMXTITLE] (3.126.0, S200)
       S.rows.push(row);
@@ -35202,24 +35428,30 @@
     if (!row || !row.edAsk) return;
     const a = S.artists.get(row.artistKey) || {};
     const what = { name: a.mbName || a.name || row.edAsk.name, edition: row.edAsk.edition };
+    const tb = row.edAsk.kind === 'titleby'; // [Z-TITLEBY] (3.253.0, S656)
     if (ans === 'yes') {
       if (uncrPending(row)) uncrTake([row], true);
-      editionCreditOff(row);
+      if (tb) {
+        row.edAnswer = 'yes';
+        titleByWorkSet(row, true);
+      } else editionCreditOff(row);
       refreshRowDetails(row);
       S.edAns.set(row.edAsk.key, 'yes');
-      log('info', 'editionYes', what);
+      log('info', tb ? 'titleByYes' : 'editionYes', { ...what, titles: row.edAsk.edition });
     } else if (ans === 'no') {
       row.edAnswer = 'no';
+      if (tb) titleByWorkSet(row, false);
       S.edAns.set(row.edAsk.key, 'no');
-      log('info', 'editionNo', what);
+      log('info', tb ? 'titleByNo' : 'editionNo', { ...what, titles: row.edAsk.edition });
     } else {
+      if (tb) titleByWorkSet(row, true);
       if (row.edAnswer === 'yes' && row.edCredit0) Object.assign(row, { roleCredit: row.edCredit0.text, roleCreditTouched: row.edCredit0.touched });
       if (row.level !== 'skip') Object.assign(row, { uncrOff: true, uncrTaken: false, uncrLevel: row.level, level: 'skip' });
       delete row.edCredit0;
       row.edAnswer = '';
       S.edAns.delete(row.edAsk.key);
       refreshRowDetails(row);
-      log('info', 'editionAgain', what);
+      log('info', tb ? 'titleByAgain' : 'editionAgain', { ...what, titles: row.edAsk.edition });
     }
     editionSave();
   }
@@ -35592,7 +35824,7 @@
       // [S026] entries whose credits were all left out for a medium the release does not have
       const leftOutKeys = new Set();
       // [Z-RMXTITLE] (3.126.0, S200) the remixers MusicBrainz's titles name
-      for (const g of groupCredits(placeholderCredits(remixTitleCredits(rel.credits)))) {
+      for (const g of groupCredits(placeholderCredits(remixTitleCredits(titleByCredits(rel.credits))))) { // ([Z-TITLEBY] 3.253.0, S656)
         const artist = newPersonEntry(g);
         S.artists.set(artist.key, artist);
         addCreditRows(artist, g, rel, source, leftOutKeys);
@@ -42658,6 +42890,16 @@
   function notesForDates(text0) {
     // [Z-DT-MADEIN] (3.223.0, S511) "Made in Brisbane, Australia 2016": the year of the making (on its row), no date of the recordings
     let text = ruleOn('S511') ? String(text0 || '').split('\n').map((l) => (MADE_IN_YEAR.test(l.trim()) ? '' : l)).join('\n') : String(text0 || '');
+    // [3.253.0] the date of the page (D043) and the lines of the page around the credits (S659: "Roma 1980 [no label, 1CD]") are no dates of
+    // the recordings; "Live at …; April 14, 1980." the date of the recording (S654)
+    if (ruleOn('D043') || ruleOn('S659') || ruleOn('S654')) {
+      const page = ruleOn('S659') ? pageIgnored(S.release) : new Set();
+      text = text.split('\n').map((l) => {
+        if (pageDateLine(l) || page.has(l.trim())) return '';
+        const la = liveAtLine(l);
+        return la ? la.line : l;
+      }).join('\n');
+    }
     // [Z-COVERLAYOUT] (3.236.0, S581) the catalogue number of the release is no date ("MW1031-2": not 1031-02); a date "at" the place of a medium
     // heading ("CD#1 Alchemia Club" … "Recorded: October 11–12, 2018 at the Alchemia Club, Kraków") is that place's tracks'
     if (ruleOn('S581')) {
@@ -51887,6 +52129,18 @@
       aria-label="${esc(tr('edition.tipAria'))}">🖼</button>`;
     return rows.map((r) => {
       const ed = r.edAsk.edition;
+      // [Z-TITLEBY] (3.253.0, S656) the composer a title names
+      if (r.edAsk.kind === 'titleby') {
+        const nm = (S.artists.get(r.artistKey) || {}).mbName || r.edAsk.name;
+        if (r.edAnswer) {
+          return `<div class="dci-note dci-uncr dci-edition dci-edition-done" data-el="edition" data-row="${r.id}"><span>${esc(tr(r.edAnswer === 'yes' ? 'titleBy.tookYes' : 'titleBy.tookNo', { name: nm, titles: ed }))}</span>
+            <button type="button" class="dci-textbtn" data-act="edition-again" data-row="${r.id}">${esc(tr('edition.again'))}</button></div>`;
+        }
+        return `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}"><span>${esc(tr('titleBy.ask', { name: nm, titles: ed }))}</span>
+          <button type="button" class="dci-small" data-act="edition-yes" data-row="${r.id}" title="${esc(tr('titleBy.yesTitle', { name: nm }))}">${esc(tr('titleBy.yes'))}</button>
+          <button type="button" class="dci-small" data-act="edition-no" data-row="${r.id}" title="${esc(tr('titleBy.noTitle'))}">${esc(tr('edition.no'))}</button>
+          <span class="dci-sub">${esc(tr('edition.unanswered'))}</span></div>`;
+      }
       if (r.edAnswer) {
         return `<div class="dci-note dci-uncr dci-edition dci-edition-done" data-el="edition" data-row="${r.id}"><span>${esc(tr(r.edAnswer === 'yes' ? 'edition.tookYes' : 'edition.tookNo', { edition: ed }))}</span> ${tip(r)}
           <button type="button" class="dci-textbtn" data-act="edition-again" data-row="${r.id}">${esc(tr('edition.again'))}</button></div>`;
@@ -51933,6 +52187,62 @@
       edCaaLoading = null;
       if (infoTipCur && infoTipCur.isConnected && infoTipCur.dataset.tipFrom === 'edition' && infoTipCur.getAttribute('aria-expanded') === 'true') infoTipShow(infoTipCur);
     });
+  }
+  // --- [Z-TITLEBY] (3.253.0, S656) the composer a title names after "by" -------------------------------------------------------------------
+  // "Conversations by Paul Rutherford", "Conversations by Barry Guy, Part I" (not "… by Me", nor a remix or a version "by")
+  const TITLE_BY = /^(.{2,}?)\s+by\s+(\p{Lu}[\p{L}'’.-]*(?:\s+(?:(?:van|von|de|der|den|da|di|del|della|la|le|du)\s+){0,2}(?!(?:Part|Pt\.?|Teil|Parte|Partie)(?![\p{L}]))\p{Lu}[\p{L}'’.-]*){1,3})(?:\s*,?\s*((?:[Pp]art|[Pp]t\.?|[Tt]eil|[Pp]arte|[Pp]artie)\s+[\p{L}\d]+))?\s*$/u;
+  function titleByOf(title) {
+    const m = String(title || '').trim().match(TITLE_BY);
+    if (!m || /\b(?:remix(?:ed)?|mix(?:ed)?|edit(?:ed)?|version|cover(?:ed)?|produced|arranged|performed|sung|played|live)\s*$/i.test(m[1])) return null;
+    const part = m[3] ? m[3].replace(/^\p{Ll}/u, (x) => x.toUpperCase()) : '';
+    return { said: m[2], work: part ? `${m[1].trim()}, ${part}` : m[1].trim() };
+  }
+  /**
+   * The composers MusicBrainz's titles name after "by" – a person who is an entry of the source (plays, or is credited) and does not write that
+   * track there yet: a credit "Composed By" on it, asked (titleByAskSkip). S.titleByWork – the work's title of such a track without "by …".
+   */
+  function titleByCredits(credits) {
+    S.titleByWork = new Map();
+    if (!ruleOn('S656')) return credits || [];
+    const out = [...(credits || [])];
+    S.mbTracks.forEach((t, i) => {
+      if (S.mediaSel && !inSelection(i)) return;
+      const tb = titleByOf(t.title);
+      if (!tb) return;
+      const same = (c) => c.who && !c.who.placeholder && [c.who.name, c.credited].some((n) => n && nameKey(n) === nameKey(tb.said));
+      const known = (credits || []).find(same);
+      if (!known) return;
+      S.titleByWork.set(norm(t.title), tb.work);
+      const writes = (credits || []).some((c) => same(c) && /compos|writ|music|lyric|song|title\s+alone/i.test([c.role, ...(c.details || [])].join(' '))
+        && (!c.tracks || c.tracks.all || (c.tracks.indexes || []).includes(i)));
+      if (!writes) out.push({ who: known.who, role: 'Composed By', base: 'Composed By', details: [], credited: '', tracks: { indexes: [i], spec: String(t.number || i + 1) }, titleBy: { said: tb.said }, line: t.title });
+    });
+    return out;
+  }
+  /** The question of such a credit (S656): held on Skip until it is answered – an answer given before applied at once (as S652's). */
+  function titleByAskSkip(row, c, name) {
+    if (!ruleOn('S656') || !c.titleBy || row.level === 'skip' || row.uncrTaken) return;
+    const idx = [...row.tracks].sort((a, b) => a - b);
+    const titles = idx.map((i) => (S.mbTracks[i] || {}).title).filter(Boolean);
+    row.edAsk = { kind: 'titleby', edition: titles.map((x) => `“${x}”`).join(', '), key: `tb|${nameKey(name)}|${idx.join(',')}`, name: String(name || ''), line: titles.join(' / ') };
+    const ans = S.edAns && S.edAns.get(row.edAsk.key);
+    if (ans === 'yes') {
+      row.edAnswer = 'yes';
+      return;
+    }
+    Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: c.titleBy.said, edAnswer: ans === 'no' ? 'no' : '' });
+    if (ans === 'no') titleByWorkSet(row, false);
+  }
+  /** The works of the row's tracks named without "by …" (on), or as their titles (off: "No"). */
+  function titleByWorkSet(row, on) {
+    S.titleByWork = S.titleByWork || new Map();
+    for (const i of row.tracks) {
+      const t = S.mbTracks[i];
+      const tb = t && titleByOf(t.title);
+      if (!tb) continue;
+      if (on) S.titleByWork.set(norm(t.title), tb.work);
+      else S.titleByWork.delete(norm(t.title));
+    }
   }
   /** Rows taken anyway: their level back – placed by what holds now (the works matrix skipped, the scope), as unskipEntry does. */
   function uncrTake(rows, quiet = false) {
@@ -52518,6 +52828,16 @@
     const out = [];
     const labs = uniq(ign.filter((x) => x && x.why === 'labels').flatMap((x) => x.labels || []));
     if (ruleOn('S250') && labs.length && labs.some((n) => !mb.some((m) => same(m, n)))) out.push(tr('hint.labels', { list: labs.join(', '), mb: mb.join(', ') || tr('hint.none') }));
+    // [Z-WITHHEAD] (3.253.0, S657) names of "with …" that have no role in the text
+    if (ruleOn('S657')) ign.filter((x) => x && x.withOnly && x.withOnly.length).forEach((x) => out.push(tr('hint.withOnly', { list: x.withOnly.join(', '), line: x.text })));
+    // [Z-PAGECHROME] (3.253.0, S659) "no label" in the title line ("Roma 1980 [no label, 1CD]"): MusicBrainz's "[no label]" – only for the format
+    // the line names (a digital release of a text that names a CD: nothing)
+    const nl = ruleOn('S659') ? ign.find((x) => x && x.noLabel) : null;
+    if (nl && !(S.releaseLabelList || []).length) {
+      const fk = (f) => (/^cd/.test(f) ? 'cd' : /^(?:lp|vinyl)$/.test(f) ? 'vinyl' : /^(?:cassette|tape)$/.test(f) ? 'cassette' : /^(?:digital|files?|flac|mp3)$/.test(f) ? 'digital' : 'other');
+      const kinds = [...((S.mediaInfo && S.mediaInfo.values()) || [])].map((m) => formatKind(String(m.format || '')));
+      if ((nl.noLabel.formats || []).map(fk).some((k) => k !== 'other' && kinds.includes(k))) out.push(tr('hint.noLabel', { line: nl.text }));
+    }
     const cats = uniq(ign.filter((x) => x && x.why === 'catnoNew').map((x) => x.catno));
     if (ruleOn('S249') && cats.length) out.push(tr('hint.catno', { list: cats.join(', '), mb: (S.releaseCatnos || []).join(', ') || tr('hint.none') }));
     // [Z-BCPKGDESC] (3.157.0, S289) the texts of Bandcamp's editions read too
@@ -54303,7 +54623,7 @@
     const ours = [...(S.releaseCredit || []).filter((p) => p.mbid).map((p) => ({ mbid: p.mbid, names: [p.name] })),
       ...[...S.artists.values()].filter((a) => a.mbid && !a.company && !a.other && playing.has(a.key)).map((a) => ({ mbid: a.mbid, names: [a.mbName, a.name] }))];
     const out = [];
-    for (const c of titleComposerNames(workTitleOf(t.title))) {
+    for (const c of titleComposerNames(workTitle0(t.title))) {
       const key = norm(c.name);
       let hit = null;
       if (c.full) hit = cache.get(key) || null;
@@ -54328,7 +54648,7 @@
   /** [179] (3.38.16) Looks up the full names the titles of the tracks without a work name (an artist of that name or alias). */
   async function resolveTitleComposers() {
     S.titleComposerCache = S.titleComposerCache || new Map();
-    const names = uniq(tracksWithoutWork().flatMap((t) => titleComposerNames(workTitleOf(t.title)).filter((c) => c.full).map((c) => c.name)));
+    const names = uniq(tracksWithoutWork().flatMap((t) => titleComposerNames(workTitle0(t.title)).filter((c) => c.full).map((c) => c.name)));
     const ours = [...(S.releaseCredit || []).filter((p) => p.mbid).map((p) => ({ mbid: p.mbid, name: p.name })),
       ...[...S.artists.values()].filter((a) => a.mbid && !a.company && !a.other).map((a) => ({ mbid: a.mbid, name: a.mbName || a.name }))];
     for (const name of names) {
@@ -55451,7 +55771,9 @@
   /** MB's special track titles such as "[untitled]" or "[unknown]": the works matrix skips such tracks. */
   const isPlaceholderTitle = (t) => /^\s*\[[^\]]*\]\s*$/.test(String(t || ''));
   /** Title of a work: information in square brackets is left out ("Song [bonus track]" → "Song"). */
-  const workTitleOf = (t) => (ruleOn('S391') ? segueTrimmed(String(t || '').replace(/\s*\[[^\]]*\]/g, '').trim()) : String(t || '').replace(/\s*\[[^\]]*\]/g, '').trim()) || String(t || '');
+  const workTitle0 = (t) => (ruleOn('S391') ? segueTrimmed(String(t || '').replace(/\s*\[[^\]]*\]/g, '').trim()) : String(t || '').replace(/\s*\[[^\]]*\]/g, '').trim()) || String(t || '');
+  // [Z-TITLEBY] (3.253.0, S656) a title that names its composer after "by": the work without it ("Conversations", "Conversations, Part I")
+  const workTitleOf = (t) => (ruleOn('S656') && S.titleByWork && S.titleByWork.get(norm(t))) || workTitle0(t);
   /** Medium filter for large releases ("Medium: all · 1 · 2 …"). */
   /** Media choice: tracks of the media chosen for this import (all of them without a choice). */
   const inSelection = (i) => !S.mediaSel || !!(S.mbTracks[i] && S.mediaSel.media.has(S.mbTracks[i].medium));

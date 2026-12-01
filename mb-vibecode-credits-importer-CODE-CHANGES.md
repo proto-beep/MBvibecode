@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.252.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.253.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,18 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.253.0 · 2026-12-01
+
+- New module helpers: `liveAtLine` (S654), `pageDateLine`, `PAGE_TIME` (D043), `pageIgnored` (S659); `notesForDates` leaves out the page's date and lines and reads "Live at …" as recorded.
+- TEXT stage 1: `pageLines(P, lines)` after `weLines` and `shopLines` (a shop's heading in capitals stays the shop's) – S654 (the line rewritten, its rest left out as prose; only with a date, the place written as names, nothing but a sentence after the date), S655 (`TRACK_WORD`), S659 (`PAGE_LINK`, `NOTE_BY`, `TOTAL_LENGTH`, the title lines – `noLabel: { formats }` on the left-out line –, headings in capitals, a sentence in brackets), S660 (`LINEAGE_HEAD`, `lineageChain`), S661 (`BROADCAST_LINE`: a company "Broadcast By" with the programme as `roleCredit`), D043; every line it leaves out marked `page`.
+- `classicalLines` (S655): a list whose brackets each hold one name of the text returns the lines to S088. S281's check (S655): numbered tracks by number, square brackets no part of the title, "fewer" by the highest number.
+- `readClause` (S061, S657): no "[Guest]"; names without roles here pushed as `{ why: 'withList', names }`, `finishPage` adds `withOnly` (nobody of the line with a role: `why: 'withOnly'`, text `ignored.why.withOnly`). `labelHintHtml`: the hints `hint.withOnly` and `hint.noLabel` (`formatKind` of the release's media).
+- `mapRole` (S658): `itRangeTerm` (`IT_RANGE`, `IT_RANGE_INST`) – a translation.
+- `readLine` (S662): `bandHead` (`BAND_WORD`) before S087 – a group heading of the release's artist, only above a line "Names - instrument" (names first; "Violins: …" below a quartet's name keeps the name a title line); `groupsOut`: such a heading without members left out as the release's artist (S068).
+- Works (S656): `TITLE_BY`, `titleByOf`, `titleByCredits` (in the import, before `remixTitleCredits`), `titleByAskSkip` (after `editionAskSkip`), `titleByWorkSet`; `groupCredits` keeps `titleBy` (its own role key); the question in `editionHtml` (`edAsk.kind = 'titleby'`), `editionAnswer`, a yell item `titleby`; `workTitleOf` → `S.titleByWork` before `workTitle0`; the composers of titles (179) read from `workTitle0`.
+- Mapping: `TEXT_BROADCASTER` – "Radio3 RAI", "Radio 3 RAI".
+- Tests: `case_roma3253` (t_text_places.py); `case_withline` (t_text_basics.py) for S657 – no guests, "with Oliver Lake" alone a hint; parse_golden.json and text_corpus.json anew (corpus 114: "With Oliver Lake, Kenny Wheeler and …" – no guests, a hint).
 
 ## Import 3.252.0 · 2026-11-30
 

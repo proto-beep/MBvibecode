@@ -2298,21 +2298,25 @@
         "Robert Rich"
       ],
       "expect": {
-        "credits": [
-          [
-            "Oliver Lake",
-            "Guest"
-          ],
-          [
-            "Kenny Wheeler",
-            "Guest"
-          ]
-        ],
+        "credits": [],
         "companies": [],
         "unrecognized": [
           "With Oliver Lake, Kenny Wheeler and members of the Berlin Philharmonic → ? “members of the Berlin Philharmonic”"
         ],
-        "ignored": []
+        "ignored": [
+          {
+            "text": "With Oliver Lake, Kenny Wheeler and members of the Berlin Philharmonic",
+            "why": "withOnly",
+            "names": [
+              "Oliver Lake",
+              "Kenny Wheeler"
+            ],
+            "withOnly": [
+              "Oliver Lake",
+              "Kenny Wheeler"
+            ]
+          }
+        ]
       }
     },
     {
