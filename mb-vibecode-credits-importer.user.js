@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.258.0
+// @version      3.259.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.258.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.258.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.259.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.259.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.258.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.259.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -6519,6 +6519,9 @@
     { id: 'S685', where: 'TEXT.parse (ensembleLines: ENS_START)', note: 'Texts (3.257.0; collected item Z-LANGALL; S667): the words of ensembles in Dutch, Swedish and Polish – "koor", "kör", "chór", "orkest", "orkester", "orkiestra", "kwartet", "kvartett", "kwintet", "kvintett"' },
     { id: 'S686', where: 'statExtras (stat258), statLinkOf (foundVia), stageMustGate (S.statGate), startArtistCreate, the clicks (S.statMember), statMore (statMore258), statsMore258, statsDevHtml, globalStatsClean, globalCoreParts; stats/global_stats.py (Core: special)', note: 'Statistics (3.258.0; collected items Z-STATLANG, Z-STATASK, Z-STATGATE, Z-STATSPECIAL, Z-STATFOUND2, Z-STATMEMBER, Z-STATFAST, Z-STATORIGIN): what the last versions made possible, counted from 3.258.0 – the roles and instruments translated, by language ("Role credits and credited as"); the questions without a number – the artwork of an edition (S652), a composer in a title (S656), the same work (S342): yes, no, open ("Decisions"); "member of band" filled in a form and "＋ member of" opened, imports with "⚡ Fast" and their time per release ("Helpers used"); the texts pasted by where they are from ("Sources"); entries chosen from a suggestion of Wikidata (the area around, S638) or by a web link of the text ("How the entries were found"); the relationships to the special purpose artists – [unknown], [traditional], [anonymous] … – from every record, also in "Global" (the core pass of the dump); how often "Stage" waited for open questions (S653; Developer statistics). Switched off: the cards as in 3.257.0' },
     { id: 'S687', where: 'statsMore131Html (leftout: STAT_PAGE_WHYS)', note: 'Statistics (3.258.0; collected item Z-STATPAGE; S659 – S661): "Lines left out, by reason" puts the reasons of a web page – its date, its title line, links, the lineage, headings, the lists "with …", "… noted:" – in one line "Web page around the credits" (each reason in its tooltip), so that they do not push the others out of the first eight. Switched off: each reason a line of its own' },
+    { id: 'S688', where: 'plIsText, plConstruction, plKnownNames, plKnownOf, plWordMatch, TEXT.parse (plLines)', note: 'Texts (3.259.0; collected item Z-PLDECL; S678): a Polish text\'s sentences whose names are declined – "Cała muzyka skomponowana przez Barry\'ego Guya", "Nagrane przez Jana Kowalskiego", "z Kennym Wheelerem", "Dedykowane pamięci Petera Kowalda" – read as "All music composed by Barry Guy", "Recorded by …", "with …", "Dedicated to the memory of …" when each name is one the import knows already (a name of the source or of another line, an artist of the release; "Barry\'ego Guya" is Barry Guy). Only in a Polish text (T071): Polish letters and two words only Polish, outside the track list, the titles in quotes and the titles and names of the release – an English text about a Polish album with Polish titles is none. Else the line stays not recognized' },
+    { id: 'S689', where: 'plCityOf (PL_CITIES), plResolve (plTownSearch, plInPoland), TEXT.parse (plLines)', note: 'Texts (3.259.0; collected item Z-PLDECL; S679, T072): "Nagrano w Warszawie" – a town of a Polish text after "w" is declined – recorded in its town: "Warszawa" from the table of Polish towns (T072: "Krakowie" → "Kraków", "Łodzi" → "Łódź" …), any other by the rules of its endings when MusicBrainz has exactly one area in Poland of that name. Else the line stays not recognized; a studio, a club, a hall ("w Studio Północ") as before (S679)' },
+    { id: 'S690', where: 'plResolve (plNameSearch), TEXT.release', note: 'Texts (3.259.0; collected item Z-PLDECL; S688): a declined name of a Polish text the import does not know ("Dedykowane pamięci Petera Kowalda") – its forms without the ending ("Peter Kowald") looked up in MusicBrainz before the text is read; taken when exactly one artist has that name or alias. Only in a Polish text (S688); else the line stays not recognized' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -7074,6 +7077,10 @@
       show: () => ({ pairs: SENTENCE_WORDS.map(([kind, cell]) => [kind, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T070', where: 'STATE_ABBR, stateOf', note: 'Texts (3.250.0; S637): the abbreviations of the states of Australia, Canada and the United States after a place ("The Gap, QLD", "Brooklyn, NY") with the area each stands for ("Queensland, Australia"); "WA" (Western Australia or Washington) stays as written',
       show: () => ({ pairs: (STATE_ABBR || []).map(([a, b]) => [a, b || '–']) }) },
+    { id: 'T071', where: 'PL_WORDS, plIsText', note: 'Texts (3.259.0; S688): the words only Polish has ("przez", "nagrano", "utworach", "muzyka", "pamięci" …) – two of them and the letters ą ę ł ń ś ź ż outside titles and names make a text Polish',
+      show: () => ({ words: PL_WORDS || [] }) },
+    { id: 'T072', where: 'PL_CITIES, plCityOf', note: 'Texts (3.259.0; S689): Polish towns as they stand after "w" (the locative) and as they are named ("Warszawie" → "Warszawa", "Krakowie" → "Kraków", "Łodzi" → "Łódź" …)',
+      show: () => ({ pairs: (PL_CITIES || []).map(([a, b]) => [a, b]) }) },
     { id: 'T040', where: 'ART_TASKS, ART_TASK_INDEX, splitArtTasks', note: 'All sources (3.28.2): the tasks of an artwork credit that "and" (og, och, und, et, y, &, +) joins, with the role each becomes (S033)',
       show: () => ({ pairs: ART_TASKS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T044', where: 'COMPANY_FORM, withoutCompanyForm, suggestByName', note: 'All sources (3.30.9): the legal form at the end of a company\'s name (Oy, AB, AS, ApS, Ltd, GmbH, KG, Inc., LLC, Corp., S.A., S.L., S.r.l., B.V., N.V., Pty …): a name without a link is also searched without it – "TUM Records Oy" offers TUM Records Oy and TUM Records',
@@ -7899,6 +7906,9 @@
   // [Z-UNKNOWNARTIST] (3.245.0, S615) names that mean a special purpose artist ("Unknown Artist", "Anonymous", "Traditional", "Trad."):
   // [pattern, MBID, MusicBrainz name]
   const SPECIAL_ARTIST_WORDS = MAP.SPECIAL_ARTIST_WORDS;
+  // [Z-PLDECL] (3.259.0, S688, S689; T071, T072) the words only Polish has; Polish towns after "w" and as they are named
+  const PL_WORDS = MAP.PL_WORDS;
+  const PL_CITIES = MAP.PL_CITIES;
   /** A special purpose artist: one of SPECIAL_ARTISTS, or a name entirely in square brackets. */
   const isSpecialArtist = (mbid, ...names) => SPECIAL_ARTISTS.some(([id]) => id === mbid)
     || names.some((n) => SPECIAL_ARTIST_NAME.test(String(n || '').trim()));
@@ -12157,6 +12167,34 @@
     // ([Z-LANGALL] 3.257.0, S679) Dutch and Swedish; Polish with a word of places only (a Polish town is declined: "w Warszawie")
     const FOREIGN_PLACE2 = /^\s*(opgenomen|gemixt|gemengd|gemasterd|inspelad[et]?|inspelade|mixad[et]?|mastrad[et]?|nagran[oaey]|nagrywan[oaey]|zmiksowan[oaey]|zmasterowan[oaey])\s+(in|op|bij|i|på|hos|w|we)\s+(\p{Lu}[^;]*?)\s*\.?\s*$/iu;
     const FOREIGN_VENUE = /(?<![\p{L}])(?:studios?|studiu|estudios?|estúdios?|studi|tonstudio|sala|salle|teatro|théâtre|theater|theatre|teatr|club|klub|hall|halle|kirche|church|iglesia|église|chiesa|igreja|kościół|auditori(?:um|o)|auditório|casa|haus|maison|huis|hus|centre|center|centro|zentrum|centrum|arena|kerk|kyrka|filharmonia|philharmonie|cathedral|kathedrale|catedral|abbey|abtei)(?![\p{L}])/iu;
+    /**
+     * [Z-PLDECL] (3.259.0, S688, S689) A Polish text's sentences read in English when their names and towns are sure: each name one the import
+     * knows (plKnownOf) or one MusicBrainz has exactly once (S690, `ctx.plMap.names`); a town of the table (T072) or one MusicBrainz has in Poland
+     * (`ctx.plMap.towns`). Else the line as it is (not recognized). The line as written stays its line (rawOf).
+     */
+    function plLines(P, lines) {
+      const ctx = P.ctx0 || {};
+      if (!plIsText(P.text, ctx)) return lines;
+      const known = plKnownNames(ctx, lines);
+      const pm = ctx.plMap || {};
+      return lines.map((l) => {
+        const c = plConstruction(l);
+        if (!c) return l;
+        let out = '';
+        if (c.kind === 'town') {
+          if (!ruleOn('S689') || PL_VENUE.test(c.town) || FOREIGN_VENUE.test(c.town)) return l;
+          const t = plCityOf(c.town) || (pm.towns && pm.towns.get(c.town)) || '';
+          if (t) out = `${c.verb} in ${t}${c.rest}`;
+        } else {
+          if (!c.names.length || !c.names.every(plNameShape)) return l;
+          const ns = c.names.map((n) => plKnownOf(n, known) || (ruleOn('S690') && pm.names && pm.names.get(n)) || '');
+          if (ns.every(Boolean)) out = c.make(ns);
+        }
+        if (!out) return l;
+        if (!P.rawOf.has(out)) P.rawOf.set(out, P.rawOf.get(l) || l);
+        return out;
+      });
+    }
     function foreignPlaceLines(P, lines) {
       return lines.map((l) => {
         const m = String(l || '').match(FOREIGN_PLACE) || (ruleOn('S679') ? String(l || '').match(FOREIGN_PLACE2) : null);
@@ -12382,7 +12420,8 @@
       // [Z-BCPROMO] [Z-BCCONDITION] [Z-BCEDITION] (3.187.0, S320) what sells an edition out too
       const lines1 = ruleOn('S649') ? weLines(P, reviewed ? reviewed.lines : P.lines0) : (reviewed ? reviewed.lines : P.lines0); // [Z-ABOUTPLACE] (3.251.0, S649)
       // [3.253.0] a web page's text (S654, S655, S659 – S661, D043) – after the shop's lines (a shop's heading in capitals stays the shop's)
-      const lines1f = ruleOn('S665') ? foreignPlaceLines(P, lines1) : lines1; // [Z-PLACEASNAME] (3.254.0, S665)
+      const lines1l = ruleOn('S688') ? plLines(P, lines1) : lines1; // [Z-PLDECL] (3.259.0, S688 – S690)
+      const lines1f = ruleOn('S665') ? foreignPlaceLines(P, lines1l) : lines1l; // [Z-PLACEASNAME] (3.254.0, S665)
       const lines1m = ruleOn('S667') ? ensembleLines(P, lines1f) : lines1f; // [Z-ENSMEDIA] (3.255.0, S667)
       const lines1e = ruleOn('S666') ? mediaTrackLines(P, lines1m) : lines1m; // [Z-ENSMEDIA] (3.255.0, S666; after S667: "Choir: Name (CD1 8)")
       const lines1r = ruleOn('S669') ? roleTracksNameLines(P, lines1e) : lines1e; // [Z-ROLETRACKSNAME] (3.255.0, S669)
@@ -18848,10 +18887,98 @@
       toRelease,
       lineTracks,
       async release(id, ctx) {
-        return toRelease(ctx.input, ctx);
+        // [Z-PLDECL] (3.259.0, S689, S690) a Polish text: the names and towns MusicBrainz has, looked up before the text is read
+        const plMap = ctx.plResolve && ruleOn('S688') ? await ctx.plResolve(String((ctx.input && ctx.input.text) || ''), ctx).catch(() => null) : null;
+        return toRelease(ctx.input, plMap ? { ...ctx, plMap } : ctx);
       },
     };
   })();
+
+  // --- Polish texts (3.259.0) -------------------------------------------------------------------------------------
+  /**
+   * [Z-PLDECL] (3.259.0, S688) Is the text Polish? The letters ą ę ł ń ś ź ż and two words only Polish has (T071) – outside the lines of a track list
+   * ("1. Tytuł", "Tytuł 4:32"), the titles in quotes and the titles and names of the release (an English text about a Polish album with Polish
+   * titles is not Polish).
+   */
+  function plIsText(text, ctx = {}) {
+    if (!(PL_WORDS || []).length) return false;
+    let t = String(text || '').split(/\r?\n/).filter((l) => !/^\s*(?:[A-H]?\d{1,3}|[A-H])\s*[.):\-–]\s*\S/u.test(l) && !/\d{1,2}:\d{2}\s*$/u.test(l)).join('\n')
+      .replace(/[„“"«»][^„“"«»\n]{1,160}[”“"«»]/gu, ' ');
+    const drop = uniq([...(ctx.titleNames || []), ctx.releaseTitle || '', ...(ctx.trackTitles || []), ...(ctx.artistNames || []), ...(ctx.labelNames || [])]
+      .map((x) => String(x || '').trim()).filter((x) => x.length > 2)).sort((a, b) => b.length - a.length);
+    for (const x of drop) t = t.replace(new RegExp(escRe(x), 'giu'), ' ');
+    if (!/[ąęłńśźż]/iu.test(t)) return false;
+    const words = new Set(t.toLocaleLowerCase('pl').match(/\p{L}+/gu) || []);
+    return PL_WORDS.filter((w) => words.has(w)).length >= 2;
+  }
+  const PL_BY_VERBS = [[/^(?:nagran|zarejestrowan)/u, 'Recorded'], [/^zmiksowan/u, 'Mixed'], [/^zmasterowan/u, 'Mastered'], [/^wyprodukowan/u, 'Produced'],
+    [/^skomponowan/u, 'Composed'], [/^zaaranżowan/u, 'Arranged'], [/^napisan/u, 'Written']];
+  const PL_VENUE = /(?<![\p{L}])(?:studi\p{L}*|klub\p{L}*|sal[iaęe]|teatr\p{L}*|kości\p{L}*|filharmoni\p{L}*|centrum|hal[iaęe]|club|jazz\p{L}*)(?![\p{L}])/iu;
+  const plSplit = (s) => String(s || '').split(/\s*(?:,|&|\s+i\s+|\s+oraz\s+)\s*/u).map((x) => x.trim()).filter(Boolean);
+  const plJoin = (ns) => (ns.length > 1 ? `${ns.slice(0, -1).join(', ')} and ${ns[ns.length - 1]}` : ns[0]);
+  /** A name as a Polish sentence gives it: one to four words, each with a capital letter ("Barry'ego Guya", "Jana Kowalskiego"). */
+  const plNameShape = (n) => { const w = String(n || '').split(/\s+/); return w.length >= 1 && w.length <= 4 && w.every((x) => /^\p{Lu}[\p{L}'’-]*$/u.test(x)); };
+  /**
+   * [Z-PLDECL] (3.259.0, S688, S689) The Polish sentence of a line: "Cała muzyka skomponowana przez …" ('all'), "<Nagrane|Zmiksowane|…> przez …"
+   * ('by'), "z …" ('with'), "Dedykowane (pamięci) …" ('ded'), "Nagrano w <town>" ('town') – null for any other line.
+   */
+  function plConstruction(line) {
+    const t = String(line || '').trim().replace(/\s*\.$/u, '');
+    let m = t.match(/^(?:cała|całą)\s+muzyk[aęi]\s+(?:(skomponowan\p{L}*|napisan\p{L}*)\s+)?przez\s+(\p{Lu}.*)$/iu);
+    if (m) return { kind: 'all', make: (ns) => `All music ${/^napisan/iu.test(m[1] || '') ? 'written' : 'composed'} by ${plJoin(ns)}`, names: plSplit(m[2]) };
+    m = t.match(/^(\p{L}+)\s+przez\s+(\p{Lu}.*)$/u);
+    if (m) {
+      const v = PL_BY_VERBS.find(([re]) => re.test(m[1].toLocaleLowerCase('pl')));
+      if (v) return { kind: 'by', make: (ns) => `${v[1]} by ${plJoin(ns)}`, names: plSplit(m[2]) };
+    }
+    m = t.match(/^(?:z|ze)\s+(\p{Lu}.*)$/u);
+    if (m) return { kind: 'with', make: (ns) => `with ${plJoin(ns)}`, names: plSplit(m[1]) };
+    m = t.match(/^(?:dedykowan\p{L}*\s+(pamięci\s+)?|(pamięci\s+))(\p{Lu}.*)$/iu);
+    if (m) return { kind: 'ded', make: (ns) => `Dedicated to ${m[1] || m[2] ? 'the memory of ' : ''}${plJoin(ns)}`, names: plSplit(m[3]) };
+    m = t.match(/^(nagran\p{L}*|zarejestrowan\p{L}*|zmiksowan\p{L}*|zmasterowan\p{L}*)\s+(?:w|we)\s+(\p{Lu}[^,;]*?)((?:\s*,\s*[^,;]+)*)$/iu);
+    if (m) {
+      const v = PL_BY_VERBS.find(([re]) => re.test(m[1].toLocaleLowerCase('pl')));
+      return v ? { kind: 'town', verb: v[1], town: m[2].trim(), rest: m[3] || '' } : null;
+    }
+    return null;
+  }
+  // the endings of a declined name (and "m" after a name in -y or -i: "Kenny" → "Kennym")
+  const PL_END = new Set(['a', 'u', 'owi', 'em', 'e', 'ie', 'y', 'i', 'ego', 'emu', 'ym', 'im', 'ą', 'ę', 'ej', 'iej', 'om', 'ach', 'ami', 'ów', 'o', 'm']);
+  /** [Z-PLDECL] (3.259.0, S688) A word of a declined name a declined form of the word of a name: "Guya" – "Guy", "Barry'ego" – "Barry", "Marka" – "Marek". */
+  function plWordMatch(d, n) {
+    if (d === n) return true;
+    const ap = d.match(/^(.+?)['’]\p{L}{1,4}$/u);
+    if (ap && ap[1] === n) return true;
+    const dl = d.toLocaleLowerCase('pl');
+    const nl = n.toLocaleLowerCase('pl');
+    let p = 0;
+    while (p < dl.length && p < nl.length && dl[p] === nl[p]) p++;
+    if (p < 3 || p < nl.length - 2) return false;
+    const nr = nl.slice(p);
+    let dr = dl.slice(p);
+    const nr2 = nr.replace('e', ''); // (a fleeting e: "Marek" – "Marka", "Paweł" – "Pawła")
+    if (nr2 && /^[^aeiouyąęó]/u.test(nr2) && dr.startsWith(nr2)) dr = dr.slice(nr2.length);
+    else if (nr && !/^[aeiouyąęó]$/u.test(nr)) return false;
+    if (dr === 'm' && !/[yi]$/u.test(nl)) return false;
+    return PL_END.has(dr);
+  }
+  /** [Z-PLDECL] (3.259.0, S688) The name the import knows that a declined name stands for – exactly one, else ''. */
+  function plKnownOf(d, known) {
+    const dw = String(d || '').split(/\s+/);
+    const hits = uniq((known || []).filter((n) => { const nw = String(n).split(/\s+/); return nw.length === dw.length && nw.every((w, i) => plWordMatch(dw[i], w)); }));
+    return hits.length === 1 ? hits[0] : '';
+  }
+  /** [Z-PLDECL] (3.259.0, S688) The names the import knows: of the source, of the release, and those of the text's lines "Role: Name, Name". */
+  function plKnownNames(ctx, lines) {
+    const fromLines = (lines || []).flatMap((l) => { const m = String(l || '').match(/^[^:]{1,40}:\s*(.+)$/u); return m ? plSplit(m[1].replace(/\([^()]*\)/gu, '')) : []; });
+    return uniq([...(ctx.knownNames || []), ...(ctx.artistNames || []), ...(ctx.mbArtistNames || []), ...fromLines].map((x) => String(x || '').trim()).filter((x) => plNameShape(x)));
+  }
+  /** [Z-PLDECL] (3.259.0, S689; T072) The town of the table that stands after "w" as written ("Warszawie" → "Warszawa"), else ''. */
+  function plCityOf(town) {
+    const f = String(town || '').trim().toLocaleLowerCase('pl');
+    const hit = (PL_CITIES || []).find(([a]) => String(a).toLocaleLowerCase('pl') === f);
+    return hit ? hit[1] : '';
+  }
 
   // --- Source adapter: Bandcamp ----------------------------------------------------------------------------------
   // [E2] An album page of Bandcamp: its data (the JSON in "data-tralbum": title, track list, the credits and "about"
@@ -34148,6 +34275,7 @@
     const tracks = mbTracksAsSource();
     return {
       tracks, input: S.textInput, sig: textSig, isRole: isKnownRole, isCompanyRole: isTextCompanyRole, httpGet,
+      plResolve, // [Z-PLDECL] (3.259.0, S689, S690)
       // [Z-EXC] (3.49.0) how many tracks ("All … by X except:" – the others)
       trackCount: tracks.length,
       settings: { bandcampTracks: S.bcTracks },
@@ -36496,6 +36624,121 @@
     }
     S.areaParents.set(mbid, name);
     return name;
+  }
+
+  /**
+   * [Z-PLDECL] (3.259.0, S689, S690) Before a Polish text is read (S688): the declined names the import does not know looked up in MusicBrainz
+   * (S690) – taken when exactly one artist has one of their forms as its name or alias –, the towns after "w" not in the table (S689) – taken
+   * when exactly one area of MusicBrainz in Poland has one of their forms as its name or alias. At most eight look-ups. { names, towns } (Maps
+   * of the line's words → the name) or null.
+   */
+  async function plResolve(text, ctx) {
+    if (!plIsText(text, ctx)) return null;
+    const lines = String(text || '').split(/\r?\n/);
+    const known = plKnownNames(ctx, lines);
+    const names = new Map();
+    const towns = new Map();
+    let budget = 8;
+    for (const l of lines) {
+      const c = plConstruction(l);
+      if (!c || budget <= 0) continue;
+      if (c.kind === 'town') {
+        if (!ruleOn('S689') || PL_VENUE.test(c.town) || plCityOf(c.town) || towns.has(c.town)) continue;
+        budget--;
+        const t = await plTownSearch(c.town);
+        if (t) towns.set(c.town, t);
+      } else if (ruleOn('S690')) {
+        for (const n of c.names) {
+          if (budget <= 0 || !plNameShape(n) || plKnownOf(n, known) || names.has(n)) continue;
+          budget--;
+          const x = await plNameSearch(n);
+          if (x) names.set(n, x);
+        }
+      }
+    }
+    return { names, towns };
+  }
+  /** [Z-PLDECL] (3.259.0) The forms of a word of a declined name without its ending ("Petera" → "Peter", "Kowalskiego" → "Kowalski", "Marka" → "Marek"). */
+  function plWordCands(w) {
+    const ap = w.match(/^(.+?)['’]\p{L}{1,4}$/u);
+    if (ap) return [ap[1]];
+    const out = [w];
+    const rules = [[/skiego$|skiemu$|skim$/u, 'ski'], [/ckiego$|ckiemu$|ckim$/u, 'cki'], [/dzkiego$|dzkiemu$|dzkim$/u, 'dzki'], [/skiej$|ską$/u, 'ska'], [/ckiej$|cką$/u, 'cka'],
+      [/kiem$|kowi$|ka$/u, 'ek'], [/łem$|łowi$|ła$/u, 'eł'], [/cem$|cowi$|ca$/u, 'ec'], [/ym$/u, 'y'], [/em$|owi$|a$|u$/u, ''], [/ą$|ę$|ie$/u, 'a'], [/ii$/u, 'ia'], [/y$/u, 'a']];
+    for (const [re, rep] of rules) if (re.test(w)) out.push(w.replace(re, rep));
+    return uniq(out.filter((x) => x.length >= 2)).slice(0, 5);
+  }
+  /** [Z-PLDECL] (3.259.0) The forms of a word of a town after "w" ("Krakowie" → "Kraków", "Gdańsku" → "Gdańsk", "Katowicach" → "Katowice"). */
+  function plTownWordCands(w) {
+    const rules = [[/owie$/u, 'ów'], [/rze$/u, 'ra'], [/dzie$/u, 'da'], [/ście$/u, 'sta'], [/nie$/u, 'n'], [/nie$/u, 'no'], [/ie$/u, 'a'], [/ie$/u, ''], [/niu$/u, 'ń'],
+      [/ściu$/u, 'ść'], [/ciu$/u, 'ć'], [/siu$/u, 'ś'], [/u$/u, ''], [/i$/u, 'ia'], [/y$/u, 'a'], [/y$/u, ''], [/ach$/u, 'e'], [/ach$/u, 'y'], [/ach$/u, 'i'],
+      [/em$/u, 'e'], [/ym$/u, 'y'], [/im$/u, 'i'], [/iej$/u, 'a'], [/ej$/u, 'a']];
+    const out = [];
+    for (const [re, rep] of rules) if (re.test(w)) out.push(w.replace(re, rep));
+    return uniq(out.filter((x) => x.length >= 2)).slice(0, 6);
+  }
+  const plCombos = (lists, max) => lists.reduce((acc, l) => acc.flatMap((a) => l.map((x) => (a ? `${a} ${x}` : x))), ['']).slice(0, max);
+  const plSame = (a, b) => foldWord(a) === foldWord(b);
+  /** [Z-PLDECL] (3.259.0, S690) A declined name looked up in MusicBrainz: the form exactly one artist has as its name or alias, else ''. */
+  async function plNameSearch(n) {
+    const cands = plCombos(String(n).split(/\s+/).map(plWordCands), 6);
+    const ids = new Set();
+    let hit = '';
+    for (const c of cands) {
+      let d = null;
+      try {
+        d = await mbWs(`artist?query=${encodeURIComponent(`artist:${lucenePhrase(c)} OR alias:${lucenePhrase(c)}`)}&limit=10`);
+      } catch (e) {
+        return '';
+      }
+      const found = ((d && d.artists) || []).filter((a) => [a.name, ...((a.aliases || []).map((x) => x.name))].some((x) => plSame(x || '', c)));
+      found.forEach((a) => ids.add(a.id));
+      if (found.length && !hit) hit = c;
+      if (ids.size > 1) return '';
+    }
+    return ids.size === 1 ? hit : '';
+  }
+  /** [Z-PLDECL] (3.259.0, S689) A town after "w" looked up in MusicBrainz: the form exactly one area in Poland has as its name or alias, else ''. */
+  async function plTownSearch(t) {
+    const cands = plCombos(String(t).split(/\s+/).map(plTownWordCands), 8);
+    const ids = new Set();
+    let hit = '';
+    for (const c of cands) {
+      let d = null;
+      try {
+        d = await mbWs(`area?query=${encodeURIComponent(`area:${lucenePhrase(c)} OR alias:${lucenePhrase(c)}`)}&limit=10`);
+      } catch (e) {
+        return '';
+      }
+      for (const a of ((d && d.areas) || []).filter((x) => [x.name, ...((x.aliases || []).map((y) => y.name))].some((y) => plSame(y || '', c)))) {
+        if (!(await plInPoland(a.id))) continue;
+        ids.add(a.id);
+        if (!hit) hit = c;
+      }
+      if (ids.size > 1) return '';
+    }
+    return ids.size === 1 ? hit : '';
+  }
+  /** [Z-PLDECL] (3.259.0, S689) Whether an area of MusicBrainz lies in Poland: its "part of" upwards (four steps at most) to a code PL or PL-…. */
+  async function plInPoland(id) {
+    if (!S.plAreaPL) S.plAreaPL = new Map();
+    if (S.plAreaPL.has(id)) return S.plAreaPL.get(id);
+    let cur = id;
+    let ok = false;
+    for (let i = 0; i < 5 && cur; i++) {
+      let d = null;
+      try {
+        d = await mbWs(`area/${cur}?inc=area-rels`);
+      } catch (e) {
+        break;
+      }
+      if (!d) break;
+      if ((d['iso-3166-1-codes'] || []).includes('PL') || (d['iso-3166-2-codes'] || []).some((x) => /^PL-/.test(x))) { ok = true; break; }
+      const r = (d.relations || []).find((x) => x.type === 'part of' && x.direction === 'backward' && x.area);
+      cur = r ? r.area.id : '';
+    }
+    S.plAreaPL.set(id, ok);
+    return ok;
   }
 
   /** [3.22.0] An area of MusicBrainz's search: its type and the area it is part of ("City, Asturias"; S028). */

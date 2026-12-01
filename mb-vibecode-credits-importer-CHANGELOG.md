@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-01 | 3.253.0 – 3.258.0 | – |
+| 2026-12-01 | 3.253.0 – 3.259.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
@@ -175,6 +175,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-01
+
+### Import 3.259.0
+
+**Polish texts, "Tekst", short tooltips in Spanish and French.**
+
+- **Polish sentences with declined names** – "Cała muzyka skomponowana przez Barry'ego Guya", "Zmiksowane przez …", "z …", "Dedykowane pamięci …" – read when each name is one the import knows (rule S688) or one MusicBrainz has exactly once (rule S690); only in a Polish text (T071) – an English text about a Polish album with Polish titles is none.
+- **Polish towns** after "w" ("Nagrano w Warszawie"): the table of Polish towns (T072), others by their endings when MusicBrainz has exactly one area of that name in Poland (rule S689).
+- **"Tekst"** alone like "Text": liner notes suggested, asked (R100, Q005).
+- **Tooltips in Spanish and French one sentence** like the English ones: 86 Spanish and 87 French tooltips still had their whole explanation; it stays their full text in "Help".
+- **Tests:** case polish3259 (smoke/t_text_languages.py); langs3257 ("Tekst:" now liner notes).
 
 ### Import 3.258.0
 

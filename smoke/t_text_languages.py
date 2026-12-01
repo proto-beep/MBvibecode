@@ -712,7 +712,8 @@ def case_langs3257():
        the liner notes ("Note di copertina", "Notas", "Hoestekst", "Konvoluttext"), the composer; "Recorded at" the studio of a sentence
        ("Opgenomen in Studio Noord, Amsterdam", "Nagrano w Studio Północ, Warszawa"); a guitar on tracks 1 and 3 ("op 1 en 3", "på spår 1 och 3",
        "w utworach 1 i 3"); "All music composed by" and "with" in Italian, Portuguese, Dutch and Swedish. Polish: its sentences ("Cała muzyka
-       skomponowana przez Barry'ego Guya", "z Kennym Wheelerem") and "Tekst:" (lyrics or liner notes) stay not recognized – nothing else.
+       skomponowana przez Barry'ego Guya", "z Kennym Wheelerem") stay not recognized – their names known nowhere else (3.259.0: "Tekst:" liner notes,
+       asked as "Text").
     B) In Node: the places, the tracks, "All music …" and "with …" of the languages ("met A en B" a list of "with" as in English: left out, S657); "Nagrano w Warszawie" (a declined town), "Mit Dank an …" and
        "Con Alma" not read; "live" in eight languages (not "Recorded at …", not "Live and Let Die"); the dedications in Spanish, French, Italian,
        Portuguese, Dutch and Swedish, not the Polish one.
@@ -753,11 +754,12 @@ def case_langs3257():
                 rows = pg.evaluate("window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(','), r.primaryText || ''])")
                 unrec = pg.evaluate("(window.__S.release || {}).unrecognized || []")
                 ctx.close()
-                want = common + (more if lang != 'pl' else []) + [(studio[lang], 'recorded at', '1,2,3,4', '')]
+                # ((3.259.0, Z-TEKST) the Polish "Tekst:" as "Text": liner notes, asked – Q005)
+                want = common + (more if lang != 'pl' else more[:1]) + [(studio[lang], 'recorded at', '1,2,3,4', '')]
                 got = {tuple(r) for r in rows}
                 miss = [w for w in want if w not in got]
                 extra = [r for r in rows if tuple(r) not in want]
-                ok = not miss and not extra and not errs and (unrec == [] if lang != 'pl' else (len(unrec) == 2 and unrec[0] == 'Tekst: Mia Moll' and unrec[1].startswith('Cała muzyka skomponowana')))
+                ok = not miss and not extra and not errs and (unrec == [] if lang != 'pl' else (len(unrec) == 1 and unrec[0].startswith('Cała muzyka skomponowana')))
                 print('A)', lang, ok, '| fehlt:', miss, '| mehr:', extra, '| nicht erkannt:', unrec, '| Fehler:', errs)
                 results.append(ok)
             b.close()
@@ -787,6 +789,96 @@ def case_langs3257():
             and [k for k, v in off['ded'].items() if v] == ['Dedicated to Peter Kowald'])
     print('C) aus: live', [k for k, v in off['live'].items() if v], '| Widmungen', [k for k, v in off['ded'].items() if v], ok_c)
     results += [ok_b, ok_c]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+POLISH3259 = """Muzyka: Barry Guy
+Kontrabas: Barry Guy
+Trąbka: Kenny Wheeler
+Cała muzyka skomponowana przez Barry'ego Guya
+Nagrano w Warszawie, 12 maja 2019
+Zmiksowane w Bydgoszczy
+Zmasterowane przez Petera Kowalda
+Dedykowane pamięci Jana Nieznanego
+Tekst: Mia Moll"""
+ENGLISH3259 = """Polish jazz from Warsaw
+1. Przez pamięci
+2. Muzyka nocy
+Bass: Barry Guy
+Nagrano w Warszawie"""
+
+
+def case_polish3259():
+    """Credits Importer 3.259.0 (collected items Z-PLDECL, Z-TEKST; rules S688 – S690, R100; tables T071, T072): a Polish text.
+    A) "Cała muzyka skomponowana przez Barry'ego Guya": Barry Guy composer (a name of the text's lines); "Nagrano w Warszawie, 12 maja 2019":
+       recorded in Warszawa (the table); "Zmiksowane w Bydgoszczy": mixed in Bydgoszcz (by the endings – MusicBrainz has one area of that name in
+       Poland); "Zmasterowane przez Petera Kowalda": Peter Kowald mastering (MusicBrainz has exactly one artist "Peter Kowald"); "Tekst: Mia Moll":
+       liner notes, asked (Q005); "Dedykowane pamięci Jana Nieznanego" not recognized (MusicBrainz has none of its forms).
+    B) An English text about a Polish album (its title and its tracks Polish): "Nagrano w Warszawie" stays not recognized – no Polish text.
+    C) S690 off: Peter Kowald not looked up (not recognized); S689 off: the towns not read; S688 off: none of the Polish sentences."""
+    for i, n in ((9811, 'double bass'), (9812, 'trumpet')):
+        H.attr(i, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    keep = (list(H.RELEASE_AC), H.MAIN, dict(H.ARTISTS), list(H.MB_SEARCH.get('area', [])), dict(H.AREA_INFO), H.REL_TITLE, list(H.TITLES))
+    g_byd, g_kp, g_war = H.uid('aaaaaaaa', 301), H.uid('aaaaaaaa', 302), H.uid('aaaaaaaa', 303)
+    H.ARTISTS.update({9901: (H.uid('dddddddd', 91), 'Barry Guy'), 9902: (H.uid('dddddddd', 92), 'Kenny Wheeler'), 9903: (H.uid('dddddddd', 93), 'Peter Kowald'),
+                      9904: (H.uid('dddddddd', 94), 'Mia Moll')})
+    H.MB_SEARCH['area'] = [{'id': g_byd, 'name': 'Bydgoszcz', 'aliases': []}, {'id': g_war, 'name': 'Warsaw', 'aliases': [{'name': 'Warszawa'}]}]
+    H.AREA_INFO.update({g_byd: {'name': 'Bydgoszcz', 'type': 'City', 'parent': g_kp}, g_kp: {'name': 'Kuyavian-Pomeranian', 'type': 'Subdivision', 'iso2': ['PL-KP']},
+                        g_war: {'name': 'Warsaw', 'type': 'City', 'parent': g_kp}})
+    H.RELEASE_AC[:] = [(H.uid('dddddddd', 71), 'Robert Rich', 'Robert Rich', '', 'Person')]
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+
+    def run(p, text, off=()):
+        H.RULES_OFF = list(off)
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', text)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 120)
+        H.wait_still(pg, "document.body.innerHTML", 8, 400)
+        rows = pg.evaluate("window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), r.typeQ || r.askId || ''])")
+        unrec = pg.evaluate("(window.__S.release || {}).unrecognized || []")
+        b.close()
+        return rows, unrec, errs
+
+    results = []
+    has = lambda rows, name, typ: any(r[0] == name and typ in r[1] for r in rows)
+    try:
+        with sync_playwright() as p:
+            rows, unrec, errs = run(p, POLISH3259)
+            print('A)', rows, '| nicht erkannt:', unrec, '| Fehler:', errs)
+            results.append(has(rows, 'Barry Guy', 'composer') and has(rows, 'Kenny Wheeler', 'instrument') and has(rows, 'Warszawa', 'recorded in')
+                           and has(rows, 'Bydgoszcz', 'mixed in') and has(rows, 'Peter Kowald', 'mastering') and has(rows, 'Mia Moll', 'liner notes')
+                           and unrec == ['Dedykowane pamięci Jana Nieznanego'] and not errs)
+            keep2 = (H.REL_TITLE, list(H.TITLES))
+            H.REL_TITLE, H.TITLES[:] = 'Muzyka dla ciszy', ['Przez pamięci', 'Muzyka nocy', 'Wszystkie utwory', 'Gościnnie']
+            try:
+                rows, unrec, errs = run(p, ENGLISH3259)
+            finally:
+                H.REL_TITLE, H.TITLES[:] = keep2[0], keep2[1]
+            print('B)', rows, '| nicht erkannt:', unrec)
+            results.append('Nagrano w Warszawie' in unrec and not any(r[0] == 'Warszawa' for r in rows) and not errs)
+            r90, u90, e90 = run(p, POLISH3259, off=('S690',))
+            r89, u89, e89 = run(p, POLISH3259, off=('S689',))
+            r88, u88, e88 = run(p, POLISH3259, off=('S688',))
+            print('C) S690 aus:', u90, '| S689 aus:', u89, '| S688 aus:', u88)
+            results.append('Zmasterowane przez Petera Kowalda' in u90 and not has(r90, 'Peter Kowald', 'mastering') and has(r90, 'Barry Guy', 'composer')
+                           and 'Zmiksowane w Bydgoszczy' in u89 and any(x.startswith('Nagrano w Warszawie') for x in u89) and has(r89, 'Peter Kowald', 'mastering')
+                           and any(x.startswith('Cała muzyka') for x in u88) and 'Zmasterowane przez Petera Kowalda' in u88 and not (e90 or e89 or e88))
+    finally:
+        H.RELEASE_AC[:], H.MAIN = keep[0], keep[1]
+        H.ARTISTS.clear(); H.ARTISTS.update(keep[2])
+        H.MB_SEARCH['area'] = keep[3]
+        H.AREA_INFO.clear(); H.AREA_INFO.update(keep[4])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
