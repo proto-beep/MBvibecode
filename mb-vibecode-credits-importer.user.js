@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.255.0
+// @version      3.256.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.255.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.255.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.256.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.256.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.255.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.256.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2192,6 +2192,22 @@
       "log.suiteGate": "Stage: the suite “{name}” first – its form opens (nothing staged before it exists)",
       "log.suiteGateChoose": "Stage held: the suite “{name}” – link the one found, create it, or no suite",
       "suite.from.prefix": "from the titles in MusicBrainz, “Name: Part”",
+      "arrboth.btn": "＋ Original + arrangement",
+      "arrboth.title": "“{title}” is an arrangement: a new work for the original too – its composers and lyricists on it, created first at “Stage” –, the track’s work an arrangement of it",
+      "arrboth.planned": "Original “{title}”: a new work (its form at “Stage”) – this work its arrangement",
+      "arrboth.done": "Original “{title}” created – this work its arrangement",
+      "arrboth.offTitle": "No original of its own (one work, as before)",
+      "arrboth.createTitle": "Create the original: {title}",
+      "arrboth.createAfter": "Then the new work of {track} is staged as its arrangement.",
+      "arrboth.first": "The original “{title}” first – “Stage” opens its form.",
+      "log.arrBothGate": "Original “{title}”: its form first",
+      "log.arrBothCreated": "Original “{title}” created – {track} its arrangement",
+      "log.arrBothOn": "{track}: an original of its own for “{title}”",
+      "suite.from.medium": "from the title of the medium in MusicBrainz",
+      "suite.sharedPart": "“{title}”: one work for {tracks} (the same track of each medium) – the relationship editor gives no new work to several recordings.",
+      "log.sharedPartGate": "Part “{title}” of {tracks}: one work, its form first",
+      "suite.rangeFrom": "The suite’s first track",
+      "suite.rangeTo": "The suite’s last track",
       "magic.itemTitle": "Unticked: this answer is not given, the question stays open",
       "suite.from.index": "from an index track",
       "suite.from.release": "from the title of the release",
@@ -6468,6 +6484,11 @@
     { id: 'S670', where: 'TEXT.parse (editionArtLines), editionAskSkip', note: 'Texts (3.255.0; collected item Z-EDITIONART2; S652): an artwork credit written with its edition another way – "Cover art for the 2014 reissue by …", "Artwork (Deluxe Edition) by …", "First edition cover by …" – is read as the artwork of that edition ("Cover art [2014 reissue]") and asked like S652: is this release that edition? Without an answer the credit is left out; no role credit names the edition. For every free text (until 3.254.0 S652 asked on Bandcamp only, and these lines were not recognized)' },
     { id: 'S671', where: 'dedTrackNotes, runDedications', note: 'Dedications (3.255.0; collected item Z-DEDTRACKNOTE; S097, S107, S337, S344): a dedication in the notes of one track – "Track 3: For Peter Kowald", "Track 3:" with "For Peter Kowald" below it, "Track 3: dedicated to …" – belongs to the work of that track (as S337; until 3.254.0 to the release group, "Track 3: For …" in one line not at all); the conditions of S097/S107; without a name ("For solo piano") a hint at the track as before' },
     { id: 'S672', where: 'pageLines (S661), textSeriesOf, loadSeries', note: 'Series (3.255.0; collected item Z-BROADCASTSERIES; S661, S394): the programme of "broadcast by “Battiti dal Vivo”, Radio3 RAI" is offered as a series of recordings like a session series (S394) – only when MusicBrainz has a series of that name (no "Create series"); the edit note keeps it as its credit' },
+    { id: 'S673', where: 'trackArrangers, arrBothHtml, arrOrigGate, startArrOrigCreate, computePlan (arrOut)', note: 'Arrangement works (3.256.0; collected item Z-ARRNEWBOTH; S314, S156, S158): a track with arrangers whose work MusicBrainz does not have offers "＋ Original + arrangement" (a click, as S314): two new works – the original (its title, its composers and lyricists from the credits, prefilled in its form at "Stage", created first) and the arrangement (the track\'s new work, "arrangement of" the original, the disambiguation "<arrangers> arrangement" as S158, the arrangers on it). The composers, lyricists and writers of the track go to the original only' },
+    { id: 'S674', where: 'suiteAsks, acceptSuite, magicPlan', note: 'Works (3.256.0; collected item Z-SUITEMEDIUM; S330, S331): the title of a medium in MusicBrainz that is a name ("Odes and Meditations for Cecil Taylor"; not "CD 2", "Bonus", a catalogue number) over two tracks or more without a work is asked as a suite "from the title of the medium" – each track one part, named "Medium: Track" as S330 (until 3.255.0 only when the tracks bore the name before them). "✨ Answer all" answers it from "balanced"' },
+    { id: 'S675', where: 'suiteOffers (headings), prefixSuites, suiteAsks', note: 'Works (3.256.0; collected item Z-SUITEACROSS): a suite over several media – offers of the same name are one suite ("Suite X (continued)", "(cont.)", "(Fortsetzung)" no part of the name; until 3.255.0 two works "Suite X"); MusicBrainz\'s titles "Suite X: III" go on across the border of a medium; a heading of a medium ("CD 2", "Side B") ends a suite of a heading only where the tracks after it do not go on with its parts (the next number: "III" after "II", "Part 3" after "Part 2")' },
+    { id: 'S676', where: 'suiteOffers (notes), acceptSuite, sharedPartsGate', note: 'Works (3.256.0; collected item Z-SUITEMEDIA2; S343): a suite from the notes of a track ("Track 2:" with its parts) on media that have the same tracks (stereo and mono …): the same track of the other media gets the same suite and the same parts – one work each for all of them, created by its form at "Stage" (the relationship editor gives no new work to several recordings), a line says so (until 3.255.0 the first track only)' },
+    { id: 'S677', where: 'suiteAskHtml, suiteAsks (S.suiteRange)', note: 'Works (3.256.0; collected item Z-SUITERANGE): the suite\'s question has its tracks "from – to" to choose (as "＋ Suite …") before "✓ Yes"; afterwards "↺ undo" and choose again' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -24696,7 +24717,9 @@
       // ((review) one that MusicBrainz has stays: the release page still checks it)
       // ([Z-DED] 3.67.0, review) a dedication is added to an existing work too
       const lockedOut = (x) => !row.dedication && workLocked(x.work) && !(S.existing.loose && S.existing.loose.has(`${x.gid}|${artist.mbid}|${lt.gid}`));
-      const leftOut = (x) => x.kind === 'work' && ((norm(lt.name) === 'writer' && exactOnWork.has(`${x.gid}|${artist.mbid}`)) || lockedOut(x));
+      // ([Z-ARRNEWBOTH] 3.256.0, S673) the writers of a track whose original is a work of its own: on the original only (its form)
+      const arrOut = (x) => ruleOn('S673') && x.kind === 'work' && x.track && S.arrOrig && S.arrOrig.has(x.track.idx) && WRITER_TYPES.includes(norm(lt.name));
+      const leftOut = (x) => x.kind === 'work' && ((norm(lt.name) === 'writer' && exactOnWork.has(`${x.gid}|${artist.mbid}`)) || lockedOut(x) || arrOut(x));
       const tTargets = targets.filter((x) => isMbid(x.gid) && !leftOut(x));
       const rTargets = targets.filter((x) => x.kind === 'work' && !isMbid(x.gid) && x.track && isMbid(x.track.recordingGid) && !leftOut(x));
       // tt / rt: the track of each target, for the marks of each Discogs track line
@@ -50120,7 +50143,7 @@
       } else state = `<span class="dci-sub dci-warn">${esc(tr(r.state === 'noWriter' ? 'wnote.noWriter' : r.state === 'error' ? 'wnote.error' : 'wnote.notFound'))}</span> ${search}`;
       out.push(`<span class="dci-mx-wnote dci-mx-mark dci-mx-mark-${r.kind}" data-wnote="${r.kind}" data-wstate="${r.state}" title="${esc(label)}${why ? ` – ${esc(tr(why))}` : ''}">${esc(short)} ${state}<span class="dci-sr"> – ${esc(label)}</span></span>`);
     }
-    return out.length ? `<div class="dci-mx-marks">${out.join('')}</div>` : '';
+    return (out.length ? `<div class="dci-mx-marks">${out.join('')}</div>` : '') + arrBothHtml(i); // ([Z-ARRNEWBOTH] 3.256.0, S673)
   }
   function coverAuto(i, work) {
     if (!work || !work.planned) return false;
@@ -54514,11 +54537,20 @@
     const out = [];
     const taken = (i) => out.some((o) => o.tracks.includes(i));
     const heads = ((rel && rel.headings) || []).filter((h) => h && Number.isInteger(h.at)).sort((a, b) => a.at - b.at);
+    // ([Z-SUITEACROSS] 3.256.0, S675) the number of a part at the start of a title ("III.", "Part 3", "2:")
+    const ROMAN = { i: 1, v: 5, x: 10, l: 50, c: 100 };
+    const roman = (r) => [...r.toLowerCase()].reduce((acc, ch, n, arr) => acc + (ROMAN[ch] < (ROMAN[arr[n + 1]] || 0) ? -ROMAN[ch] : ROMAN[ch]), 0);
+    const partNo = (t) => { const m = String((t && t.title) || '').trim().match(/^(?:part\s+|pt\.?\s*|teil\s+)?([IVXLC]{1,6}|\d{1,2})(?=[.:)\s–-]|$)/i); return m ? (/^\d/.test(m[1]) ? Number(m[1]) : roman(m[1])) : 0; };
     heads.forEach((h, k) => {
       if (headingKind(h.title) !== 'name') return;
       // (3.41.4, review) two headings before the same track (a composer, then the work): the one next to the tracks
       if (heads.slice(k + 1).some((x) => x.at === h.at && headingKind(x.title) === 'name')) return;
-      const next = heads.slice(k + 1).find((x) => x.at > h.at);
+      let next = heads.slice(k + 1).find((x) => x.at > h.at);
+      // ([Z-SUITEACROSS] 3.256.0, S675) a heading of a medium where the tracks after it go on with the parts: not the end
+      while (ruleOn('S675') && next && headingKind(next.title) === 'medium' && next.at > 0 && partNo(tracks[next.at - 1]) > 0 && partNo(tracks[next.at]) === partNo(tracks[next.at - 1]) + 1) {
+        const n0 = next;
+        next = heads.find((x) => x.at > n0.at);
+      }
       const idx = [];
       // ([Z-CLASSICALLIST] 3.177.0: a heading of a text knows how many tracks it has – `n`)
       const end = Math.min(next ? next.at : tracks.length, Number.isInteger(h.n) ? h.at + h.n : tracks.length);
@@ -54555,12 +54587,15 @@
     // its own named as the track (MusicBrainz's title), the lines its parts – for the first track of that number only (the others of
     // media with the same tracks: their works are linked once these exist)
     if (ruleOn('S343')) {
-      for (const x of notesTrackParts(rel)) {
+      const xsAll = notesTrackParts(rel);
+      for (const x of xsAll) {
         if (!x.parts.length || !x.first || taken(x.i)) continue;
+        // ([Z-SUITEMEDIA2] 3.256.0, S676) the same track of the other media (the same tracks): the same suite
+        const same = ruleOn('S676') ? xsAll.filter((y) => !y.first && y.of === x.i && y.parts.length && !taken(y.i)).map((y) => y.i) : [];
         let mbTitle = '';
         try { mbTitle = (S.mbTracks[x.i] || {}).title || ''; } catch { mbTitle = ''; }
         const name = String(mbTitle || (tracks[x.i] && tracks[x.i].title) || '').replace(/\s*\[[^\]]*\]/g, '').trim();
-        if (name) out.push({ name, from: 'notes', tracks: [x.i], parts: [...x.parts] });
+        if (name) out.push({ name, from: 'notes', tracks: [x.i, ...same], parts: [...x.parts], ...(same.length ? { shared: true } : {}) });
       }
     }
     // (3.41.4, review) the release's title only when at least half of its tracks have parts (one "A / B" among twelve: a medley)
@@ -54601,7 +54636,8 @@
     while (k < list.length) {
       const h = head(list[k]);
       let e = k + 1;
-      if (h) while (e < list.length && foldWord(head(list[e])) === foldWord(h) && (list[e].medium == null || list[e].medium === list[k].medium)) e++;
+      // ([Z-SUITEACROSS] 3.256.0, S675) on across the border of a medium
+      if (h) while (e < list.length && foldWord(head(list[e])) === foldWord(h) && (list[e].medium == null || list[e].medium === list[k].medium || ruleOn('S675'))) e++;
       if (h && e - k >= 2) {
         const idx = list.slice(k, e).map((t) => t.idx);
         // (the tracks of the medium named so belong to it, with or without the name before them)
@@ -56316,6 +56352,43 @@
       }
       out.sort((a, b) => (a.tracks[0] || 0) - (b.tracks[0] || 0));
     }
+    // [Z-SUITEMEDIUM] (3.256.0, S674) the title of a medium in MusicBrainz that is a name, over two tracks or more without a work
+    if (ruleOn('S674') && S.mediaInfo) {
+      const media = uniq(S.mbTracks.filter((t) => matrixTrack(t)).map((t) => t.medium));
+      for (const m of media) {
+        const title = String((S.mediaInfo.get(m) || {}).title || '').trim();
+        const tracks = S.mbTracks.filter((t) => matrixTrack(t) && t.medium === m).map((t) => t.idx);
+        if (!title || headingKind(title) !== 'name' || tracks.length < 2 || !tracks.some((i) => !S.mbTracks[i].works.length)) continue;
+        if (out.some((o) => o.tracks.some((i) => tracks.includes(i)))) continue;
+        out.push({ name: title, from: 'medium', tracks, key: `medium|${title}|${tracks.join(',')}` });
+      }
+      out.sort((a, b) => (a.tracks[0] || 0) - (b.tracks[0] || 0));
+    }
+    // [Z-SUITEACROSS] (3.256.0, S675) offers of the same name – "(continued)", "(cont.)", "(Fortsetzung)" no part of it – are one suite
+    if (ruleOn('S675')) {
+      const base = (n) => foldWord(String(n || '').replace(/\s*[([]\s*(?:continued|cont(?:inued)?\.?|contd\.?|fortsetzung|forts\.?|suite|conclusion|concluded|segue)\s*[)\]]\s*$/iu, '').replace(/\s*[-–—,]\s*(?:continued|concluded)\s*$/iu, ''));
+      for (let k = 0; k < out.length; k++) {
+        const o = out[k];
+        if (S.suiteAnswers.has(o.key) || o.children) continue;
+        for (let j = out.length - 1; j > k; j--) {
+          const x = out[j];
+          if (S.suiteAnswers.has(x.key) || x.children || base(x.name) !== base(o.name) || x.tracks.some((i) => o.tracks.includes(i))) continue;
+          const tracks = uniq([...o.tracks, ...x.tracks]).sort((a, b) => a - b);
+          const name = String(o.name).replace(/\s*[([][^)\]]*[)\]]\s*$/u, (m0) => (base(o.name) === foldWord(o.name) ? m0 : '')).trim() || o.name;
+          out[k] = { ...o, name, tracks, key: `${o.from}|${name}|${tracks.join(',')}`, across: true };
+          out.splice(j, 1);
+        }
+      }
+    }
+    // [Z-SUITERANGE] (3.256.0, S677) the tracks "from – to" chosen at the question
+    if (ruleOn('S677') && S.suiteRange && S.suiteRange.size) {
+      for (const o of out) {
+        const r = S.suiteRange.get(o.key);
+        if (!r || S.suiteAnswers.has(o.key)) continue;
+        const tracks = S.mbTracks.filter((t) => matrixTrack(t) && t.idx >= Math.min(r.from, r.to) && t.idx <= Math.max(r.from, r.to)).map((t) => t.idx);
+        if (tracks.length) o.tracks = tracks;
+      }
+    }
     // [Z-SUM] (3.41.11) the suites added by hand
     for (const o of S.suiteManual.values()) if (!out.some((x) => x.key === o.key)) out.push({ ...o, tracks: [...o.tracks] });
     for (const sw of S.suiteWorks.values()) {
@@ -56422,6 +56495,7 @@
     if (o.children && ruleOn('S353')) return acceptPartSuite(o, name);
     const nm = String(name || '').trim() || o.name;
     let n = 0;
+    let sharedOf = null; // ([Z-SUITEMEDIA2] 3.256.0, S676) the parts of the first track
     for (const i of o.tracks) {
       const t = S.mbTracks[i];
       if (!t || t.works.length) continue;
@@ -56431,8 +56505,8 @@
       const src = (S.srcTracks || [])[i] || null;
       // ([Z-SUITEPREFIX] 3.189.0, S330) a suite of MusicBrainz's titles: each track one part, its title without the suite's name
       // ([Z-NOTESPARTS] 3.192.0, S343) the parts the notes list for the track
-      const parts = o.from === 'prefix' ? [] : o.from === 'notes' && (o.parts || []).length ? [...o.parts] : trackPartsOf(src && src.title ? src : { title: t.title });
-      const titles = o.from === 'prefix' ? [partWithoutPrefix(workTitleOf(t.title), o.name)]
+      const parts = ['prefix', 'medium'].includes(o.from) ? [] : o.from === 'notes' && (o.parts || []).length ? [...o.parts] : trackPartsOf(src && src.title ? src : { title: t.title });
+      const titles = ['prefix', 'medium'].includes(o.from) ? [partWithoutPrefix(workTitleOf(t.title), o.name)]
         : parts.length ? parts : [partWithoutPrefix(workTitleOf(ruleOn('S360') ? (t.title || (src && src.title)) : ((src && src.title) || t.title)), nm)];
       const before = S.workParts.has(i) ? null : S.workPlan.get(i) || null;
       // (3.41.4, review) a work of MusicBrainz chosen or created for the track is its part (no new work instead of it)
@@ -56443,12 +56517,19 @@
         continue;
       }
       S.workPlan.delete(i);
+      // [Z-SUITEMEDIA2] (3.256.0, S676) the same track of another medium: the parts of the first – one work each for all (created by forms)
+      if (o.shared && ruleOn('S676') && sharedOf && sharedOf.length === titles.length) {
+        S.workParts.set(i, sharedOf.map((q) => ({ ...q, flags: new Set(), shared: true })));
+        n += 1;
+        continue;
+      }
       // (3.41.4, review) a key of its own each time (a part staged before and taken back is not mistaken for the new one)
       S.suiteSeq += 1;
       S.workParts.set(i, titles.map((title, k) => ({
         gid: `pending:${i}.${k + 1}.${S.suiteSeq}`, title: suitePartName(nm, title, o.key), part: title, k: k + 1, origin: 'pending', flags: new Set(),
         suite: o.key, suiteName: nm, ...(k === 0 && before ? { before } : {}),
       })));
+      if (o.shared && ruleOn('S676') && !sharedOf) sharedOf = (S.workParts.get(i) || []).map(({ flags, before: b0, ...q }) => ({ ...q, shared: true }));
       n += titles.length;
     }
     S.suiteAnswers.set(o.key, { yes: true, name: nm });
@@ -56626,7 +56707,7 @@
     }
     log('info', 'suiteGate', { name: sw.title });
     startSuiteCreate(sw, {
-      then: () => { if (!suiteGate() && !sameWorkGate()) applyPlan(); },
+      then: () => { if (!suiteGate() && !sameWorkGate() && !arrOrigGate() && !sharedPartsGate()) applyPlan(); },
       cancelled: () => {
         clearMessages();
         showMessage('info', 'msg.suiteFirst', { name: sw.title });
@@ -56886,6 +56967,116 @@
       delete b.dataset.must;
     }
   }
+  /** [Z-ARRNEWBOTH] (3.256.0, S673) The arrangers credited for track i (rows of arrangers on it, not on Skip). */
+  function trackArrangers(i) {
+    return uniq(S.rows.filter((r) => r.level !== 'skip' && (!r.tracks || !r.tracks.size || r.tracks.has(i)) && ARRANGER_TYPES.includes(norm(rowTypeName(r))))
+      .map((r) => S.artists.get(r.artistKey)).filter(Boolean).map((a) => a.mbName || a.name).filter(Boolean));
+  }
+  /**
+   * [Z-ARRNEWBOTH] (3.256.0, S673) "＋ Original + arrangement" at a track with arrangers and no work in MusicBrainz – and, once chosen, what is planned
+   * (the original first, by its form at "Stage"; "✕" takes it back).
+   */
+  function arrBothHtml(i) {
+    if (!ruleOn('S673') || S.worksSkip) return '';
+    const t = S.mbTracks[i];
+    const p = S.workPlan.get(i);
+    const o = S.arrOrig && S.arrOrig.get(i);
+    if (o) {
+      return `<div class="dci-mx-marks"><span class="dci-mx-wnote dci-mx-mark dci-mx-mark-arrangement" data-wnote="arrboth">${esc(tr(o.gid ? 'arrboth.done' : 'arrboth.planned', { title: o.title }))}</span>
+        ${o.gid ? '' : ` <button type="button" class="dci-textbtn" data-act="arr-both-off" title="${esc(tr('arrboth.offTitle'))}">✕</button>`}</div>`;
+    }
+    if (!t || t.works.length || (p && !isPending(p.gid)) || (S.workParts.get(i) || []).length || !trackArrangers(i).length) return '';
+    const title = (p && p.title) || typoQuotes(workTitleOf(t.title));
+    return `<div class="dci-mx-marks"><button type="button" class="dci-textbtn" data-act="arr-both" title="${esc(tr('arrboth.title', { title }))}">${esc(tr('arrboth.btn'))}</button></div>`;
+  }
+  /** [Z-ARRNEWBOTH] (3.256.0, S673) The original of an arrangement chosen with "＋ Original + arrangement": its form before the plan is staged. */
+  function arrOrigGate() {
+    if (!ruleOn('S673') || S.worksSkip || !S.arrOrig) return false;
+    for (const [i, o] of S.arrOrig) {
+      const p = S.workPlan.get(i);
+      if (o.gid || !p || !isPending(p.gid)) continue;
+      log('info', 'arrBothGate', { title: o.title });
+      startArrOrigCreate(i, o, {
+        then: () => { if (!suiteGate() && !sameWorkGate() && !arrOrigGate() && !sharedPartsGate()) applyPlan(); },
+        cancelled: () => { clearMessages(); showMessage('info', 'arrboth.first', { title: o.title }); },
+      });
+      return true;
+    }
+    return false;
+  }
+  function startArrOrigCreate(i, o, { then = null, cancelled = null } = {}) {
+    const opts = rowOpts(i);
+    const writers = writersForTrack(i).filter((w) => WRITER_TYPES.includes(norm(w.typeName)));
+    const params = buildWorkSeed({
+      title: o.title,
+      typeId: opts.typeId,
+      languageIds: opts.languageIds,
+      writers,
+      editNote: formEditNote([noteSourceUrl()], `Prefilled by ${EDIT_NOTE_SCRIPT_NAME} v${VERSION} (userscript, ${SCRIPT_URL}); the original work of an arrangement on ${trackLabel(S.mbTracks[i])}`),
+    });
+    const prefilled = [tr('part.title', { title: o.title })];
+    writers.forEach((w) => prefilled.push(`${w.typeName}: ${w.name}`));
+    openCreateDialog({
+      title: tr('arrboth.createTitle', { title: o.title }),
+      url: `/work/create?${toQuery(params)}`,
+      entityType: 'work',
+      infoHtml: `<p>${esc(tr('workDlg.prefilled', { list: prefilled.join(', ') }))}</p><p>${esc(tr('arrboth.createAfter', { track: trackLabel(S.mbTracks[i]) }))}</p>`,
+      onCreated: async (mbid) => {
+        let t2 = o.title;
+        try {
+          const w = await mbWs(`work/${mbid}?inc=artist-rels`);
+          if (w) t2 = w.title || o.title;
+        } catch (e) {
+          console.warn('[Discogs-Credits]', e);
+        }
+        Object.assign(o, { gid: mbid, title: t2 });
+        // "arrangement of" the original: staged with the plan, nothing to confirm
+        if (!S.workRels) S.workRels = new Map();
+        const list = (S.workRels.get(i) || []).filter((x) => x.from !== 'arrboth');
+        S.arrSeq = (S.arrSeq || 0) + 1;
+        list.push({ kind: 'arrangement', title: t2, by: [], state: 'found', found: { gid: mbid, title: t2 }, candidates: [{ gid: mbid, title: t2 }], from: 'arrboth', id: S.arrSeq });
+        S.workRels.set(i, list);
+        log('info', 'arrBothCreated', { title: t2, track: trackLabel(S.mbTracks[i]) });
+        renderWorks();
+        if (then) then();
+      },
+      onCancel: () => { if (cancelled) cancelled(); },
+    });
+  }
+  /**
+   * [Z-SUITEMEDIA2] (3.256.0, S676) A part shared by the same track of several media (a suite from the notes): one new work for all – its form at "Stage"
+   * (the relationship editor gives no new work to several recordings); then the gid for every track.
+   */
+  function sharedPartsGate() {
+    if (!ruleOn('S676') || S.worksSkip) return false;
+    const by = new Map();
+    for (const [i, ps] of S.workParts) (ps || []).forEach((p) => { if (p && isPending(p.gid) && p.shared) by.set(p.gid, [...(by.get(p.gid) || []), i]); });
+    for (const [gid, tracks] of by) {
+      if (tracks.length < 2) continue;
+      const p = (S.workParts.get(tracks[0]) || []).find((x) => x.gid === gid);
+      const sw = [...S.suiteWorks.values()].find((x) => x.key === p.suite);
+      if (sw && isPending(sw.gid)) continue; // the suite first (suiteGate)
+      const opts = rowOpts(tracks[0]);
+      const writers = writersForTrack(tracks[0]).filter((w) => WRITER_TYPES.includes(norm(w.typeName)));
+      const params = buildWorkSeed({ title: p.title, typeId: opts.typeId, languageIds: opts.languageIds, writers,
+        editNote: formEditNote([noteSourceUrl()], `Prefilled by ${EDIT_NOTE_SCRIPT_NAME} v${VERSION} (userscript, ${SCRIPT_URL}); one part of a suite for ${tracks.length} recordings`) });
+      log('info', 'sharedPartGate', { title: p.title, tracks: tracksShort({ level: 'recording', tracks: new Set(tracks) }) });
+      openCreateDialog({
+        title: tr('samework.createTitle', { title: p.title }),
+        url: `/work/create?${toQuery(params)}`,
+        entityType: 'work',
+        infoHtml: `<p>${esc(tr('suite.sharedPart', { title: p.title, tracks: tracksShort({ level: 'recording', tracks: new Set(tracks) }) }))}</p>`,
+        onCreated: async (mbid) => {
+          for (const i of tracks) (S.workParts.get(i) || []).forEach((q) => { if (q.gid === gid) Object.assign(q, { gid: mbid, origin: 'created' }); });
+          renderWorks();
+          if (!suiteGate() && !sameWorkGate() && !arrOrigGate() && !sharedPartsGate()) applyPlan();
+        },
+        onCancel: () => { clearMessages(); showMessage('info', 'samework.first', { title: p.title }); },
+      });
+      return true;
+    }
+    return false;
+  }
   function sameWorkGate() {
     if (!ruleOn('S342') || S.worksSkip) return false;
     for (const [key, a] of S.sameWork) {
@@ -56898,7 +57089,7 @@
       };
       log('info', 'sameWorkGate', { title: S.workPlan.get(tracks[0]).title });
       startSameWorkCreate(key, tracks, {
-        then: () => { if (!suiteGate() && !sameWorkGate()) applyPlan(); },
+        then: () => { if (!suiteGate() && !sameWorkGate() && !arrOrigGate() && !sharedPartsGate()) applyPlan(); },
         cancelled: () => {
           clearMessages();
           showMessage('info', 'samework.first', { title: S.workPlan.get(tracks[0]) ? S.workPlan.get(tracks[0]).title : '' });
@@ -57125,6 +57316,16 @@
   }
 
   /** [Z-SU] (3.41.1) The question of a suite (or what was answered) at the top of the works matrix. */
+  /** [Z-SUITERANGE] (3.256.0, S677) The tracks of a suite's question "from – to" (the tracks of the works matrix). */
+  function suiteRangeHtml(o) {
+    if (!ruleOn('S677') || !o.tracks.length) return '';
+    const list = S.mbTracks.filter((t) => matrixTrack(t));
+    const opt = (sel) => list.map((t) => `<option value="${t.idx}"${t.idx === sel ? ' selected' : ''}>${esc(trackLabel(t))}</option>`).join('');
+    const a = Math.min(...o.tracks);
+    const b = Math.max(...o.tracks);
+    return `<span class="dci-suite-range">${esc(tr('suite.addFrom'))} <select data-f="suite-from" data-d="${a}" aria-label="${esc(tr('suite.rangeFrom'))}">${opt(a)}</select> ${esc(tr('suite.addTo'))}
+      <select data-f="suite-to" data-d="${b}" aria-label="${esc(tr('suite.rangeTo'))}">${opt(b)}</select></span> `;
+  }
   function suiteAskHtml(o) {
     const a = S.suiteAnswers.get(o.key);
     const tracks = tracksShort({ level: 'recording', tracks: new Set(o.tracks) });
@@ -57209,7 +57410,7 @@
       <strong>${esc(tr('suite.ask', { tracks, name: o.name }))}</strong>
       <button type="button" class="dci-primary dci-small" data-act="suite-yes">${esc(tr('suite.yes'))}</button>
       <button type="button" class="dci-small" data-act="suite-no"${ruleOn('S331') ? ` title="${esc(tr('suite.noTitle'))}"` : ''}>${esc(tr('suite.noBtn'))}</button>
-      <label class="dci-suite-other">${esc(tr('suite.other'))} <input type="text" data-f="suite-name" value="${esc(o.name)}" size="24"></label>
+      ${suiteRangeHtml(o)}<label class="dci-suite-other">${esc(tr('suite.other'))} <input type="text" data-f="suite-name" value="${esc(o.name)}" size="24"></label>
       <button type="button" class="dci-small" data-act="suite-yes-name">${esc(tr('suite.yesName'))}</button>
       <span class="dci-sub">${esc(from)}</span><p class="dci-sub dci-suite-hint">${esc(tr('suite.hint'))}</p></div>`;
   }
@@ -57527,7 +57728,7 @@
     if (magicKindOn('suite')) {
       // ([Z-SUITEPREFIX] 3.189.0) MusicBrainz's own titles "Name: Part" count like a heading
       // ([Z-NOTESPARTS] 3.192.0, S343) the parts the notes list: on "bold" only
-      const from = ['heading', 'prefix', ...(magicAt('balanced') ? ['index', 'parthead'] : []), ...(magicAt('bold') ? ['release', 'notes'] : [])];
+      const from = ['heading', 'prefix', ...(magicAt('balanced') ? ['index', 'parthead', 'medium'] : []), ...(magicAt('bold') ? ['release', 'notes'] : [])];
       for (const o of suiteAsks()) {
         if (S.suiteAnswers.has(o.key) || !(from.includes(o.from) || o.sure) || !o.tracks.length) continue;
         o.tracks.forEach((i) => taken.add(i));
@@ -62458,6 +62659,14 @@
           renderWorks();
         }, 0);
         const box = btn.closest('[data-suite]');
+        // [Z-SUITERANGE] (3.256.0, S677) the tracks "from – to" chosen at the question, before it is answered
+        const rf = box && box.querySelector('[data-f="suite-from"]');
+        const rt = box && box.querySelector('[data-f="suite-to"]');
+        // (only when changed: a suite of tracks apart – the same track of two media – keeps its tracks)
+        if (ruleOn('S677') && rf && rt && (act === 'suite-yes' || act === 'suite-yes-name') && (rf.value !== rf.dataset.d || rt.value !== rt.dataset.d)) {
+          if (!S.suiteRange) S.suiteRange = new Map();
+          S.suiteRange.set(box.dataset.suite, { from: Number(rf.value), to: Number(rt.value) });
+        }
         const o = box && suiteAsks().find((x) => x.key === box.dataset.suite);
         if (!o) break;
         // [Z-SUW] (3.41.6) the suite created in MusicBrainz's form, or the one found there taken
@@ -64455,7 +64664,8 @@
       case 'apply':
         if (stageMustGate()) break; // [Z-MUSTGATE] (3.252.0, S653) the questions (must) first
         // [Z-SUITEPROMPT] (3.191.0, S338) a suite accepted is created (or linked) first
-        if (suiteGate() || sameWorkGate()) break; // ([Z-SAMEWORK] 3.192.0) a work shared by several tracks: its form first
+        if (suiteGate() || sameWorkGate() || arrOrigGate() || sharedPartsGate()) break; // ([Z-SAMEWORK] 3.192.0) a work shared by several tracks: its form first; ([Z-ARRNEWBOTH] 3.256.0) an original
+
         applyPlan();
         break;
       case 'suite-drop': {
@@ -64667,6 +64877,26 @@
         if (!r) break;
         r.confirmed = act === 'arr-ok';
         log('info', r.confirmed ? 'arrConfirmed' : 'arrUnconfirmed', { track: trackLabel(S.mbTracks[i]), title: (r.found || {}).title || r.title });
+        renderWorks();
+        refresh();
+        break;
+      }
+      // [Z-ARRNEWBOTH] (3.256.0, S673) an original and its arrangement – and back
+      case 'arr-both': {
+        const i = workIndexOf(btn);
+        if (!S.workPlan.get(i)) planPendingWork(i); // the track's new work: the arrangement
+        const p = S.workPlan.get(i);
+        if (!p) break;
+        if (!S.arrOrig) S.arrOrig = new Map();
+        S.arrOrig.set(i, { title: p.title || typoQuotes(workTitleOf(S.mbTracks[i].title)), gid: null });
+        log('info', 'arrBothOn', { track: trackLabel(S.mbTracks[i]), title: p.title || '' });
+        renderWorks();
+        refresh();
+        break;
+      }
+      case 'arr-both-off': {
+        const i = workIndexOf(btn);
+        if (S.arrOrig) S.arrOrig.delete(i);
         renderWorks();
         refresh();
         break;

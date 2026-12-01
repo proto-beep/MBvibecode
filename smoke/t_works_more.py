@@ -3,6 +3,7 @@
 Cases: artistworks, worksskip, workpick (3.38.15), suitedata (3.41.0), suiteask (3.41.1), suiteparts (3.41.2), medley (3.41.3), suiteadd (3.41.11), subtracks (3.41.12), suiterestage (3.41.4), wts (3.52.0); `python3 t_works_more.py <case> …` runs only those."""
 import re
 import urllib.parse
+import json
 import harness as H  # noqa: F401 – used by the cases
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
 
@@ -2689,7 +2690,8 @@ def case_notesparts3192():
         return d
     H.discogs_release = rel
     NOTE = "[...document.querySelectorAll('[data-el=works] tr.dci-mx-noterow')].map(x => [x.dataset.noterow, x.textContent.replace(/\\s+/g, ' ').trim().slice(0, 300)])"
-    SUITE = "[...document.querySelectorAll('[data-el=works] [data-suite]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim().slice(0, 140))"
+    # ((3.256.0) without the tracks "from – to" of the question: their options, S677)
+    SUITE = "[...document.querySelectorAll('[data-el=works] [data-suite]')].map(x => { const c = x.cloneNode(true); c.querySelectorAll('select').forEach(s => s.remove()); return c.textContent.replace(/\\s+/g, ' ').trim().slice(0, 140); })"
     results = []
 
     def start(p, level=None, off=None):
@@ -3299,6 +3301,154 @@ def case_awnorec3247():
         H.ARTIST_RECORDINGS.clear()
         H.RELEASE_AC[:] = ac0
         H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_suiteacross3256():
+    """Credits Importer 3.256.0 (collected items Z-SUITEACROSS, Z-SUITEMEDIUM, Z-SUITERANGE, Z-SUITEMEDIA2; S674 – S677), two media of two tracks each.
+    A) MusicBrainz's titles "Suite X: I", "Suite X: II" (CD 1), "Suite X: III", "Suite X: IV" (CD 2): one suite over all four (until 3.255.0 two works "Suite X").
+    B) The title of medium 2 "Odes and Meditations" (its tracks "Meditation I", "Strange Loops"): asked "from the title of the medium"; "✓ Yes": two parts.
+    C) The same question with its tracks "from – to" set to track 2.2 only: one part (S677).
+    D) Discogs headings "Suite Y" (before 1-1) and "Suite Y (continued)" (before 2-1): one suite "Suite Y" over all four.
+    E) The notes "Track 2:" with "I. Alpha" / "II. Beta", media of the same tracks ("A", "B" each): one suite for tracks 1.2 and 2.2, the same parts (S676)."""
+    old, med0, mt0, dg0, main0 = H.TITLES[:], H.MEDIA, H.MEDIA_TITLES, H.discogs_release, H.MAIN
+    H.MEDIA = [2, 2]
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ASK = """(() => [...document.querySelectorAll('[data-el=works] [data-suite]')].map(x => [x.querySelector('strong') ? x.querySelector('strong').textContent.trim() : x.textContent.replace(/\s+/g, ' ').trim(),
+      x.textContent.replace(/\s+/g, ' ').includes('from the title of the medium in MusicBrainz')]))()"""
+    PARTS = "JSON.stringify([...window.__S.workParts].map(([i, ps]) => [i, ps.map(p => [p.title, p.gid])]).sort((a, b) => a[0] - b[0]))"
+    results = []
+
+    def start(p, notes=None, heads=None):
+        def dg():
+            d = dg0()
+            if notes is not None:
+                d['notes'] = notes
+            for tk, title, pos in zip(d['tracklist'], H.TITLES, ['1-1', '1-2', '2-1', '2-2']):
+                tk['title'] = title
+                tk['position'] = pos
+            if heads:
+                tl = []
+                for k, tk in enumerate(d['tracklist']):
+                    if k in heads:
+                        tl.append({'position': '', 'title': heads[k], 'type_': 'heading', 'duration': '', 'extraartists': []})
+                    tl.append(tk)
+                d['tracklist'] = tl
+            return d
+        H.discogs_release = dg
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        pg.wait_for_timeout(1500)
+        return b, pg, errs
+
+    try:
+        with sync_playwright() as p:
+            H.TITLES[:] = ['Suite X: I', 'Suite X: II', 'Suite X: III', 'Suite X: IV']
+            b, pg, errs = start(p)
+            a = pg.evaluate(ASK)
+            print('A)', a)
+            results.append(len(a) == 1 and a[0][0] == 'all 4 tracks: parts of the suite “Suite X”?' and not errs)
+            b.close()
+            H.TITLES[:] = ['Intro', 'Outro', 'Meditation I', 'Strange Loops']
+            H.MEDIA_TITLES = ['', 'Odes and Meditations']
+            b, pg, errs = start(p)
+            bq = pg.evaluate(ASK)
+            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            bp = json.loads(pg.evaluate(PARTS))
+            print('B)', bq, bp)
+            results.append(len(bq) == 1 and 'Odes and Meditations' in bq[0][0] and bq[0][1] and [x[0] for x in bp] == [2, 3] and not errs)
+            b.close()
+            b, pg, errs = start(p)
+            pg.select_option('[data-suite] [data-f=suite-from]', '3')
+            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            cp = json.loads(pg.evaluate(PARTS))
+            print('C)', cp)
+            results.append([x[0] for x in cp] == [3] and not errs)
+            b.close()
+            H.MEDIA_TITLES = None
+            H.TITLES[:] = ['I', 'II', 'III', 'IV']
+            b, pg, errs = start(p, heads={0: 'Suite Y', 2: 'Suite Y (continued)'})
+            d = pg.evaluate(ASK)
+            print('D)', d)
+            results.append(len(d) == 1 and d[0][0] == 'all 4 tracks: parts of the suite “Suite Y”?' and not errs)
+            b.close()
+            H.TITLES[:] = ['A', 'B', 'A', 'B']
+            b, pg, errs = start(p, notes='Track 2:\nI. Alpha\nII. Beta')
+            pg.locator('[data-act=notes-suites]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            e = pg.evaluate(ASK)
+            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            ep = json.loads(pg.evaluate(PARTS))
+            print('E)', e, ep)
+            results.append(len(e) == 1 and '1.2' in e[0][0] and '2.2' in e[0][0] and [x[0] for x in ep] == [1, 3] and [g for _, g in ep[0][1]] == [g for _, g in ep[1][1]] and len(ep[0][1]) == 2 and not errs)
+            b.close()
+    finally:
+        H.TITLES[:] = old
+        H.MEDIA, H.MEDIA_TITLES, H.discogs_release, H.MAIN = med0, mt0, dg0, main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_arrboth3256():
+    """Credits Importer 3.256.0 (collected item Z-ARRNEWBOTH, S673): track 2 (Song Two, no work in MusicBrainz) with an arranger (Arr Person,
+    "Arranged By" on track 2) offers "＋ Original + arrangement".
+    A) The button at track 2 (none at track 1, which has its work); a click: the line "Original “Song Two”: a new work …".
+    B) "Stage": first the form of the original – "Song Two", its writer (Writer W) prefilled.
+    C) The original created: staging goes on – "arrangement of" from the track's new work to the original; Writer W not on the arrangement."""
+    import urllib.parse
+    OG = H.uid('0a0a0a0a', 3256)
+    H.lt(9932, H.uid('1a1a1a1a', 9932), 'arrangement', 'work', 'work', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.ARTISTS[3256] = (H.uid('dddddddd', 3256), 'Arr Person')
+    dg0 = H.discogs_release
+
+    def dg():
+        d = dg0()
+        d['tracklist'][1].setdefault('extraartists', []).append({'name': 'Arr Person', 'anv': '', 'role': 'Arranged By', 'tracks': '', 'id': 3256, 'join': ''})
+        return d
+    H.discogs_release = dg
+    ADDED = "MB.relationshipEditor.state.added.length"
+    results = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            pg.wait_for_timeout(1500)
+            btns = pg.evaluate("[0, 1].map(i => !!document.querySelector(`.dci-matrix tr[data-work=\"${i}\"] [data-act=arr-both]`))")
+            pg.locator('.dci-matrix tr[data-work="1"] [data-act=arr-both]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            mark = pg.evaluate("(document.querySelector('.dci-matrix tr[data-work=\"1\"] [data-wnote=arrboth]') || {}).textContent || ''")
+            print('A)', btns, mark)
+            results.append(btns == [False, True] and 'Original “Song Two”' in mark)
+            n0 = pg.evaluate(ADDED)
+            pg.click('[data-act=apply]')
+            H.wait_for(pg, "!!document.querySelector('[data-el=sub-frame]') && /work\\/create/.test(document.querySelector('[data-el=sub-frame]').src)", 20)
+            q = urllib.parse.parse_qs(urllib.parse.urlparse(pg.evaluate("document.querySelector('[data-el=sub-frame]').src")).query)
+            print('B)', q.get('edit-work.name'), [v for k, v in q.items() if 'rel' in k and 'target' in k][:3])
+            results.append(q.get('edit-work.name') == ['Song Two'] and pg.evaluate(ADDED) == n0)
+            H.COMPANIES[7256] = ('work', OG, 'Song Two')
+            H.WORK_TITLES[OG] = 'Song Two'
+            pg.evaluate(f"document.querySelector('[data-el=sub-frame]').src = 'https://musicbrainz.org/work/{OG}'")
+            H.wait_for(pg, f"{ADDED} > {n0}", 30)
+            pg.wait_for_timeout(1500)
+            arr = pg.evaluate(f"MB.relationshipEditor.state.added.filter(r => r.linkTypeID === 9932 && JSON.stringify(r).includes('{OG}')).length")
+            ww = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity1 && r.entity0 && /Writer W/.test(JSON.stringify(r.entity0)) && r.entity1.entityType === 'work' && !String(r.entity1.gid || '').match(/^[0-9a-f-]{36}$/)).length")
+            print('C)', arr, ww, errs)
+            results.append(arr == 1 and ww == 0 and not errs)
+            b.close()
+    finally:
+        H.discogs_release = dg0
+        H.LTS.pop(9932, None)
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+        H.ARTISTS.pop(3256, None)
+        H.COMPANIES.pop(7256, None)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

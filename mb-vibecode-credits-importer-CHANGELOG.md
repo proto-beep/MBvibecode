@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-01 | 3.253.0 – 3.255.0 | – |
+| 2026-12-01 | 3.253.0 – 3.256.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
@@ -174,6 +174,17 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-01
+
+### Import 3.256.0
+
+**Works and suites: an original of its own, suites over several media.**
+
+- **"＋ Original + arrangement"** at a track with arrangers and no work in MusicBrainz – the original (created first by its form, its composers on it) and the arrangement (rule S673).
+- **The title of a medium** that is a name – asked as a suite, its tracks the parts (rule S674).
+- **A suite over several media** – one suite: offers of the same name ("(continued)"), MusicBrainz's titles across media, a heading "CD 2" where the parts go on (rule S675).
+- **A suite from the notes** on media of the same tracks – the same suite and parts for every medium (rule S676).
+- **"from – to"** at a suite's question (rule S677).
+- **Tests:** cases suiteacross3256, arrboth3256 (smoke/t_works_more.py); the harness knows medium titles (`H.MEDIA_TITLES`).
 
 ### Import 3.255.0
 

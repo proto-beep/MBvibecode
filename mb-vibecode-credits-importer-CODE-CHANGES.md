@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.255.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.256.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,16 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.256.0 · 2026-12-01
+
+- S673: `trackArrangers(i)`, `arrBothHtml(i)` (after `workNotesHtml`), clicks `arr-both` / `arr-both-off` (`S.arrOrig`: i → { title, gid }), `arrOrigGate()` and `startArrOrigCreate()` (the original's form, `writersForTrack` of WRITER_TYPES; on creation an `arrangement` entry `from: 'arrboth'` in `S.workRels`, found and staged); the planning of credits leaves the writers of such a track off its work (`arrOut` in `leftOut`).
+- S674: `suiteAsks` – offers `from: 'medium'` from `S.mediaInfo` titles (`headingKind` "name", two tracks or more); `acceptSuite` names their parts as `prefix`; `magicPlan` takes them from "balanced"; text `suite.from.medium`.
+- S675: `prefixSuites` goes on across a medium; `suiteOffers` (headings) skips a heading of a medium where the parts go on (`partNo`, roman numbers); `suiteAsks` joins offers of the same name without "(continued)" … (`across`).
+- S676: `suiteOffers` (notes) takes the same track of the other media (`notesTrackParts`: `of`), `shared`; `acceptSuite` gives them the parts of the first track (`shared`); `sharedPartsGate()` creates each shared part by its form and gives its MBID to every track; the gates of "Stage" in order `suiteGate`, `sameWorkGate`, `arrOrigGate`, `sharedPartsGate`.
+- S677: `suiteRangeHtml(o)` (selects `suite-from`, `suite-to` with their default in `data-d`), the answer clicks keep a changed range in `S.suiteRange`, `suiteAsks` applies it.
+- Texts: `arrboth.*`, `log.arrBoth*`, `suite.from.medium`, `suite.sharedPart`, `log.sharedPartGate`, `suite.rangeFrom`, `suite.rangeTo`.
+- Tests: `case_suiteacross3256`, `case_arrboth3256` (t_works_more.py); harness `MEDIA_TITLES`; `case_notesparts3192` reads a suite's question without the options of "from – to" (S677).
 
 ## Import 3.255.0 · 2026-12-01
 
