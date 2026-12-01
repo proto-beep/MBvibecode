@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.256.0
+// @version      3.257.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.256.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.256.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.257.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.257.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.256.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.257.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3131,6 +3131,7 @@
       "ms.3.239.0": "Shorter pools: symbols and badges; Mastering and Remastering one column; date forms in a small window; ⓘ at once",
       "ms.3.242.0": "The pools in one line (⇕); “＋ Entry” a small window – its role asked next; roles as chips; short dates everywhere",
       "ms.3.244.0": "Focus on the entries (F); “＋ Entry” and the pools in a column at the right of a wide window (⇥)",
+      "ms.3.257.0": "Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks",
       "ms.3.230.0": "The times of an import in the log: which steps took how long, per source",
       "ms.3.227.0": "The companion in the dashboard’s language, Bandcamp’s artwork in high resolution",
       "ms.3.226.0": "“✨ Answer all”: a tie decided by the recordings in MusicBrainz, each work to open with ↗",
@@ -6489,6 +6490,14 @@
     { id: 'S675', where: 'suiteOffers (headings), prefixSuites, suiteAsks', note: 'Works (3.256.0; collected item Z-SUITEACROSS): a suite over several media – offers of the same name are one suite ("Suite X (continued)", "(cont.)", "(Fortsetzung)" no part of the name; until 3.255.0 two works "Suite X"); MusicBrainz\'s titles "Suite X: III" go on across the border of a medium; a heading of a medium ("CD 2", "Side B") ends a suite of a heading only where the tracks after it do not go on with its parts (the next number: "III" after "II", "Part 3" after "Part 2")' },
     { id: 'S676', where: 'suiteOffers (notes), acceptSuite, sharedPartsGate', note: 'Works (3.256.0; collected item Z-SUITEMEDIA2; S343): a suite from the notes of a track ("Track 2:" with its parts) on media that have the same tracks (stereo and mono …): the same track of the other media gets the same suite and the same parts – one work each for all of them, created by its form at "Stage" (the relationship editor gives no new work to several recordings), a line says so (until 3.255.0 the first track only)' },
     { id: 'S677', where: 'suiteAskHtml, suiteAsks (S.suiteRange)', note: 'Works (3.256.0; collected item Z-SUITERANGE): the suite\'s question has its tracks "from – to" to choose (as "＋ Suite …") before "✓ Yes"; afterwards "↺ undo" and choose again' },
+    { id: 'S678', where: 'FOREIGN_TERMS, ROLE_TERMS, SENTENCE_WORDS, SENTENCE_ALL_LANGS, MONTH_NAMES, TEXT.parse (tracksLine)', note: 'Languages (3.257.0; collected items Z-LANGALL, Z-ITPTINST; S633, S634): the words of texts in Italian, Portuguese, Dutch, Swedish and Polish – the 62 instruments and the voices ("chitarra", "contrabaixo", "gitaar", "trummor", "gitara"), the roles ("Opgenomen door", "Nagranie:", "Konvoluttext av", "Note di copertina", "Notas" – liner notes), "and", "by", "on" and the words for tracks ("op 1 en 3", "på spår 1 och 3", "w utworach 1 i 3"), the months in Portuguese and Dutch ("3 de maio de 1980", "3 mei 1980"). Polish: only lines with a colon ("Muzyka: Barry Guy") – its sentences decline the names and stay not recognized' },
+    { id: 'S679', where: 'foreignPlaceLines', note: 'Texts (3.257.0; collected item Z-LANGALL; S665): "Opgenomen in Studio Noord, Amsterdam", "Inspelad i Studio Norr, Stockholm", "Nagrano w Studio …" (a word of places only: a Polish town is declined) – recorded at the place, or in the town' },
+    { id: 'S680', where: 'titleByOf (TITLE_BY_LANGS)', note: 'Works (3.257.0; collected item Z-TITLEBYLANG; S656): a composer named in a title after "di", "von", "de", "door", "van" or "av" ("Conversations di Paul Rutherford") is asked as after "by" – only a person who is an entry of the source' },
+    { id: 'S681', where: 'foreignAllLines', note: 'Texts (3.257.0; collected item Z-LANGALL): "Alle Musik komponiert von …", "Toda la música compuesta por …", "Toute la musique composée par …", "Tutta la musica composta da …", "Todas as músicas compostas por …", "Alle muziek gecomponeerd door …", "All musik komponerad av …" – read as "Composed by …" on all tracks (as "All music composed by …")' },
+    { id: 'S682', where: 'foreignAllLines (WITH_WORD)', note: 'Texts (3.257.0; collected item Z-LANGALL; S061, S657): "mit …", "con …", "avec …", "com …", "met …", "med …" before names only – read as "with …" (nobody a guest, S657); not Polish ("z" declines the names)' },
+    { id: 'S683', where: 'LIVE_NOTES, livePlaceLine', note: 'Live (3.257.0; collected item Z-LANGALL; S021, S663): "live aufgenommen", "grabado en vivo", "en directo", "enregistré en public", "dal vivo", "ao vivo", "live opgenomen", "inspelad live", "na żywo" say "live" as "recorded live"; a line "Live im Jazzclub …", "Live au …", "Live al …", "Live op …", "Live på …" is a line "Live at …" (S663)' },
+    { id: 'S684', where: 'DED_PHRASES', note: 'Dedications (3.257.0; collected item Z-LANGALL; S097): "dedicado a", "en memoria de", "dédié à", "à la mémoire de", "dedicato a", "in memoria di", "em memória de", "opgedragen aan", "ter nagedachtenis aan", "tillägnad", "till minne av" give "dedicated to" (not Polish: its names are declined)' },
+    { id: 'S685', where: 'TEXT.parse (ensembleLines: ENS_START)', note: 'Texts (3.257.0; collected item Z-LANGALL; S667): the words of ensembles in Dutch, Swedish and Polish – "koor", "kör", "chór", "orkest", "orkester", "orkiestra", "kwartet", "kvartett", "kwintet", "kvintett"' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -6985,7 +6994,7 @@
       show: () => ({ pairs: [['before (English)', INSTRUMENT_MODIFIER], ['after (Spanish, French; 3.21.2)', INSTRUMENT_MODIFIER_AFTER]] }) },
     { id: 'T012', where: 'PRIVATE_PLACE', note: 'Texts: private places that are no MusicBrainz place ("recorded at home", "at my place")', show: () => ({ pattern: PRIVATE_PLACE }) },
     { id: 'T013', where: 'TEXT_COMPANY_RE', note: 'Texts: roles that name a company (published by, recorded at, ℗ / ©); other "… by" are people', show: () => ({ pattern: TEXT_COMPANY_RE }) },
-    { id: 'T014', where: 'MONTH_NAMES, ORDINALS, TEXT_MONTHS', note: 'Dates: month names (English, German, Spanish, French; 3.149.0: Italian, Polish) and ordinal words (D004, D005)',
+    { id: 'T014', where: 'MONTH_NAMES, ORDINALS, TEXT_MONTHS', note: 'Dates: month names (English, German, Spanish, French; 3.149.0: Italian, Polish; 3.257.0, S678: Portuguese, Dutch, Swedish) and ordinal words (D004, D005)',
       show: () => ({ pairs: [...Object.entries(MONTH_NAMES).map(([n, words]) => [n, words.join(', ')]), ['1 … 31', [...ORDINALS.keys()].join(', ')]] }) },
     { id: 'T015', where: 'DATE_HINTS', note: 'Dates: words near a date that name its date group ("recorded", "mixed", "mastered", "℗") (D015)',
       show: () => ({ pairs: DATE_HINTS.map(([group, re]) => [group, re]) }) },
@@ -7022,7 +7031,7 @@
       show: () => ({ pairs: [['courtesy', TEXT_COURTESY], ['title', TEXT_QUOTED_TITLE]] }) },
     { id: 'T032', where: 'WEB_ADDRESS, SOCIAL_HOSTS, WEB_LABEL', note: 'Texts (3.21.0): web addresses are never part of a name; a profile on these sites after a name becomes a link of the entry (MusicBrainz is asked for it, "Create artist" fills it in); Linktree, e-mail and any other address are left out, as is a line of only addresses ("Contact: …"). 3.21.3: artist pages of streaming services (Spotify, Apple Music, Deezer, Tidal, YouTube Music, Qobuz, Amazon Music) only for "Create artist" (STREAM_URL), profiles after a label or place for "Create label/place"; shown at the entry only with the setting',
       show: () => ({ pairs: [['address', WEB_ADDRESS], ['profiles', SOCIAL_HOSTS], ['streaming (only "Create artist")', STREAM_URL], ['words for them', WEB_LABEL]] }) },
-    { id: 'T034', where: 'FOREIGN_TERMS, foldWord', note: 'Texts (3.21.2): instruments and voices in German, Spanish and French, each spelling with its language (word@de, word@es,fr; the search field filters "@de") → the English term the register maps; a translation gets no role credit (S025), accents do not count',
+    { id: 'T034', where: 'FOREIGN_TERMS, foldWord', note: 'Texts (3.21.2): instruments and voices in German, Spanish and French (3.257.0, S678: also Italian, Portuguese, Dutch, Swedish and Polish), each spelling with its language (word@de, word@es,fr; the search field filters "@de") → the English term the register maps; a translation gets no role credit (S025), accents do not count',
       show: () => ({ pairs: FOREIGN_TERMS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T035', where: 'MEDIUM_WORDS, mediumKindOf, formatKind', note: 'Texts and all sources (3.21.4): words for a medium in a role ("Vinyl LP mastering", "Mastered for vinyl", "Mastering [Vinyl]", "(CD)", "Lacquer Cut") and the kinds of MusicBrainz media formats – a credit for a medium the release does not have is left out (S026)',
       show: () => ({ pairs: Object.entries(MEDIUM_WORDS) }) },
@@ -7038,9 +7047,9 @@
       show: () => ({ pairs: [['verb before “by”', PROSE_FILLER_VERB], ['before the name', PROSE_FILLER_BEFORE_NAME]] }) },
     { id: 'T043', where: 'TEXT_MEMBERS, TEXT_BAND_SELF', note: 'Texts (3.30.7): the members of a band – the release\'s artist (or the band named by itself: "the band", "the trio", "we") before "are", "is", "consists of" …, then the names (S041)',
       show: () => ({ pairs: [['the sentence', TEXT_MEMBERS], ['the band by itself', TEXT_BAND_SELF]] }) },
-    { id: 'T039', where: 'ROLE_TERMS, ROLE_INDEX, foldWord', note: 'All sources (3.28.2): roles in Norwegian, Swedish and Danish (3.249.0, S633: also in German, Spanish, French, Italian and Portuguese), each spelling with its language (word@no, word@sv, word@da, word@de, word@es, word@fr, word@it, word@pt; the search field filters "@no") → the English role the register maps; in a Discogs bracket or as a role of a text, a translation gets no role credit (S032)',
+    { id: 'T039', where: 'ROLE_TERMS, ROLE_INDEX, foldWord', note: 'All sources (3.28.2): roles in Norwegian, Swedish and Danish (3.249.0, S633: also in German, Spanish, French, Italian and Portuguese; 3.257.0, S678: Dutch and Polish), each spelling with its language (word@no, word@sv, word@da, word@de, word@es, word@fr, word@it, word@pt; the search field filters "@no") → the English role the register maps; in a Discogs bracket or as a role of a text, a translation gets no role credit (S032)',
       show: () => ({ pairs: ROLE_TERMS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
-    { id: 'T069', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs', note: 'Texts (3.249.0; S634): the words of a sentence by language – "and" (y, und, et, e), "by" (por, von, par, da), "on" for tracks (en, auf, sur, su, em), the words for tracks (canciones, Stücke, morceaux, brani, faixas …), "the", "all" (todas las, alle, tous les …), "except", "were" (fueron, wurden, ont été …), "additional" (adicional, zusätzlich …): each spelling with its language (word@es, word@it,pt; the search field filters "@es"); a spelling without accents counts too',
+    { id: 'T069', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs', note: 'Texts (3.249.0; S634; 3.257.0, S678: Dutch, Swedish, Polish – en, och, oraz, door, av, przez, op, på, w …): the words of a sentence by language – "and" (y, und, et, e), "by" (por, von, par, da), "on" for tracks (en, auf, sur, su, em), the words for tracks (canciones, Stücke, morceaux, brani, faixas …), "the", "all" (todas las, alle, tous les …), "except", "were" (fueron, wurden, ont été …), "additional" (adicional, zusätzlich …): each spelling with its language (word@es, word@it,pt; the search field filters "@es"); a spelling without accents counts too',
       show: () => ({ pairs: SENTENCE_WORDS.map(([kind, cell]) => [kind, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T070', where: 'STATE_ABBR, stateOf', note: 'Texts (3.250.0; S637): the abbreviations of the states of Australia, Canada and the United States after a place ("The Gap, QLD", "Brooklyn, NY") with the area each stands for ("Queensland, Australia"); "WA" (Western Australia or Washington) stays as written',
       show: () => ({ pairs: (STATE_ABBR || []).map(([a, b]) => [a, b || '–']) }) },
@@ -7219,7 +7228,7 @@
   })();
   /** [Z-LANGTAGS] (3.249.0, S634) The languages of a text: English, and each language of its words of four letters or more that a table
    *  of instruments, roles or sentence words has ("Sintetizador", "canciones" → es). With S634 off: every language. */
-  const SENTENCE_ALL_LANGS = new Set(['en', 'no', 'sv', 'da', 'de', 'es', 'fr', 'it', 'pt']);
+  const SENTENCE_ALL_LANGS = new Set(['en', 'no', 'sv', 'da', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'pl']); // ([Z-LANGALL] 3.257.0: Dutch, Polish)
   const SENTENCE_LONG = new Map([...SENTENCE_INDEX.values()].flat().filter((x) => foldWord(x.word).length >= 4).map((x) => [foldWord(x.word), x]));
   function sentenceLangs(text) {
     if (!ruleOn('S634')) return SENTENCE_ALL_LANGS;
@@ -7277,7 +7286,8 @@
    */
   function livePlaceLine(t0) {
     const t = String(t0 || '').trim();
-    const m = t.match(/^live\s+(?:at|in|from)\s+(\S.*)$/iu);
+    // ([Z-LANGALL] 3.257.0, S683) also "Live im …", "Live au …", "Live al …", "Live op …", "Live på …", "Live w …"
+    const m = t.match(ruleOn('S683') ? /^live\s+(?:at|in|from|im|aus|vom|bei|en|au|à|al|a|dal|ao|no|na|op|på|i|w)\s+(\S.*)$/iu : /^live\s+(?:at|in|from)\s+(\S.*)$/iu);
     if (!m || /:\s*$/.test(t)) return false;
     const p0 = t.length - m[1].length;
     const d = findDates(t).find((x) => x.text && x.text.length >= 4 && t.indexOf(x.text, p0) > p0);
@@ -7986,6 +7996,8 @@
   const DED_PHRASES = [
     { re: /\b(a tribute to|in tribute to|tribute to)(?=[ \t])/giu, kind: 'tribute' },
     { re: /\b(dedicated to the memory of|dedicated to|in loving memory of|in memory of|in memoriam:?|homage to|in erinnerung an|hommage an|gewidmet:?)(?=[ \t])/giu, kind: 'dedicated' },
+    // [Z-LANGALL] (3.257.0, S684) Spanish, French, Italian, Portuguese, Dutch, Swedish (not Polish: its names are declined)
+    { on: () => ruleOn('S684'), re: /(?<![\p{L}])(dedicad[oa]s?\s+a|en\s+memoria\s+de|d[ée]di[ée]e?s?\s+à|à\s+la\s+m[ée]moire\s+de|en\s+m[ée]moire\s+de|en\s+hommage\s+à|dedicat[oaie]\s+a|in\s+memoria\s+di|in\s+ricordo\s+di|em\s+mem[óo]ria\s+de|opgedragen\s+aan|ter\s+nagedachtenis\s+(?:aan|van)|in\s+herinnering\s+aan|tillägna[dt]e?|till\s+minne\s+av)(?=[ \t])/giu, kind: 'dedicated' },
   ];
   // the names after a phrase: "the late (great)" and quotes left out, a list joined by commas, "and" (also "and to"), "&"
   // [Z-DEDH] (3.82.0, S123) a name after a form of address ("Mr. Polo’s incredible explorations"): read with it, resolved below
@@ -8067,6 +8079,7 @@
     const lineRead = new Set(); // (the lines "For X" read as such: their start)
     if (phrases) {
       for (const p of DED_PHRASES) {
+        if (p.on && !p.on()) continue;
         p.re.lastIndex = 0;
         let m;
         while ((m = p.re.exec(src))) {
@@ -8582,6 +8595,9 @@
   // [3.28.6] (S021) Notes that say live: "recorded live", "live recording", [3.28.6] "in live concert", "live in concert",
   // "recorded in concert", "at a live performance"
   const LIVE_NOTES = MAP.LIVE_NOTES;
+  // [Z-LANGALL] (3.257.0, S683) "live aufgenommen", "grabado en vivo", "enregistré en public", "dal vivo", "ao vivo", "live opgenomen", "inspelad live", "na żywo"
+  const LIVE_NOTES_LANG = MAP.LIVE_NOTES_LANG;
+  const liveNotesSay = (s) => LIVE_NOTES.test(s) || (ruleOn('S683') && LIVE_NOTES_LANG.test(s));
 
   // [T017] (S021) Track titles that say "live": "(Live)", "(Live at …)", "[Live]", "– Live"
   const LIVE_TITLE = MAP.LIVE_TITLE;
@@ -12117,15 +12133,18 @@
      * "presso") or "Recorded in …" (a town). The line as written stays its line (rawOf).
      */
     const FOREIGN_PLACE = /^\s*(aufgenommen|eingespielt|gemischt|abgemischt|gemastert|grabad[oa]s?|mezclad[oa]s?|masterizad[oa]s?|enregistr[ée]e?s?|mix[ée]e?s?|masteris[ée]e?s?|registrat[oaie]|mixat[oaie]|missat[oaie]|masterizzat[oaie]|gravad[oa]s?|mixad[oa]s?)\s+(im|in|am|beim|bei|en|el|au|aux|à|a|al|allo|alla|alle|presso|nello|nella|nei|chez|no|na|nos|nas|em)\s+(\p{Lu}[^;]*?)\s*\.?\s*$/iu;
-    const FOREIGN_VENUE = /\b(?:studios?|estudios?|estúdios?|studi|tonstudio|sala|salle|teatro|théâtre|theater|theatre|club|klub|hall|halle|kirche|church|iglesia|église|chiesa|igreja|auditori(?:um|o)|auditório|casa|haus|maison|centre|center|centro|zentrum|arena|kerk|kyrka|filharmonia|philharmonie|cathedral|kathedrale|catedral|abbey|abtei)\b/iu;
+    // ([Z-LANGALL] 3.257.0, S679) Dutch and Swedish; Polish with a word of places only (a Polish town is declined: "w Warszawie")
+    const FOREIGN_PLACE2 = /^\s*(opgenomen|gemixt|gemengd|gemasterd|inspelad[et]?|inspelade|mixad[et]?|mastrad[et]?|nagran[oaey]|nagrywan[oaey]|zmiksowan[oaey]|zmasterowan[oaey])\s+(in|op|bij|i|på|hos|w|we)\s+(\p{Lu}[^;]*?)\s*\.?\s*$/iu;
+    const FOREIGN_VENUE = /(?<![\p{L}])(?:studios?|studiu|estudios?|estúdios?|studi|tonstudio|sala|salle|teatro|théâtre|theater|theatre|teatr|club|klub|hall|halle|kirche|church|iglesia|église|chiesa|igreja|kościół|auditori(?:um|o)|auditório|casa|haus|maison|huis|hus|centre|center|centro|zentrum|centrum|arena|kerk|kyrka|filharmonia|philharmonie|cathedral|kathedrale|catedral|abbey|abtei)(?![\p{L}])/iu;
     function foreignPlaceLines(P, lines) {
       return lines.map((l) => {
-        const m = String(l || '').match(FOREIGN_PLACE);
-        if (!m || /\s(?:by|von|por|par|da|di)\s+\p{Lu}/u.test(m[3])) return l;
+        const m = String(l || '').match(FOREIGN_PLACE) || (ruleOn('S679') ? String(l || '').match(FOREIGN_PLACE2) : null);
+        if (!m || /\s(?:by|von|por|par|da|di|door|av|przez)\s+\p{Lu}/u.test(m[3])) return l;
         const v = m[1].toLowerCase();
-        const verb = /^(?:gemischt|abgemischt|mezcl|mix|missat)/u.test(v) ? 'Mixed' : /^(?:gemastert|masteri)/u.test(v) ? 'Mastered' : 'Recorded';
+        if (/^(?:nagr|zmiks|zmaster)/u.test(v) && !FOREIGN_VENUE.test(m[3].split(',')[0])) return l;
+        const verb = /^(?:gemischt|abgemischt|mezcl|mix|missat|gemengd|zmiks)/u.test(v) ? 'Mixed' : /^(?:gemastert|masteri|gemasterd|mastrad|zmaster)/u.test(v) ? 'Mastered' : 'Recorded';
         const where = m[3].replace(/[\s,]+$/u, '');
-        const at = /^(?:bei|beim|chez|presso)$/i.test(m[2]) || FOREIGN_VENUE.test(where.split(',')[0]);
+        const at = /^(?:bei|beim|chez|presso|bij|hos|op|på)$/i.test(m[2]) || FOREIGN_VENUE.test(where.split(',')[0]);
         const out = `${verb} ${at ? 'at' : 'in'} ${where}`;
         if (!P.rawOf.has(out)) P.rawOf.set(out, P.rawOf.get(l) || l);
         return out;
@@ -12162,17 +12181,18 @@
      * Chambre Nord", "Orchestre de Paris", "Ensemble Modern"): the ensemble – a choir's choir vocals, an orchestra's orchestra, any other asked
      * (performer?, Q016). Not the release's artist (S068).
      */
-    const ENS_START = /^(?:ensemble(?:\s+vocale?)?|vocal\s+ensemble|vokalensemble|coro|chor|choir|ch(?:œ|oe)ur|kammerchor|cappella|capella|orchestra|orchestre|orchester|orquesta|orquestra|kammerorchester|sinfonietta|quartet|quartett|quartetto|quatuor|cuarteto|quintet|quintett|quintette|quinteto|sextet|sextett|consort)\s+\p{Lu}/iu;
+    const ENS_START = /^(?:ensemble(?:\s+vocale?)?|vocal\s+ensemble|vokalensemble|coro|chor|choir|ch(?:œ|oe)ur|kammerchor|cappella|capella|orchestra|orchestre|orchester|orquesta|orquestra|kammerorchester|sinfonietta|quartet|quartett|quartetto|quatuor|cuarteto|quintet|quintett|quintette|quinteto|sextet|sextett|consort|koor|kör|chór|orkest|orkester|orkiestra|kwartet|kvartett|kwintet|kvintett)\s+\p{Lu}/iu; // ([Z-LANGALL] 3.257.0, S685: nl, sv, pl)
+    const ENS_LANG = /^(?:koor|kör|chór|orkest|orkester|orkiestra|kwartet|kvartett|kwintet|kvintett)\s/iu;
     function ensembleLines(P, lines) {
       return lines.map((l) => {
         const t = String(l || '').trim();
         const m = t.match(/^(.+?)(\s*\((?:tracks?\b|on\b|(?:cd|disc|disk|lp)\s*\d)[^()]*\))?\s*$/iu);
         const name = m ? m[1].trim() : '';
-        if (!m || !ENS_START.test(name) || /[:：;|]|\s[–—-]\s|\d/u.test(name) || name.split(/\s+/).length > 8) return l;
+        if (!m || !ENS_START.test(name) || (!ruleOn('S685') && ENS_LANG.test(name)) || /[:：;|]|\s[–—-]\s|\d/u.test(name) || name.split(/\s+/).length > 8) return l;
         if ((P.artistNames || []).some((a) => norm(a) === norm(name))) return l;
         if (!name.split(/\s+/).every((w, k) => k === 0 || /^[\p{Lu}\d]/u.test(w) || /^(?:de|di|du|da|del|della|des|der|den|la|le|les|of|the|and|&|y|e|et|und|vocal|vocale|von|van|am|im)$/iu.test(w) || /^(?:d|l)['’]\p{Lu}/u.test(w))) return l;
-        const role = /^(?:ensemble\s+vocale?|vocal\s+ensemble|vokalensemble|coro|chor|choir|ch(?:œ|oe)ur|kammerchor|cappella|capella)\b/iu.test(name) ? 'Choir'
-          : /^(?:orchestr|orquest|kammerorchester|sinfonietta)/iu.test(name) ? 'Orchestra' : 'Performing Group';
+        const role = /^(?:ensemble\s+vocale?|vocal\s+ensemble|vokalensemble|coro|chor|choir|ch(?:œ|oe)ur|kammerchor|cappella|capella|koor|kör|chór)(?![\p{L}])/iu.test(name) ? 'Choir'
+          : /^(?:orchestr|orquest|kammerorchester|sinfonietta|orkest|orkiestr)/iu.test(name) ? 'Orchestra' : 'Performing Group';
         const out = `${role}: ${name}${m[2] ? ` ${m[2].trim()}` : ''}`;
         if (!P.rawOf.has(out)) P.rawOf.set(out, P.rawOf.get(l) || l);
         return out;
@@ -12213,6 +12233,26 @@
         if (m) return put(`${m[1]} [${m[2].trim()}] by ${m[3]}`, l);
         m = t.match(new RegExp(String.raw`^((?:first|second|third|fourth|1st|2nd|3rd|4th|original|deluxe|limited|anniversary|\d{4})(?:\s+(?:first|second|third|deluxe|limited|vinyl|cd))?\s+${ED_WORD})\s+(${ED_ART_ROLE})\s+by\s+(\S.*)$`, 'iu'));
         if (m) return put(`${cap(m[2])} [${m[1]}] by ${m[3]}`, l);
+        return l;
+      });
+    }
+    /**
+     * [Z-LANGALL] (3.257.0, S681) "Alle Musik komponiert von X", "Toda la música compuesta por X", "Tutta la musica composta da X" …: "All music composed by X".
+     * [Z-LANGALL] (3.257.0, S682) "mit A und B", "con A y B", "avec A et B" … before names only: "with A and B". The line as written its line.
+     */
+    const ALL_MUSIC = /^\s*(?:alle\s+musik|die\s+gesamte\s+musik|toda\s+la\s+música|todas\s+las\s+canciones|toute\s+la\s+musique|tous\s+les\s+morceaux|tutta\s+la\s+musica|tutti\s+i\s+brani|toda\s+a\s+música|todas\s+as\s+músicas|alle\s+muziek|alle\s+nummers|all\s+musik|alla\s+låtar)\s+(komponiert|geschrieben|compuestas?|compuestos|escrit[ao]s?|compos(?:ée|ées|és)|écrite?s?|compost[aei]|scritt[aei]|compostas?|compostos|gecomponeerd|geschreven|komponerad[et]?|komponerade|skriven|skrivna)\s+(?:von|por|par|da|door|av)\s+(\p{Lu}.*)$/iu;
+    const WITH_WORD = /^\s*(mit|con|avec|com|met|med)\s+(\p{Lu}.*)$/u;
+    function foreignAllLines(P, lines) {
+      const put = (out, l) => { if (!P.rawOf.has(out)) P.rawOf.set(out, P.rawOf.get(l) || l); return out; };
+      return lines.map((l) => {
+        const t = String(l || '').trim();
+        const a = ruleOn('S681') ? t.match(ALL_MUSIC) : null;
+        if (a) return put(`All music ${/^(?:geschr|escrit|écrit|scritt|geschreven|skriv)/iu.test(a[1]) ? 'written' : 'composed'} by ${a[2]}`, l);
+        const w = ruleOn('S682') ? t.match(WITH_WORD) : null;
+        if (w) {
+          const names = w[2].replace(/[.;]\s*$/, '').split(/\s*(?:,|&|\b(?:und|y|et|e|en|och|and)\b)\s*/u).map((x) => x.trim()).filter(Boolean);
+          if (names.length && names.every((n) => looksLikeName(n) && n.split(/\s+/).length >= 2 && n.split(/\s+/).length <= 4 && n.split(/\s+/).every((x) => /^\p{Lu}/u.test(x) || /^(?:de|da|di|van|von|der|den|del|la|le)$/.test(x)))) return put(`with ${names.join(', ')}`, l);
+        }
         return l;
       });
     }
@@ -12325,7 +12365,8 @@
       const lines1m = ruleOn('S667') ? ensembleLines(P, lines1f) : lines1f; // [Z-ENSMEDIA] (3.255.0, S667)
       const lines1e = ruleOn('S666') ? mediaTrackLines(P, lines1m) : lines1m; // [Z-ENSMEDIA] (3.255.0, S666; after S667: "Choir: Name (CD1 8)")
       const lines1r = ruleOn('S669') ? roleTracksNameLines(P, lines1e) : lines1e; // [Z-ROLETRACKSNAME] (3.255.0, S669)
-      const lines1p = ruleOn('S670') ? editionArtLines(P, lines1r) : lines1r; // [Z-EDITIONART2] (3.255.0, S670)
+      const lines1x = ruleOn('S670') ? editionArtLines(P, lines1r) : lines1r; // [Z-EDITIONART2] (3.255.0, S670)
+      const lines1p = foreignAllLines(P, lines1x); // [Z-LANGALL] (3.257.0, S681, S682)
       const shopped0 = pageLines(P, ruleOn('S287') ? shopLines(P, lines1p) : lines1p);
       const shopped = ruleOn('S344') ? trackNotesLines(P, shopped0) : shopped0; // [Z-NOTESPARTS] (3.192.0, S344)
       const sold = ruleOn('S320') ? promoLines(P, shopped) : shopped;
@@ -13081,14 +13122,16 @@
       const art = `(?:(?:${sentenceAlt('the', langs)})\\s+)?`;
       const trk = `(?:${sentenceAlt('tracks', langs)})`;
       const and = sentenceAlt('and', langs);
-      const nums = String.raw`\d{1,2}(?:\s*(?:,|&|\+|[–-]|\b(?:${and})\b)\s*\d{1,2})*(?!\d)`;
+      // ([Z-LANGALL] 3.257.0, S678) Polish "i" between two numbers only ("w utworach 1 i 3"; as a word of its own "i" is Swedish "in")
+      const numAnd = [...langs].includes('pl') && ruleOn('S678') ? `${and}|i` : and;
+      const nums = String.raw`\d{1,2}(?:\s*(?:,|&|\+|[–-]|\b(?:${numAnd})\b)\s*\d{1,2})*(?!\d)`;
       const all = `(?:${sentenceAlt('all', langs)})`;
       const res = {
         tracks: new RegExp(String.raw`(^|.)\b(${prep})\s+${art}(${trk}\s+)?(${nums})(?=\s*(?:[.,;:)]|$)|\s+(?:${and}|&)\s+\p{L})`, 'giu'),
         all: new RegExp(String.raw`\s*\b${prep}\s+${all}\s+${trk}\b(?!\s+(?:${sentenceAlt('except', langs)}))`, 'giu'),
         notName: new RegExp(String.raw`^(?:${prep}\s+|in\s+)?${art}(?:(?:${trk}\s*)?${nums}|${all}\s+${trk})\.?$`, 'iu'),
         // ([3.250.0] S646: the parts, for a sentence of several groups of tracks)
-        src: { prep, art, trk, nums, and },
+        src: { prep, art, trk, nums, and, numAnd },
       };
       SHAPE_CACHE.set(key, res);
       return res;
@@ -13116,7 +13159,8 @@
         let s = s0.replace(R.tracks, (m0, pre, prep, word, nums, off) => {
           // (as written already: "on tracks 1, 2 and 3")
           if (/^on$/i.test(prep) && word && /^tracks?\s/i.test(word)) return m0;
-          const list = nums.split(/\s*(?:,|&|\+|\b(?:and|y|und|et|e)\b)\s*/i).map((x) => x.trim()).filter(Boolean);
+          // ([Z-LANGALL] 3.257.0, S678) the words for "and" of the text's languages ("en", "och", "oraz" …)
+          const list = nums.split(new RegExp(String.raw`\s*(?:,|&|\+|\b(?:and|y|und|et|e|${R.src.numAnd})\b)\s*`, 'iu')).map((x) => x.trim()).filter(Boolean);
           const all = list.flatMap((x) => x.split(/\s*[–-]\s*/)).map(Number);
           if (!all.length || all.some((x) => !x || (n && x > n))) return m0;
           // (no word for tracks: only with the release's tracks known, and a role before it in the line)
@@ -20727,6 +20771,7 @@
       titleParts, medleySplit, typoQuotes, addressCity, notesTrackParts, sameWorkBase, classicalKey, classicalFit, headingKind, suiteOffers, prefixSuites, partWithoutPrefix, trackPartsOf,
       sourceCreditFor, withoutAreaTail, versionOfHeader, // [Z-PCR] [Z-VER] (3.51.0)
       remixParts, // [Z-RMXTITLE] (3.126.0, review)
+      liveNotesSay, // [Z-LANGALL] (3.257.0, S683)
     };
     return;
   }
@@ -50302,7 +50347,7 @@
     const out = new Set();
     for (const line of String(notes).split('\n')) {
       for (const sentence of line.split(/;|\.(?=\s+[A-Z])/)) {
-        if (!LIVE_NOTES.test(sentence)) continue;
+        if (!liveNotesSay(sentence)) continue;
         const t = tracksInText(sentence);
         if (!t) return new Set();
         t.forEach((i) => out.add(i));
@@ -50721,7 +50766,7 @@
     const d = S.release || { tags: [], notes: '' };
     if (types.includes('live')) reasons.release = 'rg';
     else if (d.tags.includes('live')) reasons.release = 'format';
-    else if (LIVE_NOTES.test(d.notes || '') && !liveNotesTracks(d.notes || '').size) reasons.release = 'notes';
+    else if (liveNotesSay(d.notes || '') && !liveNotesTracks(d.notes || '').size) reasons.release = 'notes';
     // [3.28.6] a sentence that says live and names tracks: only those ("A1 to B2 recorded … in live concert …"; item 64c)
     liveNotesTracks(d.notes || '').forEach((i) => { if (!reasons.tracks.has(i)) reasons.tracks.set(i, 'notesTracks'); });
     // [Z-LIVEATTRACKS] (3.254.0, S663) "Live at <place>": the tracks of its line (or of the line above it), else the release; a session series (S394) too
@@ -52489,8 +52534,10 @@
   // --- [Z-TITLEBY] (3.253.0, S656) the composer a title names after "by" -------------------------------------------------------------------
   // "Conversations by Paul Rutherford", "Conversations by Barry Guy, Part I" (not "… by Me", nor a remix or a version "by")
   const TITLE_BY = /^(.{2,}?)\s+by\s+(\p{Lu}[\p{L}'’.-]*(?:\s+(?:(?:van|von|de|der|den|da|di|del|della|la|le|du)\s+){0,2}(?!(?:Part|Pt\.?|Teil|Parte|Partie)(?![\p{L}]))\p{Lu}[\p{L}'’.-]*){1,3})(?:\s*,?\s*((?:[Pp]art|[Pp]t\.?|[Tt]eil|[Pp]arte|[Pp]artie)\s+[\p{L}\d]+))?\s*$/u;
+  // [Z-TITLEBYLANG] (3.257.0, S680) after "di", "von", "de", "door", "van", "av" too
+  const TITLE_BY_LANGS = new RegExp(TITLE_BY.source.replace(String.raw`\s+by\s+`, String.raw`\s+(?:by|di|von|de|door|van|av)\s+`), TITLE_BY.flags);
   function titleByOf(title) {
-    const m = String(title || '').trim().match(TITLE_BY);
+    const m = String(title || '').trim().match(ruleOn('S680') ? TITLE_BY_LANGS : TITLE_BY);
     if (!m || /\b(?:remix(?:ed)?|mix(?:ed)?|edit(?:ed)?|version|cover(?:ed)?|produced|arranged|performed|sung|played|live)\s*$/i.test(m[1])) return null;
     const part = m[3] ? m[3].replace(/^\p{Ll}/u, (x) => x.toUpperCase()) : '';
     return { said: m[2], work: part ? `${m[1].trim()}, ${part}` : m[1].trim() };
@@ -71153,6 +71200,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-MILESTONES] (3.158.0) a milestone is a new ability you notice without the docs – a source, a view, a workflow, a
     // file, a changed default –, one line each (at most 120 characters); not a rule of the text recognition, a fix or a test.
     // 3.0.0 and 3.12.0 (rebuilt inside, nothing changed for the user) are none any more.
+    { v: '3.257.0', label: 'Credits Importer 3.257.0' }, // [Z-LANGALL] texts in nine languages
     { v: '3.244.0', label: 'Credits Importer 3.244.0' },
     { v: '3.242.0', label: 'Credits Importer 3.242.0' },
     { v: '3.239.0', label: 'Credits Importer 3.239.0' },

@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-01 | 3.253.0 – 3.256.0 | – |
+| 2026-12-01 | 3.253.0 – 3.257.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
@@ -74,6 +74,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-01 | Import 3.257.0 | Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks |
 | 2026-11-29 | Import 3.244.0 | Focus on the entries (F); “＋ Entry” and the pools in a column at the right of a wide window (⇥) |
 | 2026-11-29 | Import 3.242.0 | The pools in one line (⇕); “＋ Entry” a small window – its role asked next; roles as chips; short dates everywhere |
 | 2026-11-28 | Import 3.239.0 | Shorter pools: symbols and badges; Mastering and Remastering one column; date forms in a small window; ⓘ at once |
@@ -174,6 +175,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-01
+
+### Import 3.257.0
+
+**Texts in nine languages.** Milestone.
+
+- **Italian, Portuguese, Dutch, Swedish and Polish** beside English, German, Spanish and French: instruments and voices, roles, the words of a sentence ("op 1 en 3", "på spår 1 och 3"), months (rule S678; T034, T039, T069, T014).
+- **Places** in a sentence in Dutch, Swedish and Polish (rule S679); **"All music composed by"** and **"with"** in the languages (rules S681, S682); **"live"** (rule S683); **dedications** (rule S684); **ensembles** (rule S685); **a composer in a title** after "di", "von", "door", "av" … (rule S680).
+- **Polish** only where nothing is declined: lines with a colon and the tracks; its sentences stay not recognized.
+- **Tests:** cases langs3257 (smoke/t_text_languages.py), titlebylang3257 (smoke/t_text_places.py); the goldens: "Notas" now liner notes (until now a typo of "Notes"), "Omslag av", "Foto av" read as the Spanish "Portada por" (S633). Words that are English too ("Mix", "Arrangement", "Drums", "Linernotes") are no translation.
 
 ### Import 3.256.0
 

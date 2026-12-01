@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.256.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.257.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,18 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.257.0 · 2026-12-01
+
+- S678: mapping `FOREIGN_TERMS` (Italian, Portuguese, Dutch, Swedish, Polish words of the 62 instruments), `ROLE_TERMS` (Dutch and Polish roles, "Composed By" in seven languages, "Written-By" nl/sv, a new entry "Liner Notes"), `SENTENCE_WORDS` (nl, sv, pl: and, by, on, tracks, all, except, were, additional), `MONTH_NAMES` (pt, nl, sv); `SENTENCE_ALL_LANGS` with nl and pl; `tracksLine` splits the numbers by the languages' "and" (`R.src.numAnd`; Polish "i" between two numbers only).
+- S679: `foreignPlaceLines` – `FOREIGN_PLACE2` (opgenomen, gemixt, gemasterd, inspelad, mixad, mastrad, nagrano …; in, op, bij, i, på, hos, w); Polish only with `FOREIGN_VENUE` (now also teatr, kościół, huis, hus, centrum, studiu).
+- S680: `titleByOf` with `TITLE_BY_LANGS` (by, di, von, de, door, van, av).
+- S681, S682: `foreignAllLines(P, lines)` after `editionArtLines` in `stagePrefilter` – `ALL_MUSIC` → "All music composed|written by …", `WITH_WORD` (mit, con, avec, com, met, med; names of two to four words) → "with …".
+- S683: mapping `LIVE_NOTES_LANG`, `liveNotesSay(s)` in `liveNotesTracks` and `applyLiveDefault` (exported to Node); `livePlaceLine` takes "Live im|au|al|op|på|w …".
+- S684: `DED_PHRASES` – a phrase list of six languages (`on: () => ruleOn('S684')`).
+- S685: `ENS_START` with koor, kör, chór, orkest, orkester, orkiestra, kwartet, kvartett, kwintet, kvintett (`ENS_LANG` for the rule switch).
+- Milestone: `ms.3.257.0`, `MILESTONES`, the changelog's table, README.md "What's new".
+- Tests: `case_langs3257` (t_text_languages.py: five languages in the dashboard, Node with the rules on and off), `case_titlebylang3257` (t_text_places.py; `roma3253` takes `titles`); `case_notice` (t_ui_settings.py), `case_adapter` (t_sources.py) with the milestone 3.257.0; goldens parse_golden, text_corpus.
 
 ## Import 3.256.0 · 2026-12-01
 

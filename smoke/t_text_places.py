@@ -2102,11 +2102,11 @@ Click here for closed shows.
 (Readers can email us a request to reopen closed shows.)"""
 
 
-def roma3253(p, fmt='Digital Media', off=(), act=None):
+def roma3253(p, fmt='Digital Media', off=(), act=None, titles=None):
     """The text of a web page (BigO "Jazz on Sunday: Barry Guy – Roma 1980", shortened, its prose written anew) as a source of the release "Roma
     1980" (8 tracks, Barry Guy & RAI Big Band): its rows, lines, dates and hints."""
-    titles = ['Smatta', 'Aerobatics', 'Mai We Go Round', 'Statement IX', 'Conversations by Paul Rutherford', 'Conversations by Barry Guy, Part I',
-              'Conversations by Barry Guy, Part II', 'Encore']
+    titles = titles or ['Smatta', 'Aerobatics', 'Mai We Go Round', 'Statement IX', 'Conversations by Paul Rutherford', 'Conversations by Barry Guy, Part I',
+                        'Conversations by Barry Guy, Part II', 'Encore']
     for k, n in enumerate(['double bass', 'trumpet', 'flugelhorn', 'tenor saxophone', 'soprano saxophone', 'trombone', 'drums (drum set)', 'flute', 'guitar', 'piano', 'saxophone']):
         H.attr(9730 + k, n, 14, 14)
     H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
@@ -2213,6 +2213,26 @@ def case_roma3253():
         print('D) nicht erkannt:', len(d['unrec']), [r for r in d['rows'] if r[1] == 'Guest' or 'tenore' in r[1]])
         results.append(any(u.startswith('Live at the Teatro') for u in d['unrec']) and any(u.startswith('FM radio broadcast') for u in d['unrec'])
                        and sum(1 for r in d['rows'] if r[1] == 'Guest') == 4 and any(r[0] == 'Beppe Carrieri' and r[4] != 'tenor saxophone' and 'tenore' in r[1] for r in d['rows']) and not d['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_titlebylang3257():
+    """Credits Importer 3.257.0 (collected item Z-TITLEBYLANG; rule S680): the page of "Roma 1980" with its titles in Italian – "Conversations di
+    Paul Rutherford", "Conversations di Barry Guy, Parte I/II".
+    A) A question at each composer named after "di" (as after "by", S656): Barry Guy and Paul Rutherford, held on Skip.
+    B) The rule off: no question."""
+    titles = ['Smatta', 'Aerobatics', 'Mai We Go Round', 'Statement IX', 'Conversations di Paul Rutherford', 'Conversations di Barry Guy, Parte I',
+              'Conversations di Barry Guy, Parte II', 'Encore']
+    results = []
+    with sync_playwright() as p:
+        a = roma3253(p, titles=titles)
+        has = lambda rows, name, raw, lvl=None, tr=None: any(r[0] == name and r[1] == raw and (lvl is None or r[2] == lvl) and (tr is None or r[3] == tr) for r in rows)
+        print('A) Fragen:', a['yell'], [r for r in a['rows'] if r[1] == 'Composed By'])
+        results.append(a['yell'] == ['can Barry Guy', 'can Paul Rutherford'] and has(a['rows'], 'Paul Rutherford', 'Composed By', 'skip', '5')
+                       and has(a['rows'], 'Barry Guy', 'Composed By', 'skip', '6,7') and not a['errs'])
+        b = roma3253(p, titles=titles, off=('S680',))
+        print('B) Fragen:', b['yell'], [r for r in b['rows'] if r[1] == 'Composed By'])
+        results.append(b['yell'] == [] and not any(r[1] == 'Composed By' and r[0] in ('Paul Rutherford', 'Barry Guy') for r in b['rows']) and not b['errs'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
