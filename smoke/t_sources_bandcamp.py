@@ -3568,4 +3568,66 @@ def case_langs3249():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_sun3250():
+    """Credits Importer 3.250.0 (collected items Z-PLACEAFTER, Z-AREAUP, Z-ADDHEAD, Z-TRACKINITIALS, Z-CPLETTERS, Z-SHOUTEDITION, Z-HANDMADE3, Z-PKGSHOP2,
+    Z-ROLEATPLACE, Z-ADDLREC; rules S637 – S647, T070, W009): the Bandcamp album "Sun" of Dreamtime and lines of Diles Que No Me Maten.
+    A) "Sun" (vinyl): "Engineered and mastered by George Bennett, The Gap, QLD" – George Bennett engineer and mastering, "The Gap" engineered in and
+       mastered in (area Queensland, Australia), its first suggestion City of Brisbane after Wikidata (S638); "Additional musicians on this album:"
+       left out, the instruments below it additional; "Henry Bennett (additional drummer on AOI)" – drums on track 7 ("Art of Invisibility"), additional,
+       no credit "drummer"; "C+P All rights reserved by Dreamtime (Brisbane Psych Band) 2012" – ℗ and © of Dreamtime; the cassette's
+       "***EXTREMELY LIMITED EDITION*** …" left out; nothing not recognized.
+    B) "Sun" as a CD: "This is a Sam Giles Hand Made Vinyl Replica Sleeve …" – the design of Sam Giles, credited "sleeve".
+    C) Diles Que No Me Maten: "Captura de audio adicional en canciones 2 y 9 por A y B; en 6 por C y en 4 por" / "D." – additional recording on 2, 9 / 6 / 4;
+       "Producción - Hugo Quezada en Progreso Nacional" – producer, produced at; "ORANGE vinyl + gatefold insert Free mp3 download card. COMAL002 MR003"
+       the shop's, the numbers for the hint; "Para opciones de Fedex, UPS, DHL, etc. …" the shop's.
+    D) S637 – S647 off: "The Gap" and "QLD" people, Henry Bennett's line not recognized."""
+    import json as _json
+    sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sun3250.json'), encoding='utf-8'))
+    for k, n in enumerate(['sitar', 'whistle', 'organ', 'trumpet', 'clarinet', 'violin', 'effects', 'wind instruments', 'strings']):
+        H.attr(9650 + k, n, 14, 14)
+    H.WD_SEARCH['The Gap'] = [{'id': 'Q900001', 'label': 'The Gap', 'description': 'mountain pass in California'},
+                              {'id': 'Q900002', 'label': 'The Gap', 'description': 'suburb of Brisbane, Queensland, Australia'}]
+    H.WD_ITEMS['Q900002'] = {'claims': {'P131': ['Q900003']}}
+    brisbane = H.uid('aaaaaaaa', 3250)
+    H.WEB_ENTITIES['https://www.wikidata.org/wiki/Q900003'] = ('area', brisbane, 'City of Brisbane')
+    HITS = lambda pg: pg.evaluate("Object.fromEntries([...window.__S.artists.values()].map(a => [a.name, (a.nameHits || []).map(h => [h.name, h.upFrom || '', h.disambiguation || ''])]))")  # noqa: E731
+    types = lambda o, n: sorted(r[2] for r in _rows(o, n))  # noqa: E731
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, sun['url'], sun['credits'], sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime', act=HITS)
+            print('A)', [(r[0], r[1], r[2], r[4], r[6]) for r in a['rows']], a['unrec'], a['act'].get('The Gap'))
+            gap = a['act'].get('The Gap') or []
+            results.append(types(a, 'George Bennett') == ['engineer', 'instrument', 'mastering', 'producer'] and types(a, 'The Gap') == ['engineered in', 'mastered in']
+                           and 'QLD' not in {r[0] for r in a['rows']} and bool(gap) and gap[0][0] == 'City of Brisbane' and gap[0][1] == 'The Gap'
+                           and all('[Additional]' in r[1] for r in _rows(a, 'Chris Campion')) and any('[Additional]' in r[1] and r[2] == 'instrument' for r in _rows(a, 'George Bennett'))
+                           and [(r[4], r[6]) for r in _rows(a, 'Henry Bennett')] == [('7', '')] and types(a, 'Dreamtime') == ['copyright/video copyright', 'phonographic copyright', 'producer']
+                           and not a['unrec'] and any(x[1] == 'heading' and 'Additional musicians' in x[0] for x in a['ign'])
+                           and any(x[1] == 'edition' and 'EXTREMELY' in x[0] for x in a['ign']) and not a['errs'])
+            b = bc3222(p, sun['url'], sun['credits'], sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='CD', band='Dreamtime', page='Dreamtime')
+            print('B)', [(r[0], r[1], r[2], r[6]) for r in _rows(b, 'Sam Giles')])
+            results.append([(r[2], r[6]) for r in _rows(b, 'Sam Giles')] == [('design/design/illustration/graphic design', 'sleeve')] and not b['errs'])
+            DILES = ('Captura de audio adicional en canciones 2 y 9 por Santiago Mijares y Patricio Mijares; en 6 por Eduardo Hernandez Saucedo y en 4 por \n'
+                     'Rogelio the IIIrd. \n\nProducción - Hugo Quezada en Progreso Nacional \nGuitarra - Ana Uno')
+            PKG = [{'type_name': 'Vinyl LP', 'title': 'Limited edition of 300 copies', 'description': 'ORANGE vinyl + gatefold insert Free mp3 download card. COMAL002 MR003'},
+                   {'type_name': 'Cassette', 'title': 'Obrigaggi - Limited Edition Tape', 'description': 'Para opciones de Fedex, UPS, DHL, etc. manda nos mensaje directo para hacer el upgrade.'}]
+            c = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/z', DILES, titles=[f'T{i}' for i in range(1, 11)], packages=PKG, media_format='12" Vinyl',
+                       band='Diles Que No Me Maten', page='Diles Que No Me Maten')
+            print('C)', [(r[0], r[1], r[2], r[4]) for r in c['rows']], c['unrec'], c['ign'])
+            results.append([r[4] for r in _rows(c, 'Santiago Mijares')] == ['2,9'] and [r[4] for r in _rows(c, 'Eduardo Hernandez Saucedo')] == ['6']
+                           and [r[4] for r in _rows(c, 'Rogelio the IIIrd')] == ['4'] and all(r[2] == 'recording/engineer' for r in _rows(c, 'Patricio Mijares'))
+                           and types(c, 'Hugo Quezada') == ['producer'] and types(c, 'Progreso Nacional') == ['produced at']
+                           and ['Vinyl LP: COMAL002', 'catnoNew'] in c['ign'] and ['Vinyl LP: MR003', 'catnoNew'] in c['ign']
+                           and any(x[1] == 'shop' and 'Fedex' in x[0] for x in c['ign']) and not c['unrec'] and not c['errs'])
+            d = bc3222(p, sun['url'], sun['credits'], sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime',
+                       off=['S637', 'S638', 'S639', 'S640', 'S641', 'S642', 'S643', 'S644', 'S645', 'S646', 'S647'])
+            print('D)', sorted({r[0] for r in d['rows']}), d['unrec'])
+            results.append('QLD' in {r[0] for r in d['rows']} and 'Henry Bennett (additional drummer on AOI)' in d['unrec'] and not d['errs'])
+    finally:
+        H.WD_SEARCH.pop('The Gap', None)
+        H.WD_ITEMS.pop('Q900002', None)
+        H.WEB_ENTITIES.pop('https://www.wikidata.org/wiki/Q900003', None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
