@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-01 | 3.253.0 – 3.259.0 | – |
+| 2026-12-01 | 3.253.0 – 3.260.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
@@ -74,6 +74,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-01 | Import 3.260.0 | Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help” |
 | 2026-12-01 | Import 3.257.0 | Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks |
 | 2026-11-29 | Import 3.244.0 | Focus on the entries (F); “＋ Entry” and the pools in a column at the right of a wide window (⇥) |
 | 2026-11-29 | Import 3.242.0 | The pools in one line (⇕); “＋ Entry” a small window – its role asked next; roles as chips; short dates everywhere |
@@ -175,6 +176,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-01
+
+### Import 3.260.0
+
+**Milestone: tooltips of their own.**
+
+- **The tooltips of the dashboard and its windows are the script's own** (rule S691): after a short delay of the mouse (⚙ Settings → Appearance → Tooltips: 0 · 0.2 · 0.4 · 0.8 · 1.5 s, or the browser's as before), at once on the keyboard's focus, with a long press on a touch screen. What shows content (names, numbers, dates, reasons, the name of a symbol) always; what a button does only while "Help" is on. "… more (click or i)" shows the full text. They go by themselves: the pointer away, scrolling, Esc, a click elsewhere. The ⓘ's tooltips go the same way.
+- **"Counted from 3.258.0 on" at the headings of the statistics' sections of 3.258.0** (rule S692), the card's heading as before.
+- **Tests:** case tips3260 (smoke/t_ui_settings.py); notice, adapter (the newest milestones); the harness keeps the browser's tooltips for the cases written before (`TIP_DELAY = 'native'`).
 
 ### Import 3.259.0
 

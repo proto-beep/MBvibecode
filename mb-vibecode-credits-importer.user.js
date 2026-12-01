@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.259.0
+// @version      3.260.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.259.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.259.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.260.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.260.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.259.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.260.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1745,6 +1745,12 @@
       "settings.skipHideTitle": "Entries skipped with “Skip ⤼” are not shown; a line at the bottom lists them",
       "settings.headShrink": "Slim head while scrolling",
       "settings.headShrinkTitle": "While the entries are scrolled down, the head is one slim line – the title, the release, ▾ and ✕; ▾ or the pointer resting on it shows all of it, and it is back at the top",
+      "settings.tipDelay": "Tooltips",
+      "settings.tipDelay.s": "{s} s",
+      "settings.tipDelay.native": "Browser's",
+      "settings.tipDelayTitle": "How soon a tooltip shows while the mouse rests on something – “Browser's”: the browser's own, as before",
+      "settings.tipDelayTitle.more": "The tooltips of the dashboard and its windows show after this delay of the mouse, at once on the keyboard's focus, and with a long press on a touch screen. A click into a tooltip or the key i shows its full text; it goes by itself when the pointer leaves it or the page scrolls. What a button or a switch does is shown only while “Help” (head → More) is on. “Browser's”: the browser's own tooltips, as before.",
+      "tip.more": "… more (click or i)",
       "settings.entries.matrix": "Matrix",
       "settings.entries.legacy": "Legacy",
       "settings.entries.matrixTitle": "The roles of an entry as a matrix: instruments and voices together, the events as columns",
@@ -3132,6 +3138,7 @@
       "ms.3.242.0": "The pools in one line (⇕); “＋ Entry” a small window – its role asked next; roles as chips; short dates everywhere",
       "ms.3.244.0": "Focus on the entries (F); “＋ Entry” and the pools in a column at the right of a wide window (⇥)",
       "ms.3.257.0": "Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks",
+      "ms.3.260.0": "Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help”",
       "ms.3.230.0": "The times of an import in the log: which steps took how long, per source",
       "ms.3.227.0": "The companion in the dashboard’s language, Bandcamp’s artwork in high resolution",
       "ms.3.226.0": "“✨ Answer all”: a tie decided by the recordings in MusicBrainz, each work to open with ↗",
@@ -6522,6 +6529,8 @@
     { id: 'S688', where: 'plIsText, plConstruction, plKnownNames, plKnownOf, plWordMatch, TEXT.parse (plLines)', note: 'Texts (3.259.0; collected item Z-PLDECL; S678): a Polish text\'s sentences whose names are declined – "Cała muzyka skomponowana przez Barry\'ego Guya", "Nagrane przez Jana Kowalskiego", "z Kennym Wheelerem", "Dedykowane pamięci Petera Kowalda" – read as "All music composed by Barry Guy", "Recorded by …", "with …", "Dedicated to the memory of …" when each name is one the import knows already (a name of the source or of another line, an artist of the release; "Barry\'ego Guya" is Barry Guy). Only in a Polish text (T071): Polish letters and two words only Polish, outside the track list, the titles in quotes and the titles and names of the release – an English text about a Polish album with Polish titles is none. Else the line stays not recognized' },
     { id: 'S689', where: 'plCityOf (PL_CITIES), plResolve (plTownSearch, plInPoland), TEXT.parse (plLines)', note: 'Texts (3.259.0; collected item Z-PLDECL; S679, T072): "Nagrano w Warszawie" – a town of a Polish text after "w" is declined – recorded in its town: "Warszawa" from the table of Polish towns (T072: "Krakowie" → "Kraków", "Łodzi" → "Łódź" …), any other by the rules of its endings when MusicBrainz has exactly one area in Poland of that name. Else the line stays not recognized; a studio, a club, a hall ("w Studio Północ") as before (S679)' },
     { id: 'S690', where: 'plResolve (plNameSearch), TEXT.release', note: 'Texts (3.259.0; collected item Z-PLDECL; S688): a declined name of a Polish text the import does not know ("Dedykowane pamięci Petera Kowalda") – its forms without the ending ("Peter Kowald") looked up in MusicBrainz before the text is read; taken when exactly one artist has that name or alias. Only in a Polish text (S688); else the line stays not recognized' },
+    { id: 'S691', where: 'tipOver, tipOut, tipShow, tipHide, tipKindOf, tipTouch, the keys (i, Esc), TIP_DELAY_KEY (⚙ Appearance), onHelpOver', note: 'Layout (3.260.0, milestone; collected item Z-INFOTIP2; S597): the tooltips of the dashboard and of the windows of the script (rules, log, text from cover art …) a tooltip of their own instead of the browser\'s – in paragraphs, after a short delay of the mouse (⚙ Settings → Appearance: 0 · 0.2 · 0.4 · 0.8 · 1.5 s, or the browser\'s tooltips as before), at once on the keyboard\'s focus, on a long press on a touch screen. Its full text ("… more", the explanation of F-TOOLTIPLEN): a click or a tap into the tooltip, or the key i. It goes by itself: the pointer away (after a moment; with the full text a second), on scrolling, Esc, a click elsewhere, the focus away. Two kinds: what shows content (names, numbers, lists, dates, the name of a button only of a symbol) always; the help of a button or a switch (what it does) only while "Help" (head → More) is on. Not on MusicBrainz\'s pages. Switched off: the browser\'s tooltips' },
+    { id: 'S692', where: 'statsMore258 (the headings of its sections)', note: 'Statistics (3.260.0; collected item Z-STATSINCE; S686, S691): the heading of a section of a card counted from a later version than the card shows "Counted from …" as its tooltip (the mouse, the focus, a long press); the card\'s heading keeps all of them' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -42473,10 +42482,11 @@
   }
   function onHelpOver(e) {
     if (!S.helpMode || !e.target.closest) return;
-    const el = e.target.closest('[title]');
-    if (!el || !el.title || el.closest('[data-el="help-strip"]') || !el.closest('[id^="dci-"]')) return;
+    const el = e.target.closest('[title], [data-dci-tip]');
+    const t0 = el ? el.title || el.dataset.dciTip || '' : ''; // ([Z-INFOTIP2] 3.260.0, S691) the text of an own tooltip too
+    if (!el || !t0 || el.closest('[data-el="help-strip"]') || !el.closest('[id^="dci-"]')) return;
     const out = $('help-strip') && $('help-strip').querySelector('[data-el="help-text"]');
-    const text = tipMore(el.title) || el.title;
+    const text = tipMore(t0) || t0;
     if (out && out.textContent !== text) out.textContent = text;
   }
   /** [F-HEADCOUNT] (3.170.0) "More" of the head: its list shown or not. */
@@ -45732,6 +45742,8 @@
 
   function infoTipShow(btn) {
     if (!btn || !btn.isConnected) return;
+    if (tipT.el) tipHide(true); // ([Z-INFOTIP2] 3.260.0, S691) one tooltip at a time
+    clearTimeout(infoTipGrace);
     let el = document.getElementById('dci-infotip');
     if (!el) {
       el = document.createElement('div');
@@ -45742,6 +45754,9 @@
     // [Z-SUPPTIP] (3.245.0, S618) the text of an added source's chip made now (what was taken over meanwhile counts)
     const tip = btn.dataset.tipFrom === 'supp' ? suppTipText() : btn.dataset.tip;
     el.classList.toggle('dci-infotip-wide', btn.dataset.tipFrom === 'supp');
+    // ([Z-INFOTIP2] 3.260.0, S691) the pointer may go into it (its covers, its lists) – as into the other tooltips
+    el.classList.remove('dci-tip2');
+    el.classList.toggle('dci-tip-in', tipOn());
     // [Z-EDITIONART] (3.252.0, S652) the covers to compare
     const edRow = btn.dataset.tipFrom === 'edition' && S.rows.find((r) => String(r.id) === String(btn.dataset.row) && r.edAsk);
     el.classList.toggle('dci-infotip-ed', !!edRow);
@@ -45760,21 +45775,294 @@
 
   function infoTipOver(e) {
     const b = e.target.closest && e.target.closest('.dci-infotip');
+    if (b) clearTimeout(infoTipGrace);
     if (b && ruleOn('S597') && (!infoTipPinned || infoTipPinned === b)) infoTipShow(b);
   }
 
-  /** [Z-INFOTIP] (S597) Scrolled: the tooltip stays at its ⓘ (gone with it). */
+  /**
+   * [Z-INFOTIP] (S597) Scrolled: the tooltip stays at its ⓘ (gone with it). ([Z-INFOTIP2] 3.260.0, S691) As the other tooltips: gone at once –
+   * kept (at its ⓘ) when clicked to stay or opened by the keyboard's focus.
+   */
   function infoTipScroll() {
     const el = document.getElementById('dci-infotip');
-    if (!el || el.hidden) return;
+    if (!el || el.hidden || el.classList.contains('dci-tip2')) return;
     const b = infoTipCur;
-    if (b && b.isConnected && b.getClientRects().length) infoTipShow(b);
+    const keep = !tipOn() || infoTipPinned || (b && document.activeElement === b);
+    if (keep && b && b.isConnected && b.getClientRects().length) infoTipShow(b);
     else infoTipHide(true);
   }
 
   function infoTipOut(e) {
     const b = e.target.closest && e.target.closest('.dci-infotip');
-    if (b && !(e.relatedTarget && b.contains(e.relatedTarget))) infoTipHide();
+    if (!b || (e.relatedTarget && b.contains(e.relatedTarget))) return;
+    // ([Z-INFOTIP2] 3.260.0, S691) after a moment, as the other tooltips – the pointer may go into it
+    const box = document.getElementById('dci-infotip');
+    if (tipOn()) {
+      if (e.relatedTarget && box && box.contains(e.relatedTarget)) return;
+      clearTimeout(infoTipGrace);
+      infoTipGrace = setTimeout(() => infoTipHide(), TIP_GRACE);
+      return;
+    }
+    infoTipHide();
+  }
+
+  // --- [Z-INFOTIP2] (3.260.0, S691) the tooltips of the dashboard and the script's windows: a tooltip of their own ----------------------------
+  const TIP_ROOTS = '#dci-overlay, #dci-rules, #dci-log, #dci-ocr, #dci-ocr-peek, #dci-line-peek, #dci-notice, #dci-langask, #dci-qf, #dci-twice';
+  const TIP_GRACE = 300;
+  const TIP_GRACE_MORE = 1000;
+  const TIP_LONG_PRESS = 500;
+  const tipT = { el: null, timer: 0, hideTimer: 0, watch: 0, more: false, byFocus: false, press: 0, pressAt: null, swallow: null };
+  let infoTipGrace = 0;
+  const tipOn = () => ruleOn('S691') && S.tipDelay !== 'native';
+  const tipBoxOf = () => document.getElementById('dci-infotip');
+  const tipBoxShown = () => { const box = tipBoxOf(); return box && !box.hidden ? box : null; };
+  /** The element of a tooltip of this kind: with a title (or one taken already), in the dashboard or a window of the script, not an ⓘ (S597). */
+  function tipTarget(t) {
+    const el = t && t.closest && t.closest('[title], [data-dci-tip]');
+    if (!el || el.closest('#dci-infotip') || el.closest('.dci-infotip') || !el.closest(TIP_ROOTS)) return null;
+    return el;
+  }
+  /**
+   * The browser's tooltip taken: the text kept in data-dci-tip, its kind decided (data-dci-tip-k), and for screen readers the text as the
+   * element's name (a button only of a symbol) or its description.
+   */
+  function tipTake(el) {
+    const t = el.getAttribute('title');
+    if (t == null) return el.dataset.dciTip || '';
+    el.dataset.dciTip = t;
+    el.dataset.dciTipK = tipKindOf(el, t);
+    el.removeAttribute('title');
+    if (!t) return t;
+    // (a title set anew: its name or description too)
+    if (el.dataset.dciTipA === 'l') el.setAttribute('aria-label', t);
+    else if (el.dataset.dciTipA === 'd') el.setAttribute('aria-description', t);
+    else if (!el.getAttribute('aria-label') && !/\p{L}/u.test(el.textContent || '')) { el.setAttribute('aria-label', t); el.dataset.dciTipA = 'l'; }
+    else if (!el.getAttribute('aria-description') && el.getAttribute('aria-label') !== t) { el.setAttribute('aria-description', t); el.dataset.dciTipA = 'd'; }
+    return t;
+  }
+  /** The browser's tooltip back (the own ones switched off: "Browser's" or the rule). */
+  function tipGive(el) {
+    if (el.dataset.dciTip == null) return;
+    el.setAttribute('title', el.dataset.dciTip);
+    if (el.dataset.dciTipA === 'l') el.removeAttribute('aria-label');
+    if (el.dataset.dciTipA === 'd') el.removeAttribute('aria-description');
+    ['dciTip', 'dciTipK', 'dciTipA'].forEach((k) => delete el.dataset[k]);
+  }
+  let tipHelpSet = null;
+  /**
+   * 'content' – names, numbers, lists, dates, reasons, the name of a button only of a symbol – or 'help': what a button or a switch does, the
+   * texts of the tooltips (keys …Title, …Tip, ….hint, ….title, …Help, those with a ".more") without values. data-tip-kind decides a case of its own.
+   */
+  function tipKindOf(el, text) {
+    const k = el.dataset.tipKind;
+    if (k === 'help' || k === 'content') return k;
+    const own = (el.textContent || '').trim();
+    if (el.matches('button, a, summary, [role="button"]') && own && !/\p{L}/u.test(own)) return 'content';
+    if (!tipHelpSet || tipHelpSet.lang !== LANG) {
+      const dict = { ...I18N.en, ...(I18N[LANG] || {}) };
+      const set = new Set();
+      for (const [key, v] of Object.entries(dict)) {
+        if (typeof v !== 'string' || /\{\w+\}/.test(v) || key.endsWith('.more')) continue;
+        if (/(?:Title|Tip|\.hint|\.title|Help)$/.test(key) || dict[`${key}.more`]) set.add(v.trim());
+      }
+      tipHelpSet = { lang: LANG, set };
+    }
+    // each part ("label – sentence", lines) a text of help: help; one part of content (a name, a number …): content
+    const parts = String(text || '').split(/\n+| – /).map((x) => x.trim()).filter(Boolean);
+    return parts.length && parts.every((p) => tipHelpSet.set.has(p)) ? 'help'
+      : tipHelpSet.set.has(String(text || '').trim()) ? 'help' : 'content';
+  }
+  /** Shown at all? Content always; help only while "Help" (head → More) is on. */
+  const tipWanted = (el) => (el.dataset.dciTipK || tipKindOf(el, el.dataset.dciTip || '')) === 'content' || !!S.helpMode;
+  function tipPlace(box, el) {
+    const r = el.getBoundingClientRect();
+    const w = box.offsetWidth;
+    const h = box.offsetHeight;
+    box.style.left = `${Math.round(Math.max(8, Math.min(r.left, window.innerWidth - 8 - w)))}px`;
+    box.style.top = `${Math.round(r.bottom + 6 + h <= window.innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - 6 - h))}px`;
+  }
+  /** The tooltip at its element: its text in paragraphs; "… more" when there is a full text (F-TOOLTIPLEN), the full text when opened. */
+  function tipShow(el, more = false, byFocus = false) {
+    if (!el || !el.isConnected || !tipOn()) return;
+    const text = el.dataset.dciTip || '';
+    if (!text) return;
+    clearTimeout(tipT.timer);
+    clearTimeout(tipT.hideTimer);
+    infoTipHide(true);
+    let box = tipBoxOf();
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'dci-infotip';
+      box.setAttribute('role', 'tooltip');
+      document.body.appendChild(box);
+    }
+    const full = tipMore(text);
+    const paras = (more && full ? full : text).split(/\n+/).filter((x) => x.trim());
+    box.classList.remove('dci-infotip-wide', 'dci-infotip-ed');
+    box.classList.add('dci-tip2');
+    box.innerHTML = `${paras.map((p) => `<p${/^•/.test(p.trim()) ? ' class="dci-tip-li"' : ''}>${esc(p.trim())}</p>`).join('')}${full && !more
+      ? `<p class="dci-tip-more" data-el="tip-more">${esc(tr('tip.more'))}</p>` : ''}`;
+    box.style.zIndex = String(topZ + 2);
+    box.hidden = false;
+    if (tipT.el && tipT.el !== el) tipT.el.removeAttribute('aria-describedby');
+    tipT.el = el;
+    tipT.more = !!(more && full);
+    tipT.byFocus = byFocus || (tipT.byFocus && more);
+    el.setAttribute('aria-describedby', 'dci-infotip');
+    tipPlace(box, el);
+    // drawn anew or closed (its element gone or hidden): gone too
+    clearInterval(tipT.watch);
+    tipT.watch = setInterval(() => { if (!tipT.el || !tipT.el.isConnected || !tipT.el.getClientRects().length) tipHide(true); }, 250);
+  }
+  /** Gone: at once, or after a moment (the pointer may go into the tooltip; with its full text a second). */
+  function tipHide(now = false) {
+    clearTimeout(tipT.timer);
+    clearTimeout(tipT.hideTimer);
+    const go = () => {
+      const box = tipBoxOf();
+      if (box && box.classList.contains('dci-tip2')) { box.hidden = true; box.classList.remove('dci-tip2'); }
+      if (tipT.el) tipT.el.removeAttribute('aria-describedby');
+      clearInterval(tipT.watch);
+      tipT.el = null;
+      tipT.more = false;
+      tipT.byFocus = false;
+    };
+    if (now) go();
+    else tipT.hideTimer = setTimeout(go, tipT.more ? TIP_GRACE_MORE : TIP_GRACE);
+  }
+  // (pointer events: a touch has its own way – the long press – and no hovering)
+  function tipOver(e) {
+    if (!tipOn()) {
+      // (switched off meanwhile: the browser's tooltip of an element taken before)
+      const el = e.target && e.target.closest && e.target.closest('[data-dci-tip]:not([title])');
+      if (el) tipGive(el);
+      return;
+    }
+    if (e.pointerType === 'touch') return;
+    const box = tipBoxShown();
+    if (box && box.contains(e.target)) {
+      clearTimeout(tipT.hideTimer);
+      clearTimeout(infoTipGrace);
+      return;
+    }
+    const el = tipTarget(e.target);
+    if (!el) return;
+    if (!tipTake(el)) return;
+    if (el === tipT.el) { clearTimeout(tipT.hideTimer); return; }
+    clearTimeout(tipT.timer);
+    if (!tipWanted(el)) return;
+    const delay = Math.max(0, Number(S.tipDelay) || 0);
+    if (tipT.el) tipHide(true);
+    if (delay) tipT.timer = setTimeout(() => tipShow(el), delay);
+    else tipShow(el);
+  }
+  function tipOut(e) {
+    if (!tipOn() || e.pointerType === 'touch') return;
+    const box = tipBoxShown();
+    const to = e.relatedTarget;
+    if (box && box.contains(e.target)) {
+      if (to && box.contains(to)) return;
+      if (box.classList.contains('dci-tip2')) {
+        if (!(to && tipT.el && tipT.el.contains(to))) tipHide();
+      } else if (!(to && infoTipCur && infoTipCur.contains(to)) && !infoTipPinned) {
+        // ([Z-INFOTIP2]) an ⓘ's tooltip (S597): the same moment
+        clearTimeout(infoTipGrace);
+        infoTipGrace = setTimeout(() => infoTipHide(), TIP_GRACE);
+      }
+      return;
+    }
+    const el = tipTarget(e.target);
+    if (!el) return;
+    if (to && (el.contains(to) || (box && box.contains(to)))) return;
+    clearTimeout(tipT.timer);
+    if (tipT.el === el) tipHide();
+  }
+  function tipFocus(e) {
+    if (!tipOn()) return;
+    const el = tipTarget(e.target);
+    if (!el || !e.target.matches || !e.target.matches(':focus-visible')) return;
+    if (!tipTake(el) || !tipWanted(el)) return;
+    tipShow(el, false, true);
+  }
+  function tipBlur(e) {
+    if (!tipT.el || !(e.target === tipT.el || tipT.el.contains(e.target))) return;
+    const box = tipBoxOf();
+    if (e.relatedTarget && box && box.contains(e.relatedTarget)) return;
+    tipHide(true);
+  }
+  /** A click (a tap) into the tooltip: its full text; elsewhere: gone. A touch held on an element: its tooltip (S691). */
+  function tipDown(e) {
+    tipT.swallow = null;
+    clearTimeout(tipT.press);
+    if (!tipOn()) return;
+    const box = tipBoxShown();
+    if (box && box.classList.contains('dci-tip2') && box.contains(e.target)) {
+      if (tipT.el && !tipT.more && tipMore(tipT.el.dataset.dciTip || '')) tipShow(tipT.el, true, tipT.byFocus);
+      return;
+    }
+    if (tipT.el) tipHide(true);
+    if (e.pointerType !== 'touch') return;
+    const el = tipTarget(e.target);
+    if (!el || !tipTake(el) || !tipWanted(el)) return;
+    tipT.pressAt = { x: e.clientX, y: e.clientY };
+    tipT.press = setTimeout(() => {
+      tipT.pressAt = null;
+      if (!el.isConnected) return;
+      tipShow(el);
+      // the touch let go now is no click
+      tipT.swallow = el;
+    }, TIP_LONG_PRESS);
+  }
+  function tipPressEnd(e) {
+    if (!tipT.pressAt) return;
+    if (e.type === 'pointermove' && Math.hypot(e.clientX - tipT.pressAt.x, e.clientY - tipT.pressAt.y) < 10) return;
+    clearTimeout(tipT.press);
+    tipT.pressAt = null;
+  }
+  function tipSwallow(e) {
+    if (!tipT.swallow || !tipT.swallow.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (e.type === 'click') tipT.swallow = null;
+  }
+  /** Scrolled (the dashboard, a window or the page): gone at once – a tooltip of the keyboard's focus moves with its element. */
+  function tipScroll(e) {
+    const box = tipBoxShown();
+    if (box && e.target instanceof Node && box.contains(e.target)) return;
+    if (tipT.el) {
+      if (tipT.byFocus && tipT.el.isConnected && document.activeElement && tipT.el.contains(document.activeElement)) tipPlace(box || tipBoxOf(), tipT.el);
+      else tipHide(true);
+    }
+  }
+  /** The keys of a tooltip shown: i its full text, Esc closes it (before Esc does anything else). */
+  function tipKey(e) {
+    if (!tipT.el || e.ctrlKey || e.metaKey || e.altKey || typingIn(e.target)) return;
+    if (e.key === 'Escape') {
+      tipHide(true);
+      e.preventDefault();
+      e.stopPropagation();
+    } else if ((e.key === 'i' || e.key === 'I') && !e.shiftKey && !tipT.more && tipMore(tipT.el.dataset.dciTip || '')) {
+      tipShow(tipT.el, true, tipT.byFocus);
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }
+  let tipWired = false;
+  function tipWire() {
+    if (tipWired) return;
+    tipWired = true;
+    document.addEventListener('pointerover', tipOver, true);
+    document.addEventListener('pointerout', tipOut, true);
+    document.addEventListener('focusin', tipFocus, true);
+    document.addEventListener('focusout', tipBlur, true);
+    document.addEventListener('pointerdown', tipDown, true);
+    document.addEventListener('pointerup', tipPressEnd, true);
+    document.addEventListener('pointercancel', tipPressEnd, true);
+    document.addEventListener('pointermove', tipPressEnd, true);
+    document.addEventListener('click', tipSwallow, true);
+    document.addEventListener('contextmenu', tipSwallow, true);
+    document.addEventListener('scroll', tipScroll, true);
+    document.addEventListener('keydown', tipKey, true);
   }
 
   /** Dates & tracks are open: chosen once (remembered), otherwise open when there are dates; forms open it. */
@@ -49680,6 +49968,7 @@
   // --- [Z-DEDQ] (3.74.0, S109) the box "Dedications & tributes" above the works matrix ------------------------------------------
   const DED_BOX_KEY = 'dci-ded-box';
   const HEAD_SHRINK_KEY = 'dci-head-shrink'; // [Z-HEADSHRINK] (3.232.0, S567) only "off" stored
+  const TIP_DELAY_KEY = 'dci-tip-delay'; // [Z-INFOTIP2] (3.260.0, S691) the delay of the tooltips: '0' – '1500' (ms) or 'native' (the browser's); '400' not stored
   const FAST_KEY = 'dci-fast'; // [Z-FASTMODE] (3.234.0, S573) only "on" stored
   /** A suggestion of the box: a dedication found but not sure (several entries of the name, none, no track) – once per key. */
   /** [Z-DEDPLACE] (3.129.0, S214) Whether a dedication names a place entry of this release. */
@@ -63127,6 +63416,17 @@
         log('info', 'settingValue', { what: tr('settings.chrome'), value: tr(`settings.chrome.${mode}`) });
         break;
       }
+      case 'tip-delay': { // [Z-INFOTIP2] (3.260.0, S691)
+        const v = String(btn.dataset.v || '400');
+        if (v === S.tipDelay) break;
+        S.tipDelay = v;
+        writeJson('localStorage', TIP_DELAY_KEY, v === '400' ? null : v);
+        tipHide(true);
+        if (v === 'native') document.querySelectorAll('[data-dci-tip]').forEach(tipGive);
+        log('info', 'settingValue', { what: tr('settings.tipDelay'), value: v === 'native' ? tr('settings.tipDelay.native') : tr('settings.tipDelay.s', { s: (Number(v) / 1000).toLocaleString(LANG) }) });
+        renderSettings();
+        break;
+      }
       case 'emoji-mode': {
         // [Z-SRCTAG] (3.127.0) emojis or words
         const text = btn.dataset.mode === 'text';
@@ -66755,6 +67055,7 @@
     overlay.querySelector('.dci-head').addEventListener('focusout', (e) => { if (!overlay.querySelector('.dci-head').contains(e.relatedTarget)) headPeek(false); });
     overlay.addEventListener('mouseover', onHover);
     // [F-TOOLTIPLEN] (3.170.0) "Help": in the dashboard and in the windows of the script (rules, log, text from cover art)
+    tipWire(); // [Z-INFOTIP2] (3.260.0, S691)
     if (!docHelpOn) {
       docHelpOn = true;
       document.addEventListener('mouseover', onHelpOver, true);
@@ -67021,7 +67322,7 @@
   const TOPIC_KEYS = {
     general: ['dci-lang', 'dci-log-open', 'dci-log-place', 'dci-log-dock-h', 'dci-log-note-w', LOG_LINES_KEY, DEV_KEY, FAST_KEY], // ([Z-SETTABS2] 3.137.0) developer mode here again
     profiles: [], // [Z-QSP] (3.75.0) no "↺ Defaults of this topic" – "Standard" is the profile of the defaults
-    appearance: ['dci-insts-common', MX_HEADS_KEY, CHROME_KEY, 'dci-sort-on', 'dci-sort', 'dci-scale', 'dci-place', VIEW_KEY, LEVEL_COLORS_KEY, LEVEL_PALETTE_KEY, KIND_COLORS_KEY, KIND_PALETTE_KEY, WORKROW_COLORS_KEY, WORKROW_PALETTE_KEY, RULES_PLACE_KEY, RULES_ROW_KEY, HINT_COMPACT_KEY, ENTRIES_VIEW_KEY, EM_SIDE_KEY, SKIP_HIDE_KEY, DED_BOX_KEY, EMOJI_TEXT_KEY, HEAD_SHRINK_KEY,
+    appearance: ['dci-insts-common', MX_HEADS_KEY, CHROME_KEY, TIP_DELAY_KEY, 'dci-sort-on', 'dci-sort', 'dci-scale', 'dci-place', VIEW_KEY, LEVEL_COLORS_KEY, LEVEL_PALETTE_KEY, KIND_COLORS_KEY, KIND_PALETTE_KEY, WORKROW_COLORS_KEY, WORKROW_PALETTE_KEY, RULES_PLACE_KEY, RULES_ROW_KEY, HINT_COMPACT_KEY, ENTRIES_VIEW_KEY, EM_SIDE_KEY, SKIP_HIDE_KEY, DED_BOX_KEY, EMOJI_TEXT_KEY, HEAD_SHRINK_KEY,
       'dci-theme-window', 'dci-theme-page', 'dci-dark-colors', 'dci-level-palette-dark', 'dci-kind-palette-dark',
       // [Z-SETTABS] (3.136.0) the matrix of an entry (from "Staging")
       EV_SHARED_KEY, EM_SHOW_KEY, EM_BY_KEY, EM_ATTR_KEY, EV_LEVEL_MENU_KEY, 'dci-inst-links', 'dci-smart-quotes'],
@@ -67070,6 +67371,7 @@
   S.skipHide = readJson('localStorage', SKIP_HIDE_KEY, false) === true;
   S.dedBox = readJson('localStorage', DED_BOX_KEY, true) !== false; // [Z-DEDQ] (3.74.0) the box of the dedications: on unless switched off
   S.headShrink = readJson('localStorage', HEAD_SHRINK_KEY, true) !== false; // [Z-HEADSHRINK] (3.232.0, S567) on unless switched off
+  S.tipDelay = String(readJson('localStorage', TIP_DELAY_KEY, '400') || '400'); // [Z-INFOTIP2] (3.260.0, S691)
   S.fast = readJson('localStorage', FAST_KEY, false) === true; // [Z-FASTMODE] (3.234.0, S573) off unless switched on
   S.suiteNaming = ['comma', 'part'].includes(readJson('localStorage', SUITE_NAMING_KEY, 'colon')) ? readJson('localStorage', SUITE_NAMING_KEY, 'colon') : 'colon';
   S.editNoteMode = ['simple', 'none'].includes(readJson('localStorage', EDIT_NOTE_KEY, 'full')) ? 'simple' : 'full';
@@ -68898,14 +69200,16 @@
     if (s.special.size) add('artists', `<h5>${esc(tr('stats.s258.special'))}</h5><div data-el="stats-special">${kv(top(s.special, 8))}</div>`);
     if (!s.recs) return;
     const since = s.recs < nRecs ? `<p class="dci-sub dci-stats-since">${esc(tr('stats.since', { v: '3.258.0' }))}</p>` : '';
-    add('credits', `<h5>${esc(tr('stats.s258.trl'))}</h5><div data-el="stats-trl">${kv(top(s.trl, 9), (k) => statLangName(k, 'language'))}</div>${since}`);
-    add('decisions', `<h5>${esc(tr('stats.s258.asks'))}</h5><ul class="dci-stats-kv" data-el="stats-asks">${['ed', 'tb', 'sw'].map((k) => `<li data-ask="${k}"><span>${esc(tr(`stats.s258.ask.${k}`))}</span>
+    // [Z-STATSINCE] (3.260.0, S692) the heading of each section counted from 3.258.0: "Counted from …" in its tooltip (content, S691)
+    const h5 = (k) => `<h5${since && ruleOn('S692') ? ` tabindex="0" data-tip-kind="content" data-since="1" title="${esc(tr('stats.since', { v: '3.258.0' }))}"` : ''}>${esc(tr(k))}</h5>`;
+    add('credits', `${h5('stats.s258.trl')}<div data-el="stats-trl">${kv(top(s.trl, 9), (k) => statLangName(k, 'language'))}</div>${since}`);
+    add('decisions', `${h5('stats.s258.asks')}<ul class="dci-stats-kv" data-el="stats-asks">${['ed', 'tb', 'sw'].map((k) => `<li data-ask="${k}"><span>${esc(tr(`stats.s258.ask.${k}`))}</span>
       <span class="dci-sub">${esc(tr('stats.s258.yno', { y: statNum(s.asks[k].y), n: statNum(s.asks[k].n), o: statNum(s.asks[k].o) }))}</span></li>`).join('')}</ul>${since}`);
     const avg = (map) => (map.size ? [...map.values()].reduce((t, v) => t + v, 0) / map.size : null);
-    add('helpers', `<h5>${esc(tr('stats.s258.member'))}</h5><div data-el="stats-member">${kv([['filled', s.member.filled], ['opened', s.member.opened]], (k) => tr(`stats.s258.member.${k}`))}</div>
-      <h5>${esc(tr('stats.s258.fast'))}</h5><p data-el="stats-fast">${esc(tr('stats.s258.fastN', { n: statNum(s.fast.n), of: statNum(s.fast.of), pct: `${statPct(s.fast.n, s.fast.of)} %` }))}</p>
+    add('helpers', `${h5('stats.s258.member')}<div data-el="stats-member">${kv([['filled', s.member.filled], ['opened', s.member.opened]], (k) => tr(`stats.s258.member.${k}`))}</div>
+      ${h5('stats.s258.fast')}<p data-el="stats-fast">${esc(tr('stats.s258.fastN', { n: statNum(s.fast.n), of: statNum(s.fast.of), pct: `${statPct(s.fast.n, s.fast.of)} %` }))}</p>
       <p class="dci-sub" data-el="stats-fast-time">${esc(tr('stats.s258.fastTime', { fast: statDur(avg(s.fast.ms)), slow: statDur(avg(s.fast.msSlow)) }))}</p>${since}`);
-    if (s.origins.size) add('sources', `<h5>${esc(tr('stats.s258.origins'))}</h5><div data-el="stats-origins">${kv(top(s.origins, 6))}</div>${since}`);
+    if (s.origins.size) add('sources', `${h5('stats.s258.origins')}<div data-el="stats-origins">${kv(top(s.origins, 6))}</div>${since}`);
   }
   /**
    * [Z-STATPAGE] (3.258.0, S687) "Lines left out, by reason": the reasons of a web page in one line "Web page around the credits" (each in its
@@ -69678,6 +69982,9 @@
         cb('data-set="skip-hide"', S.skipHide, tr('settings.skipHide'), tr('settings.skipHideTitle'), { def: false }),
         // [Z-HEADSHRINK] (3.232.0, S567) the head slim while the entries are scrolled down
         ...(ruleOn('S567') ? [cb('data-set="head-shrink"', S.headShrink, tr('settings.headShrink'), tr('settings.headShrinkTitle'), { def: true })] : []),
+        // [Z-INFOTIP2] (3.260.0, S691) the tooltips: their delay, or the browser's
+        ...(ruleOn('S691') ? [segField(tr('settings.tipDelay'), 'tip-delay', 'v', ['0', '200', '400', '800', '1500', 'native'], S.tipDelay, '400',
+          (v) => (v === 'native' ? tr('settings.tipDelay.native') : tr('settings.tipDelay.s', { s: (Number(v) / 1000).toLocaleString(LANG) })), { title: tr('settings.tipDelayTitle') })] : []),
         sh('symbols'),
         // [Z-SRCTAG] (3.127.0) emojis or words (the sources' badges, 🖼️, 📄, 💡, 🏷, ⌚; ⚠ and ⚙ stay)
 segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.chrome, 'words', (v) => tr(`settings.chrome.${v}`), { title: tr('settings.chromeTitle'), segEl: 'chrome-mode', ...(ruleOn('S560') ? { segCls: 'dci-seg-cols' } : {}) }),
@@ -69891,7 +70198,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
           const name = ((lbl && lbl.textContent.trim()) || ((row.querySelector('label.dci-check') || {}).textContent || '').trim()
             || ((row.querySelector('button, strong') || {}).textContent || '').trim()).replace(/\s+/g, ' ');
           if (!name) return;
-          const words = [...row.querySelectorAll('.dci-set-hint, button, option, label')].map((x) => x.textContent).concat([...row.querySelectorAll('[title]')].map((x) => x.title)).join(' ');
+          const words = [...row.querySelectorAll('.dci-set-hint, button, option, label')].map((x) => x.textContent).concat([...row.querySelectorAll('[title], [data-dci-tip]')].map((x) => x.title || x.dataset.dciTip || '')).join(' '); // (([Z-INFOTIP2] 3.260.0) a tooltip taken too)
           out.push({ tab: key, n, name, head, words: `${name} ${head} ${words}` });
         });
         return out;
@@ -70909,7 +71216,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [3.34.23] the arrow at "Compact | Full" comes back (143), the cover art window in front again (138b)
     HINT_COMPACT_KEY, OCR_FRONT_KEY,
     // [E4] (3.34.29) the entries as a matrix or legacy, joining; (3.34.30) shared events, lines of a block
-    ENTRIES_VIEW_KEY, EM_SIDE_KEY, EMOJI_TEXT_KEY, LOG_LINES_KEY, SKIP_HIDE_KEY, SUITE_NAMING_KEY, JOIN_KEY, EV_SHARED_KEY, EM_SHOW_KEY, EM_BY_KEY, EM_ATTR_KEY, EV_LEVEL_MENU_KEY, DED_BOX_KEY, HEAD_SHRINK_KEY, FAST_KEY,
+    ENTRIES_VIEW_KEY, EM_SIDE_KEY, EMOJI_TEXT_KEY, LOG_LINES_KEY, SKIP_HIDE_KEY, SUITE_NAMING_KEY, JOIN_KEY, EV_SHARED_KEY, EM_SHOW_KEY, EM_BY_KEY, EM_ATTR_KEY, EV_LEVEL_MENU_KEY, DED_BOX_KEY, HEAD_SHRINK_KEY, TIP_DELAY_KEY, FAST_KEY,
     // [145b] (3.35.6) the works of the source as track groups; [146] (3.36.0) remembered per release
     WORK_GROUPS_KEY, REMEMBER_ON_KEY, REMEMBER_MAX_KEY,
     // [3.36.2] the diagnosis in the log – [171] (3.38.5) "Developer mode"
@@ -71056,6 +71363,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     S.skipHide = readJson('localStorage', SKIP_HIDE_KEY, false) === true;
     S.dedBox = readJson('localStorage', DED_BOX_KEY, true) !== false;
     S.headShrink = readJson('localStorage', HEAD_SHRINK_KEY, true) !== false;
+    S.tipDelay = String(readJson('localStorage', TIP_DELAY_KEY, '400') || '400'); // [Z-INFOTIP2] (3.260.0, S691)
     S.fast = readJson('localStorage', FAST_KEY, false) === true;
     S.suiteNaming = ['comma', 'part'].includes(readJson('localStorage', SUITE_NAMING_KEY, 'colon')) ? readJson('localStorage', SUITE_NAMING_KEY, 'colon') : 'colon';
     S.editNoteMode = ['simple', 'none'].includes(readJson('localStorage', EDIT_NOTE_KEY, 'full')) ? 'simple' : 'full';
@@ -71586,6 +71894,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-MILESTONES] (3.158.0) a milestone is a new ability you notice without the docs – a source, a view, a workflow, a
     // file, a changed default –, one line each (at most 120 characters); not a rule of the text recognition, a fix or a test.
     // 3.0.0 and 3.12.0 (rebuilt inside, nothing changed for the user) are none any more.
+    { v: '3.260.0', label: 'Credits Importer 3.260.0' }, // [Z-INFOTIP2] tooltips of their own
     { v: '3.257.0', label: 'Credits Importer 3.257.0' }, // [Z-LANGALL] texts in nine languages
     { v: '3.244.0', label: 'Credits Importer 3.244.0' },
     { v: '3.242.0', label: 'Credits Importer 3.242.0' },
@@ -73195,6 +73504,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-apply[data-must]::after { content: " · " attr(data-must); font-weight: normal; }
       .dci-apply.dci-apply-wait { outline: 2px solid #e8892b; outline-offset: 1px; }
       #dci-infotip p.dci-tip-li { margin-top: 1px; padding-left: 10px; text-indent: -8px; }
+      #dci-infotip p.dci-tip-more { margin-top: 4px; color: #5b4fa8; cursor: pointer; font-size: 0.92em; }
+      /* [Z-INFOTIP2] (3.260.0, S691) the own tooltips: the pointer may go into them; "… more" */
+      #dci-infotip.dci-tip2, #dci-infotip.dci-tip-in { pointer-events: auto; }
       button.dci-supp-on { font: inherit; cursor: help; }
       #dci-line-peek figure { margin: 0; }
       #dci-line-peek img { display: block; max-width: min(720px, 90vw); max-height: 30vh; object-fit: contain; background: #eceaf3; }
@@ -75322,7 +75634,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-foot-run.dci-foot-run-done { color: #1d5b36; border-color: #b5dbc2; background: #e6f3ea; font-weight: 600; }
       .dci-foot-bar { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--u, 1px) * 6) calc(var(--u, 1px) * 14); }
       .dci-sum { min-width: 0; }
-      .dci-sum-new[title] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
+      .dci-sum-new[title], .dci-sum-new[data-dci-tip] { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
       button.dci-sum-new[data-act="new-next"] { font-weight: 700; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
       .dci-sum-sep { color: var(--muted); }
       .dci-sum .dci-incomplete { white-space: nowrap; }
