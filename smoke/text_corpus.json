@@ -3239,6 +3239,213 @@
         ],
         "ignored": []
       }
+    },
+    {
+      "text": "Cover von Kim Kroll",
+      "expect": {
+        "credits": [
+          [
+            "Kim Kroll",
+            "Cover By"
+          ]
+        ],
+        "companies": [],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Linernotes von Mia Moll",
+      "expect": {
+        "credits": [
+          [
+            "Mia Moll",
+            "Linernotes"
+          ]
+        ],
+        "companies": [],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Notas por Mia Moll",
+      "expect": {
+        "credits": [
+          [
+            "Mia Moll",
+            "Notes",
+            "written Notas"
+          ]
+        ],
+        "companies": [],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Copertina di Kim Kroll",
+      "expect": {
+        "credits": [
+          [
+            "Kim Kroll",
+            "Copertina",
+            "= Artwork"
+          ]
+        ],
+        "companies": [],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Fotografie di Lars Lund",
+      "expect": {
+        "credits": [
+          [
+            "Lars Lund",
+            "Fotografie",
+            "= Photography By"
+          ]
+        ],
+        "companies": [],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Omslag av Kim Kroll",
+      "expect": {
+        "credits": [
+          [
+            "Kim Kroll",
+            "Omslag",
+            "= Artwork"
+          ]
+        ],
+        "companies": [],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Foto av Lars Lund",
+      "expect": {
+        "credits": [
+          [
+            "Lars Lund",
+            "Foto",
+            "= Photography By"
+          ]
+        ],
+        "companies": [],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Grabado en Estudio Norte, Madrid",
+      "expect": {
+        "credits": [],
+        "companies": [
+          [
+            "Estudio Norte",
+            "Recorded At",
+            "(Madrid)"
+          ]
+        ],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Aufgenommen im Studio Nord, Bremen",
+      "expect": {
+        "credits": [],
+        "companies": [
+          [
+            "Studio Nord",
+            "Recorded At",
+            "(Bremen)"
+          ]
+        ],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Enregistré au Studio Nord, Paris",
+      "expect": {
+        "credits": [],
+        "companies": [
+          [
+            "Studio Nord",
+            "Recorded At",
+            "(Paris)"
+          ]
+        ],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Registrato allo Studio Nord, Milano",
+      "expect": {
+        "credits": [],
+        "companies": [
+          [
+            "Studio Nord",
+            "Recorded At",
+            "(Milano)"
+          ]
+        ],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Gravado no Estúdio Norte, Lisboa",
+      "expect": {
+        "credits": [],
+        "companies": [
+          [
+            "Estúdio Norte",
+            "Recorded At",
+            "(Lisboa)"
+          ]
+        ],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Aufgenommen in Bremen",
+      "expect": {
+        "credits": [],
+        "companies": [
+          [
+            "Bremen",
+            "Recorded In"
+          ]
+        ],
+        "unrecognized": [],
+        "ignored": []
+      }
+    },
+    {
+      "text": "Gemischt im Tonstudio Zuckerfabrik, Stuttgart",
+      "expect": {
+        "credits": [],
+        "companies": [
+          [
+            "Tonstudio Zuckerfabrik",
+            "Mixed At",
+            "(Stuttgart)"
+          ]
+        ],
+        "unrecognized": [],
+        "ignored": []
+      }
     }
   ]
 }

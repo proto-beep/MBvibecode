@@ -1806,4 +1806,85 @@ def case_dtnotes3223():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_liveat3254():
+    """Credits Importer 3.254.0 (collected item Z-LIVEATTRACKS, S663): "live" from a line "Live at <place>".
+    A) The notes of Discogs 31535431 (Albert Ayler), shortened: "1-1 to 1-2 recorded September 3rd, 1964" / "Live at Club Montmartre, Copenhagen,
+       Denmark" / "1-3 to 2-1 recorded November 9, 1964 in Hilversum, The Netherlands" – tracks 1-1 and 1-2 live (the line above names them), 1-3 and
+       2-1 not (until 3.253.0 none).
+    B) A pasted text "Live at the Teatro dell’Opera di Roma, Roma, Italy; April 14, 1980. Very good FM broadcast." (no tracks named): the release.
+    C) "Live In Mexico City is a Rammstein live album due for release on 20 November 2026." – a sentence: nothing.
+    D) "tracks 1 and 2 from our Peel Session": a session series (S394) – tracks 1 and 2 live too.
+    E) S663 switched off: A's notes give nothing."""
+    import json
+    H.MEDIA = [3, 1]
+    POS = ['1-1', '1-2', '1-3', '2-1']
+    NOTES = """1-1 to 1-2 recorded September 3rd, 1964
+Live at Club Montmartre, Copenhagen, Denmark
+1-3 to 2-1 recorded November 9, 1964 in Hilversum, The Netherlands"""
+    orig, main0 = H.discogs_release, H.MAIN
+
+    def rel():
+        d = orig()
+        d['notes'] = NOTES
+        for t, pos in zip(d['tracklist'], POS):
+            t['position'] = pos
+        d['companies'] = [c for c in d['companies'] if c['entity_type_name'] != 'Recorded At']
+        return d
+
+    H.discogs_release = rel
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    LIVE = "JSON.stringify({ release: window.__S.liveAuto.release || '', tracks: [...window.__S.liveAuto.tracks].sort((a, b) => a[0] - b[0]), line: window.__S.liveAuto.liveAtLine || '', session: window.__S.liveAuto.sessionName || '' })"
+    results = []
+
+    def load(p, text=None, off=()):
+        H.RULES_OFF = list(off)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        if text is not None:
+            H.src_menu(pg, 'text-open')
+            pg.fill('[data-f=text-src]', text)
+            pg.click('[data-act=text-load]')
+            for _ in range(20):
+                pg.wait_for_timeout(500)
+                if pg.evaluate("!!document.querySelector('[data-mact=all]')"):
+                    pg.click('[data-mact=all]'); pg.wait_for_timeout(200); pg.click('[data-mact=ok]'); break
+                if pg.evaluate("[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete|Text read/.test(li.textContent)).length >= 2"):
+                    break
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete|Text read/.test(li.textContent)).length >= 2", 60)
+        pg.wait_for_timeout(1500)
+        live = json.loads(pg.evaluate(LIVE))
+        ctx.close()
+        H.RULES_OFF = []
+        return live, errs
+
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            a, errs = load(p)
+            print('A)', a)
+            results.append(a['release'] == '' and a['tracks'] == [[0, 'liveAt'], [1, 'liveAt']] and a['line'].startswith('Live at Club Montmartre') and not errs)
+            bb, errs = load(p, 'Live at the Teatro dell’Opera di Roma, Roma, Italy; April 14, 1980. Very good FM broadcast.\nBarry Guy – double bass')
+            print('B)', bb)
+            results.append(bb['release'] == 'liveAtAll' and bb['line'].startswith('Live at the Teatro') and not errs)
+            c, errs = load(p, 'Live In Mexico City is a Rammstein live album due for release on 20 November 2026.\nJane Roe – guitar')
+            print('C)', c)
+            results.append(c['release'] == '' and not any(t[1] == 'liveAt' for t in c['tracks']) and not errs)
+            d, errs = load(p, 'tracks 1 and 2 from our Peel Session\nJane Roe – guitar')
+            print('D)', d)
+            results.append([0, 'session'] in d['tracks'] and [1, 'session'] in d['tracks'] and d['session'] == 'Peel Sessions' and not errs)
+            e, errs = load(p, off=['S663'])
+            print('E)', e)
+            results.append(not any(t[1] == 'liveAt' for t in e['tracks']) and e['release'] == '' and not errs)
+            b.close()
+    finally:
+        H.discogs_release, H.MAIN = orig, main0
+        H.MEDIA = None
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
