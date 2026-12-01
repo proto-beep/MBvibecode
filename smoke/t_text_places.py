@@ -2047,4 +2047,173 @@ This album was made with the generous support of the Arts Council of Norway."""
 
 
 
+ROMA3253 = """JAZZ ON SUNDAY: BARRY GUY - ROMA 1980
+February 26, 2017 – 4:55 am
+
++ + + + +
+
+TO DONATE, USE THE LINK BELOW
+Readers who wish to support the site can use the link below. We are no longer able to take donations in any other way, and we thank everybody who has helped us to keep the music here over all these years.
+
++ + + + +
+
+Click here for the pdf artwork.
+
+BARRY GUY & RAI BIG BAND
+with Kenny Wheeler, Paul Rutherford, Evan Parker, Anna Nobody
+Roma 1980 [no label, 1CD]
+Live at the Teatro dell’Opera di Roma, Roma, Italy; April 14, 1980. Very good FM broadcast.
+
+Barry Guy is a British composer and double bass player. His interests reach from early music to contemporary composition and improvisation, and he has worked with many orchestras and improvising groups in Britain and Europe since the late sixties.
+
+survivor69 noted:
+
+One of the few shows of that year on the radio, with a quintet of famous soloists and the big band of the radio. They played compositions of the soloists of the time, arranged for jazz orchestra, and this broadcast has only an edited part of the set.
+
+Click here for the lossless flacs.
+
+Lineage:
+FM radio broadcast by “Battiti dal Vivo”, Radio3 RAI [third channel of Italian national radio]
+ITT HiFi4060 Tuner > Audacity 2.0 via soundcard > 44100hz/16bit .aup > flac level 8
+
+Track 01. Smatta (Kenny Wheeler) 6:01
+Track 02. Aerobatics (Evan Parker) 2:34
+Track 03. Mai We Go Round (Kenny Wheeler) 19:36
+Track 04. Statement IX (Barry Guy) 6:13
+Track 05. Conversations by Paul Rutherford 16:12
+Track 06. Conversations by Barry Guy Part I 18:29
+Track 07. Conversations by Barry Guy Part II 6:52
+Track 08. encore [maybe last part of Conversations ?] 7:45
+84 mins
+
+Lineup:
+Barry Guy - double bass
+Kenny Wheeler - trumpet, flugelhorn
+Evan Parker - tenor and soprano saxophone
+Paul Rutherford - trombone
+Nigel Morris - drums
+
+RAI Big Band
+Beppe Carrieri, Sal Genovese - tenore saxophone, flute
+Pino Rucher - guitar
+Roberto Pregadio - piano
+
+Click here for closed shows.
+(Readers can email us a request to reopen closed shows.)"""
+
+
+def roma3253(p, fmt='Digital Media', off=(), act=None):
+    """The text of a web page (BigO "Jazz on Sunday: Barry Guy – Roma 1980", shortened, its prose written anew) as a source of the release "Roma
+    1980" (8 tracks, Barry Guy & RAI Big Band): its rows, lines, dates and hints."""
+    titles = ['Smatta', 'Aerobatics', 'Mai We Go Round', 'Statement IX', 'Conversations by Paul Rutherford', 'Conversations by Barry Guy, Part I',
+              'Conversations by Barry Guy, Part II', 'Encore']
+    for k, n in enumerate(['double bass', 'trumpet', 'flugelhorn', 'tenor saxophone', 'soprano saxophone', 'trombone', 'drums (drum set)', 'flute', 'guitar', 'piano', 'saxophone']):
+        H.attr(9730 + k, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    keep = (list(H.REC), list(H.TITLES), H.MEDIA_FORMAT, H.REL_TITLE, list(H.RELEASE_AC), H.MAIN)
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, 9)]
+    H.TITLES[:] = titles
+    H.MEDIA_FORMAT = fmt
+    H.REL_TITLE = 'Roma 1980'
+    H.RELEASE_AC[:] = [(H.uid('dddddddd', 71), 'Barry Guy', 'Barry Guy', ' & ', 'Person'), (H.uid('dddddddd', 72), 'RAI Big Band', 'RAI Big Band', '', 'Group')]
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    H.RULES_OFF = list(off)
+    try:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        pg.wait_for_timeout(500)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', ROMA3253)
+        pg.fill('[data-f=text-origin]', 'BigO')
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 120)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {
+            'rows': pg.evaluate("window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.raw, r.level, [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(','), r.primaryText || '', r.roleCredit || ''])"),
+            'unrec': pg.evaluate("(window.__S.release || {}).unrecognized || []"),
+            'ign': pg.evaluate("((window.__S.release || {}).ignored || []).map(x => [x.why, x.text])"),
+            'pool': pg.evaluate("window.__S.datePool.map(d => d.begin ? [d.begin.year, d.begin.month, d.begin.day].join('-') : '')"),
+            'cells': pg.evaluate("((window.__S.dm || {}).cells || []).map(c => [c.col, ((window.__S.datePool.find(d => d.id === c.date) || {}).begin || {}).year])"),
+            'hints': pg.evaluate("[...document.querySelectorAll('[data-el=label-hint] p')].map(p => p.textContent)"),
+            'asks': pg.evaluate("[...document.querySelectorAll('[data-el=edition]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())"),
+            'yell': pg.evaluate("(window.__S.yellList || []).filter(x => x.kind === 'titleby').map(x => x.cls + ' ' + x.a.name)"),
+            'members': pg.evaluate("[...(window.__S.memberOffers || new Map()).entries()].map(([k, v]) => k + ' → ' + v.group)"),
+        }
+        if act:
+            out['act'] = act(pg)
+        out['errs'] = errs
+        b.close()
+        return out
+    finally:
+        H.REC[:], H.TITLES[:], H.MEDIA_FORMAT, H.REL_TITLE, H.RELEASE_AC[:], H.MAIN = keep[0], keep[1], keep[2], keep[3], keep[4], keep[5]
+        H.RULES_OFF = []
+
+
+def case_roma3253():
+    """Credits Importer 3.253.0 (collected items Z-LIVEATLINE, Z-TRACKWORD, Z-TITLEBY, Z-WITHHEAD, Z-ITSAXRANGE, Z-POSTDATE, Z-PAGECHROME, Z-LINEAGE,
+    Z-BROADCASTBY, Z-BANDHEADMEMBER; rules S654 – S662, D043): the text of a web page about a bootleg (BigO "Roma 1980") for a digital release.
+    A) "Live at the Teatro dell’Opera di Roma, Roma, Italy; April 14, 1980." – recorded at it on all tracks, April 14, 1980 a date of the
+       performance; "Very good FM broadcast." left out. "Track 01. Smatta (Kenny Wheeler) 6:01" – Kenny Wheeler writes 1 and 3, Evan Parker 2, Barry
+       Guy 4; the list fits MusicBrainz's tracks. "Conversations by Paul Rutherford" / "… by Barry Guy, Part I/II": a question at each (may),
+       held on Skip. "with …": no guest; "Anna Nobody" only there – a hint. "tenore saxophone" → tenor saxophone. "FM radio broadcast by “Battiti
+       dal Vivo”, Radio3 RAI" – broadcast, credited "Battiti dal Vivo". "RAI Big Band" above its players: their "member of band" offered. The
+       page's lines left out (its title, the date with its time, a heading in capitals, "Click here …", "survivor69 noted:", "Lineage:" and the
+       transfer, "84 mins", the title line "Roma 1980 [no label, 1CD]", a sentence in brackets) – none not recognized; no 2017 and no 1980 alone
+       among the dates; a digital release: no hint of "[no label]".
+    B) "Yes" for Paul Rutherford: the composer of track 5, logged; "Add work" of track 5 named "Conversations".
+    C) The release a CD: the hint "[no label]".
+    D) The rules off: the line "Live at …" and the broadcast not recognized, the four of "with …" guests, "tenore saxophone" not translated."""
+    def act_b(pg):
+        pg.locator('[data-el=edition][data-row] [data-act=edition-yes]').last.evaluate('b => b.click()')
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        out = {'rows': pg.evaluate("window.__S.rows.filter(r => /Rutherford/.test((window.__S.artists.get(r.artistKey) || {}).name) && r.edAsk).map(r => [r.level, [...r.tracks].map(i => i + 1).join(','), r.edAnswer])"),
+               'log': pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /Composer named in a title/.test(t))")}
+        # the work of track 5: "Add work" with the title without "by …"
+        H.wait_for(pg, "!!document.querySelector('tr[data-work=\"4\"] [data-act=mx-newmenu]')", 30)
+        pg.locator('tr[data-work="4"] [data-act=mx-newmenu]').evaluate('b => b.click()')
+        pg.wait_for_timeout(300)
+        pg.locator('tr[data-work="4"] [data-act=work-create]').first.evaluate('b => b.click()')
+        pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
+        import urllib.parse as up
+        url = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
+        out['work'] = dict(up.parse_qsl(up.urlparse(url).query)).get('edit-work.name', '')
+        pg.click('[data-act=sub-close]')
+        return out
+    results = []
+    with sync_playwright() as p:
+        a = roma3253(p, act=act_b)
+        rows = a['rows']
+        print('A) Zeilen:', [r for r in rows if r[1] not in ('trumpet', 'flugelhorn', 'trombone', 'drums', 'piano', 'guitar', 'flute', 'double bass', 'soprano saxophone')])
+        print('   nicht erkannt:', a['unrec'], '| Daten:', a['pool'], a['cells'], '| Hinweise:', a['hints'])
+        print('   Fragen:', a['asks'], a['yell'], '| Mitglieder:', a['members'])
+        print('   ausgelassen:', [x[0] for x in a['ign']])
+        whys = [x[0] for x in a['ign']]
+        has = lambda name, raw, lvl=None, tr=None: any(r[0] == name and r[1] == raw and (lvl is None or r[2] == lvl) and (tr is None or r[3] == tr) for r in rows)
+        results.append(has('Teatro dell’Opera di Roma', 'Recorded At', 'recording', '1,2,3,4,5,6,7,8') and ['performance', 1980] in a['cells']
+                       and not any(x.startswith('2017') for x in a['pool']) and '1980--' not in a['pool']
+                       and has('Kenny Wheeler', 'Written-By', 'work', '1,3') and has('Evan Parker', 'Written-By', 'work', '2') and has('Barry Guy', 'Written-By', 'work', '4')
+                       and has('Paul Rutherford', 'Composed By', 'skip', '5') and has('Barry Guy', 'Composed By', 'skip', '6,7') and a['yell'] == ['can Barry Guy', 'can Paul Rutherford']
+                       and not any(r[1] == 'Guest' or 'Guest' in r[1] for r in rows) and any('Anna Nobody' in h for h in a['hints'])
+                       and any(r[0] == 'Beppe Carrieri' and r[4] == 'tenor saxophone' for r in rows)
+                       and any(r[0] == 'Radio3 RAI' and r[1] == 'Broadcast By' and r[5] == 'Battiti dal Vivo' for r in rows)
+                       and 'beppe carrieri → RAI Big Band' in a['members'] and 'kenny wheeler → RAI Big Band' not in a['members']
+                       and a['unrec'] == [] and all(w in whys for w in ('pageDate', 'releaseTitle', 'heading', 'link', 'noteBy', 'lineage', 'legal', 'withList', 'groupHeading'))
+                       and whys.count('releaseTitle') == 2 and any('fits' in h for h in a['hints']) and not any('[no label]' in h for h in a['hints']) and not a['errs'])
+        x = a['act']
+        print('B)', x)
+        results.append(x['rows'] == [['work', '5', 'yes']] and len(x['log']) == 1 and x['work'] == 'Conversations')
+        c = roma3253(p, fmt='CD')
+        print('C) Hinweise:', c['hints'])
+        results.append(any('[no label]' in h for h in c['hints']) and not c['errs'])
+        d = roma3253(p, off=('S654', 'S655', 'S656', 'S657', 'S658', 'S659', 'S660', 'S661', 'S662', 'D043'))
+        print('D) nicht erkannt:', len(d['unrec']), [r for r in d['rows'] if r[1] == 'Guest' or 'tenore' in r[1]])
+        results.append(any(u.startswith('Live at the Teatro') for u in d['unrec']) and any(u.startswith('FM radio broadcast') for u in d['unrec'])
+                       and sum(1 for r in d['rows'] if r[1] == 'Guest') == 4 and any(r[0] == 'Beppe Carrieri' and r[4] != 'tenor saxophone' and 'tenore' in r[1] for r in d['rows']) and not d['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

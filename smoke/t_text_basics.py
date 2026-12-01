@@ -1029,7 +1029,9 @@ def case_withline():
        "other instruments" once.
     B) "with Oliver Lake": a guest performer; "With piano and Jane Roe on saxophone": piano for Robert Rich, Jane Roe guest saxophone;
        nothing not recognized. (Review) "with Ann Blow on alto saxophone and flute": both hers, as a guest; "with Kenny Wheeler, flute":
-       his flute; "With Apple Logic Pro": left out as software (no artist)."""
+       his flute; "With Apple Logic Pro": left out as software (no artist).
+       3.253.0 (S657, Z-WITHHEAD): "with …" lists who plays – nobody a guest; "with Oliver Lake" (no role anywhere in the text): no row,
+       the line left out and a hint above the entries ("Named only in …")."""
     H.RELEASE_AC[:] = [(H.uid('dddddddd', 3420), 'Robert Rich', 'Robert Rich', '')]
     H.attr(9301, 'flute', 14)
     H.attr(9302, 'lap steel guitar', 14)
@@ -1085,10 +1087,15 @@ With Apple Logic Pro"""
                        and any('Apple Logic' in x and 'software' in x for x in ign))
         ol, jr = g.get('Oliver Lake') or [], g.get('Jane Roe') or []
         ab, kw = g.get('Ann Blow') or [], g.get('Kenny Wheeler') or []
-        results.append([r[1] for r in ol] == ['performer'] and 'guest' in ol[0][4] and [r[3] for r in jr] == ['saxophone'] and 'guest' in jr[0][4] and not unrec
-                       # (3.38.17, review) a guest's instruments are his: "on alto saxophone and flute", "Kenny Wheeler, flute"
-                       and sorted(r[3] for r in ab) == ['alto saxophone', 'flute'] and all('guest' in r[4] for r in ab)
-                       and [r[3] for r in kw] == ['flute'] and 'guest' in kw[0][4] and prim.count('flute') == 1
+        hints = pg.evaluate("[...document.querySelectorAll('[data-el=label-hint] p')].map(p => p.textContent)")
+        print('Hinweise:', hints)
+        # (3.253.0, S657) nobody a guest; "with Oliver Lake" alone: no row, a hint
+        results.append(not ol and any('Named only in' in h and 'Oliver Lake' in h for h in hints)
+                       and any(x.startswith('with Oliver Lake') for x in ign)
+                       and [r[3] for r in jr] == ['saxophone'] and 'guest' not in jr[0][4] and not unrec
+                       # (3.38.17, review) the instruments are theirs: "on alto saxophone and flute", "Kenny Wheeler, flute"
+                       and sorted(r[3] for r in ab) == ['alto saxophone', 'flute'] and not any('guest' in r[4] for r in ab)
+                       and [r[3] for r in kw] == ['flute'] and 'guest' not in kw[0][4] and prim.count('flute') == 1
                        and any(x.startswith('Apple Logic Pro') and 'software' in x for x in ign) and 'Apple Logic Pro' not in g)
         ok_obj = bool(obj) and obj['text'].startswith('“objects” is no instrument of MusicBrainz – as which one?') \
             and obj['btns'] == ['percussion “objects”', 'other instruments “objects”', 'miscellaneous support (task “objects”)']
