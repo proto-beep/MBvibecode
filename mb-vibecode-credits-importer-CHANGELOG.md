@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-30 | 3.245.0 – 3.247.0 | – |
+| 2026-11-30 | 3.245.0 – 3.248.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
@@ -173,6 +173,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-30
+
+### Import 3.248.0
+
+**A name above the lines of its roles, tracks without the word "tracks", a hyphen right after a name.**
+
+- **A name above its roles** (rule S627): "Gerardo Ponce" in a line of its own, below it "Sintetizador en 1, 2, 3, 4, 6 y 8", "Guitarra en 5 y 7", "Trompeta en 3" up to an empty line – each line his role with its tracks (Bandcamp "Obrigaggi" of Diles Que No Me Maten; until 3.247.0 entries named "en 5 y 7", "en 3" …).
+- **Tracks without the word "tracks"** (rule S626): "on 1, 2, 3", "on 4 and 5", "en 5 y 7", "en canciones 2 y 9", "auf 3 und 5", "sur 2" – the tracks of the role before it; "on all tracks", "en todas las canciones" – all tracks.
+- **Never a name** (rule S628): only tracks ("en 5 y 7", "En Todas Las Canciones") – the line not recognized instead.
+- **A hyphen right after a name** (rule S629): "Raúl Ponce Ramírez- Batería y sintetizador", "Jerónimo García Elizondo-Guitarra" – read as "Name - Role" (until 3.247.0 not recognized, or "Andrés Lupone-" with the hyphen).
+- **"(guitar. vocals)"** (rule S630): a full stop between roles in brackets is a comma.
+- **"Jonás®"** (rule S631): searched without the sign, credited as written.
+- **One name with and without accents** (rule S632): "Mateo Sanchez Galán" and "Mateo Sánchez Galán" in one text – one entry.
+- **Tests:** case diles3248 (smoke/t_sources_bandcamp.py).
 
 ### Import 3.247.0
 
