@@ -671,4 +671,123 @@ def case_blackzenith():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+LANGS3257 = {
+    'it': 'Chitarra: Anna Aberg\nContrabbasso: Ben Bolt\nBatteria: Clara Crane\nPianoforte: Dora Dahl\nVoce: Emil Eck\nSax contralto: Frida Fink\nRegistrato da Gil Gray\nMixato da Hans Holm\nMasterizzato da Ida Ivers\nProdotto da Jon Jarl\nCopertina di Kim Kroll\nFotografie di Lars Lund\nNote di copertina di Mia Moll\nComposto da Nils Nord\nRegistrato allo Studio Nord, Milano\nPer Pihl – chitarra nei brani 1 e 3\nTutta la musica composta da Rut Rask\ncon Sam Sund',
+    'pt': 'Guitarra: Anna Aberg\nContrabaixo: Ben Bolt\nBateria: Clara Crane\nPiano: Dora Dahl\nVoz: Emil Eck\nSaxofone alto: Frida Fink\nGravado por Gil Gray\nMixado por Hans Holm\nMasterizado por Ida Ivers\nProduzido por Jon Jarl\nCapa por Kim Kroll\nFotografia por Lars Lund\nNotas por Mia Moll\nComposto por Nils Nord\nGravado no Estúdio Norte, Lisboa\nPer Pihl – guitarra nas faixas 1 e 3\nTodas as músicas compostas por Rut Rask\ncom Sam Sund',
+    'nl': "Gitaar: Anna Aberg\nContrabas: Ben Bolt\nDrums: Clara Crane\nPiano: Dora Dahl\nZang: Emil Eck\nAltsaxofoon: Frida Fink\nOpgenomen door Gil Gray\nGemixt door Hans Holm\nGemasterd door Ida Ivers\nGeproduceerd door Jon Jarl\nHoesontwerp door Kim Kroll\nFoto's door Lars Lund\nHoestekst door Mia Moll\nGecomponeerd door Nils Nord\nOpgenomen in Studio Noord, Amsterdam\nPer Pihl – gitaar op 1 en 3\nAlle muziek gecomponeerd door Rut Rask\nmet Sam Sund",
+    'sv': 'Gitarr: Anna Aberg\nKontrabas: Ben Bolt\nTrummor: Clara Crane\nPiano: Dora Dahl\nSång: Emil Eck\nAltsaxofon: Frida Fink\nInspelad av Gil Gray\nMixad av Hans Holm\nMastrad av Ida Ivers\nProducerad av Jon Jarl\nOmslag av Kim Kroll\nFoto av Lars Lund\nKonvoluttext av Mia Moll\nKomponerad av Nils Nord\nInspelad i Studio Norr, Stockholm\nPer Pihl – gitarr på spår 1 och 3\nAll musik komponerad av Rut Rask\nmed Sam Sund',
+    'pl': 'Gitara: Anna Aberg\nKontrabas: Ben Bolt\nPerkusja: Clara Crane\nFortepian: Dora Dahl\nWokal: Emil Eck\nSaksofon altowy: Frida Fink\nNagranie: Gil Gray\nMiks: Hans Holm\nMastering: Ida Ivers\nProdukcja: Jon Jarl\nOkładka: Kim Kroll\nZdjęcia: Lars Lund\nTekst: Mia Moll\nMuzyka: Nils Nord\nNagrano w Studio Północ, Warszawa\nPer Pihl – gitara w utworach 1 i 3\nCała muzyka skomponowana przez Rut Rask\nz Sam Sund',
+}
+
+NODE3257 = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const WORDS = /^(guitar|gitaar|gitarr|gitara|chitarra|guitarra)$/i;
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated || WORDS.test(p.base); };
+const isCompanyRole = (role) => /recorded at|mixed at|mastered at|recorded in|mixed in|mastered in/i.test(role);
+const trackSet = (spec) => { const set = new Set(); for (const part of String(spec).replace(/\b(?:tracks?)\b/gi, '').trim().split(/\s*(?:,|&|\band\b)\s*/)) { if (!part) continue;
+  const a = Number(part); if (!a || a > 8) return null; set.add(a - 1); } return set.size ? set : null; };
+const parse = (t) => m.SOURCES.text.parse(t, { isRole, isCompanyRole, resolveTracks: trackSet, resolveTitles: () => null, artistNames: [], trackCount: 8 });
+const show = (t) => { const r = parse(t); return [...r.credits.map((c) => `${c.who.name}=${c.role && (c.role.base || c.role)}${c.tracks && !c.tracks.all && c.tracks.indexes ? '@' + c.tracks.indexes.map((i) => i + 1).join(',') : ''}`),
+  ...r.companies.map((c) => `${c.who.name}=${c.role}`), ...r.ignored.map((x) => 'IGN:' + x.why), ...(r.unrecognized.length ? ['UNREC'] : [])].join(' ; '); };
+const out = { parse: {}, live: {}, ded: {} };
+for (const t of ['Opgenomen in Studio Noord, Amsterdam', 'Inspelad i Studio Norr, Stockholm', 'Nagrano w Studio Północ, Warszawa', 'Nagrano w Warszawie',
+  'Anna Berg – gitara w utworach 1 i 3', 'Anna Berg – gitaar op 1 en 3', 'Alle muziek gecomponeerd door Barry Guy', 'Tutta la musica composta da Barry Guy',
+  'All musik komponerad av Barry Guy', 'met Kenny Wheeler en Han Bennink', 'with Kenny Wheeler and Han Bennink', 'Mit Dank an Peter Brötzmann', 'Con Alma', 'Recorded at Studio Nord, Bremen']) out.parse[t] = show(t);
+for (const t of ['Live aufgenommen im Jazzclub', 'Grabado en vivo en el Jazzclub', 'Enregistré en public au Jazzclub', 'Registrato dal vivo al Jazzclub', 'Gravado ao vivo no Jazzclub',
+  'Live opgenomen in de Jazzclub', 'Inspelad live på Jazzclub', 'Nagrano na żywo w Jazzclub', 'Recorded live at the Jazzclub', 'Recorded at the Jazzclub', 'Live and Let Die'])
+  out.live[t] = m.liveNotesSay(t);
+for (const t of ['Dedicated to Peter Kowald', 'Dedicado a Peter Kowald', 'Dédié à Peter Kowald', 'Dedicato a Peter Kowald', 'Em memória de Peter Kowald', 'Opgedragen aan Peter Kowald',
+  'Tillägnad Peter Kowald', 'Dedykowane pamięci Petera Kowalda']) out.ded[t] = m.findDedications(t).map((x) => x.name).join('|');
+console.log(JSON.stringify(out));
+"""
+
+
+def case_langs3257():
+    """Credits Importer 3.257.0 (collected items Z-LANGALL, Z-ITPTINST; rules S678 – S685): texts in Italian, Portuguese, Dutch, Swedish and Polish.
+    A) In the dashboard, each language a text of its own: six instruments and voices ("Chitarra", "Contrabaixo", "Gitaar", "Trummor", "Saksofon
+       altowy"), the roles of the production ("Registrato da", "Gravado por", "Opgenomen door", "Inspelad av", "Nagranie:"), the cover, the photos,
+       the liner notes ("Note di copertina", "Notas", "Hoestekst", "Konvoluttext"), the composer; "Recorded at" the studio of a sentence
+       ("Opgenomen in Studio Noord, Amsterdam", "Nagrano w Studio Północ, Warszawa"); a guitar on tracks 1 and 3 ("op 1 en 3", "på spår 1 och 3",
+       "w utworach 1 i 3"); "All music composed by" and "with" in Italian, Portuguese, Dutch and Swedish. Polish: its sentences ("Cała muzyka
+       skomponowana przez Barry'ego Guya", "z Kennym Wheelerem") and "Tekst:" (lyrics or liner notes) stay not recognized – nothing else.
+    B) In Node: the places, the tracks, "All music …" and "with …" of the languages ("met A en B" a list of "with" as in English: left out, S657); "Nagrano w Warszawie" (a declined town), "Mit Dank an …" and
+       "Con Alma" not read; "live" in eight languages (not "Recorded at …", not "Live and Let Die"); the dedications in Spanish, French, Italian,
+       Portuguese, Dutch and Swedish, not the Polish one.
+    C) The rules off (S678 – S685): the places of Dutch, Swedish and Polish, the Polish tracks, "All music …", "with …", "live" and the dedications
+       of the languages not read."""
+    import json
+    import subprocess
+    import os
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mb-vibecode-credits-importer.user.js')
+    for i, n in ((9801, 'guitar'), (9802, 'double bass'), (9803, 'drums (drum set)'), (9804, 'piano'), (9805, 'alto saxophone'), (9806, 'saxophone')):
+        H.attr(i, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    keep = (list(H.RELEASE_AC), H.MAIN)
+    H.RELEASE_AC[:] = [(H.uid('dddddddd', 71), 'Robert Rich', 'Robert Rich', '', 'Person')]
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    studio = {'it': 'Studio Nord', 'pt': 'Estúdio Norte', 'nl': 'Studio Noord', 'sv': 'Studio Norr', 'pl': 'Studio Północ'}
+    common = [('Anna Aberg', 'instrument', '1,2,3,4', 'guitar'), ('Ben Bolt', 'instrument', '1,2,3,4', 'double bass'), ('Clara Crane', 'instrument', '1,2,3,4', 'drums (drum set)'),
+              ('Dora Dahl', 'instrument', '1,2,3,4', 'piano'), ('Emil Eck', 'vocal', '1,2,3,4', ''), ('Frida Fink', 'instrument', '1,2,3,4', 'alto saxophone'),
+              ('Gil Gray', 'recording/engineer', '1,2,3,4', ''), ('Hans Holm', 'mix', '1,2,3,4', ''), ('Ida Ivers', 'mastering', '1,2,3,4', ''), ('Jon Jarl', 'producer', '1,2,3,4', ''),
+              ('Kim Kroll', 'artwork/design/illustration', '1,2,3,4', ''), ('Lars Lund', 'photography', '1,2,3,4', ''), ('Nils Nord', 'composer/writer', '1,2,3,4', ''),
+              ('Per Pihl', 'instrument', '1,3', 'guitar')]
+    more = [('Mia Moll', 'liner notes', '1,2,3,4', ''), ('Rut Rask', 'composer/writer', '1,2,3,4', ''), ('Sam Sund', 'composer/writer', '1,2,3,4', '')]
+    results = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            for lang, text in LANGS3257.items():
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.src_menu(pg, 'text-open')
+                pg.fill('[data-f=text-src]', text)
+                pg.click('[data-act=text-load]')
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
+                H.wait_still(pg, "document.body.innerHTML", 8, 400)
+                rows = pg.evaluate("window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(','), r.primaryText || ''])")
+                unrec = pg.evaluate("(window.__S.release || {}).unrecognized || []")
+                ctx.close()
+                want = common + (more if lang != 'pl' else []) + [(studio[lang], 'recorded at', '1,2,3,4', '')]
+                got = {tuple(r) for r in rows}
+                miss = [w for w in want if w not in got]
+                extra = [r for r in rows if tuple(r) not in want]
+                ok = not miss and not extra and not errs and (unrec == [] if lang != 'pl' else (len(unrec) == 2 and unrec[0] == 'Tekst: Mia Moll' and unrec[1].startswith('Cała muzyka skomponowana')))
+                print('A)', lang, ok, '| fehlt:', miss, '| mehr:', extra, '| nicht erkannt:', unrec, '| Fehler:', errs)
+                results.append(ok)
+            b.close()
+    finally:
+        H.RELEASE_AC[:], H.MAIN = keep
+    on = json.loads(subprocess.run(['node', '-e', NODE3257, script, '[]'], capture_output=True, text=True, check=True).stdout)
+    off = json.loads(subprocess.run(['node', '-e', NODE3257, script, json.dumps(['S678', 'S679', 'S680', 'S681', 'S682', 'S683', 'S684', 'S685'])], capture_output=True, text=True, check=True).stdout)
+    for k in on['parse']:
+        print('   ', k, '→', on['parse'][k], '| aus:', off['parse'][k])
+    P = on['parse']
+    ok_b = (P['Opgenomen in Studio Noord, Amsterdam'] == 'Studio Noord=Recorded At' and P['Inspelad i Studio Norr, Stockholm'] == 'Studio Norr=Recorded At'
+            and P['Nagrano w Studio Północ, Warszawa'] == 'Studio Północ=Recorded At' and P['Nagrano w Warszawie'] == 'UNREC'
+            and P['Anna Berg – gitara w utworach 1 i 3'] == 'Anna Berg=gitara@1,3' and P['Anna Berg – gitaar op 1 en 3'] == 'Anna Berg=gitaar@1,3'
+            and all(P[k] == 'Barry Guy=Composed By' for k in ('Alle muziek gecomponeerd door Barry Guy', 'Tutta la musica composta da Barry Guy', 'All musik komponerad av Barry Guy'))
+            and P['met Kenny Wheeler en Han Bennink'] == P['with Kenny Wheeler and Han Bennink'] == 'IGN:withOnly'
+            and 'Peter Brötzmann=' not in P['Mit Dank an Peter Brötzmann'] and 'Alma' not in P['Con Alma'].replace('UNREC', '')
+            and P['Recorded at Studio Nord, Bremen'] == 'Studio Nord=Recorded At'
+            and all(v for k, v in on['live'].items() if k not in ('Recorded at the Jazzclub', 'Live and Let Die'))
+            and not on['live']['Recorded at the Jazzclub'] and not on['live']['Live and Let Die']
+            and all(v == 'Peter Kowald' for k, v in on['ded'].items() if not k.startswith('Dedykowane')) and on['ded']['Dedykowane pamięci Petera Kowalda'] == '')
+    print('B) live:', on['live'], '| Widmungen:', on['ded'], ok_b)
+    O = off['parse']
+    ok_c = (O['Opgenomen in Studio Noord, Amsterdam'] == 'UNREC' and O['Inspelad i Studio Norr, Stockholm'] == 'UNREC' and O['Nagrano w Studio Północ, Warszawa'] == 'UNREC'
+            and '@1,3' not in O['Anna Berg – gitara w utworach 1 i 3'] and O['Alle muziek gecomponeerd door Barry Guy'] != 'Barry Guy=Composed By'
+            and O['met Kenny Wheeler en Han Bennink'] == 'UNREC' and O['Recorded at Studio Nord, Bremen'] == 'Studio Nord=Recorded At' and on['parse']['Anna Berg – gitaar op 1 en 3'] == O['Anna Berg – gitaar op 1 en 3']
+            and [k for k, v in off['live'].items() if v] == ['Recorded live at the Jazzclub']
+            and [k for k, v in off['ded'].items() if v] == ['Dedicated to Peter Kowald'])
+    print('C) aus: live', [k for k, v in off['live'].items() if v], '| Widmungen', [k for k, v in off['ded'].items() if v], ok_c)
+    results += [ok_b, ok_c]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
