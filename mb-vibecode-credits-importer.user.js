@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.254.0
+// @version      3.255.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.254.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.254.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.255.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.255.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.254.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.255.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2945,6 +2945,9 @@
       "note.seriesFormat": "A series named in the format of the release (Record Store Day …) without a date that tells which: choose MusicBrainz's series above (or give its MBID).",
       "note.abbrAlt": "“{abbr}” can also be: {list}",
       "note.improvised": "“improvised” among other tasks: performer, credited “improvised” – MusicBrainz has no role for improvising",
+      "note.performerKnown": "Already the release’s artist or an artist of its tracks in MusicBrainz – no performer, not asked.",
+      "ignored.why.performerKnown": "already the release’s artist or credited for the recordings – no performer",
+      "log.seriesBroadcastNone": "Series “{name}” (the programme of a broadcast): MusicBrainz has none of this name – not offered, the edit note keeps it",
       "note.bracketInsts": "An instrument of the bracket after “{type}”: on the release (the text names no track for it), credited as written",
       "note.seriesFromVideo": "Suggested: the video is on this series’ channel with its name in the title (rule S117); the number is the date it was recorded.",
       "note.seriesFromVideoNoDate": "Suggested: the video is on this series’ channel with its name in the title (rule S117). No single recording date was found in the description – please type the number (YYYY-MM-DD).",
@@ -6458,6 +6461,13 @@
     { id: 'S663', where: 'livePlaceLine, liveAtTracks, applyLiveDefault, liveWhyText', note: 'Live (3.254.0; collected item Z-LIVEATTRACKS; S021, S189, S394, S654): a line "Live at <place>" (in, from; with or without its date, no sentence: "Live In Mexico City is a … album" stays as it is) makes the links of the tracks to their works live – the tracks of the line above it ("1-1 to 1-6 recorded September 3rd, 1964" / "Live at Club Montmartre, Copenhagen, Denmark"), else the tracks the line names, else – no tracks named in the whole text – the whole release. A session series (S394: Live on KEXP, Peel Sessions …) is live too, on its tracks. Preselected as every "live" (S021), the reason at the cell' },
     { id: 'S664', where: 'TEXT.parse (addCredit)', note: 'Texts (3.254.0; collected item Z-PREPNAME): the word for "by" of another language after a role – "Cover von Kim Kroll", "Notas por Mia Moll", "Copertina di …", "Fotografie di …", "Omslag av …" (par, da, door, przez) – is no part of the name (until 3.253.0 the entry was "von Kim Kroll")' },
     { id: 'S665', where: 'TEXT.parse (foreignPlaceLines)', note: 'Texts (3.254.0; collected item Z-PLACEASNAME; S483): "Grabado en Estudio Norte, Madrid", "Aufgenommen im Studio Nord, Bremen", "Enregistré au Studio Nord, Paris", "Registrato allo Studio …", "Gravado no Estúdio …" – recorded (mixed, mastered) at that place, read as "Recorded at …" (a studio, a hall, a club …) or "Recorded in …" (a town); until 3.253.0 the Spanish line gave a person "en Estudio Norte, Madrid", the others were not recognized' },
+    { id: 'S666', where: 'TEXT.parse (mediaTrackLines)', note: 'Texts (3.255.0; collected item Z-ENSMEDIA): tracks of a medium written with it – "(CD1 8; CD2 5–7)", "(CD1: 2)", "on CD 1, track 3", "CD 2 tracks 5–7" – are read as the tracks 1-8, 2-5 to 2-7 … for every name (until 3.254.0 the line was not recognized, and "Choir: X (CD1 2, 3)" lost its tracks)' },
+    { id: 'S667', where: 'TEXT.parse (ensembleLines)', note: 'Texts (3.255.0; collected item Z-ENSMEDIA): a line only of a name that begins with a word of ensembles – "Ensemble Vocal Alix Bourbon", "Chœur de Chambre …", "Orchestre de …", "Ensemble Modern" (its tracks after it maybe) – is the ensemble\'s name (until 3.254.0 "Ensemble" was taken for a role and "Vocal Alix Bourbon" for the name): a vocal ensemble or choir choir vocals, an orchestra orchestra, any other ensemble asked: performer on the recordings? (Q016). Not the release\'s artist (S068)' },
+    { id: 'S668', where: 'TEXT.parse (the end of the reading), freeTextRewrite (S474), performerKnownRows', note: 'Performers (3.255.0; collected item Z-ENSMEDIA): a performer the text gives only by naming – a name alone in a lineup (S474: now asked, Q016, "lineup"), a member below the heading of a group and the group itself (S113, S114), the names below a lineup\'s heading (S257), an ensemble (S667) – is left out where the person is the release\'s artist, an artist of its tracks in MusicBrainz or credited for the recordings already (instruments, voices, conductor …): no row, no question' },
+    { id: 'S669', where: 'TEXT.parse (roleTracksNameLines)', note: 'Texts (3.255.0; collected item Z-ROLETRACKSNAME; S120, S626): the tracks between a role and the name – "Bass on tracks 3, 5: Jane Roe", "Bajo en 3 y 5: …", "Bass auf 3, 5: …" – and the roles of a name after a colon each with its tracks – "Jim Rye: guitar on tracks 2; piano on 4" – are read as "Jane Roe – Bass on tracks 3, 5", "Jim Rye – guitar on tracks 2, piano on 4" (until 3.254.0 not recognized)' },
+    { id: 'S670', where: 'TEXT.parse (editionArtLines), editionAskSkip', note: 'Texts (3.255.0; collected item Z-EDITIONART2; S652): an artwork credit written with its edition another way – "Cover art for the 2014 reissue by …", "Artwork (Deluxe Edition) by …", "First edition cover by …" – is read as the artwork of that edition ("Cover art [2014 reissue]") and asked like S652: is this release that edition? Without an answer the credit is left out; no role credit names the edition. For every free text (until 3.254.0 S652 asked on Bandcamp only, and these lines were not recognized)' },
+    { id: 'S671', where: 'dedTrackNotes, runDedications', note: 'Dedications (3.255.0; collected item Z-DEDTRACKNOTE; S097, S107, S337, S344): a dedication in the notes of one track – "Track 3: For Peter Kowald", "Track 3:" with "For Peter Kowald" below it, "Track 3: dedicated to …" – belongs to the work of that track (as S337; until 3.254.0 to the release group, "Track 3: For …" in one line not at all); the conditions of S097/S107; without a name ("For solo piano") a hint at the track as before' },
+    { id: 'S672', where: 'pageLines (S661), textSeriesOf, loadSeries', note: 'Series (3.255.0; collected item Z-BROADCASTSERIES; S661, S394): the programme of "broadcast by “Battiti dal Vivo”, Radio3 RAI" is offered as a series of recordings like a session series (S394) – only when MusicBrainz has a series of that name (no "Create series"); the edit note keeps it as its credit' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -10576,7 +10586,7 @@
   }
 
   /** [Z-CIMP] (3.101.0, S164) A series a text names, as the sources give series (no link: searched by its name). */
-  const textSeriesOf = (x) => ({ id: 0, links: [], name: x.name, number: x.number, fromText: true, ...(x.session ? { session: true, tracks: x.tracks || null } : {}) });
+  const textSeriesOf = (x) => ({ id: 0, links: [], name: x.name, number: x.number, fromText: true, ...(x.session ? { session: true, tracks: x.tracks || null } : {}), ...(x.broadcast ? { broadcast: true } : {}) });
   /**
    * [S295] (3.163.0; proposals F-NOTESRESULTS, F-BCABOUT of review run 2) What a free text gives besides credits and companies – series,
    * ensembles, live heads, covers and quotes of tracks, headings of groups – joined from several readings (TEXT.parse results) without
@@ -11946,8 +11956,10 @@
           const roleLine = (x) => x >= 0 && x < L.length && !gone.has(x) && /^\s*[^–—:]{3,60}?\s[–—-]\s+\S/u.test(L[x]);
           if (ws.length >= 2 && ws.length <= 4 && !/[:：\d(),/&|]|\s[–—-]\s/u.test(n0) && looksLikeName(n0) && !isRole(P, cap(n0)) && !playable(P, n0.toLowerCase())
             && ws.every((w, k) => /^\p{Lu}/u.test(w) || (k > 0 && PERSON_PARTICLE.test(w))) && roleLine(i - 1) && (roleLine(i + 1) || i + 1 >= L.length || !L[i + 1].trim())) {
-            P.lineupLines.add(`${String(P.rawOf.get(L[i]) || L[i]).trim()}\u0000${n0} – performer`);
-            put(L[i], `${n0} – performer`);
+            // [Z-ENSMEDIA] (3.255.0, S668) asked: performer on the recordings? (Q016, "lineup")
+            const said = ruleOn('S668') ? 'lineup' : 'performer';
+            P.lineupLines.add(`${String(P.rawOf.get(L[i]) || L[i]).trim()}\u0000${n0} – ${said}`);
+            put(L[i], `${n0} – ${said}`);
             continue;
           }
         }
@@ -12098,6 +12110,91 @@
         return out;
       });
     }
+    /**
+     * [Z-ENSMEDIA] (3.255.0, S666) Tracks of a medium written with it – "(CD1 8; CD2 5–7)", "(CD1: 2)", "on CD 1, track 3", "CD 2 tracks 5–7" – as the
+     * tracks of the medium ("tracks 1-8, 2-5 to 2-7"). The line as written stays its line (rawOf).
+     */
+    const MT_NUMS = String.raw`\d{1,3}(?!\d)(?:\s*(?:[–—-]|to)\s*\d{1,3}(?!\d))?(?:\s*(?:,|&|\band\b)\s*\d{1,3}(?!\d)(?:\s*(?:[–—-]|to)\s*\d{1,3}(?!\d))?)*`;
+    const MT_GROUP = new RegExp(String.raw`\b(?:cd|disc|disk|lp)\s*(\d{1,2})(?!\d)\s*(?:[:,]\s*)?(?:tracks?\s*|tr\.\s*)?(${MT_NUMS})`, 'giu');
+    const mtSpec = (g) => g.replace(MT_GROUP, (m0, md, nums) => nums.split(/\s*(?:,|&|\band\b)\s*/i).filter(Boolean)
+      .map((x) => { const r = x.split(/\s*(?:[–—-]|to)\s*/i); return r.length === 2 ? `${md}-${r[0]} to ${md}-${r[1]}` : `${md}-${r[0]}`; }).join(', '));
+    function mediaTrackLines(P, lines) {
+      return lines.map((l) => {
+        const t = String(l || '');
+        if (!/\b(?:cd|disc|disk|lp)\s*\d{1,2}(?!\d)\s*(?:[:,]\s*)?(?:tracks?\s*|tr\.\s*)?\d/i.test(t)) return l;
+        // a bracket only of tracks of media – in a line with ":" or " – " (a booklet's "Name role (CD1 4)" is S300's); "on CD 1, track 3"; "CD 2 tracks 5–7"
+        const sep = /[:：]|\s[–—-]\s/u.test(t.replace(/\([^()]*\)/gu, ''));
+        let out = !sep ? t : t.replace(/\(([^()]+)\)/gu, (m0, inner) => {
+          const parts = inner.split(/\s*;\s*|\s*,\s*(?=(?:cd|disc|disk|lp)\s*\d)/i);
+          return parts.length && parts.every((x) => new RegExp(`^${MT_GROUP.source}$`, 'iu').test(x.trim())) ? `(tracks ${parts.map((x) => mtSpec(x.trim())).join(', ')})` : m0;
+        });
+        out = out.replace(new RegExp(String.raw`\bon\s+${MT_GROUP.source}`, 'giu'), (m0) => `on tracks ${mtSpec(m0.replace(/^on\s+/i, ''))}`)
+          .replace(new RegExp(String.raw`(,\s*)?(?<!tracks\s[\d\s,–-]*)\b(?:cd|disc|disk|lp)\s*(\d{1,2})(?!\d)\s*,?\s*tracks?\s+(${MT_NUMS})`, 'giu'), (m0, comma, md, nums, at) => `${at > 0 ? ' on ' : ''}tracks ${mtSpec(m0.replace(/^,\s*/, ''))}`)
+          .replace(/\s+on\s+on\s+/g, ' on ').replace(/^\s+/, '');
+        if (out === t) return l;
+        if (!P.rawOf.has(out)) P.rawOf.set(out, P.rawOf.get(l) || l);
+        return out;
+      });
+    }
+    /**
+     * [Z-ENSMEDIA] (3.255.0, S667) A line only of a name that begins with a word of ensembles ("Ensemble Vocal Alix Bourbon (tracks 1-8)", "Chœur de
+     * Chambre Nord", "Orchestre de Paris", "Ensemble Modern"): the ensemble – a choir's choir vocals, an orchestra's orchestra, any other asked
+     * (performer?, Q016). Not the release's artist (S068).
+     */
+    const ENS_START = /^(?:ensemble(?:\s+vocale?)?|vocal\s+ensemble|vokalensemble|coro|chor|choir|ch(?:œ|oe)ur|kammerchor|cappella|capella|orchestra|orchestre|orchester|orquesta|orquestra|kammerorchester|sinfonietta|quartet|quartett|quartetto|quatuor|cuarteto|quintet|quintett|quintette|quinteto|sextet|sextett|consort)\s+\p{Lu}/iu;
+    function ensembleLines(P, lines) {
+      return lines.map((l) => {
+        const t = String(l || '').trim();
+        const m = t.match(/^(.+?)(\s*\((?:tracks?\b|on\b|(?:cd|disc|disk|lp)\s*\d)[^()]*\))?\s*$/iu);
+        const name = m ? m[1].trim() : '';
+        if (!m || !ENS_START.test(name) || /[:：;|]|\s[–—-]\s|\d/u.test(name) || name.split(/\s+/).length > 8) return l;
+        if ((P.artistNames || []).some((a) => norm(a) === norm(name))) return l;
+        if (!name.split(/\s+/).every((w, k) => k === 0 || /^[\p{Lu}\d]/u.test(w) || /^(?:de|di|du|da|del|della|des|der|den|la|le|les|of|the|and|&|y|e|et|und|vocal|vocale|von|van|am|im)$/iu.test(w) || /^(?:d|l)['’]\p{Lu}/u.test(w))) return l;
+        const role = /^(?:ensemble\s+vocale?|vocal\s+ensemble|vokalensemble|coro|chor|choir|ch(?:œ|oe)ur|kammerchor|cappella|capella)\b/iu.test(name) ? 'Choir'
+          : /^(?:orchestr|orquest|kammerorchester|sinfonietta)/iu.test(name) ? 'Orchestra' : 'Performing Group';
+        const out = `${role}: ${name}${m[2] ? ` ${m[2].trim()}` : ''}`;
+        if (!P.rawOf.has(out)) P.rawOf.set(out, P.rawOf.get(l) || l);
+        return out;
+      });
+    }
+    /**
+     * [Z-ROLETRACKSNAME] (3.255.0, S669) "Bass on tracks 3, 5: Jane Roe" → "Jane Roe – Bass on tracks 3, 5"; "Jim Rye: guitar on tracks 2; piano on 4" →
+     * "Jim Rye – guitar on tracks 2, piano on 4" (the words for tracks of S626: on, en, auf, sur, nas faixas …). The line as written its line.
+     */
+    const RT_ON = String.raw`\s+(?:on|en|auf|sur|em|nas?|nos?)\s+(?:(?:the\s+)?(?:tracks?|songs?|pistas?|canciones|faixas?|titres?|morceaux|stücke?n?|titeln?)\s+)?\d{1,3}(?:\s*(?:,|&|\band\b|\by\b|\bund\b|\bet\b|\be\b|[–-]|to)\s*\d{1,3})*`;
+    function roleTracksNameLines(P, lines) {
+      const put = (out, l) => { if (!P.rawOf.has(out)) P.rawOf.set(out, P.rawOf.get(l) || l); return out; };
+      return lines.map((l) => {
+        const t = String(l || '').trim();
+        const a = t.match(new RegExp(String.raw`^([\p{L}][\p{L} /&'’.-]{1,40}?)(${RT_ON})\s*:\s*(\p{Lu}[^:;]{1,80})$`, 'u'));
+        if (a && isRole(P, cap(a[1].trim())) && looksLikeName(a[3].trim().split(/\s*(?:,|&|\band\b)\s*/)[0])) return put(`${a[3].trim()} – ${a[1].trim()}${a[2]}`, l);
+        const b = t.match(/^(\p{Lu}[^:;]{1,50}?)\s*:\s*(.+)$/u);
+        if (!b || isRole(P, cap(b[1].trim())) || !looksLikeName(b[1].trim())) return l;
+        const segs = b[2].split(/\s*;\s*/).map((x) => x.trim()).filter(Boolean);
+        const seg = new RegExp(String.raw`^([\p{L}][\p{L} /&'’.-]{1,40}?)(${RT_ON})\.?$`, 'u');
+        if (!segs.length || !segs.every((x) => { const sm = x.match(seg); return sm && isRole(P, cap(sm[1].trim())); })) return l;
+        return put(`${b[1].trim()} – ${segs.map((x) => x.replace(/\.$/, '')).join(', ')}`, l);
+      });
+    }
+    /**
+     * [Z-EDITIONART2] (3.255.0, S670) "Cover art for the 2014 reissue by X", "Artwork (Deluxe Edition) by X", "First edition cover by X": the artwork of that
+     * edition – "Cover art [2014 reissue] by X" (asked like S652). The line as written its line.
+     */
+    const ED_ART_ROLE = String.raw`(?:cover\s+art|cover\s+design|cover\s+painting|cover\s+photo(?:graph(?:y)?)?|cover|artwork|art|sleeve(?:\s+design)?|illustration)`;
+    const ED_WORD = String.raw`(?:edition|reissue|re-issue|re-?press(?:ing)?|pressing|version)`;
+    function editionArtLines(P, lines) {
+      const put = (out, l) => { if (!P.rawOf.has(out)) P.rawOf.set(out, P.rawOf.get(l) || l); return out; };
+      return lines.map((l) => {
+        const t = String(l || '').trim();
+        let m = t.match(new RegExp(String.raw`^(${ED_ART_ROLE})\s+(?:for|of)\s+(?:the\s+)?([^()\[\]]{2,40}?\b${ED_WORD})\s+by\s+(\S.*)$`, 'iu'));
+        if (m) return put(`${m[1]} [${m[2]}] by ${m[3]}`, l);
+        m = t.match(new RegExp(String.raw`^(${ED_ART_ROLE})\s*\(([^()]{0,40}\b${ED_WORD}\b[^()]{0,20})\)\s+by\s+(\S.*)$`, 'iu'));
+        if (m) return put(`${m[1]} [${m[2].trim()}] by ${m[3]}`, l);
+        m = t.match(new RegExp(String.raw`^((?:first|second|third|fourth|1st|2nd|3rd|4th|original|deluxe|limited|anniversary|\d{4})(?:\s+(?:first|second|third|deluxe|limited|vinyl|cd))?\s+${ED_WORD})\s+(${ED_ART_ROLE})\s+by\s+(\S.*)$`, 'iu'));
+        if (m) return put(`${cap(m[2])} [${m[1]}] by ${m[3]}`, l);
+        return l;
+      });
+    }
     function weLines(P, lines) {
       return lines.flatMap((l) => {
         const t = String(l == null ? '' : l);
@@ -12167,6 +12264,8 @@
           if (name && !/,/.test(name) && name.split(/\s+/).length <= 6) {
             // (the reader knows "broadcast by" only as a broadcaster's "recorded by" – the company here, the line read)
             P.companies.push({ who: who(P, name), role: 'Broadcast By', catno: '', tracks: null, line: t, part: t, pi: 0, n: 0, entity: 'label', ...(prog ? { roleCredit: prog.trim() } : {}) });
+            // [Z-BROADCASTSERIES] (3.255.0, S672) the programme a series of recordings – only one MusicBrainz has
+            if (prog && ruleOn('S672') && !P.series.some((y) => y.broadcast && norm(y.name) === norm(prog))) P.series.push({ name: prog.trim(), number: '', session: true, broadcast: true });
             return [''];
           }
         }
@@ -12201,7 +12300,11 @@
       // [Z-BCPROMO] [Z-BCCONDITION] [Z-BCEDITION] (3.187.0, S320) what sells an edition out too
       const lines1 = ruleOn('S649') ? weLines(P, reviewed ? reviewed.lines : P.lines0) : (reviewed ? reviewed.lines : P.lines0); // [Z-ABOUTPLACE] (3.251.0, S649)
       // [3.253.0] a web page's text (S654, S655, S659 – S661, D043) – after the shop's lines (a shop's heading in capitals stays the shop's)
-      const lines1p = ruleOn('S665') ? foreignPlaceLines(P, lines1) : lines1; // [Z-PLACEASNAME] (3.254.0, S665)
+      const lines1f = ruleOn('S665') ? foreignPlaceLines(P, lines1) : lines1; // [Z-PLACEASNAME] (3.254.0, S665)
+      const lines1m = ruleOn('S667') ? ensembleLines(P, lines1f) : lines1f; // [Z-ENSMEDIA] (3.255.0, S667)
+      const lines1e = ruleOn('S666') ? mediaTrackLines(P, lines1m) : lines1m; // [Z-ENSMEDIA] (3.255.0, S666; after S667: "Choir: Name (CD1 8)")
+      const lines1r = ruleOn('S669') ? roleTracksNameLines(P, lines1e) : lines1e; // [Z-ROLETRACKSNAME] (3.255.0, S669)
+      const lines1p = ruleOn('S670') ? editionArtLines(P, lines1r) : lines1r; // [Z-EDITIONART2] (3.255.0, S670)
       const shopped0 = pageLines(P, ruleOn('S287') ? shopLines(P, lines1p) : lines1p);
       const shopped = ruleOn('S344') ? trackNotesLines(P, shopped0) : shopped0; // [Z-NOTESPARTS] (3.192.0, S344)
       const sold = ruleOn('S320') ? promoLines(P, shopped) : shopped;
@@ -17807,6 +17910,22 @@
         const same = (x) => x !== c && x.who && c.who && norm(x.who.name) === norm(c.who.name);
         if (c.thanksFor && P.credits.some((x) => same(x) && !x.thanksFor && norm(x.base || '') === norm(String(c.base || '').replace(/^additional\s+/i, '')))) P.credits.splice(k, 1);
         else if (c.lineup && P.credits.some((x) => same(x) && !x.lineup && playable(P, String(x.base || x.role || '').toLowerCase()))) P.credits.splice(k, 1);
+      }
+      // [Z-ENSMEDIA] (3.255.0, S668) a performer the text gives only by naming (a lineup, a group's member or the group, an ensemble): none where the
+      // person is the release's artist or credited for the recordings already – left out
+      if (ruleOn('S668')) {
+        const relA = new Set((P.artistNames || []).map((n) => norm(n)));
+        const asked = (c) => c.lineup || c.member || /^(?:performing group|lineup)$/i.test(String(c.base || c.role || '').trim());
+        const recRole = (c) => playable(P, String(c.base || c.role || '').toLowerCase()) || /\b(?:perform|conduct|orchestra|choir|chorus|vocal|soloist|leader)/i.test(String(c.base || c.role || ''));
+        for (let k = P.credits.length - 1; k >= 0; k--) {
+          const c = P.credits[k];
+          if (!asked(c) || !c.who || !c.who.name) continue;
+          const n = norm(c.who.name);
+          if (!relA.has(n) && !P.credits.some((x) => x !== c && !asked(x) && x.who && norm(x.who.name) === n && recRole(x))) continue;
+          P.credits.splice(k, 1);
+          const text = String(c.line || c.who.name).trim();
+          if (!P.ignored.some((y) => y.text === text && y.why === 'performerKnown')) P.ignored.push({ text, why: 'performerKnown' });
+        }
       }
       // [Z-EXC] (3.49.0) the names of "All … by X except:" on every track but those of the blocks (all tracks when their number is not
       // known); a cover or quote with an arranger of its track is an arrangement (its work a new one, "arrangement of" the original)
@@ -32745,7 +32864,7 @@
         }
         // [Z-NAMEONLY] (3.221.0, S474) a name alone of the added source (a performer of its lineup): the person's role on the release
         // already (an instrument, a voice, a performer) is what it says – confirmed, no new role "performer"
-        if (ruleOn('S474') && c.lineup && /^performer$/i.test(String(c.role.base || ''))) {
+        if (ruleOn('S474') && c.lineup && /^(?:performer|lineup)$/i.test(String(c.role.base || ''))) {
           const own = S.rows.filter((r) => r.artistKey === a.key && !r.supp && r.level !== 'skip' && (r.types || []).some((t) => ['instrument', 'vocal', 'performer'].includes(t)));
           if (own.length) {
             own.forEach((r) => { if (!r.confirmedBy) r.confirmedBy = new Set(); r.confirmedBy.add(short); });
@@ -35449,7 +35568,9 @@
    * applied at once.
    */
   function editionAskSkip(row, c, source, name) {
-    if (!ruleOn('S652') || source !== BANDCAMP || row.company || row.level === 'skip' || row.uncrTaken) return;
+    // ([Z-EDITIONART2] 3.255.0, S670) every free text: a text, text from images, the notes of Discogs, Wikipedia, YouTube – not Discogs's own credits
+    const free = source === BANDCAMP || (ruleOn('S670') && (source !== DISCOGS || !!c.fromNotes));
+    if (!ruleOn('S652') || !free || row.company || row.level === 'skip' || row.uncrTaken) return;
     if (!(row.types || []).some((t) => EDITION_ART_TYPES.includes(norm(t)))) return;
     const said = (c.role.mods || []).map((x) => String(x || '').trim()).find((x) => EDITION_ART.test(x))
       || ((String(c.role.raw || '').match(EDITION_ART) || [])[0] || '').trim();
@@ -35893,6 +36014,7 @@
       applyPerformerTracks();
       // [S078] (3.50.0; Z-TAR) a musician for the whole release on the tracks that name the musician as their artist
       applyTrackArtistTracks();
+      performerKnownRows(); // [Z-ENSMEDIA] (3.255.0, S668)
       applyImprovComposers(); // [Z-TWOSOURCES] (3.235.0, S580)
       applyPluralDetails(); // [Z-PLURALDETAIL] (3.238.0, S585)
       guestDupMerge(); // [Z-GUESTDUP] (3.200.0, S383)
@@ -35978,7 +36100,7 @@
         // [Z-ARTL] (3.100.0, S159) a label credited for the artwork
         if (artlApply()) renderGroups();
         // [S078] (3.50.0, review) once more with the entries linked: their MusicBrainz names and ids
-        if (applyTrackArtistTracks()) renderGroups();
+        if (applyTrackArtistTracks() | performerKnownRows()) renderGroups(); // ([Z-ENSMEDIA] 3.255.0, S668: both, each once)
         // ([Z-PHN] 3.63.0, S091, review) a photographer named in a detail: once more with the names the entries have in MusicBrainz
         if (ruleOn('S091')) {
           let k = 0;
@@ -48503,6 +48625,7 @@
       owner.dNumber = seriesNumber(x.number);
       if (x.fromVideo) owner.viaMapping = true;
       if (x.session) Object.assign(owner, { session: true, sessionTracks: x.tracks || null }); // [Z-SESSIONSERIES] (3.205.0, S394)
+      if (x.broadcast) owner.broadcast = true; // [Z-BROADCASTSERIES] (3.255.0, S672)
       S.artists.set(owner.key, owner);
       const row = makeRow(owner.key, { manual: true, company: null });
       Object.assign(row, { other: true, entityType: 'series', types: [], typeOptions: null, notes: [] });
@@ -48536,6 +48659,13 @@
         mbsSearch(owner, x.name).then(() => {
           const same = ((owner.mbs && owner.mbs.hits) || []).filter((h) => norm(h.name) === norm(x.name));
           if (same.length === 1 && owner.status === 'missing') mbsUse(owner, same[0].mbid);
+          // [Z-BROADCASTSERIES] (3.255.0, S672) a programme MusicBrainz does not have: not offered (no "Create series"; the edit note keeps it)
+          else if (!same.length && owner.broadcast && owner.status === 'missing') {
+            S.rows = S.rows.filter((r) => r.artistKey !== owner.key);
+            S.artists.delete(owner.key);
+            log('info', 'seriesBroadcastNone', { name: x.name });
+            renderGroups();
+          }
         }).catch((e) => console.warn('[Discogs-Credits] session series search failed', e));
       }
       if (!hit && x.links && x.links.length) await loadSeriesLabel(owner);
@@ -49021,11 +49151,45 @@
    * "about", a text, the cover art's text), those of a supplement, the release's title and its tracks' titles – with a target
    * MusicBrainz has exactly once by that name: a row each (in the background, once per name and kind).
    */
+  /**
+   * [Z-DEDTRACKNOTE] (3.255.0, S671) The dedications of the notes of single tracks – "Track 3: For Peter Kowald", "Track 3:" / "For Peter Kowald",
+   * "Track 3: dedicated to …" (CD 2, Track 3; 2-3:): { found: [{ …dedication, track }], lines: the lines read }.
+   */
+  function dedTrackNotes(notes) {
+    const out = { found: [], lines: new Set() };
+    const lines = String(notes || '').split(/\r?\n/).map((l) => l.trim());
+    const one = /^(?:(?:CD|Disc|LP|Side)\s*#?(\d+)\s*[,:\-–]?\s*)?(?:Track|Tr\.|Titel|Piste|Pista|Brano)\s*#?(\d+)\s*:\s*(\S.*)$|^(\d+)[-.](\d+)\s*:\s*(\S.*)$/i;
+    const trackOf = (med, n) => {
+      const set = tracksInText(med ? `${med}-${n}` : `track ${n}`);
+      return set && set.size ? [...set][0] : null;
+    };
+    const take = (text, i, l) => {
+      if (i == null || !S.mbTracks[i]) return;
+      const ds = findDedications(text);
+      if (!ds.length) return;
+      ds.forEach((d) => out.found.push({ ...d, track: i }));
+      out.lines.add(l);
+    };
+    let cur = null;
+    for (const l of lines) {
+      if (!l) { cur = null; continue; }
+      const h = TRACK_NOTE_HEAD.exec(l);
+      if (h) { cur = trackOf(Number(h[1] || h[3] || 0), Number(h[2] || h[4] || 0)); continue; }
+      const m = l.match(one);
+      if (m) { cur = null; take(m[3] || m[6], trackOf(Number(m[1] || m[4] || 0), Number(m[2] || m[5] || 0)), l); continue; }
+      if (cur != null) take(l, cur, l);
+    }
+    return out;
+  }
   async function runDedications(seq = importSeq) {
     if (!ruleOn('S097') || !S.release || !idx()) return;
     const srcName = tr(`ded.src.${S.source === DISCOGS ? 'discogs' : S.source === BANDCAMP ? 'bandcamp' : 'text'}`);
     const found = [];
-    const texts = [[S.release.notes, srcName], [S.supp && S.supp.rel && S.supp.rel.notes, tr('ded.src.supp')]];
+    // [Z-DEDTRACKNOTE] (3.255.0, S671) a dedication in the notes of one track: on that track's work (its lines not read again for the release)
+    const td = ruleOn('S671') ? dedTrackNotes(S.release.notes) : { found: [], lines: new Set() };
+    const notes0 = td.lines.size ? String(S.release.notes || '').split(/\r?\n/).filter((l) => !td.lines.has(l.trim())).join('\n') : S.release.notes;
+    td.found.forEach((d) => found.push({ ...d, kind: d.kind || 'dedicated', where: tr('ded.src.track', { pos: trackLabel(S.mbTracks[d.track]) }) }));
+    const texts = [[notes0, srcName], [S.supp && S.supp.rel && S.supp.rel.notes, tr('ded.src.supp')]];
     texts.forEach(([t, where]) => findDedications(t).forEach((d) => found.push({ ...d, where })));
     // [Z-DEDTITLE] (3.189.0, S329) "Odes And Meditations For Cecil Taylor": a dedication (a tribute by one click, at the row or its chip)
     findDedications(S.releaseTitleMb || S.release.title || '', { title: true, titleKind: ruleOn('S329') ? 'dedicated' : 'tribute' }).forEach((d) => found.push({ ...d, where: tr('ded.src.title'), fromTitle: true }));
@@ -50543,7 +50707,7 @@
       la.tracks.forEach((i) => { if (!reasons.tracks.has(i)) reasons.tracks.set(i, 'liveAt'); });
       if (la.all && !reasons.release) reasons.release = 'liveAtAll';
       reasons.liveAtLine = la.line;
-      for (const se of (d.series || []).filter((x) => x && x.session)) {
+      for (const se of (d.series || []).filter((x) => x && x.session && !x.broadcast)) {
         if (se.tracks && se.tracks.length) se.tracks.forEach((i) => { if (!reasons.tracks.has(i)) reasons.tracks.set(i, 'session'); });
         else if (!reasons.release) reasons.release = 'session';
         reasons.sessionName = reasons.sessionName || se.name;
@@ -50903,6 +51067,32 @@
     return n;
   }
 
+  /**
+   * [Z-ENSMEDIA] (3.255.0, S668) A performer the text gives only by naming – a lineup, a group's member or the group, an ensemble (asked, Q016) – that is
+   * the release's artist or an artist of its tracks or recordings in MusicBrainz: on Skip with its note, not asked (back once the entry is another).
+   */
+  function performerKnownRows() {
+    if (!ruleOn('S668')) return false;
+    const ids = new Set([...(S.releaseCredit || []).map((p) => p.mbid), ...S.mbTracks.flatMap((t) => [...(t.trackArtists || []), ...(t.recArtists || [])])].filter(Boolean));
+    let n = 0;
+    for (const r of S.rows) {
+      if (r.ruleId !== 'R111' || r.typeAnswer != null || r.company || r.manual) continue;
+      const a = S.artists.get(r.artistKey);
+      const known = !!(a && a.mbid && ids.has(a.mbid));
+      if (known && !r.s668) {
+        r.s668 = { level: r.level };
+        r.level = 'skip';
+        r.notes = uniq([...(r.notes || []), 'performerKnown']);
+        n++;
+      } else if (!known && r.s668) {
+        r.level = r.s668.level;
+        r.notes = (r.notes || []).filter((k) => k !== 'performerKnown');
+        delete r.s668;
+        n++;
+      }
+    }
+    return n > 0;
+  }
   function applyTrackArtistTracks() {
     const on = ruleOn('S078');
     let n = 0;
@@ -52984,7 +53174,7 @@
     if (!S.lineupInst) wantData('lineupInst'); // [F-RENDERFETCH] (3.172.0) asked for in the flow
     const a = S.artists.get(row.artistKey);
     const hit = a && a.mbid && S.lineupInst ? S.lineupInst.get(a.mbid) : null;
-    if (!hit || row.lineupDone || row.level === 'skip' || !/^performer$/i.test(String(row.base || row.raw || '').trim())) return '';
+    if (!hit || row.lineupDone || row.level === 'skip' || !/^(?:performer|lineup)$/i.test(String(row.base || row.raw || '').trim())) return '';
     return `<div class="dci-note dci-lineup-inst" data-el="lineup-inst"><span>${esc(tr('lineup.inst', { band: hit.band, list: hit.list.join(', ') }))}</span>
       <button type="button" class="dci-small" data-act="lineup-inst">${esc(tr('lineup.use'))}</button></div>`;
   }

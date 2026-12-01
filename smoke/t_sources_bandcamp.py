@@ -2789,7 +2789,7 @@ def case_blueshroud3221():
     Colored) + A3 Poster + 6x6cm Patch", "150x Exergy Edition (Ultra Clear)", "250x Solid Black Edition", "20x Testpress w/ Signed Cover".
     A) No line of them not recognized; no name or role with the country ("GB", "ESP" …).
     B) Torben Snekkestad soprano and tenor saxophone, Julius Gabriel baritone and soprano saxophone (no question "soprano?").
-    C) Percy Pursglove a performer (a name of the lineup).
+    C) Percy Pursglove a name of the lineup: asked (Q016; 3.255.0 – until 3.254.0 a performer).
     D) The four lines of the edition left out as "edition".
     E) The rules off (as 3.220.0): those lines not recognized again."""
     ALBUM = 'https://blueshroud.bandcamp.com/album/what-is-the-word'
@@ -2848,7 +2848,8 @@ Lucas Niggli – percussion (CH )"""
                            and sorted(r[3] for r in sax if r[0] == 'Julius Gabriel') == ['baritone saxophone', 'soprano saxophone'])
             pp = [r for r in rows if r[0] == 'Percy Pursglove']
             print('C)', pp)
-            results.append(len(pp) == 1 and 'performer' in pp[0][2])
+            # ([Z-ENSMEDIA] 3.255.0, S668: "lineup", asked – Q016; until 3.254.0 a performer)
+            results.append(len(pp) == 1 and pp[0][1] == 'lineup' and pp[0][2] == '')
             ed = [t for t, why in ign if why == 'edition']
             print('D)', ign)
             results.append(len(ed) == 4)

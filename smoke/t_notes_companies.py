@@ -4041,4 +4041,63 @@ def case_ded3238():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_dedtrack3255():
+    """Credits Importer 3.255.0 (collected item Z-DEDTRACKNOTE, S671): a dedication in the notes of one track belongs to its work.
+    A) "Track 2: For Cecil Taylor" (one line): "dedication" on the work of track 2 (Song Two) – until 3.254.0 nothing.
+    B) "Track 2:" / "For Cecil Taylor" below it: the same (until 3.254.0 "dedicated to" on the release group).
+    C) S671 off: B's notes give "dedicated to" on the release group again."""
+    CT = H.uid('dddddddd', 3800)
+    added_lts = {868: ('b41e7530-cde4-459c-b8c5-dfef08fc8295', 'dedicated to', 'artist', 'release_group'),
+                 846: ('26131498-00e8-4136-b937-22a4be01a63d', 'dedication', 'artist', 'work')}
+    for i, (g, n, t0, t1) in added_lts.items():
+        H.lt(i, g, n, t0, t1, dates=False)
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.ARTISTS[3800] = (CT, 'Cecil Taylor')
+    orig = H.discogs_release
+    STAGED = """(() => MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1 && [868, 846].includes(r.linkTypeID)).map(r => [r.entity0.gid || r.entity0.name, r.linkTypeID, r.entity1.gid || r.entity1.name]))()"""
+    results = []
+
+    def run(notes, off=False):
+        def dg():
+            d = orig()
+            d['notes'] = notes
+            return d
+        H.discogs_release = dg
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            if off:
+                pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['S671']))")
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            pg.wait_for_timeout(2500)
+            H.stage_click(pg, least=3000)
+            pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
+            pg.wait_for_timeout(500)
+            staged = pg.evaluate(STAGED)
+            b.close()
+            return staged, errs
+
+    try:
+        a, errs = run('Track 2: For Cecil Taylor')
+        print('A)', a, errs)
+        results.append(a == [[CT, 846, 'Song Two']] and not errs)
+        bb, errs = run('Track 2:\nFor Cecil Taylor')
+        print('B)', bb, errs)
+        results.append(bb == [[CT, 846, 'Song Two']] and not errs)
+        c, errs = run('Track 2:\nFor Cecil Taylor', off=True)
+        print('C)', c, errs)
+        results.append(len(c) == 1 and c[0][0] == CT and c[0][1] == 868 and not errs)
+    finally:
+        H.discogs_release = orig
+        for i in added_lts:
+            H.LTS.pop(i, None)
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+        H.ARTISTS.pop(3800, None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

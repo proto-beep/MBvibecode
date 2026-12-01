@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.254.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.255.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,16 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.255.0 · 2026-12-01
+
+- TEXT stage 1 after `foreignPlaceLines`: `ensembleLines` (S667; `ENS_START`: "Choir: …", "Orchestra: …", "Performing Group: …" – R111/Q016), `mediaTrackLines` (S666; `MT_GROUP`, `MT_NUMS`, `mtSpec` – brackets only in lines with ":" or " – ", "on CD n, track m", "CD n tracks …"), `roleTracksNameLines` (S669; `RT_ON`), `editionArtLines` (S670; `ED_ART_ROLE`, `ED_WORD`: "Cover art [2014 reissue] by …"); each with the line as written in `rawOf`.
+- S668: `freeTextRewrite` S474 writes "Name – lineup" (mapping R111 now `^(member of .+|performing group|lineup)$`, asked Q016); `compareSupplement` and `lineupInstHtml` take "lineup" as "performer"; the end of the reading drops the credits of a lineup, a member, a group or an ensemble whose person is a release artist or credited for the recordings (`why: 'performerKnown'`); `performerKnownRows()` (with `applyTrackArtistTracks`) puts an unanswered R111 row of a release or track artist of MusicBrainz on Skip (note `performerKnown`).
+- S670: `editionAskSkip` for every free text (`free`: Bandcamp, or not Discogs, or the notes of Discogs).
+- S671: `dedTrackNotes(notes)` – the dedications of "Track N:" blocks and lines with their track (`tracksInText`); `runDedications` reads the notes without those lines for the release.
+- S672: the broadcast branch of `pageLines` adds a series `{ session, broadcast }`; `textSeriesOf` and `loadSeries` keep `broadcast`; a programme MusicBrainz does not have is taken out after its search (`log.seriesBroadcastNone`); S663 counts no broadcast as a session.
+- Texts: `note.performerKnown`, `ignored.why.performerKnown`, `log.seriesBroadcastNone`.
+- Tests: `case_ensmedia3255`, `case_broadcast3255` (t_text_lists.py), `case_dedtrack3255` (t_notes_companies.py); parse_golden.json anew; `case_blueshroud3221` (t_sources_bandcamp.py): a name alone in a lineup is "lineup", asked (S668).
 
 ## Import 3.254.0 · 2026-12-01
 

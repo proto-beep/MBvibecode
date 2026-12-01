@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-01 | 3.253.0 – 3.254.0 | – |
+| 2026-12-01 | 3.253.0 – 3.255.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
@@ -174,6 +174,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-01
+
+### Import 3.255.0
+
+**Free text: ensembles, tracks by medium, the artwork of an edition, a track's dedication, a programme as a series.**
+
+- **"Ensemble Vocal Alix Bourbon (CD1 8; CD2 5–7, 9–10)"** – the ensemble with choir vocals on 1-8, 2-5 to 2-7, 2-9, 2-10 (rules S666, S667; until 3.254.0 not recognized, a line without tracks a role "Ensemble" of "Vocal Alix Bourbon"); an orchestra's name orchestra, another ensemble asked.
+- **"Choir: X (CD1 2, 3)", "Ann Blow - violin on CD 1, track 3", "Kim Lowe - trumpet, CD 2 tracks 1"** – the tracks of that medium (rule S666; until 3.254.0 the choir on all tracks).
+- **Performers only asked** – a name alone in a lineup asked (Q016); none for the release's artist, an artist of its tracks, or someone credited for the recordings already (rule S668).
+- **"Bass on tracks 3, 5: Jane Roe", "Jim Rye: guitar on tracks 2; piano on 4"** – read (rule S669).
+- **"Cover art for the 2014 reissue by …"** – the artwork of that edition, asked as S652 in every free text (rule S670).
+- **"Track 3: For Peter Kowald"** – a dedication on the work of track 3 (rule S671).
+- **"broadcast by “Battiti dal Vivo”"** – the programme a series of recordings when MusicBrainz has it (rule S672).
+- **Tests:** cases ensmedia3255, broadcast3255 (smoke/t_text_lists.py), dedtrack3255 (smoke/t_notes_companies.py); parse_golden.json anew (the Fauré booklet's vocal ensemble).
 
 ### Import 3.254.0
 
