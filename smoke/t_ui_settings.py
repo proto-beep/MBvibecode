@@ -1933,7 +1933,7 @@ def case_statsmore2():
         # ((3.42.6, Z-STG2) and the tags of Bandcamp)
         # ([3.53.0] version 3: the release's media, types, language, script and lengths; role credits and aliases)
         results.append(len(recs2) == 1 and r.get('v') == 3 and set((r.get('x') or {}).keys()) == {'suites', 'works', 'genres', 'bcTags', 'live', 'gaps', 'decisions', 'out', 'may', 'magic', 'promo', 'dsup', 'lc', 'instsAuto', 'recTitles',
-                                                                                    'v258', 'trl', 'asks', 'member', 'fast'}  # ([Z-STATNEW] 3.192.0 the five last; [Z-STATTOP] 3.195.0 recTitles; [3.258.0] S686 the last five)
+                                                                                    'v258', 'trl', 'asks', 'member', 'fast', 'v261'}  # ([Z-STATNEW] 3.192.0 the five last; [Z-STATTOP] 3.195.0 recTitles; [3.258.0] S686 the five before; [3.261.0] S693 v261)
                        and (r.get('x') or {}).get('asks') == {'ed': {'y': 0, 'n': 0, 'o': 0}, 'tb': {'y': 0, 'n': 0, 'o': 0}, 'sw': (r.get('x') or {}).get('asks', {}).get('sw')}
                        and (r.get('x') or {}).get('member') == {'filled': 0, 'opened': 0} and (r.get('x') or {}).get('fast') == 0
                        and all(isinstance(it.get('a'), list) for it in r.get('rels', []))
