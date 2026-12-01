@@ -2869,4 +2869,148 @@ Créteil, France, as part of Festival Sons d’hiver"""
         H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_ensmedia3255():
+    """Credits Importer 3.255.0 (collected items Z-ENSMEDIA, Z-ROLETRACKSNAME, Z-EDITIONART2; S666 – S670), a release of two CDs (3 + 1 tracks).
+    A) Tracks of a medium written with it, ensembles, roles before their tracks and name:
+       "Ensemble Vocal Alix Bourbon (CD1 3; CD2 1)" – choir vocals on 1-3 and 2-1 (until 3.254.0 a role "Ensemble" of "Vocal Alix Bourbon");
+       "Choir: Chœur de Chambre Nord (CD1 2, 3)" – on 1-2, 1-3 (until 3.254.0 on all tracks); "Ann Blow - violin on CD 1, track 3", "Kim Lowe - trumpet,
+       CD 2 tracks 1"; "Orchestre de Chambre de Paris" – orchestra; "Ensemble Modern" – asked (Q016), an artist of track 1 in MusicBrainz: on Skip, not
+       asked (S668); "Bass on tracks 1, 3: Jane Roe"; "Jim Rye: guitar on tracks 2; piano on 3" (S669); the release's artist alone a title line.
+    B) A name alone in a lineup (S474): "lineup", asked (Q016); the release's artist alone in it: left out (S668).
+    C) "Cover art for the 2014 reissue by Ann Blow" (S670): the artwork of that edition, on Skip with the question of S652 (a pasted text)."""
+    EM = H.uid('dddddddd', 3901)
+    H.MEDIA = [3, 1]
+    for i, n in ((9811, 'violin'), (9812, 'trumpet'), (9813, 'bass'), (9814, 'guitar'), (9815, 'piano'), (9816, 'soprano saxophone')):
+        H.attr(i, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.ARTISTS[3901] = (EM, 'Ensemble Modern')
+    tac0 = dict(H.TRACK_AC)
+    H.TRACK_AC[0] = [(EM, 'Ensemble Modern')]
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ROWS = """window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.raw, (r.types || []).join('/'), [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(','),
+      r.primaryText || '', r.level, r.ruleId || '', (r.notes || []).join(','), r.edAsk ? r.edAsk.edition : ''])"""
+    results = []
+
+    def load(b, text, rel_ac):
+        H.RELEASE_AC[:] = rel_ac
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', text)
+        pg.click('[data-act=text-load]')
+        for _ in range(20):
+            pg.wait_for_timeout(500)
+            if pg.evaluate("!!document.querySelector('[data-mact=all]')"):
+                pg.click('[data-mact=all]'); pg.wait_for_timeout(200); pg.click('[data-mact=ok]'); break
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete|Text read/.test(li.textContent)).length >= 2", 60)
+        H.wait_still(pg, "document.body.innerHTML", 8, 500)
+        rows = pg.evaluate(ROWS)
+        unrec = pg.evaluate("(window.__S.release || {}).unrecognized || []")
+        ign = pg.evaluate("((window.__S.release || {}).ignored || []).map(x => [x.why, x.text])")
+        ctx.close()
+        return rows, unrec, ign, errs
+
+    LAF = [(H.uid('dddddddd', 3900), 'Les Arts Florissants', 'Les Arts Florissants', '', 'Group')]
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            rows, unrec, ign, errs = load(b, """Les Arts Florissants
+Ensemble Vocal Alix Bourbon (CD1 3; CD2 1)
+Choir: Chœur de Chambre Nord (CD1 2, 3)
+Ann Blow - violin on CD 1, track 3
+Kim Lowe - trumpet, CD 2 tracks 1
+Orchestre de Chambre de Paris
+Ensemble Modern
+Bass on tracks 1, 3: Jane Roe
+Jim Rye: guitar on tracks 2; piano on 3""", LAF)
+            by = lambda n: sorted([r[1], r[3], r[4], r[5]] for r in rows if r[0] == n)
+            for n in ('Ensemble Vocal Alix Bourbon', 'Chœur de Chambre Nord', 'Ann Blow', 'Kim Lowe', 'Orchestre de Chambre de Paris', 'Ensemble Modern', 'Jane Roe', 'Jim Rye'):
+                print(f'  {n}:', [r[1:] for r in rows if r[0] == n])
+            print('A) nicht erkannt:', unrec, '| ausgelassen:', ign, '| Fehler:', errs)
+            em = [r for r in rows if r[0] == 'Ensemble Modern']
+            results.append(by('Ensemble Vocal Alix Bourbon') == [['Choir', '3,4', 'choir vocals', 'recording']] and by('Chœur de Chambre Nord') == [['Choir', '2,3', 'choir vocals', 'recording']]
+                           and by('Ann Blow') == [['violin', '3', 'violin', 'recording']] and by('Kim Lowe') == [['trumpet', '4', 'trumpet', 'recording']]
+                           and [r[2] for r in rows if r[0] == 'Orchestre de Chambre de Paris'][:1] in (['performing orchestra'], ['orchestra'], ['performing orchestra/orchestra'])
+                           and len(em) == 1 and em[0][6] == 'R111' and em[0][5] == 'skip' and 'performerKnown' in em[0][7]
+                           and by('Jane Roe') == [['Bass', '1,3', 'bass', 'recording']] and sorted((r[1], r[3]) for r in rows if r[0] == 'Jim Rye') == [('guitar', '2'), ('piano', '3')]
+                           and not any(r[0] in ('Vocal Alix Bourbon', 'Les Arts Florissants') for r in rows) and ['releaseArtist', 'Les Arts Florissants'] in ign and not unrec and not errs)
+            LINEUP = 'Ben Dwyer – guitar\nPercy Pursglove\nTorben Snekkestad – soprano saxophone'
+            rows, unrec, ign, errs = load(b, LINEUP, LAF)
+            pp = [r for r in rows if r[0] == 'Percy Pursglove']
+            print('B) Percy Pursglove:', [r[1:] for r in pp], '| nicht erkannt:', unrec)
+            rows2, unrec2, ign2, errs2 = load(b, LINEUP, [(H.uid('dddddddd', 3902), 'Percy Pursglove', 'Percy Pursglove', '', 'Person')])
+            print('   als Release-Artist:', [r[1:] for r in rows2 if r[0] == 'Percy Pursglove'], ign2)
+            results.append(len(pp) == 1 and pp[0][1] == 'lineup' and pp[0][6] == 'R111' and not unrec and not errs
+                           and not any(r[0] == 'Percy Pursglove' for r in rows2) and any(w == 'performerKnown' and 'Percy Pursglove' in t for w, t in ign2) and not errs2)
+            rows, unrec, ign, errs = load(b, 'Cover art for the 2014 reissue by Ann Blow', LAF)
+            ab = [r for r in rows if r[0] == 'Ann Blow']
+            print('C) Ann Blow:', [r[1:] for r in ab], '| nicht erkannt:', unrec)
+            results.append(len(ab) == 1 and ab[0][5] == 'skip' and 'reissue' in ab[0][8].lower() and not unrec and not errs)
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.MEDIA = None
+        H.TRACK_AC.clear(); H.TRACK_AC.update(tac0)
+        H.ARTISTS.pop(3901, None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_broadcast3255():
+    """Credits Importer 3.255.0 (collected item Z-BROADCASTSERIES, S672): "FM radio broadcast by “Battiti dal Vivo”, Radio3 RAI".
+    A) MusicBrainz has a recording series "Battiti dal Vivo": linked, all recordings part of it (as a session series, S394), Radio3 RAI the broadcaster.
+    B) MusicBrainz has none: no series offered (no "Create series"), the log says so; the broadcaster's credit as before."""
+    TEXT = 'FM radio broadcast by “Battiti dal Vivo”, Radio3 RAI\nBarry Guy – double bass'
+    H.lt(9931, H.uid('1a1a1a1a', 9931), 'part of', 'recording', 'series', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    ROWS = """() => window.__S.rows.map(r => { const a = window.__S.artists.get(r.artistKey) || {}; return { name: a.name, types: r.types || [],
+      credit: r.roleCredit || r.creditFromRole || '', level: r.level, notes: r.notes || [], n: r.tracks ? r.tracks.size : 0, lt: r.linkTypeId || null }; })"""
+
+    def run(p):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, f"{LOGS}.filter(x => /Import complete/.test(x)).length >= 2", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        pg.wait_for_timeout(1500)
+        rows = pg.evaluate(ROWS)
+        logs = pg.evaluate(LOGS)
+        b.close()
+        return rows, logs, errs
+
+    results = []
+    try:
+        with sync_playwright() as p:
+            H.MB_SEARCH['series'] = [{'id': H.uid('5e5e5e5e', 78), 'name': 'Battiti dal Vivo', 'type': 'Recording series', 'disambiguation': '', 'score': 100}]
+            rows, logs, errs = run(p)
+            ser = [r for r in rows if r['name'] == 'Battiti dal Vivo']
+            rai = [r for r in rows if 'RAI' in (r['name'] or '')]
+            print('A)', ser, '| RAI:', [(r['types'], r['credit']) for r in rai], errs)
+            results.append(len(ser) == 1 and ser[0]['level'] == 'recording' and ser[0]['notes'] == ['seriesSession'] and ser[0]['n'] == len(H.TITLES) and bool(rai) and not errs)
+            H.MB_SEARCH.pop('series', None)
+            rows, logs, errs = run(p)
+            ser = [r for r in rows if r['name'] == 'Battiti dal Vivo']
+            print('B)', ser, [x for x in logs if 'Battiti' in x], errs)
+            results.append(not ser and any('Battiti dal Vivo' in x and 'none of this name' in x for x in logs) and not errs)
+    finally:
+        H.MAIN = main0
+        H.MB_SEARCH.pop('series', None)
+        H.LTS.pop(9931, None)
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
