@@ -120,10 +120,10 @@ def build_rmx(path):
 def build_core(path, cut=None, instruments=None, extra_ii=(), no_subtype=False):
     """[3.55.0] A small made-up mbdump.tar.bz2 (the tables of the core pass, their columns as in MusicBrainz)."""
     N = None
-    art = lambda i, b, e, t, area, g, ended, barea: copy_line(i, 'g', 'n', 'n', b, N, N, e, N, N, t, area, g, '', 0, 'x', 't' if ended else 'f', barea, N)
+    art = lambda i, b, e, t, area, g, ended, barea, gid='g': copy_line(i, gid, 'n', 'n', b, N, N, e, N, N, t, area, g, '', 0, 'x', 't' if ended else 'f', barea, N)
     tables = [
         ('area', [copy_line(1, 'g', 'United States', 1), copy_line(2, 'g', 'Chicago', 3), copy_line(3, 'g', 'Germany', 1), copy_line(4, 'g', 'Bavaria', 2)]),
-        ('artist', [art(501, 1930, 1990, 1, 1, 2, True, 2), art(502, 1965, 1972, 2, 3, N, True, 4), art(503, 1985, N, 1, 3, 1, False, N), art(900, 1900, N, 1, 1, 1, False, N)]),
+        ('artist', [art(501, 1930, 1990, 1, 1, 2, True, 2), art(502, 1965, 1972, 2, 3, N, True, 4, '125ec42a-7229-4250-afc5-e057484327fe'), art(503, 1985, N, 1, 3, 1, False, N), art(900, 1900, N, 1, 1, 1, False, N)]),
         ('artist_type', [copy_line(1, 'Person', N, 0, N, 'g'), copy_line(2, 'Group', N, 0, N, 'g')]),
         ('gender', [copy_line(1, 'Male', N, 0, N, 'g'), copy_line(2, 'Female', N, 0, N, 'g')]),
         # [3.107.0, Z-ITREE] instruments: soprano and tenor saxophone "type of" saxophone (link 51, link type 736), saxophone of woodwind;
@@ -265,7 +265,9 @@ def main():
          [sorted([(501, 1995), (502, None), (501, 1985), (503, 2001)], key=lambda x: (x[0], x[1] or 0)), [701, 702], [801, 802, 803], 3]),
         ('core artists', r2['core']['artists'], {'n': 3, 'of': 3, 'types': {'Person': 2, 'Group': 1}, 'genders': {'Female': 1, 'Male': 1},
                                                  'decades': {'1930s': 1, '1960s': 1, '1980s': 1}, 'countries': {'DE': 2, 'US': 1}, 'towns': {'Chicago': 1},
-                                                 'centuries': {'1900': 3, '2000': 1}, 'posthumous': {'n': 1, 'of': 2}}),
+                                                 'centuries': {'1900': 3, '2000': 1}, 'posthumous': {'n': 1, 'of': 2},
+                                                 # [3.258.0, Z-STATSPECIAL] (502 is [unknown] here: its one relationship)
+                                                 'special': {'[unknown]': 1}}),
         ('core releases', r2['core']['releases'], {'n': 2, 'media': {'multi': 1, 'single': 1}, 'rg_primary': {'Album': 1, '-': 1}, 'rg_secondary': {'Live': 1},
                                                    'languages': {'eng': 1, '-': 1}, 'scripts': {'Latn': 2}}),
         ('core lengths', r2['core']['lengths'], {'recordings': 2, 'median_ms': 150000.0, 'mean_ms': 150000.0,

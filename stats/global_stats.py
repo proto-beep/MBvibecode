@@ -501,6 +501,21 @@ CORE_TABLES = ('area', 'artist', 'artist_type', 'gender', 'iso_3166_1', 'languag
                # [3.107.0, Z-ITREE] the instruments and their "type of" relationships (l_instrument_instrument before link in the archive)
                'instrument', 'l_instrument_instrument', 'link')
 CORE_NEEDED = ('area', 'artist', 'iso_3166_1', 'medium', 'release', 'release_group')
+# [3.258.0, Z-STATSPECIAL] MusicBrainz's special purpose artists (as SPECIAL_ARTISTS of the script's mapping file): the relationships to them
+SPECIAL_ARTISTS = {
+    '89ad4ac3-39f7-470e-963a-56509c546377': "Various Artists",
+    '125ec42a-7229-4250-afc5-e057484327fe': "[unknown]",
+    'f731ccc4-e22a-43af-a747-64213329e088': "[anonymous]",
+    '9be7f096-97ec-4615-8957-8d40b5dcbc41': "[traditional]",
+    'eec63d3c-3b81-4ad4-b1e4-7c147d4d2b61': "[no artist]",
+    '33cf029c-63b0-41a0-9855-be2a3665fb3b': "[data]",
+    '314e1c25-dde7-4e4d-b2f4-0a7b9f7c56dc': "[dialogue]",
+    '66ea0139-149f-4a0c-8fbf-5ea9ec4a6e49': "[Disney]",
+    'a0ef7e1d-44ff-4039-9435-7d5fefdeecc9': "[theatre]",
+    '90068d37-bae7-4292-be4a-704c145bd616': "[church chimes]",
+    '80a8851f-444c-4539-892b-ad2a49292aa9': "[language instruction]",
+    '7e84f845-ac16-41fe-9ff8-df12eb32af55': "MusicBrainz Test Artist",
+}
 ROOT_INSTRUMENT, ROOT_VOCAL = 14, 3
 AREA_COUNTRY = 1
 # (area types of a town: City, Municipality, District)
@@ -544,6 +559,7 @@ class Core:
         self.rel_tracks = defaultdict(set)  # release → its recordings (distinct; not data tracks, not a pregap)
         self.area = {}  # area id → (name, type)
         self.artist = {}  # artist id → [type id, gender id, begin year, end year, ended, area, begin area]
+        self.special = {}  # [3.258.0, Z-STATSPECIAL] artist id → the name of a special purpose artist
         self.names = {k: {} for k in ('artist_type', 'gender', 'language', 'script', 'release_group_primary_type', 'release_group_secondary_type')}
         self.iso = {}  # area id → ISO 3166-1
         self.root = {}  # link attribute type → its root
@@ -571,6 +587,9 @@ class Core:
             i = int(f[0])
             if i in self.want_art:
                 self.artist[i] = [num(f[10]), num(f[12]), num(f[4]), num(f[7]), f[16] == b't', num(f[11]), num(f[17])]
+                g = f[1].decode('ascii', 'replace')
+                if g in SPECIAL_ARTISTS:
+                    self.special[i] = SPECIAL_ARTISTS[g]
         elif table in self.names and len(f) > 1:
             # (language: id, iso_code_2t, iso_code_2b, iso_code_1, name, frequency, iso_code_3; script: id, iso_code, …)
             k = {'language': 6, 'script': 1}.get(table, 1)
@@ -724,7 +743,9 @@ class Core:
                 cred += 1 if any(iv) else 0
         return {
             'artists': {'n': len(self.artist), 'of': len(self.want_art), 'types': top(types), 'genders': top(genders), 'decades': top(decades),
-                        'countries': top(countries), 'towns': top(towns, 20), 'centuries': dict(sorted(centuries.items())), 'posthumous': {'n': post, 'of': post_of}},
+                        'countries': top(countries), 'towns': top(towns, 20), 'centuries': dict(sorted(centuries.items())), 'posthumous': {'n': post, 'of': post_of},
+                        # [3.258.0, Z-STATSPECIAL] the relationships to special purpose artists ([unknown], [traditional] …), by their names
+                        'special': top(Counter(self.special[a] for a, _ in self.art_rels if a in self.special))},
             'releases': {'n': len(self.release), 'media': top(media), 'rg_primary': top(rgp), 'rg_secondary': top(rgs), 'languages': top(langs), 'scripts': top(scripts)},
             'lengths': {'recordings': len(lens), 'median_ms': median(lens), 'mean_ms': mean(lens),
                         'releases': len(rel_lens), 'release_median_ms': median(rel_lens), 'release_mean_ms': mean(rel_lens)},
