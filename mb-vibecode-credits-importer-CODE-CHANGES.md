@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.248.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.249.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,16 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.249.0 · 2026-11-30
+
+- Mapping: ROLE_TERMS with Spanish, German, French, Italian and Portuguese spellings (and "Master@en,es"), three new rows (Composed By, Performer, Written-By); SENTENCE_WORDS (new: and, by, on, tracks, the, all, except, were, additional); FOREIGN_TERMS "Wind Instruments"; INSTRUMENT_ALIASES sinte, sintes, drummachine, drum-machine, delay, delays, winds.
+- S634: `SENTENCE_WORDS`, `SENTENCE_INDEX` (spellings without accents too), `sentenceLangs(text)` (`P.langs` in `parseState`), `sentenceAlt(kind, langs)`; the patterns of 3.248.0 (`SHAPE_PREP` … `SHAPE_NOT_NAME`) replaced by `shapeRes(P)` (cached per set of languages; `addCredit` S628 uses `shapeRes(P).notName`).
+- S633: `shapes3248` – `foreignBy`, `foreignLines` (a sentence "<roles> por <names>" as English with `SENT_VERB` / `SENT_NOUN`; the subject "Todas las canciones fueron …" as "All songs were …"; a line ending with a "by" of another language read with the next one).
+- S635: `mapRole` – `ARR_OF_RE`, `ARR_AFTER_RE`, `ARR_FAMILY` (Arranged By with the instrument, translated through FOREIGN_INDEX); `shapes3248` – `arrLine` ("Arreglo de vientos y cuerdas" → one arrangement each).
+- S636: `shapes3248` – `twiceLine`.
+- Register: T039's note, T069 (new).
+- Tests: `case_langs3249` (t_sources_bandcamp.py); parse_golden.json written anew (the booklet's "FOTOS").
 
 ## Import 3.248.0 · 2026-11-30
 

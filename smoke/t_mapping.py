@@ -2004,7 +2004,7 @@ def case_improv3133r():
     """Credits Importer 3.133.0 (review of Z-IMPROV), in Node: only the composers of a line are marked ("Improvised by Anna Neu, recorded by Bob
     Roe" – the recording not); instruments in brackets read as well ("… (piano) and Bob Roe (drums)"); no names – "Impro-Jazz by …", "Improv –
     Recorded live at …", "Improvisations – Live in Berlin 2019", "Improvisation: The Art of Listening" – nothing; "Improvisé par Anna Neu,
-    enregistré par Bob Roe" the composer only; another "Composed by Anna Neu" of the text keeps its own line (not marked); a space at the end;
+    enregistré par Bob Roe" the composer only marked (3.249.0, S633: "enregistré par" read as the recording, as in English); another "Composed by Anna Neu" of the text keeps its own line (not marked); a space at the end;
     "Tracks 1-3 improvised by …" with its tracks; "Improvised music by …", "Improvised by: …", "Improvisierte Musik von …"; a line broken in
     two; titles: "Improvisation III", "Impro 2", "Improvisations", "Improvisation Part 1" – not "Improvisation Civil", "Improvisation in Blue"."""
     import subprocess
@@ -2024,7 +2024,7 @@ console.log(JSON.stringify(out));
     out = json.loads(o.stdout) if o.returncode == 0 else o.stderr[-400:]
     print('A)', out)
     ok = out == [['Anna Neu|Composed By|I', 'Bob Roe|Recorded By'], ['Anna Neu|Composed By|I', 'Bob Roe|Composed By|I', 'Anna Neu|Piano', 'Bob Roe|Drums'], [], [], [], [],
-                 ['Anna Neu|Composed By|I'], ['Anna Neu|Composed By', 'Bob Roe|Piano', 'Anna Neu|Composition By|I'], ['Anna Neu|Composed By|I'], ['Anna Neu|Composed By|I|1-3'],
+                 ['Anna Neu|Composed By|I', 'Bob Roe|Enregistré par'], ['Anna Neu|Composed By', 'Bob Roe|Piano', 'Anna Neu|Composition By|I'], ['Anna Neu|Composed By|I'], ['Anna Neu|Composed By|I|1-3'],
                  ['Anna Neu|Composed By|I'], ['Anna Neu|Composed By|I'], ['Anna Neu|Composed By|I', 'Bob Roe|Composed By|I'], ['Anna Neu|Composed By|I']]
     print('Ergebnis:', 'OK' if ok else 'FEHLER', [ok])
 

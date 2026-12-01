@@ -3507,4 +3507,65 @@ def case_diles3248():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_langs3249():
+    """Credits Importer 3.249.0 (collected items Z-ROLESES, Z-LANGTAGS, Z-ARREGLO, Z-INSTRWORDS; rules S633 – S636, T069): roles in Spanish (and the
+    other languages), the words of a sentence by language, the arrangement of instruments, words of instruments – the Bandcamp albums of Diles Que No Me Maten.
+    A) "Cayó de su gloria el diablo": "Frida Enciso- Portada", "Hugo Quezada- Master", "Febe Esquerra- Mezcla" – artwork, mastering, mix; nothing not recognized.
+    B) "Escrito en agua": "Producido por …", "Mezcla y Masterización por …", "Captura de audio por A y B.", "Portada digital por …" – producer, mix and
+       mastering, recording of both, artwork; "Arreglo de vientos" and "Arreglo de vientos y cuerdas" – the instrument arranger (wind instruments,
+       strings), no row "cuerdas".
+    C) "Obrigaggi": "Todas las canciones fueron compuestas y ejecutadas por" / "Diles que no me maten." – composer and performer; "Máster por",
+       "Portada por", "Producido y mezclado por"; "Sinte en 4 y 7." the synthesizer on 4 and 7, "Delay en 4" the effects on 4.
+    D) "La vida de alguien más": "Guitarra y Drum Drummachine - Rogelio the IIIrd" – guitar and drum machine; "Voz y letra - Jonás®" – vocals, lyricist.
+    E) "e" between tracks: in an Italian line ("guitar nei brani 2 e 5") the tracks 2 and 5; in an English text "e" is no "and" (S634).
+    F) S633 – S636 off: B's sentences not recognized, "cuerdas" a row of its own (as until 3.248.0; the single words of A are S032's)."""
+    for k, n in enumerate(['wind instruments', 'strings', 'effects', 'trumpet', 'clarinet', 'violin', 'acoustic guitar', 'cello']):
+        H.attr(9630 + k, n, 14, 14)
+    BAND = 'Diles Que No Me Maten'
+    CAYO = ('Raúl Ponce Ramírez- Batería y sintetizador \nJonás®- Voz y sintetizador \nJerónimo García Elizondo-Guitarra \nAndrés Lupone- Bajo \n'
+            'Gerardo Ponce Ramírez- Guitarra \n\nFrida Enciso- Portada \nHugo Quezada- Master \nFebe Esquerra- Mezcla')
+    AGUA = ('Producido por Sebastián Rojas, \nMezcla y Masterización por Gabriel Tellez. \n\nJonás A.D.C: Voz, Guitarra, Saxofón Alto, Armónica \n'
+            'Jerónimo García Elizondo: Guitarra, Clarinete, Arreglo de vientos \nAndrés Lupone: Bajo, Mellotron, Arreglo de vientos y cuerdas \n\n'
+            'Captura de audio por Sebastián Rojas y Sandra Morales. \n\nPortada digital por Rogelio the IIIrd.')
+    OBRI = ('Todas las canciones fueron compuestas y ejecutadas por\nDiles que no me maten.\n\nRaúl Ponce\nBatería en todas las canciones\nDelay en 4\n\n'
+            'Jerónimo Garcia\nGuitarra en 1, 2, 3, 4, 6, 8\nClarinete en 5\nSaxofón en 3\nSinte en 4 y 7.\n\nProducido y mezclado por Mateo Sánchez Galán\n'
+            'Máster por Jari Anti\nPortada por Melissa Lunar')
+    VIDA = 'Bateria y sintetizadores - Raúl Ponce \nGuitarra y Drum Drummachine - Rogelio the IIIrd \nVoz y letra - Jonás® \nChelo - Mabe Fratti'
+    T8 = ['6:15', 'El Circo', 'Obrigaggi', 'Cuando el sueño se rompió', '(Radio Sonora Edit)', 'Pajaritos y Derrumbes', '1/2 Día', 'La forma del esqueleto']
+    types = lambda o, n: sorted(r[2] for r in _rows(o, n))  # noqa: E731
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', CAYO, titles=['I', 'II', 'III'], band=BAND, page=BAND)
+        print('A)', [(r[0], r[1], r[2]) for r in a['rows'] if r[0] in ('Frida Enciso', 'Hugo Quezada', 'Febe Esquerra')], a['unrec'])
+        results.append(types(a, 'Frida Enciso') == ['artwork/design/illustration'] and types(a, 'Hugo Quezada') == ['mastering'] and types(a, 'Febe Esquerra') == ['mix']
+                       and not a['unrec'] and not a['errs'])
+        b = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/escrito-en-agua', AGUA, titles=[f'T{i}' for i in range(1, 11)], band=BAND, page=BAND)
+        print('B)', [(r[0], r[1], r[2], r[5]) for r in b['rows'] if r[2] not in ('instrument', 'vocal')], b['unrec'])
+        lu = _rows(b, 'Andrés Lupone')
+        results.append(types(b, 'Sebastián Rojas') == ['producer', 'recording/engineer'] and types(b, 'Gabriel Tellez') == ['mastering', 'mix']
+                       and types(b, 'Sandra Morales') == ['recording/engineer'] and types(b, 'Rogelio the IIIrd') == ['artwork/design/illustration']
+                       and sorted(r[5] for r in lu if r[2].startswith('instrument arranger')) == ['strings', 'wind instruments']
+                       and any(r[2].startswith('instrument arranger') and r[5] == 'wind instruments' for r in _rows(b, 'Jerónimo García Elizondo'))
+                       and not any(r[1] == 'cuerdas' for r in lu) and not b['unrec'] and not b['errs'])
+        c = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/obrigaggi', OBRI, titles=T8, media_format='12" Vinyl', band=BAND, page=BAND)
+        print('C)', [(r[0], r[1], r[2], r[4], r[5]) for r in c['rows']], c['unrec'])
+        results.append(types(c, 'Diles que no me maten') == ['composer/writer', 'performer'] and types(c, 'Jari Anti') == ['mastering']
+                       and types(c, 'Melissa Lunar') == ['artwork/design/illustration'] and types(c, 'Mateo Sánchez Galán') == ['mix', 'producer']
+                       and any(r[5] == 'synthesizer' and r[4] == '4,7' for r in _rows(c, 'Jerónimo Garcia')) and any(r[5] == 'effects' and r[4] == '4' for r in _rows(c, 'Raúl Ponce'))
+                       and not c['unrec'] and not c['errs'])
+        d = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/la-vida-de-alguien-m-s-2', VIDA, titles=T8, band=BAND, page=BAND)
+        print('D)', [(r[0], r[1], r[2], r[5]) for r in d['rows']], d['unrec'])
+        results.append(sorted(r[5] for r in _rows(d, 'Rogelio the IIIrd')) == ['drum machine', 'guitar'] and types(d, 'Jonás') == ['lyricist/writer', 'vocal']
+                       and not d['unrec'] and not d['errs'])
+        e = bc3222(p, 'https://other.bandcamp.com/album/it', 'Tom Bell: guitar nei brani 2 e 5', titles=T8, band='Some Band')
+        e2 = bc3222(p, 'https://other.bandcamp.com/album/en', 'Tom Bell: guitar on 2 e 5\n\nAnn Lee: bass', titles=T8, band='Some Band')
+        print('E)', [(r[0], r[4]) for r in e['rows']], [(r[0], r[4]) for r in e2['rows']], e2['unrec'])
+        results.append([r[4] for r in _rows(e, 'Tom Bell')] == ['2,5'] and [r[4] for r in _rows(e2, 'Tom Bell')] != ['2,5'] and not e['errs'])
+        f = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/escrito-en-agua', AGUA, titles=[f'T{i}' for i in range(1, 11)], band=BAND, page=BAND,
+                   off=['S633', 'S634', 'S635', 'S636'])
+        print('F)', f['unrec'], [r[1] for r in _rows(f, 'Andrés Lupone')])
+        results.append('Mezcla y Masterización por Gabriel Tellez.' in f['unrec'] and any(r[1] == 'cuerdas' for r in _rows(f, 'Andrés Lupone')) and not f['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-11-30 | 3.245.0 – 3.248.0 | – |
+| 2026-11-30 | 3.245.0 – 3.249.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
 | 2026-11-27 | 3.231.0 – 3.237.0 | 1.26.0 |
@@ -173,6 +173,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-11-30
+
+### Import 3.249.0
+
+**Roles in Spanish, German, French, Italian and Portuguese; the words of a sentence by language; the arrangement of instruments.**
+
+- **Roles in five more languages** (rule S633; table T039): "Portada", "Mezcla", "Máster", "Grabación", "Producción", "Letra", "Gemischt von", "Mixé par", "Prodotto da", "Gravado por" … and "Master" alone – the English roles; sentences of them – "Producido por X", "Mezcla y Masterización por X", "Portada digital por X", "Todas las canciones fueron compuestas y ejecutadas por" / "Diles que no me maten." – read as the same sentences in English.
+- **The words of a sentence by language** (rule S634, table T069): and, by, on, the words for tracks, the, all, except, were, additional – a table of the mapping file, each spelling with its language ("@es" in the search field); a text reads the words of its languages, so "e" or "en" of one language do not read an English text.
+- **The arrangement of instruments** (rule S635): "Arreglo de vientos", "Arreglo de vientos y cuerdas", "string arrangements", "horn arrangement" – the instrument arranger of those instruments.
+- **Words of instruments** (rule S636): "Drum Drummachine" – the drum machine; "Sinte" the synthesizer, "Delay" the effects, "winds" and "vientos" the wind instruments.
+- **Tests:** case langs3249 (smoke/t_sources_bandcamp.py); the reading of a German booklet's "FOTOS : Irène Zandel" now keeps "FOTOS" as its role (photography, as before) – smoke/parse_golden.json.
 
 ### Import 3.248.0
 
