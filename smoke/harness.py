@@ -307,6 +307,8 @@ PERSONAL_PUBLISHERS = [
 MEDIA = None
 # [3.89.0] the format of the media (MusicBrainz's name: 'CD', '12" Vinyl', 'Digital Media' …)
 MEDIA_FORMAT = 'CD'
+# [3.256.0] the titles of the media in MusicBrainz (None: none)
+MEDIA_TITLES = None
 # [3.42.3] the release's title in MusicBrainz (S073: a name of a text equal to it is no person)
 REL_TITLE = 'Testalbum'
 
@@ -418,7 +420,7 @@ def split_media(tracks, title_key):
             t['number'] = str(j + 1)
             part.append(t)
         # [3.21.1] the medium's id and number of tracks, as MusicBrainz gives them (web service: "track-count", page data: track_count)
-        out.append({'position': pos, 'format': MEDIA_FORMAT, title_key: '', 'tracks': part, 'id': 4500 + pos,
+        out.append({'position': pos, 'format': MEDIA_FORMAT, title_key: (MEDIA_TITLES[pos - 1] if MEDIA_TITLES and pos - 1 < len(MEDIA_TITLES) else ''), 'tracks': part, 'id': 4500 + pos,
                     ('track-count' if title_key == 'title' else 'track_count'): n})
         k += n
     return out
