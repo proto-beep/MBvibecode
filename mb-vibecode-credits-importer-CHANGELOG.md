@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-01 | 3.253.0 – 3.257.0 | – |
+| 2026-12-01 | 3.253.0 – 3.258.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
@@ -175,6 +175,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-01
+
+### Import 3.258.0
+
+**Statistics: what the last versions made possible.**
+
+- **Translations by language** ("Role credits and credited as"), **the questions without a number** – artwork of an edition, a composer in a title, the same work: yes · no · open ("Decisions"), **"member of band"** filled in and "＋ member of" opened, **⚡ Fast** and its time per release ("Helpers used"), **the texts pasted by where they are from** ("Sources"), **entries chosen from a suggestion of Wikidata or by a web link of the text** ("How the entries were found") – counted from 3.258.0 (rule S686).
+- **Special purpose artists** ([unknown], [traditional] …) in "The artists of the relationships" – from every record, and in "Global" from the core pass of the dump (rule S686; stats/global_stats.py `core.artists.special`).
+- **"Web page around the credits"**: the reasons of a web page in one line of "Lines left out, by reason", each in its tooltip (rule S687).
+- **Developer statistics:** how often "Stage" waited for open questions (rule S686).
+- **Tests:** case stats3258 (smoke/t_ui_settings.py); globalcore and statsmore2 extended; stats/test_global_stats.py (special).
 
 ### Import 3.257.0
 

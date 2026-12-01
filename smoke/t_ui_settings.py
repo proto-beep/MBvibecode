@@ -1212,6 +1212,93 @@ def case_stats3192():
 
 
 
+def case_stats3258():
+    """Credits Importer 3.258.0 (collected items Z-STATLANG, Z-STATASK, Z-STATGATE, Z-STATSPECIAL, Z-STATFOUND2, Z-STATMEMBER, Z-STATFAST, Z-STATPAGE,
+    Z-STATORIGIN; rules S686, S687): seeded submissions – two imports of 3.258.0 (m1 with "⚡ Fast", m2 without), one of before (m3).
+    A) "Role credits and credited as": translated, by language – Spanish 4, Italian 1; "counted from 3.258.0" in the card's tooltip (m3 has none).
+    B) "Decisions": the questions without a number – artwork of an edition 1 yes · 0 no · 1 open, composer in a title 1 · 1 · 0, the same work 2 · 0 · 1.
+    C) "Helpers used": "member of band" filled in 2, "＋ member of" opened 1; "⚡ Fast" 1 of 2 imports (50 %), the time per release with it 1 min,
+       without 3 min.
+    D) "Sources": the texts pasted – BigO 2, Booklet 1. "How the entries were found": chosen from a suggestion of Wikidata 1, by a web link 1.
+    E) "The artists of the relationships": [unknown] 2 (of m1 and of m3, before 3.258.0 too), [traditional] 1 (a name in square brackets).
+    F) "Lines left out, by reason": "Web page around the credits 6" (its reasons in the tooltip), "a line of the track list 2" as before.
+    G) "Developer mode": "Stage" waited in 1 of 2 submissions: 2 times, 5 questions (at most 3 at once).
+    H) The rules off (S686, S687): none of these lines; the reasons of the web page each a line of its own."""
+    results = []
+    UNK = '125ec42a-7229-4250-afc5-e057484327fe'
+
+    def run(off=()):
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            # (Developer mode and the statistics not collecting, before the script starts)
+            ctx.add_init_script(script="try { localStorage.setItem('dci-dev', 'true'); localStorage.setItem('dci-stats-on', 'false'); } catch (e) {}")
+            H.RULES_OFF = list(off)
+            try:
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+            finally:
+                H.RULES_OFF = []
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            now = pg.evaluate("Date.now()")
+            rel = {'title': 'A', 'year': 2001, 'country': 'XW', 'formats': ['CD'], 'labels': [], 'before': 0, 'media': 1, 'rgp': 'Album', 'rgs': [], 'lang': 'eng', 'script': 'Latn', 'lens': []}
+
+            def r5(lt, tg, tn, lk=''):
+                x = stat_rel('n', lt, 'recording', 'artist', tg, tn, lk=lk)
+                x.update({'rt': [], 'al': 0, 'dy': None})
+                return x
+            base = {'suites': {}, 'works': {}, 'genres': [], 'live': {}, 'gaps': {}, 'decisions': [], 'may': {'yes': 0, 'no': 0, 'open': 0}}
+            x1 = dict(base, out={'pageDate': 1, 'releaseTitle': 2, 'link': 1, 'lineage': 1, 'withList': 1, 'tracklist': 2}, v258=1, trl={'es': 3, 'it': 1},
+                      asks={'ed': {'y': 1, 'n': 0, 'o': 1}, 'tb': {'y': 1, 'n': 1, 'o': 0}, 'sw': {'y': 2, 'n': 0, 'o': 0}}, member={'filled': 2, 'opened': 0}, fast=1, to=['BigO'])
+            x2 = dict(base, out={}, v258=1, trl={'es': 1}, asks={'ed': {'y': 0, 'n': 0, 'o': 0}, 'tb': {'y': 0, 'n': 0, 'o': 0}, 'sw': {'y': 0, 'n': 0, 'o': 1}},
+                      member={'filled': 0, 'opened': 1}, fast=0, to=['Booklet', 'BigO'])
+            x3 = dict(base, out={})
+            mb = lambda k: 'aaaaaaaa-0000-4000-8000-0000000002%02d' % k
+            recs = [{'v': 3, 'id': f'{mb(1)}:1', 'mbid': mb(1), 'at': now - 9000, 'start': now - 90000, 'ms': 60000, 'src': 'text', 'supp': [], 'rel': rel, 'own': 0, 'ocr': None,
+                     'dev': {'unrec': [], 'dupes': 0, 'gate': {'n': 2, 'q': 5, 'max': 3}}, 'x': x1,
+                     'rels': [r5('instrument', UNK, '[unknown]'), r5('producer', 'g-area', 'Brisbane', 'wikidata'), r5('mix', 'g-web', 'Cole', 'web')]},
+                    {'v': 3, 'id': f'{mb(2)}:1', 'mbid': mb(2), 'at': now - 8000, 'start': now - 80000, 'ms': 180000, 'src': 'text', 'supp': [], 'rel': rel, 'own': 0, 'ocr': None,
+                     'dev': {'unrec': [], 'dupes': 0}, 'x': x2, 'rels': [r5('vocal', 'g-trad', '[traditional]'), r5('producer', 'g-p', 'Pat')]},
+                    {'v': 3, 'id': f'{mb(3)}:1', 'mbid': mb(3), 'at': now - 7000, 'start': now - 70000, 'ms': 120000, 'src': 'discogs', 'supp': [], 'rel': rel, 'own': 0, 'ocr': None,
+                     'dev': {'unrec': [], 'dupes': 0}, 'x': x3, 'rels': [r5('instrument', UNK, '[unknown]')]}]
+            seeded = pg.evaluate(STAT_SEED, recs)
+            H.open_dashboard(pg)
+            pg.wait_for_timeout(600)
+            H.open_stats(pg)
+            if pg.locator('[data-act=stats-scope][data-scope=local]').count():
+                pg.click('[data-act=stats-scope][data-scope=local]')
+            pg.wait_for_timeout(1500)
+            CARD = "(k) => (c => c ? [...c.querySelectorAll('h5, li, p')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()) : null)(document.querySelector(`[data-el=stats-${k}]`))"
+            out = {k: pg.evaluate(CARD, k) or [] for k in ('credits', 'decisions', 'helpers', 'sources', 'found', 'artists', 'leftout', 'dev-gate')}
+            out['pageTip'] = pg.evaluate("(document.querySelector('[data-el=stats-leftout-page]') || {}).title || ''")
+            out['since'] = pg.evaluate("(document.querySelector('[data-el=stats-credits] .dci-stats-cardhead') || {}).title || ''")
+            out['seeded'] = seeded
+            out['errs'] = errs
+            b.close()
+            return out
+
+    a = run()
+    for k, v in a.items():
+        print('  ', k, v)
+    has = lambda k, *w: all(x in a[k] for x in w)
+    results.append(a['seeded'] and has('credits', 'Translated roles and instruments, by language', 'Spanish 4', 'Italian 1') and 'Counted from 3.258.0 on' in a['since'])
+    results.append(has('decisions', 'Questions without a number', 'Artwork of an edition 1 yes · 0 no · 1 open', 'Composer named in a title 1 yes · 1 no · 0 open',
+                       'One work for the same title 2 yes · 0 no · 1 open'))
+    results.append(has('helpers', '“member of band”', 'filled in when creating an artist 2', '“＋ member of” opened 1', '⚡ Fast', '1 of 2 imports (50 %)')
+                   and any(x.startswith('Time per release: 1') and 'with it, 3' in x for x in a['helpers']))
+    results.append(has('sources', 'Pasted texts, by where they are from', 'BigO 2', 'Booklet 1')
+                   and has('found', 'chosen from a suggestion of Wikidata (the area around) 1', 'chosen by a web link of the text 1'))
+    results.append(has('artists', 'Special purpose artists', '[unknown] 2', '[traditional] 1'))
+    results.append(has('leftout', 'Web page around the credits 6') and not any(x.startswith('the date of the page') for x in a['leftout'])
+                   and 'lineage' in a['pageTip'].lower() and a['pageTip'].count(':') == 5)
+    results.append(a['dev-gate'][-1:] == ['1 of 2 submissions waited: 2 times, 5 open questions (at most 3 at once)'] and not a['errs'])
+    o = run(off=('S686', 'S687'))
+    print('H)', {k: o[k] for k in ('credits', 'decisions', 'found', 'artists', 'leftout', 'dev-gate')})
+    results.append(not any('3.258.0' in x or 'Special purpose' in x or 'without a number' in x or 'Wikidata' in x for k in ('credits', 'decisions', 'found', 'artists') for x in o[k])
+                   and not any('Web page around' in x for x in o['leftout']) and len(o['leftout']) >= 6 and o['dev-gate'] == [] and not o['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_records3195():
     """Credits Importer 3.195.0 (collected item Z-STATTOP, rule S351): seeded submissions of two releases.
     A) The card "Records": the release with the most relationships "Big Release" (5, a link to it), the recording with the most "Rec Two" (3,
@@ -1844,7 +1931,10 @@ def case_statsmore2():
         perf = [it for it in r.get('rels', []) if it.get('k') == 'n' and it.get('lt') == 'performance' and it.get('et') == 'work']
         # ((3.42.6, Z-STG2) and the tags of Bandcamp)
         # ([3.53.0] version 3: the release's media, types, language, script and lengths; role credits and aliases)
-        results.append(len(recs2) == 1 and r.get('v') == 3 and set((r.get('x') or {}).keys()) == {'suites', 'works', 'genres', 'bcTags', 'live', 'gaps', 'decisions', 'out', 'may', 'magic', 'promo', 'dsup', 'lc', 'instsAuto', 'recTitles'}  # ([Z-STATNEW] 3.192.0 the five last; [Z-STATTOP] 3.195.0 recTitles)
+        results.append(len(recs2) == 1 and r.get('v') == 3 and set((r.get('x') or {}).keys()) == {'suites', 'works', 'genres', 'bcTags', 'live', 'gaps', 'decisions', 'out', 'may', 'magic', 'promo', 'dsup', 'lc', 'instsAuto', 'recTitles',
+                                                                                    'v258', 'trl', 'asks', 'member', 'fast'}  # ([Z-STATNEW] 3.192.0 the five last; [Z-STATTOP] 3.195.0 recTitles; [3.258.0] S686 the last five)
+                       and (r.get('x') or {}).get('asks') == {'ed': {'y': 0, 'n': 0, 'o': 0}, 'tb': {'y': 0, 'n': 0, 'o': 0}, 'sw': (r.get('x') or {}).get('asks', {}).get('sw')}
+                       and (r.get('x') or {}).get('member') == {'filled': 0, 'opened': 0} and (r.get('x') or {}).get('fast') == 0
                        and all(isinstance(it.get('a'), list) for it in r.get('rels', []))
                        # (3.41.15, review) the works from what is submitted: the links of the record, those of new works without a gid
                        and (r.get('x') or {}).get('works') == {'linked': len(perf), 'created': 0, 'pending': len([it for it in perf if not it.get('tg')])} and len(perf) >= 1
@@ -2719,7 +2809,7 @@ def case_globalcore():
     week by the workflow) and "credited as" of every run.
     A) The file with "credits" and "core": a line with the date of the core dump; role credits 40 % (2 of 5), credited as 25 % (1 of 4);
        the artists (3 of 4; Person 2, Group 1; Female 1; 1930s …; Germany 2, United States 1; Chicago 1; the centuries in the order of
-       time – (review) 1800–1899 1, 1900–1999 3, 2000–2099 4; posthumous 1 of 2), the releases (2; several media 1, single medium 1; Album 1, no primary type 1; Live 1), English 1, not set
+       time – (review) 1800–1899 1, 1900–1999 3, 2000–2099 4; posthumous 1 of 2; [3.258.0] the special purpose artists [unknown] 3, [traditional] 1), the releases (2; several media 1, single medium 1; Album 1, no primary type 1; Live 1), English 1, not set
        1, Latin 2; recording lengths median 2:30 (2 recordings), average 2:30.
     B) A file without them (before 3.55.0): a line that they come with the weekly reading; no card of "credited as".
     C) [3.61.0, Z-RDU2] "Release" in the card of the lengths: the whole length of a release (median 10:00 of 1 release, average 10:00);
@@ -2729,7 +2819,8 @@ def case_globalcore():
     base = {'script': 'MB x Vibecode: Credits Importer', 'dump': '20261108-002222', 'totals': {'edits': 10, 'submissions': 2, 'editors': 1}}
     data = dict(base, credits={'credited_as': {'n': 1, 'of': 4}}, core={
         'dump': '20261108-002222', 'artists': {'n': 3, 'of': 4, 'types': {'Person': 2, 'Group': 1}, 'genders': {'Female': 1}, 'decades': {'1930s': 1, '1960s': 1, '1980s': 1},
-                                               'countries': {'DE': 2, 'US': 1}, 'towns': {'Chicago': 1}, 'centuries': {'1800': 1, '1900': 3, '2000': 4}, 'posthumous': {'n': 1, 'of': 2}},
+                                               'countries': {'DE': 2, 'US': 1}, 'towns': {'Chicago': 1}, 'centuries': {'1800': 1, '1900': 3, '2000': 4}, 'posthumous': {'n': 1, 'of': 2},
+                                               'special': {'[unknown]': 3, '[traditional]': 1}},  # ([Z-STATSPECIAL] 3.258.0)
         'releases': {'n': 2, 'media': {'multi': 1, 'single': 1}, 'rg_primary': {'Album': 1, '-': 1}, 'rg_secondary': {'Live': 1}, 'languages': {'eng': 1, '-': 1}, 'scripts': {'Latn': 2}},
         'lengths': {'recordings': 2, 'median_ms': 150000, 'mean_ms': 150000.0, 'releases': 1, 'release_median_ms': 600000, 'release_mean_ms': 600000.0}, 'role_credits': {'n': 2, 'of': 5}})
     old = json.loads(json.dumps(data))
@@ -2754,7 +2845,8 @@ def case_globalcore():
                 results.append(got['corehead'] == ["From MusicBrainz's database dump of 2026-11-08 (read once a week): the artists, releases and recordings of all edits with the script."]
                                and got['credits'] == ['With a role credit: 40 % (2 of 5 with instruments or vocals)', 'Credited as: 25 % (1 of 4)']
                                and all(x in got['artists'] for x in ['Artists: 3 (of 4 in the relationships)', 'Person 2', 'Group 1', 'Female 1', '1930s 1', 'Germany 2', 'United States 1',
-                                                                     'Chicago 1', 'Posthumous: 1 of 2 relationships of artists who had died or broken up (by the date of the relationship)'])
+                                                                     'Chicago 1', 'Posthumous: 1 of 2 relationships of artists who had died or broken up (by the date of the relationship)',
+                                                                     '[unknown] 3', '[traditional] 1'])  # ([Z-STATSPECIAL] 3.258.0, S686: the special purpose artists)
                                and all(x in got['media'] for x in ['Releases: 2', 'several media 1', 'single medium 1', 'Album 1', 'no primary type 1', 'Live 1'])
                                # ((review) the centuries in the order of time, not by their numbers)
                                and [x for x in got['artists'] if '99 ' in x] == ['1800–1899 1', '1900–1999 3', '2000–2099 4']

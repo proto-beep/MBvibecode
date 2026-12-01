@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.257.0
+// @version      3.258.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.257.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.257.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.258.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.258.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.257.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.258.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3912,6 +3912,8 @@
       "stats.found.search": "by their name",
       "stats.found.hand": "chosen by hand",
       "stats.found.created": "newly created",
+      "stats.found.wikidata": "chosen from a suggestion of Wikidata (the area around)",
+      "stats.found.web": "chosen by a web link of the text",
       "stats.dated": "{pct} with a date ({n} of {of})",
       "stats.prec.day": "day",
       "stats.prec.month": "month only",
@@ -3985,6 +3987,21 @@
       "stats.helpers.lcHq": "headquarters",
       "stats.helpers.insts": "Instruments → release",
       "stats.helpers.instsAuto": "entries placed by the switch",
+      "stats.s258.trl": "Translated roles and instruments, by language",
+      "stats.s258.asks": "Questions without a number",
+      "stats.s258.ask.ed": "Artwork of an edition",
+      "stats.s258.ask.tb": "Composer named in a title",
+      "stats.s258.ask.sw": "One work for the same title",
+      "stats.s258.yno": "{y} yes · {n} no · {o} open",
+      "stats.s258.member": "“member of band”",
+      "stats.s258.member.filled": "filled in when creating an artist",
+      "stats.s258.member.opened": "“＋ member of” opened",
+      "stats.s258.fast": "⚡ Fast",
+      "stats.s258.fastN": "{n} of {of} imports ({pct})",
+      "stats.s258.fastTime": "Time per release: {fast} with it, {slow} without",
+      "stats.s258.origins": "Pasted texts, by where they are from",
+      "stats.s258.special": "Special purpose artists",
+      "stats.s258.page": "Web page around the credits",
       "ignored.why.trackNotes": "notes of a track (shown at the track in the works matrix)",
       "suite.from.notes": "from the notes of the track",
       "notes.trackHint": "Notes of track {track}: {text}",
@@ -4101,6 +4118,8 @@
       "stats.dev.guess.other": "other instruments",
       "stats.dev.guess.misc": "miscellaneous support",
       "stats.dev.dupesN": "Relationships MusicBrainz had already, not staged again: {n}",
+      "stats.dev.gate": "“Stage” held by open questions",
+      "stats.dev.gateN": "{subs} of {of} submissions waited: {n} times, {q} open questions (at most {max} at once)",
       "settings.cacheHint": "What the dashboard remembers for a release in this browser. Off (the default), every import starts afresh: nothing of a release is stored or read again – only the list of works created through the dashboard (a safety list) and the status marks of the companion are kept.",
       "settings.remember": "Remember changes and import settings per release",
       "settings.rememberTitle": "On: a release imported again from the same source comes back as you left it",
@@ -6498,6 +6517,8 @@
     { id: 'S683', where: 'LIVE_NOTES, livePlaceLine', note: 'Live (3.257.0; collected item Z-LANGALL; S021, S663): "live aufgenommen", "grabado en vivo", "en directo", "enregistré en public", "dal vivo", "ao vivo", "live opgenomen", "inspelad live", "na żywo" say "live" as "recorded live"; a line "Live im Jazzclub …", "Live au …", "Live al …", "Live op …", "Live på …" is a line "Live at …" (S663)' },
     { id: 'S684', where: 'DED_PHRASES', note: 'Dedications (3.257.0; collected item Z-LANGALL; S097): "dedicado a", "en memoria de", "dédié à", "à la mémoire de", "dedicato a", "in memoria di", "em memória de", "opgedragen aan", "ter nagedachtenis aan", "tillägnad", "till minne av" give "dedicated to" (not Polish: its names are declined)' },
     { id: 'S685', where: 'TEXT.parse (ensembleLines: ENS_START)', note: 'Texts (3.257.0; collected item Z-LANGALL; S667): the words of ensembles in Dutch, Swedish and Polish – "koor", "kör", "chór", "orkest", "orkester", "orkiestra", "kwartet", "kvartett", "kwintet", "kvintett"' },
+    { id: 'S686', where: 'statExtras (stat258), statLinkOf (foundVia), stageMustGate (S.statGate), startArtistCreate, the clicks (S.statMember), statMore (statMore258), statsMore258, statsDevHtml, globalStatsClean, globalCoreParts; stats/global_stats.py (Core: special)', note: 'Statistics (3.258.0; collected items Z-STATLANG, Z-STATASK, Z-STATGATE, Z-STATSPECIAL, Z-STATFOUND2, Z-STATMEMBER, Z-STATFAST, Z-STATORIGIN): what the last versions made possible, counted from 3.258.0 – the roles and instruments translated, by language ("Role credits and credited as"); the questions without a number – the artwork of an edition (S652), a composer in a title (S656), the same work (S342): yes, no, open ("Decisions"); "member of band" filled in a form and "＋ member of" opened, imports with "⚡ Fast" and their time per release ("Helpers used"); the texts pasted by where they are from ("Sources"); entries chosen from a suggestion of Wikidata (the area around, S638) or by a web link of the text ("How the entries were found"); the relationships to the special purpose artists – [unknown], [traditional], [anonymous] … – from every record, also in "Global" (the core pass of the dump); how often "Stage" waited for open questions (S653; Developer statistics). Switched off: the cards as in 3.257.0' },
+    { id: 'S687', where: 'statsMore131Html (leftout: STAT_PAGE_WHYS)', note: 'Statistics (3.258.0; collected item Z-STATPAGE; S659 – S661): "Lines left out, by reason" puts the reasons of a web page – its date, its title line, links, the lineage, headings, the lists "with …", "… noted:" – in one line "Web page around the credits" (each reason in its tooltip), so that they do not push the others out of the first eight. Switched off: each reason a line of its own' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -24279,7 +24300,7 @@
     }
     Object.assign(row, { types: m.types, notes: m.notes || [], work: m.work, primaryCands: m.primaryCands || [], consumed: m.consumed || [], defaultLevel: m.level,
       creditFromRole: row.artCredit || m.credit || '', ruleId: m.rule || '', linkTypeId: null, translated: m.translated || '', translatedBase: m.translatedBase || '',
-      prefix: m.prefix || null, prefixCredit: false });
+      trLangs: m.translated ? m.langs || [] : [], prefix: m.prefix || null, prefixCredit: false }); // (trLangs: [Z-STATLANG] 3.258.0, S686)
     if (!row.company && m.base) row.base = m.base;
     videoCopyTypes(row); // [Z-VIDEOCOPY] (3.241.0, S605)
     row.flags = new Set((m.flags || []).map(norm));
@@ -24530,7 +24551,7 @@
     if (artCredit) Object.assign(row, { artCredit, creditFromRole: artCredit });
     row.ruleId = m.rule || '';
     // [S025] a translation (T034): the word as written and the English term it stands for
-    if (m.translated) Object.assign(row, { translated: m.translated, translatedBase: m.translatedBase || '' });
+    if (m.translated) Object.assign(row, { translated: m.translated, translatedBase: m.translatedBase || '', trLangs: m.langs || [] });
     if (!company && typeof dBase === 'string') row.dBase = dBase;
     resolveRowType(row);
     row.primaryText = pickPrimary(row);
@@ -34641,7 +34662,7 @@
    * or role credit set by hand stays a change.
    */
   const REMAP_FIELDS = ['types', 'notes', 'work', 'primaryCands', 'consumed', 'defaultLevel', 'creditFromRole', 'ruleId', 'linkTypeId', 'translated',
-    'translatedBase', 'base', 'flags', 'typeOptions', 'roleCreditSuggest', 'instrGuess', 'creditLowered', 'creditPhrases', 'creditShort', 'prefix', 'prefixCredit'];
+    'translatedBase', 'trLangs', 'base', 'flags', 'typeOptions', 'roleCreditSuggest', 'instrGuess', 'creditLowered', 'creditPhrases', 'creditShort', 'prefix', 'prefixCredit'];
   /** (3.50.0, review) What a rule made of these fields of a row is no change of yours (S078: its tracks). */
   function rebaseFields(row, keys) {
     const f = S.freshRows && S.freshRows.get(row.id);
@@ -39146,6 +39167,8 @@
     S.magicStat = []; // [Z-STATNEW] (3.192.0)
     S.statLc = null;
     S.statInstsAuto = 0;
+    S.statMember = null; // [Z-STATMEMBER] (3.258.0, S686)
+    S.statGate = null; // [Z-STATGATE] (3.258.0, S686)
     S.magicPreview = false;
     S.suiteWorks.clear();
     S.suiteManual.clear(); // [Z-SUM] (3.41.11)
@@ -48174,6 +48197,7 @@
     if (mo && !rels.some((r) => r.mbid === mo.gid)) {
       rels.push({ mbid: mo.gid, name: mo.group, linkTypeId: x.memberLtId, backward: false, attrs: memberAttrIds(artist) });
       (mo.created = mo.created || new Set()).add(artist.key);
+      statMemberCount('filled'); // [Z-STATMEMBER] (3.258.0, S686)
     }
     // [Z-CREATEMEMBER2] (3.212.0, S426) a member of the release's band: "member of band" with its instruments and voices – the one artist of
     // the release a group of MusicBrainz (any kind: group, orchestra, choir), the person playing or singing on half its tracks or more, not as
@@ -48183,6 +48207,7 @@
     if (band && !rels.some((r) => r.mbid === band.mbid)) {
       rels.push({ mbid: band.mbid, name: band.name, linkTypeId: x.memberLtId, backward: false, attrs: memberAttrIds(artist) });
       memberNote = tr('memberOf.prefilled', { group: band.name });
+      statMemberCount('filled'); // [Z-STATMEMBER] (3.258.0, S686)
     }
     const type = person ? person.type : null;
     // [Z-ARTDATES] (3.141.0, S238) born / died (formed / disbanded) as the Discogs profile says them
@@ -50014,6 +50039,11 @@
     return ids;
   }
   /** At the entry: "＋ member of X ↗" – the edit of the linked artist with the relationship filled in; for one not linked "Create artist" adds it. */
+  /** [Z-STATMEMBER] (3.258.0, S686) "member of band" filled in a form of "Create artist" ('filled'), "＋ member of" opened ('opened'). */
+  function statMemberCount(k) {
+    const m = S.statMember || (S.statMember = { filled: 0, opened: 0 });
+    m[k] = (m[k] || 0) + 1;
+  }
   function memberOfHtml(a) {
     const mo = memberOfOffer(a);
     if (!mo) return '';
@@ -52385,7 +52415,7 @@
     c.suggested = new Set(c.tracks);
     // ((review) nothing of the row it was copied from that would act on it: its updates of MusicBrainz, its sources, its words …)
     ['instrGuess', 'abbrAsk', 'abbr', 'abbrAlt', 'uncrOff', 'uncrLevel', 'askVoice', 'typeAnswer', 'fromNotes', 'notesCredit', 'typePicked', 'instsAuto', 'instsCopy', 'instsPrev', 'instsDate',
-      'dsupUpd', 'dsupTaken', 'dsupSeen', 'dsupHold', 'dsupRel', 'dsupSame', 'dsupNotSame', 'translatedBase', 'confirmedBy', 'differ', 'suppTook', 'supp', 'creditPhrases', 'creditLowered',
+      'dsupUpd', 'dsupTaken', 'dsupSeen', 'dsupHold', 'dsupRel', 'dsupSame', 'dsupNotSame', 'translatedBase', 'trLangs', 'confirmedBy', 'differ', 'suppTook', 'supp', 'creditPhrases', 'creditLowered',
       'roleCreditSuggest', 'keepCase', 'primaryCands', 's046', 's078'].forEach((k) => delete c[k]);
     c.srcRefs = [];
     ['guest', 'additional', 'solo'].filter((f) => rows.every((r) => r.flags.has(f))).forEach((f) => c.flags.add(f));
@@ -56993,6 +57023,9 @@
   function stageMustGate() {
     const n = stageMustOpen();
     if (!n) return false;
+    // [Z-STATGATE] (3.258.0, S686) for the developer statistics: how often "Stage" waited, the questions open then, the most at once
+    const g = S.statGate || (S.statGate = { n: 0, q: 0, max: 0 });
+    Object.assign(g, { n: g.n + 1, q: g.q + n, max: Math.max(g.max, n) });
     clearMessages();
     showMessage('warn', 'msg.stageMust', { n });
     log('info', 'stageMust', { n });
@@ -60820,7 +60853,7 @@
       Object.assign(row, {
         raw, base: parsed.base, mods: parsed.mods, consumed: m.consumed, types: m.types, notes: m.notes, work: m.work,
         primaryCands: m.primaryCands, flags: new Set(m.flags.map(norm)), creditFromRole: m.credit || '', defaultLevel: m.level,
-        translated: m.translated || '', translatedBase: m.translatedBase || '', prefix: m.prefix || null, prefixCredit: false,
+        translated: m.translated || '', translatedBase: m.translatedBase || '', trLangs: m.translated ? m.langs || [] : [], prefix: m.prefix || null, prefixCredit: false,
       });
       // (3.43.2, review) a credit switched off stays off
       if (!row.levelTouched && !(row.srcOff || row.aboutHidden || row.notesHidden)) row.level = m.level;
@@ -61843,6 +61876,8 @@
       c.links += (h.match(/edit-label\.url\.\d+\.text=/g) || []).length;
       if (/rels\.0\.target=/.test(h)) c.hq += 1;
     }
+    // [Z-STATMEMBER] (3.258.0, S686) "＋ member of" opened (the artist's edit page with "member of band")
+    if (e.target.closest && e.target.closest('a[data-el="memberof"]')) statMemberCount('opened');
     // [Z-ARQ] (3.86.0, review) the question of "＋ Another role" closes with a click elsewhere
     // (the box taken away, nothing drawn anew: the click goes on to what it was on)
     if (S.arq && e.target.closest && !e.target.closest('[data-el="arq"], [data-act="add-role"]')) {
@@ -63508,7 +63543,8 @@
       case 'name-use': {
         const h = (artist.nameHits || []).find((x) => x.mbid === btn.dataset.mbid);
         if (!h) break;
-        Object.assign(artist, { status: 'manual', mbid: h.mbid, mbName: h.name, mbComment: h.disambiguation || '', candidates: [h], editing: false, error: '', matchTouched: true });
+        Object.assign(artist, { status: 'manual', mbid: h.mbid, mbName: h.name, mbComment: h.disambiguation || '', candidates: [h], editing: false, error: '', matchTouched: true,
+          foundVia: h.upFrom ? 'wikidata' : h.viaWeb ? 'web' : '' }); // ([Z-STATFOUND2] 3.258.0, S686)
         if (artist.company) setCompanyEntityType(artist, h.entityType);
         else if (artist.other && artist.entityType === 'event') eventLinked(artist); // [Z-EVL] (3.88.0)
         else if (artist.other && artist.entityType === 'series') seriesLinked(artist, h.type || ''); // [Z-CIMP] (3.101.0, S164)
@@ -67037,6 +67073,8 @@
   function statLinkOf(a) {
     if (!a) return '';
     if (a.status === 'created') return 'created';
+    // [Z-STATFOUND2] (3.258.0, S686) chosen from a suggestion of Wikidata (the area around, S638) or by a web link of the text
+    if (a.foundVia && a.mbid && ruleOn('S686')) return a.foundVia;
     if (a.status === 'manual' || a.matchTouched || a.manual) return 'hand';
     if (a.status === 'linked') return a.dId && !viaReleaseOf(a) ? 'link' : 'search';
     return '';
@@ -67233,7 +67271,7 @@
     (had.ent || new Map()).forEach((n, gid) => hadOf.set(gid, Math.max(hadOf.get(gid) || 0, n)));
     const lvl = suppLevels(hadOf, suppTouched(touched));
     return { v: 3, mbid: releaseMbid, lvl, start: S.statStart || null, idle: S.statIdle || 0, cr: Math.round(S.statCreate || 0), rel: S.statRel || null, src: statSourceKind(), supp: statSuppKinds(), ...(statWikiLangs().length ? { wl: statWikiLangs() } : {}), ...(statHomeStudios().length ? { hs: statHomeStudios() } : {}), ocr, own: userRules().length,
-      dev: { unrec: statUnrec(), dupes: S.rows.filter((r) => r.existingAll).length }, x: statExtras(rels), rels };
+      dev: { unrec: statUnrec(), dupes: S.rows.filter((r) => r.existingAll).length, ...(S.statGate ? { gate: { ...S.statGate } } : {}) }, x: statExtras(rels), rels };
   }
 
   /**
@@ -67293,7 +67331,28 @@
       },
       lc: { ...(S.statLc || { pages: 0, links: 0, hq: 0 }) },
       instsAuto: S.statInstsAuto || 0,
+      ...(ruleOn('S686') ? stat258() : {}),
     };
+  }
+  /**
+   * [Z-STATLANG, Z-STATASK, Z-STATMEMBER, Z-STATFAST, Z-STATORIGIN] (3.258.0, S686) What an import adds to the statistics from 3.258.0 on: the
+   * roles and instruments translated by language (a row not on Skip: its first language), the questions without a number (yes, no, open), "member of
+   * band" filled in and "＋ member of" opened, "⚡ Fast", where the texts pasted are from (as typed; 60 characters at most).
+   */
+  function stat258() {
+    const trl = {};
+    S.rows.filter((r) => r.translated && r.level !== 'skip' && (r.trLangs || []).length).forEach((r) => { const l = r.trLangs[0]; trl[l] = (trl[l] || 0) + 1; });
+    const ask = () => ({ y: 0, n: 0, o: 0 });
+    const asks = { ed: ask(), tb: ask(), sw: ask() };
+    S.rows.filter((r) => r.edAsk).forEach((r) => { const x = asks[r.edAsk.kind === 'titleby' ? 'tb' : 'ed']; x[r.edAnswer === 'yes' ? 'y' : r.edAnswer === 'no' ? 'n' : 'o']++; });
+    try {
+      sameWorkGroups().forEach((g) => { const a = S.sameWork.get(g.key); asks.sw[a ? (a.answer === 'one' ? 'y' : 'n') : 'o']++; });
+    } catch {
+      // (no works matrix: no groups)
+    }
+    const to = uniq([S.source && S.source.id === 'text' && S.textInput ? S.textInput.origin : '', ...[...((S.suppSources && S.suppSources.values()) || [])].map((x) => (x && x.text ? x.origin : ''))]
+      .map((x) => String(x || '').trim().slice(0, 60)).filter(Boolean));
+    return { v258: 1, trl, asks, member: { ...(S.statMember || { filled: 0, opened: 0 }) }, fast: fastOn() ? 1 : 0, ...(to.length ? { to } : {}) };
   }
   /**
    * [Z-STATNEW] (3.192.0) The answers "✨ Answer all" gave, by kind, and how many of them were changed by hand before "Enter edit" – a
@@ -67852,7 +67911,7 @@
     const core = c.artists || c.releases ? {
       dump: String(c.dump || '').slice(0, 40),
       artists: { n: Number(ca.n) || 0, of: Number(ca.of) || 0, types: nums(ca.types), genders: nums(ca.genders), decades: nums(ca.decades), countries: nums(ca.countries),
-        towns: nums(ca.towns), centuries: nums(ca.centuries), posthumous: pair(ca.posthumous) },
+        towns: nums(ca.towns), centuries: nums(ca.centuries), posthumous: pair(ca.posthumous), special: nums(ca.special) }, // (special: [Z-STATSPECIAL] 3.258.0)
       releases: { n: Number(cr.n) || 0, media: nums(cr.media), rg_primary: nums(cr.rg_primary), rg_secondary: nums(cr.rg_secondary), languages: nums(cr.languages), scripts: nums(cr.scripts) },
       lengths: { recordings: Number(cl.recordings) || 0, median_ms: ms(cl.median_ms), mean_ms: ms(cl.mean_ms),
         // [Z-RDU2] (3.61.0) the whole length of the releases (a file of the core pass before 3.61.0: none)
@@ -68056,7 +68115,8 @@
         <h5>${esc(tr('stats.art.type'))}</h5>${kvo(a.types, (k) => (k === '-' ? tr('stats.art.noType') : k))}<h5>${esc(tr('stats.art.gender'))}</h5>${kvo(a.genders)}
         <h5>${esc(tr('stats.art.decade'))}</h5>${kvo(a.decades)}<h5>${esc(tr('stats.art.country'))}</h5>${kvo(a.countries, statCountryName)}
         <h5>${esc(tr('stats.art.town'))}</h5>${kvo(a.towns)}<h5>${esc(tr('stats.art.century'))}</h5>${kvo(a.centuries, (k) => `${k}–${Number(k) + 99}`, 30, true)}
-        <p>${esc(tr('stats.global.post', { n: num(a.posthumous.n), of: num(a.posthumous.of) }))}</p>`)}
+        <p>${esc(tr('stats.global.post', { n: num(a.posthumous.n), of: num(a.posthumous.of) }))}</p>
+        ${ruleOn('S686') && Object.keys(a.special || {}).length ? `<h5>${esc(tr('stats.s258.special'))}</h5><div data-el="stats-global-special">${kvo(a.special, (k) => k, 8)}</div>` : ''}`)}
       ${card('media', `<p>${esc(tr('stats.global.relN', { n: num(r.n) }))}</p>${kvo(r.media, (k) => tr(`stats.media.${k === 'multi' ? 'multi' : 'single'}`))}
         <h5>${esc(tr('stats.rg.primary'))}</h5>${kvo(r.rg_primary, (k) => (k === '-' ? tr('stats.rg.none') : k))}<h5>${esc(tr('stats.rg.secondary'))}</h5>${kvo(r.rg_secondary)}`)}
       ${card('script', `<h5>${esc(tr('stats.lang'))}</h5>${kvo(r.languages, (k) => statLangName(k, 'language'))}<h5>${esc(tr('stats.script'))}</h5>${kvo(r.scripts, (k) => statLangName(k, 'script'))}`)}
@@ -68287,7 +68347,9 @@
       origins: new Map(), origN: 0, outWhy: new Map(), seenImport: new Set(), may: { yes: 0, no: 0, open: 0 }, mayN: 0, suppl: { n: 0, s: 0, dates: 0, attrs: 0, credits: 0, links: 0 },
       rmx: { remixer: 0, remixOf: 0, commissioned: 0 },
       // [Z-UNIQ] (3.142.0, S241) the different entries linked, by their kind (MBID → 1 when made with the dashboard)
-      uniq: Object.fromEntries(UNIQ_KINDS.map((k) => [k, new Map()])) };
+      uniq: Object.fromEntries(UNIQ_KINDS.map((k) => [k, new Map()])),
+      // [Z-STATLANG, Z-STATASK, Z-STATMEMBER, Z-STATFAST, Z-STATORIGIN, Z-STATSPECIAL] (3.258.0, S686)
+      s258: statMore258Init() };
     const inc = (map, k, by = 1) => {
       if (k || k === 0) map.set(k, (map.get(k) || 0) + by);
     };
@@ -68420,6 +68482,7 @@
           hp.lcHq += Number((x.lc || {}).hq) || 0;
           hp.instsAuto += Number(x.instsAuto) || 0;
         }
+        if (x.v258) statMore258(m.s258, r, firstOfImport); // [3.258.0] (S686)
         for (const q of x.decisions || []) {
           m.nAnswers++;
           inc(m.answers, `${q.q}\t${q.a}`);
@@ -68450,6 +68513,11 @@
           }
         }
         m.rels++;
+        // [Z-STATSPECIAL] (3.258.0, S686) a special purpose artist ([unknown], [traditional] …): from every record
+        if (it.et === 'artist' && it.tg) {
+          const sp = statSpecialOf(it);
+          if (sp) inc(m.s258.special, sp);
+        }
         if (it.tg && !m.seenEnt.has(it.tg) && it.lk) {
           m.seenEnt.add(it.tg);
           inc(m.link, it.lk);
@@ -68544,6 +68612,74 @@
   }
 
   /** [Z-STD] (3.45.0) The time of a record: until "Enter edit" without the pauses (from 3.45.0), else until MusicBrainz confirmed. */
+  /** [3.258.0] (S686) What the statistics of 3.258.0 add up (statMore258). */
+  const statMore258Init = () => ({ recs: 0, x: 0, trl: new Map(), asks: Object.fromEntries(['ed', 'tb', 'sw'].map((k) => [k, { y: 0, n: 0, o: 0 }])),
+    member: { filled: 0, opened: 0 }, fast: { n: 0, of: 0, ms: new Map(), msSlow: new Map() }, origins: new Map(), special: new Map() });
+  /**
+   * [3.258.0] (S686) A record of 3.258.0 and later: the time of each submission by "⚡ Fast" or not (per release); once per import the languages of
+   * the translations, the questions without a number, "member of band", "⚡ Fast" and where the texts pasted are from.
+   */
+  function statMore258(s, r, first) {
+    const x = r.x || {};
+    s.recs++;
+    const dur = statTime(r);
+    if (dur != null && (r.rels || []).length) {
+      const mp = x.fast ? s.fast.ms : s.fast.msSlow;
+      mp.set(r.mbid, (mp.get(r.mbid) || 0) + dur);
+    }
+    if (!first) return;
+    s.x++;
+    const add = (map, k, n = 1) => { if (k) map.set(k, (map.get(k) || 0) + n); };
+    Object.entries(x.trl && typeof x.trl === 'object' ? x.trl : {}).forEach(([k, n]) => add(s.trl, String(k).slice(0, 12), Number(n) || 0));
+    Object.keys(s.asks).forEach((k) => ['y', 'n', 'o'].forEach((a) => { s.asks[k][a] += Number(((x.asks || {})[k] || {})[a]) || 0; }));
+    ['filled', 'opened'].forEach((k) => { s.member[k] += Number((x.member || {})[k]) || 0; });
+    s.fast.of++;
+    if (x.fast) s.fast.n++;
+    (Array.isArray(x.to) ? x.to : []).forEach((o) => add(s.origins, String(o || '').trim().slice(0, 60)));
+  }
+  /** [Z-STATSPECIAL] (3.258.0, S686) The name of a special purpose artist of a relationship (SPECIAL_ARTISTS, or a name all in square brackets), else ''. */
+  const statSpecialOf = (it) => (SPECIAL_ARTISTS.find(([id]) => id === it.tg) || [])[1] || (/^\[[^\]]+\]$/.test(String(it.tn || '').trim()) ? String(it.tn).trim() : '');
+  /**
+   * [3.258.0] (S686) The lines of 3.258.0 in the cards they belong to: the translations by language ("Role credits and credited as"), the questions
+   * without a number ("Decisions"), "member of band" and "⚡ Fast" ("Helpers used"), the texts pasted by where they are from ("Sources"), the special
+   * purpose artists ("The artists of the relationships").
+   */
+  function statsMore258(m, nRecs, { top, kv, card, cards }) {
+    if (!ruleOn('S686')) return;
+    const s = m.s258;
+    const add = (key, html) => {
+      const c = cards.get(key);
+      if (c) card(key, `${c.body}${html}`);
+    };
+    // (from every record; the rest only once a record of 3.258.0 is there)
+    if (s.special.size) add('artists', `<h5>${esc(tr('stats.s258.special'))}</h5><div data-el="stats-special">${kv(top(s.special, 8))}</div>`);
+    if (!s.recs) return;
+    const since = s.recs < nRecs ? `<p class="dci-sub dci-stats-since">${esc(tr('stats.since', { v: '3.258.0' }))}</p>` : '';
+    add('credits', `<h5>${esc(tr('stats.s258.trl'))}</h5><div data-el="stats-trl">${kv(top(s.trl, 9), (k) => statLangName(k, 'language'))}</div>${since}`);
+    add('decisions', `<h5>${esc(tr('stats.s258.asks'))}</h5><ul class="dci-stats-kv" data-el="stats-asks">${['ed', 'tb', 'sw'].map((k) => `<li data-ask="${k}"><span>${esc(tr(`stats.s258.ask.${k}`))}</span>
+      <span class="dci-sub">${esc(tr('stats.s258.yno', { y: statNum(s.asks[k].y), n: statNum(s.asks[k].n), o: statNum(s.asks[k].o) }))}</span></li>`).join('')}</ul>${since}`);
+    const avg = (map) => (map.size ? [...map.values()].reduce((t, v) => t + v, 0) / map.size : null);
+    add('helpers', `<h5>${esc(tr('stats.s258.member'))}</h5><div data-el="stats-member">${kv([['filled', s.member.filled], ['opened', s.member.opened]], (k) => tr(`stats.s258.member.${k}`))}</div>
+      <h5>${esc(tr('stats.s258.fast'))}</h5><p data-el="stats-fast">${esc(tr('stats.s258.fastN', { n: statNum(s.fast.n), of: statNum(s.fast.of), pct: `${statPct(s.fast.n, s.fast.of)} %` }))}</p>
+      <p class="dci-sub" data-el="stats-fast-time">${esc(tr('stats.s258.fastTime', { fast: statDur(avg(s.fast.ms)), slow: statDur(avg(s.fast.msSlow)) }))}</p>${since}`);
+    if (s.origins.size) add('sources', `<h5>${esc(tr('stats.s258.origins'))}</h5><div data-el="stats-origins">${kv(top(s.origins, 6))}</div>${since}`);
+  }
+  /**
+   * [Z-STATPAGE] (3.258.0, S687) "Lines left out, by reason": the reasons of a web page in one line "Web page around the credits" (each in its
+   * tooltip) – the others as before, eight at most.
+   */
+  const STAT_PAGE_WHYS = ['pageDate', 'releaseTitle', 'link', 'lineage', 'heading', 'withList', 'noteBy'];
+  function statLeftOutHtml(outWhy, top, whyName) {
+    const page = STAT_PAGE_WHYS.map((k) => [k, outWhy.get(k) || 0]).filter(([, n]) => n);
+    const pn = page.reduce((t, [, n]) => t + n, 0);
+    const rest = new Map([...outWhy].filter(([k]) => !STAT_PAGE_WHYS.includes(k)));
+    if (pn) rest.set('\u0000page', pn);
+    const pairs = top(rest, 8);
+    if (!pairs.length) return '<p class="dci-sub">–</p>';
+    return `<ul class="dci-stats-kv">${pairs.map(([k, n]) => (k === '\u0000page'
+      ? `<li data-el="stats-leftout-page" title="${esc(page.map(([w, x]) => `${whyName(w)}: ${statNum(x)}`).join(' · '))}"><span>${esc(tr('stats.s258.page'))}</span> <span class="dci-sub">${statNum(n)}</span></li>`
+      : `<li><span>${esc(whyName(k))}</span> <span class="dci-sub">${statNum(n)}</span></li>`)).join('')}</ul>`;
+  }
   function statTime(r) {
     const t = r.work != null ? r.work : r.ms != null ? r.ms : null;
     // [Z-DUR] (3.65.0, S095) without the time of creating new entries (from the click on "Create …" until linked)
@@ -68669,7 +68805,7 @@
     // (the cards register themselves: card() gives '')
     void `
       ${card('sources', `${statSourcesHtml(m, top, srcName)}<p class="dci-sub">${esc(tr('stats.withSupp', { n: [...m.suppRel.values()].reduce((t, set) => t + set.size, 0) }))}</p>${m.wikiLangs.size ? `<p class="dci-sub" data-el="stats-wiki-langs">${esc(tr('stats.wikiLangs', { list: [...m.wikiLangs.entries()].sort((x, y) => y[1] - x[1]).map(([l, n]) => `${l} ${statNum(n)}`).join(' · ') }))}</p>` : ''}${qfStatsHtml()}`)}
-      ${card('found', kv(['link', 'search', 'hand', 'created'].map((k) => [k, m.link.get(k) || 0]), (k) => tr(`stats.found.${k}`)))}
+      ${card('found', kv(['link', 'search', ...(ruleOn('S686') && m.s258.recs ? ['wikidata', 'web'] : []), 'hand', 'created'].map((k) => [k, m.link.get(k) || 0]), (k) => tr(`stats.found.${k}`)))}
       ${card('dates', `<p>${esc(tr('stats.dated', { pct: pct(m.dated), n: statNum(m.dated), of: statNum(m.rels) }))}</p>
         ${kv(['day', 'month', 'year'].map((k) => [k, m.prec.get(k) || 0]), (k) => tr(`stats.prec.${k}`))}
         ${kv(['notes', 'hand'].map((k) => [k, m.dsrc.get(k) || 0]), (k) => tr(`stats.dsrc.${k}`))}
@@ -68700,6 +68836,7 @@
       ${statsMore4Html(m, { top, kv, card })}
       ${statsMore2Html(m, recs, { top, kv, card })}
     `;
+    statsMore258(m, recs.length, { top, kv, card, cards }); // [3.258.0] (S686)
     return cards;
   }
 
@@ -69014,7 +69151,7 @@
     const su = m.suppl;
     const mayAll = m.may.yes + m.may.no + m.may.open;
     return `${card('origins', `${share(m.origins, m.origN)}${since}`)}
-      ${card('leftout', `${kv(top(m.outWhy, 8), whyName)}${since}`)}
+      ${card('leftout', `${ruleOn('S687') ? statLeftOutHtml(m.outWhy, top, whyName) : kv(top(m.outWhy, 8), whyName)}${since}`)}
       ${card('suppl', `<p>${esc(tr('stats.suppl.share', { pct: `${statPct(su.s, su.n + su.s)} %`, s: statNum(su.s), n: statNum(su.n + su.s) }))}</p>
         ${kv([['dates', su.dates], ['links', su.links], ['attrs', su.attrs], ['credits', su.credits]].filter(([, n]) => n), (k) => tr(`stats.suppl.${k}`))}${since}`)}
       ${card('may', mayAll ? `${kv([['yes', m.may.yes], ['no', m.may.no], ['open', m.may.open]], (k) => `${tr(`stats.may.${k}`)} (${statPct(m.may[k], mayAll)} %)`)}${since}` : `<p class="dci-sub">–</p>${since}`)}
@@ -69144,6 +69281,12 @@
       ${card('unrec', kv(top(d.unrec, 15)))}
       ${card('answers', answers || `<p class="dci-sub">–</p>`)}
       ${card('dupes', `<p>${esc(tr('stats.dev.dupesN', { n: statNum(d.dupes) }))}</p>`)}
+      ${ruleOn('S686') ? card('gate', (() => { // [Z-STATGATE] (3.258.0, S686) "Stage" held by open questions (S653)
+    const g = recs.map((r) => (r.dev && r.dev.gate) || null).filter(Boolean);
+    const sum = (k) => g.reduce((t, x) => t + (Number(x[k]) || 0), 0);
+    const of = recs.filter((r) => r.x && r.x.v258).length;
+    return `<p data-el="stats-dev-gateN">${esc(tr('stats.dev.gateN', { subs: statNum(g.length), of: statNum(of), n: statNum(sum('n')), q: statNum(sum('q')), max: statNum(Math.max(0, ...g.map((x) => Number(x.max) || 0))) }))}</p>`;
+  })()) : ''}
     </div>`;
   }
 

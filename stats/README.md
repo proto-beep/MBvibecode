@@ -44,7 +44,8 @@ statistics (**This browser | Global**, from Credits Importer 3.47.0).
   release of it) (the edit pass writes
   them to a file of the run, `--facts`, which is not committed). The result gets a section **`core`**: the artists (how many, their
   type, gender, decade of their begin, country, the town they began in, the centuries they were there, posthumous relationships –
-  by the date of the relationship), the releases (single or several media, the primary and secondary types of their release
+  by the date of the relationship; from 3.258.0 `special`: the relationships to MusicBrainz's special purpose artists – [unknown],
+  [traditional], [anonymous] … – by their names), the releases (single or several media, the primary and secondary types of their release
   groups, language and script), the lengths of the recordings (median, average) and, from 3.61.0, the whole length of each release whose every track has a length (median, average; `releases`, `release_median_ms`, `release_mean_ms`) and the role credits (of the relationships with an
   instrument or vocal attribute). On the other days the section of before is kept (`--keep-core`) – the core pass also runs when it is missing or 6 days old; a failed
   core pass (at most 150 minutes) keeps it too, with a warning.
