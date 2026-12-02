@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.260.0
+// @version      3.261.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.260.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.260.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.261.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.261.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.260.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.261.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3921,6 +3921,12 @@
       "stats.found.created": "newly created",
       "stats.found.wikidata": "chosen from a suggestion of Wikidata (the area around)",
       "stats.found.web": "chosen by a web link of the text",
+      "stats.found.ls.discogs": "through the link of the source: Discogs",
+      "stats.found.ls.bandcamp": "through the link of the source: Bandcamp",
+      "stats.found.ls.youtube": "through the link of the source: YouTube",
+      "stats.found.ls.wikipedia": "through the link of the source: Wikipedia (the person's Wikidata)",
+      "stats.found.ls.other": "through the link of the source: another",
+      "stats.found.linkOld": "through the link of the source (before 3.261.0)",
       "stats.dated": "{pct} with a date ({n} of {of})",
       "stats.prec.day": "day",
       "stats.prec.month": "month only",
@@ -6531,6 +6537,7 @@
     { id: 'S690', where: 'plResolve (plNameSearch), TEXT.release', note: 'Texts (3.259.0; collected item Z-PLDECL; S688): a declined name of a Polish text the import does not know ("Dedykowane pamięci Petera Kowalda") – its forms without the ending ("Peter Kowald") looked up in MusicBrainz before the text is read; taken when exactly one artist has that name or alias. Only in a Polish text (S688); else the line stays not recognized' },
     { id: 'S691', where: 'tipOver, tipOut, tipShow, tipHide, tipKindOf, tipTouch, the keys (i, Esc), TIP_DELAY_KEY (⚙ Appearance), onHelpOver', note: 'Layout (3.260.0, milestone; collected item Z-INFOTIP2; S597): the tooltips of the dashboard and of the windows of the script (rules, log, text from cover art …) a tooltip of their own instead of the browser\'s – in paragraphs, after a short delay of the mouse (⚙ Settings → Appearance: 0 · 0.2 · 0.4 · 0.8 · 1.5 s, or the browser\'s tooltips as before), at once on the keyboard\'s focus, on a long press on a touch screen. Its full text ("… more", the explanation of F-TOOLTIPLEN): a click or a tap into the tooltip, or the key i. It goes by itself: the pointer away (after a moment; with the full text a second), on scrolling, Esc, a click elsewhere, the focus away. Two kinds: what shows content (names, numbers, lists, dates, the name of a button only of a symbol) always; the help of a button or a switch (what it does) only while "Help" (head → More) is on. Not on MusicBrainz\'s pages. Switched off: the browser\'s tooltips' },
     { id: 'S692', where: 'statsMore258 (the headings of its sections)', note: 'Statistics (3.260.0; collected item Z-STATSINCE; S686, S691): the heading of a section of a card counted from a later version than the card shows "Counted from …" as its tooltip (the mouse, the focus, a long press); the card\'s heading keeps all of them' },
+    { id: 'S693', where: 'statLinkSrcOf (the records: ls), statExtras (v261), statFoundHtml', note: 'Statistics (3.261.0; collected item Z-STATFOUND3; S686): "How the entries were found" – "through the link of the source" by the source: Discogs, Bandcamp, YouTube, Wikipedia (the person\'s Wikidata), another; the imports before 3.261.0 a line of their own "through the link of the source (before 3.261.0)"; "Counted from 3.261.0 on" in the tooltip of the new lines while there are older ones. The lines by their number. Switched off: one line "through the link of the source" as before' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -67625,6 +67632,22 @@
     return '';
   }
 
+  /**
+   * [Z-STATFOUND3] (3.261.0, S693) The source whose link found an entry: 'discogs', 'bandcamp', 'youtube', 'wikipedia' (the person's Wikidata) or
+   * 'other' – by the address of the link, else by the entry's source; '' when it was not found by a link.
+   */
+  const STAT_LINK_SRCS = ['discogs', 'bandcamp', 'youtube', 'wikipedia'];
+  function statLinkSrcOf(a) {
+    if (!a || !ruleOn('S693') || statLinkOf(a) !== 'link') return '';
+    const host = (String((a.links || [])[0] || '').match(/^https?:\/\/([^/?#]+)/i) || [])[1] || '';
+    if (/(?:^|\.)discogs\.com$/i.test(host)) return 'discogs';
+    if (/(?:^|\.)bandcamp\.com$/i.test(host)) return 'bandcamp';
+    if (/(?:^|\.)(?:youtube\.com|youtu\.be)$/i.test(host)) return 'youtube';
+    if (/(?:^|\.)(?:wikidata|wikipedia)\.org$/i.test(host)) return 'wikipedia';
+    const id = (linkSource(a) || {}).id;
+    return STAT_LINK_SRCS.includes(id) ? id : 'other';
+  }
+
   /** [E8] The precision of a date of the editor: 'day', 'month', 'year' or ''. */
   const statDatePrec = (d) => (!d || !d.year ? '' : d.day ? 'day' : d.month ? 'month' : 'year');
 
@@ -67787,7 +67810,7 @@
         i: attrs.filter((a) => a.root === 'instrument').map((a) => a.name), v: attrs.filter((a) => a.root === 'vocal').map((a) => a.name),
         d: statDatePrec(state.begin_date), ds: statDatePrec(state.begin_date) ? statDateSrc(row) : '',
         rc: attrs.some((a) => a.credit) ? 1 : 0, ac: (first ? state.entity1_credit : state.entity0_credit) ? 1 : 0,
-        ru: (row && row.ruleId) || '', lk: statLinkOf(entry), nw: entry && entry.status === 'created' ? 1 : 0,
+        ru: (row && row.ruleId) || '', lk: statLinkOf(entry), ls: statLinkSrcOf(entry) || undefined, nw: entry && entry.status === 'created' ? 1 : 0,
         // [E8] (3.38.2) for the developer statistics: what was changed by hand, the answers to the questions of the script
         h: statHand(row), q: row ? statAnswers(row) : [],
         // [Z-STA] (3.41.14) the other attributes (additional, guest, solo, live, cover, medley, movement …)
@@ -67877,6 +67900,7 @@
       lc: { ...(S.statLc || { pages: 0, links: 0, hq: 0 }) },
       instsAuto: S.statInstsAuto || 0,
       ...(ruleOn('S686') ? stat258() : {}),
+      ...(ruleOn('S693') ? { v261: 1 } : {}), // [Z-STATFOUND3] (3.261.0) the links by their source
     };
   }
   /**
@@ -68889,7 +68913,7 @@
       artRels: [], labelsRel: new Map(), placesRel: new Map(), entName: new Map(),
       // [Z-STATS] (3.131.0) the relationships by where their rows come from; the lines left out by reason; the suggestions; supplemented
       // instead of new; remixes and commissions
-      origins: new Map(), origN: 0, outWhy: new Map(), seenImport: new Set(), may: { yes: 0, no: 0, open: 0 }, mayN: 0, suppl: { n: 0, s: 0, dates: 0, attrs: 0, credits: 0, links: 0 },
+      origins: new Map(), origN: 0, outWhy: new Map(), seenImport: new Set(), linkSrc: new Map(), s261: 0, may: { yes: 0, no: 0, open: 0 }, mayN: 0, suppl: { n: 0, s: 0, dates: 0, attrs: 0, credits: 0, links: 0 },
       rmx: { remixer: 0, remixOf: 0, commissioned: 0 },
       // [Z-UNIQ] (3.142.0, S241) the different entries linked, by their kind (MBID → 1 when made with the dashboard)
       uniq: Object.fromEntries(UNIQ_KINDS.map((k) => [k, new Map()])),
@@ -69006,6 +69030,7 @@
       if (r.x) {
         m.x++;
         const x = r.x;
+        if (x.v261) m.s261++; // [Z-STATFOUND3] (3.261.0, S693)
         Object.keys(m.suites).forEach((k) => { if (x.suites && x.suites[k]) m.suites[k] += x.suites[k]; });
         Object.keys(m.works2).forEach((k) => { if (x.works && x.works[k]) m.works2[k] += x.works[k]; });
         Object.keys(m.gaps).forEach((k) => { if (x.gaps && x.gaps[k]) m.gaps[k] += x.gaps[k]; });
@@ -69065,7 +69090,9 @@
         }
         if (it.tg && !m.seenEnt.has(it.tg) && it.lk) {
           m.seenEnt.add(it.tg);
-          inc(m.link, it.lk);
+          // [Z-STATFOUND3] (3.261.0, S693) a link by its source (records of 3.261.0 on)
+          if (it.lk === 'link' && it.ls) inc(m.linkSrc, STAT_LINK_SRCS.includes(it.ls) ? it.ls : 'other');
+          else inc(m.link, it.lk);
         }
         if (it.d) {
           m.dated++;
@@ -69212,6 +69239,25 @@
     if (s.origins.size) add('sources', `${h5('stats.s258.origins')}<div data-el="stats-origins">${kv(top(s.origins, 6))}</div>${since}`);
   }
   /**
+   * "How the entries were found": by the link of the source, by their name, from a suggestion of Wikidata or a web link of the text (S686), by hand,
+   * created. ([Z-STATFOUND3] 3.261.0, S693) The link by its source – Discogs, Bandcamp, YouTube, Wikipedia, another –, the imports before a line
+   * of their own, "Counted from 3.261.0 on" in the tooltip of the new lines (and the card's); the lines by their number.
+   */
+  function statFoundHtml(m, nRecs, kv) {
+    const extra = ruleOn('S686') && m.s258.recs ? ['wikidata', 'web'] : [];
+    const lsSum = [...m.linkSrc.values()].reduce((t, n) => t + n, 0);
+    if (!ruleOn('S693') || !m.s261) return kv(['link', 'search', ...extra, 'hand', 'created'].map((k) => [k, (m.link.get(k) || 0) + (k === 'link' ? lsSum : 0)]), (k) => tr(`stats.found.${k}`));
+    const since = m.s261 < nRecs ? tr('stats.since', { v: '3.261.0' }) : '';
+    const tip = since ? ` tabindex="0" data-tip-kind="content" title="${esc(since)}"` : '';
+    const old = m.link.get('link') || 0;
+    const lines = [...[...STAT_LINK_SRCS, ...(m.linkSrc.get('other') ? ['other'] : [])].map((k) => [`ls-${k}`, m.linkSrc.get(k) || 0, tr(`stats.found.ls.${k}`), tip]),
+      ...(old ? [['link-old', old, tr('stats.found.linkOld'), '']] : []), ...['search', ...extra, 'hand', 'created'].map((k) => [k, m.link.get(k) || 0, tr(`stats.found.${k}`), ''])];
+    // (by their number, the most first – the list shows three until "+ n more")
+    lines.sort((a, b) => b[1] - a[1]);
+    return `<ul class="dci-stats-kv" data-el="stats-found-list">${lines.map(([k, n, label, at]) => `<li data-found="${k}"${at}><span>${esc(label)}</span> <span class="dci-sub">${statNum(n)}</span></li>`).join('')}</ul>${
+      since ? `<p class="dci-sub dci-stats-since">${esc(since)}</p>` : ''}`;
+  }
+  /**
    * [Z-STATPAGE] (3.258.0, S687) "Lines left out, by reason": the reasons of a web page in one line "Web page around the credits" (each in its
    * tooltip) – the others as before, eight at most.
    */
@@ -69352,7 +69398,7 @@
     // (the cards register themselves: card() gives '')
     void `
       ${card('sources', `${statSourcesHtml(m, top, srcName)}<p class="dci-sub">${esc(tr('stats.withSupp', { n: [...m.suppRel.values()].reduce((t, set) => t + set.size, 0) }))}</p>${m.wikiLangs.size ? `<p class="dci-sub" data-el="stats-wiki-langs">${esc(tr('stats.wikiLangs', { list: [...m.wikiLangs.entries()].sort((x, y) => y[1] - x[1]).map(([l, n]) => `${l} ${statNum(n)}`).join(' · ') }))}</p>` : ''}${qfStatsHtml()}`)}
-      ${card('found', kv(['link', 'search', ...(ruleOn('S686') && m.s258.recs ? ['wikidata', 'web'] : []), 'hand', 'created'].map((k) => [k, m.link.get(k) || 0]), (k) => tr(`stats.found.${k}`)))}
+      ${card('found', statFoundHtml(m, recs.length, kv))}
       ${card('dates', `<p>${esc(tr('stats.dated', { pct: pct(m.dated), n: statNum(m.dated), of: statNum(m.rels) }))}</p>
         ${kv(['day', 'month', 'year'].map((k) => [k, m.prec.get(k) || 0]), (k) => tr(`stats.prec.${k}`))}
         ${kv(['notes', 'hand'].map((k) => [k, m.dsrc.get(k) || 0]), (k) => tr(`stats.dsrc.${k}`))}

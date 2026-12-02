@@ -1933,7 +1933,7 @@ def case_statsmore2():
         # ((3.42.6, Z-STG2) and the tags of Bandcamp)
         # ([3.53.0] version 3: the release's media, types, language, script and lengths; role credits and aliases)
         results.append(len(recs2) == 1 and r.get('v') == 3 and set((r.get('x') or {}).keys()) == {'suites', 'works', 'genres', 'bcTags', 'live', 'gaps', 'decisions', 'out', 'may', 'magic', 'promo', 'dsup', 'lc', 'instsAuto', 'recTitles',
-                                                                                    'v258', 'trl', 'asks', 'member', 'fast'}  # ([Z-STATNEW] 3.192.0 the five last; [Z-STATTOP] 3.195.0 recTitles; [3.258.0] S686 the last five)
+                                                                                    'v258', 'trl', 'asks', 'member', 'fast', 'v261'}  # ([Z-STATNEW] 3.192.0 the five last; [Z-STATTOP] 3.195.0 recTitles; [3.258.0] S686 the five before; [3.261.0] S693 v261)
                        and (r.get('x') or {}).get('asks') == {'ed': {'y': 0, 'n': 0, 'o': 0}, 'tb': {'y': 0, 'n': 0, 'o': 0}, 'sw': (r.get('x') or {}).get('asks', {}).get('sw')}
                        and (r.get('x') or {}).get('member') == {'filled': 0, 'opened': 0} and (r.get('x') or {}).get('fast') == 0
                        and all(isinstance(it.get('a'), list) for it in r.get('rels', []))
@@ -4349,6 +4349,101 @@ def case_tips3260():
             b.close()
     finally:
         H.TIP_DELAY, H.MAIN = tip0, main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_found3261():
+    """Credits Importer 3.261.0 (collected item Z-STATFOUND3, rule S693): "How the entries were found" – the link of the source by its source.
+    A) An import from Discogs, staged, "Enter edit": its record says 3.261.0 (v261); each relationship whose entry was found by its link
+       names the source (ls "discogs"), the others none.
+    B) Seeded – an import of 3.261.0 (links of Discogs 2, Bandcamp 1, Wikipedia 1; by name 1; a web link 1) and one before (a link 1, by hand 1):
+       "through the link of the source: Discogs 2" first (by their number), Bandcamp 1, YouTube 0, Wikipedia 1, "… (before 3.261.0) 1",
+       the others as before; "Counted from 3.261.0 on" in the tooltip of the four new lines and of the card.
+    C) The rule off: one line "through the link of the source 5"."""
+    results = []
+    LINES = """() => [...document.querySelectorAll('[data-el=stats-found] li')].map(li => [li.dataset.found || '', li.textContent.replace(/\\s+/g, ' ').trim(),
+      li.getAttribute('title') || li.dataset.dciTip || ''])"""
+    with sync_playwright() as p:
+        # A) a real import
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        pg.wait_for_timeout(800)
+        H.stage_click(pg, least=2500)
+        pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
+        pg.wait_for_timeout(800)
+        added = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1).map(r => ({ lt: r.linkTypeID, e0: r.entity0.gid, e1: r.entity1.gid }))")
+        H.WS_JS_RELEASE.clear()
+        H.WS_JS_RELEASE.update(js_release_of(added))
+        pg.evaluate(ENTER_EDIT)
+        pg.evaluate("document.getElementById('test-enter-edit').click()")
+        pg.wait_for_timeout(2500)
+        recs = pg.evaluate(STAT_COUNT) or []
+        rels = [it for r in recs for it in r['rels']]
+        a = [len(recs), [r.get('x', {}).get('v261') for r in recs], sorted({(it.get('lk'), it.get('ls')) for it in rels}, key=str)]
+        print('A)', a, errs)
+        results.append(a[0] == 1 and a[1] == [1] and ('link', 'discogs') in a[2] and all((lk == 'link') == (ls is not None) for lk, ls in a[2]) and not errs)
+        b.close()
+
+        def run(off=()):
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            ctx.add_init_script(script="try { localStorage.setItem('dci-stats-on', 'false'); } catch (e) {}")
+            H.RULES_OFF = list(off)
+            try:
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+            finally:
+                H.RULES_OFF = []
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            now = int(time.time() * 1000)
+            rel = {'title': 'A', 'year': 2001, 'country': 'XW', 'formats': ['CD'], 'labels': [], 'before': 0, 'media': 1, 'rgp': 'Album', 'rgs': [], 'lang': 'eng', 'script': 'Latn', 'lens': []}
+            base = {'suites': {}, 'works': {}, 'genres': [], 'live': {}, 'gaps': {}, 'decisions': [], 'may': {'yes': 0, 'no': 0, 'open': 0}}
+
+            def r5(tg, lk, ls=None):
+                x = stat_rel('n', 'producer', 'recording', 'artist', tg, tg, lk=lk)
+                x.update({'rt': [], 'al': 0, 'dy': None})
+                if ls:
+                    x['ls'] = ls
+                return x
+            x1 = dict(base, out={}, v258=1, v261=1, trl={}, asks={'ed': {'y': 0, 'n': 0, 'o': 0}, 'tb': {'y': 0, 'n': 0, 'o': 0}, 'sw': {'y': 0, 'n': 0, 'o': 0}},
+                      member={'filled': 0, 'opened': 0}, fast=0)
+            mb = lambda k: 'aaaaaaaa-0000-4000-8000-0000000004%02d' % k  # noqa: E731
+            recs = [{'v': 3, 'id': f'{mb(1)}:1', 'mbid': mb(1), 'at': now - 9000, 'start': now - 90000, 'ms': 60000, 'src': 'discogs', 'supp': [], 'rel': rel, 'own': 0, 'ocr': None,
+                     'dev': {'unrec': [], 'dupes': 0}, 'x': x1,
+                     'rels': [r5('g-d1', 'link', 'discogs'), r5('g-d2', 'link', 'discogs'), r5('g-b', 'link', 'bandcamp'), r5('g-w', 'link', 'wikipedia'), r5('g-s', 'search'), r5('g-web', 'web')]},
+                    {'v': 3, 'id': f'{mb(2)}:1', 'mbid': mb(2), 'at': now - 8000, 'start': now - 80000, 'ms': 120000, 'src': 'discogs', 'supp': [], 'rel': rel, 'own': 0, 'ocr': None,
+                     'dev': {'unrec': [], 'dupes': 0}, 'x': dict(base, out={}), 'rels': [r5('g-o', 'link'), r5('g-h', 'hand')]}]
+            pg.evaluate(STAT_SEED, recs)
+            H.open_dashboard(pg)
+            pg.wait_for_timeout(600)
+            H.open_stats(pg)
+            if pg.locator('[data-act=stats-scope][data-scope=local]').count():
+                pg.click('[data-act=stats-scope][data-scope=local]')
+            pg.wait_for_timeout(1500)
+            more = pg.locator('[data-el=stats-found] [data-act=stats-list-more]')
+            if more.count():
+                more.click()
+                pg.wait_for_timeout(300)
+            out = [pg.evaluate(LINES), pg.evaluate("(document.querySelector('[data-el=stats-found] .dci-stats-cardhead') || {}).title || ''"), errs]
+            b.close()
+            return out
+        lines, head, errs = run()
+        print('B)', lines, '|', head, errs)
+        since = 'Counted from 3.261.0 on'
+        want = [['ls-discogs', 'through the link of the source: Discogs 2'], ['ls-bandcamp', 'through the link of the source: Bandcamp 1'],
+                ['ls-wikipedia', "through the link of the source: Wikipedia (the person's Wikidata) 1"], ['link-old', 'through the link of the source (before 3.261.0) 1'],
+                ['search', 'by their name 1'], ['web', 'chosen by a web link of the text 1'], ['hand', 'chosen by hand 1'], ['ls-youtube', 'through the link of the source: YouTube 0']]
+        got = [x[:2] for x in lines]
+        results.append(all(w in got for w in want) and got[0] == want[0] and got.index(want[3]) < got.index(['ls-youtube', 'through the link of the source: YouTube 0'])
+                       and all(x[2].startswith(since) for x in lines if x[0].startswith('ls-')) and all(not x[2] for x in lines if not x[0].startswith('ls-'))
+                       and since in head and not errs)
+        lines, head, errs = run(['S693'])
+        print('C)', lines, errs)
+        results.append(['', 'through the link of the source 5', ''] in lines and not any(x[0] for x in lines) and not errs)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

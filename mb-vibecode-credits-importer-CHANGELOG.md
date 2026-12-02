@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-01 | 3.253.0 – 3.260.0 | – |
+| 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
 | 2026-11-28 | 3.238.0 – 3.240.0 | – |
@@ -176,6 +176,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-01
+
+### Import 3.261.0
+
+**Statistics: the links of the sources apart.**
+
+- **"How the entries were found"**: "through the link of the source" split into Discogs, Bandcamp, YouTube and Wikipedia (the person's Wikidata) – rule S693. Older imports: a line of their own "(before 3.261.0)"; "Counted from 3.261.0 on" in the tooltip of the new lines. The lines by their number.
+- **Tests:** case found3261 (smoke/t_ui_settings.py).
 
 ### Import 3.260.0
 
