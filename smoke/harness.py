@@ -255,6 +255,10 @@ HEAD_SHRINK_PRESET = "(v) => { if (localStorage.getItem('dci-head-shrink') === n
 # linked); a test of the gate sets STAGE_OPEN_MUST = None (the default: Stage waits)
 STAGE_OPEN_MUST = True
 STAGE_OPEN_MUST_PRESET = "(v) => { if (localStorage.getItem('dci-stage-open-must') === null) localStorage.setItem('dci-stage-open-must', JSON.stringify(v)); }"
+# [3.260.0] (Z-INFOTIP2, S691) the browser's tooltips (the title attributes stay), as before, for the tests written before (they read and hover
+# titles); a test of the own tooltips sets TIP_DELAY = None (the default: 0.4 s) or a delay ('0' …)
+TIP_DELAY = 'native'
+TIP_DELAY_PRESET = "(v) => { if (localStorage.getItem('dci-tip-delay') === null) localStorage.setItem('dci-tip-delay', JSON.stringify(v)); }"
 
 
 def ws_release(full=False):
@@ -851,7 +855,7 @@ def open_mb_any(ctx, url, gm_xhr=True, all_tabs=False):
     # [3.19.2] GM_openInTab: the tabs the script opens are recorded in window.__gmTabs ([url, options])
     tabs = "window.__gmTabs = []; window.GM_openInTab = (url, opts) => { window.__gmTabs.push([url, opts || null]); return null; };"
     view = "if (/^musicbrainz\\.org$/.test(location.hostname)) { (%s)('full'); (%s)(%s); (%s)(%s); (%s)(%s); %s }" % (VIEW_PRESET, ENTRIES_PRESET, json.dumps(ENTRIES_VIEW), REMEMBER_PRESET, json.dumps(REMEMBER), DM_FOLD_PRESET, json.dumps(DM_FOLD),
-                                                                                                               ('(%s)(%s);' % (IGN_ORDER_PRESET, json.dumps(IGN_ORDER)) if IGN_ORDER else '') + ('(%s)(%s);' % (MX_HEADS_PRESET, json.dumps(MX_HEADS)) if MX_HEADS else '') + ('(%s)(%s);' % (CHROME_PRESET, json.dumps(CHROME)) if CHROME else '') + ('(%s)(%s);' % (HEAD_SHRINK_PRESET, json.dumps(HEAD_SHRINK)) if HEAD_SHRINK is not None else '') + ('(%s)(%s);' % (STAGE_OPEN_MUST_PRESET, json.dumps(STAGE_OPEN_MUST)) if STAGE_OPEN_MUST is not None else ''))
+                                                                                                               ('(%s)(%s);' % (IGN_ORDER_PRESET, json.dumps(IGN_ORDER)) if IGN_ORDER else '') + ('(%s)(%s);' % (MX_HEADS_PRESET, json.dumps(MX_HEADS)) if MX_HEADS else '') + ('(%s)(%s);' % (CHROME_PRESET, json.dumps(CHROME)) if CHROME else '') + ('(%s)(%s);' % (HEAD_SHRINK_PRESET, json.dumps(HEAD_SHRINK)) if HEAD_SHRINK is not None else '') + ('(%s)(%s);' % (STAGE_OPEN_MUST_PRESET, json.dumps(STAGE_OPEN_MUST)) if STAGE_OPEN_MUST is not None else '') + ('(%s)(%s);' % (TIP_DELAY_PRESET, json.dumps(TIP_DELAY)) if TIP_DELAY is not None else ''))
     codes = ([GM_XHR_SHIM] if gm_xhr else []) + [tabs, view, MAIN]
     (ctx if all_tabs else pg).add_init_script(script="if (window.top === window && /^(musicbrainz\\.org|harmony\\.pulsewidth\\.org\\.uk)$/.test(location.hostname)) window.addEventListener('DOMContentLoaded', () => {"
                        " for (const code of %s) { const s = document.createElement('script'); s.textContent = code; document.documentElement.appendChild(s); } });"
@@ -1438,6 +1442,8 @@ def open_mb_edit(ctx, companion=True, gm_xhr=False, view='full'):
         pg.evaluate(HEAD_SHRINK_PRESET, HEAD_SHRINK)
     if STAGE_OPEN_MUST is not None:
         pg.evaluate(STAGE_OPEN_MUST_PRESET, STAGE_OPEN_MUST)
+    if TIP_DELAY is not None:
+        pg.evaluate(TIP_DELAY_PRESET, TIP_DELAY)
     if IGN_ORDER:
         pg.evaluate(IGN_ORDER_PRESET, IGN_ORDER)
     if RULES_OFF:

@@ -3,6 +3,7 @@
 Cases: settabs, settings, pressed (until 3.36.4: bridge), ui305, reset, notice, cache (3.36.0), cache2 (3.36.1), logdiag (3.36.2), stats (3.38.0), statsmore (3.38.1), statsdev (3.38.2), statsbutton (3.39.3), statswhere (3.40.14) – each the former smoke/t_<case>.py, unchanged; statsgenres (3.42.6); versions (3.51.0), [3.75.0] profiles, [3.76.0] statio; `python3 t_ui_settings.py <case> …` runs only those."""
 import json
 import re
+import time
 import harness as H  # noqa: F401 – used by the cases
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
 
@@ -655,8 +656,8 @@ def case_notice():
         # [3.34.0] the three newest milestones: 3.34.0, 3.33.0, 3.32.0; [3.35.0] 3.35.0, 3.34.0, 3.33.0; [3.36.0] 3.36.0, 3.35.0, 3.34.0;
         # [3.37.0] 3.37.0, 3.36.0, 3.35.0
         # ([Z-MILESTONES] 3.158.0) the milestones anew: the latest three are 3.157.0, 3.155.0 and 3.150.0
-        # ([Z-MILESTONES-SCRIPT] 3.231.0) the milestones of 3.161.0 – 3.231.0 added; (3.232.0) the latest three are 3.232.0, 3.231.0 and 3.230.0; (3.237.0) 3.237.0, 3.235.0 and 3.234.0; (3.239.0) 3.239.0, 3.237.0 and 3.235.0; (3.242.0) 3.242.0, 3.239.0 and 3.237.0; (3.244.0) 3.244.0, 3.242.0 and 3.239.0; (3.257.0) 3.257.0, 3.244.0 and 3.242.0
-        ok2 = ok2 and 'what’s new' in n and 'Credits Importer 3.257.0' in n and 'Credits Importer 3.244.0' in n and 'Credits Importer 3.242.0' in n and 'Credits Importer 3.239.0' not in n and 'reset once' in n
+        # ([Z-MILESTONES-SCRIPT] 3.231.0) the milestones of 3.161.0 – 3.231.0 added; (3.232.0) the latest three are 3.232.0, 3.231.0 and 3.230.0; (3.237.0) 3.237.0, 3.235.0 and 3.234.0; (3.239.0) 3.239.0, 3.237.0 and 3.235.0; (3.242.0) 3.242.0, 3.239.0 and 3.237.0; (3.244.0) 3.244.0, 3.242.0 and 3.239.0; (3.257.0) 3.257.0, 3.244.0 and 3.242.0; (3.260.0) 3.260.0, 3.257.0 and 3.244.0
+        ok2 = ok2 and 'what’s new' in n and 'Credits Importer 3.260.0' in n and 'Credits Importer 3.257.0' in n and 'Credits Importer 3.244.0' in n and 'Credits Importer 3.242.0' not in n and 'reset once' in n
         # 3) closing is remembered
         pg.click('#dci-notice .dci-notice-x'); pg.wait_for_timeout(200)
         reload()
@@ -668,8 +669,8 @@ def case_notice():
         print('4) Update von 2.9.0 (Deutsch):', notice())
         n = notice() or ''
         # ([Z-MILESTONES] 3.158.0) the newest five of those since 2.9.0, the others counted ("und n weitere Meilensteine")
-        # ((3.257.0) the newest five: 3.257.0, 3.244.0, 3.242.0, 3.239.0, 3.237.0)
-        ok4 = 'das ist neu' in n and 'Credits Importer 3.257.0' in n and 'Credits Importer 3.237.0' in n and 'Credits Importer 3.235.0' not in n and 'weitere Meilensteine' in n and 'Daten des Skripts einmal zurückgesetzt' not in n
+        # ((3.257.0) the newest five: 3.257.0, 3.244.0, 3.242.0, 3.239.0, 3.237.0; (3.260.0) 3.260.0 – 3.239.0)
+        ok4 = 'das ist neu' in n and 'Credits Importer 3.260.0' in n and 'Credits Importer 3.239.0' in n and 'Credits Importer 3.237.0' not in n and 'weitere Meilensteine' in n and 'Daten des Skripts einmal zurückgesetzt' not in n
         # 4b) update from 2.12.0 (generation 2): reset once more, the milestone of 2.13.0 and the note about the reset
         pg.click('#dci-notice .dci-notice-x'); pg.wait_for_timeout(100)
         pg.evaluate("""() => { const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -677,7 +678,7 @@ def case_notice():
         reload()
         n = notice() or ''
         print('4b) Update von 2.12.0:', keys(), '|', n[:160])
-        ok4 = ok4 and 'Credits Importer 3.257.0' in n and 'more milestones' in n and 'Import 2.11.0' not in n and 'reset once' in n and 'dci-pools-keep' not in keys() \
+        ok4 = ok4 and 'Credits Importer 3.260.0' in n and 'more milestones' in n and 'Import 2.11.0' not in n and 'reset once' in n and 'dci-pools-keep' not in keys() \
             and pg.evaluate("localStorage.getItem('dci-store-epoch')") == '4'
         # 5) the companion: shared storage and the cover box settings on Discogs are cleared once
         dg, dg_errs = H.open_discogs(ctx)
@@ -4117,6 +4118,237 @@ def case_setsearch3161():
         print('Fehler:', errs)
         results.append(not errs)
         b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_tips3260():
+    """Credits Importer 3.260.0 (collected items Z-INFOTIP2, Z-STATSINCE; rules S691, S692): the own tooltips of the dashboard and its windows.
+    A) The mouse (default 0.4 s): the release's link in the head – no tooltip after 0.15 s, its own tooltip (the release's name) after 0.6 s; the
+       browser's taken (no title, the text as the link's description). The pointer away: still there after 0.1 s, gone after 0.5 s.
+    B) Scrolled (the entries): gone at once.
+    C) The keyboard: the link focused – its tooltip at once; Esc closes it (the focus stays).
+    D) A touch held 0.5 s on the title: its tooltip, the touch let go is no click; a short tap: a click, no tooltip.
+    E) Help (⚙ Settings → Appearance "Tooltips", its tooltip a help with a full text): nothing while "Help" is off; with "Help": the short
+       sentence and "… more (click or i)", the line above the footer the full text; i: the full text; Esc: gone, "Help" still on; a click
+       into the tooltip: the full text, the pointer away – still there after 0.5 s (a second), gone after 1.3 s.
+    F) "Tooltips: Browser's" (stored): the titles back, no own tooltip; "0 s": at once.
+    G) (Z-STATSINCE) Statistics, seeded (an import of 3.258.0 and one before): the headings of the sections of 3.258.0 a tooltip "Counted from
+       3.258.0 on …" (content, by the keyboard too); the card's heading keeps it.
+    H) The rules off (S691, S692): the browser's tooltips (the title stays), no "Tooltips" in the settings, the headings without tooltip."""
+    results = []
+    tip0, main0 = H.TIP_DELAY, H.MAIN
+    TIP = """(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden && t.classList.contains('dci-tip2')
+      ? [...t.querySelectorAll('p')].map(p => p.textContent.trim()) : null; })()"""
+    CENTER = "(s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }"
+    LINK = '#dci-overlay .dci-head .dci-source > a'
+    TOUCH = """([s, type]) => { const el = document.querySelector(s); const r = el.getBoundingClientRect(); const o = { bubbles: true, cancelable: true, composed: true,
+      pointerType: 'touch', pointerId: 7, isPrimary: true, clientX: r.left + 5, clientY: r.top + r.height / 2 };
+      if (type === 'click') return el.dispatchEvent(new MouseEvent('click', o)); return el.dispatchEvent(new PointerEvent(type, o)); }"""
+
+    def page(p, off=(), seed=None):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        if seed is not None:
+            ctx.add_init_script(script="try { localStorage.setItem('dci-stats-on', 'false'); } catch (e) {}")
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        if seed is not None:
+            pg.evaluate(STAT_SEED, seed)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        pg.wait_for_timeout(500)
+        return b, pg, errs
+
+    def seeded():
+        now = int(time.time() * 1000)
+        rel = {'title': 'A', 'year': 2001, 'country': 'XW', 'formats': ['CD'], 'labels': [], 'before': 0, 'media': 1, 'rgp': 'Album', 'rgs': [], 'lang': 'eng', 'script': 'Latn', 'lens': []}
+        base = {'suites': {}, 'works': {}, 'genres': [], 'live': {}, 'gaps': {}, 'decisions': [], 'may': {'yes': 0, 'no': 0, 'open': 0}}
+        x1 = dict(base, out={}, v258=1, trl={'es': 2}, asks={'ed': {'y': 1, 'n': 0, 'o': 0}, 'tb': {'y': 0, 'n': 0, 'o': 0}, 'sw': {'y': 0, 'n': 0, 'o': 0}},
+                  member={'filled': 1, 'opened': 0}, fast=1, to=['BigO'])
+        mb = lambda k: 'aaaaaaaa-0000-4000-8000-0000000003%02d' % k  # noqa: E731
+        r = stat_rel('n', 'producer', 'recording', 'artist', 'g-p', 'Pat')
+        r.update({'rt': [], 'al': 0, 'dy': None})
+        return [{'v': 3, 'id': f'{mb(1)}:1', 'mbid': mb(1), 'at': now - 9000, 'start': now - 90000, 'ms': 60000, 'src': 'text', 'supp': [], 'rel': rel, 'own': 0, 'ocr': None,
+                 'dev': {'unrec': [], 'dupes': 0}, 'x': x1, 'rels': [r]},
+                {'v': 3, 'id': f'{mb(2)}:1', 'mbid': mb(2), 'at': now - 8000, 'start': now - 80000, 'ms': 120000, 'src': 'discogs', 'supp': [], 'rel': rel, 'own': 0, 'ocr': None,
+                 'dev': {'unrec': [], 'dupes': 0}, 'x': dict(base, out={}), 'rels': [r]}]
+
+    def stats(pg):
+        H.open_stats(pg)
+        if pg.locator('[data-act=stats-scope][data-scope=local]').count():
+            pg.click('[data-act=stats-scope][data-scope=local]')
+        pg.wait_for_timeout(1500)
+        return pg.evaluate("""() => { const c = document.querySelector('[data-el=stats-credits]'); if (!c) return null; const h = [...c.querySelectorAll('h5')];
+          const head = c.querySelector('.dci-stats-cardhead');
+          return { h5: h.map(x => [x.textContent.trim(), x.getAttribute('title') || x.dataset.dciTip || '', x.getAttribute('tabindex'), x.dataset.tipKind || '']),
+            head: (head.getAttribute('title') || head.dataset.dciTip || '') }; }""")
+
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    try:
+        with sync_playwright() as p:
+            H.TIP_DELAY = None
+            b, pg, errs = page(p)
+            # A) the mouse
+            t0 = pg.evaluate(f"document.querySelector('{LINK}').title")
+            x, y = pg.evaluate(CENTER, LINK)
+            pg.mouse.move(x, y)
+            pg.wait_for_timeout(150)
+            a1 = pg.evaluate(TIP)
+            pg.wait_for_timeout(450)
+            a2 = pg.evaluate(TIP)
+            a3 = pg.evaluate(f"(e => [e.getAttribute('title'), e.dataset.dciTip, e.getAttribute('aria-description'), e.dataset.dciTipK])(document.querySelector('{LINK}'))")
+            pg.mouse.move(3, 3)
+            pg.wait_for_timeout(100)
+            a4 = pg.evaluate(TIP)
+            pg.wait_for_timeout(400)
+            a5 = pg.evaluate(TIP)
+            print('A)', repr(t0), a1, a2, a3, a4, a5)
+            results.append(bool(t0) and a1 is None and a2 == [t0] and a3 == [None, t0, t0, 'content'] and a4 == [t0] and a5 is None)
+            # B) scrolled
+            pg.mouse.move(x, y)
+            pg.wait_for_timeout(600)
+            b1 = pg.evaluate(TIP)
+            pg.evaluate("window.dispatchEvent(new Event('scroll')); document.querySelector('#dci-overlay [data-el=body]').dispatchEvent(new Event('scroll'))")
+            pg.wait_for_timeout(80)
+            b2 = pg.evaluate(TIP)
+            pg.mouse.move(3, 3)
+            pg.wait_for_timeout(500)
+            print('B)', b1, b2)
+            results.append(b1 == [t0] and b2 is None)
+            # C) the keyboard
+            pg.keyboard.press('Shift')
+            pg.evaluate(f"document.querySelector('{LINK}').focus()")
+            pg.wait_for_timeout(60)
+            c1 = [pg.evaluate(TIP), pg.evaluate(f"document.querySelector('{LINK}').matches(':focus-visible')")]
+            pg.keyboard.press('Escape')
+            pg.wait_for_timeout(100)
+            c2 = [pg.evaluate(TIP), pg.evaluate(f"document.activeElement === document.querySelector('{LINK}')"), pg.evaluate("!document.getElementById('dci-overlay').hidden")]
+            pg.evaluate("document.activeElement.blur()")
+            print('C)', c1, c2)
+            results.append(c1 == [[t0], True] and c2 == [None, True, True])
+            # D) touch (on the link: the head itself moves the window)
+            pg.evaluate(f"""window.__clk = 0; document.getElementById('dci-overlay').addEventListener('click', (e) => {{ if (e.target.closest('{LINK}')) {{ window.__clk++; e.preventDefault(); }} }})""")
+            pg.evaluate(TOUCH, [LINK, 'pointerdown'])
+            pg.wait_for_timeout(250)
+            d1 = pg.evaluate(TIP)
+            pg.wait_for_timeout(450)
+            d2 = pg.evaluate(TIP)
+            pg.evaluate(TOUCH, [LINK, 'pointerup'])
+            pg.evaluate(TOUCH, [LINK, 'click'])
+            d3 = [pg.evaluate(TIP), pg.evaluate("window.__clk")]
+            pg.evaluate(TOUCH, [LINK, 'pointerdown'])
+            pg.wait_for_timeout(100)
+            pg.evaluate(TOUCH, [LINK, 'pointerup'])
+            pg.evaluate(TOUCH, [LINK, 'click'])
+            pg.wait_for_timeout(700)
+            d4 = [pg.evaluate(TIP), pg.evaluate("window.__clk")]
+            print('D)', d1, d2, d3, d4)
+            results.append(d1 is None and d2 == [t0] and d3 == [[t0], 0] and d4 == [None, 1])
+            # E) help
+            H.open_settings(pg, 'appearance')
+            LBL = '[data-act=tip-delay]'
+            MARK = """() => { const b = document.querySelector('[data-act=tip-delay]'); const l = b.closest('.dci-set-row').querySelector('.dci-set-lbl');
+              l.setAttribute('data-t', '1'); l.scrollIntoView({ block: 'center' }); return [l.getAttribute('title') || l.dataset.dciTip, b.closest('.dci-seg').querySelectorAll('button').length]; }"""
+            lbl = pg.evaluate(MARK)
+            LB = '[data-t="1"]'
+            lx, ly = pg.evaluate(CENTER, LB)
+            pg.mouse.move(lx, ly)
+            pg.wait_for_timeout(700)
+            e1 = [pg.evaluate(TIP), pg.evaluate(f"document.querySelector('{LB}').dataset.dciTipK")]
+            pg.mouse.move(3, 3)
+            pg.evaluate("document.querySelector('[data-act=help-mode]').click()")
+            pg.wait_for_timeout(300)
+            pg.evaluate(MARK)
+            lx, ly = pg.evaluate(CENTER, LB)
+            pg.mouse.move(lx, ly)
+            pg.wait_for_timeout(700)
+            e2 = [pg.evaluate(TIP), pg.evaluate("(document.querySelector('[data-el=help-text]') || {}).textContent || ''")]
+            pg.keyboard.press('i')
+            pg.wait_for_timeout(100)
+            e3 = pg.evaluate(TIP)
+            pg.keyboard.press('Escape')
+            pg.wait_for_timeout(100)
+            e4 = [pg.evaluate(TIP), pg.evaluate("window.__S.helpMode")]
+            pg.mouse.move(3, 3)
+            pg.wait_for_timeout(100)
+            pg.evaluate(MARK)
+            lx, ly = pg.evaluate(CENTER, LB)
+            pg.mouse.move(lx, ly)
+            pg.wait_for_timeout(700)
+            tx, ty = pg.evaluate(CENTER, '#dci-infotip')
+            pg.mouse.move(tx, ty)
+            pg.wait_for_timeout(100)
+            pg.mouse.down(); pg.mouse.up()
+            pg.wait_for_timeout(100)
+            e5 = pg.evaluate(TIP)
+            pg.mouse.move(3, 3)
+            pg.wait_for_timeout(500)
+            e6 = pg.evaluate(TIP)
+            pg.wait_for_timeout(800)
+            e7 = pg.evaluate(TIP)
+            pg.evaluate("document.querySelector('[data-act=help-mode]').click()")
+            print('E)', lbl, e1, '\n  ', e2, '\n  ', e3, e4, '\n  ', e5, e6, e7)
+            short, full = lbl[0] or '', e2[1]
+            results.append(lbl[1] == 6 and bool(short) and e1 == [None, 'help'] and e2[0] == [short, '… more (click or i)'] and len(full) > len(short) + 40
+                           and e3 == [full] and e4 == [None, True] and e5 == [full] and e6 == [full] and e7 is None)
+            # F) "Browser's", "0 s"
+            pg.click('[data-act=tip-delay][data-v=native]')
+            pg.wait_for_timeout(300)
+            f1 = [pg.evaluate("localStorage.getItem('dci-tip-delay')"), pg.evaluate(f"document.querySelector('{LINK}').getAttribute('title')"),
+                  pg.evaluate("document.querySelectorAll('[data-dci-tip]').length")]
+            x, y = pg.evaluate(CENTER, LINK)
+            pg.mouse.move(x, y)
+            pg.wait_for_timeout(700)
+            f2 = [pg.evaluate(TIP), pg.evaluate(f"document.querySelector('{LINK}').getAttribute('title')")]
+            pg.mouse.move(3, 3)
+            pg.click('[data-act=tip-delay][data-v="0"]')
+            pg.wait_for_timeout(300)
+            pg.mouse.move(x, y)
+            pg.wait_for_timeout(60)
+            f3 = [pg.evaluate("localStorage.getItem('dci-tip-delay')"), pg.evaluate(TIP)]
+            print('F)', f1, f2, f3, errs)
+            results.append(f1 == ['"native"', t0, 0] and f2 == [None, t0] and f3 == ['"0"', [t0]] and not errs)
+            b.close()
+            # G) the statistics
+            recs = seeded()
+            b, pg, errs = page(p, seed=recs)
+            g = stats(pg)
+            hb = pg.locator('[data-el=stats-credits] h5[tabindex]').first
+            hb.hover()
+            pg.wait_for_timeout(700)
+            g1 = pg.evaluate(TIP)
+            pg.mouse.move(3, 3)
+            pg.wait_for_timeout(500)
+            pg.keyboard.press('Shift')
+            pg.evaluate("document.querySelector('[data-el=stats-credits] h5[tabindex]').focus()")
+            pg.wait_for_timeout(60)
+            g2 = pg.evaluate(TIP)
+            print('G)', g, g1, g2, errs)
+            since = 'Counted from 3.258.0 on'
+            ours = [h for h in g['h5'] if h[0].startswith('Translated')] if g else []
+            results.append(bool(g) and len(ours) == 1 and all(h[1].startswith(since) and h[2] == '0' and h[3] == 'content' for h in ours) and since in g['head']
+                           and g1 and g1[0].startswith(since) and g2 == g1 and not errs)
+            b.close()
+            # H) the rules off
+            H.TIP_DELAY = '0'
+            b, pg, errs = page(p, off=['S691', 'S692'], seed=recs)
+            x, y = pg.evaluate(CENTER, LINK)
+            pg.mouse.move(x, y)
+            pg.wait_for_timeout(300)
+            h1 = [pg.evaluate(TIP), pg.evaluate(f"document.querySelector('{LINK}').getAttribute('title')")]
+            pg.mouse.move(3, 3)
+            g = stats(pg)
+            H.open_settings(pg, 'appearance')
+            h2 = pg.locator('[data-act=tip-delay]').count()
+            print('H)', h1, h2, g, errs)
+            results.append(h1 == [None, t0] and h2 == 0 and bool(g) and len(g['h5']) >= 2 and all(h[1] == '' and h[2] is None for h in g['h5']) and since in g['head'] and not errs)
+            b.close()
+    finally:
+        H.TIP_DELAY, H.MAIN = tip0, main0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

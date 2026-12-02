@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.259.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.260.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,14 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.260.0 · 2026-12-01
+
+- S691: `TIP_DELAY_KEY` (`dci-tip-delay`: '0', '200', '800', '1500' or 'native'; '400' not stored; ⚙ Appearance `tip-delay`, profiles, reset); `tipWire` (document, capture: `pointerover`/`pointerout` – not for touch –, `focusin`/`focusout`, `pointerdown`/`pointerup`/`pointercancel`/`pointermove`, `click`/`contextmenu`, `scroll`, `keydown`) on the elements in `TIP_ROOTS` with a `title`: `tipTake` (the title into `data-dci-tip`, its kind into `data-dci-tip-k`, the text as `aria-description` or – a symbol – `aria-label`), `tipKindOf` (`data-tip-kind`; a button only of a symbol: content; every part a text of help – keys `…Title`, `…Tip`, `….hint`, `….title`, `…Help` or with a `.more`, without values –: help), `tipShow` (the box `#dci-infotip.dci-tip2`, "… more" from `tipMore`), `tipHide` (300 ms, 1000 ms with the full text), `tipDown` (a click into it: the full text; a touch held 500 ms: the tooltip, `tipSwallow` the click), `tipScroll`, `tipKey` (i, Esc), `tipGive` (the titles back for "Browser's" or the rule off); `onHelpOver` reads `data-dci-tip`; the ⓘ (`infoTipOut`, `infoTipScroll`, `infoTipShow`): the same moment, gone when scrolled unless pinned or focused.
+- S692: `statsMore258` – `h5` with `title` "Counted from 3.258.0 on …", `tabindex="0"`, `data-tip-kind="content"`.
+- Milestone: `MILESTONES` 3.260.0, `ms.3.260.0`; README "What's new", the changelog's table.
+- Harness: `TIP_DELAY` ('native' for the cases before; None: the default) with `TIP_DELAY_PRESET`.
+- Tests: `case_tips3260` (t_ui_settings.py); `case_notice` (t_ui_settings.py), `case_adapter` (t_sources.py): the newest milestones 3.260.0 – 3.239.0.
 
 ## Import 3.259.0 · 2026-12-01
 
