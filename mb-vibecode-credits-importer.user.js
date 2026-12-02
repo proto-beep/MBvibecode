@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.261.0
+// @version      3.262.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.261.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.261.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.262.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.262.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.261.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.262.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1731,6 +1731,7 @@
       "log.wikiBg": "Wikipedia in the background: {state}",
       "log.wikiBgStart": "Wikipedia read in the background: {what}",
       "log.wikiEarlyLate": "Wikipedia: not read after {s} s – compared after the import",
+      "log.wikiUrlsWith": "Wikipedia read already: its {n} Wikidata addresses looked up in MusicBrainz together with the source's",
       "log.wikiBgFailed": "Wikipedia in the background: not read – {error}",
       "log.wikiConflict": "Wikipedia’s languages differ – both offered: {list}",
       "stats.src.wikipedia": "Wikipedia",
@@ -6538,6 +6539,7 @@
     { id: 'S691', where: 'tipOver, tipOut, tipShow, tipHide, tipKindOf, tipTouch, the keys (i, Esc), TIP_DELAY_KEY (⚙ Appearance), onHelpOver', note: 'Layout (3.260.0, milestone; collected item Z-INFOTIP2; S597): the tooltips of the dashboard and of the windows of the script (rules, log, text from cover art …) a tooltip of their own instead of the browser\'s – in paragraphs, after a short delay of the mouse (⚙ Settings → Appearance: 0 · 0.2 · 0.4 · 0.8 · 1.5 s, or the browser\'s tooltips as before), at once on the keyboard\'s focus, on a long press on a touch screen. Its full text ("… more", the explanation of F-TOOLTIPLEN): a click or a tap into the tooltip, or the key i. It goes by itself: the pointer away (after a moment; with the full text a second), on scrolling, Esc, a click elsewhere, the focus away. Two kinds: what shows content (names, numbers, lists, dates, the name of a button only of a symbol) always; the help of a button or a switch (what it does) only while "Help" (head → More) is on. Not on MusicBrainz\'s pages. Switched off: the browser\'s tooltips' },
     { id: 'S692', where: 'statsMore258 (the headings of its sections)', note: 'Statistics (3.260.0; collected item Z-STATSINCE; S686, S691): the heading of a section of a card counted from a later version than the card shows "Counted from …" as its tooltip (the mouse, the focus, a long press); the card\'s heading keeps all of them' },
     { id: 'S693', where: 'statLinkSrcOf (the records: ls), statExtras (v261), statFoundHtml', note: 'Statistics (3.261.0; collected item Z-STATFOUND3; S686): "How the entries were found" – "through the link of the source" by the source: Discogs, Bandcamp, YouTube, Wikipedia (the person\'s Wikidata), another; the imports before 3.261.0 a line of their own "through the link of the source (before 3.261.0)"; "Counted from 3.261.0 on" in the tooltip of the new lines while there are older ones. The lines by their number. Switched off: one line "through the link of the source" as before' },
+    { id: 'S694', where: 'resolveArtists (wikiUrlsEarly, urlPreKeep), compareSupplement (urlPreTake), wikiEarlyStart', note: 'Import (3.262.0; collected item Z-ORDER2; S620): Wikipedia read beside the import (S620) and read already when the source looks up its entries by their links: the Wikidata addresses of Wikipedia\'s people and studios go into the same requests to MusicBrainz as the source\'s addresses (url?resource=…, up to 100 a request instead of 50) – Wikipedia\'s comparison then needs no request of its own for them. Not read yet: as before (S620) – the source never waits for Wikipedia. Its names without an address are searched as before (one request each, right after the source\'s). Switched off: Wikipedia\'s addresses in requests of their own' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -32619,6 +32621,7 @@
   const WIKI_EARLY_WAIT = 5000;
   function wikiEarlyStart(source) {
     S.wikiEarly = null;
+    S.urlPre = null; // [Z-ORDER2] (3.262.0, S694)
     if (!ruleOn('S620') || !S.wikiBg || !releaseMbid || S.wikiBgDone.has(releaseMbid) || source === WIKIPEDIA || S.autostartFrom === 'count') return;
     const id = S.wikiQid ? `auto:${S.wikiQid}` : ((S.wikiLinks || [])[0] || {}).id;
     if (!id) return;
@@ -32626,6 +32629,40 @@
     w.p = WIKIPEDIA.release(id, sourceContext()).then((rel) => { w.rel = rel; return rel; }, (e) => { w.error = e; throw e; });
     w.p.catch(() => {}); // (said when it is compared)
     S.wikiEarly = w;
+  }
+
+  /**
+   * [Z-ORDER2] (3.262.0, S694) Wikipedia read already (beside the import, S620) when the source looks up its entries: the Wikidata addresses of its
+   * people and studios ({ artist, label }), to go into the source's requests – null when it is not read yet (the source never waits) or off.
+   */
+  function wikiUrlsEarly(source) {
+    const w = S.wikiEarly;
+    if (!ruleOn('S694') || !ruleOn('S620') || !w || !w.rel || w.error || source === WIKIPEDIA || (S.urlPre && S.urlPre.seq === importSeq)) return null;
+    const of = (list) => uniq((list || []).filter((c) => c && c.who && c.who.id && (c.who.links || [])[0] && WIKIPEDIA.urlKey(c.who.links[0])).map((c) => c.who.links[0]));
+    const out = { artist: of(w.rel.credits), label: of(w.rel.companies) };
+    if (!out.artist.length && !out.label.length) return null;
+    S.urlPre = { seq: importSeq, artist: new Map(), label: new Map() };
+    return out;
+  }
+  /** [Z-ORDER2] (3.262.0, S694) What MusicBrainz said for Wikipedia's addresses asked with the source's: kept for its comparison (none found: []). */
+  function urlPreKeep(kind, urls, found) {
+    if (!S.urlPre || S.urlPre.seq !== importSeq) return;
+    for (const u of urls) {
+      const k = WIKIPEDIA.urlKey(u);
+      if (k) S.urlPre[kind].set(k, found.get(k) || []);
+    }
+  }
+  /** [Z-ORDER2] (3.262.0, S694) Wikipedia's comparison: the addresses asked already ({ hit: key → found, rest: those still to ask }). */
+  function urlPreTake(kind, urls, source) {
+    const hit = new Map();
+    if (source !== WIKIPEDIA || !ruleOn('S694') || !S.urlPre || S.urlPre.seq !== importSeq) return { hit, rest: urls };
+    const rest = [];
+    for (const u of urls) {
+      const k = WIKIPEDIA.urlKey(u);
+      if (k && S.urlPre[kind].has(k)) hit.set(k, S.urlPre[kind].get(k));
+      else rest.push(u);
+    }
+    return { hit, rest };
   }
 
   /**
@@ -32906,9 +32943,12 @@
     const companies = groupCompanies(sp.rel.companies);
     const urls = uniq(groups.filter((g) => g.dId && (g.links || [])[0]).map((g) => g.links[0]));
     const linked = new Map();
-    if (urls.length) {
+    // [Z-ORDER2] (3.262.0, S694) asked already with the source's
+    const preA = urlPreTake('artist', urls, sp.source);
+    preA.hit.forEach((v, k) => linked.set(k, v));
+    if (preA.rest.length) {
       try {
-        (await lookupUrls(urls, 'artist', sp.source.urlKey, { prio: !!sp.prio })).forEach((v, k) => linked.set(k, v));
+        (await lookupUrls(preA.rest, 'artist', sp.source.urlKey, { prio: !!sp.prio })).forEach((v, k) => linked.set(k, v));
       } catch (e) {
         console.warn('[Credits-Importer] supplement links', e);
       }
@@ -33127,9 +33167,11 @@
     // ([Z-WIKILINK] 3.149.0, review) Wikipedia's studios by their Wikidata item too
     const linkedCo = new Map();
     const coUrls = sp.source === WIKIPEDIA ? uniq(companies.filter((g) => g.dId && (g.links || [])[0]).map((g) => g.links[0])) : [];
-    if (coUrls.length) {
+    const preL = urlPreTake('label', coUrls, sp.source); // ([Z-ORDER2] 3.262.0, S694)
+    preL.hit.forEach((v, k) => linkedCo.set(k, v));
+    if (preL.rest.length) {
       try {
-        (await lookupUrls(coUrls, 'label', sp.source.urlKey, { prio: !!sp.prio })).forEach((v, k) => linkedCo.set(k, v));
+        (await lookupUrls(preL.rest, 'label', sp.source.urlKey, { prio: !!sp.prio })).forEach((v, k) => linkedCo.set(k, v));
       } catch (e) {
         console.warn('[Credits-Importer] supplement company links', e);
       }
@@ -37081,15 +37123,24 @@
       byUrl.get(urlOf(a)).push(a);
     });
     const found = { artist: new Map(), label: new Map() };
+    // [Z-ORDER2] (3.262.0, S694) Wikipedia read already beside the import (S620): its Wikidata addresses in the same requests (up to 100 a request)
+    const wpEarly = !only && source === S.source ? wikiUrlsEarly(source) : null;
+    if (wpEarly) log('info', 'wikiUrlsWith', { n: wpEarly.artist.length + wpEarly.label.length });
     for (const kind of ['artist', 'label']) {
-      const urls = [...byUrl.entries()].filter(([, list]) => list.some((a) => (kind === 'label') === !!a.company)).map(([u]) => u);
-      for (let i = 0; i < urls.length; i += 50) {
-        const chunk = urls.slice(i, i + 50);
+      const own = [...byUrl.entries()].filter(([, list]) => list.some((a) => (kind === 'label') === !!a.company)).map(([u]) => u);
+      const ownSet = new Set(own);
+      const extra = wpEarly ? wpEarly[kind].filter((u) => !ownSet.has(u)) : [];
+      const urls = [...own, ...extra];
+      const size = extra.length ? 100 : 50;
+      const keyOf = extra.length ? (u) => source.urlKey(u) || WIKIPEDIA.urlKey(u) : source.urlKey;
+      for (let i = 0; i < urls.length; i += size) {
+        const chunk = urls.slice(i, i + size);
         try {
-          (await lookupUrls(chunk, kind, source.urlKey)).forEach((v, k) => found[kind].set(k, v));
+          (await lookupUrls(chunk, kind, keyOf)).forEach((v, k) => found[kind].set(k, v));
+          if (extra.length) urlPreKeep(kind, chunk.filter((u) => !ownSet.has(u)), found[kind]);
         } catch (e) {
-          // If the batch lookup fails, look up URLs one by one
-          for (const u of chunk) {
+          // If the batch lookup fails, look up URLs one by one ((S694) the source's own; Wikipedia's then as before, with its comparison)
+          for (const u of chunk.filter((x) => ownSet.has(x))) {
             try {
               (await lookupUrls([u], kind, source.urlKey)).forEach((v, k) => found[kind].set(k, v));
             } catch (e2) {
