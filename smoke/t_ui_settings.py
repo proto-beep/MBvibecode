@@ -4527,4 +4527,108 @@ def case_asklook3268():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_asklook3269():
+    """Credits Importer 3.269.0 (D4 part 2, rule S705): the other questions of the browser in the dashboard.
+    A) The release imported on opening the dashboard, the text "Design by Jane Nine" loaded: ⚠ in a red chip, "Discard the selection?", its
+       sentence, "Discard" red; Esc – the rows stay; again, "Discard" – the text imported.
+    B) The entry linked to a label, its kind "artist": the choice shows "label" while asked, ⚠ in a purple chip (not red), "Change the kind?",
+       "Change the kind" filled (not red); "Cancel" – still the label, the choice open; again, "Change the kind" – an artist, the link let go.
+    C) S705 off: the browser's questions (A, B), as before."""
+    LAB = H.uid('eeeeeeee', 3269)
+    H.MB_SEARCH['label'] = [{'id': LAB, 'name': 'Jane Nine Design', 'type': 'Production', 'disambiguation': '', 'score': 100}]
+    H.MB_SEARCH['artist'] = []
+    H.lt(1171, H.uid('1a1a1a1a', 1171), 'design', 'label', 'release', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    Q = """(() => { const d = document.querySelector('#dci-overlay [data-el=ask]'); const p = d && !d.hidden && d.querySelector('.dci-ask2'); if (!p) return null;
+      const main = p.querySelector('.dci-dgask-main'); const chip = p.querySelector('.dci-dgask-key');
+      return { icon: p.dataset.ask2, title: p.querySelector('h3').textContent.trim(), text: p.querySelector('#dci-ask-text').textContent.replace(/\\s+/g, ' ').trim(),
+        main: [main.dataset.ask, main.textContent.trim(), getComputedStyle(main).backgroundColor], chip: getComputedStyle(chip).backgroundColor,
+        btns: [...p.querySelectorAll('[data-ask]')].map(b => [b.dataset.ask, b.textContent.trim()]), focus: document.activeElement && document.activeElement.dataset.ask }; })()"""
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(s => /Jane Nine/.test(s.querySelector('.dci-gname strong').textContent))"
+    STATE = f"""(() => {{ const g = {SEC}; if (!g) return null;
+      return {{ kind: (g.className.match(/dci-kind-(\\w+)/) || [])[1] || '', sel: (g.querySelector('[data-f=match-kind]') || {{}}).value || '',
+        link: (g.querySelector('.dci-mblink') || {{}}).href || '' }}; }})()"""
+    NAMES = "[...document.querySelectorAll('section.dci-group .dci-gname strong')].map(s => s.textContent.trim())"
+    results = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        for off in (False, True):
+            H.RULES_OFF = ['S705'] if off else []
+            try:
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                asked = []
+                if off:
+                    pg.on('dialog', lambda d: (asked.append(d.message), d.accept()))
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                pg.evaluate("document.documentElement.setAttribute('data-noauto', '')")
+                H.open_dashboard(pg)
+
+                def load(text, n):
+                    H.src_menu(pg, 'text-open')
+                    pg.fill('[data-f=text-src]', text)
+                    pg.click('[data-act=text-load]')
+                    if n:
+                        H.wait_for(pg, f"[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= {n}", 90)
+                        pg.wait_for_timeout(800)
+                DONE = "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= %d"
+                H.wait_for(pg, DONE % 1, 90)
+                pg.wait_for_timeout(800)
+                sec = lambda: pg.locator('section.dci-group', has=pg.locator('.dci-gname strong', has_text='Jane Nine')).first
+                if off:
+                    load('Design by Jane Nine', 2)
+                else:
+                    # A) the release imported on opening; a text instead
+                    load('Design by Jane Nine', 0)
+                    pg.wait_for_timeout(500)
+                    a = pg.evaluate(Q)
+                    pg.keyboard.press('Escape')
+                    pg.wait_for_timeout(400)
+                    a_esc = [pg.evaluate(Q), len(pg.evaluate(NAMES)), 'Jane Nine' in pg.evaluate(NAMES)]
+                    load('Design by Jane Nine', 0)
+                    pg.wait_for_timeout(500)
+                    pg.click('#dci-overlay [data-el=ask] .dci-dgask-main')
+                    H.wait_for(pg, DONE % 2, 90)
+                    pg.wait_for_timeout(800)
+                    a_new = pg.evaluate(NAMES)
+                    print('A)', a, '| Esc:', a_esc, '| verworfen:', a_new)
+                    results.append(bool(a) and a['icon'] == 'warn' and a['title'] == 'Discard the selection?' and 'will be discarded' in a['text']
+                                   and a['main'] == ['yes', 'Discard', 'rgb(179, 38, 30)'] and a['chip'] == 'rgb(253, 236, 234)' and a['focus'] == 'yes'
+                                   and a['btns'] == [['yes', 'Discard'], ['no', 'Cancel']] and a_esc[0] is None and a_esc[1] > 3 and not a_esc[2]
+                                   and a_new == ['Jane Nine'])
+                # B) linked to the label, then "artist"
+                sec().locator('[data-f=match-kind]').select_option('label'); pg.wait_for_timeout(800)
+                sec().locator('[data-f=artist-input]').fill('Jane Nine')
+                sec().locator('[data-f=artist-input]').press('Enter')
+                H.wait_for(pg, f"(() => {{ const g = {SEC}; return !!g && !!g.querySelector('.dci-mbs [data-act=mbs-use]'); }})()", 20)
+                sec().locator('[data-act=mbs-use]').first.click(); pg.wait_for_timeout(600)
+                b0 = pg.evaluate(STATE)
+                sec().locator('[data-act=artist-edit]').first.click(); pg.wait_for_timeout(300)
+                sec().locator('[data-f=match-kind]').select_option('artist'); pg.wait_for_timeout(600)
+                if off:
+                    c1 = pg.evaluate(STATE)
+                    print('C) aus: Fenster', pg.evaluate(Q), '| Browser:', asked, '|', c1)
+                    results.append(pg.evaluate(Q) is None and len(asked) == 2 and 'will be discarded' in asked[0] and 'Jane Nine Design' in asked[1] and c1['kind'] != 'label' and not c1['link'] and not errs)
+                    ctx.close()
+                    continue
+                b1 = [pg.evaluate(Q), pg.evaluate(STATE)]
+                pg.click('#dci-overlay [data-el=ask] [data-ask=no]')
+                pg.wait_for_timeout(400)
+                b2 = dict(pg.evaluate(STATE), editOpen=not sec().locator('[data-act=artist-edit]').count())
+                sec().locator('[data-f=match-kind]').select_option('artist'); pg.wait_for_timeout(600)
+                pg.click('#dci-overlay [data-el=ask] .dci-dgask-main')
+                pg.wait_for_timeout(800)
+                b3 = pg.evaluate(STATE)
+                print('B)', b0, '|', b1, '| Cancel:', b2, '| geändert:', b3, '| Fehler:', errs)
+                q = b1[0] or {}
+                results.append(LAB in b0['link'] and q.get('icon') == 'warn' and q.get('title') == 'Change the kind?' and 'Jane Nine Design' in q.get('text', '')
+                               and (q.get('main') or [])[:2] == ['yes', 'Change the kind'] and (q.get('main') or ['', '', ''])[2] != 'rgb(179, 38, 30)'
+                               and q.get('chip') != 'rgb(253, 236, 234)' and b1[1]['sel'] == 'label'
+                               and b2['kind'] == 'label' and b2['sel'] == 'label' and b2['editOpen'] and b3['kind'] != 'label' and not b3['link'] and not errs)
+            finally:
+                H.RULES_OFF = []
+            ctx.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

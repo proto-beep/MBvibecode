@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.268.0
+// @version      3.269.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.268.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.268.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.269.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.269.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.268.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.269.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -222,6 +222,22 @@
       "ask.forget": "Forget",
       "ask.remove": "Remove",
       "ask.clear": "Clear",
+      "ask.discard": "Discard",
+      "msg.discardTitle": "Discard the selection?",
+      "media.confirmTitle": "Choose the media again?",
+      "media.confirmYes": "Choose again",
+      "ocr.restartYes": "Start over",
+      "ocr.importReplaceYes": "Replace",
+      "date.updateTitle": "Change the rows too?",
+      "date.updateYes.one": "Change it too",
+      "date.updateYes.other": "Change them too",
+      "date.updateNo": "Only this entry",
+      "msg.waitingTitle": "Mark as new works?",
+      "msg.waitingYes": "Mark as new works",
+      "msg.waitingNo": "Not now",
+      "matrix.dupTitle": "Create a new work anyway?",
+      "matrix.dupYes": "Create anyway",
+      "mbs.kindYes": "Change the kind",
       "stats.deleteTitle": "Delete all statistics?",
       "settings.awClearTitle": "Clear the stored works?",
       "settings.resetTitle": "Reset these settings?",
@@ -2221,7 +2237,7 @@
       "msg.wrongEntityType": "This MBID is not of the type “{type}”.",
       "match.placeholderOther": "Name, or URL or MBID of an MB {type}",
       "mbs.kindAria": "Kind of the entry",
-      "mbs.kindTitle": "The kind of entry it is: another one re-maps its roles (a linked entry is let go, after a question)",
+      "mbs.kindTitle": "Change the kind?",
       "mbs.hits": "MusicBrainz, {kind} “{q}”: {n} hits",
       "mbs.none": "MusicBrainz has no {kind} “{q}”.",
       "mbs.more": "+ {n} more",
@@ -4369,13 +4385,13 @@
       "ocr.copied": "The text is in the clipboard",
       "ocr.supp": "＋ Add as a source",
       "ocr.import": "Import this text",
-      "ocr.importReplaceTitle": "Replaces the import: this text becomes the source, the rows of the source loaded now go (asks first)",
+      "ocr.importReplaceTitle": "Replace the import?",
       "ocr.importReplaceAsk": "“Import this text” replaces the import of {source}: its rows go and this text becomes the source. “＋ Add as a source” keeps them.\n\nReplace the import?",
       "ocr.errNoLib": "The text recognition could not be loaded ({url}) – the page or the browser may not allow it.",
       "ocr.errImage": "The image could not be read.",
       "log.ocrOpen": "Text from cover art: the images of release {mbid}",
       "ocr.restart": "↺ Start over",
-      "ocr.restartTitle": "Starts again with the images of the release: the images chosen, the texts read and your own images are discarded",
+      "ocr.restartTitle": "Start over?",
       "ocr.restartAsk": "Start over?\n\nThe images chosen, the texts read and your own images are discarded. The frames drawn on the images stay.",
       "ocr.missing.one": "An own file was used: {names} – add it again (choose it or drop it here): its frames, tick and text come back.",
       "ocr.missing.other": "{n} own files were used: {names} – add them again (choose them or drop them here): their frames, ticks and texts come back.",
@@ -6694,7 +6710,7 @@
     { id: 'S702', where: 'qOn, qBase, aliasesFor, questionRuleFor, questionSuggestion, questionOptions, instrumentAskHtml (Q029)', note: 'Instruments (3.266.0; collected item Z-ACBASS): "Acoustic Bass" (Discogs, "Bass [Acoustic]", a text; akustischer Bass, bajo acústico, basse acoustique …) is no longer an acoustic bass guitar at once: it asks (Q029, a question that can wait) – acoustic bass guitar, double bass or bass – and until answered it stays bass credited "acoustic bass". The genres of the release – Discogs\' genres and styles, Bandcamp\'s tags – put the likely answer first, in yellow: double bass for jazz, classical, blues, bluegrass, rockabilly, swing, tango, klezmer, else acoustic bass guitar; without genres (a text, YouTube) the order of the question. Switched off: acoustic bass guitar as before (the first of the table that MusicBrainz has)' },
     { id: 'S703', where: 'syncSite, syncStatusHtml (asleep), syncLastText, onFromDiscogs (found asleep), CSS (.dci-sync-badge[data-state=asleep])', note: 'Companion (3.267.0 with Companion 1.29.0; collected item Z-TABSLEEP): a Discogs (Bandcamp, YouTube, Wikipedia) tab the browser froze to save memory (Chrome, Edge, Opera, Brave say so before) is "asleep", not closed: the head says "Discogs tab asleep" with a grey half moon, its tooltip how to wake it (a click on that tab); ↻ and "Load the release there" are not offered (a tab asleep takes no command), "open in background" is; a jump says "Discogs tab asleep" instead of nothing. It counts as asleep for ten minutes at most (as a tab in the background). Firefox says nothing of it: closed, as before. Switched off: no tab, as with Companion 1.28.0' },
     { id: 'S704', where: 'logoSvg, renderLauncher (#dci-open), renderControls (.dci-pb-logo), showReleaseGap, initReleaseEditorHook (#dci-enter-import), initHarmonyHook', note: 'Appearance (3.267.0; collected item Z-LOGOMB; S700): the logos on the pages of MusicBrainz and Harmony too – the importer\'s before "Import credits …" and the companion\'s before its status in the bar of the relationship editor, the importer\'s at the start of the line of the release page ("Discogs has … credits …"), in "Enter edit & import credits" of the release editor and at "Edit relationships with Credits Importer" on Harmony (instead of Harmony\'s own sign). Switched off: none there (the dashboard keeps them, S700) – except on Harmony, another site, which does not know the switches of MusicBrainz' },
-    { id: 'S705', where: 'askBox, askConfirm, askDialog, ASK_ICONS, CSS (.dci-ask2)', note: 'Dashboard (3.268.0 – 3.270.0; D4): the questions of the dashboard in the look of the Discogs question (S699) – a symbol in a round chip (a key: an access; two joined: entries joined; a bin: deleted; ↺: reset; ⚠: work lost), the title, its sentence, one answer filled and the others quiet; where something is deleted or reset the filled answer is red ("Delete", "Reset" …) and "This cannot be undone." says so where it is so. The questions the browser asked until 3.267.0 (its grey window) are asked in the dashboard (3.268.0: deleting and resetting; 3.269.0: the others); Esc or a click beside one: the last answer (cancel). A question from a window of the script outside the dashboard (the rules as a window) or with the dashboard closed: the browser\'s, as before. Switched off: the browser\'s questions and the old look' },
+    { id: 'S705', where: 'askBox, askConfirm, askDialog, askDup, ASK_ICONS, CSS (.dci-ask2)', note: 'Dashboard (3.268.0 – 3.270.0; D4): the questions of the dashboard in the look of the Discogs question (S699) – a symbol in a round chip (a key: an access; two joined: entries joined; a bin: deleted; ↺: reset; ⚠: work lost, or a step to think twice about; ?: a plain question, nothing lost either way), the title, its sentence, one answer filled and the others quiet; where something is deleted or reset the filled answer is red ("Delete", "Reset" …) and "This cannot be undone." says so where it is so. The questions the browser asked until 3.267.0 (its grey window) are asked in the dashboard (3.268.0: deleting and resetting; 3.269.0: the others – ⚠ in red: discarding the selection, choosing the media again, starting the cover-art window over, replacing the import with its text ("＋ Add as a source" an answer of its own); ⚠: a new work though MusicBrainz has one of the same title, another kind for a linked entry (the choice shows the old kind until the answer); ?: the rows of a date changed too, the tracks waiting for works marked as new works); Esc or a click beside one: the last answer (cancel). A question from a window of the script outside the dashboard (the rules as a window) or with the dashboard closed: the browser\'s, as before. Switched off: the browser\'s questions and the old look' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -30258,11 +30274,16 @@
     const o = S.ocr;
     if (!o) return;
     const lose = o.results.some((r) => r.status === 'done') || o.images.some((im) => im.sel || (!ocrIsCaa(im) && im.src !== 'bandcamp'));
-    if (lose && !confirm(tr('ocr.restartAsk'))) return;
-    closeOcr(true);
-    relWrite(OCR_STATE_KEY, null);
-    log('info', 'ocrRestart');
-    openOcr();
+    const go = () => {
+      closeOcr(true);
+      relWrite(OCR_STATE_KEY, null);
+      log('info', 'ocrRestart');
+      openOcr();
+    };
+    if (!lose) return go();
+    // ([Z-ASKLOOK] 3.269.0, S705) asked in the dashboard (the window of the cover art in it; as a window of its own: the browser's question)
+    askConfirm(tr('ocr.restartAsk'), { icon: 'warn', title: tr('ocr.restartTitle'), yes: tr('ocr.restartYes'), danger: true, from: document.getElementById('dci-ocr') })
+      .then((ok) => { if (ok) go(); });
   }
 
   /** ⚙ Settings → Sources → Reset, "Reset all settings": what was stored of the window for every release goes. */
@@ -30708,14 +30729,23 @@
     return { text, lines };
   }
 
-  function ocrImport(supp) {
+  async function ocrImport(supp) {
     const { text, origin } = ocrText();
     if (!text.trim()) {
       showMessage('error', 'msg.textEmpty');
       return;
     }
-    // [Z-OCRSUPP] (3.115.0) an import there: replacing it only when confirmed (supplementing keeps it)
-    if (!supp && S.release && S.rows.length && !confirm(tr('ocr.importReplaceAsk', { source: sourceLabel(S.source) }))) return;
+    // [Z-OCRSUPP] (3.115.0) an import there: replacing it only when confirmed (supplementing keeps it); ([Z-ASKLOOK] 3.269.0, S705) in the
+    // dashboard, with "＋ Add as a source" as an answer of its own
+    if (!supp && S.release && S.rows.length) {
+      const title = tr('ocr.importReplaceTitle');
+      const q = ruleOn('S705') && askBox({ icon: 'warn', title, lines: tr('ocr.importReplaceAsk', { source: sourceLabel(S.source) }).split(/\n{2,}/).map((x) => x.trim()).filter((x) => x && x !== title),
+        main: { v: 'yes', label: tr('ocr.importReplaceYes') }, more: [{ v: 'supp', label: tr('ocr.supp') }], danger: true,
+        msg: tr('ocr.importReplaceAsk', { source: sourceLabel(S.source) }), from: document.getElementById('dci-ocr') });
+      const v = q ? await q : (confirm(tr('ocr.importReplaceAsk', { source: sourceLabel(S.source) })) ? 'yes' : 'no');
+      if (v === 'supp') return ocrImport(true);
+      if (v !== 'yes') return;
+    }
     log('info', 'ocrImported', { origin, how: tr(supp ? 'ocr.supp' : 'ocr.import') });
     // [E8] (3.38.0) for the statistics
     S.statOcr = statOcrInfo(text, supp);
@@ -35007,7 +35037,8 @@
   async function rechooseMedia(fallbackId, fallbackSource = S.source) {
     const id = srcReleaseId() || fallbackId;
     if (!id) return;
-    if (S.rows.length && !confirm(tr('media.confirm'))) return;
+    // ([Z-ASKLOOK] 3.269.0, S705) asked in the dashboard
+    if (S.rows.length && !(await askConfirm(tr('media.confirm'), { icon: 'warn', title: tr('media.confirmTitle'), yes: tr('media.confirmYes'), danger: true }))) return;
     await loadRelease(id, { confirmed: true, source: S.release ? S.source : fallbackSource });
   }
 
@@ -36888,7 +36919,8 @@
     // releases it compares are read with the same answer)
     if (source === DISCOGS && !S.dgStarted) DISCOGS.newImport();
     S.dgStarted = false;
-    if (!confirmed && S.rows.length && !confirm(tr('msg.confirmDiscard'))) {
+    // ([Z-ASKLOOK] 3.269.0, S705) asked in the dashboard
+    if (!confirmed && S.rows.length && !(await askConfirm(tr('msg.confirmDiscard'), { icon: 'warn', title: tr('msg.discardTitle'), yes: tr('ask.discard'), danger: true }))) {
       renderSource();
       return;
     }
@@ -38951,7 +38983,7 @@
 
   /** Stages the planned relationships in MB's editor. Returns how many were added. */
   /** Tracks whose writing credits wait for a work: offer to mark new works (like "Batch-add new works"). */
-  function offerNewWorksForWaiting() {
+  async function offerNewWorksForWaiting() {
     const waiting = [...(S.waiting || [])];
     if (!waiting.length) return;
     const free = waiting.filter((i) => !sameNamed(i).length);
@@ -38960,14 +38992,15 @@
       showMessage('warn', 'msg.waitingDupes', { n: dupes });
       return;
     }
-    if (!confirm(tr('msg.waitingAsk', { n: free.length, dupes }))) return;
+    // ([Z-ASKLOOK] 3.269.0, S705) asked in the dashboard (staging waits for the answer)
+    if (!(await askConfirm(tr('msg.waitingAsk', { n: free.length, dupes }), { icon: 'ask', title: tr('msg.waitingTitle'), yes: tr('msg.waitingYes'), no: tr('msg.waitingNo') }))) return;
     free.forEach((i) => planNewWork(i));
     renderWorks();
     refresh();
   }
 
   async function applyPlan({ only = null } = {}) {
-    if (!only) offerNewWorksForWaiting();
+    if (!only) await offerNewWorksForWaiting();
     const mb = getMB();
     const re = mb && mb.relationshipEditor;
     if (!re || typeof re.dispatch !== 'function' || !re.state) {
@@ -47736,20 +47769,31 @@
       S.datePool[i] = entry;
       const using = S.rows.filter((r) => r.date && r.date.poolId === entry.id);
       const usingPlans = [...S.workPlan.entries()].filter(([, p]) => p.date && p.date.poolId === entry.id);
-      if ((using.length || usingPlans.length) && confirm(tr('date.updateRows', { n: using.length + usingPlans.length }))) {
-        using.forEach((r) => { r.date = { ...fieldsFromDate(entry), poolId: entry.id, mx: !!r.date.mx }; });
-        usingPlans.forEach(([i, p]) => {
-          p.date = { ...fieldsFromDate(entry), poolId: entry.id };
-          saveCreatedWorkDate(i);
+      const nUse = using.length + usingPlans.length;
+      const applyRows = (yes) => {
+        if (yes) {
+          using.forEach((r) => { r.date = { ...fieldsFromDate(entry), poolId: entry.id, mx: !!r.date.mx }; });
+          usingPlans.forEach(([k, p]) => {
+            p.date = { ...fieldsFromDate(entry), poolId: entry.id };
+            saveCreatedWorkDate(k);
+          });
+        } else {
+          // (3.43.3, review) not updated: the rows keep their date as their own (until 3.43.2 they stayed "of the entry" – the event
+          // heads showed the entry's new date while the rows staged the old one)
+          using.forEach((r) => { r.date = { ...r.date, poolId: null, mx: false }; });
+          usingPlans.forEach(([, p]) => { p.date = { ...p.date, poolId: null }; });
+        }
+        renderWorks();
+      };
+      // ([Z-ASKLOOK] 3.269.0, S705) asked in the dashboard: the rows follow the answer (drawn again then)
+      if (nUse && ruleOn('S705')) {
+        askConfirm(tr('date.updateRows', { n: nUse }), { icon: 'ask', title: tr('date.updateTitle'), yes: tr('date.updateYes', { n: nUse }), no: tr('date.updateNo') }).then((yes) => {
+          applyRows(yes);
+          renderDates();
+          renderGroups();
+          refresh();
         });
-        renderWorks();
-      } else if (using.length || usingPlans.length) {
-        // (3.43.3, review) not updated: the rows keep their date as their own (until 3.43.2 they stayed "of the entry" – the event
-        // heads showed the entry's new date while the rows staged the old one)
-        using.forEach((r) => { r.date = { ...r.date, poolId: null, mx: false }; });
-        usingPlans.forEach(([, p]) => { p.date = { ...p.date, poolId: null }; });
-        renderWorks();
-      }
+      } else if (nUse) applyRows(confirm(tr('date.updateRows', { n: nUse })));
     } else {
       S.datePool.push(entry);
     }
@@ -62716,6 +62760,8 @@
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
     warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5l9 16.5H3z"/><path d="M12 10v4.5"/><path d="M12 17.6v.01"/></svg>',
+    // ([Z-ASKLOOK] 3.269.0) a plain question (nothing lost either way)
+    ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.4v.01"/></svg>',
   };
   /**
    * [Z-ASKLOOK] (3.268.0, S705; D4) A question of the dashboard in the look of the Discogs question (S699): its symbol in a round chip, the title,
@@ -62739,13 +62785,17 @@
    * else (closed, from a window outside it, the rule off) the browser's as before. text: the browser's text (its paragraphs the sentences; a first
    * one that is the title is not said twice).
    */
-  function askConfirm(text, { icon = 'warn', title = '', yes = tr('ask.ok'), danger = false, undo = false, from = null } = {}) {
+  function askConfirm(text, { icon = 'warn', title = '', yes = tr('ask.ok'), no = tr('common.cancel'), danger = false, undo = false, from = null } = {}) {
     if (!ruleOn('S705')) return Promise.resolve(confirm(text));
     const parts = String(text).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
-    const lines = title && parts[0] === title ? parts.slice(1) : parts;
-    const p = askBox({ icon, title: title || parts[0], lines: title ? lines : parts.slice(1), main: { v: 'yes', label: yes }, danger, undo, msg: text, from });
+    // (3.269.0) a paragraph saying the title again is left out (first or last)
+    const p = askBox({ icon, title: title || parts[0], lines: title ? parts.filter((x) => x !== title) : parts.slice(1), main: { v: 'yes', label: yes }, cancel: no, danger, undo, msg: text, from });
     return p ? p.then((v) => v === 'yes') : Promise.resolve(confirm(text));
   }
+
+  /** [Z-ASKLOOK] (3.269.0, S705) A work of the same title in MusicBrainz: "Create a new work anyway?" (none: yes at once). */
+  const askDup = (same) => (!same.length ? Promise.resolve(true)
+    : askConfirm(tr('matrix.dupWarn', { title: same.map((w) => w.title).join(', ') }), { icon: 'warn', title: tr('matrix.dupTitle'), yes: tr('matrix.dupYes') }));
 
   // [Z-DGASKUI] (3.265.0, S699) the pictures of the question: a key, an arrow out (a link to another site), the arrow of the folded part
   const DGASK_ICONS = {
@@ -66309,20 +66359,25 @@
       case 'work-create': {
         const i = workIndexOf(btn);
         const same = sameNamed(i);
-        if (same.length && !confirm(tr('matrix.dupWarn', { title: same.map((w) => w.title).join(', ') }))) break;
-        if (same.some((w) => !w.catalogue)) (S.dupAnyway || (S.dupAnyway = new Map())).set(i, same.filter((w) => !w.catalogue).map((w) => ({ gid: w.gid, title: w.title })));
-        S.workQueue = [];
-        startWorkCreate(i);
+        // ([Z-ASKLOOK] 3.269.0, S705) asked in the dashboard
+        askDup(same).then((ok) => {
+          if (!ok) return;
+          if (same.some((w) => !w.catalogue)) (S.dupAnyway || (S.dupAnyway = new Map())).set(i, same.filter((w) => !w.catalogue).map((w) => ({ gid: w.gid, title: w.title })));
+          S.workQueue = [];
+          startWorkCreate(i);
+        });
         break;
       }
       case 'work-pending': {
         const i = workIndexOf(btn);
         const same = sameNamed(i);
-        if (same.length && !confirm(tr('matrix.dupWarn', { title: same.map((w) => w.title).join(', ') }))) break;
-        if (same.some((w) => !w.catalogue)) (S.dupAnyway || (S.dupAnyway = new Map())).set(i, same.filter((w) => !w.catalogue).map((w) => ({ gid: w.gid, title: w.title })));
-        planNewWork(i); // ([Z-MDLY2] 3.99.0) its parts when marked
-        renderWorks();
-        refresh();
+        askDup(same).then((ok) => {
+          if (!ok) return;
+          if (same.some((w) => !w.catalogue)) (S.dupAnyway || (S.dupAnyway = new Map())).set(i, same.filter((w) => !w.catalogue).map((w) => ({ gid: w.gid, title: w.title })));
+          planNewWork(i); // ([Z-MDLY2] 3.99.0) its parts when marked
+          renderWorks();
+          refresh();
+        });
         break;
       }
       case 'works-pending-all': {
@@ -66655,11 +66710,9 @@
     if (f === 'match-kind') {
       const a = artistOf(el);
       if (!a) return;
-      if (a.mbid && !confirm(tr('mbs.kindAsk', { name: a.mbName || a.name, kind: tr(`entity.${el.value}`) }))) {
-        el.value = entryKind(a);
-        return;
-      }
-      if (switchEntryKind(a, el.value)) {
+      const want = el.value;
+      const switchTo = () => {
+        if (!switchEntryKind(a, want)) return;
         renderGroups();
         refresh();
         // ((review) the suggestions of a kind switched away from again are dropped)
@@ -66672,7 +66725,27 @@
           rerenderGroup(a);
           refresh();
         }).catch(showError);
+      };
+      if (!a.mbid) {
+        switchTo();
+        return;
       }
+      const ask = tr('mbs.kindAsk', { name: a.mbName || a.name, kind: tr(`entity.${want}`) });
+      // ([Z-ASKLOOK] 3.269.0, S705) asked in the dashboard: the choice shows the old kind until the answer
+      if (ruleOn('S705')) {
+        el.value = entryKind(a);
+        askConfirm(ask, { icon: 'warn', title: tr('mbs.kindTitle'), yes: tr('mbs.kindYes') }).then((ok) => {
+          if (!ok) return;
+          el.value = want;
+          switchTo();
+        });
+        return;
+      }
+      if (!confirm(ask)) {
+        el.value = entryKind(a);
+        return;
+      }
+      switchTo();
       return;
     }
     // [Z-UNA] (3.42.4) the form of words not recognized: another kind offers its roles

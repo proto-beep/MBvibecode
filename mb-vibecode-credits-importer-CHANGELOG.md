@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-02 | 3.262.0 – 3.268.0 | 1.29.0 |
+| 2026-12-02 | 3.262.0 – 3.269.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
@@ -178,6 +178,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-02
+
+### Import 3.269.0
+
+- **The questions of the dashboard in a new look, part 2** (rule S705, D4): the other eight questions the browser asked are asked in the dashboard – discard the selection, choose the media again, start the cover-art window over and replace the import with its text (red, with "＋ Add as a source" as an answer of its own), a new work though one of the same title exists, another kind for a linked entry, a date's rows changed too, tracks waiting for works marked as new works. A question mark for a plain question.
+- **Fix (3.267.0):** the logos on the pages of MusicBrainz read their switch (S704) without keeping the switches from the page's start – a rule switched off afterwards was not seen until a reload.
+- **Tests:** t_ui_settings.py asklook3269.
 
 ### Import 3.268.0
 
