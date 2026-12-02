@@ -1,6 +1,6 @@
 """Companion on Discogs: marks switched by a click, the check on the release page, marks on track lines (Credits Importer 3.31.1: the tests of this topic as cases, collected item 103).
 
-Cases: keepmarks, relcheck, trackmarks – each the former smoke/t_<case>.py, unchanged –, trackcells (3.38.8), multi (3.38.9), [Companion 1.10.1] copymarks, [3.43.1] review43, [Companion 1.12.0] sitedark, [1.13.0] copymarks2, [3.72.0] marksrelease (the former t_release.py), artworkbox (the former t_artwork.py); `python3 t_companion_discogs.py <case> …` runs only those."""
+Cases: keepmarks, relcheck, trackmarks – each the former smoke/t_<case>.py, unchanged –, trackcells (3.38.8), multi (3.38.9), [Companion 1.10.1] copymarks, [3.43.1] review43, [Companion 1.12.0] sitedark, [1.13.0] copymarks2, [3.72.0] marksrelease (the former t_release.py), artworkbox (the former t_artwork.py), [1.28.0] rollcall128 (the roll call); `python3 t_companion_discogs.py <case> …` runs only those."""
 import harness as H  # noqa: F401 – used by the cases
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
 
@@ -1131,6 +1131,99 @@ def case_jump3144():
         print('Fehler:', errs)
         results.append(not errs)
         b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_rollcall128():
+    """Companion 1.28.0 (Credits Importer 3.265.0, collected item Z-COMPSTALE): the roll call. A Discogs tab in the background whose entry stayed
+    in the storage – its "pagehide" lost by the manager (the page left in the same tab, for MusicBrainz) – counted as open for ten minutes:
+    the head said "Companion" connected without any Discogs tab.
+    A) Such an entry (in the background, no beat for a minute): asked (the key "rollCall"), no answer – after 3 s it counts as closed, its
+       entry goes, the head says "no Discogs tab".
+    B) A real Discogs tab in the background (its beats slowed down: none of its own after the first): asked once its beat is 15 s old, it
+       answers at once (a beat) – still connected, its entry kept. ↻: asked first, then reloaded (the command for this tab).
+    C) ↻ with an entry in the background that does not answer (its beat 5 s old: not asked yet): asked, no answer – nothing reloaded, the entry
+       gone, "no Discogs tab"."""
+    import time
+    SYNC = "document.querySelector('[data-el=sync]').textContent"
+    results = []
+
+    def clear():
+        for k in [k for k in list(H.STORE.data) if k.startswith('tab:') or k in ('cmd', 'rollCall')]:
+            H.STORE.delete(k)
+
+    def fake(tid, age):
+        now = int(time.time() * 1000)
+        H.STORE.set(f'tab:{tid}', {'id': tid, 'site': 'discogs', 'ts': now - age, 'visible': False, 'lastVisible': now - age - 5000,
+                                   'releaseId': str(H.DISCOGS_ID), 'releaseIds': [str(H.DISCOGS_ID)]})
+
+    def editor(ctx):
+        pg, errs = H.open_mb_edit(ctx)
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        return pg, errs
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        # A)
+        ctx = H.new_context(b)
+        pg, errs = editor(ctx)
+        clear()
+        fake('zzgone01', 60000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{SYNC}.includes('no Discogs tab')", 20)
+        txt = pg.evaluate(SYNC)
+        print('A) Kopf:', txt, '| Eintrag:', 'tab:zzgone01' in H.STORE.data, '| gefragt:', H.STORE.data.get('rollCall'))
+        results.append('no Discogs tab' in txt and 'tab:zzgone01' not in H.STORE.data and bool(H.STORE.data.get('rollCall')) and not _real_errs(errs))
+        ctx.close()
+        # B)
+        clear()
+        ctx = H.new_context(b)
+        dg = ctx.new_page()
+        dgerr = H.errors_of(dg)
+        dg.goto(f'https://www.discogs.com/release/{H.DISCOGS_ID}-Test-Band-Testalbum')
+        # (a tab in the background: hidden, the timer of its beats as slow as a browser makes it – here none)
+        dg.evaluate("""() => { const si = window.setInterval; window.setInterval = function (fn, ms, ...a) { return fn && fn.name === 'beat' ? 0 : si.call(this, fn, ms, ...a); };
+          Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); }""")
+        H.with_companion(dg)
+        dg.wait_for_timeout(500)
+        tid = dg.evaluate("sessionStorage.getItem('dci-tab-id')")
+        pg, errs = editor(ctx)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{SYNC}.includes('connected')", 20)
+        t0 = H.STORE.data.get(f'tab:{tid}', {}).get('ts', 0)
+        pg.wait_for_timeout(21000)
+        tab = H.STORE.data.get(f'tab:{tid}') or {}
+        txt = pg.evaluate(SYNC)
+        roll = H.STORE.data.get('rollCall') or {}
+        print('B) Kopf:', txt, '| Eintrag:', bool(tab), tab.get('visible'), '| beantwortet:', tab.get('ts', 0) > t0, '| gefragt:', roll.get('ts', 0) > t0)
+        results.append('connected' in txt and tab and tab.get('visible') is False and tab.get('ts', 0) > t0 and roll.get('ts', 0) > t0 and not _real_errs(errs) and not _real_errs(dgerr))
+        H.STORE.delete('cmd')
+        pg.evaluate("document.querySelector('.dci-head [data-sync-reload]').click()")
+        for _ in range(40):
+            if (H.STORE.data.get('cmd') or {}).get('target'):
+                break
+            pg.wait_for_timeout(200)
+        cmd = H.STORE.data.get('cmd') or {}
+        print('   ↻:', cmd.get('type'), cmd.get('target') == tid)
+        results.append(cmd.get('type') == 'reload' and cmd.get('target') == tid)
+        ctx.close()
+        # C)
+        clear()
+        ctx = H.new_context(b)
+        pg, errs = editor(ctx)
+        clear()
+        fake('zzgone02', 5000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{SYNC}.includes('connected')", 20)
+        kept = 'tab:zzgone02' in H.STORE.data
+        pg.evaluate("document.querySelector('.dci-head [data-sync-reload]').click()")
+        H.wait_for(pg, f"{SYNC}.includes('no Discogs tab')", 12)
+        txt = pg.evaluate(SYNC)
+        cmd = H.STORE.data.get('cmd') or {}
+        print('C) vorher da:', kept, '| Kopf:', txt, '| Eintrag:', 'tab:zzgone02' in H.STORE.data, '| Befehl:', cmd)
+        results.append(kept and 'no Discogs tab' in txt and 'tab:zzgone02' not in H.STORE.data and cmd.get('target') != 'zzgone02' and not _real_errs(errs))
+        ctx.close()
+        clear()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

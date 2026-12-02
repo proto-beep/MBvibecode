@@ -1237,6 +1237,14 @@ python3 t_discogs.py            # Discogs access (3.264.0, milestone; Z-DGAUTH, 
                                 #   dgprivacy3264: the privacy test – the fake access and the invented user never in the log, storage, statistics, console,
                                 #     edit note (the plain release address), exports without the box or requests to other hosts
                                 #   setdetails3264: "▸ Details" in ⚙ → ⓘ MusicBrainz stays open (S698), closes again with S698 off
+                                #   [3.265.0] dgask3265 (Z-DGASKUI, S699): the question in its own look – key, one sentence, "Enter access" (MB purple,
+                                #     focused), "Cancel", "How to get an access ↗"; folded "Continue without an access" (closed each time; unfolded: the
+                                #     yellow box, "This time", "Always"; Tab round what is shown), Esc = Cancel, rejected: "Check access" (⚙ at "Check");
+                                #     S699 off: as in 3.264.0. answer() unfolds the folded part first
+                                #   logos3265 (Z-LOGO, S700): the logos in the head (one line: instead of "CI"; two lines: before the title), beside
+                                #     "Companion", in ⚙ → Source pages; S700 off: none; none on the companion's Discogs tab
+                                #   mblogo3265 (Z-MBLOGO, S701): the MusicBrainz logo of the sources at every link to MusicBrainz and in "＋ MB" (the same
+                                #     picture, alt "MB"), the matrix too; Symbols: Text and S701 off: the purple "MB"
 
 python3 t_coverart.py           # Text from cover art (3.34.1, item E3; until 3.114 a beta): ⚙ Settings → Sources, the Cover Art Archive, Tesseract.js (stand-in)
                                 #   ocrpipe3144: 3.144.0 (Z-PIPE, S243): "|" / "¦" at the edge of a line taken out, the series recognized; off: as read
@@ -1338,6 +1346,9 @@ python3 t_companion_discogs.py  # Companion on Discogs: marks switched by a clic
                                 #   artworkbox: 3.72.0 (Z-TST, the former t_artwork.py): the cover miniature on Discogs – shown when connected, its
                                 #     frame, a click (1.17.0: the image large in the page, Esc), dragged and kept after reloading, folded, the switch, gone with the MusicBrainz page
                                 #   keepmarks: a click on a Discogs mark switches its credit, the pointer shows its row, "Click switches" off, "Keep marks" (3.17.5)
+                                #   rollcall128: Companion 1.28.0 (Z-COMPSTALE): the roll call – an entry of a tab in the background without a beat for
+                                #     a minute: asked, no answer → "no Discogs tab", its entry gone; a real hidden tab (its beats stopped) answers and
+                                #     stays connected, ↻ reloads it; ↻ with an entry that does not answer: nothing reloaded, "no Discogs tab"
                                 #   cpremoved3131: 3.131.0 / Companion 1.21.0 (Z-CPREMOVED, S219): staged, taken out in the editor by hand, "Enter edit" –
                                 #     a grey ✗ on Discogs instead of the red one; off
                                 #   relcheck: the release page keeps its check (1.8.2): ✓ after "Enter edit", a check without answer keeps ✓ and is
@@ -1397,6 +1408,8 @@ python3 t_static.py             # Without a browser: the texts of the script, th
                                 #   round6: 3.41.5 (BE): translation round F-6 – a sample of the blocks AL – BD in de, es, fr (not English, symbols,
                                 #     the French no-break space)
                                 #   legacy: 3.41.7 (Z-LG): the view "Legacy" named "Legacy" in de, es, fr too (and in the note of 3.35.0)
+                                #   icons3265: 3.265.0 · Companion 1.28.0 (Z-LOGO): @icon of both scripts (SVG data URLs, the logos' colours), the same
+                                #     drawings as LOGO_SVG and images/*.svg, the PNGs of 64 and 128 px; no logo drawn by the companion
 
 ### Former test → file and case (3.31.1)
 

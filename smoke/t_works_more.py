@@ -731,7 +731,7 @@ def case_medley():
         print('B)', b0, '\n  ', b1)
         results.append(b0[0] == [['medley 1 of 2', 'Alpha', ['↺ one work']], ['medley 2 of 2', 'Beta', []]] and b0[2] == ['Link “Beta”']
                        and b0[1] == ['Track 1.3: split into 2 works (medley)', 'Track 1.3: MusicBrainz has works for 1 of its parts – offered at them']
-                       and b1 == [['medley 1 of 2', 'Alpha', ['↺ one work']], ['medley 2 of 2', 'MBBeta', []]])
+                       and b1 == [['medley 1 of 2', 'Alpha', ['↺ one work']], ['medley 2 of 2', 'Beta', []]])
         H.stage_click(pg, least=3500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
         c0 = pg.evaluate(STAGED)
@@ -870,12 +870,12 @@ def case_mdly398():
             c0 = pg.evaluate(SUGG)
             print('C)', c0)
             # ([3.99.0, Z-ARRUI] one line: "Alpha → arrangement of [list] ↗ ✓" – the list instead of a second link)
-            results.append(bool(c0) and c0[0].startswith('Alpha → arrangement of Alpha – 3 recordings') and '↗' in c0[0] and 'MBAlpha (Other' in c0[0] and c0[1][0].startswith('Alpha – 3 recordings') and 'reel' in c0[1][1] and c0[2]
+            results.append(bool(c0) and c0[0].startswith('Alpha → arrangement of Alpha – 3 recordings') and '↗' in c0[0] and 'Alpha (Other' in c0[0] and c0[1][0].startswith('Alpha – 3 recordings') and 'reel' in c0[1][1] and c0[2]
                            and 'Other Band arrangement' in c0[0])
             pg.locator('.dci-matrix tr[data-work="1"] [data-act=arr-existing]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
             d0 = [pg.evaluate(PARTS, 1), pg.evaluate(SUGG), pg.evaluate("[...document.querySelectorAll('.dci-matrix tr[data-work=\"1\"] .dci-mblink')].map(a => a.getAttribute('href'))")]
             print('D)', d0)
-            results.append(d0[0] == ['MBAlpha', 'Beta'] and d0[1] is None and f'/work/{EX}' in d0[2])
+            results.append(d0[0] == ['Alpha', 'Beta'] and d0[1] is None and f'/work/{EX}' in d0[2])
             print('Fehler:', errs)
             results.append(not errs)
             b.close()

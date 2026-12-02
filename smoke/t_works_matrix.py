@@ -584,7 +584,8 @@ def case_pub():
         pg.locator('[data-act=mx-pub-check]').first.click(); pg.wait_for_timeout(2500)
         t = ticks(pg)
         print('Nach Handauswahl + „Belege prüfen“:', {k.replace('MB', '').split(' not')[0]: v for k, v in t.items()})
-        ok = t.get('MBOther Pub') == [1] and t.get('MBPub Co') == [1, 2]
+        # ([3.265.0] S701: the MusicBrainz logo before the name, no "MB" in the text)
+        ok = t.get('Other Pub') == [1] and t.get('Pub Co') == [1, 2]
         H.stage_click(pg, least=3000)
         pub = pg.evaluate("window.__dispatched.filter(a => a.newRelationshipState && a.newRelationshipState.linkTypeID === 208).map(a => a.newRelationshipState.entity0.name + ' → ' + a.newRelationshipState.entity1.name)")
         print('Im Editor vorgemerkte Verlagsbeziehungen:', pub)

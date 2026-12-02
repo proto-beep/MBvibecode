@@ -967,4 +967,52 @@ console.log(JSON.stringify(out));
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_icons3265():
+    """Credits Importer 3.265.0 · Companion 1.28.0 (collected item Z-LOGO, rule S700): the logos as icons.
+    A) Both scripts have an @icon in their header: an SVG (data URL, no address of another site), 64 × 64 – the importer's tile in MB purple
+       (#4b4585) with its orange arrow, the companion's in MB orange (#eb743b) with its ticks.
+    B) The same drawings as the logos of the dashboard (LOGO_SVG of the script) and as the files images/credits-importer-logo.svg and
+       images/credits-importer-companion-logo.svg; the PNGs of 64 and 128 px are there (and are PNGs of that size).
+    C) The companion draws no logo on the pages of the sites (only the dashboard shows them)."""
+    import base64
+    import os
+    import re
+    import struct
+    HERE = os.path.dirname(os.path.abspath(__file__))
+    ROOT = os.path.join(HERE, '..')
+    main = open(os.path.join(ROOT, 'mb-vibecode-credits-importer.user.js'), encoding='utf-8').read()
+    comp = open(os.path.join(ROOT, 'mb-vibecode-credits-importer-companion.user.js'), encoding='utf-8').read()
+    results = []
+
+    def icon(src):
+        head = src[:src.index('==/UserScript==')]
+        m = re.search(r'^// @icon +data:image/svg\+xml;base64,([A-Za-z0-9+/=]+)$', head, re.M)
+        return base64.b64decode(m.group(1)).decode() if m else ''
+    inner = lambda svg: re.sub(r'^<svg[^>]*>|</svg>\s*$', '', svg.strip())
+    icons = {'importer': icon(main), 'companion': icon(comp)}
+    print('A)', {k: v[:90] for k, v in icons.items()})
+    results.append(all(v.startswith('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">') for v in icons.values())
+                   and '<rect x="2" y="2" width="60" height="60" rx="14" fill="#4b4585"/>' in icons['importer'] and 'M44 46L50 52L56 46' in icons['importer']
+                   and '<rect x="2" y="2" width="60" height="60" rx="14" fill="#eb743b"/>' in icons['companion'] and 'M10.5 18L14 21.5L20 14.5' in icons['companion']
+                   and 'https://' not in ''.join(icons.values()))
+    # B)
+    logo = dict(re.findall(r"^    (importer|companion): '([^']+)',$", main[main.index('const LOGO_SVG = {'):main.index('const LOGO_SVG = {') + 4000], re.M))
+    files = {k: open(os.path.join(ROOT, 'images', f'{n}.svg'), encoding='utf-8').read() for k, n in (('importer', 'credits-importer-logo'), ('companion', 'credits-importer-companion-logo'))}
+
+    def png(n, size):
+        f = os.path.join(ROOT, 'images', f'{n}-{size}.png')
+        if not os.path.exists(f):
+            return None
+        d = open(f, 'rb').read(24)
+        return d[:8] == b'\x89PNG\r\n\x1a\n' and struct.unpack('>II', d[16:24]) == (size, size)
+    pngs = [png(n, z) for n in ('credits-importer-logo', 'credits-importer-companion-logo') for z in (64, 128)]
+    same = {k: inner(icons[k]) == logo.get(k) == inner(files[k]) for k in icons}
+    print('B) gleich:', same, '| PNG:', pngs)
+    results.append(all(same.values()) and pngs == [True] * 4)
+    # C)
+    print('C) Logo im Companion:', 'dci-logo' in comp)
+    results.append('dci-logo' not in comp)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

@@ -4,7 +4,8 @@ invented user signed in on discogs.com (harness.DG_VIEWER) – never real ones.
 
 Cases: dgpage3264 (the pages in the API's form, Node), dgorder3264 (the order, the question), dgrejected3264 (an access rejected),
 dgsettings3264 (⚙ → Source pages), dgconn3264 (⚙ → Connections), dggap3264 (the release page), dgprofile3264 (profiles, export, import),
-dgprivacy3264 (the access and the user never where they must not be), setdetails3264 (▸ Details stays open);
+dgprivacy3264 (the access and the user never where they must not be), setdetails3264 (▸ Details stays open); [3.265.0] dgask3265 (the
+question in its own look), logos3265 (the logos), mblogo3265 (the MusicBrainz logo at the links to MusicBrainz);
 `python3 t_discogs.py <case> …` runs only those."""
 import json
 import re
@@ -171,6 +172,9 @@ def start(pg):
 
 
 def answer(pg, v):
+    # ([3.265.0] S699) "This time" and "Always" are in the part folded below the line: unfolded first
+    if pg.evaluate(f"!!document.querySelector('#dci-overlay [data-el=ask] [data-ask=\"{v}\"]')?.closest('[hidden]')"):
+        pg.click('#dci-overlay [data-el=ask] [data-dgask-fold]')
     pg.click(f'#dci-overlay [data-el=ask] [data-ask="{v}"]')
     H.wait_for(pg, f"{DONE} || ({ERR}).length > 0 || !document.querySelector('#dci-overlay [data-el=ask]').hidden && false", 90)
     pg.wait_for_timeout(300)
@@ -181,8 +185,9 @@ def case_dgorder3264():
     API answering only with an access (as since December 2026).
     A) With the (fake) access: the release through the API with "Authorization: Discogs token=…" (the manager's request, without the
        browser's cookies); no page of discogs.com; the log: "read through its API with your access".
-    B) Without one: the API asked as before (401), then the question – "Discogs needs an access", its four answers ("Enter access" first),
-       no field for the access in it, the links to Discogs' settings for developers and its terms of service. "This time public": the page
+    B) Without one: the API asked as before (401), then the question – "Discogs needs an access", its four answers ("Enter access" first;
+       [3.265.0] S699: "Cancel" second, "This time" and "Always" in the folded part), no field for the access in it, the links to Discogs'
+       settings for developers and its terms of service. "This time public": the page
        of the release, with the browser's login there – the import as with the API (the same rows); the log says so.
     C) Next import: the API not asked again (a day), the question again ("this time" only for the import) – "Cancel": an error naming the
        access, with "⚙ → Discogs access" beside it; no page read.
@@ -215,8 +220,8 @@ def case_dgorder3264():
         ask = pg.evaluate(ASK)
         print('B) Frage:', st, ask and ask['title'], ask and ask['btns'], '| Felder:', ask and ask['inputs'], '| Links:', ask and ask['links'])
         print('   API vorher:', H.DG_API_CALLS, '| Seiten:', H.DG_WEB_CALLS)
-        results.append(st == 'ask' and ask['title'] == 'Discogs needs an access' and [x[0] for x in ask['btns']] == ['settings', 'once', 'always', 'cancel']
-                       and ask['btns'][0][1] == 'Enter access' and 'not recommended' in ask['btns'][1][1] and ask['inputs'] == 0
+        results.append(st == 'ask' and ask['title'] == 'Discogs needs an access' and [x[0] for x in ask['btns']] == ['settings', 'cancel', 'once', 'always']
+                       and ask['btns'][0][1] == 'Enter access' and ask['btns'][2][1] == 'This time' and ask['inputs'] == 0
                        and 'https://www.discogs.com/settings/developers' in ask['links'] and any('Terms-of-Service' in x for x in ask['links'])
                        and H.DG_API_CALLS == [('/releases/1234', None)] and not H.DG_WEB_CALLS)
         answer(pg, 'once')
@@ -684,6 +689,212 @@ def case_dgprivacy3264():
         # E)
         print('E) Export ohne Haken:', [x in text0 + text1 for x in secrets], '| mit:', text2.count(FAKE), H.DG_VIEWER in text2)
         results.append(not any(x in text0 + text1 for x in secrets) and text2.count(FAKE) == 1 and H.DG_VIEWER not in text2 and not errs and not errs2)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+DGASK = """(() => { const d = document.querySelector('#dci-overlay [data-el=ask]'); const p = d && !d.hidden && d.querySelector('.dci-dgask'); if (!p) return null;
+  const cs = (el, k) => el ? getComputedStyle(el)[k] : null; const vis = (el) => !!(el && el.offsetParent !== null);
+  const main = p.querySelector('.dci-dgask-main'); const fold = p.querySelector('[data-dgask-fold]'); const box = p.querySelector('.dci-dgask-pages');
+  return { kind: p.dataset.dgask, title: p.querySelector('h3').textContent.trim(), key: vis(p.querySelector('.dci-dgask-key svg')), text: p.querySelector('#dci-ask-text').textContent,
+    main: [main.dataset.ask, main.textContent.trim(), cs(main, 'backgroundColor'), cs(main, 'color')], quiet: [...p.querySelectorAll('.dci-dgask-quiet')].map(b => [b.dataset.ask, b.textContent.trim()]),
+    how: [...p.querySelectorAll('a.dci-dgask-how')].map(a => [a.textContent.trim(), a.href, a.target]), fold: [fold.getAttribute('aria-expanded'), fold.textContent.replace(/\\s+/g, ' ').trim()],
+    open: vis(box), boxText: box.textContent.replace(/\\s+/g, ' ').trim(), boxColors: [cs(box, 'backgroundColor'), cs(box, 'borderTopColor')],
+    pg: [...box.querySelectorAll('[data-ask]')].map(b => [b.dataset.ask, b.textContent.trim(), vis(b), !!b.title]), terms: [...box.querySelectorAll('a')].map(a => a.href),
+    focus: document.activeElement && (document.activeElement.dataset.ask || document.activeElement.dataset.dgaskFold !== undefined && 'fold' || document.activeElement.className) }; })()"""
+TABS = """(n) => { const out = []; for (let i = 0; i < n; i++) { document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+  const a = document.activeElement; out.push(a.dataset.ask || (a.dataset.dgaskFold !== undefined ? 'fold' : a.tagName === 'A' ? 'link' : a.tagName)); } return out; }"""
+
+
+def case_dgask3265():
+    """Credits Importer 3.265.0 (collected item Z-DGASKUI, rule S699): the question of Discogs in its own look (mockup B).
+    A) Without an access: "Discogs needs an access" beside a key in a round chip; one sentence (only your own access – a token, or key
+       and secret –, it stays in your userscript manager and goes only to api.discogs.com); "Enter access" filled in MB purple with white
+       text and focused, "Cancel" quiet, the link "How to get an access" to Discogs' settings for developers (a new tab); below a line
+       "Continue without an access (not recommended)" – folded: "This time" and "Always" not shown, Tab goes round the four shown.
+    B) Unfolded: the yellow box (the suggestions' yellow, their amber line) – the public pages of discogs.com, with the login there first,
+       then without, Discogs' terms of service forbid reading them automatically (linked) –, "This time" and "Always" (each with its
+       tooltip), in the round of Tab too; folded again: hidden again. "This time": the page of the release read, the import done.
+    C) The next import: the question folded again (each time it opens). Esc: "Cancel" (an error naming the access, no page read).
+    D) An access Discogs rejected: "Discogs rejected your access", "Check access" – ⚙ Settings at "Source pages", its "Check" focused.
+    E) S699 off: the question as in 3.264.0 – four buttons in a row ("Enter access", "This time public …", "Always public …", "Cancel")."""
+    results = []
+    H.DG_API_AUTH = 'auth'
+    H.DG_WEB_MODE = 'dsdata'
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        # A)
+        pg, errs = dg_open(ctx, access=False, pages=False)
+        st = start(pg)
+        a = pg.evaluate(DGASK)
+        tabs = pg.evaluate(TABS, 5)
+        print('A)', st, a and {k: a[k] for k in ('kind', 'title', 'key', 'main', 'quiet', 'how', 'fold', 'open', 'pg', 'focus')})
+        print('   Text:', a and a['text'], '| Tab:', tabs)
+        results.append(st == 'ask' and a and a['kind'] == 'none' and a['title'] == 'Discogs needs an access' and a['key']
+                       and 'only with your own access – a token, or key and secret' in a['text'] and 'goes only to api.discogs.com' in a['text']
+                       and a['main'] == ['settings', 'Enter access', 'rgb(75, 69, 133)', 'rgb(255, 255, 255)'] and a['quiet'] == [['cancel', 'Cancel']]
+                       and a['how'] == [['How to get an access', 'https://www.discogs.com/settings/developers', '_blank']]
+                       and a['fold'] == ['false', 'Continue without an access (not recommended)'] and not a['open'] and [x[2] for x in a['pg']] == [False, False]
+                       and a['focus'] == 'settings' and tabs == ['cancel', 'link', 'fold', 'settings', 'cancel'])
+        # B)
+        pg.click('#dci-overlay [data-dgask-fold]')
+        pg.wait_for_timeout(150)
+        b1 = pg.evaluate(DGASK)
+        pg.focus('#dci-overlay .dci-dgask-main')
+        tabs = pg.evaluate(TABS, 6)
+        pg.click('#dci-overlay [data-dgask-fold]')
+        pg.wait_for_timeout(150)
+        b2 = pg.evaluate(DGASK)
+        print('B) auf:', b1 and [b1['fold'][0], b1['open'], b1['boxText'], b1['boxColors'], b1['pg'], b1['terms']], '| Tab:', tabs, '| zu:', b2 and [b2['fold'][0], b2['open']])
+        results.append(b1 and b1['fold'][0] == 'true' and b1['open'] and 'Reads the public pages of discogs.com instead – first with your login there, then without.' in b1['boxText']
+                       and 'terms of service forbid reading them automatically' in b1['boxText'] and b1['boxColors'] == ['rgb(255, 248, 219)', 'rgb(224, 165, 38)']
+                       and [x[:3] for x in b1['pg']] == [['once', 'This time', True], ['always', 'Always', True]] and all(x[3] for x in b1['pg'])
+                       and any('Terms-of-Service' in x for x in b1['terms']) and tabs == ['cancel', 'link', 'fold', 'link', 'once', 'always']
+                       and b2 and b2['fold'][0] == 'false' and not b2['open'])
+        answer(pg, 'once')
+        logs = pg.evaluate(LOGS)
+        print('   „This time“: Seiten', H.DG_WEB_CALLS[:1], '| fertig:', pg.evaluate(DONE))
+        results.append(pg.evaluate(DONE) and H.DG_WEB_CALLS[:1] == [('/release/1234', False)] and any('read from its pages on discogs.com' in x for x in logs) and not errs)
+        pg.close()
+        # C)
+        H.DG_WEB_CALLS.clear()
+        pg, errs = dg_open(ctx, access=False, pages=False)
+        st = start(pg)
+        c = pg.evaluate(DGASK)
+        pg.keyboard.press('Escape')
+        pg.wait_for_timeout(500)
+        err = pg.evaluate(ERR)
+        print('C) wieder zu:', st, c and [c['fold'][0], c['open']], '| Esc:', err, '| Seiten:', H.DG_WEB_CALLS)
+        results.append(st == 'ask' and c and c['fold'][0] == 'false' and not c['open'] and err and 'Discogs needs an access' in err[0] and not H.DG_WEB_CALLS and not errs)
+        pg.close()
+        # D)
+        pg, errs = dg_open(ctx)
+        pg.evaluate("GM_setValue('dci-discogs-access', JSON.stringify({ token: 'TESTONLYwrongFakeToken0000' }))")
+        st = start(pg)
+        d = pg.evaluate(DGASK)
+        pg.click('#dci-overlay .dci-dgask-main')
+        pg.wait_for_timeout(500)
+        g = pg.evaluate("""[document.querySelector('[data-el=settings] .dci-set-tab[aria-selected=true]')?.dataset.topic || '', document.activeElement && document.activeElement.dataset.act || '',
+          !document.querySelector('[data-el=settings]').hidden]""")
+        print('D) abgelehnt:', st, d and [d['kind'], d['title'], d['main'][:2]], d and d['text'], '| Einstellungen:', g)
+        results.append(st == 'ask' and d and d['kind'] == 'rejected' and d['title'] == 'Discogs rejected your access' and d['main'][:2] == ['settings', 'Check access']
+                       and 'did not accept the access entered in ⚙ Settings → Source pages' in d['text'] and g == ['discogs', 'dg-acc-check', True] and not errs)
+        pg.close()
+        # E)
+        H.RULES_OFF = ['S699']
+        try:
+            pg, errs = dg_open(ctx, access=False, pages=False)
+            st = start(pg)
+            e = pg.evaluate(ASK)
+            new = pg.evaluate("!!document.querySelector('#dci-overlay .dci-dgask')")
+        finally:
+            H.RULES_OFF = []
+        print('E) aus:', st, e and e['btns'], '| neues Aussehen:', new)
+        results.append(st == 'ask' and e and [x[0] for x in e['btns']] == ['settings', 'once', 'always', 'cancel'] and e['btns'][1][1] == 'This time public (not recommended)' and not new and not errs)
+        pg.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+LOGOS = """(() => { const o = document.getElementById('dci-overlay'); const h = o.querySelector('#dci-title'); const r = (el) => el ? Math.round(el.getBoundingClientRect().width) : 0;
+  const logo = (el) => { const s = el && el.querySelector('svg.dci-logo'); return s ? [s.querySelector('rect').getAttribute('fill'), r(s), s.getAttribute('aria-hidden')] : null; };
+  const badge = o.querySelector('.dci-sync-badge');
+  return { title: logo(h), full: [h.querySelector('.dci-title-full').textContent, r(h.querySelector('.dci-title-full'))], ci: !!h.querySelector('.dci-title-short'), tip: h.title,
+    badge: badge ? [logo(badge), badge.textContent.replace(/\\s+/g, ' ').trim()] : null, one: !!o.querySelector('.dci-head.dci-head-one'),
+    all: o.querySelectorAll('svg.dci-logo').length }; })()"""
+
+
+def case_logos3265():
+    """Credits Importer 3.265.0 (collected item Z-LOGO, rule S700): the logos of the script and of the companion.
+    A) The head in one line (S564): the importer's logo (MB purple) instead of "CI" – the name still in the tooltip and for screen readers
+       (hidden, 1 px); the companion's logo (MB orange) in the badge "Companion"; both only pictures (aria-hidden).
+    B) ⚙ Settings → Source pages: the companion's logo at the heading of its part.
+    C) The head in two lines (S564 off): the logo before the title "Credits Importer", shown.
+    D) S700 off: no logo – "CI" in the one line, the badge without one.
+    E) The Discogs tab of the companion: no logo there."""
+    results = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        for off in ([], ['S564'], ['S700']):
+            H.RULES_OFF = off
+            try:
+                ctx = H.new_context(b)
+                dg, dgerr = H.open_discogs(ctx)
+                dg.wait_for_timeout(800)
+                pg, errs = dg_open(ctx)
+                st = start(pg)
+                H.wait_for(pg, "document.querySelector('[data-el=sync]').textContent.includes('connected')", 20)
+                a = pg.evaluate(LOGOS)
+                H.open_settings(pg, 'discogs')
+                pg.wait_for_timeout(300)
+                sett = pg.evaluate("""[...document.querySelectorAll('[data-el=settings] h4.dci-set-h')].filter(h => h.querySelector('svg.dci-logo')).map(h => [h.dataset.el, h.textContent.trim(),
+                  h.querySelector('svg.dci-logo rect').getAttribute('fill')])""")
+                on_dg = dg.evaluate("document.querySelectorAll('svg.dci-logo, .dci-logo').length")
+            finally:
+                H.RULES_OFF = []
+            print(off or 'an', st, a, '| Einstellungen:', sett, '| auf Discogs:', on_dg)
+            if not off:
+                results.append(st == 'done' and a['one'] and a['title'] == ['#4b4585', 22, 'true'] and not a['ci'] and a['full'] == ['Credits Importer', 1] and a['tip'] == 'Credits Importer'
+                               and a['badge'] and a['badge'][0] == ['#eb743b', 16, 'true'] and a['badge'][1].endswith('Companion') and sett == [['set-nav', 'Navigation', '#eb743b']]
+                               and on_dg == 0 and not errs)
+            elif off == ['S564']:
+                results.append(st == 'done' and not a['one'] and a['title'] == ['#4b4585', 24, 'true'] and a['full'][0] == 'Credits Importer' and a['full'][1] > 60 and not a['ci']
+                               and a['badge'] is None and sett == [['set-nav', 'Navigation', '#eb743b']] and not errs)
+            else:
+                results.append(st == 'done' and a['one'] and a['title'] is None and a['ci'] and a['badge'] and a['badge'][0] is None and a['all'] == 0 and sett == [] and not errs)
+            ctx.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+MBMARKS = """(() => { const o = document.getElementById('dci-overlay'); const links = [...o.querySelectorAll('a.dci-mblink')];
+  const first = (a) => { const f = a.firstElementChild; return f ? (f.matches('img.dci-mbico') ? ['logo', f.getAttribute('src').slice(0, 40), f.alt] : f.matches('.dci-src-mb') ? ['badge', f.textContent] : ['other', f.className]) : ['none']; };
+  const btn = o.querySelector('[data-act=manual-open] .dci-me-mb');
+  return { n: links.length, kinds: [...new Set(links.map(a => first(a)[0]))], srcs: [...new Set(links.map(a => first(a)[1]))].length, alts: [...new Set(links.map(a => first(a)[2]))],
+    btn: btn ? [btn.tagName, btn.getAttribute('aria-hidden'), btn.getAttribute('alt')] : null, badges: o.querySelectorAll('.dci-src-mb').length,
+    cols: o.querySelectorAll('.dci-mx-colname a.dci-mblink > img.dci-mbico').length, h: (() => { const i = o.querySelector('a.dci-mblink img.dci-mbico'); return i ? Math.round(i.getBoundingClientRect().height) : 0; })() }; })()"""
+
+
+def case_mblogo3265():
+    """Credits Importer 3.265.0 (collected item Z-MBLOGO, rule S701): the links to MusicBrainz entries and "＋ MB" show the MusicBrainz logo
+    stored for the sources (the one of their badges) instead of the purple badge "MB".
+    A) The entries: every link to MusicBrainz starts with the logo – the same picture as the badge of the source MusicBrainz – read "MB" by
+       screen readers; "＋ MB" with the logo (hidden for screen readers: the button says "Entry"); no purple badge anywhere.
+    B) The matrix of the entries: the names of its columns too.
+    C) ⚙ Settings → Appearance → Symbols: Text: the word "MB" as before (the purple badge) – "＋ MB" too, at once.
+    D) S701 off: the purple badge "MB" everywhere, no logo."""
+    import base64
+    src = open(H.ROOT / 'mb-vibecode-credits-importer.user.js', encoding='utf-8').read()
+    mb = re.search(r"\n    mb: '(data:image/png;base64,[^']+)'", src).group(1)
+    png = base64.b64decode(mb.split(',', 1)[1])
+    results = []
+    view0 = H.ENTRIES_VIEW
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            for part in ('A', 'B', 'C', 'D'):
+                H.ENTRIES_VIEW = 'matrix' if part == 'B' else 'legacy'
+                H.RULES_OFF = ['S701'] if part == 'D' else []
+                ctx = H.new_context(b)
+                pg, errs = dg_open(ctx)
+                st = start(pg)
+                pg.wait_for_timeout(400)
+                if part == 'C':
+                    H.open_settings(pg, 'appearance')
+                    pg.click('[data-act=emoji-mode][data-mode=text]')
+                    pg.wait_for_timeout(400)
+                m = pg.evaluate(MBMARKS)
+                full = pg.evaluate("(() => { const i = document.querySelector('#dci-overlay a.dci-mblink img.dci-mbico'); return i ? i.getAttribute('src') : ''; })()")
+                print(part, st, m, '| dasselbe Bild:', full == mb, len(png))
+                if part == 'A':
+                    results.append(st == 'done' and m['n'] >= 3 and m['kinds'] == ['logo'] and m['srcs'] == 1 and full == mb and m['alts'] == ['MB'] and m['badges'] == 0
+                                   and m['btn'] == ['IMG', 'true', ''] and 14 <= m['h'] <= 22 and not errs)
+                elif part == 'B':
+                    results.append(st == 'done' and m['cols'] >= 2 and m['kinds'] == ['logo'] and m['badges'] == 0 and not errs)
+                else:
+                    results.append(st == 'done' and m['n'] >= 3 and m['kinds'] == ['badge'] and m['badges'] >= m['n'] and m['btn'] and m['btn'][0] == 'SPAN' and not errs)
+                ctx.close()
+        finally:
+            H.ENTRIES_VIEW = view0
+            H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

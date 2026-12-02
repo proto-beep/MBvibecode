@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-02 | 3.262.0 – 3.264.0 | 1.27.0 |
+| 2026-12-02 | 3.262.0 – 3.265.0 | 1.28.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
@@ -178,6 +178,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-02
+
+### Import 3.265.0 · COMPANION 1.28.0
+
+- **The question of Discogs, tidier** (rule S699, collected item Z-DGASKUI): a key, one sentence, "Enter access" and "Cancel", the link "How to get an access ↗"; the way without an access folded below a line – "Continue without an access (not recommended)", its warning in yellow, "This time" and "Always". An access Discogs rejected: "Check access".
+- **Logos** (rule S700, collected item Z-LOGO): the script and the companion have logos – a list of credits, in MB purple and in MB orange. The importer's before the title of the dashboard (in the head in one line instead of "CI"), the companion's beside "Companion" in the head and in ⚙ Settings → Source pages; both as the icon in the userscript manager. The files are in `images/`.
+- **The MusicBrainz logo at the links to MusicBrainz** (rule S701, collected item Z-MBLOGO): the links to MusicBrainz entries and "＋ MB" show the MusicBrainz logo of the badges of the sources instead of the purple "MB" (with Symbols: Text the word as before).
+- **COMPANION 1.28.0 – no "connected" without a tab** (collected item Z-COMPSTALE): a Discogs (Bandcamp, YouTube) tab in the background that has not reported for 15 s is asked whether it is still there; no answer within 3 s – it counts as closed. A page left in the same tab (for MusicBrainz) counted as an open background tab for ten minutes before. ↻ asks first too. A tab the browser froze counts as closed until it wakes. Install the companion anew for it.
+- **Tests:** t_discogs.py dgask3265, logos3265, mblogo3265; t_companion_discogs.py rollcall128; t_static.py icons3265; t_rules_window.py review43 waits for the remembered series (read at Discogs' pace since 3.264.0).
 
 ### Import 3.264.0 · COMPANION 1.27.0
 

@@ -1075,6 +1075,12 @@ def case_review43():
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 90)
         pg.wait_for_timeout(2500)
+        # ([3.265.0] since 3.264.0 the series and labels are read at the pace of the other requests to Discogs (2.5 s each): what is
+        # remembered of them comes a little later – waited for, up to 20 s)
+        try:
+            H.wait_for(pg, f"!!({GROUP})('Test Series') && !!({GROUP})('New Group') && ({GROUP})('New Group')[0].includes('dci-st-created')", 20)
+        except Exception:
+            pass
         b2 = pg.evaluate(GROUP, 'New Group')
         c2 = pg.evaluate(GROUP, 'Test Series')
         print('B) angelegt:', b1, '| nach Neuladen:', b2)
