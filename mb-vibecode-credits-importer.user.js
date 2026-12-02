@@ -4274,7 +4274,8 @@
       "stats.dev.gateN": "{subs} of {of} submissions waited: {n} times, {q} open questions (at most {max} at once)",
       "settings.cacheHint": "What the dashboard remembers for a release in this browser. Off (the default), every import starts afresh: nothing of a release is stored or read again – only the list of works created through the dashboard (a safety list) and the status marks of the companion are kept.",
       "settings.remember": "Remember changes and import settings per release",
-      "settings.rememberTitle": "Forget all remembered releases?",
+      "settings.rememberAskTitle": "Forget all remembered releases?",
+      "settings.rememberTitle": "On: a release imported again from the same source comes back as you left it",
       "settings.rememberMax": "Releases to remember:",
       "settings.rememberMaxTitle": "0 – 100; 0 switches remembering off. Beyond it, the release used longest ago is forgotten first.",
       "settings.rememberMaxHint": "0 – 100, 0 = off",
@@ -65747,7 +65748,7 @@
       case 'remember-forget': {
         // [146] (3.36.0) all releases forgotten (asked first)
         const z = storageSizes();
-        askConfirm(tr('settings.rememberAsk', { n: z.releases, size: bytesText(z.rel) }), { icon: 'trash', title: tr('settings.rememberTitle'), yes: tr('ask.forget'), danger: true, undo: true, from: btn }).then((ok) => {
+        askConfirm(tr('settings.rememberAsk', { n: z.releases, size: bytesText(z.rel) }), { icon: 'trash', title: tr('settings.rememberAskTitle'), yes: tr('ask.forget'), danger: true, undo: true, from: btn }).then((ok) => {
           if (!ok) return;
           forgetAllRemembered();
           showMessage('ok', 'remember.forgot', { n: z.releases });
