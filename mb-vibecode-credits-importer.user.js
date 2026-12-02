@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.264.0
+// @version      3.265.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -9,6 +9,7 @@
 // @description:fr Tableau d'import dans l'éditeur de relations de la parution : vérifiez les crédits de la parution Discogs ou de l'album Bandcamp liés (ou d'un texte collé), associez les artistes via leurs liens ou leurs noms, choisissez rôles, niveau et pistes et préparez-les comme relations. L'envoi (« Enter edit ») reste toujours à vous.
 // @author       proto-beep
 // @license      CC0-1.0
+// @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiM0YjQ1ODUiLz48Y2lyY2xlIGN4PSIxNSIgY3k9IjE4IiByPSI0LjUiIGZpbGw9IiNlYjc0M2IiLz48cmVjdCB4PSIyMy41IiB5PSIxNSIgd2lkdGg9IjI3IiBoZWlnaHQ9IjYiIHJ4PSIzIiBmaWxsPSIjZmZmIi8+PGNpcmNsZSBjeD0iMTUiIGN5PSIzMSIgcj0iNC41IiBmaWxsPSIjZWI3NDNiIi8+PHJlY3QgeD0iMjMuNSIgeT0iMjgiIHdpZHRoPSIyMSIgaGVpZ2h0PSI2IiByeD0iMyIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjE1IiBjeT0iNDQiIHI9IjQuNSIgZmlsbD0iI2ViNzQzYiIvPjxyZWN0IHg9IjIzLjUiIHk9IjQxIiB3aWR0aD0iMTMiIGhlaWdodD0iNiIgcng9IjMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNNTAgMzVWNTIiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ViNzQzYiIgc3Ryb2tlLXdpZHRoPSI0LjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik00NCA0Nkw1MCA1Mkw1NiA0NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZWI3NDNiIiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+
 // @homepageURL  https://github.com/proto-beep/MBvibecode
 // @supportURL   https://github.com/proto-beep/MBvibecode/issues
 // @downloadURL  https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer.user.js
@@ -32,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.264.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.264.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.265.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.265.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -46,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.264.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.265.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1279,6 +1280,17 @@
       "dgAsk.onceTitle": "Reads the pages of discogs.com for this import only – first with your login there, then without.",
       "dgAsk.always": "Always public (not recommended)",
       "dgAsk.alwaysTitle": "Switches on “Read Discogs pages” in ⚙ Settings → Source pages: the pages are read whenever there is no access.",
+      "dgAsk.lead": "Since December 2026 Discogs’ API answers only with your own access – a token, or key and secret. It stays in your userscript manager and goes only to api.discogs.com.",
+      "dgAsk.leadRejected": "Discogs did not accept the access entered in ⚙ Settings → Source pages – wrong, or no longer valid. Check it there: a token, or key and secret. It stays in your userscript manager and goes only to api.discogs.com.",
+      "dgAsk.check": "Check access",
+      "dgAsk.how": "How to get an access",
+      "dgAsk.howTitle": "Discogs → Settings → Developers: a personal token, or the key and secret of an application of yours",
+      "dgAsk.without": "Continue without an access",
+      "dgAsk.notRec": "(not recommended)",
+      "dgAsk.pagesWhat": "Reads the public pages of discogs.com instead – first with your login there, then without. Discogs’ terms of service forbid reading them automatically.",
+      "dgAsk.terms": "Terms of service",
+      "dgAsk.thisTime": "This time",
+      "dgAsk.alwaysShort": "Always",
       "settings.h.dgAccess": "Discogs access",
       "settings.h.dgComp": "Companion",
       "settings.dgIntro": "Discogs’ API answers only with an access (since December 2026): your own token, or the consumer key and secret of an application of yours. It is kept by your userscript manager and sent only to api.discogs.com – never into an export, the log, the statistics or an edit note.",
@@ -6565,7 +6577,7 @@
     { id: 'S614', where: 'railFit, renderDates (.dci-rail), the tray button ⇥, CSS', note: 'Layout (3.244.0; collected item Z-SIDERAIL): on a wide dashboard (1200 px and more) "＋ Entry" and the pools kept can stand in a narrow column at the right beside the entries (⇥ in the line of the pools; ⇤ back; remembered) – a chip a line, "Dates & tracks" at its foot; opening "Dates & tracks" brings the line above the entries back while it is open (its matrix needs the width), so does a narrower window. Off by default. Switched off: no such column' },
     { id: 'S615', where: 'specialByName (SPECIAL_ARTIST_WORDS), writersForTrack', note: 'Entries (3.245.0; collected item Z-UNKNOWNARTIST): a person named only "Unknown Artist", "Unknown", "Anonymous", "Anon.", "Traditional" or "Trad." (Discogs: "Words By [18th Century Haiku] – Unknown Artist") is MusicBrainz\'s [unknown], [anonymous] or [traditional] at once, without a search (a link of the source to another MusicBrainz artist wins); the form of a new work ("Add work", also of a suite) gives such an artist no credit – [unknown], not "Unknown Artist" (staging does so since 3.99.0). Switched off: looked up by its name; the form of a new work with the name of the source as credit' },
     { id: 'S616', where: 'tidyLines (BK_ART_TECH)', note: 'Texts (3.245.0; collected item Z-WOODBLOCK2): a technique of a picture before "artwork by" ("Woodblock printing album artwork by RYOCK", "Linocut cover artwork by …") is read as such (S486) also where a word of it is an instrument of MusicBrainz – "wood block" made the line one not recognized on musicbrainz.org. Switched off: as until 3.244.0' },
-    { id: 'S617', where: 'buildOverlay (manual-open .dci-me-only, .dci-manual-keep), CSS', note: 'Layout (3.245.0; collected item Z-ENTRYMB): "＋ Entry" is "＋ MB" (the purple badge of the links to MusicBrainz entries) in every view, not only with the pools in one line (S606) – "Entry" in its tooltip and for screen readers; it stays in the slim head while the entries are scrolled down (S567 hid it). Switched off: "＋ Entry", hidden in the slim head' },
+    { id: 'S617', where: 'buildOverlay (manual-open .dci-me-only, .dci-manual-keep), CSS', note: 'Layout (3.245.0; collected item Z-ENTRYMB): "＋ Entry" is "＋ MB" (the mark of the links to MusicBrainz entries: from 3.265.0 the MusicBrainz logo, S701) in every view, not only with the pools in one line (S606) – "Entry" in its tooltip and for screen readers; it stays in the slim head while the entries are scrolled down (S567 hid it). Switched off: "＋ Entry", hidden in the slim head' },
     { id: 'S618', where: 'suppTipText, suppItemLine, suppBarHtml (chip dci-infotip), applySupplement (sp.taken), infoTipShow', note: 'Sources (3.245.0; collected item Z-SUPPTIP): the chip "✓ added" of an added source has a tooltip of its own (as S597: at once on hovering, on the keyboard\'s focus or a tap) with what came from it – of Wikipedia the articles read and the values of their infobox (recorded, studio, venue, producer, label, genres) –, what was taken over (each line: name, relationship, tracks), how many rows it confirmed, what still waits in its table, how many lines were not recognized. Switched off: no tooltip' },
     { id: 'S619', where: 'levelCopy, levelCopyAfter, evCopyLevel, levelCopyKey, levelCell, compact line (level-next), evLevelBtn, the menus of the levels (em-evlevel-pick, em-chiplevel)', note: 'Entries (3.245.0; collected item Z-LEVELCTRL): Ctrl + click (Mac: ⌘ + click) on a level leaves the row where it is and adds a copy on that level – in the compact line the next level the row can have (Skip left out), in the full row the level clicked, at the level of an event (by event) all its roles on the next level (a new event), in the menus of the levels the level clicked. The copy is a role of its own there (compared with MusicBrainz, its date, its tracks, staged with the others). A role the level has already (the same person, type and instrument) is not doubled; a level without such a relationship is said. Switched off: Ctrl + click is a click' },
     { id: 'S620', where: 'wikiEarlyStart, wikiInImport, wikiBackground, loadSupplement (pre, prio), lookupUrls (prio), loadRelease (the order of the background)', note: 'Import (3.246.0; collected item Z-ORDER): Wikipedia in the background (Z-WIKIBG) is read at the start of the import, beside the source (other servers – no time of MusicBrainz\'s queue), and compared within the import, before "Import complete": its names are looked up right after those of the source, ahead of the steps in the background (it waits for the reading at most 5 s, else after the import as before). With "⚡ Fast" the import does not wait: compared after it, still first. The background then: events, the works of the tracks, the sources of the other editions and the home studio, the works of the artists last. Switched off: Wikipedia read and compared after "Import complete", its look-ups behind those of the other steps – as until 3.245.0' },
@@ -6647,6 +6659,9 @@
     { id: 'S696', where: 'DISCOGS (fromPage, pageData, pageRelease, pageArtist, pageLabel, galleryImages, markupText)', note: 'Discogs (3.264.0; collected item Z-DGAUTH; S695): the page of a release, an artist or a label on discogs.com read in the API\'s form from its data (<script id="dsdata">) – the tracks with headings, index tracks and their sub-tracks, the credits of the release and of its tracks (role, name variation, tracks), labels, series and companies by their role, identifiers, formats, the notes (a linked artist "[a=Name]"), a person\'s real name, profile, links, members, groups and aliases, a label\'s profile, contact, links and parent label; never the data of the user signed in there. With the browser\'s login on discogs.com first, then without it; neither readable (another page, Cloudflare\'s): "Discogs page not readable", no third try. The images from the gallery of the release (its page has the first one only). Each request at the pace of the others (2.5 s, the labels too). Switched off: no page read (only the API)' },
     { id: 'S697', where: 'initReleaseGap (tryDiscogs), gapRead, gapNeedLine, gapSweep (dci-gap-v264)', note: 'Release page (3.264.0; collected item Z-DGAUTH; S695): without a Discogs access and without the pages allowed a line for everyone, "Discogs access needed" with the link to Discogs\' settings for developers (✕ hides it for 30 days), instead of no line – Bandcamp still counts when the release has a page there; an access Discogs rejects: "Discogs rejected your access – check it in ⚙ → Source pages" (in the import dashboard). Why Discogs said no is kept with it and named in developer mode (access needed or rejected, too many requests, server error, page not readable, another status). What earlier versions kept of Discogs saying no is forgotten once. Switched off: as until 3.263.0' },
     { id: 'S698', where: 'settingsAfterEvent, renderSettings (detailsOpen)', note: 'Settings (3.264.0; collected item Z-SETDETAILS): "▸ Details" in ⚙ Settings (MusicBrainz, the changes of the tree in developer mode …) opens and stays open – a click on it no longer draws the settings anew; each folded part keeps its state when they are drawn anew (another switch). Switched off: as until 3.263.0 (it closed again at once)' },
+    { id: 'S699', where: 'dgAskPages, dgAskDialog, askRun, CSS (.dci-dgask)', note: 'Discogs (3.265.0; collected item Z-DGASKUI; S695): the question of an import without a Discogs access in a look of its own (mockup B of the design canvas): a key in a round chip, the title "Discogs needs an access", one sentence (only your own access – a token, or key and secret –, kept by the userscript manager, sent only to the host of Discogs\' API), "Enter access" filled in MB purple, "Cancel" quiet, the link "How to get an access ↗"; below a line, folded – closed each time the question opens –, "Continue without an access (not recommended)": in yellow what reading the public pages of discogs.com means (with the login there first, then without; Discogs\' terms of service forbid reading them automatically, linked) and "This time" / "Always". An access Discogs rejected: "Discogs rejected your access" and "Check access" (⚙ Settings → Source pages, at its "Check"). The other questions of the dashboard keep their look. Switched off: the question as in 3.264.0 (four buttons in a row)' },
+    { id: 'S700', where: 'LOGO_SVG, logoHtml, buildOverlay (dci-title), syncBadge, renderSettings (discogs: set-comp, set-nav), @icon, images/', note: 'Appearance (3.265.0; collected item Z-LOGO): the logos of the script and of the companion (Entwurf 2 "Credit-Liste" of the design canvas – a list of credits: the importer in MB purple with orange dots and an orange arrow down, the companion in MB orange with ticks and a ring). The importer\'s before the title of the dashboard; in the head in one line (S564) instead of the badge "CI" (the name stays in the tooltip and for screen readers). The companion\'s beside "Companion" in the badge of the head and at the companion\'s part of ⚙ Settings → Source pages. Not on the pages of Discogs, Bandcamp or MusicBrainz. Both scripts have them as their icon in the userscript manager (@icon, kept whatever the switch); the files are in the folder images/ of the repository. Switched off: the title alone and "CI", the badge without a logo' },
+    { id: 'S701', where: 'mbMarkHtml (links to MusicBrainz entries, "＋ MB"), CSS (.dci-mbico)', note: 'Appearance (3.265.0; collected item Z-MBLOGO): the links to MusicBrainz entries (an entry\'s match, a label, works, the columns and lines of the matrices) and "＋ MB" (S617) show the MusicBrainz logo stored for the sources (SRC_ICONS.mb, the one of the badges of the sources) instead of the purple badge "MB"; with ⚙ Settings → Appearance → Symbols: Text the word "MB" as before. Screen readers read "MB" as before. Switched off: the purple badge "MB"' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -27749,6 +27764,28 @@
     // [Z-WONEEMO] (3.161.0) the three "works to keep" in the head of the works matrix
     wcredits: ['✍️', 'emoji.wcredits'], wexisting: ['🔗', 'emoji.wexisting'], wone: ['👆', 'emoji.wone'] };
   const emo = (k) => (S.emojiText ? tr(EMOJI[k][1]) : EMOJI[k][0]);
+  /**
+   * [Z-MBLOGO] (3.265.0, S701) The mark of a link to a MusicBrainz entry and of "＋ MB": the MusicBrainz logo of the badges of the sources
+   * (SRC_ICONS.mb) – the word "MB" with ⚙ Settings → Appearance → Symbols: Text, the purple badge "MB" with the rule switched off. Screen
+   * readers read "MB" either way (hidden: not read, as in "＋ MB", whose button says "Entry").
+   */
+  /**
+   * [Z-LOGO] (3.265.0, S700) The logos (Entwurf 2 "Credit-Liste" of the design canvas), a list of credits each: the importer in MB purple –
+   * orange dots (the people), white lines (their roles), an orange arrow down (taken over) –, the companion in MB orange with ticks (in
+   * MusicBrainz already) and a ring (still open). Drawn here as SVG (no address: the drawing itself); the same drawings are the @icon of
+   * both scripts and the files in images/ of the repository.
+   */
+  const LOGO_SVG = {
+    importer: '<rect x="2" y="2" width="60" height="60" rx="14" fill="#4b4585"/><circle cx="15" cy="18" r="4.5" fill="#eb743b"/><rect x="23.5" y="15" width="27" height="6" rx="3" fill="#fff"/><circle cx="15" cy="31" r="4.5" fill="#eb743b"/><rect x="23.5" y="28" width="21" height="6" rx="3" fill="#fff"/><circle cx="15" cy="44" r="4.5" fill="#eb743b"/><rect x="23.5" y="41" width="13" height="6" rx="3" fill="#fff"/><path d="M50 35V52" fill="none" stroke="#eb743b" stroke-width="4.5" stroke-linecap="round"/><path d="M44 46L50 52L56 46" fill="none" stroke="#eb743b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    companion: '<rect x="2" y="2" width="60" height="60" rx="14" fill="#eb743b"/><path d="M10.5 18L14 21.5L20 14.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="25" y="15" width="27" height="6" rx="3" fill="#4b4585"/><path d="M10.5 31L14 34.5L20 27.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="25" y="28" width="22" height="6" rx="3" fill="#4b4585"/><circle cx="15" cy="44" r="4" fill="none" stroke="#fff" stroke-width="3"/><rect x="25" y="41" width="17" height="6" rx="3" fill="#4b4585"/>',
+  };
+  /** [Z-LOGO] (S700) A logo beside a name (only a picture: the name says it). */
+  const logoHtml = (k, cls = '') => `<svg class="dci-logo${cls ? ` ${cls}` : ''}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${LOGO_SVG[k]}</svg>`;
+  function mbMarkHtml(cls = '', hidden = false) {
+    const more = cls ? ` ${cls}` : '';
+    if (ruleOn('S701') && !S.emojiText) return `<img class="dci-mbico${more}" src="${SRC_ICONS.mb}" alt="${hidden ? '' : 'MB'}"${hidden ? ' aria-hidden="true"' : ''}>`;
+    return `<span class="dci-src dci-src-mb${more}"${hidden ? ' aria-hidden="true"' : ''}>MB</span>`;
+  }
 
   /** [3.13.2] Another source was loaded: the open rules window follows. */
   function refreshRulesWindow() {
@@ -40542,7 +40579,7 @@
       // [Z-MBAS] (3.142.0) "place as MB Regent Sound Studios": the entry is MusicBrainz's, as MusicBrainz writes it
       return `<span class="dci-badge dci-badge-ok"${short ? ` title="${esc(okText)}"` : ''}>${esc(short ? tr('match.linkedShort') : okText)}</span>
         ${a.company || a.other ? `<span class="dci-sub">${esc(tr(`entity.${a.entityType}`))}</span>` : ''}
-        <span class="dci-sub dci-mbas">${esc(tr('match.as'))}</span> <a class="dci-mblink" href="/${esc(path)}/${esc(a.mbid)}" target="_blank" rel="noopener" title="${esc(tr('link.mbTitle'))}"><span class="dci-src dci-src-mb">MB</span>${esc(a.mbName)}</a>
+        <span class="dci-sub dci-mbas">${esc(tr('match.as'))}</span> <a class="dci-mblink" href="/${esc(path)}/${esc(a.mbid)}" target="_blank" rel="noopener" title="${esc(tr('link.mbTitle'))}">${mbMarkHtml()}${esc(a.mbName)}</a>
         ${a.mbComment ? `<span class="dci-disamb">(${esc(a.mbComment)})</span>` : ''}
         <button type="button" class="dci-textbtn" data-act="artist-edit">${esc(tr('match.change'))}</button>`;
     }
@@ -43167,6 +43204,9 @@
     S.emojiText = !!on;
     writeJson('localStorage', EMOJI_TEXT_KEY, S.emojiText || null);
     if (S.overlay) S.overlay.classList.toggle('dci-emtext', S.emojiText);
+    // [Z-MBLOGO] (3.265.0, S701) "＋ MB" (drawn with the dashboard): the logo or the word
+    const meMb = S.overlay && S.overlay.querySelector('.dci-manual-open .dci-me-mb');
+    if (meMb) meMb.outerHTML = mbMarkHtml('dci-me-mb', true);
     renderGroups();
     renderWorks();
     renderSource();
@@ -49853,7 +49893,7 @@
     const info = a.seriesLabel;
     if (!info || a.mbid) return '';
     const dg = `<a class="dci-dglink" href="${esc(info.links[0])}" target="_blank" rel="noopener"><span class="dci-src ${srcTagClass(S.source)}">${esc(S.source.name)}</span>${esc(info.name)}</a>`;
-    const mb = info.mbid ? `<a class="dci-mblink" href="/label/${esc(info.mbid)}" target="_blank" rel="noopener"><span class="dci-src dci-src-mb">MB</span>${esc(info.mbName)}</a>` : '';
+    const mb = info.mbid ? `<a class="dci-mblink" href="/label/${esc(info.mbid)}" target="_blank" rel="noopener">${mbMarkHtml()}${esc(info.mbName)}</a>` : '';
     return `<div class="dci-series-label"><span class="dci-sub">${esc(tr('seriesLabel.title'))}</span> ${dg} ${mb}
       <span class="dci-sub">${esc(tr(info.mbid ? 'seriesLabel.onCreate' : 'seriesLabel.noMb'))}</span></div>`;
   }
@@ -51349,7 +51389,7 @@
     const part = r.part ? (worksForTrack(i).find((x) => String(x.gid).replace(/^pending:/, '') === r.part) || {}).title : '';
     // ([Z-ARRUI] 3.99.0) one line: "Part → arrangement of [list ▾] ↗ ✓" – the list instead of a second link, ↗ the chosen work
     const who = part ? `${part} → ` : '';
-    const link = `<a class="dci-mblink" href="/work/${esc(r.found.gid)}" target="_blank" rel="noopener"><span class="dci-src dci-src-mb">MB</span>${esc(r.found.title)}</a>`;
+    const link = `<a class="dci-mblink" href="/work/${esc(r.found.gid)}" target="_blank" rel="noopener">${mbMarkHtml()}${esc(r.found.title)}</a>`;
     const cands = r.candidates || [];
     const count = (c) => (c.recordings != null ? ` – ${tr('arrsugg.recordings', { n: c.recordings })}` : '');
     const pick = !r.confirmed && cands.length > 1 ? ` <select data-f="mx-arr-cand" data-n="${n}" aria-label="${esc(tr(K('pickAria')))}">${cands.map((c) => `<option value="${esc(c.gid)}" ${c.gid === r.found.gid ? 'selected' : ''}>${esc(`${c.title}${c.disambiguation ? ` (${c.disambiguation})` : ''}${count(c)}`)}</option>`).join('')}</select>` : '';
@@ -51360,7 +51400,7 @@
     const only = cands.length === 1 ? count(cands[0]) : '';
     // [Z-MDLY] (3.98.0) an arrangement of that title exists in MusicBrainz: offered instead of a new work
     const ex = r.existing ? ` <span class="dci-mx-arrexist" title="${esc(tr(r.existing.stage > 1 ? 'arrsugg.existsWorkTitle' : 'arrsugg.existsTitle', { title: r.existing.title, stage: r.existing.stage }))}">${esc(tr(r.existing.stage > 1 ? 'arrsugg.existsWork' : 'arrsugg.exists'))}
-      <a class="dci-mblink" href="/work/${esc(r.existing.gid)}" target="_blank" rel="noopener"><span class="dci-src dci-src-mb">MB</span>${esc(r.existing.title)}</a>${r.existing.disambiguation ? ` <span class="dci-disamb">(${esc(r.existing.disambiguation)})</span>` : ''}
+      <a class="dci-mblink" href="/work/${esc(r.existing.gid)}" target="_blank" rel="noopener">${mbMarkHtml()}${esc(r.existing.title)}</a>${r.existing.disambiguation ? ` <span class="dci-disamb">(${esc(r.existing.disambiguation)})</span>` : ''}
       <button type="button" class="dci-small" data-act="arr-existing" data-n="${n}">${esc(tr('arrsugg.useExisting'))}</button></span>` : '';
     const open = `<a class="dci-mx-arropen" href="/work/${esc(r.found.gid)}" target="_blank" rel="noopener" title="${esc(tr('arrsugg.openTitle', { title: r.found.title }))}" aria-label="${esc(tr('arrsugg.openTitle', { title: r.found.title }))}">↗</a>`;
     return `<span class="dci-mx-wnote dci-mx-arrsugg" data-wnote="arrsugg" data-wstate="ask" title="${esc(tr(K('askTitle'), { title: r.found.title }))}"><span class="dci-mx-arrwho">${esc(who)}${esc(tr(K('of')))}</span> ${pick ? `${pick.trim()} ${open}` : `${link}${esc(only)}`}?
@@ -51409,7 +51449,7 @@
         // ([Z-NWA] 3.57.0, review) an existing work is not supplemented: not staged
         why = !w ? 'wnote.needWork' : w.gid === r.found.gid ? 'wnote.needOwn' : workLocked(w) ? 'wnote.locked'
           : lt && S.existing && S.existing.loose && S.existing.loose.has(`${w.gid}|${r.found.gid}|${lt.gid}`) ? 'wnote.exists' : 'wnote.staged';
-        state = `<a class="dci-mblink" href="/work/${esc(r.found.gid)}" target="_blank" rel="noopener" title="${esc(r.found.title)} – ${esc(tr(why))}"><span class="dci-src dci-src-mb">MB</span>✓</a>${why === 'wnote.needOwn'
+        state = `<a class="dci-mblink" href="/work/${esc(r.found.gid)}" target="_blank" rel="noopener" title="${esc(r.found.title)} – ${esc(tr(why))}">${mbMarkHtml()}✓</a>${why === 'wnote.needOwn'
           ? ` <span class="dci-sub dci-warn">${esc(tr('wnote.needOwnShort'))}</span>` : ''}${sr(`${r.found.title} ${tr(why)}`)}`;
       } else state = `<span class="dci-sub dci-warn">${esc(tr(r.state === 'noWriter' ? 'wnote.noWriter' : r.state === 'error' ? 'wnote.error' : 'wnote.notFound'))}</span> ${search}`;
       out.push(`<span class="dci-mx-wnote dci-mx-mark dci-mx-mark-${r.kind}" data-wnote="${r.kind}" data-wstate="${r.state}" title="${esc(label)}${why ? ` – ${esc(tr(why))}` : ''}">${esc(short)} ${state}<span class="dci-sr"> – ${esc(label)}</span></span>`);
@@ -56980,7 +57020,7 @@
     const head = `<div class="dci-mx-title"><span class="dci-tn">${esc(trackLabel(track))}</span> <strong>${esc(track.title)}</strong>${dPos
       ? `<span class="dci-mx-dpos" title="${esc(tr('picker.dpos', { pos: dPos }))}">${esc(dPos)}</span>` : ''}${impMark}</div>${workNotesHtml(i)}`;
     // ([Z-NWA] 3.57.0, S083) an existing work: a lock – only its link is staged
-    const mbLink = (w) => `<a class="dci-mblink" href="/work/${esc(w.gid)}" target="_blank" rel="noopener"><span class="dci-src dci-src-mb">MB</span>${esc(w.title)}</a>${workLocked(w)
+    const mbLink = (w) => `<a class="dci-mblink" href="/work/${esc(w.gid)}" target="_blank" rel="noopener">${mbMarkHtml()}${esc(w.title)}</a>${workLocked(w)
       ? ` <span class="dci-mx-wlock" title="${esc(tr('matrix.workLockedRow'))}">${LOCK_SVG}<span class="dci-sr">${esc(tr('matrix.workLockedRow'))}</span></span>` : ''}`;
     // [Z-WSK] (3.64.0, S093) "Skip credits" beside the work: its work credits left out (not on an existing work – nothing is added there)
     // ((review) "↺ Take credits" while skipped, also when the track got an existing work meanwhile
@@ -57014,7 +57054,7 @@
         const join = plan.medley && plan.k === 1 ? ` <button type="button" class="dci-textbtn" data-act="medley-join" title="${esc(tr('medley.joinTitle'))}">↺ ${esc(tr('medley.join'))}</button>` : '';
         // (3.41.4, review) a work of MusicBrainz found for the part: offered
         const pick = pending && plan.offer ? ` <button type="button" class="dci-small" data-act="part-pick" data-pgid="${esc(plan.gid)}" title="${esc(tr('suite.partPickTitle'))}">${esc(tr('suite.partPick', { title: plan.offer.title }))}</button>
-          <a class="dci-mblink" href="/work/${esc(plan.offer.gid)}" target="_blank" rel="noopener" aria-label="${esc(plan.offer.title)}"><span class="dci-src dci-src-mb">MB</span></a>` : '';
+          <a class="dci-mblink" href="/work/${esc(plan.offer.gid)}" target="_blank" rel="noopener" aria-label="${esc(plan.offer.title)}">${mbMarkHtml()}</a>` : '';
         // [Z-WORKUNDO] (3.130.0) the new works of the parts: "✕ No new works" at the first – the track without a work again
         const undoParts = pending && (mrow.k === 1 || n < 2) && (S.workParts.get(i) || []).every((p) => p.origin === 'pending') ? ` <button type="button" class="dci-textbtn dci-mx-unplan" data-act="work-unplan" title="${esc(tr('works.unplanPartsTitle', { n }))}">✕ ${esc(tr('works.unplanParts'))}</button>` : '';
         return `${mrow.k === 1 || n < 2 ? head : ''}${line(`${badge}${what}${pick}${join}${undoParts}`)}${linkAttrsHtml(mrow)}${po.panel}`;
@@ -57067,7 +57107,7 @@
         title="${esc(what)}">${esc(tr('matrix.worksPick', { n: same.length }))} ${open ? '▴' : '▾'}</button>`;
       found = `<div class="dci-same dci-mx-wlist" id="${listId}"${open ? '' : ' hidden'}><strong>${esc(what)}</strong><ul class="dci-candidates">${same.map((w) => `<li${w.loose || w.tribute ? ' class="dci-mx-wloose"' : ''}>
           <button type="button" data-act="work-pick" data-gid="${esc(w.gid)}" data-title="${esc(w.title)}"${w.composer ? ` data-composer="${esc(w.composer)}" data-composer-name="${esc(w.composerName || '')}"` : ''}>${esc(tr('works.link'))}</button>
-          <a class="dci-mblink" href="/work/${esc(w.gid)}" target="_blank" rel="noopener"><span class="dci-src dci-src-mb">MB</span>${esc(w.title)}</a>${w.disambiguation ? ` <span class="dci-disamb">(${esc(w.disambiguation)})</span>` : ''}
+          <a class="dci-mblink" href="/work/${esc(w.gid)}" target="_blank" rel="noopener">${mbMarkHtml()}${esc(w.title)}</a>${w.disambiguation ? ` <span class="dci-disamb">(${esc(w.disambiguation)})</span>` : ''}
           <span class="dci-sub">${esc([w.type, w.writers.join(', ')].filter(Boolean).join(' – '))}</span>${w.loose ? ` <span class="dci-badge dci-mx-wloosetag" data-el="work-loose">${esc(tr('matrix.looseTag'))}</span>` : ''}${w.tribute ? ` <span class="dci-badge dci-mx-wloosetag" data-el="work-tribute">${esc(tr(ruleOn('S467') ? (tributeBy(w) ? 'matrix.tributeTagBy' : 'matrix.tributeTagPerformed') : 'matrix.tributeTag', { name: w.tribute }))}</span>` : ''}</li>`).join('')}</ul></div>`;
     }
     // [Z-SU] (3.41.3) a title of parts ("A / B"): split into works of their own (a medley) – offered, not done by itself (Q-cg)
@@ -57243,7 +57283,7 @@
     const full = `${col.name}${a && a.mbComment ? ` (${a.mbComment})` : ''}`;
     const size = col.name.length > 22 ? ' dci-mx-name-xs' : col.name.length > 15 ? ' dci-mx-name-s' : '';
     const name = col.mbid
-      ? `<a class="dci-mblink dci-mx-name${size}" href="/${entityPath(col.entityType)}/${esc(col.mbid)}" target="_blank" rel="noopener" title="${esc(full)}"><span class="dci-src dci-src-mb">MB</span>${esc(col.name)}</a>`
+      ? `<a class="dci-mblink dci-mx-name${size}" href="/${entityPath(col.entityType)}/${esc(col.mbid)}" target="_blank" rel="noopener" title="${esc(full)}">${mbMarkHtml()}${esc(col.name)}</a>`
       : `<strong class="dci-mx-name${size}" title="${esc(full)}">${esc(col.name)}</strong>`;
     const status = col.mbid ? '' : `<button type="button" class="dci-iconbtn dci-mx-unlinked" data-act="mx-goto" data-key="${esc(a ? a.key : '')}" title="${esc(tr('matrix.notMatched'))}" aria-label="${esc(tr('matrix.notMatched'))}">⚠</button>`;
     if (col.removed) {
@@ -61296,7 +61336,7 @@
    * page left out (the release's name links it), the buttons ("open in background", "Load the release there", ↻) as they were.
    */
   function syncBadge(state, text, rest, el = '', more = '') {
-    return `<span class="dci-sync-badge" data-state="${state}" title="${esc(more ? `${text} – ${more}` : text)}"><span class="dci-vh"${el ? ` data-el="${el}"` : ''}>${esc(text)}</span><span class="dci-sync-dot" aria-hidden="true"></span><span aria-hidden="true">${esc(tr('sync.badge'))}</span></span>${rest}`;
+    return `<span class="dci-sync-badge" data-state="${state}" title="${esc(more ? `${text} – ${more}` : text)}"><span class="dci-vh"${el ? ` data-el="${el}"` : ''}>${esc(text)}</span><span class="dci-sync-dot" aria-hidden="true"></span>${ruleOn('S700') ? logoHtml('companion', 'dci-logo-comp') : ''}<span aria-hidden="true">${esc(tr('sync.badge'))}</span></span>${rest}`;
   }
 
   function syncStatusHtml(withDetails) {
@@ -62468,12 +62508,20 @@
   function askChoices({ title, lines, choices, links = '' }) {
     const el = $('ask');
     if (!el) return Promise.resolve('no');
-    const back = document.activeElement;
     el.innerHTML = `<div class="dci-ask-panel" role="alertdialog" aria-modal="true" aria-labelledby="dci-ask-title" aria-describedby="dci-ask-text">
         <h3 id="dci-ask-title">${esc(title)}</h3>
         <div id="dci-ask-text">${lines.map((l) => `<p>${esc(l)}</p>`).join('')}${links ? `<p class="dci-ask-links">${links}</p>` : ''}</div>
         <div class="dci-ask-btns">${choices.map((c, k) => `<button type="button" class="${k ? 'dci-textbtn' : 'dci-small dci-ask-yes'}" data-ask="${esc(c.v)}"${c.title ? ` title="${esc(c.title)}"` : ''}>${esc(c.label)}</button>`).join('')}</div>
       </div>`;
+    return askRun(el);
+  }
+  /**
+   * The answer of a question in the small window of the dashboard ([data-el=ask]): a click on [data-ask] gives its value, Esc or a click
+   * beside it "no"; Tab stays in it. [Z-DGASKUI] (3.265.0, S699) with its links in the round of Tab (focusables) and a click of its own
+   * that answers nothing (onClick: true when it took the click – a part unfolded).
+   */
+  function askRun(el, { focusables = 'button', onClick: own = null, first = '[data-ask]' } = {}) {
+    const back = document.activeElement;
     el.hidden = false;
     return new Promise((resolve) => {
       const done = (v) => {
@@ -62488,6 +62536,7 @@
       const onClick = (e) => {
         const b = e.target.closest('[data-ask]');
         if (b) done(b.dataset.ask);
+        else if (own && own(e)) return;
         else if (e.target === el) done('no');
       };
       const onKey = (e) => {
@@ -62496,7 +62545,7 @@
           e.stopPropagation();
           done('no');
         } else if (e.key === 'Tab') {
-          const bs = [...el.querySelectorAll('button')];
+          const bs = [...el.querySelectorAll(focusables)].filter((x) => !x.closest('[hidden]'));
           e.preventDefault();
           bs[(bs.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus();
         }
@@ -62505,7 +62554,7 @@
       el.addEventListener('click', onClick);
       el.addEventListener('keydown', onKey);
       S.subDialog = handle;
-      el.querySelector('[data-ask]').focus();
+      (el.querySelector(first) || el.querySelector('[data-ask]')).focus();
     });
   }
 
@@ -62518,7 +62567,7 @@
     if (!S.overlay || !$('ask')) return 'cancel';
     setBusy('');
     const links = `<a href="${esc(DG_DEV_URL)}" target="_blank" rel="noopener">${esc(tr('dgAsk.howLink'))}</a> · <a href="${esc(DG_TERMS_URL)}" target="_blank" rel="noopener">${esc(tr('dgAsk.termsLink'))}</a>`;
-    const v = await askChoices({
+    const v = ruleOn('S699') ? await dgAskDialog(rejected) : await askChoices({
       title: tr(rejected ? 'dgAsk.titleRejected' : 'dgAsk.title'),
       lines: [tr(rejected ? 'dgAsk.whyRejected' : 'dgAsk.why'), tr('dgAsk.where'), tr('dgAsk.pages')],
       links,
@@ -62528,9 +62577,53 @@
     const answer = v === 'no' ? 'cancel' : v;
     log('info', `dgAsk.${answer}`);
     if (answer === 'always') log('info', 'settingValue', { what: tr('settings.dgPages'), value: tr('common.on') });
-    if (answer === 'settings') setTimeout(() => openSettingsAt('discogs', '[data-dgacc="token"]'), 0);
+    // ([Z-DGASKUI] 3.265.0, S699) "Check access": at "Check" of ⚙ → Source pages
+    if (answer === 'settings') setTimeout(() => openSettingsAt('discogs', rejected && ruleOn('S699') ? '[data-act="dg-acc-check"]' : '[data-dgacc="token"]'), 0);
     else if (answer === 'once' || answer === 'always') setBusy('busy.discogsPages');
     return answer;
+  }
+  // [Z-DGASKUI] (3.265.0, S699) the pictures of the question: a key, an arrow out (a link to another site), the arrow of the folded part
+  const DGASK_ICONS = {
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3"/><path d="M16 7l3 3"/><path d="M18 5l2 2"/></svg>',
+    out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4h6v6"/><path d="M10 14L20 4"/><path d="M20 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1h5"/></svg>',
+    fold: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg>',
+  };
+  /**
+   * [Z-DGASKUI] (3.265.0, S699) The question of Discogs in its own look (mockup B of the design canvas): a key in a round chip, one sentence,
+   * "Enter access" (or "Check access" when Discogs rejected the one entered) and "Cancel", the link to Discogs' settings for developers;
+   * below a line "Continue without an access (not recommended)", folded each time the question opens: the pages of discogs.com with their
+   * warning in yellow and "This time" / "Always". The answers as in 3.264.0: settings, once, always, cancel (Esc, a click beside it: cancel).
+   */
+  function dgAskDialog(rejected) {
+    const el = $('ask');
+    el.innerHTML = `<div class="dci-ask-panel dci-dgask" role="alertdialog" aria-modal="true" aria-labelledby="dci-ask-title" aria-describedby="dci-ask-text" data-dgask="${rejected ? 'rejected' : 'none'}">
+        <div class="dci-dgask-head"><span class="dci-dgask-key">${DGASK_ICONS.key}</span><h3 id="dci-ask-title">${esc(tr(rejected ? 'dgAsk.titleRejected' : 'dgAsk.title'))}</h3></div>
+        <p id="dci-ask-text">${esc(tr(rejected ? 'dgAsk.leadRejected' : 'dgAsk.lead'))}</p>
+        <div class="dci-dgask-btns">
+          <button type="button" class="dci-dgask-main" data-ask="settings">${esc(tr(rejected ? 'dgAsk.check' : 'dgAsk.enter'))}</button>
+          <button type="button" class="dci-dgask-quiet" data-ask="cancel">${esc(tr('common.cancel'))}</button>
+          <a class="dci-dgask-how" href="${esc(DG_DEV_URL)}" target="_blank" rel="noopener" title="${esc(tr('dgAsk.howTitle'))}">${esc(tr('dgAsk.how'))}${DGASK_ICONS.out}</a>
+        </div>
+        <div class="dci-dgask-more">
+          <button type="button" class="dci-dgask-fold" data-dgask-fold aria-expanded="false" aria-controls="dci-dgask-pages">${DGASK_ICONS.fold}<span>${esc(tr('dgAsk.without'))}</span> <span class="dci-dgask-nr">${esc(tr('dgAsk.notRec'))}</span></button>
+          <div class="dci-dgask-pages" id="dci-dgask-pages" hidden>
+            <p>${esc(tr('dgAsk.pagesWhat'))} <a href="${esc(DG_TERMS_URL)}" target="_blank" rel="noopener">${esc(tr('dgAsk.terms'))}</a></p>
+            <div class="dci-dgask-btns">
+              <button type="button" class="dci-dgask-pg" data-ask="once" title="${esc(tr('dgAsk.onceTitle'))}">${esc(tr('dgAsk.thisTime'))}</button>
+              <button type="button" class="dci-dgask-pg" data-ask="always" title="${esc(tr('dgAsk.alwaysTitle'))}">${esc(tr('dgAsk.alwaysShort'))}</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+    const fold = (e) => {
+      const b = e.target.closest('[data-dgask-fold]');
+      if (!b) return false;
+      const open = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(open));
+      el.querySelector('.dci-dgask-pages').hidden = !open;
+      return true;
+    };
+    return askRun(el, { focusables: 'button, a[href]', onClick: fold, first: '[data-ask="settings"]' });
   }
   /** [Z-DGAUTH] (3.264.0, S695) Where the data of Discogs came from, in the log (once per kind and import); an access rejected: said. */
   function dgNote(via, kind) {
@@ -67564,7 +67657,8 @@
       <div class="dci-panel" role="dialog" aria-labelledby="dci-title">
         <header class="dci-head${ruleOn('S564') ? ' dci-head-one' : ''}">
           ${'' /* [Z-HEADONE] (3.232.0, S564) in the one line "CI", the name for screen readers and in the tooltip */}
-          <h2 id="dci-title" title="${esc(tr('title'))}"><span class="dci-title-full">${esc(tr('title'))}</span><span class="dci-title-short" aria-hidden="true">CI</span></h2>
+          ${'' /* [Z-LOGO] (3.265.0, S700) the logo before the title – in the one line instead of "CI" */}
+          <h2 id="dci-title" title="${esc(tr('title'))}"${ruleOn('S700') ? ' class="dci-title-logo"' : ''}>${ruleOn('S700') ? logoHtml('importer', 'dci-logo-title') : ''}<span class="dci-title-full">${esc(tr('title'))}</span>${ruleOn('S700') ? '' : '<span class="dci-title-short" aria-hidden="true">CI</span>'}</h2>
           <div class="dci-source" data-el="source"></div>
           <div class="dci-sync" data-el="sync" aria-live="polite"></div>
           ${'' /* [Z-HEADSHRINK] (3.232.0, S567) ▾ in the slim head only (beside ✕) */}
@@ -67610,7 +67704,7 @@
           <div class="dci-msgs" data-el="msgs" aria-live="polite"></div>
           <div class="dci-stick${ruleOn('S543') ? ' dci-stick-gap' : ''}${ruleOn('S565') || ruleOn('S566') ? ' dci-stick-row' : ''}" data-el="stick">
             <div class="dci-manual${ruleOn('S566') ? ' dci-manual-folded' : ''}${ruleOn('S617') ? ' dci-manual-keep' : ''}" data-el="manual" role="group" aria-label="${esc(tr('manual.title'))}" hidden>
-              ${ruleOn('S566') ? `<button type="button" class="dci-manual-open${ruleOn('S617') ? ' dci-me-only' : ''}" data-act="manual-open" aria-expanded="false" title="${esc(tr(ruleOn('S607') ? 'ep.openTitle' : 'manual.openTitle'))}" aria-label="${esc(tr('manual.entry'))}"><span aria-hidden="true">＋</span> <span class="dci-me-word">${esc(tr('manual.entry'))}</span><span class="dci-src dci-src-mb dci-me-mb" aria-hidden="true">MB</span></button>` : ''}
+              ${ruleOn('S566') ? `<button type="button" class="dci-manual-open${ruleOn('S617') ? ' dci-me-only' : ''}" data-act="manual-open" aria-expanded="false" title="${esc(tr(ruleOn('S607') ? 'ep.openTitle' : 'manual.openTitle'))}" aria-label="${esc(tr('manual.entry'))}"><span aria-hidden="true">＋</span> <span class="dci-me-word">${esc(tr('manual.entry'))}</span>${mbMarkHtml('dci-me-mb', true)}</button>` : ''}
               <strong class="dci-manual-title" title="${esc(tr('manual.hint'))}">${esc(tr('manual.title'))}</strong>
               <input type="text" data-f="manual-artist" placeholder="${esc(tr('manual.entityPlaceholder'))}" aria-label="${esc(tr('manual.artistAria'))}" title="${esc(tr('manual.hint'))}">
               <input type="text" data-f="manual-role" list="dci-dl-roles-artist" placeholder="${esc(tr('manual.rolePlaceholder'))}" aria-label="${esc(tr('role.aria'))}">
@@ -70841,11 +70935,12 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       // [Z-COMPSETTINGS] (3.201.0) the switches of the companion only once it is known here (it reported itself, now or before);
       // without it a line with the link to install it
       discogs: () => [...dgAccessRows(), ...(!companionKnown() ? [
-        ...(ruleOn('S695') ? [`<h4 class="dci-set-h" data-el="set-comp">${esc(tr('settings.h.dgComp'))}</h4>`] : []),
+        ...(ruleOn('S695') ? [`<h4 class="dci-set-h" data-el="set-comp">${ruleOn('S700') ? logoHtml('companion', 'dci-logo-set') : ''}${esc(tr('settings.h.dgComp'))}</h4>`] : []),
         `<p class="dci-note dci-comp-none" data-el="comp-none">${esc(tr('settings.compNone'))} <a href="${esc(RAW_MAIN + UPDATE_FILES.companion)}" target="_blank" rel="noopener">${esc(tr('settings.compInstall'))}</a></p>`,
         `<p class="dci-sub">${esc(tr('settings.discogsHint'))}</p>`,
       ] : [
-        `<h4 class="dci-set-h" data-el="set-nav">${esc(plain(tr('nav.label')))}</h4>`,
+        // [Z-LOGO] (3.265.0, S700) the companion's part with its logo
+        `<h4 class="dci-set-h" data-el="set-nav">${ruleOn('S700') ? logoHtml('companion', 'dci-logo-set') : ''}${esc(plain(tr('nav.label')))}</h4>`,
         sh('navTo'),
         field(tr('syncMode.label'), `<span class="dci-seg dci-seg-small" role="group" data-lbg>${['hover', 'click'].map((mode) => `<button type="button" data-sync-mode="${mode}"
           aria-pressed="${S.syncMode === mode}" title="${esc(tr(`syncMode.${mode}Title`))}">${esc(tr(`syncMode.${mode}`))}</button>`).join('')}</span>`, { dflt: [S.syncMode !== 'click', tr('syncMode.click')] }),
@@ -74632,6 +74727,14 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-sync-badge[data-state="old"] .dci-sync-dot { background: #c0392b; }
       .dci-sync-badge[data-state="off"] { color: var(--muted); font-weight: normal; }
       .dci-sync-badge[data-state="off"] .dci-sync-dot { background: transparent; box-shadow: inset 0 0 0 1px #9a97a8; }
+      /* [Z-LOGO] (3.265.0, S700) the logos: before the title (in the one line alone, the name for screen readers), beside "Companion" in its
+         badge and at the companion's part of the settings */
+      .dci-logo { display: inline-block; flex: none; vertical-align: middle; }
+      .dci-head h2.dci-title-logo { display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 8); }
+      .dci-logo-title { width: calc(var(--u, 1px) * 24); height: calc(var(--u, 1px) * 24); }
+      .dci-head.dci-head-one h2 .dci-logo-title { width: calc(var(--u, 1px) * 22); height: calc(var(--u, 1px) * 22); cursor: default; }
+      .dci-logo-comp { width: calc(var(--u, 1px) * 16); height: calc(var(--u, 1px) * 16); }
+      .dci-logo-set { width: calc(var(--u, 1px) * 18); height: calc(var(--u, 1px) * 18); margin-right: calc(var(--u, 1px) * 6); vertical-align: -0.25em; }
       /* [Z-HEADSHRINK] (3.232.0, S567) the slim head while the entries are scrolled down; ▾ only then */
       #dci-overlay .dci-head .dci-unshrink { display: none; }
       #dci-overlay.dci-shrunk:not(.dci-shrink-peek) .dci-head .dci-unshrink { display: inline-flex; margin-left: auto; }
@@ -75315,6 +75418,41 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-ask-panel p { margin: calc(var(--u, 1px) * 4) 0; }
       .dci-ask-btns { display: flex; flex-wrap: wrap; gap: calc(var(--u, 1px) * 10); align-items: center; margin-top: calc(var(--u, 1px) * 10); }
       .dci-ask-links { font-size: 0.92em; }
+      /* [Z-DGASKUI] (3.265.0, S699) the question of Discogs: a key, one sentence, one filled button and a quiet one, a link; the way without an
+         access folded below a line, its warning in yellow (as the suggestions) */
+      #dci-overlay .dci-ask-panel.dci-dgask { display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 14); width: min(calc(var(--u, 1px) * 600), 100%);
+        max-width: 100%; box-sizing: border-box; border-radius: calc(var(--u, 1px) * 8); padding: calc(var(--u, 1px) * 20) calc(var(--u, 1px) * 22);
+        line-height: 1.45; box-shadow: 0 6px 24px rgba(38, 36, 48, 0.22); }
+      #dci-overlay .dci-dgask p { margin: 0; }
+      #dci-overlay .dci-dgask #dci-ask-text { color: #3a3846; }
+      #dci-overlay .dci-dgask-head { display: flex; align-items: center; gap: calc(var(--u, 1px) * 12); }
+      #dci-overlay .dci-dgask-head h3 { margin: 0; font-size: calc(var(--u, 1px) * 17); font-weight: 700; color: var(--ink); }
+      #dci-overlay .dci-dgask-key { flex: none; display: flex; align-items: center; justify-content: center; width: calc(var(--u, 1px) * 38);
+        height: calc(var(--u, 1px) * 38); border-radius: 50%; background: #f0eff9; color: var(--purple-d); }
+      #dci-overlay .dci-dgask-key svg { width: calc(var(--u, 1px) * 20); height: calc(var(--u, 1px) * 20); }
+      #dci-overlay .dci-dgask-btns { display: flex; align-items: center; gap: calc(var(--u, 1px) * 10); flex-wrap: wrap; }
+      #dci-overlay .dci-dgask-main { min-height: calc(var(--u, 1px) * 40); padding: 0 calc(var(--u, 1px) * 18); border: 0; border-radius: calc(var(--u, 1px) * 6);
+        background: #4b4585; color: #fff; font-weight: 600; }
+      #dci-overlay .dci-dgask-main:hover { background: #3d3870; }
+      #dci-overlay .dci-dgask-quiet { min-height: calc(var(--u, 1px) * 40); padding: 0 calc(var(--u, 1px) * 12); border: 0; border-radius: calc(var(--u, 1px) * 6);
+        background: none; color: var(--muted); font-weight: 500; }
+      #dci-overlay .dci-dgask-quiet:hover { background: var(--soft); color: var(--ink); }
+      #dci-overlay .dci-dgask-how { margin-left: auto; display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 4); font-size: 0.96em; }
+      #dci-overlay .dci-dgask-how svg { width: calc(var(--u, 1px) * 12); height: calc(var(--u, 1px) * 12); }
+      #dci-overlay .dci-dgask-more { display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 10); border-top: 1px solid var(--line); padding-top: calc(var(--u, 1px) * 10); }
+      #dci-overlay .dci-dgask-fold { align-self: flex-start; display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 4) 0;
+        border: 0; background: none; color: #4a4758; font-size: 0.96em; }
+      #dci-overlay .dci-dgask-fold svg { width: calc(var(--u, 1px) * 14); height: calc(var(--u, 1px) * 14); transition: transform 0.15s; }
+      #dci-overlay .dci-dgask-fold[aria-expanded="true"] svg { transform: rotate(90deg); }
+      #dci-overlay .dci-dgask-nr { color: var(--muted); }
+      #dci-overlay .dci-dgask-pages { display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 10); padding: calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 14);
+        border: 1px solid var(--sugg-line); border-radius: calc(var(--u, 1px) * 6); background: var(--sugg-bg); }
+      #dci-overlay .dci-dgask-pages[hidden] { display: none; }
+      #dci-overlay .dci-dgask-pages p { font-size: 0.96em; color: var(--sugg-ink); }
+      #dci-overlay .dci-dgask-pages a { color: var(--sugg-ink); }
+      #dci-overlay .dci-dgask-pg { min-height: calc(var(--u, 1px) * 40); padding: 0 calc(var(--u, 1px) * 16); border: 1px solid #c9a14a; border-radius: calc(var(--u, 1px) * 6);
+        background: #fff; color: var(--sugg-ink); font-weight: 500; }
+      #dci-overlay .dci-dgask-pg:hover { background: #fffdf3; }
       .dci-join-undo { white-space: nowrap; }
       #dci-overlay.dci-dm-drag-entry section.dci-group.dci-dm-over { outline: 2px dashed var(--purple); outline-offset: 2px; }
       /* [Z-DEDKINDSWITCH] (3.207.0, S408) */
@@ -75513,6 +75651,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-src-tx { background: #6b6b6b; }
       a.dci-dglink .dci-src-bc + .dci-dglink-ico { color: #4f8794; }
       .dci-src-mb { background: var(--purple); }
+      /* [Z-MBLOGO] (3.265.0, S701) the MusicBrainz logo before the name of a link to MusicBrainz (and in "＋ MB"): as high as the text */
+      .dci-mbico { display: inline-block; width: 1.25em; height: 1.25em; margin-right: 0.3em; vertical-align: -0.28em; object-fit: contain; }
       /* [Z-SRCTAG] (3.127.0) the badges of the sources: all the same square, the logo in the middle (Discogs white on black, black in the
          dark theme); a word instead with ⚙ Settings → Appearance → Symbols: Text */
       #dci-overlay .dci-sbs { display: inline-flex; gap: calc(var(--u, 1px) * 3); margin-left: calc(var(--u, 1px) * 8); vertical-align: middle; }

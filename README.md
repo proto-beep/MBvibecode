@@ -1,5 +1,7 @@
 # MB x Vibecode: Credits Importer
 
+<img src="images/credits-importer-logo.svg" width="64" height="64" alt="Logo of the Credits Importer: a list of credits in MusicBrainz purple"> <img src="images/credits-importer-companion-logo.svg" width="64" height="64" alt="Logo of the companion: a list of credits with ticks in MusicBrainz orange">
+
 A userscript for [MusicBrainz](https://musicbrainz.org). It reads the credits of a release – from Discogs, Bandcamp, YouTube, Wikipedia, a pasted text or a scanned booklet – and stages them as relationships in MusicBrainz's release relationship editor.
 
 **It never submits anything.** It only stages; you review and click "Enter edit".
@@ -62,8 +64,8 @@ All milestones and every version: [changelog](mb-vibecode-credits-importer-CHANG
 
 ## More
 
-- [Full reference](mb-vibecode-credits-importer-v3.264.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
-- [Companion](mb-vibecode-credits-importer-companion-v1.27.0-README.md)
+- [Full reference](mb-vibecode-credits-importer-v3.265.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
+- [Companion](mb-vibecode-credits-importer-companion-v1.28.0-README.md)
 - [Changelog](mb-vibecode-credits-importer-CHANGELOG.md) · [Code changes](mb-vibecode-credits-importer-CODE-CHANGES.md)
 - Problems and ideas: [issues](https://github.com/proto-beep/MBvibecode/issues)
 

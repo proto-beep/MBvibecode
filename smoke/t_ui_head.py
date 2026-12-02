@@ -2178,7 +2178,8 @@ def case_head3232():
             for off in (False, True):
                 H.CHROME = 'words'
                 # ((3.242.0) S607 off: the line "Add entry manually" folded to "＋ Entry" as in 3.232.0 – its small window is case ui3242)
-                H.RULES_OFF = ['S564', 'S565', 'S566', 'S567', 'S607'] if off else ['S607']
+                # ((3.265.0) S700 off: "CI" in the one line as in 3.232.0 – the logo instead is case logos3265 of t_discogs.py)
+                H.RULES_OFF = ['S564', 'S565', 'S566', 'S567', 'S607'] if off else ['S607', 'S700']
                 ctx = b.new_context(viewport={'width': 900, 'height': 1000})
                 H.install_routes(ctx)
                 H.add_mapping(ctx)

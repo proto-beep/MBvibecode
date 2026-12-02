@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer Companion
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      1.27.0
+// @version      1.28.0
 // @date         2026-11-03
 // @description  Companion for "MB x Vibecode: Credits Importer": connects the import dashboard with a Discogs, Bandcamp or YouTube tab (e.g. the other half of a split view), loads the release there and highlights where each credit comes from.
 // @description:de Ergänzung zu „MB x Vibecode: Credits Importer“: verbindet das Import-Dashboard mit einem Discogs-, Bandcamp- oder YouTube-Tab (z. B. der anderen Hälfte einer geteilten Ansicht), lädt dort das Release und markiert, woher jeder Credit stammt.
@@ -9,6 +9,7 @@
 // @description:fr Complément de « MB x Vibecode: Credits Importer » : relie le tableau d'import à un onglet Discogs, Bandcamp ou YouTube (p. ex. l'autre moitié d'un écran partagé), y charge la parution et met en évidence l'origine de chaque crédit.
 // @author       proto-beep
 // @license      CC0-1.0
+// @icon         data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiNlYjc0M2IiLz48cGF0aCBkPSJNMTAuNSAxOEwxNCAyMS41TDIwIDE0LjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48cmVjdCB4PSIyNSIgeT0iMTUiIHdpZHRoPSIyNyIgaGVpZ2h0PSI2IiByeD0iMyIgZmlsbD0iIzRiNDU4NSIvPjxwYXRoIGQ9Ik0xMC41IDMxTDE0IDM0LjVMMjAgMjcuNSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxyZWN0IHg9IjI1IiB5PSIyOCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjYiIHJ4PSIzIiBmaWxsPSIjNGI0NTg1Ii8+PGNpcmNsZSBjeD0iMTUiIGN5PSI0NCIgcj0iNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjMiLz48cmVjdCB4PSIyNSIgeT0iNDEiIHdpZHRoPSIxNyIgaGVpZ2h0PSI2IiByeD0iMyIgZmlsbD0iIzRiNDU4NSIvPjwvc3ZnPg==
 // @homepageURL  https://github.com/proto-beep/MBvibecode
 // @supportURL   https://github.com/proto-beep/MBvibecode/issues
 // @downloadURL  https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-companion.user.js
@@ -50,7 +51,7 @@
   // The main script never needs special permissions; only this companion does.
 
   // [1.10.0] sent with each status (the dashboard names an older companion: several imports at once need 1.10.0)
-  const COMPANION_VERSION = '1.27.0';
+  const COMPANION_VERSION = '1.28.0';
   const HEARTBEAT_MS = 2000;
   const STALE_MS = 7000;
   // [1.8.2] how long the status of an edit or release page in a background tab counts as alive without a new beat;
@@ -60,6 +61,10 @@
   const BEAT_HIDDEN_MS = 600000;
   // a page in front beats every 2 s; its status counts for 8 s
   const BEAT_VISIBLE_MS = 8000;
+  // [1.28.0] (Credits Importer 3.265.0, Z-COMPSTALE) the roll call: a tab in the background without a beat for this long is asked to
+  // answer; one that does not answer within ROLL_WAIT_MS counts as closed
+  const ROLL_AFTER_MS = 15000;
+  const ROLL_WAIT_MS = 3000;
   // [1.8.2] a check of the release page that could not read MusicBrainz is tried again after this long (at most 8 times)
   const RECHECK_MS = 15000;
   // [1.8.3] how long the pointer rests on a mark before the dashboard shows its row
@@ -176,6 +181,38 @@
       pingStatus(key);
     });
 
+    /**
+     * [1.28.0] (Credits Importer 3.265.0, Z-COMPSTALE) The roll call: the tabs of the sources are asked to beat at once (the key
+     * "rollCall" – a change of a value reaches a tab in the background at once, its timers are slowed down); a tab that does not answer
+     * within ROLL_WAIT_MS counts as closed and its entry goes. A tab left without its "pagehide" reaching the storage (the manager lost
+     * the delete – the page left in the same tab, for MusicBrainz) counted as open in the background for ten minutes before. A tab the
+     * browser froze counts as closed too; it beats again once it wakes. "then": what waits for the answers (↻ reloads a tab that is there).
+     */
+    let roll = null;
+    const rollCall = (ids, then = null) => {
+      if (roll) {
+        roll.ids = [...new Set([...roll.ids, ...ids])];
+        if (then) roll.then.push(then);
+        return;
+      }
+      if (!ids.length) {
+        if (then) then();
+        return;
+      }
+      roll = { ts: Date.now(), ids, then: then ? [then] : [] };
+      GM_setValue('rollCall', { ts: roll.ts, from: pageId });
+      setTimeout(() => {
+        const r = roll;
+        roll = null;
+        r.ids.forEach((id) => {
+          const tab = GM_getValue(`tab:${id}`);
+          if (tab && tab.ts < r.ts) GM_deleteValue(`tab:${id}`);
+        });
+        r.then.forEach((f) => f());
+        status();
+      }, ROLL_WAIT_MS);
+    };
+
     const liveTabs = () => {
       const now = Date.now();
       const tabs = [];
@@ -188,6 +225,8 @@
         if (tab && now - tab.ts < limit) tabs.push(tab);
         else if (!tab || now - tab.ts > BEAT_HIDDEN_MS + 60000) GM_deleteValue(key);
       }
+      // [1.28.0] (Z-COMPSTALE) a tab in the background without a beat for ROLL_AFTER_MS: asked whether it is still there
+      rollCall(tabs.filter((t) => t.visible === false && now - t.ts > ROLL_AFTER_MS).map((t) => t.id));
       return tabs;
     };
 
@@ -252,8 +291,13 @@
         urls.forEach((u) => GM_openInTab(u, { active: false, insert: true }));
         send({ type: 'opened', n: urls.length });
       } else if (msg.type === 'reload') {
-        const target = pickTab(liveTabs(), msg.releaseId, siteOf(msg));
-        if (target) GM_setValue('cmd', { type: 'reload', target: target.id, id: Date.now(), sent: Date.now() });
+        // [1.28.0] (Credits Importer 3.265.0, Z-COMPSTALE) the tabs of the site in the background are asked first: ↻ reloads a tab that
+        // is there (none answers: the dashboard says "no … tab")
+        const site = siteOf(msg);
+        rollCall(liveTabs().filter((t) => !t.visible && siteOf(t) === site).map((t) => t.id), () => {
+          const target = pickTab(liveTabs(), msg.releaseId, site);
+          if (target) GM_setValue('cmd', { type: 'reload', target: target.id, id: Date.now(), sent: Date.now() });
+        });
       } else if (msg.type === 'status-map') {
         // Status of every Discogs credit, shown on the Discogs page (all tabs of that release); [1.10.0] kept per release
         const map = { ...msg, pageId, ts: Date.now() };
@@ -344,6 +388,8 @@
     setInterval(beat, HEARTBEAT_MS);
     document.addEventListener('visibilitychange', beat);
     window.addEventListener('pagehide', () => GM_deleteValue(`tab:${tabId}`));
+    // [1.28.0] (Credits Importer 3.265.0, Z-COMPSTALE) the roll call of an MB page: answered at once with a beat
+    GM_addValueChangeListener('rollCall', (name, oldValue, v) => { if (v && v.ts) beat(); });
 
     const report = (cmd, found) => GM_setValue('result', { id: cmd.id, found, ts: Date.now() });
     // [1.18.0] (Z-COCR) the frames of the large image: which dashboards are open for this release; a frame taken out there

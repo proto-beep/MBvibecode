@@ -5137,8 +5137,8 @@ def case_headas3142():
             if not off:
                 heads = [pg.evaluate(HEAD, n) for n in ('Drum Guy', 'Abbey Road Studios')]
                 print('A)', heads)
-                # (the badge "MB" right before the name)
-                results.append(bool(heads[0]) and ' as MBDrum Guy' in heads[0] and bool(heads[1]) and 'place as MBAbbey Road Studios' in heads[1])
+                # (the badge "MB" right before the name – [3.265.0] S701: the MusicBrainz logo, a picture: no text)
+                results.append(bool(heads[0]) and ' as Drum Guy' in heads[0] and bool(heads[1]) and 'place as Abbey Road Studios' in heads[1])
                 print('B)', opts)
                 results.append(bool(opts) and opts[0] == 'bass' and 'double bass' in opts and opts.count('bass') == 1)
                 pg.click('.dci-bass-ask[data-question=Q001] [data-act=instr-pick][data-instr="bass"]')
@@ -5269,7 +5269,7 @@ def case_noidname3144():
                 log = [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'Susan Rusch' in x]
                 print(f'{mode})', head, '|', log[-3:])
                 if mode == 'one':
-                    results.append(bool(head) and 'found in this release (miscellaneous support' in head[0] and 'as MBSusan Rusch' in head[0]
+                    results.append(bool(head) and 'found in this release (miscellaneous support' in head[0] and 'as Susan Rusch' in head[0]
                                    and any('Susan Rusch: linked as in this release' in x and x.endswith('→ Susan Rusch') for x in log))
                 elif mode == 'two':
                     results.append(bool(head) and 'not assigned yet (no link)' in head[0] and set(head[1][:2]) == {SUSAN, SUSAN2}

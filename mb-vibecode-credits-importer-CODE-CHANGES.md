@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.264.0, Companion 1.6.0 – 1.26.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.265.0, Companion 1.6.0 – 1.28.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,15 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.265.0 · Companion 1.28.0 · 2026-12-02
+
+- Header of both scripts: `@icon` (the logo as an SVG data URL).
+- S699: `dgAskDialog` (`.dci-dgask`, `data-dgask` none/rejected; `.dci-dgask-key`, `.dci-dgask-main` `[data-ask=settings]`, `.dci-dgask-quiet` `[data-ask=cancel]`, `a.dci-dgask-how`, `[data-dgask-fold]` with `aria-expanded`/`aria-controls`, `#dci-dgask-pages` hidden, `.dci-dgask-pg` `[data-ask=once|always]`), `DGASK_ICONS`; `askRun` (from `askChoices`: the answer, Esc, a click beside it, Tab – `focusables`, an own `onClick`, `first`); `dgAskPages` picks the look; "Check access" opens ⚙ → Source pages at `[data-act="dg-acc-check"]`. Texts `dgAsk.lead`, `dgAsk.leadRejected`, `dgAsk.check`, `dgAsk.how`, `dgAsk.howTitle`, `dgAsk.without`, `dgAsk.notRec`, `dgAsk.pagesWhat`, `dgAsk.terms`, `dgAsk.thisTime`, `dgAsk.alwaysShort` (en, de, es, fr).
+- S700: `LOGO_SVG` (importer, companion), `logoHtml`; `buildOverlay` (`h2#dci-title.dci-title-logo` with `.dci-logo-title`, no `.dci-title-short`), `syncBadge` (`.dci-logo-comp`), `renderSettings` (discogs: `set-comp`, `set-nav` with `.dci-logo-set`); CSS `.dci-logo*`. Files `images/credits-importer-logo.svg`, `images/credits-importer-companion-logo.svg`, their PNGs of 64 and 128 px.
+- S701: `mbMarkHtml` (`img.dci-mbico` with `SRC_ICONS.mb`, alt "MB"; the purple `.dci-src-mb` with Symbols: Text or the rule off) at the nine links `a.dci-mblink` and `.dci-me-mb` of "＋ MB"; `setEmojiText` draws `.dci-me-mb` anew; CSS `.dci-mbico`.
+- Companion 1.28.0 (Z-COMPSTALE): `ROLL_AFTER_MS` (15 s), `ROLL_WAIT_MS` (3 s); MB side `rollCall(ids, then)` (`GM_setValue('rollCall', { ts, from })`; after `ROLL_WAIT_MS` the entries `tab:<id>` not newer than the call deleted, `status()`); `liveTabs` asks for the hidden tabs whose beat is older than `ROLL_AFTER_MS`; `reload` asks the hidden tabs of its site first. Source side: `GM_addValueChangeListener('rollCall')` → `beat()`.
+- Tests: `t_discogs.py` `case_dgask3265`, `case_logos3265`, `case_mblogo3265`, `answer()` unfolds the folded part, `case_dgorder3264` (B: the order of the answers in the new look); `t_companion_discogs.py` `case_rollcall128`; `t_static.py` `case_icons3265`; `t_ui_head.py` `case_head3232` with S700 off ("CI"); `t_rules_window.py` `case_review43` waits for what is remembered of the series (since 3.264.0 read at Discogs' pace, 2.5 s a request – its fixed 2.5 s were too short at times).
 
 ## Import 3.264.0 · Companion 1.27.0 · 2026-12-02
 
