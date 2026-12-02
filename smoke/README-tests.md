@@ -899,6 +899,10 @@ python3 t_ui_settings.py        # Settings: tabs, the menu, the head symbols pre
                                 #     genres, decisions, live, gaps, worked together, "Counted from 3.41.14 on"; a real record v 2 with x and a
                                 #   conngroups: 3.42.0 (Z-CONS): ⓘ Connections in groups (Sources, Websites, Tools & scripts, Resources, managers, Links)
                                 #   statsdelete: 3.42.0 (Z-DS): "Delete statistics …" in ⚙ Cache with the number; none in the statistics
+                                #   asklook3268: 3.268.0 (D4, S705): "Delete statistics …" and ↺ of a topic ask in the dashboard – symbol, title, sentence, red
+                                #     "Delete" / "Reset", "This cannot be undone.", Esc and Cancel keep everything; S705 off: the browser's question
+                                #   (from 3.268.0 the harness answers such a window like the browser's question – the case's pg.on('dialog') handlers –
+                                #     unless <html data-noauto>)
                                 #   editnote: 3.41.9 (Z-EN), 3.42.0 (Z-EN2: no None, a stored "none" is Simple): no "edit note" in the footer; ⚙ Staging → Edit note Full | Simple (tooltips list
                                 #     (3.43.4, full review P5) E: "Done:" after a relationship was taken out (n) and staged again (n+1)
                                 #     the lines); Full: Done; Simple: Source + Script only, also in the work form; None: the block goes, no form note

@@ -4448,4 +4448,83 @@ def case_found3261():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_asklook3268():
+    """Credits Importer 3.268.0 (D4, rule S705): the questions the browser asked (confirm) in the dashboard, in the look of the Discogs question.
+    A) "Delete statistics …": a bin in a red chip, "Delete all statistics?", the browser's sentence ("… This cannot be undone."), "Delete" filled
+       in red and focused, "Cancel"; Esc – nothing deleted; again, "Delete" – deleted (0 counted).
+    B) "↺" of a topic (Appearance, Symbols: Text before): ↺ in a red chip, "Reset these settings?", "This cannot be undone." below its
+       sentence, "Reset" red; "Cancel" – still text; "Reset" – back to symbols.
+    C) S705 off: the browser's question (its text as before), no window in the dashboard."""
+    Q = """(() => { const d = document.querySelector('#dci-overlay [data-el=ask]'); const p = d && !d.hidden && d.querySelector('.dci-ask2'); if (!p) return null;
+      const main = p.querySelector('.dci-dgask-main'); const chip = p.querySelector('.dci-dgask-key');
+      return { icon: p.dataset.ask2, title: p.querySelector('h3').textContent.trim(), text: p.querySelector('#dci-ask-text').textContent.replace(/\\s+/g, ' ').trim(),
+        undo: !!p.querySelector('.dci-ask2-undo'), main: [main.dataset.ask, main.textContent.trim(), getComputedStyle(main).backgroundColor],
+        chip: getComputedStyle(chip).backgroundColor, btns: [...p.querySelectorAll('[data-ask]')].map(b => b.dataset.ask),
+        focus: document.activeElement && document.activeElement.dataset.ask, msg: p.dataset.msg }; })()"""
+    STORED = "(document.querySelector('[data-el=stats-stored]') || {}).textContent || null"
+    results = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        for off in (False, True):
+            H.RULES_OFF = ['S705'] if off else []
+            try:
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                asked = []
+                if off:
+                    pg.on('dialog', lambda d: (asked.append(d.message), d.accept()))
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                pg.evaluate("document.documentElement.setAttribute('data-noauto', '')")
+                now = pg.evaluate("Date.now()")
+                rec = {'v': 1, 'id': 'a:1', 'mbid': 'm1', 'at': now, 'start': None, 'ms': 1000, 'src': 'discogs', 'supp': [], 'rel': None, 'own': 0, 'ocr': None,
+                       'rels': [stat_rel('n', 'instrument', 'recording', 'artist', 'g1', 'Jane', ['piano'])]}
+                pg.evaluate(STAT_SEED, [rec, dict(rec, id='a:2')])
+                H.open_dashboard(pg)
+                pg.wait_for_timeout(500)
+                H.open_settings(pg, 'cache')
+                pg.wait_for_timeout(400)
+                pg.click('[data-el=settings] [data-act=stats-delete]')
+                pg.wait_for_timeout(400)
+                a = pg.evaluate(Q)
+                if off:
+                    print('C) aus: Fenster', a, '| Browser:', asked, '|', pg.evaluate(STORED))
+                    results.append(a is None and len(asked) == 1 and asked[0].startswith('Delete all statistics (submissions counted: 2)?') and pg.evaluate(STORED) == 'Submissions counted: 0' and not errs)
+                    ctx.close()
+                    continue
+                pg.keyboard.press('Escape')
+                pg.wait_for_timeout(300)
+                a_esc = [pg.evaluate(Q), pg.evaluate(STORED)]
+                pg.click('[data-el=settings] [data-act=stats-delete]')
+                pg.wait_for_timeout(300)
+                pg.click('#dci-overlay [data-el=ask] .dci-dgask-main')
+                pg.wait_for_timeout(600)
+                a_del = pg.evaluate(STORED)
+                print('A)', a, '| Esc:', a_esc, '| gelöscht:', a_del)
+                results.append(a and a['icon'] == 'trash' and a['title'] == 'Delete all statistics?' and 'This cannot be undone.' in a['text'] and not a['undo']
+                               and a['main'] == ['yes', 'Delete', 'rgb(179, 38, 30)'] and a['chip'] == 'rgb(253, 236, 234)' and a['btns'] == ['yes', 'no'] and a['focus'] == 'yes'
+                               and a['msg'].startswith('Delete all statistics (submissions counted: 2)?') and a_esc == [None, 'Submissions counted: 2'] and a_del == 'Submissions counted: 0')
+                # B)
+                H.open_settings(pg, 'appearance')
+                pg.click('[data-act=emoji-mode][data-mode=text]')
+                pg.wait_for_timeout(300)
+                pg.click('[data-el=settings] [data-act=settings-reset][data-topic=appearance]')
+                pg.wait_for_timeout(300)
+                bq = pg.evaluate(Q)
+                pg.click('#dci-overlay [data-el=ask] [data-ask=no]')
+                pg.wait_for_timeout(300)
+                still = pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-emtext')")
+                pg.click('[data-el=settings] [data-act=settings-reset][data-topic=appearance]')
+                pg.wait_for_timeout(300)
+                pg.click('#dci-overlay [data-el=ask] .dci-dgask-main')
+                pg.wait_for_timeout(500)
+                back = pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-emtext')")
+                print('B)', bq, '| nach Cancel noch Text:', still, '| nach Reset Text:', back)
+                results.append(bq and bq['icon'] == 'reset' and bq['title'] == 'Reset these settings?' and bq['undo'] and bq['text'].endswith('This cannot be undone.')
+                               and bq['main'][:2] == ['yes', 'Reset'] and still and not back and not errs)
+            finally:
+                H.RULES_OFF = []
+            ctx.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

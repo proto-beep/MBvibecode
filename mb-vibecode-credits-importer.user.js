@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.267.0
+// @version      3.268.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.267.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.267.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.268.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.268.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.267.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.268.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -214,6 +214,23 @@
       "lang.label": "Language",
       "common.close": "Close",
       "common.cancel": "Cancel",
+      "ask.ok": "OK",
+      "ask.undo": "This cannot be undone.",
+      "ask.delete": "Delete",
+      "ask.reset": "Reset",
+      "ask.resetAll": "Reset all",
+      "ask.forget": "Forget",
+      "ask.remove": "Remove",
+      "ask.clear": "Clear",
+      "stats.deleteTitle": "Delete all statistics?",
+      "settings.awClearTitle": "Clear the stored works?",
+      "settings.resetTitle": "Reset these settings?",
+      "mapping.deleteOwnTitle": "Delete your rule?",
+      "mapping.resetTitle": "Take back your change?",
+      "rules.deleteTitle": "Delete the rule?",
+      "mapping.resetAllTitle": "Reset all changes of built-in rules?",
+      "matrix.clearDatesTitle": "Remove all dates of the works matrix?",
+      "panic.title2": "Emergency reset",
       "common.quoted": "“{text}”",
       "raw": "{text}",
       "source.current": "{title} (Discogs {id})",
@@ -4257,7 +4274,7 @@
       "stats.dev.gateN": "{subs} of {of} submissions waited: {n} times, {q} open questions (at most {max} at once)",
       "settings.cacheHint": "What the dashboard remembers for a release in this browser. Off (the default), every import starts afresh: nothing of a release is stored or read again – only the list of works created through the dashboard (a safety list) and the status marks of the companion are kept.",
       "settings.remember": "Remember changes and import settings per release",
-      "settings.rememberTitle": "On: a release imported again from the same source comes back as you left it",
+      "settings.rememberTitle": "Forget all remembered releases?",
       "settings.rememberMax": "Releases to remember:",
       "settings.rememberMaxTitle": "0 – 100; 0 switches remembering off. Beyond it, the release used longest ago is forgotten first.",
       "settings.rememberMaxHint": "0 – 100, 0 = off",
@@ -6677,6 +6694,7 @@
     { id: 'S702', where: 'qOn, qBase, aliasesFor, questionRuleFor, questionSuggestion, questionOptions, instrumentAskHtml (Q029)', note: 'Instruments (3.266.0; collected item Z-ACBASS): "Acoustic Bass" (Discogs, "Bass [Acoustic]", a text; akustischer Bass, bajo acústico, basse acoustique …) is no longer an acoustic bass guitar at once: it asks (Q029, a question that can wait) – acoustic bass guitar, double bass or bass – and until answered it stays bass credited "acoustic bass". The genres of the release – Discogs\' genres and styles, Bandcamp\'s tags – put the likely answer first, in yellow: double bass for jazz, classical, blues, bluegrass, rockabilly, swing, tango, klezmer, else acoustic bass guitar; without genres (a text, YouTube) the order of the question. Switched off: acoustic bass guitar as before (the first of the table that MusicBrainz has)' },
     { id: 'S703', where: 'syncSite, syncStatusHtml (asleep), syncLastText, onFromDiscogs (found asleep), CSS (.dci-sync-badge[data-state=asleep])', note: 'Companion (3.267.0 with Companion 1.29.0; collected item Z-TABSLEEP): a Discogs (Bandcamp, YouTube, Wikipedia) tab the browser froze to save memory (Chrome, Edge, Opera, Brave say so before) is "asleep", not closed: the head says "Discogs tab asleep" with a grey half moon, its tooltip how to wake it (a click on that tab); ↻ and "Load the release there" are not offered (a tab asleep takes no command), "open in background" is; a jump says "Discogs tab asleep" instead of nothing. It counts as asleep for ten minutes at most (as a tab in the background). Firefox says nothing of it: closed, as before. Switched off: no tab, as with Companion 1.28.0' },
     { id: 'S704', where: 'logoSvg, renderLauncher (#dci-open), renderControls (.dci-pb-logo), showReleaseGap, initReleaseEditorHook (#dci-enter-import), initHarmonyHook', note: 'Appearance (3.267.0; collected item Z-LOGOMB; S700): the logos on the pages of MusicBrainz and Harmony too – the importer\'s before "Import credits …" and the companion\'s before its status in the bar of the relationship editor, the importer\'s at the start of the line of the release page ("Discogs has … credits …"), in "Enter edit & import credits" of the release editor and at "Edit relationships with Credits Importer" on Harmony (instead of Harmony\'s own sign). Switched off: none there (the dashboard keeps them, S700) – except on Harmony, another site, which does not know the switches of MusicBrainz' },
+    { id: 'S705', where: 'askBox, askConfirm, askDialog, ASK_ICONS, CSS (.dci-ask2)', note: 'Dashboard (3.268.0 – 3.270.0; D4): the questions of the dashboard in the look of the Discogs question (S699) – a symbol in a round chip (a key: an access; two joined: entries joined; a bin: deleted; ↺: reset; ⚠: work lost), the title, its sentence, one answer filled and the others quiet; where something is deleted or reset the filled answer is red ("Delete", "Reset" …) and "This cannot be undone." says so where it is so. The questions the browser asked until 3.267.0 (its grey window) are asked in the dashboard (3.268.0: deleting and resetting; 3.269.0: the others); Esc or a click beside one: the last answer (cancel). A question from a window of the script outside the dashboard (the rules as a window) or with the dashboard closed: the browser\'s, as before. Switched off: the browser\'s questions and the old look' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -27346,14 +27364,18 @@
       <button type="button" class="dci-textbtn" data-mchg-resetall>↺ ${esc(tr('mapping.resetAll'))}</button></section>`;
   }
 
-  /** ↺ a change (asked first). */
-  function resetMappingChange(id) {
-    if (!confirm(tr(ownDataKind(id) ? 'mapping.deleteOwnAsk' : 'mapping.resetAsk', { id }))) return;
-    delete mappingChanges.rules[id];
-    delete mappingChanges.lists[id];
-    if (S.ruleEdit && S.ruleEdit.id === id) S.ruleEdit = null;
-    if (S.listEdit && S.listEdit.tid === id) S.listEdit = null;
-    mappingChanged(id);
+  /** ↺ a change (asked first; [Z-ASKLOOK] 3.268.0, S705: in the dashboard when the rules are docked there). */
+  function resetMappingChange(id, from = null) {
+    const own = ownDataKind(id);
+    askConfirm(tr(own ? 'mapping.deleteOwnAsk' : 'mapping.resetAsk', { id }), { icon: own ? 'trash' : 'reset', title: tr(own ? 'mapping.deleteOwnTitle' : 'mapping.resetTitle'),
+      yes: tr(own ? 'ask.delete' : 'ask.reset'), danger: true, undo: true, from }).then((ok) => {
+      if (!ok) return;
+      delete mappingChanges.rules[id];
+      delete mappingChanges.lists[id];
+      if (S.ruleEdit && S.ruleEdit.id === id) S.ruleEdit = null;
+      if (S.listEdit && S.listEdit.tid === id) S.listEdit = null;
+      mappingChanged(id);
+    });
   }
 
   /** "Keep mine" at a conflict: the change stays, the built-in values it is compared with are those of now. */
@@ -28194,9 +28216,14 @@
           el.querySelector('[data-rf="own"]').innerHTML = ownRulesHtml();
         }
         const del = t.closest('[data-urule-del]');
-        if (del && confirm(tr('rules.deleteAsk', { id: del.dataset.uruleDel }))) {
-          userRulesCache = userRules().filter((u) => u.id !== del.dataset.uruleDel);
-          applyRulesChange(del.dataset.uruleDel);
+        if (del) {
+          // ([Z-ASKLOOK] 3.268.0, S705) in the dashboard when the rules are docked there
+          const uid = del.dataset.uruleDel;
+          askConfirm(tr('rules.deleteAsk', { id: uid }), { icon: 'trash', title: tr('rules.deleteTitle'), yes: tr('ask.delete'), danger: true, undo: true, from: del }).then((ok) => {
+            if (!ok) return;
+            userRulesCache = userRules().filter((u) => u.id !== uid);
+            applyRulesChange(uid);
+          });
         }
         if (t.closest('[data-urule-save]')) saveRuleForm();
         if (t.closest('[data-urule-new]')) {
@@ -28257,14 +28284,17 @@
           renderRulesBody();
         }
         const mr = t.closest('[data-mchg-reset]');
-        if (mr) resetMappingChange(mr.dataset.mchgReset);
+        if (mr) resetMappingChange(mr.dataset.mchgReset, mr);
         const mk = t.closest('[data-mchg-keep]');
         if (mk) keepMappingChange(mk.dataset.mchgKeep);
-        if (t.closest('[data-mchg-resetall]') && confirm(tr('mapping.resetAllAsk'))) {
-          mappingChanges = { ...mappingChanges, rules: {}, lists: {} };
-          S.ruleEdit = null;
-          S.listEdit = null;
-          mappingChanged(tr('mapping.resetAllWhat'));
+        if (t.closest('[data-mchg-resetall]')) {
+          askConfirm(tr('mapping.resetAllAsk'), { icon: 'reset', title: tr('mapping.resetAllTitle'), yes: tr('ask.resetAll'), danger: true, undo: true, from: t }).then((ok) => {
+            if (!ok) return;
+            mappingChanges = { ...mappingChanges, rules: {}, lists: {} };
+            S.ruleEdit = null;
+            S.listEdit = null;
+            mappingChanged(tr('mapping.resetAllWhat'));
+          });
         }
         const mg = t.closest('[data-mchg-goto]');
         if (mg) focusRule(mg.dataset.mchgGoto);
@@ -32330,10 +32360,14 @@
 
   function startPanic() {
     const n = readCreatedWorks().length;
-    if (!n || !confirm(tr('panic.confirm', { n }))) return;
-    log('warn', 'panic', { n });
-    writeJson('sessionStorage', PANIC_KEY, Date.now());
-    location.reload();
+    if (!n) return;
+    // ([Z-ASKLOOK] 3.268.0, S705) asked in the dashboard
+    askConfirm(tr('panic.confirm', { n }), { icon: 'reset', title: tr('panic.title2'), yes: tr('ask.reset'), danger: true, undo: true }).then((ok) => {
+      if (!ok) return;
+      log('warn', 'panic', { n });
+      writeJson('sessionStorage', PANIC_KEY, Date.now());
+      location.reload();
+    });
   }
 
   function waitForEditor(timeoutMs = 30000) {
@@ -60709,12 +60743,17 @@
         break;
       }
       case 'mx-clear-dates': {
-        if (!confirm(tr('matrix.clearDatesAsk'))) return true;
-        S.rows.filter((r) => r.level === 'work').forEach((r) => Object.assign(r, { date: null, dateOpen: false, ownDate: false }));
-        S.mxColDate.clear();
-        S.workPlan.forEach((p) => Object.assign(p, { date: null, dateOpen: false, dateCleared: true }));
-        log('info', 'matrixDatesCleared');
-        break;
+        // ([Z-ASKLOOK] 3.268.0, S705) asked in the dashboard: the matrix drawn anew after the answer
+        askConfirm(tr('matrix.clearDatesAsk'), { icon: 'trash', title: tr('matrix.clearDatesTitle'), yes: tr('ask.remove'), danger: true, undo: true }).then((ok) => {
+          if (!ok) return;
+          S.rows.filter((r) => r.level === 'work').forEach((r) => Object.assign(r, { date: null, dateOpen: false, ownDate: false }));
+          S.mxColDate.clear();
+          S.workPlan.forEach((p) => Object.assign(p, { date: null, dateOpen: false, dateCleared: true }));
+          log('info', 'matrixDatesCleared');
+          renderWorks();
+          refresh();
+        });
+        return true;
       }
       case 'mx-search-cancel':
         S.searchCancel = true;
@@ -62496,7 +62535,7 @@
     const lines = [tr('merge.ask', { a: nm(o), b: nm(m), ra: tr('merge.rows', { n: rowsOf(o) }), rb: tr('merge.rows', { n: rowsOf(m) }) })];
     if (o.mbid && !m.mbid) lines.push(tr('merge.askMb', { a: nm(o), b: nm(m) }));
     lines.push(tr('merge.askUndo', { b: nm(m) }));
-    const yes = await askDialog({ title: tr('merge.askTitle'), lines, yes: tr('merge.askYes') });
+    const yes = await askDialog({ title: tr('merge.askTitle'), lines, yes: tr('merge.askYes'), icon: 'join' });
     if (!yes) {
       log('info', 'mergeCancelled', { name: o.name, into: nm(m) });
       return;
@@ -62583,7 +62622,10 @@
    * [Z-ENTITYMERGE3] (3.210.0, S412) A question in a dialog of the dashboard (not the browser's own): a title, its lines, "yes" and "no".
    * Esc or a click beside it: no. The focus stays in it (Tab between its buttons) and goes back where it was.
    */
-  function askDialog({ title, lines, yes, no = tr('common.cancel') }) {
+  function askDialog({ title, lines, yes, no = tr('common.cancel'), icon = '' }) {
+    // [Z-ASKLOOK] (3.268.0, S705) in the new look, with its symbol
+    const p = icon && ruleOn('S705') ? askBox({ icon, title, lines, main: { v: 'yes', label: yes }, cancel: no }) : null;
+    if (p) return p.then((v) => v === 'yes');
     return askChoices({ title, lines, choices: [{ v: 'yes', label: yes }, { v: 'no', label: no }] }).then((v) => v === 'yes');
   }
   /**
@@ -62667,6 +62709,44 @@
     else if (answer === 'once' || answer === 'always') setBusy('busy.discogsPages');
     return answer;
   }
+  // [Z-ASKLOOK] (3.268.0, S705) the symbols of the questions (D4c): a key, two joined, a bin, ↺, ⚠
+  const ASK_ICONS = {
+    key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3"/><path d="M16 7l3 3"/><path d="M18 5l2 2"/></svg>',
+    join: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="12" r="2.5"/><path d="M8.5 7c3 1.2 4.5 2.6 7 4.2"/><path d="M8.5 17c3-1.2 4.5-2.6 7-4.2"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>',
+    reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
+    warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5l9 16.5H3z"/><path d="M12 10v4.5"/><path d="M12 17.6v.01"/></svg>',
+  };
+  /**
+   * [Z-ASKLOOK] (3.268.0, S705; D4) A question of the dashboard in the look of the Discogs question (S699): its symbol in a round chip, the title,
+   * its sentences, the main answer filled – red where something is deleted or reset (danger) –, the others quiet, the last one cancels (Esc, a
+   * click beside it: that one). "This cannot be undone." where it is so (undo). msg: the text the browser's question had (kept on the window).
+   * Null when it cannot be asked in the dashboard (closed, or asked from a window of the script outside it).
+   */
+  function askBox({ icon = 'warn', title, lines = [], main, more = [], cancel = tr('common.cancel'), danger = false, undo = false, msg = '', from = null }) {
+    const el = $('ask');
+    if (!el || !S.overlay || S.overlay.hidden || (from && !S.overlay.contains(from))) return null;
+    const btn = (b, cls) => `<button type="button" class="${cls}" data-ask="${esc(b.v)}">${esc(b.label)}</button>`;
+    el.innerHTML = `<div class="dci-ask-panel dci-dgask dci-ask2${danger ? ' dci-ask2-danger' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="dci-ask-title" aria-describedby="dci-ask-text" data-ask2="${icon}"${msg ? ` data-msg="${esc(msg)}"` : ''}>
+        <div class="dci-dgask-head"><span class="dci-dgask-key">${ASK_ICONS[icon] || ASK_ICONS.warn}</span><h3 id="dci-ask-title">${esc(title)}</h3></div>
+        <div id="dci-ask-text">${lines.filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join('')}${undo ? `<p class="dci-ask2-undo">${esc(tr('ask.undo'))}</p>` : ''}</div>
+        <div class="dci-dgask-btns">${btn(main, `dci-dgask-main${danger ? ' dci-ask2-red' : ''}`)}${more.map((m) => btn(m, 'dci-dgask-quiet')).join('')}${btn({ v: 'no', label: cancel }, 'dci-dgask-quiet')}</div>
+      </div>`;
+    return askRun(el, { first: `[data-ask="${main.v}"]` });
+  }
+  /**
+   * [Z-ASKLOOK] (3.268.0, S705) A question the browser asked until 3.267.0 (confirm): in the dashboard in its new look – true for the main answer –,
+   * else (closed, from a window outside it, the rule off) the browser's as before. text: the browser's text (its paragraphs the sentences; a first
+   * one that is the title is not said twice).
+   */
+  function askConfirm(text, { icon = 'warn', title = '', yes = tr('ask.ok'), danger = false, undo = false, from = null } = {}) {
+    if (!ruleOn('S705')) return Promise.resolve(confirm(text));
+    const parts = String(text).split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+    const lines = title && parts[0] === title ? parts.slice(1) : parts;
+    const p = askBox({ icon, title: title || parts[0], lines: title ? lines : parts.slice(1), main: { v: 'yes', label: yes }, danger, undo, msg: text, from });
+    return p ? p.then((v) => v === 'yes') : Promise.resolve(confirm(text));
+  }
+
   // [Z-DGASKUI] (3.265.0, S699) the pictures of the question: a key, an arrow out (a link to another site), the arrow of the folded part
   const DGASK_ICONS = {
     key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3"/><path d="M16 7l3 3"/><path d="M18 5l2 2"/></svg>',
@@ -65561,7 +65641,8 @@
         searchGo(act === 'search-next' ? 1 : -1);
         break;
       case 'settings-reset':
-        if (confirm(tr('settings.resetAsk', { topic: tr(`settings.t.${btn.dataset.topic}`) }))) resetTopic(btn.dataset.topic);
+        askConfirm(tr('settings.resetAsk', { topic: tr(`settings.t.${btn.dataset.topic}`) }), { icon: 'reset', title: tr('settings.resetTitle'), yes: tr('ask.reset'), danger: true, undo: true, from: btn })
+          .then((ok) => { if (ok) resetTopic(btn.dataset.topic); });
         break;
       case 'remember-reload':
         // [3.36.1] the page loaded again: what is remembered for the release comes back
@@ -65648,36 +65729,42 @@
         exportStats(btn.dataset.kind).catch(showError);
         break;
       case 'stats-delete':
-        // [E8] (3.38.0) all statistics deleted (asked first)
-        if (!confirm(tr('stats.deleteAsk', { n: (S.statsData || []).length }))) break;
-        writeJson('localStorage', QF_STATS_KEY, null); // [Z-QUICKFILL] (3.150.0, review)
-        statClear().then(() => {
-          S.statsData = [];
-          writeJson('localStorage', STATS_ARTISTS_KEY, null); // [Z-AST] (3.54.0) the artists looked up for them too
-          writeJson('localStorage', STATS_MADE_KEY, null); // [Z-CREATED] (3.145.0)
-          S.statArtistsGen = (S.statArtistsGen || 0) + 1;
-          log('info', 'statsDeleted', {});
-          renderStats();
-          renderSettings(); // [Z-DS] (3.42.0) the button is in ⚙ Settings → Cache
+        // [E8] (3.38.0) all statistics deleted (asked first; [Z-ASKLOOK] 3.268.0, S705: in the dashboard)
+        askConfirm(tr('stats.deleteAsk', { n: (S.statsData || []).length }), { icon: 'trash', title: tr('stats.deleteTitle'), yes: tr('ask.delete'), danger: true, from: btn }).then((ok) => {
+          if (!ok) return;
+          writeJson('localStorage', QF_STATS_KEY, null); // [Z-QUICKFILL] (3.150.0, review)
+          statClear().then(() => {
+            S.statsData = [];
+            writeJson('localStorage', STATS_ARTISTS_KEY, null); // [Z-AST] (3.54.0) the artists looked up for them too
+            writeJson('localStorage', STATS_MADE_KEY, null); // [Z-CREATED] (3.145.0)
+            S.statArtistsGen = (S.statArtistsGen || 0) + 1;
+            log('info', 'statsDeleted', {});
+            renderStats();
+            renderSettings(); // [Z-DS] (3.42.0) the button is in ⚙ Settings → Cache
+          });
         });
         break;
       case 'remember-forget': {
         // [146] (3.36.0) all releases forgotten (asked first)
         const z = storageSizes();
-        if (!confirm(tr('settings.rememberAsk', { n: z.releases, size: bytesText(z.rel) }))) break;
-        forgetAllRemembered();
-        showMessage('ok', 'remember.forgot', { n: z.releases });
-        renderSettings();
+        askConfirm(tr('settings.rememberAsk', { n: z.releases, size: bytesText(z.rel) }), { icon: 'trash', title: tr('settings.rememberTitle'), yes: tr('ask.forget'), danger: true, undo: true, from: btn }).then((ok) => {
+          if (!ok) return;
+          forgetAllRemembered();
+          showMessage('ok', 'remember.forgot', { n: z.releases });
+          renderSettings();
+        });
         break;
       }
       case 'aw-clear': {
         const n = S.awStoreCount || 0;
-        if (!confirm(tr('settings.awClearAsk', { n }))) break;
-        awClear().then(() => {
-          S.artistWorks.clear();
-          S.awStoreCount = 0;
-          log('info', 'artistWorksCleared', { n });
-          renderSettings();
+        askConfirm(tr('settings.awClearAsk', { n }), { icon: 'trash', title: tr('settings.awClearTitle'), yes: tr('ask.clear'), danger: true, from: btn }).then((ok) => {
+          if (!ok) return;
+          awClear().then(() => {
+            S.artistWorks.clear();
+            S.awStoreCount = 0;
+            log('info', 'artistWorksCleared', { n });
+            renderSettings();
+          });
         });
         break;
       }
@@ -72641,7 +72728,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     renderSettings();
     // [Z-DGAUTH] (3.264.0, S695) a file with a Discogs access (exported with it): asked before it is taken
     if (ruleOn('S695') && data.discogsAccess && DGACCESS.valid(data.discogsAccess)) {
-      askDialog({ title: tr('profile.importAccessTitle'), lines: [tr('profile.importAccessText', { file })], yes: tr('profile.importAccessYes'), no: tr('profile.importAccessNo') })
+      askDialog({ icon: 'key', title: tr('profile.importAccessTitle'), lines: [tr('profile.importAccessText', { file })], yes: tr('profile.importAccessYes'), no: tr('profile.importAccessNo') })
         .then((yes) => {
           if (!yes) return;
           DGACCESS.set(data.discogsAccess);
@@ -75546,6 +75633,12 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-overlay .dci-dgask-pg { min-height: calc(var(--u, 1px) * 40); padding: 0 calc(var(--u, 1px) * 16); border: 1px solid #c9a14a; border-radius: calc(var(--u, 1px) * 6);
         background: #fff; color: var(--sugg-ink); font-weight: 500; }
       #dci-overlay .dci-dgask-pg:hover { background: #fffdf3; }
+      /* [Z-ASKLOOK] (3.268.0, S705) the other questions in that look: red where something is deleted or reset, "This cannot be undone." */
+      #dci-overlay .dci-ask2-danger .dci-dgask-key { background: #fdecea; color: #b3261e; }
+      #dci-overlay .dci-dgask-main.dci-ask2-red { background: #b3261e; color: #fff; }
+      #dci-overlay .dci-dgask-main.dci-ask2-red:hover { background: #8f1f18; }
+      #dci-overlay .dci-ask2-undo { margin-top: calc(var(--u, 1px) * 6); color: #b3261e; font-weight: 600; }
+      #dci-overlay .dci-ask2 #dci-ask-text p + p { margin-top: calc(var(--u, 1px) * 6); }
       .dci-join-undo { white-space: nowrap; }
       #dci-overlay.dci-dm-drag-entry section.dci-group.dci-dm-over { outline: 2px dashed var(--purple); outline-offset: 2px; }
       /* [Z-DEDKINDSWITCH] (3.207.0, S408) */
