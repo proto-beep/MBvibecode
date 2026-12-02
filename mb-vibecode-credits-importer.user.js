@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.266.0
+// @version      3.267.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.266.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.266.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.267.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.267.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.266.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.267.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -601,6 +601,12 @@
       "sync.found.loading": "Discogs is loading the release …",
       "sync.found.none": "source not found on Discogs",
       "sync.found.no-tab": "no Discogs tab",
+      "sync.asleep": "Script Companion: Discogs tab asleep",
+      "sync.asleepSite": "Script Companion: {site} tab asleep",
+      "sync.asleepTitle": "The browser has paused the Discogs tab to save memory. Click on that tab to wake it – then it is connected again.",
+      "sync.asleepTitleSite": "The browser has paused the {site} tab to save memory. Click on that tab to wake it – then it is connected again.",
+      "sync.found.asleep": "Discogs tab asleep – click on it to wake it",
+      "sync.found.asleepSite": "{site} tab asleep – click on it to wake it",
       "toolbar.levelAll": "Level for all rows:",
       "toolbar.onlyMissing": "Only show artists without an MB match",
       "toolbar.onlyNew": "Only new relationships",
@@ -6669,6 +6675,8 @@
     { id: 'S700', where: 'LOGO_SVG, logoHtml, buildOverlay (dci-title), syncBadge, renderSettings (discogs: set-comp, set-nav), @icon, images/', note: 'Appearance (3.265.0; collected item Z-LOGO): the logos of the script and of the companion (Entwurf 2 "Credit-Liste" of the design canvas – a list of credits: the importer in MB purple with orange dots and an orange arrow down, the companion in MB orange with ticks and a ring). The importer\'s before the title of the dashboard; in the head in one line (S564) instead of the badge "CI" (the name stays in the tooltip and for screen readers). The companion\'s beside "Companion" in the badge of the head and at the companion\'s part of ⚙ Settings → Source pages. Not on the pages of Discogs, Bandcamp or MusicBrainz. Both scripts have them as their icon in the userscript manager (@icon, kept whatever the switch); the files are in the folder images/ of the repository. Switched off: the title alone and "CI", the badge without a logo' },
     { id: 'S701', where: 'mbMarkHtml (links to MusicBrainz entries, "＋ MB"), CSS (.dci-mbico)', note: 'Appearance (3.265.0; collected item Z-MBLOGO): the links to MusicBrainz entries (an entry\'s match, a label, works, the columns and lines of the matrices) and "＋ MB" (S617) show the MusicBrainz logo stored for the sources (SRC_ICONS.mb, the one of the badges of the sources) instead of the purple badge "MB"; with ⚙ Settings → Appearance → Symbols: Text the word "MB" as before. Screen readers read "MB" as before. Switched off: the purple badge "MB"' },
     { id: 'S702', where: 'qOn, qBase, aliasesFor, questionRuleFor, questionSuggestion, questionOptions, instrumentAskHtml (Q029)', note: 'Instruments (3.266.0; collected item Z-ACBASS): "Acoustic Bass" (Discogs, "Bass [Acoustic]", a text; akustischer Bass, bajo acústico, basse acoustique …) is no longer an acoustic bass guitar at once: it asks (Q029, a question that can wait) – acoustic bass guitar, double bass or bass – and until answered it stays bass credited "acoustic bass". The genres of the release – Discogs\' genres and styles, Bandcamp\'s tags – put the likely answer first, in yellow: double bass for jazz, classical, blues, bluegrass, rockabilly, swing, tango, klezmer, else acoustic bass guitar; without genres (a text, YouTube) the order of the question. Switched off: acoustic bass guitar as before (the first of the table that MusicBrainz has)' },
+    { id: 'S703', where: 'syncSite, syncStatusHtml (asleep), syncLastText, onFromDiscogs (found asleep), CSS (.dci-sync-badge[data-state=asleep])', note: 'Companion (3.267.0 with Companion 1.29.0; collected item Z-TABSLEEP): a Discogs (Bandcamp, YouTube, Wikipedia) tab the browser froze to save memory (Chrome, Edge, Opera, Brave say so before) is "asleep", not closed: the head says "Discogs tab asleep" with a grey half moon, its tooltip how to wake it (a click on that tab); ↻ and "Load the release there" are not offered (a tab asleep takes no command), "open in background" is; a jump says "Discogs tab asleep" instead of nothing. It counts as asleep for ten minutes at most (as a tab in the background). Firefox says nothing of it: closed, as before. Switched off: no tab, as with Companion 1.28.0' },
+    { id: 'S704', where: 'logoSvg, renderLauncher (#dci-open), renderControls (.dci-pb-logo), showReleaseGap, initReleaseEditorHook (#dci-enter-import), initHarmonyHook', note: 'Appearance (3.267.0; collected item Z-LOGOMB; S700): the logos on the pages of MusicBrainz and Harmony too – the importer\'s before "Import credits …" and the companion\'s before its status in the bar of the relationship editor, the importer\'s at the start of the line of the release page ("Discogs has … credits …"), in "Enter edit & import credits" of the release editor and at "Edit relationships with Credits Importer" on Harmony (instead of Harmony\'s own sign). Switched off: none there (the dashboard keeps them, S700) – except on Harmony, another site, which does not know the switches of MusicBrainz' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -21669,7 +21677,14 @@
       g.disabled = !!btn.disabled;
       g.dataset.bg = bg ? '1' : '';
       // the start of MusicBrainz's own text ("Enter edit", in MusicBrainz's language), the rest in the dashboard's
-      g.textContent = tr('afterEdit.button', { enter: btn.textContent.trim() || 'Enter edit' });
+      // [Z-LOGOMB] (3.267.0, S704) with the logo before it
+      const label = tr('afterEdit.button', { enter: btn.textContent.trim() || 'Enter edit' });
+      if (ruleOn('S704')) {
+        if (g.dataset.label !== label) {
+          g.innerHTML = `${logoSvg('importer', 16, 'margin:-2px 6px 0 0;')}${esc(label)}`;
+          g.dataset.label = label;
+        }
+      } else g.textContent = label;
       const keys = tr(/Mac/i.test(navigator.platform || navigator.userAgent || '') ? 'afterEdit.keysMac' : 'afterEdit.keys');
       g.title = tr(bg ? 'afterEdit.buttonTitleBg' : 'afterEdit.buttonTitle', { links: list, keys });
       b.style.display = shown && to && !bg ? 'inline' : 'none';
@@ -22281,7 +22296,7 @@
     box.setAttribute('style', 'margin:6px 0 10px;padding:6px 10px;border:1px solid #c9c2e8;border-left:4px solid #b07a12;border-radius:4px;background:#fbf8ef;color:#222;font-size:13px;line-height:1.5;'
       + 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;');
     const btn = 'background:none;border:0;padding:0 4px;color:#4a2f99;cursor:pointer;font:inherit;margin-left:auto;';
-    box.innerHTML = `<span data-gap-text>${esc(tr(need === 'rejected' ? 'gap.dgRejected' : 'gap.dgNeed', { script: EDIT_NOTE_SCRIPT_NAME }))}</span>${need === 'rejected' ? ''
+    box.innerHTML = `<span data-gap-text>${ruleOn('S704') ? logoSvg('importer', 16, 'margin:-2px 6px 0 0;') : ''}${esc(tr(need === 'rejected' ? 'gap.dgRejected' : 'gap.dgNeed', { script: EDIT_NOTE_SCRIPT_NAME }))}</span>${need === 'rejected' ? ''
       : `<a href="${esc(DG_DEV_URL)}" target="_blank" rel="noopener" data-gap="how" title="${esc(tr('gap.dgNeedHowTitle'))}">${esc(tr('gap.dgNeedHow'))}</a>`}
       <button type="button" data-gap="close" title="${esc(tr('gap.dgNeedClose'))}" aria-label="${esc(tr('gap.dgNeedClose'))}" style="${btn}">✕</button>`;
     box.querySelector('[data-gap=close]').addEventListener('click', () => {
@@ -22329,7 +22344,7 @@
     // [Z-GAPBTN] (3.112.0) "Count exactly" (outlined) and "Import credits …" (filled): small round buttons, not underlined text
     const pill = 'border:1px solid #736dab;border-radius:999px;padding:1px 10px;margin-left:6px;cursor:pointer;font:inherit;font-size:0.92em;line-height:1.5;vertical-align:baseline;';
     box.innerHTML = `<button type="button" data-gap="parts" aria-expanded="false" aria-controls="dci-gap-parts" aria-label="${esc(tr('gap.partsLabel'))}" style="${btn}justify-self:start;">▸</button>
-      <span data-gap-text style="min-width:0;text-align:center;">${esc(text)}${esc(exactText)}</span>
+      <span data-gap-text style="min-width:0;text-align:center;">${ruleOn('S704') ? logoSvg('importer', 16, 'margin:-2px 6px 0 0;') : ''}${esc(text)}${esc(exactText)}</span>
       <span data-gap-btns style="justify-self:end;display:inline-flex;align-items:center;white-space:nowrap;"><button type="button" data-gap="count" title="${esc(tr('gap.countTitle'))}" style="${pill}background:#fff;color:#4a2f99;">${esc(tr('gap.count'))}</button>
       <button type="button" data-gap="import" style="${pill}background:#736dab;color:#fff;border-color:#736dab;${src.url ? 'border-top-right-radius:0;border-bottom-right-radius:0;padding-right:8px;' : ''}">${esc(tr('gap.import'))}</button>${
   // [Z-GAPBG] (3.139.0) ↗ at its right: the import, and the page of the source in a tab in the background
@@ -23548,7 +23563,8 @@
       const box = document.createElement('div');
       box.className = 'action';
       box.id = 'dci-harmony';
-      box.innerHTML = '<svg class="icon" width="24" height="24" stroke-width="2"><use xlink:href="/icon-sprite.svg#database-edit"></use></svg><div><p><a target="_blank" rel="noopener"></a></p></div>';
+      // [Z-LOGOMB] (3.267.0, S704) the importer's logo instead of Harmony's sign of an edit
+      box.innerHTML = `${ruleOn('S704') ? logoSvg('importer', 24, '') : '<svg class="icon" width="24" height="24" stroke-width="2"><use xlink:href="/icon-sprite.svg#database-edit"></use></svg>'}<div><p><a target="_blank" rel="noopener"></a></p></div>`;
       const a = box.querySelector('a');
       a.href = importUrl(base, mbid, links.map((l) => l.url));
       a.textContent = tr('harmony.link');
@@ -23584,6 +23600,23 @@
   // ===========================================================================
   // 4. MusicBrainz access (web service and page internals)
   // ===========================================================================
+
+  /**
+   * [Z-LOGO] (3.265.0, S700) The logos (Entwurf 2 "Credit-Liste" of the design canvas), a list of credits each: the importer in MB purple –
+   * orange dots (the people), white lines (their roles), an orange arrow down (taken over) –, the companion in MB orange with ticks (in
+   * MusicBrainz already) and a ring (still open). Drawn here as SVG (no address: the drawing itself); the same drawings are the @icon of
+   * both scripts and the files in images/ of the repository. ([Z-LOGOMB] 3.267.0) Here, before the pages of MusicBrainz and Harmony return
+   * (they draw them too, S704).
+   */
+  const LOGO_SVG = {
+    importer: '<rect x="2" y="2" width="60" height="60" rx="14" fill="#4b4585"/><circle cx="15" cy="18" r="4.5" fill="#eb743b"/><rect x="23.5" y="15" width="27" height="6" rx="3" fill="#fff"/><circle cx="15" cy="31" r="4.5" fill="#eb743b"/><rect x="23.5" y="28" width="21" height="6" rx="3" fill="#fff"/><circle cx="15" cy="44" r="4.5" fill="#eb743b"/><rect x="23.5" y="41" width="13" height="6" rx="3" fill="#fff"/><path d="M50 35V52" fill="none" stroke="#eb743b" stroke-width="4.5" stroke-linecap="round"/><path d="M44 46L50 52L56 46" fill="none" stroke="#eb743b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    companion: '<rect x="2" y="2" width="60" height="60" rx="14" fill="#eb743b"/><path d="M10.5 18L14 21.5L20 14.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="25" y="15" width="27" height="6" rx="3" fill="#4b4585"/><path d="M10.5 31L14 34.5L20 27.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="25" y="28" width="22" height="6" rx="3" fill="#4b4585"/><circle cx="15" cy="44" r="4" fill="none" stroke="#fff" stroke-width="3"/><rect x="25" y="41" width="17" height="6" rx="3" fill="#4b4585"/>',
+  };
+  /**
+   * [Z-LOGOMB] (3.267.0, S704) A logo of a given size for the pages of MusicBrainz and Harmony (their own styles; the dashboard's are not
+   * everywhere there): width, height and its place in the line written on it.
+   */
+  const logoSvg = (k, px, more = '') => `<svg class="dci-logo-ext" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle;flex:none;${more}">${LOGO_SVG[k]}</svg>`;
 
   // [3.19.1] On Harmony's "Release Actions" (where MusicBrainz goes after an import seeded by Harmony): only the link
   // "Edit relationships with Credits Importer"
@@ -27815,16 +27848,6 @@
    * (SRC_ICONS.mb) – the word "MB" with ⚙ Settings → Appearance → Symbols: Text, the purple badge "MB" with the rule switched off. Screen
    * readers read "MB" either way (hidden: not read, as in "＋ MB", whose button says "Entry").
    */
-  /**
-   * [Z-LOGO] (3.265.0, S700) The logos (Entwurf 2 "Credit-Liste" of the design canvas), a list of credits each: the importer in MB purple –
-   * orange dots (the people), white lines (their roles), an orange arrow down (taken over) –, the companion in MB orange with ticks (in
-   * MusicBrainz already) and a ring (still open). Drawn here as SVG (no address: the drawing itself); the same drawings are the @icon of
-   * both scripts and the files in images/ of the repository.
-   */
-  const LOGO_SVG = {
-    importer: '<rect x="2" y="2" width="60" height="60" rx="14" fill="#4b4585"/><circle cx="15" cy="18" r="4.5" fill="#eb743b"/><rect x="23.5" y="15" width="27" height="6" rx="3" fill="#fff"/><circle cx="15" cy="31" r="4.5" fill="#eb743b"/><rect x="23.5" y="28" width="21" height="6" rx="3" fill="#fff"/><circle cx="15" cy="44" r="4.5" fill="#eb743b"/><rect x="23.5" y="41" width="13" height="6" rx="3" fill="#fff"/><path d="M50 35V52" fill="none" stroke="#eb743b" stroke-width="4.5" stroke-linecap="round"/><path d="M44 46L50 52L56 46" fill="none" stroke="#eb743b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>',
-    companion: '<rect x="2" y="2" width="60" height="60" rx="14" fill="#eb743b"/><path d="M10.5 18L14 21.5L20 14.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="25" y="15" width="27" height="6" rx="3" fill="#4b4585"/><path d="M10.5 31L14 34.5L20 27.5" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="25" y="28" width="22" height="6" rx="3" fill="#4b4585"/><circle cx="15" cy="44" r="4" fill="none" stroke="#fff" stroke-width="3"/><rect x="25" y="41" width="17" height="6" rx="3" fill="#4b4585"/>',
-  };
   /** [Z-LOGO] (S700) A logo beside a name (only a picture: the name says it). */
   const logoHtml = (k, cls = '') => `<svg class="dci-logo${cls ? ` ${cls}` : ''}" viewBox="0 0 64 64" aria-hidden="true" focusable="false">${LOGO_SVG[k]}</svg>`;
   function mbMarkHtml(cls = '', hidden = false) {
@@ -61399,6 +61422,8 @@
       const st1 = syncSite();
       if (st1.old) return syncBadge('old', st1.need ? tr('sync.oldSiteV', { site: VIEW_NAMES[viewSite()], version: st1.need }) : tr('sync.oldSite', { site: VIEW_NAMES[viewSite()] }), '');
       const open1 = `<button type="button" data-act="sync-open">${esc(tr('sync.openTab'))}</button>`;
+      // [Z-TABSLEEP] (3.267.0, S703) only a tab the browser froze: asleep – no ↻, no "Load the release there"
+      if (!st1.tabs && st1.asleep && ruleOn('S703')) return syncBadge('asleep', trView('sync.asleep'), companionReleaseId() ? ` ${open1}` : '', 'sync-asleep', trView('sync.asleepTitle'));
       if (!st1.tabs) return syncBadge('none', noTabText(), companionReleaseId() ? ` ${open1}` : '', 'sync-notab', tr('sync.noTabTitle'));
       if (companionReleaseId() && !(st1.releases || []).includes(String(companionReleaseId()))) {
         return syncBadge('other', trView('sync.otherPage'), ` <button type="button" data-act="sync-load" title="${esc(trView('sync.loadTitle'))}">${esc(tr('sync.load'))}</button> ${open1}`);
@@ -61412,6 +61437,8 @@
     const st = syncSite();
     if (st.old) return `<span class="dci-muted">${esc(st.need ? tr('sync.oldSiteV', { site: VIEW_NAMES[viewSite()], version: st.need }) : tr('sync.oldSite', { site: VIEW_NAMES[viewSite()] }))}</span>${srcLinkHtml()}`;
     const openBtn = `<button type="button" data-act="sync-open">${esc(tr('sync.openTab'))}</button>`;
+    // [Z-TABSLEEP] (3.267.0, S703) only a tab asleep
+    if (!st.tabs && st.asleep && ruleOn('S703')) return `<span data-el="sync-asleep" title="${esc(trView('sync.asleepTitle'))}">${esc(trView('sync.asleep'))}</span>${srcLinkHtml()}${companionReleaseId() ? ` ${openBtn}` : ''}`;
     if (!st.tabs) return `<span data-el="sync-notab" title="${esc(tr('sync.noTabTitle'))}">${esc(noTabText())}</span>${srcLinkHtml()}${companionReleaseId() ? ` ${openBtn}` : ''}`;
     const where = tr(st.target && st.target.visible ? 'sync.visible' : 'sync.background');
     // A Discogs (Bandcamp) tab is open, but none of them shows this release
@@ -61478,6 +61505,9 @@
     bar.hidden = !S.sync.installed;
     if (!S.sync.installed) return;
     updateSyncArea(bar, false, false);
+    // [Z-LOGOMB] (3.267.0, S704) the companion's logo before its status
+    const st = bar.querySelector('.dci-syncstatus');
+    if (st && ruleOn('S704') && !bar.querySelector('.dci-pb-logo')) st.insertAdjacentHTML('beforebegin', `<span class="dci-pb-logo">${logoSvg('companion', 16, 'margin:-2px 4px 0 0;')}</span>`);
     if (!bar.querySelector('[data-nav-settings]')) {
       bar.insertAdjacentHTML('beforeend', `<button type="button" class="dci-nav-set" data-nav-settings title="${esc(tr('nav.settingsTitle'))}" aria-label="${esc(tr('nav.settingsTitle'))}">${esc(tr('nav.settings'))}</button>`);
     }
@@ -61581,9 +61611,10 @@
       // [3.43.1] (review) only the result of a jump this tab sent (the companion relays results to every open dashboard)
       if (msg.id && !S.sync.sent.has(String(msg.id))) return;
       S.sync.installed = true;
-      const known = ['credit', 'track', 'artist', 'loading', 'none', 'no-tab'];
+      // ([Z-TABSLEEP] 3.267.0, S703) "asleep": only a tab the browser froze (Companion 1.29.0)
+      const known = ['credit', 'track', 'artist', 'loading', 'none', 'no-tab', ...(ruleOn('S703') ? ['asleep'] : [])];
       S.sync.last = known.includes(msg.found) ? `found.${msg.found}` : '';
-      if (S.sync.last && msg.found !== 'loading') logView(msg.found === 'none' || msg.found === 'no-tab' ? 'warn' : 'info', 'discogsJump', { result: syncLastText(S.sync.last) });
+      if (S.sync.last && msg.found !== 'loading') logView(msg.found === 'none' || msg.found === 'no-tab' || msg.found === 'asleep' ? 'warn' : 'info', 'discogsJump', { result: syncLastText(S.sync.last) });
     }
     renderSync();
   }
@@ -73225,7 +73256,10 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
   function renderLauncher() {
     const bar = document.getElementById('dci-launcher');
     if (!bar) return;
-    bar.querySelector('#dci-open').textContent = tr('launcher.open');
+    // [Z-LOGOMB] (3.267.0, S704) the logo before "Import credits …"
+    const openBtn = bar.querySelector('#dci-open');
+    if (ruleOn('S704')) openBtn.innerHTML = `${logoSvg('importer', 16, 'margin:-2px 6px 0 0;')}${esc(tr('launcher.open'))}`;
+    else openBtn.textContent = tr('launcher.open');
     bar.querySelector('#dci-open').title = tr('launcher.shortcut');
     // [Z-QUICKFILL] (3.150.0) Credit fill: only while switched on (⚙ Settings → Beta), in the relationship editor
     const qfBtn = bar.querySelector('#dci-quickfill');
@@ -74781,6 +74815,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-sync-badge[data-state="old"] .dci-sync-dot { background: #c0392b; }
       .dci-sync-badge[data-state="off"] { color: var(--muted); font-weight: normal; }
       .dci-sync-badge[data-state="off"] .dci-sync-dot { background: transparent; box-shadow: inset 0 0 0 1px #9a97a8; }
+      /* [Z-TABSLEEP] (3.267.0, S703) a tab asleep: a grey half moon */
+      .dci-sync-badge[data-state="asleep"] { color: var(--muted); }
+      .dci-sync-badge[data-state="asleep"] .dci-sync-dot { background: transparent; box-shadow: inset -3px 0 0 0 #8a879a; transform: rotate(-30deg); }
       /* [Z-LOGO] (3.265.0, S700) the logos: before the title (in the one line alone, the name for screen readers), beside "Companion" in its
          badge and at the companion's part of the settings */
       .dci-logo { display: inline-block; flex: none; vertical-align: middle; }

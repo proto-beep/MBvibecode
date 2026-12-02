@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer Companion
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      1.28.0
+// @version      1.29.0
 // @date         2026-11-03
 // @description  Companion for "MB x Vibecode: Credits Importer": connects the import dashboard with a Discogs, Bandcamp or YouTube tab (e.g. the other half of a split view), loads the release there and highlights where each credit comes from.
 // @description:de Ergänzung zu „MB x Vibecode: Credits Importer“: verbindet das Import-Dashboard mit einem Discogs-, Bandcamp- oder YouTube-Tab (z. B. der anderen Hälfte einer geteilten Ansicht), lädt dort das Release und markiert, woher jeder Credit stammt.
@@ -51,7 +51,7 @@
   // The main script never needs special permissions; only this companion does.
 
   // [1.10.0] sent with each status (the dashboard names an older companion: several imports at once need 1.10.0)
-  const COMPANION_VERSION = '1.28.0';
+  const COMPANION_VERSION = '1.29.0';
   const HEARTBEAT_MS = 2000;
   const STALE_MS = 7000;
   // [1.8.2] how long the status of an edit or release page in a background tab counts as alive without a new beat;
@@ -206,7 +206,9 @@
         roll = null;
         r.ids.forEach((id) => {
           const tab = GM_getValue(`tab:${id}`);
-          if (tab && tab.ts < r.ts) GM_deleteValue(`tab:${id}`);
+          // [1.29.0] (Credits Importer 3.267.0, Z-TABSLEEP) a tab the browser froze (it said so: "asleep") does not answer – it is kept,
+          // as asleep, for as long as a tab in the background counts (BEAT_HIDDEN_MS)
+          if (tab && tab.ts < r.ts && !tab.asleep) GM_deleteValue(`tab:${id}`);
         });
         r.then.forEach((f) => f());
         status();
@@ -234,8 +236,8 @@
     const tabReleases = (t) => (Array.isArray(t.releaseIds) && t.releaseIds.length ? t.releaseIds : [t.releaseId]).map((x) => String(x || '')).filter(Boolean);
 
     const pickTab = (tabs, releaseId = null, site = 'discogs') => {
-      // [1.8.0] Only tabs of the site (Discogs or Bandcamp) of the command
-      const own = tabs.filter((t) => siteOf(t) === site);
+      // [1.8.0] Only tabs of the site (Discogs or Bandcamp) of the command; [1.29.0] (Z-TABSLEEP) not one asleep (it takes no command)
+      const own = tabs.filter((t) => siteOf(t) === site && !t.asleep);
       // A tab that already shows the release comes first, then a visible one, then the last viewed one
       const same = releaseId ? own.filter((t) => tabReleases(t).includes(String(releaseId))) : [];
       // (1.11.1, counter-review) a hidden tab beats about once a minute (throttled); one whose beat is older than that may be gone
@@ -248,10 +250,14 @@
     const status = () => {
       const tabs = liveTabs();
       const ofSite = (site) => {
-        const own = tabs.filter((t) => siteOf(t) === site);
+        // [1.29.0] (Credits Importer 3.267.0, Z-TABSLEEP) the tabs asleep apart: "tabs" counts those awake (an older main script then says
+        // "no … tab"), "asleep" those the browser froze
+        const all = tabs.filter((t) => siteOf(t) === site);
+        const own = all.filter((t) => !t.asleep);
         const target = pickTab(own, null, site);
         return {
           tabs: own.length,
+          asleep: all.length - own.length,
           target: target && { id: target.id, visible: target.visible, releaseId: target.releaseId },
           // Releases shown in the open tabs of the site: "connected" means one of them is the dashboard's release
           releases: [...new Set(own.flatMap(tabReleases))],
@@ -330,9 +336,11 @@
         // "Defaults" in the dashboard: every Discogs tab (now or when opened next) forgets the cover's place and folding
         GM_setValue('artReset', Date.now());
       } else if (msg.type === 'show') {
-        const target = pickTab(liveTabs(), msg.releaseId, siteOf(msg));
+        const live = liveTabs();
+        const target = pickTab(live, msg.releaseId, siteOf(msg));
         if (!target) {
-          send({ type: 'result', id: msg.id, found: 'no-tab' });
+          // [1.29.0] (Z-TABSLEEP) only a tab asleep: said so
+          send({ type: 'result', id: msg.id, found: live.some((t) => t.asleep && siteOf(t) === siteOf(msg)) ? 'asleep' : 'no-tab' });
           return;
         }
         GM_setValue('cmd', { ...msg, target: target.id, sent: Date.now() });
@@ -376,13 +384,15 @@
       sessionStorage.setItem('dci-tab-id', tabId);
     }
     let lastVisible = 0;
+    // [1.29.0] (Z-TABSLEEP) frozen by the browser (from "freeze" to "resume")
+    let asleep = false;
     // [1.8.4] the release of the page – and every release it belongs to (a Bandcamp track page: its album and itself)
     const releaseIds = () => (side.releaseIds ? side.releaseIds() : [side.releaseId()]).map(String).filter(Boolean);
 
     const beat = () => {
       const visible = document.visibilityState === 'visible';
       if (visible) lastVisible = Date.now();
-      GM_setValue(`tab:${tabId}`, { id: tabId, site: side.id, ts: Date.now(), visible, lastVisible, releaseId: side.releaseId(), releaseIds: releaseIds() });
+      GM_setValue(`tab:${tabId}`, { id: tabId, site: side.id, ts: Date.now(), visible, lastVisible, releaseId: side.releaseId(), releaseIds: releaseIds(), ...(asleep ? { asleep: Date.now() } : {}) });
     };
     beat();
     setInterval(beat, HEARTBEAT_MS);
@@ -390,6 +400,16 @@
     window.addEventListener('pagehide', () => GM_deleteValue(`tab:${tabId}`));
     // [1.28.0] (Credits Importer 3.265.0, Z-COMPSTALE) the roll call of an MB page: answered at once with a beat
     GM_addValueChangeListener('rollCall', (name, oldValue, v) => { if (v && v.ts) beat(); });
+    // [1.29.0] (Credits Importer 3.267.0, Z-TABSLEEP) the browser freezes the tab (Chrome, Edge, Opera, Brave – "freeze" before, "resume" after;
+    // Firefox has neither): it says so in its entry – "asleep", not closed – and beats at once when it wakes
+    document.addEventListener('freeze', () => {
+      asleep = true;
+      beat();
+    });
+    document.addEventListener('resume', () => {
+      asleep = false;
+      beat();
+    });
 
     const report = (cmd, found) => GM_setValue('result', { id: cmd.id, found, ts: Date.now() });
     // [1.18.0] (Z-COCR) the frames of the large image: which dashboards are open for this release; a frame taken out there

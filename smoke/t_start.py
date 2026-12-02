@@ -207,7 +207,8 @@ def case_harmony():
     ACTION = """(() => { const d = document.getElementById('dci-harmony'); if (!d) return null; const a = d.querySelector('a');
   const prev = d.previousElementSibling; const use = d.querySelector('svg use');
   return { text: a.textContent, href: a.href, target: a.target, cls: d.className, after: prev ? prev.textContent.trim() : '',
-    next: d.nextElementSibling ? d.nextElementSibling.tagName : '', icon: use ? use.getAttribute('xlink:href') || use.getAttribute('href') : '' }; })()"""
+    next: d.nextElementSibling ? d.nextElementSibling.tagName : '', icon: use ? use.getAttribute('xlink:href') || use.getAttribute('href') : '',
+    logo: !!d.querySelector('svg.dci-logo-ext') }; })()"""  # ([3.267.0] S704: the importer's logo instead of Harmony's sign)
     results = []
     real = lambda es: [e for e in es if 'Synchronous XHR in page dismissal' not in e]
     with sync_playwright() as p:
@@ -267,7 +268,7 @@ def case_harmony():
         b1 = pg.evaluate(ACTION)
         print('B) Harmony-Seite:', b1)
         results.append(b1['text'] == 'Edit relationships with Credits Importer' and b1['href'] == want and b1['target'] == '_blank'
-                       and b1['cls'] == 'action' and b1['after'] == 'Add cover art' and b1['next'] == 'FIGURE' and b1['icon'] == '/icon-sprite.svg#database-edit')
+                       and b1['cls'] == 'action' and b1['after'] == 'Add cover art' and b1['next'] == 'FIGURE' and (b1['icon'] == '/icon-sprite.svg#database-edit' or b1.get('logo')))
         # C)
         with ctx.expect_page() as info:
             pg.click('#dci-harmony a')
@@ -1795,6 +1796,58 @@ def case_gaporder3141():
             results.append(not errs)
             ctx.close()
         b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_logomb3267():
+    """Credits Importer 3.267.0 (collected item Z-LOGOMB, rule S704): the logos on the pages of MusicBrainz and Harmony.
+    A) The relationship editor: the importer's logo (MB purple) before "Import credits …" (its text as before), the companion's (MB orange)
+       before its status in the bar below.
+    B) The release page: the importer's logo at the start of the line "Discogs: about N relationships …".
+    C) The release editor: the logo in "Enter edit & import credits" (its text as before).
+    D) Harmony: "Edit relationships with Credits Importer" with the importer's logo instead of Harmony's sign.
+    E) S704 off: no logo on the pages of MusicBrainz (Harmony, another site, does not know the switch: its logo stays)."""
+    REL = H.REL
+    HARMONY = 'https://harmony.pulsewidth.org.uk/release/actions'
+    FILL = "(sel) => { const s = document.querySelector(sel + ' svg.dci-logo-ext'); return s ? s.querySelector('rect').getAttribute('fill') : null; }"
+    results = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        for off in ([], ['S704']):
+            H.RULES_OFF = off
+            try:
+                ctx = H.new_context(b)
+                # A)
+                pg, errs = H.open_mb_edit(ctx, companion=True)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.wait_for(pg, "!!document.querySelector('#dci-controls .dci-syncstatus') && !document.getElementById('dci-controls').hidden", 20)
+                pg.wait_for_timeout(500)
+                a = [pg.evaluate(FILL, '#dci-open'), pg.evaluate("document.getElementById('dci-open').textContent.trim()"), pg.evaluate(FILL, '#dci-controls')]
+                # B)
+                pr, errs2 = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}')
+                H.wait_for(pr, "!!document.querySelector('.dci-gapline')", 20)
+                bb = [pr.evaluate(FILL, '.dci-gapline [data-gap-text]'), pr.evaluate("document.querySelector('.dci-gapline [data-gap-text]').textContent.slice(0, 20)")]
+                # C)
+                pe, errs3 = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}/edit')
+                pe.wait_for_selector('#dci-enter-import', state='attached', timeout=15000)
+                pe.evaluate("__tab('edit-note')")
+                pe.wait_for_timeout(400)
+                c = [pe.evaluate(FILL, '#dci-enter-import'), pe.evaluate("document.getElementById('dci-enter-import').textContent.trim()")]
+                # D)
+                ph, errs4 = H.open_mb_any(ctx, f'{HARMONY}?bandcamp=testband%2Ftestalbum&release_mbid={REL}')
+                ph.wait_for_selector('#dci-harmony', timeout=15000)
+                d = [ph.evaluate(FILL, '#dci-harmony'), ph.evaluate("!!document.querySelector('#dci-harmony svg use')"), ph.evaluate("document.querySelector('#dci-harmony a').textContent")]
+            finally:
+                H.RULES_OFF = []
+            print('aus' if off else 'an', '| A)', a, '| B)', bb, '| C)', c, '| D)', d)
+            errs_all = [e for e in errs + errs2 + errs3 + errs4 if 'Synchronous XHR in page dismissal' not in e]
+            if not off:
+                results.append(a == ['#4b4585', 'Import credits …', '#eb743b'] and bb[0] == '#4b4585' and bb[1].startswith('Discogs') and c[0] == '#4b4585'
+                               and c[1] == 'Enter edit & import credits' and d[0] == '#4b4585' and not d[1] and d[2] == 'Edit relationships with Credits Importer' and not errs_all)
+            else:
+                # (Harmony is another site: it does not know the switches of MusicBrainz – its logo stays)
+                results.append(a == [None, 'Import credits …', None] and bb[0] is None and c[0] is None and d[0] == '#4b4585' and not errs_all)
+            ctx.close()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

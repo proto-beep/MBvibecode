@@ -1179,6 +1179,8 @@ python3 t_sources_bandcamp.py   # Bandcamp: as a source, the "about" text, leavi
                                 #     recording without a work; S117 off, a single song, another channel: no series
 
 python3 t_start.py              # Starting: from the release editor, from Harmony, the source in the navigation
+                                #   logomb3267: 3.267.0 (Z-LOGOMB, S704): the logos before "Import credits …" and the companion's status, in the line of the
+                                #     release page, in "Enter edit & import credits", on Harmony (instead of its sign); S704 off: none on MusicBrainz
                                 #   gaporder3141: 3.141.0 (Z-GAPORDER, Z-GAPBGTIP; S236): a digital release – the line reads Bandcamp, a CD Discogs, the order of the
                                 #     sources changed – Bandcamp; ↗ "… and open the Bandcamp source tab in the background"
                                 #   gaprefresh3139: 3.139.0 (Z-GAPREFRESH2b, S223): a credit taken out on tracks 2 and 3 only – kept with them, asked "(on
@@ -1353,6 +1355,9 @@ python3 t_companion_discogs.py  # Companion on Discogs: marks switched by a clic
                                 #   rollcall128: Companion 1.28.0 (Z-COMPSTALE): the roll call – an entry of a tab in the background without a beat for
                                 #     a minute: asked, no answer → "no Discogs tab", its entry gone; a real hidden tab (its beats stopped) answers and
                                 #     stays connected, ↻ reloads it; ↻ with an entry that does not answer: nothing reloaded, "no Discogs tab"
+                                #   asleep129: Companion 1.29.0 (Z-TABSLEEP, S703): "freeze" on a hidden Discogs tab – its entry asleep, the head "Discogs tab
+                                #     asleep" (no ↻, no "Load …", "open in background"), a jump answered "asleep", no command to it; an entry asleep that
+                                #     does not answer is kept; "resume": connected again; S703 off: "no Discogs tab"
                                 #   cpremoved3131: 3.131.0 / Companion 1.21.0 (Z-CPREMOVED, S219): staged, taken out in the editor by hand, "Enter edit" –
                                 #     a grey ✗ on Discogs instead of the red one; off
                                 #   relcheck: the release page keeps its check (1.8.2): ✓ after "Enter edit", a check without answer keeps ✓ and is
