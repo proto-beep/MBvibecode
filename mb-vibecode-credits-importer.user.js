@@ -2237,7 +2237,8 @@
       "msg.wrongEntityType": "This MBID is not of the type “{type}”.",
       "match.placeholderOther": "Name, or URL or MBID of an MB {type}",
       "mbs.kindAria": "Kind of the entry",
-      "mbs.kindTitle": "Change the kind?",
+      "mbs.kindAskTitle": "Change the kind?",
+      "mbs.kindTitle": "The kind of entry it is: another one re-maps its roles (a linked entry is let go, after a question)",
       "mbs.hits": "MusicBrainz, {kind} “{q}”: {n} hits",
       "mbs.none": "MusicBrainz has no {kind} “{q}”.",
       "mbs.more": "+ {n} more",
@@ -4290,7 +4291,8 @@
       "stats.dev.gateN": "{subs} of {of} submissions waited: {n} times, {q} open questions (at most {max} at once)",
       "settings.cacheHint": "What the dashboard remembers for a release in this browser. Off (the default), every import starts afresh: nothing of a release is stored or read again – only the list of works created through the dashboard (a safety list) and the status marks of the companion are kept.",
       "settings.remember": "Remember changes and import settings per release",
-      "settings.rememberTitle": "Forget all remembered releases?",
+      "settings.rememberAskTitle": "Forget all remembered releases?",
+      "settings.rememberTitle": "On: a release imported again from the same source comes back as you left it",
       "settings.rememberMax": "Releases to remember:",
       "settings.rememberMaxTitle": "0 – 100; 0 switches remembering off. Beyond it, the release used longest ago is forgotten first.",
       "settings.rememberMaxHint": "0 – 100, 0 = off",
@@ -4385,13 +4387,15 @@
       "ocr.copied": "The text is in the clipboard",
       "ocr.supp": "＋ Add as a source",
       "ocr.import": "Import this text",
-      "ocr.importReplaceTitle": "Replace the import?",
+      "ocr.importReplaceAskTitle": "Replace the import?",
+      "ocr.importReplaceTitle": "Replaces the import: this text becomes the source, the rows of the source loaded now go (asks first)",
       "ocr.importReplaceAsk": "“Import this text” replaces the import of {source}: its rows go and this text becomes the source. “＋ Add as a source” keeps them.\n\nReplace the import?",
       "ocr.errNoLib": "The text recognition could not be loaded ({url}) – the page or the browser may not allow it.",
       "ocr.errImage": "The image could not be read.",
       "log.ocrOpen": "Text from cover art: the images of release {mbid}",
       "ocr.restart": "↺ Start over",
-      "ocr.restartTitle": "Start over?",
+      "ocr.restartAskTitle": "Start over?",
+      "ocr.restartTitle": "Starts again with the images of the release: the images chosen, the texts read and your own images are discarded",
       "ocr.restartAsk": "Start over?\n\nThe images chosen, the texts read and your own images are discarded. The frames drawn on the images stay.",
       "ocr.missing.one": "An own file was used: {names} – add it again (choose it or drop it here): its frames, tick and text come back.",
       "ocr.missing.other": "{n} own files were used: {names} – add them again (choose them or drop them here): their frames, ticks and texts come back.",
@@ -30282,7 +30286,7 @@
     };
     if (!lose) return go();
     // ([Z-ASKLOOK] 3.269.0, S705) asked in the dashboard (the window of the cover art in it; as a window of its own: the browser's question)
-    askConfirm(tr('ocr.restartAsk'), { icon: 'warn', title: tr('ocr.restartTitle'), yes: tr('ocr.restartYes'), danger: true, from: document.getElementById('dci-ocr') })
+    askConfirm(tr('ocr.restartAsk'), { icon: 'warn', title: tr('ocr.restartAskTitle'), yes: tr('ocr.restartYes'), danger: true, from: document.getElementById('dci-ocr') })
       .then((ok) => { if (ok) go(); });
   }
 
@@ -30738,7 +30742,7 @@
     // [Z-OCRSUPP] (3.115.0) an import there: replacing it only when confirmed (supplementing keeps it); ([Z-ASKLOOK] 3.269.0, S705) in the
     // dashboard, with "＋ Add as a source" as an answer of its own
     if (!supp && S.release && S.rows.length) {
-      const title = tr('ocr.importReplaceTitle');
+      const title = tr('ocr.importReplaceAskTitle');
       const q = ruleOn('S705') && askBox({ icon: 'warn', title, lines: tr('ocr.importReplaceAsk', { source: sourceLabel(S.source) }).split(/\n{2,}/).map((x) => x.trim()).filter((x) => x && x !== title),
         main: { v: 'yes', label: tr('ocr.importReplaceYes') }, more: [{ v: 'supp', label: tr('ocr.supp') }], danger: true,
         msg: tr('ocr.importReplaceAsk', { source: sourceLabel(S.source) }), from: document.getElementById('dci-ocr') });
@@ -65797,7 +65801,7 @@
       case 'remember-forget': {
         // [146] (3.36.0) all releases forgotten (asked first)
         const z = storageSizes();
-        askConfirm(tr('settings.rememberAsk', { n: z.releases, size: bytesText(z.rel) }), { icon: 'trash', title: tr('settings.rememberTitle'), yes: tr('ask.forget'), danger: true, undo: true, from: btn }).then((ok) => {
+        askConfirm(tr('settings.rememberAsk', { n: z.releases, size: bytesText(z.rel) }), { icon: 'trash', title: tr('settings.rememberAskTitle'), yes: tr('ask.forget'), danger: true, undo: true, from: btn }).then((ok) => {
           if (!ok) return;
           forgetAllRemembered();
           showMessage('ok', 'remember.forgot', { n: z.releases });
@@ -66734,7 +66738,7 @@
       // ([Z-ASKLOOK] 3.269.0, S705) asked in the dashboard: the choice shows the old kind until the answer
       if (ruleOn('S705')) {
         el.value = entryKind(a);
-        askConfirm(ask, { icon: 'warn', title: tr('mbs.kindTitle'), yes: tr('mbs.kindYes') }).then((ok) => {
+        askConfirm(ask, { icon: 'warn', title: tr('mbs.kindAskTitle'), yes: tr('mbs.kindYes') }).then((ok) => {
           if (!ok) return;
           el.value = want;
           switchTo();
