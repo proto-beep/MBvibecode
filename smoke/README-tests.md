@@ -903,6 +903,8 @@ python3 t_ui_settings.py        # Settings: tabs, the menu, the head symbols pre
                                 #     "Delete" / "Reset", "This cannot be undone.", Esc and Cancel keep everything; S705 off: the browser's question
                                 #   (from 3.268.0 the harness answers such a window like the browser's question – the case's pg.on('dialog') handlers –
                                 #     unless <html data-noauto>)
+                                #   asklook3269: 3.269.0 (D4 part 2, S705): another import discards the selection (red "Discard", Esc keeps the rows);
+                                #     another kind for a linked entry (⚠ purple, the choice shows the old kind until the answer); S705 off: the browser's questions
                                 #   editnote: 3.41.9 (Z-EN), 3.42.0 (Z-EN2: no None, a stored "none" is Simple): no "edit note" in the footer; ⚙ Staging → Edit note Full | Simple (tooltips list
                                 #     (3.43.4, full review P5) E: "Done:" after a relationship was taken out (n) and staged again (n+1)
                                 #     the lines); Full: Done; Simple: Source + Script only, also in the work form; None: the block goes, no form note
