@@ -2,6 +2,7 @@
 
 Cases: adapter, links, supp, tracksfit, indextracks (3.35.1), repeat (3.40.16) – each the former smoke/t_<case>.py, unchanged; `python3 t_sources.py <case> …` runs only those."""
 import os
+import urllib.parse
 import harness as H  # noqa: F401 – used by the cases
 H.NO_ANIM = True  # [3.77.0] (Z-FLK) reading and mapping: no transitions or animations to wait for
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
@@ -2598,6 +2599,81 @@ def case_order3246():
     finally:
         H.MB_EXTRA.pop(H.RG, None)
         H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_order3262():
+    """Credits Importer 3.262.0 (collected item Z-ORDER2, rule S694): the release group links to the Wikidata item Q900 (as case order3246);
+    Discogs answers late (2.5 s), so Wikipedia is read before the source looks up its entries.
+    A) Wikipedia's Wikidata addresses (Bob Producer Q910, Wiki Prod Q911) go into the source's request url?resource=… (the log says so); no
+       request of Wikipedia's addresses alone; Wikipedia added before "Import complete", Wiki Prod found by its link.
+    B) S694 off: a request of Wikipedia's addresses of its own (one request more); the same entries, the same added source.
+    C) Wikipedia late (3 s), Discogs at once: the source does not wait – no merging, Wikipedia's addresses in a request of their own; the same entries."""
+    import re
+    H.MB_EXTRA[H.RG] = [{'target-type': 'url', 'type': 'wikidata', 'url': {'resource': 'https://www.wikidata.org/wiki/Q900'}}]
+    EN = """{{Infobox album
+| name = Testalbum
+| recorded = March 2001
+| studio = [[Abbey Road Studios]], London
+| producer = {{hlist|[[Bob Producer]]|[[Wiki Prod]]}}
+}}"""
+    H.WIKI_PAGES[('en', 'Testalbum (album)')] = {'text': EN, 'qid': 'Q900', 'langlinks': []}
+    H.WD_ITEMS['Q900'] = {'claims': {'P162': ['Q910', 'Q911']}, 'sitelinks': {'enwiki': 'Testalbum (album)'}}
+    H.WD_ITEMS['Q910'] = {'labels': {'en': 'Bob Producer'}}
+    H.WD_ITEMS['Q911'] = {'labels': {'en': 'Wiki Prod'}}
+    H.WEB_URLS['https://www.wikidata.org/wiki/Q911'] = (H.uid('dddddddd', 51), 'Wiki Prod')
+    LATE = """(() => { let f; Object.defineProperty(window, 'GM_xmlhttpRequest', { configurable: true, get() { return f; },
+      set(v) { f = (d) => (PAT.test(d.url) ? setTimeout(() => v(d), MS) : v(d)); } }); })();"""
+    # (Discogs's API by fetch: held back 2.5 s)
+    DG = """(() => { const f0 = window.fetch; window.fetch = (u, o) => (/api\\.discogs\\.com\\/releases\\//.test(String((u && u.url) || u))
+      ? new Promise((res) => setTimeout(res, 2500)).then(() => f0(u, o)) : f0(u, o)); })();"""
+    WP = LATE.replace('PAT', '/wikipedia\\.org|wikidata\\.org/').replace('MS', '3000')
+    STATE = """() => ({ arts: [...window.__S.artists.values()].map(a => [a.name, a.mbid || '', a.status]).sort((x, y) => (x[0] + x[1]).localeCompare(y[0] + y[1])),
+      supp: ((window.__S.supp || {}).items || []).map(it => [it.kind || '', it.name || (it.g && it.g.name) || '', (it.mbids || []).join(','), it.artistKey || '']).sort((x, y) => x.join('|').localeCompare(y.join('|'))) })"""
+    results = []
+    main0 = H.MAIN
+
+    def run(p, off=(), init=''):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        if init:
+            ctx.add_init_script("if (/musicbrainz/.test(location.hostname)) {" + init + " }")
+        urls = []
+        pg, errs = H.open_mb_edit(ctx, companion=False, gm_xhr=True)
+        pg.on('request', lambda r: urls.append(urllib.parse.unquote(r.url)) if '/ws/2/url?' in r.url else None)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Wikipedia/.test(li.textContent))", 90)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        pg.wait_for_timeout(1000)
+        lines = pg.locator('#dci-log li').all_inner_texts()
+        idx = lambda pat: next((i for i, x in enumerate(lines) if re.search(pat, x)), -1)  # noqa: E731
+        wd = [u for u in urls if 'wikidata.org' in u]
+        out = {'supp': idx('Added source: Wikipedia'), 'done': idx('Import complete'), 'with': [x for x in lines if 'together with the source' in x],
+               'n': len(urls), 'wdAlone': len([u for u in wd if 'discogs.com' not in u]), 'wdWith': len([u for u in wd if 'discogs.com' in u]),
+               'res': max([u.count('resource=') for u in urls] or [0]), 'state': pg.evaluate(STATE), 'errs': errs}
+        b.close()
+        return out
+    try:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+        with sync_playwright() as p:
+            a = run(p, init=DG)
+            print('A)', {k: v for k, v in a.items() if k != 'state'}, '\n  ', a['state'])
+            wp = [x for x in a['state']['arts'] if x[0] == 'Wiki Prod']
+            results.append(0 <= a['supp'] < a['done'] and len(a['with']) == 1 and 'its 2 Wikidata addresses' in a['with'][0] and a['wdWith'] >= 1 and a['wdAlone'] == 0
+                           and not a['errs'] and (wp == [] or wp[0][1] == H.uid('dddddddd', 51)))
+            bb = run(p, off=['S694'], init=DG)
+            print('B)', {k: v for k, v in bb.items() if k != 'state'})
+            results.append(not bb['with'] and bb['wdAlone'] == 1 and bb['wdWith'] == 0 and bb['n'] == a['n'] + 1 and bb['state'] == a['state'] and not bb['errs'])
+            c = run(p, init=WP)
+            print('C)', {k: v for k, v in c.items() if k != 'state'})
+            results.append(not c['with'] and c['wdAlone'] == 1 and c['wdWith'] == 0 and c['state'] == a['state'] and not c['errs'])
+    finally:
+        H.MB_EXTRA.pop(H.RG, None)
+        H.RULES_OFF = []
+        H.MAIN = main0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-02 | 3.262.0 | – |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
@@ -174,6 +175,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-02
+
+### Import 3.262.0
+
+**Fewer requests to MusicBrainz with Wikipedia in the background.**
+
+- **Wikipedia's Wikidata addresses in the source's requests** (rule S694): Wikipedia read beside the import (S620) before the source looks up its entries – its people's and studios' addresses go into the same url?resource=… requests (up to 100 a request); its comparison needs no request of its own for them. Otherwise as before; the source never waits.
+- **Tests:** case order3262 (smoke/t_sources.py: Discogs late – the addresses together, one request less, the same entries; the rule off; Wikipedia late – no merging).
 
 ## 2026-12-01
 

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.261.0",
+  "version": "3.262.0",
   "about": "MB x Vibecode: Credits Importer – the texts of its dashboard in German, Spanish and French (English, the base of the keys and what shows when a text or this file is missing, stays in the script). Loaded by the script (@resource languages). Placeholders {name} are filled in by the script; keys ending in .one / .other are plural forms.",
   "de": {
     "title": "Credits Importer",
@@ -4715,6 +4715,7 @@
     "log.wikiBg": "Wikipedia im Hintergrund: {state}",
     "log.wikiBgStart": "Wikipedia im Hintergrund gelesen: {what}",
     "log.wikiEarlyLate": "Wikipedia: nach {s} s nicht gelesen – Abgleich nach dem Import",
+    "log.wikiUrlsWith": "Wikipedia schon gelesen: seine {n} Wikidata-Adressen zusammen mit denen der Quelle in MusicBrainz nachgeschlagen",
     "log.wikiBgFailed": "Wikipedia im Hintergrund: nicht gelesen – {error}",
     "log.wikiConflict": "Sprachversionen von Wikipedia weichen ab – beides angeboten: {list}",
     "stats.src.wikipedia": "Wikipedia",
@@ -9343,6 +9344,7 @@
     "log.wikiBg": "Wikipedia en segundo plano: {state}",
     "log.wikiBgStart": "Wikipedia leída en segundo plano: {what}",
     "log.wikiEarlyLate": "Wikipedia: sin leer tras {s} s – se compara después de la importación",
+    "log.wikiUrlsWith": "Wikipedia ya leída: sus {n} direcciones de Wikidata buscadas en MusicBrainz junto con las de la fuente",
     "log.wikiBgFailed": "Wikipedia en segundo plano: no leída – {error}",
     "log.wikiConflict": "Los idiomas de Wikipedia difieren; se ofrecen ambos: {list}",
     "stats.src.wikipedia": "Wikipedia",
@@ -14412,6 +14414,7 @@
     "log.wikiBg": "Wikipédia en arrière-plan : {state}",
     "log.wikiBgStart": "Wikipédia lue en arrière-plan : {what}",
     "log.wikiEarlyLate": "Wikipédia : pas lue après {s} s – comparée après l’import",
+    "log.wikiUrlsWith": "Wikipédia déjà lue : ses {n} adresses Wikidata recherchées dans MusicBrainz avec celles de la source",
     "log.wikiBgFailed": "Wikipédia en arrière-plan : non lue – {error}",
     "log.wikiConflict": "Les langues de Wikipédia diffèrent – les deux proposées : {list}",
     "stats.src.wikipedia": "Wikipédia",
