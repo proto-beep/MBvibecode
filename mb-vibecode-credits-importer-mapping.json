@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.265.0",
+  "version": "3.266.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343"]},
   "CHECKBOX_DETAILS": [
@@ -25,7 +25,8 @@
     {"id":"Q002","base":"guitar","credit":"guitar","options":["electric guitar","acoustic guitar","guitar"],"note":"Plain \"Guitar\": which guitar? (3.97.0, Z-QGTR: or guitar itself)"},
     {"id":"Q014","base":"bouzouki","credit":"bouzouki","options":["bouzouki","irish bouzouki"],"children":true,"note":"Plain \"Bouzouki\" (3.105.0; collected item Z-BZK): which bouzouki? – the bouzouki itself and every kind of it in MusicBrainz's instrument tree (as written while the tree is not there); 3.107.0 (Z-ITREE): the kinds from the instruments' \"type of\" relationships"},
     {"id":"Q004","base":"bass guitar","credit":"bass guitar","options":["bass guitar","electric bass guitar","acoustic bass guitar"],"note":"Plain \"Bass Guitar\": which bass guitar? Without a choice it stays bass guitar"},
-    {"id":"Q013","base":"horns","credit":"horns","options":["horn","brass","wind instruments"],"preset":"horn","note":"\"Horns\" (3.42.3, Q-dh, Q-dm): horn credited \"horns\" – set at once – or brass credited \"horns\" (a horn section); (3.97.0, Z-QGTR) or wind instruments credited \"horns\" (brass and saxophones)"}
+    {"id":"Q013","base":"horns","credit":"horns","options":["horn","brass","wind instruments"],"preset":"horn","note":"\"Horns\" (3.42.3, Q-dh, Q-dm): horn credited \"horns\" – set at once – or brass credited \"horns\" (a horn section); (3.97.0, Z-QGTR) or wind instruments credited \"horns\" (brass and saxophones)"},
+    {"id":"Q029","base":"acoustic bass","credit":"acoustic bass","default":"bass","options":["acoustic bass guitar","double bass","bass"],"suggest":{"double bass":["jazz","classical","blues","bluegrass","rockabilly","swing","tango","klezmer"]},"suggestElse":"acoustic bass guitar","note":"\"Acoustic Bass\", \"Bass [Acoustic]\" (3.266.0; collected item Z-ACBASS, S702): an acoustic bass guitar, a double bass or the bass? Until answered it stays bass credited \"acoustic bass\"; the genres of the release (Discogs genres and styles, Bandcamp tags) put the likely one first: double bass for jazz, classical, blues, bluegrass, rockabilly, swing, tango, klezmer – else acoustic bass guitar"}
   ],
   "TYPE_QUESTIONS": [
     {"id":"Q003","base":"directed by","rule":"R097","note":"\"Directed By\": conductor, chorus master, creative direction or miscellaneous support (task \"director\")? Nothing is assumed","options":[{"type":"conductor","level":"recording"},{"type":"chorus master","level":"recording"},{"type":"creative direction","level":"release_group"},{"type":"misc","level":"recording","task":"director","label":"miscellaneous support (task “director”)"}]},
@@ -674,6 +675,7 @@
     ["Classical Guitar","Konzertgitarre@de; Klassische Gitarre@de; guitarra clásica@es; guitarra española@es; guitare classique@fr; chitarra classica@it; violão clássico@pt; guitarra clássica@pt; klassieke gitaar@nl; klassisk gitarr@sv; gitara klasyczna@pl"],
     ["Bass","bajo@es; basse@fr; baixo@pt; bas@nl; basgitaar@nl; gitara basowa@pl"],
     ["Electric Bass","E-Bass@de; bajo eléctrico@es; basse électrique@fr; basso elettrico@it; baixo elétrico@pt; elektrische bas@nl; elbas@sv; bas elektryczny@pl"],
+    ["Acoustic Bass","akustischer Bass@de; Akustikbass@de; Akustik-Bass@de; bajo acústico@es; basse acoustique@fr; basso acustico@it; baixo acústico@pt; akoestische bas@nl; akustisk bas@sv; bas akustyczny@pl"],
     ["Double Bass","Kontrabass@de; contrabajo@es; contrebasse@fr; contrabbasso@it; contrabaixo@pt; contrabas@nl; kontrabas@sv"],
     ["Violin","Violine@de; Geige@de; violín@es; violon@fr; violino@it; viool@nl; fiol@sv; skrzypce@pl"],
     ["Viola","Bratsche@de; altviool@nl; altfiol@sv; altówka@pl"],

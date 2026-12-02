@@ -803,6 +803,7 @@ python3 t_ui_head.py            # Dashboard: its head, the head of an entry, "Ad
                                 #     saved: counted) and "+ New track group"; the kept bar with both, "+ New date" opens the block, Cancel folds;
                                 #     3.38.13 (178): the head the last line of the block, "▲ fold" / "▼ show" in its middle, the arrow ▲ / ▼,
                                 #     the focus on the button again after a click
+                                #   mbtip3266: 3.266.0 (Z-MBTIP, S617): the tooltip of "＋ MB" shows without "Help" (data-tip-kind content); S617 off: not
 
 python3 t_ui_settings.py        # Settings: tabs, the menu, the head symbols pressed (until 3.36.4 the bridge to ⚙), settings without an import, reset, the update notice
                                 #   statsjson3145, glevels3145: 3.145.0 (Z-STATSJSON, Z-SUPPREL, Z-CREATED): the tiles of the levels and of the entries
@@ -1080,6 +1081,9 @@ python3 t_entries.py            # Entries as a matrix (E4, Block AE, from 3.34.2
                                 #     (3.43.3, full review P4) F: "from 2015 to ????" pasted ticks "ended"; 1998 with and without "ended" are two pool entries
                                 #     Apply, a wrong month, a period pasted, ✕, no date
                                 #     (3.42.8, review) E: another entry's event below shows nothing typed in Solo Man's head; an error below no second box
+                                #   acbass3266: 3.266.0 (Z-ACBASS, S702, Q029): "Acoustic Bass" and "Bass [Acoustic]" ask – jazz: double bass first in yellow
+                                #     (tooltip: the genres), unanswered staged bass “acoustic bass”, answered double bass “acoustic bass”; rock: acoustic
+                                #     bass guitar first; no genres: no suggestion; S702 off: acoustic bass guitar “acoustic bass”
 
 python3 t_sources.py            # Sources: the adapter, several linked releases, supplementing, the tracks of a source
                                 #   artdates3141: 3.141.0 (Z-ARTDATES, S238): "Create artist" – the dates of eight Discogs profiles (born, died, passed away, Bach's

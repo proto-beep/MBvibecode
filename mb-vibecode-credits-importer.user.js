@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.265.0
+// @version      3.266.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.265.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.265.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.266.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.266.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.265.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.266.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -4851,6 +4851,8 @@
       "pools.reloadAny": "↻ load again from the source ({src})",
       "instrAsk.otherwise": "(otherwise it stays “{credit}”, without a role credit; with another choice the role credit is “{credit}”)",
       "instrAsk.otherwiseTr": "(otherwise it stays “{credit}”; “{word}” is a translation, so there is no role credit)",
+      "instrAsk.otherwiseDef": "(otherwise it stays “{inst}”, credited “{credit}”; with another choice the role credit stays “{credit}”)",
+      "instrAsk.suggTitle": "Suggested by the genres of the release: {genres}",
       "instrAsk.preset": "“{name}” is set as {set} (credited “{credit}”) – or as:",
       "log.instrPicked": "{name}: {instrument} (role credit “{credit}”)",
       "log.instrTypo": "“{word}” is probably a typo of {instrument}: no role credit.",
@@ -6073,6 +6075,10 @@
   /** Instrument spellings: own ones first, then the built-in table (T001). */
   function aliasesFor(key) {
     const own = userRules().filter((u) => u.kind === 'instrument' && u.on !== false && norm(u.discogs) === key).map((u) => u.instrument);
+    // [Z-ACBASS] (3.266.0, S702) the word of a question with an instrument of its own while unanswered ("acoustic bass" → bass, Q029): that
+    // one – not the first of the table that MusicBrainz has (acoustic bass guitar, which "acoustic bass" need not be)
+    const q = !own.length && ruleOn('S005') && QUESTION_RULES.find((x) => x.default && x.base === key && qOn(x));
+    if (q) return [q.default];
     return [...own, ...(INSTRUMENT_ALIASES[key] || [])];
   }
 
@@ -6577,7 +6583,7 @@
     { id: 'S614', where: 'railFit, renderDates (.dci-rail), the tray button ⇥, CSS', note: 'Layout (3.244.0; collected item Z-SIDERAIL): on a wide dashboard (1200 px and more) "＋ Entry" and the pools kept can stand in a narrow column at the right beside the entries (⇥ in the line of the pools; ⇤ back; remembered) – a chip a line, "Dates & tracks" at its foot; opening "Dates & tracks" brings the line above the entries back while it is open (its matrix needs the width), so does a narrower window. Off by default. Switched off: no such column' },
     { id: 'S615', where: 'specialByName (SPECIAL_ARTIST_WORDS), writersForTrack', note: 'Entries (3.245.0; collected item Z-UNKNOWNARTIST): a person named only "Unknown Artist", "Unknown", "Anonymous", "Anon.", "Traditional" or "Trad." (Discogs: "Words By [18th Century Haiku] – Unknown Artist") is MusicBrainz\'s [unknown], [anonymous] or [traditional] at once, without a search (a link of the source to another MusicBrainz artist wins); the form of a new work ("Add work", also of a suite) gives such an artist no credit – [unknown], not "Unknown Artist" (staging does so since 3.99.0). Switched off: looked up by its name; the form of a new work with the name of the source as credit' },
     { id: 'S616', where: 'tidyLines (BK_ART_TECH)', note: 'Texts (3.245.0; collected item Z-WOODBLOCK2): a technique of a picture before "artwork by" ("Woodblock printing album artwork by RYOCK", "Linocut cover artwork by …") is read as such (S486) also where a word of it is an instrument of MusicBrainz – "wood block" made the line one not recognized on musicbrainz.org. Switched off: as until 3.244.0' },
-    { id: 'S617', where: 'buildOverlay (manual-open .dci-me-only, .dci-manual-keep), CSS', note: 'Layout (3.245.0; collected item Z-ENTRYMB): "＋ Entry" is "＋ MB" (the mark of the links to MusicBrainz entries: from 3.265.0 the MusicBrainz logo, S701) in every view, not only with the pools in one line (S606) – "Entry" in its tooltip and for screen readers; it stays in the slim head while the entries are scrolled down (S567 hid it). Switched off: "＋ Entry", hidden in the slim head' },
+    { id: 'S617', where: 'buildOverlay (manual-open .dci-me-only, .dci-manual-keep), CSS', note: 'Layout (3.245.0; collected item Z-ENTRYMB): "＋ Entry" is "＋ MB" (the mark of the links to MusicBrainz entries: from 3.265.0 the MusicBrainz logo, S701) in every view, not only with the pools in one line (S606) – "Entry" in its tooltip and for screen readers; it stays in the slim head while the entries are scrolled down (S567 hid it); ([Z-MBTIP] 3.266.0) its tooltip shows always – the button is only signs, "＋" and the logo –, not only with "Help" (head → More), like that of any button of a symbol. Switched off: "＋ Entry", hidden in the slim head, its tooltip only with "Help"' },
     { id: 'S618', where: 'suppTipText, suppItemLine, suppBarHtml (chip dci-infotip), applySupplement (sp.taken), infoTipShow', note: 'Sources (3.245.0; collected item Z-SUPPTIP): the chip "✓ added" of an added source has a tooltip of its own (as S597: at once on hovering, on the keyboard\'s focus or a tap) with what came from it – of Wikipedia the articles read and the values of their infobox (recorded, studio, venue, producer, label, genres) –, what was taken over (each line: name, relationship, tracks), how many rows it confirmed, what still waits in its table, how many lines were not recognized. Switched off: no tooltip' },
     { id: 'S619', where: 'levelCopy, levelCopyAfter, evCopyLevel, levelCopyKey, levelCell, compact line (level-next), evLevelBtn, the menus of the levels (em-evlevel-pick, em-chiplevel)', note: 'Entries (3.245.0; collected item Z-LEVELCTRL): Ctrl + click (Mac: ⌘ + click) on a level leaves the row where it is and adds a copy on that level – in the compact line the next level the row can have (Skip left out), in the full row the level clicked, at the level of an event (by event) all its roles on the next level (a new event), in the menus of the levels the level clicked. The copy is a role of its own there (compared with MusicBrainz, its date, its tracks, staged with the others). A role the level has already (the same person, type and instrument) is not doubled; a level without such a relationship is said. Switched off: Ctrl + click is a click' },
     { id: 'S620', where: 'wikiEarlyStart, wikiInImport, wikiBackground, loadSupplement (pre, prio), lookupUrls (prio), loadRelease (the order of the background)', note: 'Import (3.246.0; collected item Z-ORDER): Wikipedia in the background (Z-WIKIBG) is read at the start of the import, beside the source (other servers – no time of MusicBrainz\'s queue), and compared within the import, before "Import complete": its names are looked up right after those of the source, ahead of the steps in the background (it waits for the reading at most 5 s, else after the import as before). With "⚡ Fast" the import does not wait: compared after it, still first. The background then: events, the works of the tracks, the sources of the other editions and the home studio, the works of the artists last. Switched off: Wikipedia read and compared after "Import complete", its look-ups behind those of the other steps – as until 3.245.0' },
@@ -6662,6 +6668,7 @@
     { id: 'S699', where: 'dgAskPages, dgAskDialog, askRun, CSS (.dci-dgask)', note: 'Discogs (3.265.0; collected item Z-DGASKUI; S695): the question of an import without a Discogs access in a look of its own (mockup B of the design canvas): a key in a round chip, the title "Discogs needs an access", one sentence (only your own access – a token, or key and secret –, kept by the userscript manager, sent only to the host of Discogs\' API), "Enter access" filled in MB purple, "Cancel" quiet, the link "How to get an access ↗"; below a line, folded – closed each time the question opens –, "Continue without an access (not recommended)": in yellow what reading the public pages of discogs.com means (with the login there first, then without; Discogs\' terms of service forbid reading them automatically, linked) and "This time" / "Always". An access Discogs rejected: "Discogs rejected your access" and "Check access" (⚙ Settings → Source pages, at its "Check"). The other questions of the dashboard keep their look. Switched off: the question as in 3.264.0 (four buttons in a row)' },
     { id: 'S700', where: 'LOGO_SVG, logoHtml, buildOverlay (dci-title), syncBadge, renderSettings (discogs: set-comp, set-nav), @icon, images/', note: 'Appearance (3.265.0; collected item Z-LOGO): the logos of the script and of the companion (Entwurf 2 "Credit-Liste" of the design canvas – a list of credits: the importer in MB purple with orange dots and an orange arrow down, the companion in MB orange with ticks and a ring). The importer\'s before the title of the dashboard; in the head in one line (S564) instead of the badge "CI" (the name stays in the tooltip and for screen readers). The companion\'s beside "Companion" in the badge of the head and at the companion\'s part of ⚙ Settings → Source pages. Not on the pages of Discogs, Bandcamp or MusicBrainz. Both scripts have them as their icon in the userscript manager (@icon, kept whatever the switch); the files are in the folder images/ of the repository. Switched off: the title alone and "CI", the badge without a logo' },
     { id: 'S701', where: 'mbMarkHtml (links to MusicBrainz entries, "＋ MB"), CSS (.dci-mbico)', note: 'Appearance (3.265.0; collected item Z-MBLOGO): the links to MusicBrainz entries (an entry\'s match, a label, works, the columns and lines of the matrices) and "＋ MB" (S617) show the MusicBrainz logo stored for the sources (SRC_ICONS.mb, the one of the badges of the sources) instead of the purple badge "MB"; with ⚙ Settings → Appearance → Symbols: Text the word "MB" as before. Screen readers read "MB" as before. Switched off: the purple badge "MB"' },
+    { id: 'S702', where: 'qOn, qBase, aliasesFor, questionRuleFor, questionSuggestion, questionOptions, instrumentAskHtml (Q029)', note: 'Instruments (3.266.0; collected item Z-ACBASS): "Acoustic Bass" (Discogs, "Bass [Acoustic]", a text; akustischer Bass, bajo acústico, basse acoustique …) is no longer an acoustic bass guitar at once: it asks (Q029, a question that can wait) – acoustic bass guitar, double bass or bass – and until answered it stays bass credited "acoustic bass". The genres of the release – Discogs\' genres and styles, Bandcamp\'s tags – put the likely answer first, in yellow: double bass for jazz, classical, blues, bluegrass, rockabilly, swing, tango, klezmer, else acoustic bass guitar; without genres (a text, YouTube) the order of the question. Switched off: acoustic bass guitar as before (the first of the table that MusicBrainz has)' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -7121,7 +7128,11 @@
       // instrument of that name first, else the kind; the model as written as role credit
       // ([Z-IMD] 3.92.0, S146) another instrument played on the model ("Nord stage2 [Wurlitzer]"): the model's kind, not that instrument
       R113: { test: () => !!gearKind(b), run: () => out(['instrument'], { primaryCands: [...instrumentCandidates(b, ruleOn('S146') ? [] : ms, { head: false }), gearKind(b)], credit: true }) },
-      R096: { test: () => true, run: () => out(['instrument'], { primaryCands: instrumentCandidates(b, ms), fallback: true }) },
+      R096: { test: () => true, run: () => {
+        // [Z-ACBASS] (3.266.0, S702) "Bass [Acoustic]": the detail is part of the word a question asks about ("acoustic bass", Q029) – used by it
+        if (ruleOn('S702') && ruleOn('S005') && ms.length === 1 && QUESTION_RULES.some((q) => q.default && qOn(q) && q.base === norm(joinDetail(ms[0], b)))) consumed.add(ms[0]);
+        return out(['instrument'], { primaryCands: instrumentCandidates(b, ms), fallback: true });
+      } },
     };
     return ROLE_RULE_DATA.map((r) => {
       const k = code[r.id] || {};
@@ -8879,8 +8890,12 @@
    * [Z-QGTR] (3.97.0) The question answered with its own word ("guitar" for "Guitar"): by this question's id ((review) a row whose
    * role became another question's word is asked again).
    */
-  const keptBase = (row, q) => !!q && row.baseKept === q.id && norm(row.primaryText) === q.base;
-  const questionAsks = (q, row) => norm(row.primaryText) === q.base || (!!q.preset && questionOptions(q).some((o) => norm(o) === norm(row.primaryText)));
+  /** [Z-ACBASS] (3.266.0, S702) A question switched on: its own rule – one with an instrument of its own while unanswered (`default`) with S702 too. */
+  const qOn = (q) => ruleOn(q.id) && (!q.default || ruleOn('S702'));
+  /** [Z-ACBASS] (3.266.0, S702) The instrument of a question while it is not answered: its `default` ("acoustic bass" → bass), else its word. */
+  const qBase = (q) => norm(q.default || q.base);
+  const keptBase = (row, q) => !!q && row.baseKept === q.id && norm(row.primaryText) === qBase(q);
+  const questionAsks = (q, row) => norm(row.primaryText) === qBase(q) || (!!q.preset && questionOptions(q).some((o) => norm(o) === norm(row.primaryText)));
   /**
    * [Z-BZK] (3.105.0) The choices of a question: as written, or ("children": true) the instrument itself and every kind of it in
    * MusicBrainz's instrument tree ("bouzouki", "irish bouzouki" …) – the written ones while the tree is not there.
@@ -8890,6 +8905,12 @@
    * double bass …, "guitar" before electric guitar … – when MusicBrainz has it as an instrument (an answer set at once – "Horns" – keeps its order).
    */
   function questionOptions(q) {
+    const list = questionOptionsTop(q);
+    // [Z-ACBASS] (3.266.0, S702) the answer the genres suggest first
+    const sug = questionSuggestion(q);
+    return sug ? [sug, ...list.filter((o) => norm(o) !== norm(sug))] : list;
+  }
+  function questionOptionsTop(q) {
     const list = questionOptions0(q);
     if (!q || q.preset || !ruleOn('S240')) return list;
     let top = null;
@@ -8948,9 +8969,34 @@
   /** The question for a row: Discogs gives only the family word, without details other than checkboxes. */
   function questionRuleFor(row) {
     if (!ruleOn('S005') || remainingMods(row).length) return null;
+    const key = norm(row.translatedBase || row.base);
+    // [Z-ACBASS] (3.266.0, S702) "Bass [Acoustic]": the detail and the word together are the word of a question ("acoustic bass", Q029)
+    const flagged = new Set([...(row.flagMods || [])].map(norm));
+    const det = (row.mods || []).filter((m) => !flagged.has(norm(m)));
+    if (ruleOn('S702') && det.length === 1) {
+      const both = norm(joinDetail(det[0], key));
+      const q2 = QUESTION_RULES.find((q) => q.default && qOn(q) && q.base === both);
+      if (q2) return q2;
+    }
     // [3.21.2] a translation asks like its English term ("bajo", "basse" like "Bass")
-    return QUESTION_RULES.find((q) => ruleOn(q.id) && norm(row.translatedBase || row.base) === q.base) || null;
+    return QUESTION_RULES.find((q) => qOn(q) && key === q.base) || null;
   }
+  /**
+   * [Z-ACBASS] (3.266.0, S702) The answer the genres of the release suggest for a question (its `suggest`: answer → words; `suggestElse`
+   * otherwise): the genres and styles of Discogs and the tags of Bandcamp, of the release and its supplement, each word whole ("spiritual jazz"
+   * is jazz, "neoclassical" is not classical). None without genres (a text, YouTube) or with the rule off.
+   */
+  function questionSuggestion(q) {
+    if (!q || !q.suggest || !ruleOn('S702')) return '';
+    const words = new Set(statRels().flatMap((r) => [...(r.genres || []), ...(r.styles || []), ...(r.bcTags || []).map((t) => (t && t.name) || t)])
+      .flatMap((x) => norm(x).split(/[\s,&/-]+/)).filter(Boolean));
+    if (!words.size) return '';
+    for (const [answer, list] of Object.entries(q.suggest)) if ((list || []).some((w) => norm(w).split(' ').every((x) => words.has(x)))) return answer;
+    return q.suggestElse || '';
+  }
+  /** [Z-ACBASS] (S702) The genres named in the tooltip of the suggestion (Discogs' genres and styles, Bandcamp's tags; at most five). */
+  const questionGenres = () => uniq(statRels().flatMap((r) => [...(r.genres || []), ...(r.styles || []), ...(r.bcTags || []).map((t) => (t && t.name) || t)])
+    .map((x) => String(x || '').trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase())).filter(Boolean)).slice(0, 5).join(', ');
 
   // [S010]
   const withoutBy = (t) => (ruleOn('S010') ? String(t || '').replace(/[\s-]+by$/i, '').trim() : String(t || '').trim());
@@ -28374,7 +28420,7 @@
       const iq = !tq && questionRuleFor(r);
       const lt = iq && currentLinkType(r);
       // ((review) an instrument question answered with its own word or one of its answers set at once is no open question)
-      if (lt && primaryRootOf(lt) && questionAsks(iq, r) && !keptBase(r, iq) && !(iq.preset && norm(r.primaryText) !== iq.base)) add('can', 'question', `i:${r.id}`, { row: r, a });
+      if (lt && primaryRootOf(lt) && questionAsks(iq, r) && !keptBase(r, iq) && !(iq.preset && norm(r.primaryText) !== qBase(iq))) add('can', 'question', `i:${r.id}`, { row: r, a });
       if (r.instrGuess && r.instrGuess.chose !== 'misc' && !(norm(r.primaryText) && primaryIsValid(r))) add('must', 'question', `g:${r.id}`, { row: r, a });
       if (dateOrderOpen(r)) add('must', 'question', `do:${r.id}`, { row: r, a }); // [Z-DATEORDER] (3.121.0, S190)
       if (eventPlaceOpen(r)) add('must', 'question', `evp:${r.id}`, { row: r, a }); // [Z-EVENTPLACE] (3.190.0, S334)
@@ -34927,7 +34973,7 @@
     const m = mapRole(p.base, p.mods);
     if (m.rule && m.rule !== 'R096' && !m.fallback) return true;
     // [121b] (3.34.21) a word a question asks about ("keys" of a question of your own: keyboard, synthesizer …)
-    if (ruleOn('S005') && !p.mods.length && QUESTION_RULES.some((q) => ruleOn(q.id) && q.base === norm(p.base))) return true;
+    if (ruleOn('S005') && !p.mods.length && QUESTION_RULES.some((q) => qOn(q) && q.base === norm(p.base))) return true;
     const lt = typesFor('recording').find((l) => norm(l.name) === 'instrument');
     const root = lt ? primaryRootOf(lt) : null;
     // [3.21.2] a translation: the candidates of its English term
@@ -42241,7 +42287,7 @@
     const lt = currentLinkType(r);
     const q = questionRuleFor(r);
     const instr = (x, text = x) => ({ act: 'instr-pick', attr: 'instr', value: x, text });
-    if (q && lt && primaryRootOf(lt) && norm(r.primaryText) === q.base && !keptBase(r, q)) return questionOptions(q).map((x) => instr(x));
+    if (q && lt && primaryRootOf(lt) && norm(r.primaryText) === qBase(q) && !keptBase(r, q)) return questionOptions(q).map((x) => instr(x));
     // [Q013] (3.42.3) an answer set at once: the others to choose at the chip, no open question ("?"); ([Z-QGTR] 3.97.0) also the
     // instrument of the word itself chosen ("guitar" for "Guitar")
     if (q && (q.preset || keptBase(r, q)) && lt && primaryRootOf(lt) && questionAsks(q, r)) return Object.assign(questionOptions(q).filter((x) => norm(x) !== norm(r.primaryText)).map((x) => instr(x)), { preset: true });
@@ -47748,12 +47794,20 @@
     if (row.level === 'skip' || !q || !lt || !primaryRootOf(lt) || !questionAsks(q, row)) return '';
     const pick = (name) => `<button type="button" class="dci-textbtn" data-act="instr-pick" data-instr="${esc(name)}">${esc(name)}</button>`;
     // [Q013] (3.42.3) an answer set at once: the others to choose ("Horns" is set as horn – or as: brass)
-    if ((q.preset && norm(row.primaryText) !== q.base) || keptBase(row, q)) {
+    if ((q.preset && norm(row.primaryText) !== qBase(q)) || keptBase(row, q)) {
       const others = questionOptions(q).filter((o) => norm(o) !== norm(row.primaryText));
       return `<div class="dci-bass-ask" data-question="${q.id}" data-preset="1">${esc(tr('instrAsk.preset', { name: row.base, set: row.primaryText, credit: q.credit }))} ${others.map(pick).join(' · ')}</div>`;
     }
-    return `<div class="dci-bass-ask" data-question="${q.id}">${esc(trSrc('instrAsk.ask', { name: row.base }))} ${questionOptions(q).map(pick).join(' · ')}
-      <span class="dci-sub">${esc(row.translated ? tr('instrAsk.otherwiseTr', { credit: q.credit, word: row.translated }) : tr('instrAsk.otherwise', { credit: q.credit }))}</span></div>`;
+    // [Z-ACBASS] (3.266.0, S702) the answer the genres suggest: first and in yellow; a question with an instrument of its own: "otherwise it stays bass,
+    // credited “acoustic bass”"
+    const sug = questionSuggestion(q);
+    const btn = (name) => (sug && norm(name) === norm(sug)
+      ? `<button type="button" class="dci-textbtn dci-q-sugg" data-act="instr-pick" data-instr="${esc(name)}" data-tip-kind="content" title="${esc(tr('instrAsk.suggTitle', { genres: questionGenres(q) }))}">${esc(name)}</button>`
+      : pick(name));
+    const otherwise = q.default ? tr('instrAsk.otherwiseDef', { inst: q.default, credit: q.credit })
+      : row.translated ? tr('instrAsk.otherwiseTr', { credit: q.credit, word: row.translated }) : tr('instrAsk.otherwise', { credit: q.credit });
+    return `<div class="dci-bass-ask" data-question="${q.id}"${sug ? ` data-sugg="${esc(sug)}"` : ''}>${esc(trSrc('instrAsk.ask', { name: row.base }))} ${questionOptions(q).map(btn).join(' · ')}
+      <span class="dci-sub">${esc(otherwise)}</span></div>`;
   }
 
   /**
@@ -47889,7 +47943,7 @@
     }
     // [Z-QGTR] (3.97.0) the answer is the instrument of the word itself ("guitar" for "Guitar"): the question is answered
     const q = questionRuleFor(row);
-    row.baseKept = q && norm(name) === q.base ? q.id : null;
+    row.baseKept = q && norm(name) === qBase(q) ? q.id : null;
     refreshRowDetails(row);
     log('info', 'instrPicked', { name: (artist && (artist.mbName || artist.name)) || '', instrument: name, credit: row.roleCredit || '' });
     // [164] (3.37.13) a word one slip off the instrument: said once in the log too
@@ -48129,7 +48183,7 @@
       if (!hasDateInput(row.date) && rowDateSugg(row)) flags.push(['sugg', tr('cl.dateSugg')]);
       flags.forEach(([kind, text]) => parts.push(open(`dci-cl-flag dci-cl-${kind}`, esc(text), tr('cl.openTitle'))));
       // [3.32.3] the questions whole and to click (item 102)
-      if (q && lt && primaryRootOf(lt) && norm(row.primaryText) === q.base && !keptBase(row, q)) parts.push(clineAskHtml('instr', tr('cl.instrAsk', { name: row.base }), questionOptions(q).map((x) => ({ value: x, text: x }))));
+      if (q && lt && primaryRootOf(lt) && norm(row.primaryText) === qBase(q) && !keptBase(row, q)) parts.push(clineAskHtml('instr', tr('cl.instrAsk', { name: row.base }), questionOptions(q).map((x) => ({ value: x, text: x }))));
       if (tq && row.typeAnswer == null) parts.push(clineAskHtml('type', tr('cl.typeAsk'), tq.options.map((o, i) => ({ value: String(i), text: o.label || o.type }))));
       // [Z-ABBR2] (3.102.0, S166; review) an abbreviation of two readings
       if (abbrOpen(row)) parts.push(clineAskHtml('instr', abbrAskText(row), row.abbrAsk.options.map((x) => ({ value: x, text: x }))));
@@ -67704,7 +67758,7 @@
           <div class="dci-msgs" data-el="msgs" aria-live="polite"></div>
           <div class="dci-stick${ruleOn('S543') ? ' dci-stick-gap' : ''}${ruleOn('S565') || ruleOn('S566') ? ' dci-stick-row' : ''}" data-el="stick">
             <div class="dci-manual${ruleOn('S566') ? ' dci-manual-folded' : ''}${ruleOn('S617') ? ' dci-manual-keep' : ''}" data-el="manual" role="group" aria-label="${esc(tr('manual.title'))}" hidden>
-              ${ruleOn('S566') ? `<button type="button" class="dci-manual-open${ruleOn('S617') ? ' dci-me-only' : ''}" data-act="manual-open" aria-expanded="false" title="${esc(tr(ruleOn('S607') ? 'ep.openTitle' : 'manual.openTitle'))}" aria-label="${esc(tr('manual.entry'))}"><span aria-hidden="true">＋</span> <span class="dci-me-word">${esc(tr('manual.entry'))}</span>${mbMarkHtml('dci-me-mb', true)}</button>` : ''}
+              ${ruleOn('S566') ? `<button type="button" class="dci-manual-open${ruleOn('S617') ? ' dci-me-only' : ''}" data-act="manual-open" aria-expanded="false"${ruleOn('S617') ? ' data-tip-kind="content"' : ''} title="${esc(tr(ruleOn('S607') ? 'ep.openTitle' : 'manual.openTitle'))}" aria-label="${esc(tr('manual.entry'))}"><span aria-hidden="true">＋</span> <span class="dci-me-word">${esc(tr('manual.entry'))}</span>${mbMarkHtml('dci-me-mb', true)}</button>` : ''}
               <strong class="dci-manual-title" title="${esc(tr('manual.hint'))}">${esc(tr('manual.title'))}</strong>
               <input type="text" data-f="manual-artist" placeholder="${esc(tr('manual.entityPlaceholder'))}" aria-label="${esc(tr('manual.artistAria'))}" title="${esc(tr('manual.hint'))}">
               <input type="text" data-f="manual-role" list="dci-dl-roles-artist" placeholder="${esc(tr('manual.rolePlaceholder'))}" aria-label="${esc(tr('role.aria'))}">
@@ -75652,6 +75706,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       a.dci-dglink .dci-src-bc + .dci-dglink-ico { color: #4f8794; }
       .dci-src-mb { background: var(--purple); }
       /* [Z-MBLOGO] (3.265.0, S701) the MusicBrainz logo before the name of a link to MusicBrainz (and in "＋ MB"): as high as the text */
+      /* [Z-ACBASS] (3.266.0, S702) the answer of a question the genres suggest: in the yellow of the suggestions */
+      #dci-overlay .dci-bass-ask .dci-q-sugg { background: var(--sugg-bg); box-shadow: inset 0 0 0 1px var(--sugg-line); border-radius: 3px; padding: 0 4px; }
       .dci-mbico { display: inline-block; width: 1.25em; height: 1.25em; margin-right: 0.3em; vertical-align: -0.28em; object-fit: contain; }
       /* [Z-SRCTAG] (3.127.0) the badges of the sources: all the same square, the logo in the middle (Discogs white on black, black in the
          dark theme); a word instead with ⚙ Settings → Appearance → Symbols: Text */
