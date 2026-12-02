@@ -894,8 +894,10 @@ def case_artnav():
 
 def case_artapi3108():
     """Companion 1.17.0 (Credits Importer 3.108.0, Z-CPVA3, Z-CPVA4): the page holds only the cover – the other images of the release come
-    from Discogs's API (one request): "1 / 3"; ›: the API's second image; a click: large in the page (as wide as the tab), › there too;
-    a click beside the image: back to the page. B) (review) the cover switched off while the API is asked: not drawn again by its answer."""
+    from Discogs's API: "1 / 3"; ›: the API's second image; a click: large in the page (as wide as the tab), › there too; a click beside the
+    image: back to the page. B) (review) the cover switched off while the images come: not drawn again by them.
+    [Companion 1.27.0] (Credits Importer 3.264.0, Z-DGAUTH) Discogs' API answers only with an access now: the images come from the importer
+    (which reads the release with the user's access) – the companion asks the API nothing (A, B: no request of the Discogs tab to it)."""
     import base64
     enc = lambda src: '/'.join(base64.b64encode(src.encode()).decode()[i:i + 16] for i in range(0, len(base64.b64encode(src.encode()).decode()), 16)) + '.jpeg'
     url = lambda src: f'https://i.discogs.com/sig{len(src)}/rs:fit/g:sm/q:90/h:600/w:600/{enc(src)}'
@@ -915,6 +917,8 @@ def case_artapi3108():
             b = p.chromium.launch(args=H.LAUNCH_ARGS)
             ctx = H.new_context(b)
             dg, dgerr = H.open_discogs(ctx)
+            asked = []
+            dg.on('request', lambda r: asked.append(r.url) if 'api.discogs.com' in r.url else None)
             dg.wait_for_timeout(1000)
             pg, errs = H.open_mb_edit(ctx)
             pg.wait_for_selector('#dci-open', timeout=20000)
@@ -934,31 +938,28 @@ def case_artapi3108():
             dg.evaluate("document.getElementById('dci-art-big').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
             dg.wait_for_timeout(200)
             gone = dg.evaluate(BIG)
-            print('A)', n2, b1, b2, gone, '| Fehler:', errs, dgerr)
+            print('A)', n2, b1, b2, gone, '| API vom Discogs-Tab:', asked, '| Fehler:', errs, dgerr)
             results.append(n2 == ['2 / 3', API[0]] and b1 and b1[0] == API[0] and b1[1] == '2 / 3' and abs(b1[2] - b1[3]) <= 20
-                           and b2 and b2[0] == API[1] and b2[1] == '3 / 3' and gone is None and not _real_errs(errs) and not _real_errs(dgerr))
+                           and b2 and b2[0] == API[1] and b2[1] == '3 / 3' and gone is None and not asked and not _real_errs(errs) and not _real_errs(dgerr))
             ctx.close()
-            # B) (review) the cover switched off while Discogs's API is still asked: the answer does not bring the box back
+            # B) (review) the cover switched off while the images still come ([1.27.0] a new list from the importer): no box again
             ctx = H.new_context(b)
-            held = []
             dg, dgerr = H.open_discogs(ctx)
-            # (only the Discogs page's own requests held: the import reads the API too)
-            dg.route('https://api.discogs.com/releases/**', lambda route: held.append(route))
+            asked = []
+            dg.on('request', lambda r: asked.append(r.url) if 'api.discogs.com' in r.url else None)
             dg.wait_for_timeout(1000)
             pg, errs = H.open_mb_edit(ctx)
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "document.querySelector('[data-el=sync]').textContent.includes('connected')", 20)
             H.wait_for(dg, "!!document.getElementById('dci-artwork')", 20)
-            before = len(held)
             H.nav_switch(pg, 'data-dg-artwork'); dg.wait_for_timeout(2500)
             off = dg.evaluate("!!document.getElementById('dci-artwork')")
-            for r in held:
-                r.fallback()
+            H.STORE.set(f'artList:{H.DISCOGS_ID}', {'list': API + [url(f'discogs-database-images/R-{H.DISCOGS_ID}-2222-3.jpeg')], 'ts': 1})
             dg.wait_for_timeout(2000)
             back = dg.evaluate("!!document.getElementById('dci-artwork')")
-            print('B) gefragt:', before, '| aus:', off, '| nach der Antwort:', back, '| Fehler:', errs, dgerr)
-            results.append(before >= 1 and off is False and back is False and not _real_errs(errs) and not _real_errs(dgerr))
+            print('B) aus:', off, '| nach der neuen Liste:', back, '| API vom Discogs-Tab:', asked, '| Fehler:', errs, dgerr)
+            results.append(off is False and back is False and not asked and not _real_errs(errs) and not _real_errs(dgerr))
             b.close()
     finally:
         H.discogs_release = orig

@@ -1221,6 +1221,23 @@ python3 t_start.py              # Starting: from the release editor, from Harmon
                                 #   mediasel: media choice before the import (three media): all = as before, media 2-3 without the release level,
                                 #     "Choose media …", remembered choice preselected, unknown media, cancel / Escape
 
+python3 t_discogs.py            # Discogs access (3.264.0, milestone; Z-DGAUTH, Z-SETDETAILS; S695–S698) – a fake access (H.DG_ACCESS, "TESTONLY…"),
+                                #   an invented user signed in on discogs.com (H.DG_VIEWER); Discogs' API answering 401 without the access (H.DG_API_AUTH),
+                                #   its pages with their data (H.DG_WEB_MODE = 'dsdata')
+                                #   dgpage3264: the pages in the API's form (Node): release (the same dashboard release as from the API), artist, label;
+                                #     nothing of the user signed in; another page: null
+                                #   dgorder3264: API with the access; without: the question (no field), "This time public" (page with the login), "Cancel"
+                                #     (error with "⚙ → Discogs access"), "Always public" (switch), Cloudflare with the login → without it, both → not readable,
+                                #     "Enter access" (⚙ → Source pages, the token field)
+                                #   dgrejected3264: an access Discogs rejects – message, the question "Discogs rejected your access", the page
+                                #   dgsettings3264: ⚙ → Source pages – masked fields, Check, Remove, key and secret, Enter, the pages switch, its terms
+                                #   dgconn3264: ⓘ Connections – the row of Discogs: terms, how to get an access (tooltip, links), ⚙ → Discogs access
+                                #   dggap3264: the release page – "Discogs access needed" for everyone, ✕ 30 days; the pages; 429 named; old failures forgotten
+                                #   dgprofile3264: profiles – the pages switch in them, the access only with the box (warning, off again), import asks
+                                #   dgprivacy3264: the privacy test – the fake access and the invented user never in the log, storage, statistics, console,
+                                #     edit note (the plain release address), exports without the box or requests to other hosts
+                                #   setdetails3264: "▸ Details" in ⚙ → ⓘ MusicBrainz stays open (S698), closes again with S698 off
+
 python3 t_coverart.py           # Text from cover art (3.34.1, item E3; until 3.114 a beta): ⚙ Settings → Sources, the Cover Art Archive, Tesseract.js (stand-in)
                                 #   ocrpipe3144: 3.144.0 (Z-PIPE, S243): "|" / "¦" at the edge of a line taken out, the series recognized; off: as read
                                 #   bcimages3141: 3.141.0 (Z-BCIMAGES, Z-SUPPICONS; S237): "Load Bandcamp images (…)" – the cover and the vinyl's photo, not ticked;

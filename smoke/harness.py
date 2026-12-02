@@ -3,6 +3,7 @@
 The userscript manager's shared storage (GM_*) is replaced by a small local HTTP server, so the
 companion script on several pages shares its values as it does in Tampermonkey.
 """
+import html as _html
 import json
 import os
 import re
@@ -318,6 +319,24 @@ REL_TITLE = 'Testalbum'
 
 # Answers of the Discogs API for a test: path ("/artists/3030") → JSON (None: 404)
 DG_API = {}
+# [3.264.0] (Z-DGAUTH) a clearly fake Discogs access, kept in the manager's storage of every page with the storage shim (companion):
+# the old Discogs cases read the API with it, as the script does now. None: no access. Never a real one (tools/review_checks.py privacy).
+DG_ACCESS = {'token': 'TESTONLYfakeDiscogsToken0000'}
+DG_ACCESS_KEY = 'dci-discogs-access'
+# the API as Discogs answers since December 2026 ('auth': 401 without the access above – a wrong one 401 too); None: as before
+DG_API_AUTH = None
+# what the API was asked: (path, Authorization header or None); a status for a path (429, 503 …)
+DG_API_CALLS = []
+DG_API_STATUS = {}
+# the pages of discogs.com: 'dsdata' – the release (discogs_release / DG_WEB_RELEASES), artists and labels (DG_API) with their data in
+# <script id="dsdata"> as Discogs' pages have them; None: the page without it (as before). DG_WEB_BLOCK: {'login', 'anon'} answered as a
+# page of Cloudflare (403) – with the browser's cookies, without them; DG_WEB_CALLS: (path, anonymous)
+DG_WEB_MODE = None
+DG_WEB_BLOCK = set()
+DG_WEB_CALLS = []
+DG_WEB_RELEASES = {}
+# an invented user signed in on discogs.com: in the page's data as Discogs has it (viewer, collection) – never taken by the script
+DG_VIEWER = 'zzInventedDiscogsUser42'
 # Bandcamp for a test: page URL ("https://band.bandcamp.com/album/x") → HTML; band page URL → (MB gid, MB name)
 BC_PAGES = {}
 BC_ARTISTS = {}
@@ -407,9 +426,12 @@ def bc_html(data, url, about_cut=None, credits_cut=None, released='January 1, 20
 
 
 # GM_xmlhttpRequest as a userscript manager gives it (with fetch); the calls are recorded in window.__gmXhr
-GM_XHR_SHIM = """window.__gmXhr = [];
-window.GM_xmlhttpRequest = (d) => { if (/mb-vibecode-credits-importer-instruments\.json/.test(d.url)) window.__gmTree = (window.__gmTree || 0) + 1; else window.__gmXhr.push(d.url);
-  fetch(d.url).then((r) => (d.responseType === 'blob' ? r.blob().then((b) => d.onload({ status: r.status, response: b }))
+GM_XHR_SHIM = """window.__gmXhr = []; window.__gmDg = [];
+window.GM_xmlhttpRequest = (d) => { if (/mb-vibecode-credits-importer-instruments\.json/.test(d.url)) window.__gmTree = (window.__gmTree || 0) + 1;
+  else if (/^https:\/\/(?:api|www)\.discogs\.com\//.test(d.url)) window.__gmDg.push({ url: d.url, anonymous: !!d.anonymous, auth: !!(d.headers && d.headers.Authorization) });
+  else window.__gmXhr.push(d.url);
+  const h = { ...(d.headers || {}), ...(d.anonymous ? { 'x-test-anonymous': '1' } : {}) };
+  fetch(d.url, { headers: h, credentials: 'omit' }).then((r) => (d.responseType === 'blob' ? r.blob().then((b) => d.onload({ status: r.status, response: b }))
     : r.text().then((t) => d.onload({ status: r.status, responseText: t })))).catch(() => d.onerror && d.onerror()); };"""
 
 
@@ -747,6 +769,152 @@ def discogs_page():
             f'<div class="gallery"><a href="/release/{DISCOGS_ID}-Test-Band-Testalbum/image/1"><img src="https://i.discogs.com/cover-{DISCOGS_ID}.png" width="40"></a></div>'
             f'<section id="release-tracklist"><table>{rows}</table></section>'
             f'<section id="release-credits"><ul>{lis}</ul><h2>Companies, etc.</h2><ul>{comp}</ul></section></body></html>')
+
+
+def dg_auth_header(acc=None):
+    a = acc or DG_ACCESS or {}
+    return f"Discogs token={a['token']}" if a.get('token') else f"Discogs key={a.get('key')}, secret={a.get('secret')}" if a.get('key') else ''
+
+
+def _snake(name):
+    return re.sub(r'[^A-Z0-9]+', '_', re.sub(r'\s*\((?:p|c)\)$', '', str(name)).upper()).strip('_')
+
+
+def _secs(d):
+    m = re.match(r'^(\d+):(\d{1,2})$', str(d or ''))
+    return int(m.group(1)) * 60 + int(m.group(2)) if m else None
+
+
+def dsdata_of(rel, kind='release', gallery=False, viewer=True):
+    """[3.264.0] (Z-DGPAGE) The data of a page of discogs.com (<script id="dsdata">: Apollo's cache) for a release, an artist or a label
+    of the API's form – as Discogs' pages have it (2026-12): references, LabelRelationship by labelRole, Barcode, ReleaseCredit, Track with
+    TrackCredit and SubTrack, the notes as HTML, the first image (the gallery: all); with what the script must never take (the user signed
+    in, collection, wantlist, listings, marketplace, recommendations)."""
+    d = {}
+    def artist_ref(x):
+        i = int(x.get('id') or 0)
+        if not i:
+            return None
+        key = 'Artist:{"discogsId":%d}' % i
+        d.setdefault(key, {'__typename': 'Artist', 'discogsId': i, 'siteUrl': f'/artist/{i}-x', 'name': x.get('name') or ''})
+        return {'__ref': key}
+    def label_ref(x):
+        i = int(x.get('id') or 0)
+        key = 'Label:{"discogsId":%d}' % i
+        d.setdefault(key, {'__typename': 'Label', 'discogsId': i, 'siteUrl': f'/label/{i}-x', 'name': x.get('name') or ''})
+        return {'__ref': key}
+    def credit(x, typ):
+        return {'__typename': typ, 'displayName': x.get('name') or '', 'artist': artist_ref(x), 'nameVariation': x.get('anv') or None,
+                'creditRole': x.get('role') or '', **({'applicableTracks': x.get('tracks') or None} if typ == 'ReleaseCredit' else {})}
+    def html_of(text):
+        t = _html.escape(str(text or ''), quote=False)
+        t = re.sub(r'\[a=([^\]]+)\]', lambda m: f'<a href="https://www.discogs.com/artist/1-{m.group(1).replace(" ", "-")}"  target="_blank">{m.group(1)}</a>', t)
+        return t.replace('\n', '<br>')
+    if viewer:
+        d['ROOT_QUERY'] = {'__typename': 'Query', 'viewer': {'__ref': 'User:{"id":"VXNlcjox"}'}}
+        d['User:{"id":"VXNlcjox"}'] = {'__typename': 'User', 'id': 'VXNlcjox', 'username': DG_VIEWER, 'avatarUrl': f'https://i.discogs.com/avatar/{DG_VIEWER}.jpg'}
+    else:
+        d['ROOT_QUERY'] = {'__typename': 'Query', 'viewer': None}
+    if kind == 'release':
+        rid = int(rel['id'])
+        n = [0]
+        def track(t, sub=False):
+            n[0] += 1
+            key = ('SubTrack' if sub else 'Track') + ':{"id":"T%d-%d"}' % (rid, n[0])
+            typ = {'heading': 'HEADING', 'index': 'INDEX'}.get(t.get('type_'), 'TRACK')
+            x = {'__typename': 'SubTrack' if sub else 'Track', 'id': 'T%d-%d' % (rid, n[0]), 'title': t.get('title') or '',
+                 'position': t.get('position') or None, 'durationInSeconds': _secs(t.get('duration')), 'primaryArtists': [],
+                 'trackCredits': [credit(c, 'TrackCredit') for c in t.get('extraartists') or []]}
+            if not sub:
+                x['trackType'] = typ
+                x['subTracks'] = [track(st, True) for st in t.get('sub_tracks') or []] or None
+            d[key] = x
+            return {'__ref': key}
+        images = [im.get('uri') for im in rel.get('images') or [] if im.get('uri')]
+        img_refs = []
+        for k, u in enumerate(images if gallery else images[:1]):
+            info = 'ImageInfo:{"sourceUrl":"%s"}' % u
+            d[info] = {'__typename': 'ImageInfo', 'sourceUrl': u, 'webpUrl': u, 'width': 600, 'height': 600}
+            ik = 'Image:{"id":"SW1hZ2U6%d"}' % (k + 1)
+            d[ik] = {'__typename': 'Image', 'id': 'SW1hZ2U6%d' % (k + 1), 'nsfw': False, 'fullsize': {'__ref': info}, 'tiny': {'__ref': info}, 'thumbnail': {'__ref': info}}
+            img_refs.append({'__typename': 'ImagesEdge', 'node': {'__ref': ik}})
+        labels = ([{'__typename': 'LabelRelationship', 'catalogNumber': l.get('catno') or None, 'labelRole': 'LABEL', 'displayName': l.get('name'), 'label': label_ref(l)} for l in rel.get('labels') or []]
+                  + [{'__typename': 'LabelRelationship', 'catalogNumber': l.get('catno') or None, 'labelRole': 'SERIES', 'displayName': l.get('name'), 'label': label_ref(l)} for l in rel.get('series') or []]
+                  + [{'__typename': 'LabelRelationship', 'catalogNumber': c.get('catno') or None, 'labelRole': _snake(c.get('entity_type_name')), 'displayName': c.get('name'), 'label': label_ref(c)}
+                     for c in rel.get('companies') or []])
+        key = 'Release:{"discogsId":%d}' % rid
+        d['Release:{"discogsId":99999999}'] = {'__typename': 'Release', 'discogsId': 99999999, 'title': 'Another release (recommended)', 'siteUrl': '/release/99999999-x'}
+        d[key] = {
+            '__typename': 'Release', 'discogsId': rid, 'title': rel.get('title') or '', 'blockedFromSale': False,
+            'formats': [{'__typename': 'Format', 'name': f.get('name'), 'quantity': str(f.get('qty') or '1'), 'description': f.get('descriptions') or [], 'text': f.get('text') or None}
+                        for f in rel.get('formats') or []],
+            'listings({"first":0})': {'__typename': 'ListingsConnection', 'totalCount': 3}, 'lowestForSalePrice': {'amount': 12.5, 'currency': 'EUR'},
+            'statistics': {'have': 10, 'want': 4}, 'dataQuality': 'CORRECT', 'visibility': 'PUBLIC',
+            'siteUrl': f'/release/{rid}-Test-Band-Testalbum', 'country': rel.get('country') or '', 'released': str(rel.get('released') or rel.get('year') or ''),
+            ('images({"first":2000})' if gallery else 'images({"first":1})'): {'__typename': 'ImagesConnection', 'edges': img_refs, 'totalCount': len(images)},
+            'labels': labels,
+            'collectionItems({"first":1})': {'edges': [{'node': {'notes': f'private note of {DG_VIEWER}', 'folder': 'Uncategorized'}}]} if viewer else {'edges': []},
+            'inWantlist': viewer, 'myListings({"first":0})': {'totalCount': 0},
+            'masterRelease': None,
+            'barcodes': [{'__typename': 'Barcode', 'type': _snake(x.get('type')) if _snake(x.get('type')) != 'MATRIX_RUNOUT' else 'MATRIX_RUNOUT', 'description': x.get('description') or None, 'value': x.get('value') or ''}
+                         for x in rel.get('identifiers') or []],
+            'contributors': [{'username': DG_VIEWER}] if viewer else [],
+            'releaseCredits': [credit(c, 'ReleaseCredit') for c in rel.get('extraartists') or []],
+            'primaryArtists': [{'__typename': 'PrimaryArtist', 'displayName': a.get('name'), 'artist': artist_ref(a), 'nameVariation': a.get('anv') or None, 'joiningText': a.get('join') or ''}
+                               for a in rel.get('artists') or []],
+            'genres': rel.get('genres') or [], 'styles': rel.get('styles') or [],
+            'notes': {'__typename': 'DiscogsMarkup', 'html({"allowUserAts":false,"allowUsers":false})': html_of(rel.get('notes'))},
+            'tracks': [track(t) for t in rel.get('tracklist') or []],
+            'marketplaceListings': [], 'videos': [], 'lists({"first":20})': {'totalCount': 0},
+            'recommendations({"first":10})': {'edges': [{'node': {'__ref': 'Release:{"discogsId":99999999}'}}]},
+            'reviews:{}': {'edges': [{'node': {'author': DG_VIEWER, 'text': 'great'}}]} if viewer else {'edges': []},
+        }
+        d['ROOT_QUERY'][f'release({{"discogsId":{rid}}})'] = {'__ref': key}
+    elif kind == 'artist':
+        i = int(rel['id'])
+        key = 'Artist:{"discogsId":%d}' % i
+        members = [{'__typename': 'GroupMember', 'artist': artist_ref(m), 'isActive': m.get('active', True)} for m in rel.get('members') or []]
+        aliases = [artist_ref(a) for a in rel.get('aliases') or []]
+        d[key] = {'__typename': 'Artist', 'discogsId': i, 'name': rel.get('name') or '', 'siteUrl': f'/artist/{i}-x', 'realName': rel.get('realname') or None,
+                  'profile': {'__typename': 'DiscogsMarkup', 'html': html_of(rel.get('profile'))}, 'urls': rel.get('urls') or [],
+                  'groups': [{'__typename': 'Group', 'discogsId': g['id'], 'isActive': g.get('active', True), 'name': g.get('name'), 'siteUrl': f"/artist/{g['id']}-x"} for g in rel.get('groups') or []],
+                  'members': members, 'aliases': aliases, 'nameVariations': rel.get('namevariations') or [],
+                  'listings({"last":0})': {'totalCount': 0}, 'videos': []}
+    else:
+        i = int(rel['id'])
+        key = 'Label:{"discogsId":%d}' % i
+        parent = rel.get('parent_label')
+        d[key] = {'__typename': 'Label', 'discogsId': i, 'name': rel.get('name') or '', 'profile': {'__typename': 'DiscogsMarkup', 'html': html_of(rel.get('profile'))},
+                  'contactInfo': {'__typename': 'DiscogsMarkup', 'html': html_of(rel.get('contact_info'))}, 'urls': rel.get('urls') or [],
+                  'parentLabel': None, 'subLabels': [], 'siteUrl': f'/label/{i}-x'}
+        if parent:
+            pk = 'Label:{"discogsId":%d}' % int(parent['id'])
+            d[pk] = {'__typename': 'Label', 'discogsId': int(parent['id']), 'name': ''}  # (the page has its reference only)
+            d[key]['parentLabel'] = {'__ref': pk}
+    return d
+
+
+def dsdata_page(data, title='Discogs'):
+    """A page of discogs.com with its data (as Discogs writes it: one script of JSON, "<" escaped)."""
+    js = json.dumps({'data': data}, ensure_ascii=False).replace('<', '\\u003c')
+    return (f'<!doctype html><html><head><meta charset="utf-8"><title>{_html.escape(title)}</title></head><body><div id="app"></div>'
+            f'<script id="dsdata" type="application/json">{js}</script></body></html>')
+
+
+def dg_web_page(path):
+    """[3.264.0] The page of discogs.com for a path (DG_WEB_MODE 'dsdata'): a release (with its gallery), an artist, a label; None: 404."""
+    m = re.match(r'^/release/(\d+)(?:-[^/]*)?(/image/[^/]+)?/?$', path)
+    if m:
+        rid = int(m.group(1))
+        rel = DG_WEB_RELEASES.get(rid) or (discogs_release() if rid == DISCOGS_ID else DG_API.get(f'/releases/{rid}'))
+        return dsdata_page(dsdata_of(rel, 'release', gallery=bool(m.group(2))), rel.get('title') or '') if rel else None
+    m = re.match(r'^/(artist|label)/(\d+)', path)
+    if m:
+        x = DG_API.get(f'/{m.group(1)}s/{m.group(2)}')
+        if x is None:
+            x = {'id': int(m.group(2)), 'name': 'x', 'aliases': [], 'members': [], 'groups': []} if m.group(1) == 'artist' else None
+        return dsdata_page(dsdata_of(x, m.group(1))) if x else None
+    return None
 
 
 # --- Pages ---------------------------------------------------------------------------------------
@@ -1116,6 +1284,13 @@ def install_routes(ctx):
 
     def dg_api(route):
         p = urllib.parse.urlparse(route.request.url).path
+        auth = route.request.headers.get('authorization')
+        DG_API_CALLS.append((p, auth))
+        # [3.264.0] (Z-DGAUTH) as Discogs since December 2026: only with the (fake) access
+        if DG_API_AUTH == 'auth' and auth != dg_auth_header():
+            return json_route(route, {'message': 'You must authenticate to access this resource.'}, status=401)
+        if p in DG_API_STATUS:
+            return json_route(route, {'message': 'status of the test'}, status=DG_API_STATUS[p])
         # a test's own answers (path → JSON, None: 404)
         if p in DG_API:
             return json_route(route, DG_API[p])
@@ -1128,6 +1303,17 @@ def install_routes(ctx):
 
     def dg_web(route):
         p = urllib.parse.urlparse(route.request.url).path
+        cors = {'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*'}
+        if DG_WEB_MODE == 'dsdata':
+            anon = route.request.headers.get('x-test-anonymous') == '1'
+            DG_WEB_CALLS.append((p, anon))
+            if ('anon' if anon else 'login') in DG_WEB_BLOCK:
+                return route.fulfill(status=403, body='<!doctype html><html><head><title>Just a moment...</title></head><body>Cloudflare</body></html>',
+                                     content_type='text/html', headers=cors)
+            page = dg_web_page(p)
+            if page is None:
+                return route.fulfill(status=404, body='<!doctype html><html><body>404</body></html>', content_type='text/html', headers=cors)
+            return route.fulfill(body=page, content_type='text/html', headers=cors)
         if p.startswith(f'/release/{DISCOGS_ID}'):
             return route.fulfill(body=discogs_page(), content_type='text/html')
         return route.fulfill(body='<!doctype html><html><body><h1>Discogs</h1></body></html>', content_type='text/html')
@@ -1450,6 +1636,9 @@ def open_mb_edit(ctx, companion=True, gm_xhr=False, view='full'):
         pg.evaluate(RULES_PRESET, RULES_OFF)
     if companion:
         with_companion(pg)
+        # [3.264.0] (Z-DGAUTH) the (fake) Discogs access of the user, in the manager's storage
+        if DG_ACCESS and DG_ACCESS_KEY not in STORE.data:
+            STORE.set(DG_ACCESS_KEY, json.dumps(DG_ACCESS))
     if gm_xhr:
         pg.add_script_tag(content=GM_XHR_SHIM)
     # [3.77.0] (Z-FLK) the files of reading and mapping: no transitions or animations (nothing to wait for); UI files keep them

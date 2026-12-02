@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-02 | 3.262.0 – 3.263.0 | – |
+| 2026-12-02 | 3.262.0 – 3.264.0 | 1.27.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
@@ -75,6 +75,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-02 | Import 3.264.0 · Companion 1.27.0 | Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages |
 | 2026-12-01 | Import 3.260.0 | Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help” |
 | 2026-12-01 | Import 3.257.0 | Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks |
 | 2026-11-29 | Import 3.244.0 | Focus on the entries (F); “＋ Entry” and the pools in a column at the right of a wide window (⇥) |
@@ -177,6 +178,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-02
+
+### Import 3.264.0 · COMPANION 1.27.0
+
+**Milestone: Discogs with your own access – since December 2026 Discogs' API answers only with one.**
+
+- **Discogs access** (rule S695): ⚙ Settings → Source pages takes your own token, or the key and secret of an application of yours (recommended). Kept by your userscript manager, sent only to api.discogs.com – never into an export, the log, the statistics or an edit note; the fields masked, "Save" checks it, "Check", "Remove". ⓘ Connections: Discogs' terms of service and how to get an access, with the links.
+- **The order**: the API with your access; without one, only when you allow it, the pages of discogs.com – with your login there first, then without (rule S696). An import without an access asks once: "Enter access", "This time public", "Always public" (both not recommended – Discogs' terms forbid reading its pages automatically), "Cancel". The log says where the data came from. An access Discogs rejects is said, then as without one.
+- **The pages in the API's form** (rule S696): tracks, headings, index tracks, credits, labels, series, companies, identifiers, notes, artists and labels – only the release's, the person's or the label's data, never yours of discogs.com. "Discogs page not readable" when neither try reads it (Cloudflare's page). The labels at the pace of the other requests too.
+- **The release page** (rule S697): without an access a line for everyone, "Discogs access needed", with the link to Discogs' settings for developers (✕: 30 days); why Discogs said no in developer mode; what earlier versions kept of Discogs saying no is forgotten once.
+- **Profiles**: "Read Discogs pages" is a setting of the profiles; the access only with "Export my Discogs access too" (off each time, with its warning) – an import of such a file asks.
+- **▸ Details stays open** (rule S698, collected item Z-SETDETAILS): in ⚙ Settings → MusicBrainz and the developer mode's changes of the tree a click on "▸ Details" opened it only for a moment – now it stays open, also when the settings are drawn anew.
+- **COMPANION 1.27.0**: the images of a Discogs release come from the importer (which reads them with your access) – the companion no longer asks Discogs' API. Install the companion anew for it.
+- **Tests:** smoke/t_discogs.py (dgpage3264, dgorder3264, dgrejected3264, dgsettings3264, dgconn3264, dggap3264, dgprofile3264, dgprivacy3264 – the privacy test: a fake access and an invented user never in the log, storage, statistics, edit note, exports or requests to other hosts –, setdetails3264); `tools/review_checks.py privacy` checks the files for real-looking accesses and where the script uses it; the harness reads the API with a fake access (`DG_ACCESS`), answers as Discogs now (`DG_API_AUTH`) and serves its pages with their data (`DG_WEB_MODE`).
 
 ### Import 3.263.0
 

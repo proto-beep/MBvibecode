@@ -15,7 +15,10 @@ Each check prints what it found and ends with "OK" or "FINDINGS: n"; the last li
   purity       the source adapters and the text recognition use neither the dashboard's state (S.) nor the page nor translations
   sizes        the size of the largest functions and of the state – to see a trend
   docs         the versions agree; storage keys and rule ids of the README exist; README.md names the newest milestones
-  privacy      no personal data in the files and in the authors of the commits (the owner's name and addresses: PRIVATE="a|b")
+  privacy      no personal data in the files and in the authors of the commits (the owner's name and addresses: PRIVATE="a|b");
+               [3.264.0] (Z-DGAUTH) no Discogs access in the files but clearly fake ones of the tests ("TESTONLY…"), and the script
+               keeps the user's access where it belongs: the manager's storage, the Authorization header to api.discogs.com, the export
+               asked for – nowhere else
   rulesoff     which rules the tests switch off, and how often
 """
 import collections
@@ -226,12 +229,47 @@ def check_privacy():
         log = subprocess.run(['git', '-C', ROOT, 'log', '--all', '--format=%B'], capture_output=True, text=True).stdout
         if rx.search(log):
             found.append('a commit message names private data')
+    found += check_secrets()
     who = subprocess.run(['git', '-C', ROOT, 'log', '--all', '--format=%ae|%ce'], capture_output=True, text=True).stdout.split()
     hosts = collections.Counter(x.split('@')[-1] for pair in who for x in pair.split('|') if '@' in x)
     print('  hosts of the addresses of authors and committers:', dict(hosts))
     private = {h: n for h, n in hosts.items() if not h.endswith(('noreply.github.com', 'github.com', 'anthropic.com'))}
     if private:
         found.append(f'commits with an address that is not a no-reply address: {private} (GitHub → Settings → Emails → "Keep my email addresses private")')
+    return found
+
+
+def check_secrets():
+    """[3.264.0] (Z-DGAUTH, S695) A Discogs access in the files must be a fake one of the tests (TESTONLY…); in the script the access is read
+    and written only by DGACCESS (GM_getValue / GM_setValue), its header goes only into requests to the API, its value only into the export
+    the user asks for."""
+    found = []
+    value = re.compile(r'(?:Discogs\s+token=|token=|[\'"]token[\'"]\s*:\s*[\'"]|Discogs\s+key=|[\'"]key[\'"]\s*:\s*[\'"]|secret=|[\'"]secret[\'"]\s*:\s*[\'"])([A-Za-z0-9]{16,})')
+    for p in glob.glob(os.path.join(ROOT, '**', '*'), recursive=True):
+        if not os.path.isfile(p) or '.git' + os.sep in p or p.endswith(('.png', '.pyc', '.jpg', '.jpeg', '.gif', '.webp')):
+            continue
+        try:
+            text = read(p)
+        except UnicodeDecodeError:
+            continue
+        for m in value.finditer(text):
+            if 'TESTONLY' not in m.group(1):
+                found.append(f'{os.path.relpath(p, ROOT)}: something like a Discogs access that is no fake one of the tests ({m.group(0)[:14]}…)')
+    src = read(SCRIPT)
+    code = '\n'.join(l for l in src.splitlines() if not l.strip().startswith(('//', '*', '/*')))
+    uses = lambda word: [l.strip() for l in code.splitlines() if word in l]
+    key_lines = [l for l in uses('DG_ACCESS_KEY') if not l.startswith('const DG_ACCESS_KEY')]
+    if any('GM_getValue(DG_ACCESS_KEY' not in l and 'GM_setValue(DG_ACCESS_KEY' not in l for l in key_lines) or len(key_lines) != 2:
+        found.append(f'DG_ACCESS_KEY used elsewhere than in GM_getValue / GM_setValue: {key_lines}')
+    if code.count("'dci-discogs-access'") != 1:
+        found.append('the key of the Discogs access written out elsewhere in the script')
+    header = uses('DGACCESS.header()')
+    if not header or any('dgHttp(`${API}/' not in l for l in header):
+        found.append(f'the Authorization header of the access outside a request to the API: {header}')
+    exp = uses('DGACCESS.exportValue()')
+    if len(exp) != 1 or 'withAccess ?' not in exp[0]:
+        found.append(f'the value of the access outside the export asked for: {exp}')
+    print('  Discogs access: fake values only, kept by DGACCESS, header only to the API, export only when asked –', 'OK' if not found else f'{len(found)} findings')
     return found
 
 

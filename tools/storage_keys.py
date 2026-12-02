@@ -19,6 +19,8 @@ SCRIPT = os.path.join(ROOT, 'mb-vibecode-credits-importer.user.js')
 BEGIN = '<!-- storage-keys:begin (written by tools/storage_keys.py – do not edit by hand) -->'
 END = '<!-- storage-keys:end -->'
 CALL = re.compile(r"\b(readJson|writeJson|getItem|setItem|removeItem)\(\s*(?:'(localStorage|sessionStorage)',\s*)?(?:'(dci-[a-z0-9:-]+)'|`(dci-[^`]+)`|([A-Z][A-Z0-9_]*_KEY)\b)")
+# [3.264.0] (Z-DGAUTH) a key kept by the userscript manager (GM_getValue / GM_setValue): never in the browser's storage of the page
+GM_CALL = re.compile(r"\bGM_(?:getValue|setValue|deleteValue)\(\s*(?:'(dci-[a-z0-9:-]+)'|([A-Z][A-Z0-9_]*_KEY)\b)")
 STORE_OF_OBJECT = re.compile(r"\b(localStorage|sessionStorage)\.(?:getItem|setItem|removeItem)\(\s*(?:'(dci-[a-z0-9:-]+)'|`(dci-[^`]+)`|([A-Z][A-Z0-9_]*_KEY)\b)")
 
 
@@ -49,6 +51,10 @@ def read_keys(src=None):
         key = lit or (shown(tpl) if tpl else consts.get(const))
         if key:
             add(key, store, const if const in consts else '')
+    for lit, const in GM_CALL.findall(src):
+        key = lit or consts.get(const)
+        if key:
+            add(key, 'userscript manager (GM_setValue)', const if const in consts else '')
     # a constant the code only lists (reset, export): a key too
     for name, key in consts.items():
         add(key, '', name)

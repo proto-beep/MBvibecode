@@ -540,8 +540,11 @@ def case_ocrdiscogs():
        thumbnails), not the image of another release on the page; cards "Discogs r<id> · 1" "from Discogs", ticked; the button off.
     C) The address of another Discogs release typed: its image; the same again refused.
     D) Read: the 600 px images enlarged ×3 (1800 × 1800) with the warning; imported, the source names
-       "images of Discogs release https://www.discogs.com/release/<id>"."""
+       "images of Discogs release https://www.discogs.com/release/<id>".
+    [3.264.0] (Z-DGAUTH) Discogs' pages are read only with the user's leave now (S695, S696; case dgimages3131 and t_discogs.py): this case
+    keeps the reading of the page's images as until 3.263.0 – the rule S695 off."""
     results = []
+    H.RULES_OFF = list(H.RULES_OFF or []) + ['S695']
     rel = H.DISCOGS_ID
     page = ('<html><body><img src="%s"><img src="%s"><img src="%s"><img src="%s"><a><img src="%s"></a></body></html>'
             % (discogs_image(rel, 1, 150), discogs_image(rel, 1, 600), discogs_image(rel, 2, 600), discogs_image(rel, 2, 150), discogs_image(999, 1, 600)))
@@ -616,7 +619,8 @@ def case_dgimages3131():
     """Credits Importer 3.131.0 (collected items Z-DGIMAGES, Z-SUPPALL): "Load Discogs images" takes all images from Discogs's API (as the
     companion does), at their size there – the page of the release not read; and "＋ Supplement" offers the images too.
     A) Discogs's API gives three images (1200 px): three cards "Discogs r<id> · 1 … 3", no request for the release's page.
-    B) An API without images: the page as before (its two images).
+    B) An API without images: the page as before (its two images). [3.264.0] (Z-DGAUTH, S695, S696) the API without an access gives no
+       addresses of images: with "Read Discogs pages" on, the page of the release and its gallery (the page has the first image only).
     C) "＋ Supplement": "＋ 🖼️ Images …" beside "＋ Text …"; a click opens the window of the text from cover art."""
     results = []
     rel = H.DISCOGS_ID
@@ -625,6 +629,10 @@ def case_dgimages3131():
 
     def run(with_images):
         pages = []
+        if not with_images:
+            # ([3.264.0] the pages of discogs.com with their data: the release, its gallery with both images)
+            H.DG_WEB_MODE = 'dsdata'
+            H.DG_WEB_RELEASES[rel] = dict(orig(), images=[{'type': 'primary', 'uri': discogs_image(rel, k, 600)} for k in (1, 2)])
 
         def dgrel():
             d = orig()
@@ -641,11 +649,14 @@ def case_dgimages3131():
             def dg_page(route):
                 pages.append(route.request.url)
                 return route.fulfill(body=page, content_type='text/html', headers={'Access-Control-Allow-Origin': '*'})
-            ctx.route('https://www.discogs.com/release/**', dg_page)
+            if with_images:
+                ctx.route('https://www.discogs.com/release/**', dg_page)
             ctx.route('https://i.discogs.com/**', lambda r: r.fulfill(body=H.png_of(600, 600), content_type='image/png', headers={'Access-Control-Allow-Origin': '*'}))
             pg, errs = H.open_mb_edit(ctx, companion=False)
             pg.on('dialog', lambda d: d.accept())
             pg.wait_for_selector('#dci-open', timeout=20000)
+            if not with_images:
+                pg.evaluate("localStorage.setItem('dci-dg-pages', 'true')")
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             supp = None
@@ -662,7 +673,7 @@ def case_dgimages3131():
             pg.wait_for_timeout(500)
             cards = pg.evaluate("[...document.querySelectorAll('#dci-ocr .dci-ocr-owncard')].map(c => c.querySelector('.dci-ocr-type > span:last-child').textContent.trim())")
             b.close()
-            return cards, list(pages), supp, errs
+            return cards, list(pages) if with_images else [p for p, _ in H.DG_WEB_CALLS], supp, errs
     try:
         cards, pages, supp, errs = run(True)
         print('A)', cards, pages, '\nC)', supp)
@@ -670,7 +681,7 @@ def case_dgimages3131():
         results.append(supp and ['supp-text', '＋ 📄Text …'] in supp and ['ocr-open', '＋ 🖼️Images …'] in supp)
         cards2, pages2, _, _ = run(False)
         print('B)', cards2, pages2)
-        results.append(cards2 == [f'Discogs r{rel} · {k}' for k in (1, 2)] and pages2 == [f'https://www.discogs.com/release/{rel}'])
+        results.append(cards2 == [f'Discogs r{rel} · {k}' for k in (1, 2)] and pages2[-2:] == [f'/release/{rel}', f'/release/{rel}-Test-Band-Testalbum/image/SW1hZ2U61'])
     finally:
         H.discogs_release = orig
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
