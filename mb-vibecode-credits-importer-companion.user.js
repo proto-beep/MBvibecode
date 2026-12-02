@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer Companion
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      1.26.0
+// @version      1.27.0
 // @date         2026-11-03
 // @description  Companion for "MB x Vibecode: Credits Importer": connects the import dashboard with a Discogs, Bandcamp or YouTube tab (e.g. the other half of a split view), loads the release there and highlights where each credit comes from.
 // @description:de Ergänzung zu „MB x Vibecode: Credits Importer“: verbindet das Import-Dashboard mit einem Discogs-, Bandcamp- oder YouTube-Tab (z. B. der anderen Hälfte einer geteilten Ansicht), lädt dort das Release und markiert, woher jeder Credit stammt.
@@ -50,7 +50,7 @@
   // The main script never needs special permissions; only this companion does.
 
   // [1.10.0] sent with each status (the dashboard names an older companion: several imports at once need 1.10.0)
-  const COMPANION_VERSION = '1.26.0';
+  const COMPANION_VERSION = '1.27.0';
   const HEARTBEAT_MS = 2000;
   const STALE_MS = 7000;
   // [1.8.2] how long the status of an edit or release page in a background tab counts as alive without a new beat;
@@ -263,6 +263,8 @@
         if (COMP_LANGS.includes(msg.lang) && GM_getValue('lang') !== msg.lang) GM_setValue('lang', msg.lang);
         if (typeof msg.hiRes === 'boolean' && GM_getValue('bcHiRes') !== msg.hiRes) GM_setValue('bcHiRes', msg.hiRes);
         keepPerRelease(map, key);
+        // [1.27.0] (Credits Importer 3.264.0, Z-DGAUTH) the release's images read by the importer, for its Discogs tabs
+        if (siteOf(map) === 'discogs' && Array.isArray(msg.images)) keepArtList(msg.releaseId, msg.images);
         beatSite = siteOf(map);
         beatRel = String(map.releaseId || '');
         beatWiki = (Array.isArray(map.wiki) ? map.wiki : []).map((w) => String(w.releaseId || '')).filter(Boolean);
@@ -873,25 +875,51 @@
   }
 
   /**
-   * [1.17.0] (Credits Importer 3.108.0, Z-CPVA3) The release's images from Discogs's API (its page holds only the first; the others come
-   * when its gallery is opened): asked once per release (one request), their addresses first in the list. Not reachable: the page's.
+   * [1.17.0] (Credits Importer 3.108.0, Z-CPVA3) The release's images (its page holds only the first; the others come when its gallery
+   * is opened): their addresses first in the list. [1.27.0] (Credits Importer 3.264.0, Z-DGAUTH) from the importer, which reads them with
+   * the user's access (Discogs' API answers 401 without one since December 2026, so the companion asks it no more): kept per release
+   * ('artList:<id>'), the box drawn again when they come. None: the page's as before.
    */
-  const ART_API = { id: '', list: null, loading: false };
+  const ART_API = { id: '', list: null, loading: false, listening: '' };
   function artApiLoad(rid, done) {
-    if (!rid || ART_API.loading || (ART_API.id === rid && ART_API.list)) return;
-    ART_API.loading = true;
-    ART_API.id = rid;
-    fetch(`https://api.discogs.com/releases/${rid}`, { headers: { Accept: 'application/json' } })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((d) => {
-        ART_API.list = ((d && d.images) || []).map((im) => String((im && (im.uri || im.resource_url)) || '')).filter((u) => /^https:\/\/i\.discogs\.com\//.test(u));
-      })
-      .catch(() => { ART_API.list = []; })
-      .finally(() => {
-        ART_API.loading = false;
-        artCache = null;
-        if (ART_API.list && ART_API.list.length > 1) done();
+    if (!rid) return;
+    const take = (v) => {
+      const list = ((v && Array.isArray(v.list)) ? v.list : []).map(String).filter((u) => /^https:\/\/i\.discogs\.com\//.test(u)).slice(0, 200);
+      if (!list.length) return false;
+      const same = ART_API.id === rid && ART_API.list && ART_API.list.join('\n') === list.join('\n');
+      ART_API.id = rid;
+      ART_API.list = list;
+      artCache = null;
+      return !same;
+    };
+    if (ART_API.id !== rid) {
+      ART_API.id = rid;
+      ART_API.list = null;
+    }
+    let had = false;
+    try {
+      had = take(GM_getValue(`artList:${rid}`));
+    } catch (e) { /* storage not available */ }
+    if (had && ART_API.list.length > 1) setTimeout(done, 0);
+    if (ART_API.listening === rid) return;
+    ART_API.listening = rid;
+    try {
+      GM_addValueChangeListener(`artList:${rid}`, (name, oldValue, newValue) => {
+        if (ART_API.listening === rid && take(newValue) && ART_API.list.length > 1) done();
       });
+    } catch (e) { /* the page's images only */ }
+  }
+  /** [1.27.0] (Z-DGAUTH) The images of a release sent by the importer (status map): kept for its Discogs tabs (the last 20 releases). */
+  function keepArtList(releaseId, images) {
+    const rid = String(releaseId || '');
+    const list = (Array.isArray(images) ? images : []).map(String).filter((u) => /^https:\/\/i\.discogs\.com\//.test(u)).slice(0, 200);
+    if (!/^\d+$/.test(rid) || !list.length) return;
+    const old = GM_getValue(`artList:${rid}`);
+    if (old && Array.isArray(old.list) && old.list.join('\n') === list.join('\n')) return;
+    GM_setValue(`artList:${rid}`, { list, ts: Date.now() });
+    const index = [rid, ...(GM_getValue('artListIndex') || []).filter((x) => x !== rid)];
+    index.slice(20).forEach((x) => GM_deleteValue(`artList:${x}`));
+    GM_setValue('artListIndex', index.slice(0, 20));
   }
   let artCache = null;
   function artworkList() {
@@ -1396,7 +1424,7 @@
     }
     box.dataset.labels = JSON.stringify(labels);
     const img = box.querySelector('img');
-    // [1.17.0] (Z-CPVA3) the release's images from Discogs's API (once): the box drawn again with them
+    // [1.17.0] (Z-CPVA3) the release's images ([1.27.0] from the importer): the box drawn again with them
     artApiLoad((location.pathname.match(/\/release\/(\d+)/) || [])[1] || '', () => {
       // ((review) the box switched off or gone while the API was asked: not drawn again
       if (document.getElementById('dci-artwork')) renderArtwork(map);

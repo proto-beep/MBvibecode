@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.263.0
+// @version      3.264.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -19,23 +19,26 @@
 // @match        *://*.musicbrainz.org/label/*/edit*
 // @match        https://harmony.pulsewidth.org.uk/release/actions*
 // @grant        GM_xmlhttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
 // @grant        GM_openInTab
 // @grant        GM_getResourceText
 // @grant        GM.getResourceUrl
 // @grant        unsafeWindow
 // @connect      bandcamp.com
+// @connect      discogs.com
 // @connect      youtube.com
 // @connect      raw.githubusercontent.com
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.263.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.263.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.264.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.264.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
 
-/* global GM_getResourceText */
+/* global GM_getResourceText, GM_getValue, GM_setValue */
 (function () {
   'use strict';
 
@@ -43,7 +46,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.263.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.264.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1238,6 +1241,105 @@
       "err.discogsLimit": "Discogs rate limit reached. Please wait a minute and try again.",
       "err.discogsMissing": "Discogs release {id} does not exist.",
       "err.discogsHttp": "The Discogs API responded with HTTP {status}.",
+      "err.discogsNeedAccess": "Discogs needs an access: enter your token, or key and secret, in ⚙ Settings → Source pages – or allow reading its pages there.",
+      "err.discogsRejected": "Discogs rejected your access – check it in ⚙ Settings → Source pages.",
+      "err.discogsPage": "Discogs page not readable ({url}, HTTP {status}).",
+      "busy.discogsPages": "Reading the pages of discogs.com …",
+      "log.dgVia": "Discogs ({what}): {how}",
+      "log.dgRejected": "Discogs rejected your access – check it in ⚙ Settings → Source pages. Read as without an access.",
+      "log.dgAsk.settings": "Discogs access: “Enter access” – ⚙ Settings → Source pages opened, the import stopped.",
+      "log.dgAsk.once": "Discogs access: “This time public” – the pages of discogs.com read for this import.",
+      "log.dgAsk.always": "Discogs access: “Always public” – the pages of discogs.com read from now on.",
+      "log.dgAsk.cancel": "Discogs access: cancelled – nothing read from Discogs.",
+      "log.dgAccessSaved": "Discogs access saved ({kind}).",
+      "log.dgAccessRemoved": "Discogs access removed.",
+      "log.dgAccessOk": "Discogs access checked: Discogs accepts it.",
+      "log.dgAccessNo": "Discogs access checked: not accepted (HTTP {status}).",
+      "log.dgAccessImported": "Discogs access taken over from {file}.",
+      "log.profilesExportedAccess": "{n} profiles exported with your Discogs access: {file}",
+      "dgKind.releases": "release",
+      "dgKind.artists": "artists",
+      "dgKind.labels": "labels",
+      "dgVia.api": "read through its API with your access.",
+      "dgVia.apiOpen": "read through its API (without an access).",
+      "dgVia.page": "read from its pages on discogs.com (with your login there, if any).",
+      "dgVia.pageAnon": "read from its pages on discogs.com (without a login).",
+      "msg.dgRejected": "Discogs rejected your access.",
+      "msg.dgRejectedGo": "Check it",
+      "dgAsk.title": "Discogs needs an access",
+      "dgAsk.titleRejected": "Discogs rejected your access",
+      "dgAsk.why": "Since December 2026 Discogs’ API gives its data only with an access: a token, or the key and secret of an application, from your Discogs account.",
+      "dgAsk.whyRejected": "Discogs did not accept the access entered in ⚙ Settings → Source pages (wrong, or no longer valid).",
+      "dgAsk.where": "Enter it in ⚙ Settings → Source pages. It stays in your userscript manager and goes only to api.discogs.com.",
+      "dgAsk.pages": "Without it the script can read the pages of discogs.com instead – but Discogs’ terms of service forbid reading them automatically. Not recommended.",
+      "dgAsk.howLink": "How to get an access (Discogs → Settings → Developers)",
+      "dgAsk.termsLink": "Discogs’ terms of service",
+      "dgAsk.enter": "Enter access",
+      "dgAsk.once": "This time public (not recommended)",
+      "dgAsk.onceTitle": "Reads the pages of discogs.com for this import only – first with your login there, then without.",
+      "dgAsk.always": "Always public (not recommended)",
+      "dgAsk.alwaysTitle": "Switches on “Read Discogs pages” in ⚙ Settings → Source pages: the pages are read whenever there is no access.",
+      "settings.h.dgAccess": "Discogs access",
+      "settings.h.dgComp": "Companion",
+      "settings.dgIntro": "Discogs’ API answers only with an access (since December 2026): your own token, or the consumer key and secret of an application of yours. It is kept by your userscript manager and sent only to api.discogs.com – never into an export, the log, the statistics or an edit note.",
+      "settings.dgStateLabel": "Access",
+      "settings.dgState.none": "None entered.",
+      "settings.dgState.token": "Token entered (hidden).",
+      "settings.dgState.key": "Key and secret entered (hidden).",
+      "settings.dgState.rejected": "Discogs rejected it on this page.",
+      "settings.dgCheck.ok": "Checked {time}: Discogs accepts it.",
+      "settings.dgCheck.no": "Checked {time}: Discogs rejected it (HTTP {status}).",
+      "settings.dgCheck.err": "Checked {time}: no clear answer from Discogs (HTTP {status}).",
+      "settings.dgTemp": "Your userscript manager gives the script no storage: the access holds for this page only.",
+      "settings.dgToken": "Token",
+      "settings.dgTokenHint": "Discogs → Settings → Developers → “Generate new token”.",
+      "settings.dgKey": "Consumer key",
+      "settings.dgKeyHint": "Recommended: Discogs → Settings → Developers → “Create an Application” – its Consumer Key and Consumer Secret.",
+      "settings.dgSecret": "Consumer secret",
+      "settings.dgSave": "Save",
+      "settings.dgCheckBtn": "Check",
+      "settings.dgCheckTitle": "One request to Discogs with the access: accepted or rejected.",
+      "settings.dgRemove": "Remove",
+      "settings.dgRemoved": "Access removed.",
+      "settings.dgBad": "Neither a token nor a key with its secret (letters and digits only) – nothing saved.",
+      "settings.dgEmpty": "Enter a token, or a key and its secret.",
+      "settings.dgChecking": "Saved – checking with Discogs …",
+      "settings.dgOk": "Discogs accepts it.",
+      "settings.dgNo": "Discogs rejected it (HTTP {status}).",
+      "settings.dgNoAnswer": "No clear answer from Discogs (HTTP {status}) – try “Check” later.",
+      "settings.dgKind.token": "token",
+      "settings.dgKind.key": "key and secret",
+      "settings.dgPages": "Read Discogs pages (not recommended)",
+      "settings.dgPagesTitle": "Without an access (or when Discogs rejects it) the pages of discogs.com are read instead – first with your login there, then without. Discogs’ terms of service forbid reading its pages automatically.",
+      "settings.dgPagesHint": "Off: without an access an import asks first.",
+      "conn.dgTerms": "Discogs’ terms of service forbid reading its pages automatically: the script reads them only when you allow it.",
+      "conn.dgTermsLink": "Terms of service",
+      "conn.dgGuide": "How to get an access",
+      "conn.dgGuideTitle": "1. Sign in on discogs.com.\n\n2. Open Settings → Developers: https://www.discogs.com/settings/developers\n\n3. “Generate new token” – or, recommended, “Create an Application” and take its Consumer Key and Consumer Secret.\n\n4. Enter it in ⚙ Settings → Source pages → Discogs access.\n\nMore: https://www.discogs.com/developers#page:authentication",
+      "conn.dgDevLink": "Discogs: Developers",
+      "conn.dgApiLink": "API: authentication",
+      "conn.dgGo": "⚙ → Discogs access",
+      "gap.dgNeed": "Discogs access needed: Discogs’ API answers only with an access since December 2026. Enter yours in the import dashboard under ⚙ Settings → Source pages.",
+      "gap.dgRejected": "Discogs rejected your access – check it in the import dashboard under ⚙ Settings → Source pages.",
+      "gap.dgNeedHow": "How to get an access",
+      "gap.dgNeedHowTitle": "Discogs → Settings → Developers: “Generate new token”, or “Create an Application” (Consumer Key and Consumer Secret).",
+      "gap.dgNeedClose": "Hide for 30 days",
+      "gap.dgNeedBc": "Discogs needs an access (⚙ Settings → Source pages) – from Bandcamp:",
+      "gapWhy.dgNeedHidden": "Discogs (release {id}) needs an access – its note hidden with ✕ (30 days).",
+      "dgWhy.need": "no access, its pages not allowed",
+      "dgWhy.rejected": "access rejected",
+      "dgWhy.limit": "too many requests, HTTP 429",
+      "dgWhy.server": "server error, HTTP {status}",
+      "dgWhy.page": "page not readable",
+      "dgWhy.http": "HTTP {status}",
+      "dgWhy.missing": "not there, HTTP 404",
+      "profile.exportAccess": "Export my Discogs access too",
+      "profile.exportAccessWarn": "The file then contains your Discogs access – do not pass it on.",
+      "profile.exportedAccess": "{n} profiles saved as {file} – with your Discogs access: do not pass it on.",
+      "profile.importAccessTitle": "Take the Discogs access?",
+      "profile.importAccessText": "The file {file} contains a Discogs access. Take it over? It replaces the one entered here.",
+      "profile.importAccessYes": "Take it",
+      "profile.importAccessNo": "No",
       "err.typesMissing": "MusicBrainz relationship types are not loaded yet. Wait until the editor is fully built and open the dashboard again.",
       "err.releaseMissing": "The release was not found via the MusicBrainz API.",
       "err.treeMissing": "MB.tree is not available, so attributes cannot be set.",
@@ -1788,14 +1890,14 @@
       "conn.group.managers": "Userscript managers",
       "conn.group.links": "Links",
       "conn.X001": "Reads the release, its tracks, works and relationships (web service, relationship editor), searches artists, labels, places and areas, stages relationships in the relationship editor and prefills MusicBrainz’s forms for new entries – it never submits.",
-      "conn.X002": "Reads the linked Discogs release (credits, companies, notes, tracks) and artists’ aliases through Discogs’ API; the companion shows the release page.",
+      "conn.X002": "Reads the linked Discogs release (credits, companies, notes, tracks) and artists’ aliases through Discogs’ API with your access – without one, and only if you allow it, from its pages on discogs.com; the companion shows the release page.",
       "conn.X003": "Reads the linked album page (or track page) and, when switched on, the album’s track pages (credits, “about” text, tracks); the companion shows them. For the text from cover art it reads the album’s images (its cover and the photos of its editions, from bcbits.com).",
       "conn.X004.name": "Pasted text",
       "conn.X004": "A credits text you paste (booklet, liner notes, a list of musicians) – nothing is fetched.",
       "conn.X005": "Adds “Edit relationships with Credits Importer” to Harmony’s “Release Actions”; after “Enter edit & import credits” the relationship editor opens there in a background tab.",
       "conn.X006": "Optional second script on Discogs and Bandcamp: the tab follows the dashboard, status marks, jumps to the source of a credit (through the userscript manager’s shared storage).",
       "conn.X007": "The old name of this script (until 3.3.0): if it still runs beside it, a warning asks to remove it – both would answer every click.",
-      "conn.X008": "Run the script; their functions read Bandcamp pages (GM_xmlhttpRequest) and open background tabs (GM_openInTab).",
+      "conn.X008": "Run the script; their functions read Bandcamp pages and Discogs (GM_xmlhttpRequest), keep your Discogs access (GM_getValue, GM_setValue) and open background tabs (GM_openInTab).",
       "conn.X009.name": "Web profiles (Instagram, SoundCloud, Spotify …)",
       "conn.X009": "Profiles next to names in a text are kept as links: MusicBrainz is asked for an artist with them, “Create …” fills them in – the profiles themselves are never opened.",
       "conn.X010": "Home page, issues and updates of the script (@updateURL); from 3.33.0 also its mapping file and from 3.34.0 its languages file, which the userscript manager loads with the script (@resource) – or the script itself, when the manager did not (raw.githubusercontent.com); from 3.47.0 the global statistics (Statistics → Global, at most once a day); from 3.51.0 the versions of the script, its mapping file and the companion on GitHub (⚙ Settings, the head of each file, at most once a day).",
@@ -3090,7 +3192,7 @@
       "gapWhy.ws": "MusicBrainz's web service did not answer (status {status}).",
       "gapWhy.dgBroken": "the request to Discogs (release {id}) was broken off: {msg}",
       "gapWhy.bcBroken": "the request to Bandcamp ({url}) was broken off: {msg}",
-      "gapWhy.dgFailed": "Discogs (release {id}) said no on {when} – asked again an hour later.",
+      "gapWhy.dgFailed": "Discogs (release {id}) said no on {when} ({why}) – asked again an hour later.",
       "gapWhy.noCredits": "Discogs has no credits for this release (and no Bandcamp page has any).",
       "gapWhy.bcNoCredits": "the Bandcamp page has no credits.",
       "gapWhy.none": "nothing seems to be missing (⚙ Settings → Sources: “also when nothing is missing” shows the line then).",
@@ -3140,6 +3242,7 @@
       "ms.3.244.0": "Focus on the entries (F); “＋ Entry” and the pools in a column at the right of a wide window (⇥)",
       "ms.3.257.0": "Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks",
       "ms.3.260.0": "Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help”",
+      "ms.3.264.0": "Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages",
       "ms.3.230.0": "The times of an import in the log: which steps took how long, per source",
       "ms.3.227.0": "The companion in the dashboard’s language, Bandcamp’s artwork in high resolution",
       "ms.3.226.0": "“✨ Answer all”: a tie decided by the recordings in MusicBrainz, each work to open with ↗",
@@ -6540,6 +6643,10 @@
     { id: 'S692', where: 'statsMore258 (the headings of its sections)', note: 'Statistics (3.260.0; collected item Z-STATSINCE; S686, S691): the heading of a section of a card counted from a later version than the card shows "Counted from …" as its tooltip (the mouse, the focus, a long press); the card\'s heading keeps all of them' },
     { id: 'S693', where: 'statLinkSrcOf (the records: ls), statExtras (v261), statFoundHtml', note: 'Statistics (3.261.0; collected item Z-STATFOUND3; S686): "How the entries were found" – "through the link of the source" by the source: Discogs, Bandcamp, YouTube, Wikipedia (the person\'s Wikidata), another; the imports before 3.261.0 a line of their own "through the link of the source (before 3.261.0)"; "Counted from 3.261.0 on" in the tooltip of the new lines while there are older ones. The lines by their number. Switched off: one line "through the link of the source" as before' },
     { id: 'S694', where: 'resolveArtists (wikiUrlsEarly, urlPreKeep), compareSupplement (urlPreTake), wikiEarlyStart', note: 'Import (3.262.0; collected item Z-ORDER2; S620): Wikipedia read beside the import (S620) and read already when the source looks up its entries by their links: the Wikidata addresses of Wikipedia\'s people and studios go into the same requests to MusicBrainz as the source\'s addresses (url?resource=…, up to 100 a request instead of 50) – Wikipedia\'s comparison then needs no request of its own for them. Not read yet: as before (S620) – the source never waits for Wikipedia. Its names without an address are searched as before (one request each, right after the source\'s). Switched off: Wikipedia\'s addresses in requests of their own' },
+    { id: 'S695', where: 'DGACCESS, DISCOGS (getJson, getFresh, dgHttp, askPages, setHooks, newImport), dgAskPages, dgAccessHtml, dgAccessAct, exportProfiles, importProfiles', note: 'Discogs (3.264.0, milestone; collected item Z-DGAUTH): since December 2026 Discogs\' API answers only a request with an access (401). The user\'s own token, or the consumer key and secret of an application of theirs (⚙ Settings → Source pages), kept by the userscript manager (GM_setValue) – never in localStorage, a profile, the log, the statistics or an edit note – and sent only to the host of Discogs\' API, in its Authorization header; masked in the settings, never shown again; "Check" asks Discogs once, "Remove" forgets it. The order: the API with the access; without one the API as until 3.263.0 (once it said 401 not asked again for a day); then the pages of discogs.com (S696) – only when allowed: ⚙ Settings → Source pages "Read Discogs pages (not recommended)" (Discogs\' terms of service forbid reading them automatically), or the question at an import ("Enter access" opens ⚙ → Source pages, "This time public", "Always public", "Cancel"), once per import. An access Discogs rejects: said once ("Discogs rejected your access – check it in ⚙ → Source pages"), then as without one. The log says where the data came from. The access goes into a file only when asked for at the export of the profiles ("Export my Discogs access too", off each time, with its warning); an import of such a file asks before it takes it. Switched off: the API without an access as until 3.263.0' },
+    { id: 'S696', where: 'DISCOGS (fromPage, pageData, pageRelease, pageArtist, pageLabel, galleryImages, markupText)', note: 'Discogs (3.264.0; collected item Z-DGAUTH; S695): the page of a release, an artist or a label on discogs.com read in the API\'s form from its data (<script id="dsdata">) – the tracks with headings, index tracks and their sub-tracks, the credits of the release and of its tracks (role, name variation, tracks), labels, series and companies by their role, identifiers, formats, the notes (a linked artist "[a=Name]"), a person\'s real name, profile, links, members, groups and aliases, a label\'s profile, contact, links and parent label; never the data of the user signed in there. With the browser\'s login on discogs.com first, then without it; neither readable (another page, Cloudflare\'s): "Discogs page not readable", no third try. The images from the gallery of the release (its page has the first one only). Each request at the pace of the others (2.5 s, the labels too). Switched off: no page read (only the API)' },
+    { id: 'S697', where: 'initReleaseGap (tryDiscogs), gapRead, gapNeedLine, gapSweep (dci-gap-v264)', note: 'Release page (3.264.0; collected item Z-DGAUTH; S695): without a Discogs access and without the pages allowed a line for everyone, "Discogs access needed" with the link to Discogs\' settings for developers (✕ hides it for 30 days), instead of no line – Bandcamp still counts when the release has a page there; an access Discogs rejects: "Discogs rejected your access – check it in ⚙ → Source pages" (in the import dashboard). Why Discogs said no is kept with it and named in developer mode (access needed or rejected, too many requests, server error, page not readable, another status). What earlier versions kept of Discogs saying no is forgotten once. Switched off: as until 3.263.0' },
+    { id: 'S698', where: 'settingsAfterEvent, renderSettings (detailsOpen)', note: 'Settings (3.264.0; collected item Z-SETDETAILS): "▸ Details" in ⚙ Settings (MusicBrainz, the changes of the tree in developer mode …) opens and stays open – a click on it no longer draws the settings anew; each folded part keeps its state when they are drawn anew (another switch). Switched off: as until 3.263.0 (it closed again at once)' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -10142,6 +10249,92 @@
   // Everything that knows Discogs' data is here: its API, its JSON, its URLs, "Name (2)" numbering, the
   // track list with headings and index tracks, track specifications like "A1 to A3".
 
+  // --- [Z-DGAUTH] (3.264.0, S695) The Discogs access ---------------------------------------------------------------------
+  // Since December 2026 Discogs' API answers only a request that brings an access ("401 You must authenticate"). The user's own
+  // token, or the consumer key and secret of an application of theirs, is kept in the storage of the userscript manager (GM_setValue)
+  // – never in localStorage, the state of the dashboard, its log, a profile, the statistics or an edit note – and goes only to
+  // api.discogs.com, in the Authorization header. Without it (or when Discogs rejects it) the script reads the pages of
+  // discogs.com – only when the user allows it (⚙ Settings → Source pages, or "this time" in the question of an import): Discogs' terms
+  // of service forbid reading its pages automatically.
+  const DG_ACCESS_KEY = 'dci-discogs-access';
+  /** ⚙ Settings → Source pages "Read Discogs pages (not recommended)" (localStorage: a setting like the others, in profiles). */
+  const DG_PAGES_KEY = 'dci-dg-pages';
+  // where the user gets an access, and Discogs' terms of service (⚙ → Connections, ⚙ → Source pages, the release page)
+  const DG_DEV_URL = 'https://www.discogs.com/settings/developers';
+  const DG_AUTH_URL = 'https://www.discogs.com/developers#page:authentication';
+  const DG_TERMS_URL = 'https://support.discogs.com/hc/en-us/articles/360009334333-Terms-of-Service';
+  const DGACCESS = (() => {
+    let mem; // undefined: not read yet; null: none
+    let rejected = false; // Discogs said 401 to it (this page; asked again on the next one)
+    let check = null; // the last check: { ok, status, at } (this page only)
+    const gmOk = () => typeof GM_getValue === 'function' && typeof GM_setValue === 'function';
+    // letters and digits only (a token, a key, a secret): nothing else gets into the header
+    const part = (v) => (typeof v === 'string' && /^[A-Za-z0-9]{8,120}$/.test(v.trim()) ? v.trim() : '');
+    function clean(v) {
+      if (typeof v === 'string') {
+        try {
+          v = JSON.parse(v);
+        } catch {
+          return null;
+        }
+      }
+      if (!v || typeof v !== 'object') return null;
+      if (part(v.token)) return { token: part(v.token) };
+      if (part(v.key) && part(v.secret)) return { key: part(v.key), secret: part(v.secret) };
+      return null;
+    }
+    function read() {
+      if (mem !== undefined) return mem;
+      let v = null;
+      try {
+        v = gmOk() ? GM_getValue(DG_ACCESS_KEY, null) : null;
+      } catch {
+        v = null;
+      }
+      mem = clean(v);
+      return mem;
+    }
+    function write(v) {
+      const c = clean(v);
+      mem = c;
+      rejected = false;
+      check = null;
+      try {
+        if (gmOk()) GM_setValue(DG_ACCESS_KEY, c ? JSON.stringify(c) : '');
+      } catch {
+        // kept for this page only
+      }
+      return !!c;
+    }
+    return {
+      /** An access is entered (and Discogs did not reject it on this page). */
+      has: () => !!read(),
+      usable: () => !!read() && !rejected,
+      kind: () => (read() ? (read().token ? 'token' : 'key') : ''),
+      /** Only for the request to api.discogs.com. */
+      header: () => {
+        const a = read();
+        return !a ? '' : a.token ? `Discogs token=${a.token}` : `Discogs key=${a.key}, secret=${a.secret}`;
+      },
+      set: write,
+      clear: () => write(null),
+      valid: (v) => !!clean(v),
+      /** Kept by the userscript manager (else for this page only). */
+      stored: gmOk,
+      rejected: () => rejected,
+      reject: () => {
+        rejected = true;
+      },
+      checked: () => check,
+      setChecked: (c) => {
+        check = c;
+        if (c && c.ok) rejected = false;
+      },
+      /** [Z-DGAUTH] (S695) only for the export the user asked for with the access ("Export the Discogs access too"). */
+      exportValue: () => (read() ? { ...read() } : null),
+    };
+  })();
+
   const DISCOGS = (() => {
     const WEB = 'https://www.discogs.com';
     const API = 'https://api.discogs.com';
@@ -10164,15 +10357,301 @@
       paceChain = p.catch(() => {});
       return p;
     }
+    // [Z-DGAUTH] (3.264.0, S695) How the data came, said in the log once per kind and import: 'api' (with the access), 'apiOpen' (the API
+    // without one, as until 3.263.0), 'page' (discogs.com with the browser's login there, if any), 'pageAnon' (without it)
+    let note = null; // the dashboard's log (not on the release page)
+    let ask = null; // the dashboard's question (not on the release page)
+    let pagesOnce = false; // "this time" (until the next import)
+    let answered = null; // the answer of this import ('cancel', 'settings': not asked again)
+    let asking = null;
+    const told = new Set();
+    const inflight = new Map(); // path → the promise of a request running (the same path asked twice at once: one request)
+    const known = new Map(); // release id → { images, site, imageId } (the addresses of its images, the address of its page)
+    const OPEN_NO_KEY = 'dci-dg-open-no'; // when the API without an access said 401 (then not asked for a day)
+    const OPEN_NO_MS = 86400000;
+    const dgErr = (msg, reason, status = 0) => Object.assign(new Error(msg), { dgReason: reason, status });
+    const pagesAllowed = () => ruleOn('S696') && (pagesOnce || readJson('localStorage', DG_PAGES_KEY, false) === true);
+    const openNo = () => Date.now() - (Number(readJson('localStorage', OPEN_NO_KEY, 0)) || 0) < OPEN_NO_MS;
+    function tell(via, path) {
+      const kind = path.split('/')[0];
+      if (!note || told.has(`${via}:${kind}`)) return;
+      told.add(`${via}:${kind}`);
+      try {
+        note(via, kind, path.split('/')[1] || '');
+      } catch (e) { /* the log only */ }
+    }
+
+    /**
+     * [Z-DGAUTH] (3.264.0, S695) One request to Discogs: the manager's (no CORS of the page: the Authorization header, the pages of
+     * discogs.com; `anonymous`: without the browser's cookies of discogs.com); without it fetch, without cookies. { status, body } (text).
+     */
+    function dgHttp(url, { headers = null, anonymous = false } = {}) {
+      const xhr = typeof GM_xmlhttpRequest === 'function' ? GM_xmlhttpRequest : (typeof GM !== 'undefined' && GM.xmlHttpRequest) || null;
+      if (!xhr) return fetch(url, { ...(headers ? { headers } : {}), credentials: 'omit' }).then(async (r) => ({ status: r.status, body: await r.text() }));
+      return new Promise((resolve, reject) => {
+        xhr({ method: 'GET', url, ...(headers ? { headers } : {}), anonymous, timeout: 60000, responseType: 'text',
+          onload: (r) => resolve({ status: r.status, body: r.responseText || '' }),
+          onerror: () => reject(new TypeError(tr('err.pageNet', { url }))), ontimeout: () => reject(new TypeError(tr('err.pageNet', { url }))) });
+      });
+    }
+    function statusError(status, missingId) {
+      if (status === 429) return dgErr(tr('err.discogsLimit'), 'limit', 429);
+      if (status === 404 && missingId != null) return dgErr(tr('err.discogsMissing', { id: missingId }), 'missing', 404);
+      return dgErr(tr('err.discogsHttp', { status }), status >= 500 ? 'server' : 'http', status);
+    }
+    const parse = (body) => {
+      try {
+        return JSON.parse(body);
+      } catch {
+        throw dgErr(tr('err.discogsHttp', { status: 'JSON' }), 'http');
+      }
+    };
+    /** One question per import, shared by the requests waiting for it ('once', 'always', 'settings', 'cancel'). */
+    function askPages(rejected) {
+      if (answered) return Promise.resolve(answered);
+      if (!asking) {
+        asking = Promise.resolve().then(() => ask({ rejected })).catch(() => 'cancel').then((v) => {
+          answered = v === 'once' || v === 'always' ? null : v || 'cancel';
+          asking = null;
+          return v;
+        });
+      }
+      return asking;
+    }
+
     async function getJson(path, { missingId = null, as = '' } = {}) {
       // ([Z-TIMING] 3.231.0) the step named here, before the wait for the pace (after it the browser no longer knows who asked: "?")
       const caller = as || timingCaller();
-      await pace();
-      const res = await timed('discogs', fetch(`${API}/${path}`), caller); // ([Z-TIMING] 3.230.0, S557)
-      if (res.status === 429) throw Object.assign(new Error(tr('err.discogsLimit')), { status: 429 });
-      if (res.status === 404 && missingId != null) throw new Error(tr('err.discogsMissing', { id: missingId }));
-      if (!res.ok) throw new Error(tr('err.discogsHttp', { status: res.status }));
-      return res.json();
+      const running = inflight.get(path);
+      if (running) return running;
+      const p = getFresh(path, missingId, caller);
+      inflight.set(path, p);
+      const drop = () => inflight.delete(path);
+      p.then(drop, drop);
+      return p;
+    }
+    /**
+     * [Z-DGAUTH] (3.264.0, S695) A path of Discogs' API ('releases/1', 'artists/2', 'labels/3'): with the access through the API; without
+     * one the API as until 3.263.0 (once it said 401 not again for a day); then – when allowed – the page of discogs.com, with the
+     * browser's login there, then without it, made into the API's form (S696). Each request at the pace of the others.
+     */
+    async function getFresh(path, missingId, caller) {
+      if (!ruleOn('S695')) {
+        await pace();
+        const res = await timed('discogs', fetch(`${API}/${path}`), caller); // ([Z-TIMING] 3.230.0, S557)
+        if (!res.ok) throw statusError(res.status, missingId);
+        return res.json();
+      }
+      if (DGACCESS.usable()) {
+        await pace();
+        const r = await timed('discogs', dgHttp(`${API}/${path}`, { headers: { Authorization: DGACCESS.header() }, anonymous: true }), caller);
+        if (r.status >= 200 && r.status < 300) {
+          tell('api', path);
+          return parse(r.body);
+        }
+        if (r.status !== 401 && r.status !== 403) throw statusError(r.status, missingId);
+        // [H2] rejected: said once, then as without an access
+        DGACCESS.reject();
+        tell('rejected', path);
+      } else if (!DGACCESS.has() && !openNo()) {
+        await pace();
+        // (the manager's request: its "401" is read whatever the CORS headers of the answer; broken off: thrown as before)
+        const r = await timed('discogs', dgHttp(`${API}/${path}`, { anonymous: true }), caller);
+        if (r.status >= 200 && r.status < 300) {
+          tell('apiOpen', path);
+          // (marked: without an access the API gives no addresses of images – pageImages takes them from the gallery then)
+          return Object.defineProperty(parse(r.body), 'viaOpen', { value: true });
+        }
+        if (r.status !== 401 && r.status !== 403) throw statusError(r.status, missingId);
+        writeJson('localStorage', OPEN_NO_KEY, Date.now());
+      }
+      if (!(await pagesPermitted())) {
+        const rej = DGACCESS.rejected();
+        throw dgErr(tr(rej ? 'err.discogsRejected' : 'err.discogsNeedAccess'), rej ? 'rejected' : 'need', rej ? 401 : 0);
+      }
+      return fromPage(path, missingId, caller);
+    }
+    /** The pages may be read: the setting, "this time" – or asked now (the dashboard only, once per import). */
+    async function pagesPermitted() {
+      if (pagesAllowed()) return true;
+      const choice = ask && ruleOn('S696') ? await askPages(DGACCESS.rejected()) : null;
+      if (choice === 'once') pagesOnce = true;
+      else if (choice === 'always') writeJson('localStorage', DG_PAGES_KEY, true);
+      return pagesAllowed();
+    }
+
+    // --- [Z-DGPAGE] (3.264.0, S696) The pages of discogs.com in the API's form ---------------------------------------------------
+    // A page keeps its data as JSON in <script id="dsdata"> (Apollo's cache: entries "Release:{…}", "Track:{…}", "Artist:{…}" … and
+    // references {__ref}). Only what the API gives of the release, the person or the label is taken – never the data of the user
+    // signed in there (ROOT_QUERY.viewer, collection, wantlist, listings, marketplace, lists, ratings, reviews …).
+    const PAGE_OF = { releases: 'release', artists: 'artist', labels: 'label' };
+    function pageData(body) {
+      const m = String(body || '').match(/<script[^>]*\bid="dsdata"[^>]*>([\s\S]*?)<\/script>/);
+      if (!m) return null;
+      try {
+        const j = JSON.parse(m[1]);
+        return j && j.data && typeof j.data === 'object' ? j.data : null;
+      } catch {
+        return null;
+      }
+    }
+    async function fromPage(path, missingId, caller) {
+      const [kind, id] = path.split('/');
+      const page = PAGE_OF[kind];
+      if (!page || !/^\d+$/.test(id || '')) throw dgErr(tr('err.discogsHttp', { status: path }), 'http');
+      const url = `${WEB}/${page}/${id}`;
+      let last = 0;
+      // with the browser's login on discogs.com (if any), then without it – twice at most, no more (a page of Cloudflare: not readable)
+      for (const anonymous of [false, true]) {
+        await pace();
+        let r;
+        try {
+          r = await timed('discogs', dgHttp(url, { anonymous }), caller);
+        } catch (e) {
+          last = 0;
+          continue;
+        }
+        if (r.status === 404) throw statusError(404, missingId != null ? missingId : id);
+        if (r.status === 429) throw statusError(429);
+        last = r.status;
+        if (r.status < 200 || r.status >= 300) continue;
+        const d = pageData(r.body);
+        const out = d && (kind === 'releases' ? pageRelease(d, id) : kind === 'artists' ? pageArtist(d, id) : pageLabel(d, id));
+        if (out) {
+          tell(anonymous ? 'pageAnon' : 'page', path);
+          if (kind === 'labels' && out.parent_label && out.parent_label.id && !out.parent_label.name) {
+            // the parent's name is not on the page (only its reference): from its own page
+            try {
+              const parent = await getJson(`labels/${out.parent_label.id}`, { as: caller });
+              out.parent_label.name = (parent && parent.name) || '';
+            } catch (e) { /* without its name */ }
+          }
+          return out;
+        }
+      }
+      throw dgErr(tr('err.discogsPage', { url, status: last || '–' }), 'page', last);
+    }
+    const ref = (d, x) => (x && typeof x === 'object' && x.__ref ? d[x.__ref] || null : x || null);
+    const idOfRef = (x) => Number(((x && x.__ref) || '').match(/"discogsId":"?(\d+)/)?.[1] || 0);
+    /**
+     * Discogs' HTML of a text (notes, a profile) as the API's text: lines, a linked artist "[a=Name]" (as the API's markup), the rest its
+     * text. Read as text only (no parser of the page's HTML: nothing of it is run or loaded).
+     */
+    function markupText(html) {
+      const ent = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+      const text = (x) => String(x || '').replace(/<[^>]*>/g, '').replace(/&(?:#(\d+)|#x([0-9a-f]+)|([a-z]+));/gi, (m, d, h, n) => {
+        if (d || h) {
+          const c = parseInt(d || h, d ? 10 : 16);
+          return c > 0 && c < 0x110000 ? String.fromCodePoint(c) : '';
+        }
+        return Object.prototype.hasOwnProperty.call(ent, n.toLowerCase()) ? ent[n.toLowerCase()] : m;
+      });
+      return String(html || '').replace(/\r/g, '')
+        .replace(/<(script|style)\b[\s\S]*?<\/\1>/gi, '')
+        .replace(/<a\b[^>]*\bhref="[^"]*\/artist\/\d+[^"]*"[^>]*>([\s\S]*?)<\/a>/gi, (m, t) => {
+          const n = text(t).trim();
+          return n ? `[a=${n.replace(/[[\]]/g, '')}]` : '';
+        })
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(?:p|div|li)>/gi, '\n')
+        .split(/(\[a=[^\]]*\])/)
+        .map((part, k) => (k % 2 ? part : text(part)))
+        .join('')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+    const markupOf = (m) => {
+      if (!m || typeof m !== 'object') return '';
+      const k = Object.keys(m).find((x) => x === 'html' || x.startsWith('html('));
+      return k ? markupText(m[k]) : '';
+    };
+    const dur = (s) => (Number(s) > 0 ? `${Math.floor(Number(s) / 60)}:${String(Math.round(Number(s) % 60)).padStart(2, '0')}` : '');
+    /** "RECORDED_AT" → "Recorded At", as the API names the role of a company ("Phonographic Copyright (p)", "Copyright (c)"). */
+    const titleWords = (x) => String(x || '').toLowerCase().split('_').filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(' ');
+    const COMPANY_ROLE = { PHONOGRAPHIC_COPYRIGHT: 'Phonographic Copyright (p)', COPYRIGHT: 'Copyright (c)' };
+    const ID_TYPE = { MATRIX_RUNOUT: 'Matrix / Runout', SPARS_CODE: 'SPARS Code', MASTERING_SID_CODE: 'Mastering SID Code', MOULD_SID_CODE: 'Mould SID Code',
+      ISRC: 'ISRC', ASIN: 'ASIN', DEPOSITO_LEGAL: 'Depósito Legal' };
+    const creditOf = (d, c) => {
+      const a = ref(d, c.artist);
+      return { name: String(c.displayName || (a && a.name) || '').trim(), anv: String(c.nameVariation || ''), role: String(c.creditRole || ''),
+        tracks: String(c.applicableTracks || ''), id: (a && Number(a.discogsId)) || idOfRef(c.artist) };
+    };
+    /** The release's page as the API's release (S696); null when the page does not have it (another page, Cloudflare's). */
+    function pageRelease(d, id) {
+      const r = d[`Release:{"discogsId":${id}}`];
+      if (!r || !Array.isArray(r.tracks)) return null;
+      const track = (t) => ({
+        position: String(t.position || ''), type_: t.trackType === 'HEADING' ? 'heading' : t.trackType === 'INDEX' ? 'index' : 'track',
+        title: String(t.title || ''), duration: dur(t.durationInSeconds),
+        extraartists: (t.trackCredits || []).map((c) => creditOf(d, c)).filter((c) => c.name),
+        ...(Array.isArray(t.subTracks) && t.subTracks.length ? { sub_tracks: t.subTracks.map((x) => ref(d, x)).filter(Boolean).map(track) } : {}),
+      });
+      const rels = (r.labels || []).map((l) => ({ role: String(l.labelRole || ''), name: String(l.displayName || (ref(d, l.label) || {}).name || '').trim(),
+        id: Number((ref(d, l.label) || {}).discogsId) || idOfRef(l.label), catno: String(l.catalogNumber || '') })).filter((l) => l.name);
+      const imgs = Object.keys(r).filter((k) => /^images\(/.test(k)).map((k) => r[k]).filter((x) => x && Array.isArray(x.edges))
+        .sort((a, b) => b.edges.length - a.edges.length)[0];
+      const images = imgs ? imgs.edges.map((e) => ref(d, e && e.node)).filter(Boolean)
+        .map((im) => ({ id: String(im.id || ''), uri: String((ref(d, im.fullsize) || {}).sourceUrl || '') })).filter((im) => /^https:\/\/i\.discogs\.com\//.test(im.uri)) : [];
+      known.set(String(id), { ...(known.get(String(id)) || {}), site: /^\/release\/\d+/.test(r.siteUrl || '') ? r.siteUrl : '', imageId: (images[0] && images[0].id) || '',
+        all: !!imgs && imgs.edges.length >= (Number(imgs.totalCount) || 0), ...(images.length ? { images: images.map((im) => im.uri) } : {}) });
+      return {
+        id: Number(id), title: String(r.title || '').trim(), country: String(r.country || ''), released: String(r.released || ''),
+        genres: (r.genres || []).map(String), styles: (r.styles || []).map(String),
+        formats: (r.formats || []).map((f) => ({ name: String(f.name || ''), qty: String(f.quantity || ''), descriptions: (f.description || []).map(String), ...(f.text ? { text: String(f.text) } : {}) })),
+        labels: rels.filter((l) => l.role === 'LABEL').map((l) => ({ name: l.name, id: l.id, catno: l.catno })),
+        series: rels.filter((l) => l.role === 'SERIES').map((l) => ({ name: l.name, id: l.id, catno: l.catno })),
+        companies: rels.filter((l) => l.role !== 'LABEL' && l.role !== 'SERIES').map((l) => ({ name: l.name, id: l.id, catno: l.catno, entity_type_name: COMPANY_ROLE[l.role] || titleWords(l.role) })),
+        identifiers: (r.barcodes || []).map((b) => ({ type: ID_TYPE[b.type] || titleWords(b.type), value: String(b.value || ''), ...(b.description ? { description: String(b.description) } : {}) })),
+        extraartists: (r.releaseCredits || []).map((c) => creditOf(d, c)).filter((c) => c.name),
+        tracklist: r.tracks.map((x) => ref(d, x)).filter(Boolean).map(track),
+        notes: markupOf(r.notes),
+        images: images.map((im) => ({ type: 'secondary', uri: im.uri })),
+        fromPage: true,
+      };
+    }
+    /** An artist's page as the API's artist (S696): name, real name, profile, links, members, groups, aliases, name variations. */
+    function pageArtist(d, id) {
+      const a = d[`Artist:{"discogsId":${id}}`];
+      if (!a || typeof a.name !== 'string' || !('members' in a || 'groups' in a || 'profile' in a)) return null;
+      const named = (x) => ({ id: Number(x && x.discogsId) || 0, name: String((x && x.name) || '') });
+      return {
+        id: Number(id), name: a.name, realname: String(a.realName || ''), profile: markupOf(a.profile), urls: (a.urls || []).map(String),
+        members: (a.members || []).map((m) => ({ ...named(ref(d, m.artist) || { discogsId: idOfRef(m.artist) }), active: m.isActive !== false })).filter((m) => m.id),
+        groups: (a.groups || []).map((g) => ({ ...named(ref(d, g) || g), active: g.isActive !== false })).filter((g) => g.id),
+        aliases: (a.aliases || []).map((x) => named(ref(d, x) || { discogsId: idOfRef(x) })).filter((x) => x.id),
+        namevariations: (a.nameVariations || []).map(String),
+      };
+    }
+    /** A label's page as the API's label (S696): name, profile, contact, links, parent label. */
+    function pageLabel(d, id) {
+      const l = d[`Label:{"discogsId":${id}}`];
+      if (!l || typeof l.name !== 'string' || !('profile' in l || 'urls' in l || 'parentLabel' in l)) return null;
+      const parent = l.parentLabel ? (ref(d, l.parentLabel) || {}) : null;
+      return {
+        id: Number(id), name: l.name, profile: markupOf(l.profile), contact_info: markupOf(l.contactInfo), urls: (l.urls || []).map(String),
+        ...(parent ? { parent_label: { id: Number(parent.discogsId) || idOfRef(l.parentLabel), name: String(parent.name || '') } } : {}),
+      };
+    }
+    /** [Z-DGPAGE] (3.264.0, S696) All images of a release from its gallery on discogs.com (the page of the release has the first only). */
+    async function galleryImages(id, caller) {
+      const k = known.get(String(id));
+      if (k && k.all && (k.images || []).length) return k.images;
+      if (!k || !k.site || !k.imageId) return (k && k.images) || [];
+      const url = `${WEB}${k.site}/image/${encodeURIComponent(k.imageId)}`;
+      for (const anonymous of [false, true]) {
+        await pace();
+        let r;
+        try {
+          r = await timed('discogs', dgHttp(url, { anonymous }), caller);
+        } catch (e) {
+          continue;
+        }
+        if (r.status === 429) throw statusError(429);
+        const d = r.status >= 200 && r.status < 300 ? pageData(r.body) : null;
+        const rel = d && pageRelease(d, id);
+        if (rel && rel.images.length) return rel.images.map((im) => im.uri);
+      }
+      return (k && k.images) || [];
     }
 
     /** "A1 to A3, B2" → indexes into the track list ([Z-TRACKOVERALL] 3.241.0: `tracks` – "16 to 21" counted through all media, `overall`). */
@@ -10488,6 +10967,11 @@
       },
       async release(id, ctx) {
         const d = await getJson(`releases/${id}`, { missingId: id, as: 'discogsRelease' });
+        // [Z-DGAUTH] (3.264.0, S695) the addresses of its images from the API (all of them; the page has the first only) – for the companion
+        if (d && !d.fromPage && Array.isArray(d.images)) {
+          const list = uniq(d.images.map((im) => String((im && (im.uri || im.resource_url)) || '')).filter((u) => /^https:\/\/i\.discogs\.com\//.test(u)));
+          if (list.length) known.set(String(id), { ...(known.get(String(id)) || {}), images: list, all: true });
+        }
         const r = toRelease(d, id);
         // [Z-SUB] (3.41.12) MusicBrainz has more tracks: the sub-tracks of an index may be tracks of their own there
         const mb = (ctx && ctx.tracks) || [];
@@ -10499,6 +10983,39 @@
       },
       toRelease,
       subTrackSplit,
+      // [Z-DGAUTH] (3.264.0, S695) the dashboard's question and log (not on the release page); each import its own answer
+      setHooks(h) {
+        ask = (h && h.ask) || null;
+        note = (h && h.note) || null;
+      },
+      newImport() {
+        pagesOnce = false;
+        answered = null;
+        told.clear();
+      },
+      /** [Z-DGAUTH] (S695) "Check" (⚙ → Source pages): one request with the access – { ok, status } (a release every account may read). */
+      async checkAccess() {
+        if (!DGACCESS.has()) return { ok: false, status: 0 };
+        await pace();
+        let r;
+        try {
+          r = await dgHttp(`${API}/releases/1`, { headers: { Authorization: DGACCESS.header() }, anonymous: true });
+        } catch (e) {
+          return { ok: false, status: 0, net: true };
+        }
+        // (a release Discogs does not have: 404 – asked with an access it took; one it does not take: 401 before that)
+        const res = { ok: (r.status >= 200 && r.status < 300) || r.status === 404, status: r.status, at: Date.now() };
+        DGACCESS.setChecked(res);
+        if (r.status === 401 || r.status === 403) DGACCESS.reject();
+        return res;
+      },
+      /** The addresses of the images of a release read here (the API's: all; a page's: the first, or all from its gallery). */
+      knownImages: (id) => ((known.get(String(id)) || {}).images || []).slice(0, 200),
+      // [Z-DGPAGE] (3.264.0, S696) for the tests: the page's data in the API's form
+      pageRelease,
+      pageArtist,
+      pageLabel,
+      markupText,
       /**
        * A person or group for MusicBrainz's "Add artist" form: name, type, its own URLs, and the members (of a
        * group) or groups (of a person) as "related" ({ id, name, links, isGroup: the new artist is the group }).
@@ -10527,6 +11044,20 @@
       releaseIdInUrl: (u) => (String(u || '').match(/^https?:\/\/(?:www\.)?discogs\.com\/(?:[a-z]{2}\/)?release\/(\d+)/i) || [])[1] || '',
       /** The images of a release from its page: those of this release only ("R-<id>-…"), each once, at its largest size. */
       async pageImages(id) {
+        // [Z-DGAUTH] (3.264.0, S695) with the access from the API; without it – when the pages are allowed – from the gallery of the release on
+        // discogs.com (S696: its page has the first image only); else the question of the import, or the error (frames of the companion)
+        if (ruleOn('S695')) {
+          const data = await getJson(`releases/${id}`, { missingId: id, as: 'discogsImages' });
+          if (data && data.fromPage) return galleryImages(id, 'discogsImages');
+          const list = uniq(((data && data.images) || []).map((im) => String((im && (im.uri || im.resource_url)) || '')).filter((u) => /^https:\/\/i\.discogs\.com\//.test(u)));
+          if (list.length) known.set(String(id), { ...(known.get(String(id)) || {}), images: list, all: true });
+          // the API without an access gives no addresses of images: the gallery on discogs.com when its pages may be read
+          if (!list.length && data && data.viaOpen && ruleOn('S696') && (await pagesPermitted())) {
+            await fromPage(`releases/${id}`, id, 'discogsImages');
+            return galleryImages(id, 'discogsImages');
+          }
+          return list;
+        }
         // [Z-DGIMAGES] (3.131.0) all images of the release from Discogs's API, in its order and at their full size (as the companion 1.17.0
         // takes them) – the page holds only some of them, small; the page as before when the API gives none
         try {
@@ -10571,14 +11102,13 @@
        * "Contact Info" (an address). { urls, contact }; null when the page is not to be had.
        */
       async labelInfo(id) {
-        const res = await fetch(`${API}/labels/${id}`);
-        const data = res.ok ? await res.json() : null;
+        // [Z-DGAUTH] (3.264.0, S695) as the other requests: with the access, else the page when allowed – at their pace ((until 3.263.0 without it)
+        const data = await getJson(`labels/${id}`, { as: 'discogsLabel' }).catch(() => null);
         return data ? { urls: (data.urls || []).map((u) => String(u || '').trim()).filter((u) => /^https?:\/\//i.test(u)), contact: String(data.contact_info || '') } : null;
       },
       /** The label a series belongs to ("Parent Label"), as "who"; null if none. */
       async seriesParent(id) {
-        const res = await fetch(`${API}/labels/${id}`);
-        const data = res.ok ? await res.json() : null;
+        const data = await getJson(`labels/${id}`, { as: 'discogsLabel' }).catch(() => null); // ([Z-DGAUTH] 3.264.0, S695)
         const parent = data && data.parent_label;
         return parent && parent.id ? { id: parent.id, name: parent.name, links: [labelUrl(parent.id)] } : null;
       },
@@ -20612,7 +21142,8 @@
    */
   const CONNECTIONS = [
     { id: 'X001', kind: 'site', name: 'MusicBrainz', home: 'https://musicbrainz.org/', hosts: ['musicbrainz.org', 'metabrainz.org'], perms: '@match …musicbrainz.org/release/* · unsafeWindow', since: '0.1.0' },
-    { id: 'X002', kind: 'source', name: 'Discogs', home: 'https://www.discogs.com', hosts: ['discogs.com'], perms: '–', since: '0.1.0' },
+    // ([Z-DGAUTH] 3.264.0, S695) the API with the user's access, the pages only when allowed
+    { id: 'X002', kind: 'source', name: 'Discogs', home: 'https://www.discogs.com', hosts: ['discogs.com'], perms: '@connect discogs.com · GM_xmlhttpRequest · GM_getValue / GM_setValue (your access)', since: '0.1.0' },
     { id: 'X003', kind: 'source', name: 'Bandcamp', home: 'https://bandcamp.com/', hosts: ['bandcamp.com', 'bcbits.com'], // [3.141.0] its images (bcbits.com)
       perms: '@connect bandcamp.com · @connect * (its images on bcbits.com) · GM_xmlhttpRequest', since: '3.3.0' },
     { id: 'X004', kind: 'source', name: '', home: '', hosts: [], perms: '–', since: '3.2.0' },
@@ -20621,7 +21152,7 @@
     { id: 'X007', kind: 'script', name: 'MB x Vibecode: Import Discogs credits', home: '', hosts: [], perms: '–', since: '3.3.2' },
     { id: 'X008', kind: 'manager', name: 'Tampermonkey', home: 'https://www.tampermonkey.net/', more: [{ name: 'Violentmonkey', home: 'https://violentmonkey.github.io/' }],
       hosts: ['tampermonkey.net', 'violentmonkey.github.io'],
-      perms: 'GM_xmlhttpRequest · GM_openInTab · unsafeWindow', since: '0.1.0' },
+      perms: 'GM_xmlhttpRequest · GM_openInTab · GM_getValue / GM_setValue · unsafeWindow', since: '0.1.0' },
     { id: 'X009', kind: 'links', name: '', home: '', perms: '–', since: '3.21.0',
       hosts: ['instagram.com', 'facebook.com', 'twitter.com', 'x.com', 'soundcloud.com', 'youtube.com', 'tiktok.com', 'bsky.app', 'threads.com', 'threads.net', 'mixcloud.com',
         'vimeo.com', 'myspace.com', 'open.spotify.com', 'music.apple.com', 'deezer.com', 'tidal.com', 'music.youtube.com', 'qobuz.com', 'music.amazon.*', 'linktr.ee'] },
@@ -20924,7 +21455,7 @@
     module.exports = {
       planWorkLinks, planWorkEdits, // [W-MODEL] (3.174.0)
       partWithoutPrefix, suitePartName, overallRange, // [3.241.0] (Z-SUITEPARTCOMMA, Z-TRACKOVERALL)
-      suggestFromWorks, modelSpelling, splitTopLevel, parseRoles, parseRoleNotation, positionIndex, DISCOGS, SOURCES, groupCredits, groupCompanies,
+      suggestFromWorks, modelSpelling, splitTopLevel, parseRoles, parseRoleNotation, positionIndex, DISCOGS, DGACCESS, SOURCES, groupCredits, groupCompanies,
       instrumentCandidates, mapRole, suggestRoleCredit, roleCreditOptions, liveTracksText, liveTracksCount, liveScopeText, findDedications,
       lucenePhrase, buildWorkQuery, buildArtistSeed, buildWorkSeed, toQuery,
       tr, I18N, LANGS, setLang: (code) => { LANG = code; },
@@ -21233,6 +21764,10 @@
   }
   const GAP_PREFIX = 'dci-gap:';
   const GAP_EXACT_PREFIX = 'dci-gap-exact:';
+  // [Z-DGAUTH] (3.264.0, S697) "Discogs access needed" hidden with ✕ (when; 30 days); the "said no" of earlier versions forgotten once
+  const GAP_NEED_HIDE_KEY = 'dci-gap-need-hide';
+  const GAP_NEED_HIDE_MS = 30 * 86400000;
+  const GAP_V264_KEY = 'dci-gap-v264';
   // [AY] (3.40.0) "Count exactly": { links, at } for the relationship editor opened in the background (every tab sees it)
   const GAP_COUNT_PREFIX = 'dci-gap-count:';
   // [Z-ALC] (3.44.1; Q-ea, Q-ec) how many artists of an import are looked up by their Discogs aliases (one request every 2.5 s)
@@ -21327,6 +21862,23 @@
   /** [172] (3.39.0) Old entries of the line out of the browser's storage (a week; at most 150 releases). */
   function gapSweep() {
     try {
+      // [Z-DGAUTH] (3.264.0, S697) once: what earlier versions kept of Discogs saying no (no access since December 2026) – asked again now
+      if (ruleOn('S697') && readJson('localStorage', GAP_V264_KEY, false) !== true) {
+        const keys = [];
+        for (let k = 0; k < localStorage.length; k++) {
+          const key = localStorage.key(k);
+          if (key && key.startsWith(GAP_PREFIX) && !key.startsWith(GAP_EXACT_PREFIX) && !key.endsWith(':bandcamp')) keys.push(key);
+        }
+        for (const key of keys) {
+          const v = readJson('localStorage', key, null);
+          if (!v || !v.failAt) continue;
+          const rest = { ...v };
+          ['failAt', 'failStatus', 'failWhy'].forEach((k) => delete rest[k]);
+          if (rest.credits) writeJson('localStorage', key, rest);
+          else localStorage.removeItem(key);
+        }
+        writeJson('localStorage', GAP_V264_KEY, true);
+      }
       const list = [];
       for (let k = 0; k < localStorage.length; k++) {
         const key = localStorage.key(k);
@@ -21467,14 +22019,18 @@
     } catch (e) {
       // an answer that says no (429, 404, 5xx) is kept; a request broken off is not
       gapRead.lastError = String((e && (e.message || e.name)) || e); // ([Z-GAPL] 3.105.0) for the developer mode's reason
+      // [Z-DGAUTH] (3.264.0, S697) no access (or one rejected) and the pages not allowed: nothing kept – asked again as soon as there is one
+      if (e && (e.dgReason === 'need' || e.dgReason === 'rejected') && ruleOn('S697')) return { need: e.dgReason };
       if (!e || e.name === 'TypeError' || e.name === 'AbortError') {
         // ((3.105.0, review) said in the console: before, a request blocked or broken off left no trace at all)
         console.info('[Discogs-Credits] release gap: request broken off', src.kind, e);
         return null;
       }
-      const status = /404|not found|missing|does not exist/i.test(String(e.message)) ? 404 : 0;
+      const status = Number(e.status) || (/404|not found|missing|does not exist/i.test(String(e.message)) ? 404 : 0);
       console.warn('[Discogs-Credits] release gap', src.kind, e);
-      return { kept: { ...(prev || {}), failAt: Date.now(), failStatus: status }, changed: true, failed: true };
+      // [Z-DGAUTH] (3.264.0, S697) why it said no, kept with it (developer mode names it)
+      const why = ruleOn('S697') && e.dgReason ? { failWhy: e.dgReason } : {};
+      return { kept: { ...(prev || {}), failAt: Date.now(), failStatus: status, ...why }, changed: true, failed: true };
     }
     // Bandcamp's page has no notes apart from its credits (its "about" text is read with them)
     const read = { ...gapCreditsOf(rel), ...(src.kind === 'bandcamp' ? { notes: false } : {}) };
@@ -21530,6 +22086,7 @@
     let use = null;
     // [Z-AD] (3.40.2) Discogs read, without credits in its list: { notes } – Bandcamp steps in, the line says so (Q-ad)
     let dgEmpty = null;
+    let dgNeed = ''; // [Z-DGAUTH] (3.264.0, S697) 'need' or 'rejected': no access to Discogs
     let bcFailed = false;
     const stop = (key, vars) => ({ stop: [key, vars] });
     const tryDiscogs = async () => {
@@ -21539,10 +22096,19 @@
       const old = readJson('localStorage', key, null);
       const r = await gapRead(src, old && old.dId === src.id ? old : null, ws);
       if (!r) return stop('dgBroken', { id: src.id, msg: gapRead.lastError || '' });
+      // [Z-DGAUTH] (3.264.0, S697) Discogs needs an access: Bandcamp steps in, else the line says so (for everyone)
+      if (r.need) {
+        dgNeed = r.need;
+        dgEmpty = { need: r.need };
+        return null;
+      }
       if (r.changed) writeJson('localStorage', key, { ...r.kept, dId: src.id });
       // Discogs did not answer: no line (Bandcamp steps in only when Discogs has nothing); (3.40.3, review) a release Discogs does
       // not have (404) has nothing
-      if (r.failed && r.kept.failStatus !== 404) return stop('dgFailed', { id: src.id, when: new Date(r.kept.failAt || Date.now()).toLocaleString() });
+      if (r.failed && r.kept.failStatus !== 404) {
+        return stop('dgFailed', { id: src.id, when: new Date(r.kept.failAt || Date.now()).toLocaleString(),
+          why: tr(`dgWhy.${r.kept.failWhy || (r.kept.failStatus === 429 ? 'limit' : r.kept.failStatus >= 500 ? 'server' : 'http')}`, { status: r.kept.failStatus || '–' }) });
+      }
       if (r.failed) dgEmpty = { missing: true };
       else if ((r.kept.credits || []).length) {
         use = {
@@ -21610,6 +22176,8 @@
       const r = await t(k === 1);
       if (r && r.stop) return gapWhy(...r.stop);
     }
+    // [Z-DGAUTH] (3.264.0, S697) nothing from Bandcamp either: "Discogs access needed" (for everyone)
+    if (!use && dgNeed) return gapNeedLine(dgNeed, dLink ? dLink.id : '');
     // [AY] (3.40.0) nothing in it: no line (Q-o, Q-x)
     if (!use) {
       return gapWhy(dgEmpty && dgEmpty.missing ? 'dgMissing' : bcFailed ? 'bcFailed' : dLink ? 'noCredits' : bLinks.length ? 'bcNoCredits' : 'noLink',
@@ -21635,6 +22203,36 @@
     showReleaseGap({ mbid, src, est, exact, notes: kept.notes, dismiss: use.dismiss, dgEmpty: use.dgEmpty || null, others: use.others || [] });
   }
 
+  /**
+   * [Z-DGAUTH] (3.264.0, S697) The line without an access to Discogs (its pages not allowed): "Discogs access needed" with the link to Discogs'
+   * settings for developers – or "Discogs rejected your access" – for everyone; ✕ hides it for 30 days (every release).
+   */
+  function gapNeedLine(need, id) {
+    const hidden = Date.now() - (Number(readJson('localStorage', GAP_NEED_HIDE_KEY, 0)) || 0) < GAP_NEED_HIDE_MS;
+    if (hidden) return gapWhy('dgNeedHidden', { id });
+    const host = document.querySelector('#content') || document.body;
+    host.querySelectorAll('.dci-gapline, .dci-gapwhy').forEach((x) => x.remove());
+    const box = document.createElement('div');
+    box.className = 'dci-gapline dci-gapneed';
+    box.setAttribute('role', 'note');
+    box.dataset.src = 'discogs';
+    box.dataset.need = need;
+    box.setAttribute('style', 'margin:6px 0 10px;padding:6px 10px;border:1px solid #c9c2e8;border-left:4px solid #b07a12;border-radius:4px;background:#fbf8ef;color:#222;font-size:13px;line-height:1.5;'
+      + 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;');
+    const btn = 'background:none;border:0;padding:0 4px;color:#4a2f99;cursor:pointer;font:inherit;margin-left:auto;';
+    box.innerHTML = `<span data-gap-text>${esc(tr(need === 'rejected' ? 'gap.dgRejected' : 'gap.dgNeed', { script: EDIT_NOTE_SCRIPT_NAME }))}</span>${need === 'rejected' ? ''
+      : `<a href="${esc(DG_DEV_URL)}" target="_blank" rel="noopener" data-gap="how" title="${esc(tr('gap.dgNeedHowTitle'))}">${esc(tr('gap.dgNeedHow'))}</a>`}
+      <button type="button" data-gap="close" title="${esc(tr('gap.dgNeedClose'))}" aria-label="${esc(tr('gap.dgNeedClose'))}" style="${btn}">✕</button>`;
+    box.querySelector('[data-gap=close]').addEventListener('click', () => {
+      writeJson('localStorage', GAP_NEED_HIDE_KEY, Date.now());
+      box.remove();
+    });
+    const head = host.querySelector('.releaseheader') || host.querySelector('h1');
+    if (head && head.parentNode) head.parentNode.insertBefore(box, head.nextSibling);
+    else host.prepend(box);
+    console.info('[Discogs-Credits] release gap: Discogs access', need, id);
+  }
+
   function showReleaseGap(opts) {
     const { mbid, src, est, exact, notes, dismiss, dgEmpty, others } = opts;
     const host = document.querySelector('#content') || document.body;
@@ -21653,7 +22251,7 @@
     // [AY] (3.40.0) Bandcamp: a rough estimate, said so
     const bc = src.kind === 'bandcamp';
     // [Z-AD] (3.40.2) Bandcamp in place of a Discogs release without credits: said first
-    const text = (dgEmpty ? `${tr(dgEmpty.missing ? 'gap.dgMissing' : dgEmpty.notes ? 'gap.dgNoneNotes' : 'gap.dgNone')} ` : '') + (!est ? tr(bc ? 'gap.bc.incomplete' : 'gap.incomplete')
+    const text = (dgEmpty ? `${tr(dgEmpty.need ? 'gap.dgNeedBc' : dgEmpty.missing ? 'gap.dgMissing' : dgEmpty.notes ? 'gap.dgNoneNotes' : 'gap.dgNone')} ` : '') + (!est ? tr(bc ? 'gap.bc.incomplete' : 'gap.incomplete')
       : est.total ? tr(bc ? 'gap.bc.missing' : notes ? 'gap.missingNotes' : 'gap.missing', { n: est.total })
         : tr(bc ? 'gap.bc.none' : notes ? 'gap.noneNotes' : 'gap.none'));
     const exactText = exact && exact.n != null ? ` ${tr(exact.afterEdit ? 'gap.exactAfter' : 'gap.exact', { n: exact.n, date: new Date(exact.at).toLocaleDateString() })}`
@@ -31288,7 +31886,9 @@
   }
 
   function showError(e) {
-    showMessage('error', 'raw', { text: e.message });
+    // [Z-DGAUTH] (3.264.0, S695) Discogs without an access (or with one it rejects): the way to ⚙ → Source pages beside it
+    const dgAcc = e && (e.dgReason === 'need' || e.dgReason === 'rejected') && ruleOn('S695');
+    showMessage('error', 'raw', { text: e.message }, dgAcc ? { action: { act: 'dg-acc-go', label: 'conn.dgGo' } } : {});
     log('error', 'error', { text: e.message });
     console.error('[Discogs-Credits]', e);
   }
@@ -32309,6 +32909,8 @@
 
   /** Imports the source chosen for this release, else the first linked one of the preference list. */
   async function startImport() {
+    DISCOGS.newImport(); // [Z-DGAUTH] (3.264.0, S695)
+    S.dgStarted = true;
     // [3.34.8] started with "… from cover art": the text read from the images is the source (Discogs or Bandcamp only through
     // "＋ Supplement")
     if (S.startText) {
@@ -36142,6 +36744,10 @@
   }
 
   async function loadRelease(id, { confirmed = false, source = S.source, repeat = null } = {}) {
+    // [Z-DGAUTH] (3.264.0, S695) "this time" and the answer of the question: per import (started by startImport: there already – the linked
+    // releases it compares are read with the same answer)
+    if (source === DISCOGS && !S.dgStarted) DISCOGS.newImport();
+    S.dgStarted = false;
     if (!confirmed && S.rows.length && !confirm(tr('msg.confirmDiscard'))) {
       renderSource();
       return;
@@ -60572,7 +61178,9 @@
         targets: [...targetIndex.keys()], mbRelease: (location.pathname.match(MBID_RE) || [])[0] || '', keepOnRelease: !!S.dgRelease,
         toggle: !!S.clickToggle, keepAfterClose: !!S.keepMarks, ...(wiki.length ? { wiki } : {}),
         // [Z-COMPLANG] [Z-BCHIRES] (3.227.0, S545) the dashboard's language and "High-resolution images" for the companion (1.25.0)
-        lang: LANG, hiRes: !!S.bcHiRes && ruleOn('S545') });
+        lang: LANG, hiRes: !!S.bcHiRes && ruleOn('S545'),
+        // [Z-DGAUTH] (3.264.0, S695) the addresses of the release's images read here (the companion 1.27.0: its API request is answered 401 now)
+        ...(site === 'discogs' && releaseId && ruleOn('S695') && DISCOGS.knownImages(releaseId).length ? { images: DISCOGS.knownImages(releaseId) } : {}) });
     };
     // ([Z-CPREMOVED] 3.131.0) at "Enter edit" at once – the page is left
     if (now) send();
@@ -61851,13 +62459,20 @@
    * Esc or a click beside it: no. The focus stays in it (Tab between its buttons) and goes back where it was.
    */
   function askDialog({ title, lines, yes, no = tr('common.cancel') }) {
+    return askChoices({ title, lines, choices: [{ v: 'yes', label: yes }, { v: 'no', label: no }] }).then((v) => v === 'yes');
+  }
+  /**
+   * [Z-DGAUTH] (3.264.0, S695) The same question with several answers: the value of the button clicked (the first one the main one,
+   * focused), 'no' on Esc or a click beside it. `links`: a line of links below the text (made here, never of a page).
+   */
+  function askChoices({ title, lines, choices, links = '' }) {
     const el = $('ask');
-    if (!el) return Promise.resolve(false);
+    if (!el) return Promise.resolve('no');
     const back = document.activeElement;
     el.innerHTML = `<div class="dci-ask-panel" role="alertdialog" aria-modal="true" aria-labelledby="dci-ask-title" aria-describedby="dci-ask-text">
         <h3 id="dci-ask-title">${esc(title)}</h3>
-        <div id="dci-ask-text">${lines.map((l) => `<p>${esc(l)}</p>`).join('')}</div>
-        <div class="dci-ask-btns"><button type="button" class="dci-small dci-ask-yes" data-ask="yes">${esc(yes)}</button><button type="button" class="dci-textbtn" data-ask="no">${esc(no)}</button></div>
+        <div id="dci-ask-text">${lines.map((l) => `<p>${esc(l)}</p>`).join('')}${links ? `<p class="dci-ask-links">${links}</p>` : ''}</div>
+        <div class="dci-ask-btns">${choices.map((c, k) => `<button type="button" class="${k ? 'dci-textbtn' : 'dci-small dci-ask-yes'}" data-ask="${esc(c.v)}"${c.title ? ` title="${esc(c.title)}"` : ''}>${esc(c.label)}</button>`).join('')}</div>
       </div>`;
     el.hidden = false;
     return new Promise((resolve) => {
@@ -61872,27 +62487,61 @@
       };
       const onClick = (e) => {
         const b = e.target.closest('[data-ask]');
-        if (b) done(b.dataset.ask === 'yes');
-        else if (e.target === el) done(false);
+        if (b) done(b.dataset.ask);
+        else if (e.target === el) done('no');
       };
       const onKey = (e) => {
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();
-          done(false);
+          done('no');
         } else if (e.key === 'Tab') {
           const bs = [...el.querySelectorAll('button')];
           e.preventDefault();
           bs[(bs.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + bs.length) % bs.length].focus();
         }
       };
-      const handle = { cancel: () => done(false) };
+      const handle = { cancel: () => done('no') };
       el.addEventListener('click', onClick);
       el.addEventListener('keydown', onKey);
       S.subDialog = handle;
-      el.querySelector('[data-ask="yes"]').focus();
+      el.querySelector('[data-ask]').focus();
     });
   }
+
+  /**
+   * [Z-DGAUTH] (3.264.0, S695) Discogs needs an access (or rejected the one entered) and its pages are not allowed: asked once per import –
+   * "Enter access" (⚙ → Source pages, the import stops), "This time public", "Always public" (the switch of ⚙ → Source pages), "Cancel". No field
+   * for the access here: only in ⚙ → Source pages.
+   */
+  async function dgAskPages({ rejected = false } = {}) {
+    if (!S.overlay || !$('ask')) return 'cancel';
+    setBusy('');
+    const links = `<a href="${esc(DG_DEV_URL)}" target="_blank" rel="noopener">${esc(tr('dgAsk.howLink'))}</a> · <a href="${esc(DG_TERMS_URL)}" target="_blank" rel="noopener">${esc(tr('dgAsk.termsLink'))}</a>`;
+    const v = await askChoices({
+      title: tr(rejected ? 'dgAsk.titleRejected' : 'dgAsk.title'),
+      lines: [tr(rejected ? 'dgAsk.whyRejected' : 'dgAsk.why'), tr('dgAsk.where'), tr('dgAsk.pages')],
+      links,
+      choices: [{ v: 'settings', label: tr('dgAsk.enter') }, { v: 'once', label: tr('dgAsk.once'), title: tr('dgAsk.onceTitle') },
+        { v: 'always', label: tr('dgAsk.always'), title: tr('dgAsk.alwaysTitle') }, { v: 'cancel', label: tr('common.cancel') }],
+    });
+    const answer = v === 'no' ? 'cancel' : v;
+    log('info', `dgAsk.${answer}`);
+    if (answer === 'always') log('info', 'settingValue', { what: tr('settings.dgPages'), value: tr('common.on') });
+    if (answer === 'settings') setTimeout(() => openSettingsAt('discogs', '[data-dgacc="token"]'), 0);
+    else if (answer === 'once' || answer === 'always') setBusy('busy.discogsPages');
+    return answer;
+  }
+  /** [Z-DGAUTH] (3.264.0, S695) Where the data of Discogs came from, in the log (once per kind and import); an access rejected: said. */
+  function dgNote(via, kind) {
+    if (via === 'rejected') {
+      log('warn', 'dgRejected');
+      showMessage('warn', 'msg.dgRejected', {}, { action: { act: 'dg-acc-go', label: 'msg.dgRejectedGo' } });
+      return;
+    }
+    log('info', 'dgVia', { what: tr(`dgKind.${kind}`), how: tr(`dgVia.${via}`) });
+  }
+  DISCOGS.setHooks({ ask: dgAskPages, note: dgNote });
 
   /**
    * Two dates become one period, from the earlier begin to the later end (both stay as they are). Its name
@@ -62739,6 +63388,15 @@
         break;
       case 'profile-export':
         exportProfiles();
+        break;
+      // [Z-DGAUTH] (3.264.0, S695) ⚙ → Source pages: the access saved (and checked), checked, removed; ⚙ → Source pages opened (Connections, a message)
+      case 'dg-acc-save':
+      case 'dg-acc-check':
+      case 'dg-acc-remove':
+        dgAccessAct(act);
+        break;
+      case 'dg-acc-go':
+        openSettingsAt('discogs', '[data-dgacc="token"]');
         break;
       case 'io-filter':
         S.ioFilter = { '-': 'E', E: 'I', I: '-' }[S.ioFilter || '-'];
@@ -67392,7 +68050,8 @@
     developer: [GAP_WHY_KEY, DSUP_WHY_KEY],
     texts: ['dci-weblinks-show'],
     connections: [],
-    discogs: ['dci-sync-mode', 'dci-dg-status', 'dci-dg-hover', 'dci-dg-jump', 'dci-dg-release', 'dci-dg-artwork', 'dci-click-toggle', 'dci-keep-marks', 'dci-bc-hires'],
+    // ([Z-DGAUTH] 3.264.0, S696) "Read Discogs pages" – a setting of the profiles; the access never (not in localStorage)
+    discogs: ['dci-sync-mode', 'dci-dg-status', 'dci-dg-hover', 'dci-dg-jump', 'dci-dg-release', 'dci-dg-artwork', 'dci-click-toggle', 'dci-keep-marks', 'dci-bc-hires', DG_PAGES_KEY],
     works: ['dci-aw-on', ...Object.values(AW_SETTINGS).map((d) => d.key), 'dci-role-codes', 'dci-wattr-long', 'dci-mx-skiprows', SUITE_NAMING_KEY, 'dci-work-dates', 'dci-magic-level', 'dci-magic-off'],
     staging: [QF_KEY, 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', LIVE_COM_KEY, JOIN_KEY, EDIT_NOTE_KEY, 'dci-note-dup', 'dci-yell-one', 'dci-stage-open-must'],
     dates: ['dci-dm-auto', DM_FOLD_KEY, 'dci-pools-keep', POOL_ONELINE_KEY, SIDE_RAIL_KEY, WORK_GROUPS_KEY, DROP_KEY],
@@ -69993,6 +70652,36 @@
     const awOff = !S.awOn;
     const awDef = (name) => [S[name] !== AW_SETTINGS[name].def, String(AW_SETTINGS[name].def)];
     const gapOn = readJson('localStorage', GAP_ON_KEY, true) !== false;
+    // [Z-DGAUTH] (3.264.0, S695) ⚙ → Source pages: the access (masked; once saved never shown again) and the switch of the pages
+    const dgAccessRows = () => {
+      if (!ruleOn('S695')) return [];
+      const kind = DGACCESS.kind();
+      const chk = DGACCESS.checked();
+      const time = (t) => new Date(t || Date.now()).toLocaleTimeString();
+      const state = `${tr(`settings.dgState.${kind || 'none'}`)}${DGACCESS.rejected() && !(chk && chk.ok) ? ` ${tr('settings.dgState.rejected')}` : ''}${chk ? ` ${tr(chk.ok ? 'settings.dgCheck.ok'
+        : chk.status === 401 || chk.status === 403 ? 'settings.dgCheck.no' : 'settings.dgCheck.err', { time: time(chk.at), status: chk.status || '–' })}` : ''}`;
+      const pw = (k, label, hint, ph) => field(label, `<input type="password" data-lb data-dgacc="${k}" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true"
+        data-1p-ignore placeholder="${esc(ph)}">`, { hint });
+      const dots = '••••••••';
+      const guide = tr('conn.dgGuideTitle');
+      return [
+        `<h4 class="dci-set-h" data-el="set-dgaccess">${esc(tr('settings.h.dgAccess'))}</h4>`,
+        `<p class="dci-sub">${esc(tr('settings.dgIntro'))}</p>`,
+        field(tr('settings.dgStateLabel'), `<span data-el="dg-acc-state" data-kind="${kind || 'none'}">${esc(state)}</span>`,
+          { hint: DGACCESS.stored() ? '' : tr('settings.dgTemp') }),
+        pw('token', tr('settings.dgToken'), tr('settings.dgTokenHint'), kind === 'token' ? dots : ''),
+        pw('key', tr('settings.dgKey'), tr('settings.dgKeyHint'), kind === 'key' ? dots : ''),
+        pw('secret', tr('settings.dgSecret'), '', kind === 'key' ? dots : ''),
+        right(`<button type="button" class="dci-small" data-act="dg-acc-save">${esc(tr('settings.dgSave'))}</button>
+          <button type="button" class="dci-small" data-act="dg-acc-check" ${kind ? '' : 'disabled'} title="${esc(tr('settings.dgCheckTitle'))}">${esc(tr('settings.dgCheckBtn'))}</button>
+          <button type="button" class="dci-textbtn" data-act="dg-acc-remove" ${kind ? '' : 'disabled'}>${esc(tr('settings.dgRemove'))}</button>
+          <span class="dci-sub" data-el="dg-acc-msg" aria-live="polite">${esc(S.dgAccMsg || '')}</span>`),
+        right(`<span class="dci-sub"><span class="dci-info dci-conn-guide" tabindex="0" role="note" title="${esc(guide)}" aria-label="${esc(guide)}">ⓘ ${esc(tr('conn.dgGuide'))}</span>
+          · <a href="${esc(DG_DEV_URL)}" target="_blank" rel="noopener">${esc(tr('conn.dgDevLink'))}</a> · <a href="${esc(DG_AUTH_URL)}" target="_blank" rel="noopener">${esc(tr('conn.dgApiLink'))}</a></span>`),
+        ...(ruleOn('S696') ? [cb('data-set="dg-pages"', readJson('localStorage', DG_PAGES_KEY, false) === true, tr('settings.dgPages'), tr('settings.dgPagesTitle'), { def: false, hint: tr('settings.dgPagesHint') }),
+          right(`<span class="dci-sub">${esc(tr('conn.dgTerms'))} <a href="${esc(DG_TERMS_URL)}" target="_blank" rel="noopener">${esc(tr('conn.dgTermsLink'))}</a></span>`, { sub: true })] : []),
+      ];
+    };
     const bodies = {
       general: () => [
         sh('language'),
@@ -70151,7 +70840,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       // [Z-JUMP] (3.144.0) in two parts: what the source page shows of the dashboard, what the dashboard does with the source page
       // [Z-COMPSETTINGS] (3.201.0) the switches of the companion only once it is known here (it reported itself, now or before);
       // without it a line with the link to install it
-      discogs: () => (!companionKnown() ? [
+      discogs: () => [...dgAccessRows(), ...(!companionKnown() ? [
+        ...(ruleOn('S695') ? [`<h4 class="dci-set-h" data-el="set-comp">${esc(tr('settings.h.dgComp'))}</h4>`] : []),
         `<p class="dci-note dci-comp-none" data-el="comp-none">${esc(tr('settings.compNone'))} <a href="${esc(RAW_MAIN + UPDATE_FILES.companion)}" target="_blank" rel="noopener">${esc(tr('settings.compInstall'))}</a></p>`,
         `<p class="dci-sub">${esc(tr('settings.discogsHint'))}</p>`,
       ] : [
@@ -70170,7 +70860,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         cb('data-dg-jump', S.dgJump, tr('sync.dgJump'), trView('sync.dgJumpTitle'), { def: false }),
         cb('data-click-toggle', S.clickToggle, tr('sync.clickToggle'), tr('sync.clickToggleTitle'), { def: true }),
         `<p class="dci-sub">${esc(tr('settings.discogsHint'))}</p>`,
-      ]),
+      ])],
       works: () => [
         sh('lookups'),
         cb('data-set="aw-on"', S.awOn, tr('settings.awOn'), '', { def: true, hint: tr('settings.awOnHint') }),
@@ -70386,10 +71076,21 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
           <td>${esc(tr(`mbdata.${id}.what`))}<details><summary>${esc(tr('mbdata.more'))}</summary><code>${esc(tr(`mbdata.${id}.more`))}</code></details></td></tr>`).join('')}</tbody>
       </table></div>`;
   }
+  /**
+   * [Z-DGAUTH] (3.264.0, S695) ⚙ → Connections, Discogs: its terms of service (reading its pages automatically is forbidden), how to get an
+   * access (in the tooltip, with the links to Discogs' settings for developers and its documentation) and the way to ⚙ → Source pages.
+   */
+  function dgConnHtml() {
+    const guide = tr('conn.dgGuideTitle');
+    return `<div class="dci-conn-dg" data-el="conn-dg"><p class="dci-sub">${esc(tr('conn.dgTerms'))} <a href="${esc(DG_TERMS_URL)}" target="_blank" rel="noopener">${esc(tr('conn.dgTermsLink'))}</a></p>
+      <p class="dci-sub"><span class="dci-info dci-conn-guide" tabindex="0" role="note" title="${esc(guide)}" aria-label="${esc(guide)}">ⓘ ${esc(tr('conn.dgGuide'))}</span>
+      · <a href="${esc(DG_DEV_URL)}" target="_blank" rel="noopener">${esc(tr('conn.dgDevLink'))}</a> · <a href="${esc(DG_AUTH_URL)}" target="_blank" rel="noopener">${esc(tr('conn.dgApiLink'))}</a>
+      · <button type="button" class="dci-small" data-act="dg-acc-go">${esc(tr('conn.dgGo'))}</button></p></div>`;
+  }
   function connectionsHtml() {
     const link = (c) => (c.home ? `<a href="${esc(c.home)}" target="_blank" rel="noopener">${esc(c.name || tr(`conn.${c.id}.name`))}</a>` : esc(c.name || tr(`conn.${c.id}.name`)));
     const row = (c) => `<tr data-conn="${c.id}"><td>${link(c)}${(c.more || []).map((m) => ` · <a href="${esc(m.home)}" target="_blank" rel="noopener">${esc(m.name)}</a>`).join('')}</td>
-          <td>${esc(tr(`conn.kind.${c.kind}`))}</td><td>${esc(tr(`conn.${c.id}`))}</td><td><code>${esc(c.perms)}</code></td><td>${esc(c.since)}</td></tr>`;
+          <td>${esc(tr(`conn.kind.${c.kind}`))}</td><td>${esc(tr(`conn.${c.id}`))}${c.id === 'X002' && ruleOn('S695') ? dgConnHtml() : ''}</td><td><code>${esc(c.perms)}</code></td><td>${esc(c.since)}</td></tr>`;
     // [Z-CONS] (3.42.0) in groups: sources, websites, tools and scripts, resources, userscript managers, links (by number within)
     const groups = CONN_GROUPS.map(([key, test]) => [key, CONNECTIONS.filter(test)]).filter(([, cs]) => cs.length);
     return `<p class="dci-sub">${esc(tr('conn.intro'))}</p>
@@ -70671,21 +71372,34 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     }
     if (!S.settingsOpen) {
       el.innerHTML = '';
+      S.profExpAccess = false; // [Z-DGAUTH] (3.264.0, S695) off each time
       alignPanes();
       return;
     }
     const active = document.activeElement;
     // [3.25.0] also a button (a tab, "Cancel"): the focus stays where it was
-    const key = active && el.contains(active) ? (active.dataset.set ? `[data-set="${active.dataset.set}"]` : active.dataset.f ? `[data-f="${active.dataset.f}"]${active.dataset.id ? `[data-id="${active.dataset.id}"]` : ''}` // ([Z-PROFNEW] 3.108.0) a profile's name by its id
+    const key = active && el.contains(active) ? (active.dataset.dgacc ? `[data-dgacc="${active.dataset.dgacc}"]` // ([Z-DGAUTH] 3.264.0) a field of the access
+      : active.dataset.set ? `[data-set="${active.dataset.set}"]` : active.dataset.f ? `[data-f="${active.dataset.f}"]${active.dataset.id ? `[data-id="${active.dataset.id}"]` : ''}` // ([Z-PROFNEW] 3.108.0) a profile's name by its id
       : active.dataset.statsImport != null ? '[data-stats-import]' : active.dataset.profilesImport != null ? '[data-profiles-import]'
         // ([Z-SETTABS2] 3.137.0, review) the switches of the companion and its "jump to source"
         : active.dataset.syncMode ? `[data-sync-mode="${active.dataset.syncMode}"]`
         : ['dgStatus', 'dgHover', 'dgJump', 'dgRelease', 'dgArtwork', 'clickToggle', 'keepMarks', 'bcHires'].find((k) => active.dataset[k] != null)
           ? `[data-${['dgStatus', 'dgHover', 'dgJump', 'dgRelease', 'dgArtwork', 'clickToggle', 'keepMarks', 'bcHires'].find((k) => active.dataset[k] != null).replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}]`
         : active.dataset.act ? `[data-act="${active.dataset.act}"]${active.dataset.topic ? `[data-topic="${active.dataset.topic}"]` : ''}${active.dataset.kind ? `[data-kind="${active.dataset.kind}"]` : ''}${active.dataset.id ? `[data-id="${active.dataset.id}"]` : ''}` : '') : '';
+    // [Z-SETDETAILS] (3.264.0, S698) each folded part ("▸ Details") keeps its state when the settings are drawn anew
+    const detailsKey = (d, k) => `${k}|${((d.querySelector('summary') || {}).textContent || '').trim()}`;
+    const detailsOpen = ruleOn('S698') ? new Map([...el.querySelectorAll('details:not(.dci-iolog)')].map((d, k) => [detailsKey(d, k), d.open])) : null;
     el.innerHTML = settingsHtml();
+    if (detailsOpen) el.querySelectorAll('details:not(.dci-iolog)').forEach((d, k) => { if (detailsOpen.get(detailsKey(d, k))) d.open = true; });
     const again = key && el.querySelector(key);
     if (again) again.focus();
+    // [Z-DGAUTH] (3.264.0, S695) Enter in a field of the access: "Save"
+    el.querySelectorAll('[data-dgacc]').forEach((x) => x.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      e.stopPropagation();
+      dgAccessAct('dg-acc-save');
+    }));
     // [Z-SETSEARCH] (3.161.0) the field of the search: its hits as you type (only the list is drawn anew), its keys
     const si = el.querySelector('[data-f="set-search"]');
     if (si) {
@@ -70764,10 +71478,17 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     if (e.type === 'change' && e.target.dataset && e.target.dataset.f === 'reset-pools') S.resetPools = e.target.checked;
     if (e.type === 'change' && e.target.dataset && e.target.dataset.f === 'reset-keepstats') S.resetKeepStats = e.target.checked; // [E8] (3.38.0)
     if (e.type === 'change' && e.target.dataset && e.target.dataset.f === 'reset-prof') S.resetProf = e.target.value; // [Z-QSP] (3.75.0)
+    // [Z-DGAUTH] (3.264.0, S695) the box "Export my Discogs access too": off again after each export; the fields of the access: nothing drawn
+    // anew while they are used (their text would go)
+    if (e.type === 'change' && e.target.dataset && e.target.dataset.f === 'prof-exp-access') S.profExpAccess = e.target.checked;
+    if (e.target && e.target.dataset && e.target.dataset.dgacc != null) return;
     if (e.type === 'click' && e.target.closest && e.target.closest('input, select, textarea')) return;
     // ([Z-QSP] 3.75.0) the log of imports and exports folded or open: kept when the settings are drawn anew
     const sum = e.type === 'click' && e.target.closest && e.target.closest('.dci-iolog > summary');
     if (sum) S.ioOpen = !sum.parentElement.open;
+    // [Z-SETDETAILS] (3.264.0, S698) a click on "▸ Details" in the settings opens it: nothing drawn anew (until 3.263.0 it closed again at once)
+    const setEl = ruleOn('S698') && e.type === 'click' && $('settings');
+    if (setEl && e.target.closest && e.target.closest('summary') && setEl.contains(e.target)) return;
     setTimeout(() => {
       syncSharedSwitches();
       if (S.settingsOpen) renderSettings();
@@ -70883,6 +71604,10 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       if (k === 'after-edit') writeJson('localStorage', AFTER_EDIT_BTN_KEY, el.checked ? null : false);
       else writeJson('localStorage', AFTER_EDIT_BG_KEY, el.checked ? null : false);
       log('info', 'settingValue', { what: tr(k === 'after-edit' ? 'settings.afterEdit' : 'settings.afterEditBg'), value: tr(el.checked ? 'common.on' : 'common.off') });
+    } else if (k === 'dg-pages') {
+      // [Z-DGAUTH] (3.264.0, S696) the pages of discogs.com read without an access (off unless switched on: Discogs' terms forbid it)
+      writeJson('localStorage', DG_PAGES_KEY, el.checked ? true : null);
+      log('info', 'settingValue', { what: tr('settings.dgPages'), value: tr(el.checked ? 'common.on' : 'common.off') });
     } else if (k === 'gap-on') {
       // [172] (3.39.0) the line of the release page (on unless switched off)
       writeJson('localStorage', GAP_ON_KEY, el.checked ? null : false);
@@ -71332,7 +72057,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-DNDS] (3.86.0) what a drop does at each place
     DROP_KEY,
     // [Z-ALC] (3.44.1) the number of alias lookups; [Z-MBSEARCH] (3.123.0) of the hits of a search
-    ALIAS_MAX_KEY, MB_HITS_KEY, FN_YEARS_KEY];
+    ALIAS_MAX_KEY, MB_HITS_KEY, FN_YEARS_KEY,
+    // [Z-DGAUTH] (3.264.0, S696) "Read Discogs pages" (the access is no setting: kept by the manager, never in localStorage)
+    DG_PAGES_KEY];
 
   // --- [Z-QSP] (3.75.0, S110) profiles: the settings and the quick switches, "Standard" (the defaults) and your own ----------------
   // (not in a profile: the switches of the companion's pages, remembering releases, the statistics and how they are shown, what is
@@ -71637,7 +72364,10 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     return `<p class="dci-sub">${esc(tr('profile.explain'))}</p>
       <ul class="dci-proflist">${one('std', tr('profile.std'), 0)}${list.map((p) => one(p.id, p.name, p.at)).join('')}</ul>
       <div class="dci-mbdate-tools"><button type="button" class="dci-small" data-act="profile-new" title="${esc(tr('profile.newTitle', { name: profileNameOf(cur) }))}">${esc(tr('profile.new'))}</button>
-        <button type="button" class="dci-small" data-act="profile-export" ${list.length ? '' : 'disabled'} title="${esc(tr('profile.exportTitle'))}">${esc(tr('profile.export'))}</button>
+        <button type="button" class="dci-small" data-act="profile-export" ${list.length ? '' : 'disabled'} title="${esc(tr('profile.exportTitle'))}">${esc(tr('profile.export'))}</button>${
+  // [Z-DGAUTH] (3.264.0, S695) the access only when asked for, each time again (off after each export); its warning while ticked
+  ruleOn('S695') && DGACCESS.has() ? ` <label class="dci-check" data-el="prof-exp-access" title="${esc(tr('profile.exportAccessWarn'))}"><input type="checkbox" data-f="prof-exp-access" ${S.profExpAccess ? 'checked' : ''}> ${
+    esc(tr('profile.exportAccess'))}</label>${S.profExpAccess ? ` <span class="dci-warn dci-prof-warn" data-el="prof-exp-warn" role="note">⚠ ${esc(tr('profile.exportAccessWarn'))}</span>` : ''}` : ''}
         <label class="dci-filebtn" title="${esc(tr('profile.importTitle'))}">${esc(tr('profile.import'))} <input type="file" accept=".json,application/json" data-profiles-import></label></div>
       <div class="dci-sub" data-el="profile-status" aria-live="polite">${esc(S.profileStatus || '')}</div>`;
   }
@@ -71666,18 +72396,22 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     const list = profilesRead();
     const d = new Date();
     const file = `mb-vibecode-profiles-${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}.json`;
+    // [Z-DGAUTH] (3.264.0, S695) the Discogs access only when "Export my Discogs access too" is ticked (off again at once)
+    const withAccess = ruleOn('S695') && !!S.profExpAccess && DGACCESS.has();
+    S.profExpAccess = false;
+    const file2 = withAccess ? file.replace(/\.json$/, '-with-discogs-access.json') : file;
     const text = `${JSON.stringify({ format: PROFILE_FILE_FORMAT, version: 1, script: VERSION, exported: d.toISOString(),
-      profiles: list.map((p) => ({ name: p.name, at: p.at, values: p.values, quick: p.quick })) }, null, 2)}\n`;
+      profiles: list.map((p) => ({ name: p.name, at: p.at, values: p.values, quick: p.quick })), ...(withAccess ? { discogsAccess: DGACCESS.exportValue() } : {}) }, null, 2)}\n`;
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-    a.download = file;
+    a.download = file2;
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-    log('info', 'profilesExported', { n: list.length, file });
-    ioLog('E', 'profiles', file, list.length);
-    S.profileStatus = tr('profile.exported', { n: list.length, file });
+    log('info', withAccess ? 'profilesExportedAccess' : 'profilesExported', { n: list.length, file: file2 });
+    ioLog('E', 'profiles', file2, list.length);
+    S.profileStatus = tr(withAccess ? 'profile.exportedAccess' : 'profile.exported', { n: list.length, file: file2 });
     renderSettings();
   }
   /** Profiles of a file added (a name there already: "… (2)"); the active one stays. */
@@ -71725,6 +72459,16 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     S.profileStatus = tr('profile.imported', { n, file });
     renderProfilePickers();
     renderSettings();
+    // [Z-DGAUTH] (3.264.0, S695) a file with a Discogs access (exported with it): asked before it is taken
+    if (ruleOn('S695') && data.discogsAccess && DGACCESS.valid(data.discogsAccess)) {
+      askDialog({ title: tr('profile.importAccessTitle'), lines: [tr('profile.importAccessText', { file })], yes: tr('profile.importAccessYes'), no: tr('profile.importAccessNo') })
+        .then((yes) => {
+          if (!yes) return;
+          DGACCESS.set(data.discogsAccess);
+          log('info', 'dgAccessImported', { file });
+          if (S.settingsOpen) renderSettings();
+        });
+    }
     return n;
   }
   /** [Z-QSP] (3.75.0) "Reset all settings": the active profile as "Standard" ('active'), or no own profiles any more ('all'). */
@@ -71991,6 +72735,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-MILESTONES] (3.158.0) a milestone is a new ability you notice without the docs – a source, a view, a workflow, a
     // file, a changed default –, one line each (at most 120 characters); not a rule of the text recognition, a fix or a test.
     // 3.0.0 and 3.12.0 (rebuilt inside, nothing changed for the user) are none any more.
+    { v: '3.264.0', label: 'Credits Importer 3.264.0 · Companion 1.27.0' }, // [Z-DGAUTH] Discogs with the user's own access
     { v: '3.260.0', label: 'Credits Importer 3.260.0' }, // [Z-INFOTIP2] tooltips of their own
     { v: '3.257.0', label: 'Credits Importer 3.257.0' }, // [Z-LANGALL] texts in nine languages
     { v: '3.244.0', label: 'Credits Importer 3.244.0' },
@@ -72389,6 +73134,46 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
    * [Z-SC] (3.40.14) ⚙ Settings open at a topic (remembered as a click on its tab), the statistics and the rules in the dashboard
    * closed; `focusSel` focused in it (else its tab).
    */
+  /**
+   * [Z-DGAUTH] (3.264.0, S695) ⚙ → Source pages: "Save" takes the token, or the key and the secret (the fields emptied at once, never filled
+   * again) and checks it with one request; "Check" asks Discogs once; "Remove" forgets it. The log says what was done – never the access.
+   */
+  async function dgAccessAct(act) {
+    const box = $('settings');
+    const val = (k) => {
+      const x = box && box.querySelector(`[data-dgacc="${k}"]`);
+      const v = x ? String(x.value || '').trim() : '';
+      if (x) x.value = '';
+      return v;
+    };
+    if (act === 'dg-acc-remove') {
+      DGACCESS.clear();
+      S.dgAccMsg = tr('settings.dgRemoved');
+      log('info', 'dgAccessRemoved');
+      renderSettings();
+      return;
+    }
+    if (act === 'dg-acc-save') {
+      const token = val('token');
+      const key = val('key');
+      const secret = val('secret');
+      const v = token ? { token } : { key, secret };
+      if (!DGACCESS.valid(v)) {
+        S.dgAccMsg = tr(token || key || secret ? 'settings.dgBad' : 'settings.dgEmpty');
+        renderSettings();
+        return;
+      }
+      DGACCESS.set(v);
+      log('info', 'dgAccessSaved', { kind: tr(`settings.dgKind.${DGACCESS.kind()}`) });
+    }
+    S.dgAccMsg = tr('settings.dgChecking');
+    renderSettings();
+    const r = await DISCOGS.checkAccess();
+    S.dgAccMsg = tr(r.ok ? 'settings.dgOk' : r.status === 401 || r.status === 403 ? 'settings.dgNo' : 'settings.dgNoAnswer', { status: r.status || '–' });
+    log(r.ok ? 'info' : 'warn', r.ok ? 'dgAccessOk' : 'dgAccessNo', { status: r.status || '–' });
+    if (S.settingsOpen) renderSettings();
+  }
+
   function openSettingsAt(topic, focusSel = '') {
     S.settingsOpen = true;
     S.resetOpen = false;
@@ -74528,7 +75313,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-ask-panel { background: #fff; border-top: 4px solid var(--orange); border-radius: 4px; padding: calc(var(--u, 1px) * 14) calc(var(--u, 1px) * 18); max-width: min(60ch, 100%); box-shadow: 0 4px 18px rgba(0, 0, 0, 0.25); }
       .dci-ask-panel h3 { margin: 0 0 calc(var(--u, 1px) * 6); }
       .dci-ask-panel p { margin: calc(var(--u, 1px) * 4) 0; }
-      .dci-ask-btns { display: flex; gap: calc(var(--u, 1px) * 10); align-items: center; margin-top: calc(var(--u, 1px) * 10); }
+      .dci-ask-btns { display: flex; flex-wrap: wrap; gap: calc(var(--u, 1px) * 10); align-items: center; margin-top: calc(var(--u, 1px) * 10); }
+      .dci-ask-links { font-size: 0.92em; }
       .dci-join-undo { white-space: nowrap; }
       #dci-overlay.dci-dm-drag-entry section.dci-group.dci-dm-over { outline: 2px dashed var(--purple); outline-offset: 2px; }
       /* [Z-DEDKINDSWITCH] (3.207.0, S408) */
