@@ -21679,7 +21679,7 @@
       // the start of MusicBrainz's own text ("Enter edit", in MusicBrainz's language), the rest in the dashboard's
       // [Z-LOGOMB] (3.267.0, S704) with the logo before it
       const label = tr('afterEdit.button', { enter: btn.textContent.trim() || 'Enter edit' });
-      if (ruleOn('S704')) {
+      if (ruleOnPeek('S704')) {
         if (g.dataset.label !== label) {
           g.innerHTML = `${logoSvg('importer', 16, 'margin:-2px 6px 0 0;')}${esc(label)}`;
           g.dataset.label = label;
@@ -22296,7 +22296,7 @@
     box.setAttribute('style', 'margin:6px 0 10px;padding:6px 10px;border:1px solid #c9c2e8;border-left:4px solid #b07a12;border-radius:4px;background:#fbf8ef;color:#222;font-size:13px;line-height:1.5;'
       + 'display:flex;align-items:center;gap:8px;flex-wrap:wrap;');
     const btn = 'background:none;border:0;padding:0 4px;color:#4a2f99;cursor:pointer;font:inherit;margin-left:auto;';
-    box.innerHTML = `<span data-gap-text>${ruleOn('S704') ? logoSvg('importer', 16, 'margin:-2px 6px 0 0;') : ''}${esc(tr(need === 'rejected' ? 'gap.dgRejected' : 'gap.dgNeed', { script: EDIT_NOTE_SCRIPT_NAME }))}</span>${need === 'rejected' ? ''
+    box.innerHTML = `<span data-gap-text>${ruleOnPeek('S704') ? logoSvg('importer', 16, 'margin:-2px 6px 0 0;') : ''}${esc(tr(need === 'rejected' ? 'gap.dgRejected' : 'gap.dgNeed', { script: EDIT_NOTE_SCRIPT_NAME }))}</span>${need === 'rejected' ? ''
       : `<a href="${esc(DG_DEV_URL)}" target="_blank" rel="noopener" data-gap="how" title="${esc(tr('gap.dgNeedHowTitle'))}">${esc(tr('gap.dgNeedHow'))}</a>`}
       <button type="button" data-gap="close" title="${esc(tr('gap.dgNeedClose'))}" aria-label="${esc(tr('gap.dgNeedClose'))}" style="${btn}">✕</button>`;
     box.querySelector('[data-gap=close]').addEventListener('click', () => {
@@ -22344,7 +22344,7 @@
     // [Z-GAPBTN] (3.112.0) "Count exactly" (outlined) and "Import credits …" (filled): small round buttons, not underlined text
     const pill = 'border:1px solid #736dab;border-radius:999px;padding:1px 10px;margin-left:6px;cursor:pointer;font:inherit;font-size:0.92em;line-height:1.5;vertical-align:baseline;';
     box.innerHTML = `<button type="button" data-gap="parts" aria-expanded="false" aria-controls="dci-gap-parts" aria-label="${esc(tr('gap.partsLabel'))}" style="${btn}justify-self:start;">▸</button>
-      <span data-gap-text style="min-width:0;text-align:center;">${ruleOn('S704') ? logoSvg('importer', 16, 'margin:-2px 6px 0 0;') : ''}${esc(text)}${esc(exactText)}</span>
+      <span data-gap-text style="min-width:0;text-align:center;">${ruleOnPeek('S704') ? logoSvg('importer', 16, 'margin:-2px 6px 0 0;') : ''}${esc(text)}${esc(exactText)}</span>
       <span data-gap-btns style="justify-self:end;display:inline-flex;align-items:center;white-space:nowrap;"><button type="button" data-gap="count" title="${esc(tr('gap.countTitle'))}" style="${pill}background:#fff;color:#4a2f99;">${esc(tr('gap.count'))}</button>
       <button type="button" data-gap="import" style="${pill}background:#736dab;color:#fff;border-color:#736dab;${src.url ? 'border-top-right-radius:0;border-bottom-right-radius:0;padding-right:8px;' : ''}">${esc(tr('gap.import'))}</button>${
   // [Z-GAPBG] (3.139.0) ↗ at its right: the import, and the page of the source in a tab in the background
@@ -23564,7 +23564,7 @@
       box.className = 'action';
       box.id = 'dci-harmony';
       // [Z-LOGOMB] (3.267.0, S704) the importer's logo instead of Harmony's sign of an edit
-      box.innerHTML = `${ruleOn('S704') ? logoSvg('importer', 24, '') : '<svg class="icon" width="24" height="24" stroke-width="2"><use xlink:href="/icon-sprite.svg#database-edit"></use></svg>'}<div><p><a target="_blank" rel="noopener"></a></p></div>`;
+      box.innerHTML = `${ruleOnPeek('S704') ? logoSvg('importer', 24, '') : '<svg class="icon" width="24" height="24" stroke-width="2"><use xlink:href="/icon-sprite.svg#database-edit"></use></svg>'}<div><p><a target="_blank" rel="noopener"></a></p></div>`;
       const a = box.querySelector('a');
       a.href = importUrl(base, mbid, links.map((l) => l.url));
       a.textContent = tr('harmony.link');
@@ -61507,7 +61507,7 @@
     updateSyncArea(bar, false, false);
     // [Z-LOGOMB] (3.267.0, S704) the companion's logo before its status
     const st = bar.querySelector('.dci-syncstatus');
-    if (st && ruleOn('S704') && !bar.querySelector('.dci-pb-logo')) st.insertAdjacentHTML('beforebegin', `<span class="dci-pb-logo">${logoSvg('companion', 16, 'margin:-2px 4px 0 0;')}</span>`);
+    if (st && ruleOnPeek('S704') && !bar.querySelector('.dci-pb-logo')) st.insertAdjacentHTML('beforebegin', `<span class="dci-pb-logo">${logoSvg('companion', 16, 'margin:-2px 4px 0 0;')}</span>`);
     if (!bar.querySelector('[data-nav-settings]')) {
       bar.insertAdjacentHTML('beforeend', `<button type="button" class="dci-nav-set" data-nav-settings title="${esc(tr('nav.settingsTitle'))}" aria-label="${esc(tr('nav.settingsTitle'))}">${esc(tr('nav.settings'))}</button>`);
     }
@@ -73257,8 +73257,10 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     const bar = document.getElementById('dci-launcher');
     if (!bar) return;
     // [Z-LOGOMB] (3.267.0, S704) the logo before "Import credits …"
+    // ((review) its switch peeked here and on the other pages: read with ruleOn, the switches were kept from the page's start – one switched
+    // off after it (as the tests do) was not seen; ruleOnPeek: they are kept from the first import on, as before 3.267.0)
     const openBtn = bar.querySelector('#dci-open');
-    if (ruleOn('S704')) openBtn.innerHTML = `${logoSvg('importer', 16, 'margin:-2px 6px 0 0;')}${esc(tr('launcher.open'))}`;
+    if (ruleOnPeek('S704')) openBtn.innerHTML = `${logoSvg('importer', 16, 'margin:-2px 6px 0 0;')}${esc(tr('launcher.open'))}`;
     else openBtn.textContent = tr('launcher.open');
     bar.querySelector('#dci-open').title = tr('launcher.shortcut');
     // [Z-QUICKFILL] (3.150.0) Credit fill: only while switched on (⚙ Settings → Beta), in the relationship editor
