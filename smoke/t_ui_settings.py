@@ -3720,6 +3720,7 @@ def case_settabs3137():
         pg.wait_for_timeout(300)
         d3 = pg.evaluate("document.querySelector('.dci-set-pane [data-set=gap-none]').disabled")
         H.open_settings(pg, 'appearance')
+        # ([Z-E9REVIEW] 3.263.0) the colours one after the other (flex), wrapping where they do not fit (before: a grid of four)
         d4 = pg.evaluate("(() => { const p = document.querySelector('.dci-set-pane .dci-lvl-pick').closest('.dci-set-row'); return [p.classList.contains('dci-set-sub'), getComputedStyle(p.querySelector('.dci-lvl-pick')).display]; })()")
         # ((review) "Ask before the work lookups from …" counts for every work lookup: not greyed out with the lookups of the artists' works off
         H.open_settings(pg, 'works')
@@ -3730,7 +3731,7 @@ def case_settabs3137():
         pg.wait_for_timeout(300)
         H.open_settings(pg, 'appearance')
         print('D)', d1, d2, d3, d4, d5)
-        results.append(d1 == [True, True] and d2[:3] == [True, True, True] and float(d2[3]) < 1 and d3 is False and d4 == [True, 'grid'] and d5 == [False, True])
+        results.append(d1 == [True, True] and d2[:3] == [True, True, True] and float(d2[3]) < 1 and d3 is False and d4 == [True, 'flex'] and d5 == [False, True])
         TABS = "[...document.querySelectorAll('.dci-set-tab')].map(t => t.dataset.topic)"
         e1 = pg.evaluate(TABS)
         H.open_settings(pg, 'general')

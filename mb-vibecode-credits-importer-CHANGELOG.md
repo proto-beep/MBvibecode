@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-02 | 3.262.0 | – |
+| 2026-12-02 | 3.262.0 – 3.263.0 | – |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
@@ -177,6 +177,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-02
+
+### Import 3.263.0
+
+**Spanish and French looked through.**
+
+- **One word for one thing in Spanish and French** (F-TERMS): stage – preparar / préparer, apply – aplicar / appliquer, use – usar / utiliser, skip – omitir / ignorer, left out – omitido / laissé de côté, removed – quitar / retirer; untranslated "Stage", "Skip" and "Take" in sentences translated; about 140 texts. "Pool de fechas" / "Pool de dates" like the track pool; French "piste" for a track everywhere.
+- **At 900 px**: the head of the log window wraps (its last buttons were cut off), the colours in ⚙ Settings → Appearance wrap, the table of ⚙ Settings → Connections fits.
+- **Tests:** case settabs3137 (the colours flow, no grid of four any more).
 
 ### Import 3.262.0
 

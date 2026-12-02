@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.262.0
+// @version      3.263.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -29,8 +29,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.262.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.262.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.263.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.263.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -43,7 +43,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.262.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.263.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -73767,7 +73767,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-log .dci-log-place { display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 4); float: none; width: auto; margin: 0; padding: 0; font-weight: normal; color: #4b4585; }
       #dci-log .dci-log-place select { font: inherit; padding: 0; max-width: calc(var(--u, 1px) * 150); }
       #dci-log .dci-log-place select.dci-log-place-off { border-color: #9a5b00; color: #9a5b00; }
-      #dci-log .dci-log-head { display: flex; align-items: center; gap: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 5) calc(var(--u, 1px) * 8); border-bottom: 1px solid #dddae8; background: #f7f6fb; }
+      #dci-log .dci-log-head { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 5) calc(var(--u, 1px) * 8); border-bottom: 1px solid #dddae8; background: #f7f6fb; }
       #dci-log h2 { margin: 0 auto 0 0; font-size: calc(var(--u, 1px) * 13); font-weight: 600; color: #4b4585; }
       #dci-log .dci-log-dash { border-color: #736dab; color: #4b4585; font-weight: 600; }
       #dci-log button { font: inherit; border: 1px solid #c8c5d6; background: #fff; border-radius: 3px; padding: 0 calc(var(--u, 1px) * 7); cursor: pointer; }
@@ -75059,7 +75059,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       }
       .dci-conn { border-collapse: collapse; font-size: calc(var(--u, 1px) * 12); }
       .dci-conn th, .dci-conn td { text-align: left; vertical-align: top; padding: calc(var(--u, 1px) * 3) calc(var(--u, 1px) * 8); border-bottom: 1px solid var(--line); }
-      .dci-conn code { font-size: calc(var(--u, 1px) * 11); white-space: normal; }
+      .dci-conn code { font-size: calc(var(--u, 1px) * 11); white-space: normal; overflow-wrap: anywhere; } /* ([Z-E9REVIEW] 3.263.0) the table within the pane at 900 px */
       /* [Z-CONS] (3.42.0) the heading of a group of connections */
       .dci-conn .dci-conn-group th { padding-top: calc(var(--u, 1px) * 10); background: var(--soft); color: var(--purple-d); font-weight: 600; font-size: calc(var(--u, 1px) * 12.5); }
       .dci-set-row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 8); margin: calc(var(--u, 1px) * 5) 0; }
@@ -75077,10 +75077,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-set-sub > .dci-set-ctl { padding-left: calc(var(--u, 1px) * 22); }
       .dci-set-off > .dci-set-ctl, .dci-set-off > .dci-set-lbl { opacity: 0.5; }
       .dci-set-dot { display: inline-block; width: calc(var(--u, 1px) * 7); height: calc(var(--u, 1px) * 7); border-radius: 50%; background: var(--purple); vertical-align: middle; cursor: help; }
-      .dci-set-pane .dci-lvl-pick { display: grid; grid-template-columns: repeat(4, max-content); }
-      .dci-set-pane .dci-kind-pick { grid-template-columns: repeat(3, max-content); }
-      .dci-set-pane .dci-dark-pick { grid-template-columns: repeat(4, max-content) auto; }
-      .dci-set-pane .dci-kind-pick.dci-dark-pick { grid-template-columns: repeat(3, max-content) auto; }
+      /* ([Z-E9REVIEW] 3.263.0) one after the other, a new line where they do not fit – four columns went past the pane at 900 px with the longer names
+         of French and Spanish */
+      .dci-set-pane .dci-lvl-pick { display: flex; flex-wrap: wrap; }
       @container (max-width: 36em) {
         /* ([Z-SETDOT] 3.142.0) the dot right after the name, the choices below both */
         .dci-set-row.dci-set-field { grid-template-columns: auto calc(var(--u, 1px) * 9) minmax(0, 1fr); }
@@ -75091,7 +75090,6 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         .dci-set-cb > .dci-set-dotslot { grid-row: 1; grid-column: 1; }
         .dci-set-cb > .dci-set-ctl { grid-row: 1; grid-column: 2 / -1; }
         .dci-set-field > .dci-set-lbl:empty { display: none; }
-        .dci-set-pane .dci-lvl-pick, .dci-set-pane .dci-kind-pick, .dci-set-pane .dci-dark-pick { grid-template-columns: repeat(2, max-content); }
       }
       /* [Z-SETSEARCH] (3.161.0) the filter at the top of "Mapping rules" */
       .dci-rules-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 6px 0 8px; }
