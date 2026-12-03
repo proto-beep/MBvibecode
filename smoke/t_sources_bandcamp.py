@@ -3889,4 +3889,76 @@ def case_reldist3271():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_placeinst3272():
+    """Credits Importer 3.272.0 (collected items Instrumentzeile A, Z-PLACEINST, Z-DRONEPLACE; rules S711, S712): the places of "First Meditations on
+    John Coltrane" – "Recorded at Abbey Road Studios", "Drone Orchestra recorded at DreamlandRecords Studios" (the heading above "Muriel", S709),
+    "Harmonium recorded at Studio Three", "Additionally recorded at Studio Four".
+    A) Abbey Road Studios "recorded at" as until now; DreamlandRecords Studios with the instruments of the heading's credits – double bass credited
+       "bowed bass" (W010) the first, harmonium, bell credited "Tibetan bells" (W011), percussion, tambura more instruments of the same relationship –,
+       the heading kept for the edit note; Studio Three with the harmonium (no longer its credit); Studio Four "additional".
+    B) The row of DreamlandRecords Studios as MusicBrainz's dialog: the credit of its instrument, each more instrument with its credit, "⤴" and "×",
+       "＋ Instrument", the vocal field. "⤴" at the harmonium: a row of its own (harmonium, the same place, the same tracks), the instrument gone from the
+       first; "×" at the tambura: gone; "＋ Instrument": an empty field more.
+    C) S711, S712 off: no instruments at the places, nothing "additional" (as until 3.271.0)."""
+    ALBUM = 'https://testband.bandcamp.com/album/first-meditations'
+    CREDITS = ('Muriel Grossmann - Tenor Saxophone\nRadomir Milojkovic - Guitar\n\nDrone Orchestra. Muriel - Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura\n\n'
+               'Recorded at Abbey Road Studios\nDrone Orchestra recorded at DreamlandRecords Studios\nHarmonium recorded at Studio Three\n'
+               'Additionally recorded at Studio Four')
+    TITLES = ['Love', 'Compassion', 'Joy', 'Consequences']
+    PLACES = ['Abbey Road Studios', 'DreamlandRecords Studios', 'Studio Three', 'Studio Four']
+    GROUPS = """((names) => Object.fromEntries(names.map(n => [n, window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === n)
+      .map(r => [r.raw, r.level, r.primaryText || '', r.roleCredit || '', (r.moreInsts || []).map(m => m.text + (m.credit ? ' “' + m.credit + '”' : '')).join(', '),
+        [...(r.flags || [])].join(','), r.heading || '', [...r.tracks].length])])))""" + f"({PLACES!r})"
+    NEW = ['tenor saxophone', 'harmonium', 'tambura', 'bell', 'double bass']
+    for k, n in enumerate(NEW):
+        H.attr(9620 + k, n, 14, 14)
+    results = []
+
+    def act(pg):
+        g0 = pg.evaluate(GROUPS)
+        rid = pg.evaluate("(window.__S.rows.find(r => (window.__S.artists.get(r.artistKey) || {}).name === 'DreamlandRecords Studios') || {}).id")
+        sel = f'#dci-overlay tr[data-row="{rid}"]'
+        pg.evaluate(f"document.querySelector('{sel}').scrollIntoView()")
+        cell = pg.evaluate(f"""(() => {{ const t = document.querySelector('{sel}'); return t ? {{
+          credit: (t.querySelector('[data-f=role-credit]') || {{}}).value, more: [...t.querySelectorAll('[data-f=more-inst]')].map(i => i.value),
+          credits: [...t.querySelectorAll('[data-f=more-inst-credit]')].map(i => i.value), own: t.querySelectorAll('[data-act=inst-own-row]').length,
+          del: t.querySelectorAll('[data-act=inst-del]').length, add: (t.querySelector('[data-act=inst-add]') || {{}}).textContent || '',
+          vocal: !!t.querySelector('[data-f=vocal]') }} : null; }})()""")
+        pg.click(f'{sel} [data-act=inst-own-row][data-k="0"]')
+        pg.wait_for_timeout(600)
+        g1 = pg.evaluate(GROUPS)
+        pg.click(f'#dci-overlay tr[data-row="{rid}"] [data-act=inst-del][data-k="2"]')
+        pg.wait_for_timeout(400)
+        pg.click(f'#dci-overlay tr[data-row="{rid}"] [data-act=inst-add]')
+        pg.wait_for_timeout(400)
+        more2 = pg.evaluate(f"[...document.querySelectorAll('#dci-overlay tr[data-row=\"{rid}\"] [data-f=more-inst]')].map(i => i.value)")
+        return {'g0': g0, 'cell': cell, 'g1': g1, 'more2': more2}
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, ALBUM, CREDITS, titles=TITLES, act=act)
+            a = o['act']
+            print('A)', o['unrec'], '\n  ', a['g0'], o['errs'])
+            g = a['g0']
+            results.append(o['unrec'] == [] and g.get('Abbey Road Studios') == [['Recorded At', 'recording', '', '', '', '', '', 4]]
+                           and g.get('DreamlandRecords Studios') == [['Recorded At', 'recording', 'double bass', 'bowed bass', 'harmonium, bell “Tibetan bells”, percussion, tambura', '', 'Drone Orchestra', 4]]
+                           and g.get('Studio Three') == [['Recorded At', 'recording', 'harmonium', '', '', '', '', 4]]
+                           and g.get('Studio Four') == [['Recorded At', 'recording', '', '', '', 'additional', '', 4]] and not o['errs'])
+            print('B)', a['cell'], '\n   ⤴:', a['g1'].get('DreamlandRecords Studios'), '\n   × ＋:', a['more2'])
+            dr = a['g1'].get('DreamlandRecords Studios', [])
+            results.append(a['cell'] == {'credit': 'bowed bass', 'more': ['harmonium', 'bell', 'percussion', 'tambura'], 'credits': ['', 'Tibetan bells', '', ''],
+                                         'own': 4, 'del': 4, 'add': '＋ Instrument', 'vocal': True}
+                           and len(dr) == 2 and dr[0][2] == 'double bass' and dr[0][4] == 'bell “Tibetan bells”, percussion, tambura'
+                           and dr[1][2] == 'harmonium' and dr[1][4] == '' and dr[1][7] == 4
+                           and a['more2'] == ['bell', 'percussion', ''])
+            c = bc3222(p, ALBUM, CREDITS, titles=TITLES, off=['S711', 'S712'], act=lambda pg: {'g': pg.evaluate(GROUPS)})
+            gc = c['act']['g']
+            print('C) aus:', gc)
+            results.append(not any(r[2] or r[4] or 'additional' in r[5] for rows in gc.values() for r in rows) and not c['errs'])
+    finally:
+        for k in range(len(NEW)):
+            H.ATTRS.pop(9620 + k, None)
+        H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

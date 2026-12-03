@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-03 | 3.271.0 | – |
+| 2026-12-03 | 3.271.0 – 3.272.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
@@ -179,6 +179,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-03
+
+### Import 3.272.0
+
+- **Instruments at a place** (rule S711; Instrumentzeile A, Z-PLACEINST): the row of a place "recorded at" as MusicBrainz's dialog – the instrument's credit, more instruments of the same relationship (each with its credit, "⤴ Own row", "×"), "＋ Instrument", the voice; "Harmonium recorded at X" the instrument of the place; "Additionally recorded at X" / "Additional recording at X" ticks "additional".
+- **A heading recorded at a place** (rule S712; Z-DRONEPLACE): "Drone Orchestra recorded at DreamlandRecords Studios" – the instruments and tracks of the heading's credits at the place, "additional" for part of the tracks when another place has all; the heading in the edit note.
+- **Written otherwise than in MusicBrainz** (rule S713; Z-RCUPDATE): a box at the entry for relationships MusicBrainz has whose role credit or credited name it writes otherwise than the source – "Take" (an edit of MusicBrainz's relationship at "Stage", named in the edit note) or "Keep"; one line per role for all its recordings; also for rows on Skip because MusicBrainz has them.
+- **Tests:** t_sources_bandcamp.py placeinst3272, t_entries.py rcupdate3272; the test editor's "recorded at" with its attributes.
 
 ### Import 3.271.0
 
