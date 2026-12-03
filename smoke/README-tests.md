@@ -1000,6 +1000,8 @@ python3 t_entries.py            # Entries as a matrix (E4, Block AE, from 3.34.2
                                 #     (one row each, "all tracks except …", the more precise instrument), per track (no abbreviated credit), the lineup's; off
                                 #   dglineup3130r: 3.130.0 (review): two other saxophones on tracks – the lineup's stays, theirs on their tracks; another
                                 #     instrument on a track a row of its own; the answer taken again when the page is opened again
+                                #   dglwords3271: 3.271.0 (Z-DGLWORDS2, S710): "tracks 1, 2" where one plays on fewer tracks than are left out; the
+                                #     first answer "Keep as proposed (recommended)"; off: "all tracks except …", "Combine both (recommended)"
                                 #   dsup3107: 3.107.0 (Z-DSUP3, Z-DSUP2, Z-DSUPWHY): a role MusicBrainz has (on Skip) gets the pool's date – back with "add" taken,
                                 #     staged as edits; one with the date already stays; a producer: no "only on MusicBrainz"; developer mode: why no box
                                 #   dsup3106: 3.106.0 (Z-DSUP, S172–S174): against MusicBrainz – only on MusicBrainz, a conflict held, covered, an update,
@@ -1186,6 +1188,10 @@ python3 t_sources_bandcamp.py   # Bandcamp: as a source, the "about" text, leavi
                                 #     the description left out as credits, "Split into 3 works (songs)" in their order, "Nuska" of the band
                                 #     offered, staged in order without "medley", the series staged with its number; the live comment of the
                                 #     recording without a work; S117 off, a single song, another channel: no series
+                                #   reldist3271: 3.271.0 (Z-RELDIST, Z-AMESBLEUES, Z-DRONEHEAD; S707 – S709, W010, W011): "Released by A & Distributed by B ©" of
+                                #     the text of "Vinyl LP" – held with "Take", "＋ To the dashboard" in the list (taken: "✓ in the dashboard"); 12" Vinyl: at
+                                #     once; "Drone Orchestra. Muriel - …": entry "Muriel", the question and "Join with Muriel Grossmann" (six instruments, bowed
+                                #     bass, Tibetan bells); "Âmes Bleues": the edition's name, the insert, illustration and liner notes held; off: as before
 
 python3 t_start.py              # Starting: from the release editor, from Harmony, the source in the navigation
                                 #   logomb3267: 3.267.0 (Z-LOGOMB, S704): the logos before "Import credits …" and the companion's status, in the line of the

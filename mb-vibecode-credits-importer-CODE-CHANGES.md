@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.270.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.271.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,15 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.271.0 · 2026-12-03
+
+- S707 (Z-RELDIST): `tidyLines` splits "Released by A & Distributed by B ©"; `PKG_RIGHTS_ROLE` (℗ / © of an edition's text bound like `PKG_MEDIUM_ROLE`); the company role keeps `pkgBound` / `fromPkg` (the release's groups); `noteLeftOut(…, held)` keeps the rows of a line (`x.rows`); `edHold(row, from)` – held on Skip with `pkgAsk` and `edHeld`, called from `addCreditRows` (`c.fromPkg`) and `addCompanyEntry` (`r.fromPkg && r.pkgBound`) instead of dropping the row; `renderSource` → `takeBtn` (data-el `ign-take`, act `uncr-take`; then `renderSource()`). Texts `ignored.take`, `ignored.takeTitle`, `ignored.taken`.
+- S708 (Z-AMESBLEUES): `promoLines` → `editionPipe` / `EDITION_FMT` (why `edition`); `tidyLines`: "comes with … insert … | credits" (why `package`); S439: "texts" → `Liner Notes`; `pkgAskSkip` also for illustration.
+- S709 (Z-DRONEHEAD): `headedFirstNames` (before `shapes3248`; `P.fnHeads`), the credits get `heading` / `fnFull` (also into the release's roles); `addCreditRows` → `row.heading`, `artist.fnLineup`; `fnLineupTarget` (the other entry of the full name; the heading looked up once as a group: `artist?query=artist:"…" AND type:group`), `fnLineupHtml` (`fnl-join` → `joinByHand`, `fnl-no`), `yellItems` (kind `fnl`, may), `editNoteBlock` ("Under a heading of the source"). Mapping: W010, W011, `INSTRUMENT_ALIASES` bowed bass, Tibetan / Tibetian bell(s). Texts `fnl.*`, `log.fnLineup*`.
+- S710 (Z-DGLWORDS2): `dgLineupHtml` – `dgl.only`, `dgl.precise3`, `dgl.preciseLine3`.
+- `joinEntry`: `typeOf` with the primary attribute (instrument / voice).
+- Tests: `t_sources_bandcamp.py` `case_reldist3271`, `case_pkg3161` (S707); `t_entries.py` `case_dglwords3271`, `case_dglineup3130` (S710); `t_notes_companies.py` `case_texts3215` (S708).
 
 ## Import 3.270.0 · 2026-12-02
 

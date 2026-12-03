@@ -3473,7 +3473,7 @@ def case_texts3215():
     B) Dragonaut: Bingy drums; recorded in Albuquerque and San Jose; Sub 80 engineered at; Sinai mixed at; Ventura mastered in; Kevin Gray
        (lacquer cut), Cohearent and Fidelity Record Press left out (a CD); the biography left out.
     C) Shipp: Jim Clouse recording, mix and mastering; Anna Yatskevich and the drawings of Florence Giroud left out (a CD), Florence Giroud
-       lyricist; the editions and the sides left out.
+       liner notes ([3.271.0] S708: "texts" are liner notes – until 3.270.0 lyricist); the editions and the sides left out.
     D) Rammstein: Paul Dugdale left out (no videos); no 2026 date in the pool; MusicBrainz's event of 1 October 2022 at Foro Sol offered
        (not the one of 3 October, nor one of another place).
     E) The rules off (as 3.214.0): "Friends" and "Neighbors" two places, no Bingy, no Jim Clouse, "cnm"."""
@@ -3541,7 +3541,7 @@ def case_texts3215():
                            and has(rows, 'Sinai', 'mixed at') and has(rows, 'Ventura', 'mastered in') and 'Kevin Gray' not in names and 'Cohearent' not in names
                            and 'Fidelity Record Press' not in names)
             results.append(has(rows, 'Jim Clouse', 'recording') and has(rows, 'Jim Clouse', 'mix') and has(rows, 'Jim Clouse', 'mastering') and 'Anna Yatskevich' not in names
-                           and has(rows, 'Florence Giroud', 'lyricist') and not has(rows, 'Florence Giroud', 'illustration'))
+                           and has(rows, 'Florence Giroud', 'liner notes') and not has(rows, 'Florence Giroud', 'illustration'))
             results.append('Paul Dugdale' not in names and 2026 not in pool and fest == [['Foro Sol', ['Rammstein at Foro Sol']]] and not errs)
             rows2, pool2, fest2, errs2 = run(p, off=['S435', 'S436', 'S437', 'S438', 'S439', 'S440', 'D041'])
             names2 = sorted({r[0] for r in rows2})
