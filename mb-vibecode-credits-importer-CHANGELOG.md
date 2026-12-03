@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-03 | 3.271.0 – 3.273.0 | – |
+| 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
@@ -179,6 +179,11 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-03
+
+### Import 3.274.0
+
+- **Hammond organs as MusicBrainz writes them** (rule S719; Z-HAMMOND): the credit of a Hammond organ with a model is "Hammond <model> organ" – "Hammond B3 Organ", "HAMMOND B3 ORGAN", "Organ [Hammond b3]" → "Hammond B3 organ", "Hammond C3" → "Hammond C3 organ" (3.273.0: as written).
+- **Tests:** t_sources_bandcamp.py hammond3273 adapted ("Organ [Hammond b3]" added).
 
 ### Import 3.273.0
 

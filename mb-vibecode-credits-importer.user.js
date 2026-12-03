@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.273.0
+// @version      3.274.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.273.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.273.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.274.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.274.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.273.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.274.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -6810,7 +6810,7 @@
     { id: 'S716', where: 'askBox (ASK_WINDOWS, winAskEl), CSS (.dci-winask)', note: 'Layout (3.273.0; collected item D5; S705): the questions asked from a window of the script outside the dashboard – the rules ("Delete this rule?", "Reset all mapping rules?"), the text from cover art ("Read again?", "Replace the import?"), the log – in the look of the dashboard\'s questions, over that window, instead of the browser\'s. Switched off: the browser\'s' },
     { id: 'S717', where: 'barIco, renderSource (forget), repeatAskHtml, renderWorks (works-ask)', note: 'Layout (3.273.0; collected item D5; S706): the questions asked in a bar of the dashboard with their symbol in a round chip, as in the windows of the questions: ↻ "Repeat the import?", the bin "Delete the stored import?" (red), ? "Look up works?". Switched off: the sign ↻ as before, no symbols' },
     { id: 'S718', where: 'GLOBAL_KEYS, globalRaw, globalPush, loadStore, writeJson, saveRules, the language (LANG), pageTipsWire', note: 'Settings (3.273.0; collected item D5): the language, the delay of the tooltips and the switches of the rules are kept in the userscript manager\'s storage as well – written there from MusicBrainz (at the start of each of its pages, when one changes) – and read there on Harmony, whose own storage the script never sees: its link in the language chosen, its logo only while S704 is on, its tooltip (S715) after the delay chosen. "(also on Harmony)" beside them in ⚙ Settings. On MusicBrainz nothing changes. Switched off: Harmony with the defaults (English, the logo, 0.4 s)' },
-    { id: 'S719', where: 'hammondPhrase, mapRole, roleCreditForInner', note: 'Instruments (3.273.0; collected item Z-HAMMOND; S461): every Hammond organ is MusicBrainz\'s "Hammond organ" – "Hammond B3 Organ", "Hammond B-3 organ", "Hammond C3", "Hammond", "Organ [Hammond B3]" –, credited as written when it names a model ("Hammond B3 Organ"; a line in capitals as a model is written), without a credit when it does not ("Hammond Organ"). Until 3.272.0 a Hammond with a model became an organ. Off: as before' },
+    { id: 'S719', where: 'hammondPhrase, mapRole, roleCreditForInner', note: 'Instruments (3.273.0; collected item Z-HAMMOND; S461): every Hammond organ is MusicBrainz\'s "Hammond organ" – "Hammond B3 Organ", "Hammond B-3 organ", "Hammond C3", "Hammond", "Organ [Hammond B3]" –, credited "Hammond <model> organ" as MusicBrainz writes it when it names a model ("Hammond B3 Organ", "HAMMOND B3 ORGAN", "Organ [Hammond B3]" → "Hammond B3 organ"; "Hammond C3" → "Hammond C3 organ"; 3.273.0: as written), without a credit when it does not ("Hammond Organ"). Until 3.272.0 a Hammond with a model became an organ. Off: as before' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -9211,7 +9211,9 @@
     // (besides "Hammond" and "organ" only a model – "B3", "B-3", "C3", "A-100", "XK-3c": "Hammond Manager" is no organ)
     const words = phrase.replace(HAM, '').replace(/[()[\],]/g, ' ').split(/\s+/).filter((w) => w && !/^(?:organ|orgel|órgano|orgue|organo)$/i.test(w));
     if (!words.every((w) => /^(?=[^\d]*\d)[A-Z]{1,3}-?\d{1,4}[A-Za-z]{0,2}$/i.test(w))) return null;
-    return { phrase, model: words.length > 0, mod: k >= 0 ? mods[k] : '' };
+    // ([3.274.0] the model's letters in capitals as models are written: "b3" → "B3", "xk-3c" → "XK-3c")
+    const modelText = words.map((w) => w.replace(/^[a-z]+/i, (x) => x.toUpperCase())).join(' ');
+    return { phrase, model: words.length > 0, modelText, mod: k >= 0 ? mods[k] : '' };
   }
   function mapRole(baseIn, modsIn, { noTranslation = false } = {}) {
     // [S025, T034] a German, Spanish or French instrument or voice: mapped as its English term, without role credit
@@ -25199,9 +25201,10 @@
     // [Z-HAMMOND] (3.273.0, S719) a Hammond organ: its model as written ("Hammond B3 Organ"), none without one
     if (row.ruleId === 'S719') {
       const ham = hammondPhrase(row.base, row.mods);
-      // (as written; a line in capitals as a model is written – "HAMMOND B3 ORGAN" → "Hammond B3 Organ"); without a model: its other details
-      // as for any instrument ("Hammond Organ [Acoustic]" → "acoustic"), "Hammond" alone nothing
-      if (ham && ham.model) return ham.phrase === ham.phrase.toUpperCase() ? modelSpelling(ham.phrase) : ham.phrase;
+      // ([3.274.0] as MusicBrainz writes it: "Hammond B3 organ" – "Hammond" capital, the model, "organ" small; "Hammond C3", "Organ [Hammond
+      // B-3]", "HAMMOND B3 ORGAN" alike); without a model: its other details as for any instrument ("Hammond Organ [Acoustic]" → "acoustic"),
+      // "Hammond" alone nothing
+      if (ham && ham.model) return `Hammond ${ham.modelText} organ`;
       const raw0 = suggestRoleCredit(row.mods, [...(row.consumed || []), ...(row.flagMods || []), ...repeatedDetails(row)], row.primaryText);
       return raw0 ? creditCasing(currentLinkType(row))(raw0) : '';
     }
