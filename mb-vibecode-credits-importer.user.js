@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.272.0
+// @version      3.273.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.272.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.272.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.273.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.273.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.272.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.273.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -196,9 +196,35 @@
 
   const LANGS = { en: 'English', de: 'Deutsch', es: 'Español', fr: 'Français' };
 
+  // --- [Z-GLOBALSET] (3.273.0, S718; D5) The few settings that work outside MusicBrainz too – the language, the delay of the tooltips, the
+  // switches of the rules (S704 the logos, S715 the tooltips …) – kept in the userscript manager's storage as well, the same for every site: written
+  // there from MusicBrainz (at the start of each of its pages and when one changes), read there on Harmony (whose own storage the script never
+  // sees). On MusicBrainz nothing changes.
+  const GLOBAL_KEYS = ['dci-lang', 'dci-tip-delay', 'dci-rules-off'];
+  const ON_MB_HOST = typeof location === 'undefined' || /(?:^|\.)musicbrainz\.org$/i.test(location.hostname);
+  const gmRead = (k) => { try { return typeof GM_getValue === 'function' ? GM_getValue(k, null) : null; } catch (e) { return null; } };
+  /** A global setting as stored (its JSON text, or null): on MusicBrainz its own storage, elsewhere (Harmony) the manager's – unless S718 is off there. */
+  function globalRaw(key) {
+    if (!ON_MB_HOST && typeof GM_getValue === 'function') {
+      let on = true;
+      try { on = !(JSON.parse(gmRead('dci-rules-off')) || []).includes('S718'); } catch (e) { /* on */ }
+      return on ? gmRead(key) : null;
+    }
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  /** MusicBrainz's value of a global setting copied to the manager's storage (only when it differs). */
+  function globalPush(key) {
+    if (!ON_MB_HOST || !GLOBAL_KEYS.includes(key) || typeof GM_setValue !== 'function') return;
+    try {
+      const v = window.localStorage.getItem(key);
+      if (gmRead(key) !== v) GM_setValue(key, v);
+    } catch (e) { /* storage blocked */ }
+  }
+  GLOBAL_KEYS.forEach(globalPush);
+
   let LANG = (() => {
     try {
-      const stored = JSON.parse(window.localStorage.getItem('dci-lang'));
+      const stored = JSON.parse(globalRaw('dci-lang')); // ([Z-GLOBALSET] 3.273.0, S718) on Harmony the one of MusicBrainz
       return LANGS[stored] ? stored : 'en';
     } catch (e) {
       return 'en';
@@ -1934,6 +1960,7 @@
       "settings.tipDelay": "Tooltips",
       "settings.tipDelay.s": "{s} s",
       "settings.tipDelay.native": "Browser's",
+      "settings.alsoHarmony": "(also on Harmony)",
       "settings.tipDelayTitle": "How soon a tooltip shows while the mouse rests on something – “Browser's”: the browser's own, as before",
       "settings.tipDelayTitle.more": "The tooltips of the dashboard and its windows show after this delay of the mouse, at once on the keyboard's focus, and with a long press on a touch screen. A click into a tooltip or the key i shows its full text; it goes by itself when the pointer leaves it or the page scrolls. What a button or a switch does is shown only while “Help” (head → More) is on. “Browser's”: the browser's own tooltips, as before.",
       "tip.more": "… more (click or i)",
@@ -4092,6 +4119,27 @@
       "rgsrc.title": "The Discogs releases, Bandcamp albums and YouTube videos the other releases of this release group link to – with their format and catalogue number",
       "rgsrc.more": "+ {n} more",
       "rgsrc.mixMust": "Another edition ({format}): it may have another mix – decide yourself",
+      "oi.legend": "Other issues of this release group",
+      "oi.load": "Images of {issue} ({n})",
+      "oi.loadDiscogs": "Discogs {id} ({issue})",
+      "oi.loading": "Loading the images of another issue …",
+      "oi.none": "No images found for {issue}.",
+      "oi.hint": "Artwork of another issue – check whether its relationships are right for this release and its recordings. What is read from it comes as suggestions only.",
+      "oi.cardMark": "Another issue: {issue}",
+      "oi.cardName": "{what} · {issue}",
+      "oi.discogsImage": "Discogs {id} · image {n} · {issue}",
+      "oi.mix": "Read the artwork of another issue on its own: tick only its images, or only this release's.",
+      "oi.supp": "＋ Add as suggestions",
+      "oi.noImport": "The artwork of another issue only adds suggestions to an import – import the credits of this release first.",
+      "oi.title": "From the artwork of {issue}",
+      "oi.miss": "Tracks this release has not – their lines cannot be taken: {list}",
+      "oi.missLine": "Names a track this release has not ({list}) – cannot be taken",
+      "oi.missOne": "{pos} “{title}”",
+      "oi.take": "Take",
+      "oi.takeTitle": "Take this line into the dashboard – what is struck out is left out",
+      "oi.cannotTitle": "Nothing to take: struck out, or a track this release has not",
+      "oi.takeAll": "Take all ({n})",
+      "oi.strikeTitle": "Click to strike out (again: back) – what is struck out is not taken",
       "log.rgSources": "Sources of other releases of the release group: {n} (under “＋ Source”)",
       "stats.global.readOnly": "Read without adding anything (“Also read”):",
       "stats.global.supDates": "dates added to relationships in MusicBrainz",
@@ -6067,7 +6115,8 @@
 
   function loadStore(key, fallback) {
     try {
-      return JSON.parse(localStorage.getItem(key)) || fallback;
+      // ([Z-GLOBALSET] 3.273.0, S718) the switches of the rules: on Harmony those of MusicBrainz
+      return JSON.parse(GLOBAL_KEYS.includes(key) ? globalRaw(key) : localStorage.getItem(key)) || fallback;
     } catch (e) {
       return fallback;
     }
@@ -6089,6 +6138,7 @@
     try {
       localStorage.setItem(USER_RULES_KEY, JSON.stringify(userRules()));
       localStorage.setItem(RULES_OFF_KEY, JSON.stringify([...rulesOff()]));
+      globalPush(RULES_OFF_KEY); // [Z-GLOBALSET] (3.273.0, S718)
     } catch (e) {
       console.warn('[Discogs-Credits] rules not saved', e);
     }
@@ -6732,7 +6782,7 @@
     { id: 'S688', where: 'plIsText, plConstruction, plKnownNames, plKnownOf, plWordMatch, TEXT.parse (plLines)', note: 'Texts (3.259.0; collected item Z-PLDECL; S678): a Polish text\'s sentences whose names are declined – "Cała muzyka skomponowana przez Barry\'ego Guya", "Nagrane przez Jana Kowalskiego", "z Kennym Wheelerem", "Dedykowane pamięci Petera Kowalda" – read as "All music composed by Barry Guy", "Recorded by …", "with …", "Dedicated to the memory of …" when each name is one the import knows already (a name of the source or of another line, an artist of the release; "Barry\'ego Guya" is Barry Guy). Only in a Polish text (T071): Polish letters and two words only Polish, outside the track list, the titles in quotes and the titles and names of the release – an English text about a Polish album with Polish titles is none. Else the line stays not recognized' },
     { id: 'S689', where: 'plCityOf (PL_CITIES), plResolve (plTownSearch, plInPoland), TEXT.parse (plLines)', note: 'Texts (3.259.0; collected item Z-PLDECL; S679, T072): "Nagrano w Warszawie" – a town of a Polish text after "w" is declined – recorded in its town: "Warszawa" from the table of Polish towns (T072: "Krakowie" → "Kraków", "Łodzi" → "Łódź" …), any other by the rules of its endings when MusicBrainz has exactly one area in Poland of that name. Else the line stays not recognized; a studio, a club, a hall ("w Studio Północ") as before (S679)' },
     { id: 'S690', where: 'plResolve (plNameSearch), TEXT.release', note: 'Texts (3.259.0; collected item Z-PLDECL; S688): a declined name of a Polish text the import does not know ("Dedykowane pamięci Petera Kowalda") – its forms without the ending ("Peter Kowald") looked up in MusicBrainz before the text is read; taken when exactly one artist has that name or alias. Only in a Polish text (S688); else the line stays not recognized' },
-    { id: 'S691', where: 'tipOver, tipOut, tipShow, tipHide, tipKindOf, tipTouch, the keys (i, Esc), TIP_DELAY_KEY (⚙ Appearance), onHelpOver', note: 'Layout (3.260.0, milestone; collected item Z-INFOTIP2; S597): the tooltips of the dashboard and of the windows of the script (rules, log, text from cover art …) a tooltip of their own instead of the browser\'s – in paragraphs, after a short delay of the mouse (⚙ Settings → Appearance: 0 · 0.2 · 0.4 · 0.8 · 1.5 s, or the browser\'s tooltips as before), at once on the keyboard\'s focus, on a long press on a touch screen. Its full text ("… more", the explanation of F-TOOLTIPLEN): a click or a tap into the tooltip, or the key i. It goes by itself: the pointer away (after a moment; with the full text a second), on scrolling, Esc, a click elsewhere, the focus away. Two kinds: what shows content (names, numbers, lists, dates, the name of a button only of a symbol) always; the help of a button or a switch (what it does) only while "Help" (head → More) is on. Not on MusicBrainz\'s pages. Switched off: the browser\'s tooltips' },
+    { id: 'S691', where: 'tipOver, tipOut, tipShow, tipHide, tipKindOf, tipTouch, the keys (i, Esc), TIP_DELAY_KEY (⚙ Appearance), onHelpOver', note: 'Layout (3.260.0, milestone; collected item Z-INFOTIP2; S597): the tooltips of the dashboard and of the windows of the script (rules, log, text from cover art …) a tooltip of their own instead of the browser\'s – in paragraphs, after a short delay of the mouse (⚙ Settings → Appearance: 0 · 0.2 · 0.4 · 0.8 · 1.5 s, or the browser\'s tooltips as before), at once on the keyboard\'s focus, on a long press on a touch screen. Its full text ("… more", the explanation of F-TOOLTIPLEN): a click or a tap into the tooltip, or the key i. It goes by itself: the pointer away (after a moment; with the full text a second), on scrolling, Esc, a click elsewhere, the focus away. Two kinds: what shows content (names, numbers, lists, dates, the name of a button only of a symbol) always; the help of a button or a switch (what it does) only while "Help" (head → More) is on. Not on MusicBrainz\'s pages (the marks of the script there: S715, 3.273.0). Switched off: the browser\'s tooltips' },
     { id: 'S692', where: 'statsMore258 (the headings of its sections)', note: 'Statistics (3.260.0; collected item Z-STATSINCE; S686, S691): the heading of a section of a card counted from a later version than the card shows "Counted from …" as its tooltip (the mouse, the focus, a long press); the card\'s heading keeps all of them' },
     { id: 'S693', where: 'statLinkSrcOf (the records: ls), statExtras (v261), statFoundHtml', note: 'Statistics (3.261.0; collected item Z-STATFOUND3; S686): "How the entries were found" – "through the link of the source" by the source: Discogs, Bandcamp, YouTube, Wikipedia (the person\'s Wikidata), another; the imports before 3.261.0 a line of their own "through the link of the source (before 3.261.0)"; "Counted from 3.261.0 on" in the tooltip of the new lines while there are older ones. The lines by their number. Switched off: one line "through the link of the source" as before' },
     { id: 'S694', where: 'resolveArtists (wikiUrlsEarly, urlPreKeep), compareSupplement (urlPreTake), wikiEarlyStart', note: 'Import (3.262.0; collected item Z-ORDER2; S620): Wikipedia read beside the import (S620) and read already when the source looks up its entries by their links: the Wikidata addresses of Wikipedia\'s people and studios go into the same requests to MusicBrainz as the source\'s addresses (url?resource=…, up to 100 a request instead of 50) – Wikipedia\'s comparison then needs no request of its own for them. Not read yet: as before (S620) – the source never waits for Wikipedia. Its names without an address are searched as before (one request each, right after the source\'s). Switched off: Wikipedia\'s addresses in requests of their own' },
@@ -6755,6 +6805,12 @@
     { id: 'S711', where: 'primaryRootOf, vocalRootOf, attrCell (more-inst, more-inst-credit, vocal; inst-add, inst-del, inst-own-row), buildAttrs, renderDatalists, TEXT.parse (lineOfItsOwn: S446, "additionally"), instOfWord, addCompanyEntry', note: 'Places (3.272.0; collected item Z-PLACEINST): "recorded at" of a place has "additional", instruments and voices in MusicBrainz – its row in the dashboard as MusicBrainz\'s dialog: the instrument with its credit (until 3.271.0 the row offered the voice only: the first root by its id), "＋ Instrument" for more instruments of the same relationship (each with its credit; "⤴" makes one a row of its own – what differs, "additional", the tracks, a date, is a relationship of its own; "×"), the voice, "additional". Read: "Harmonium recorded at X" – the instrument of the place\'s relationship (until 3.271.0 its credit, which went into the edit note); "Additionally recorded at X", "Additional recording at X": the place with "additional"' },
     { id: 'S712', where: 'TEXT.parse (lineOfItsOwn; P.fnHeads), addCompanyEntry, editNoteBlock', note: 'Places (3.272.0; collected item Z-DRONEPLACE; S709): "Drone Orchestra recorded at DreamlandRecords Studios" – a heading above a first name of the lineup (S709) recorded at a place: the place gets the instruments of the heading\'s credits (bowed bass → double bass credited "bowed bass" …) and their tracks; "additional" when those are part of the tracks and another place has all of them' },
     { id: 'S713', where: 'creditsDiffer, computePlan (S.rcOffers, S.rcTaken, S.rcKept), rcHtml (rc-take, rc-untake, rc-keep), the staging of fill (replace), yellItems, editNoteBlock', note: 'Compared with MusicBrainz (3.272.0; collected item Z-RCUPDATE; S328): a relationship MusicBrainz has (the same person, the same role) whose role credit or credited name it writes otherwise than the source ("tubular bells" – "chimes", "M. Grossmann" – "Muriel Grossmann") – a box at the entry, "Written otherwise than in MusicBrainz", each relationship with what MusicBrainz and the source write: "Take" (at "Stage" MusicBrainz\'s relationship gets the source\'s spelling – an edit, named in the edit note), "Keep". Not for the same spelling (case aside), a slip of spelling, a special purpose artist, a word that is the role itself ("produced" of a producer: no credit). Where MusicBrainz has no credit only while "Fill role credits" is off (on, it fills them itself)' },
+    { id: 'S714', where: 'ocrIssues, issuesOf, issueTracks, ocrAddIssue, ocrIssuesHtml (ocr-issue, ocr-issue-dg), ocrIssueMix, ocrText (issue), ocrImport, loadSupplement (issueTrackResolver), compareSupplement, renderSupp (oi-take, oi-take-all, oi-strike), oiEffective, oiParts, applySupplement (only)', note: 'Text from cover art (3.273.0; collected item Z-OTHERISSUES; S433, S467): the artwork of the other issues of the release group – those with as many tracks on each medium as this release, the one with the most images on the Cover Art Archive first – and of the Discogs releases they link to, loaded on request ("Other issues of this release group"), never ticked by themselves, each card marked "Another issue: …" with the warning "Artwork of another issue – check whether its relationships are right for this release and its recordings". Read on its own (not with this release\'s images) and only as suggestions beside an import: the list "From the artwork of …" with "Take" per line and "Take all", nothing ticked; the name, each role and the tracks of a line struck out by a click are not taken (the tracks struck out: all tracks). Its track numbers ("A5", "1.2") carried over by the titles (A5 "Joy" → track 3 "Joy"); a line naming a track whose title this release has not cannot be taken and says so. The edit note names the issue' },
+    { id: 'S715', where: 'pageTipsWire, PAGE_TIP_ROOTS', note: 'Layout (3.273.0; collected item D5; S691): the marks of the script on the pages of MusicBrainz and Harmony – its bar and start button in the relationship editor, the line of the release page, "Enter edit & import credits" of the release editor, the link on Harmony … – a tooltip of their own as in the dashboard instead of the browser\'s: after the delay of ⚙ Settings → Appearance (the browser\'s there: the browser\'s here too), at once on the keyboard\'s focus; Esc, scrolling, a click or the pointer away close it. MusicBrainz\'s own tooltips stay the browser\'s. Switched off: the browser\'s' },
+    { id: 'S716', where: 'askBox (ASK_WINDOWS, winAskEl), CSS (.dci-winask)', note: 'Layout (3.273.0; collected item D5; S705): the questions asked from a window of the script outside the dashboard – the rules ("Delete this rule?", "Reset all mapping rules?"), the text from cover art ("Read again?", "Replace the import?"), the log – in the look of the dashboard\'s questions, over that window, instead of the browser\'s. Switched off: the browser\'s' },
+    { id: 'S717', where: 'barIco, renderSource (forget), repeatAskHtml, renderWorks (works-ask)', note: 'Layout (3.273.0; collected item D5; S706): the questions asked in a bar of the dashboard with their symbol in a round chip, as in the windows of the questions: ↻ "Repeat the import?", the bin "Delete the stored import?" (red), ? "Look up works?". Switched off: the sign ↻ as before, no symbols' },
+    { id: 'S718', where: 'GLOBAL_KEYS, globalRaw, globalPush, loadStore, writeJson, saveRules, the language (LANG), pageTipsWire', note: 'Settings (3.273.0; collected item D5): the language, the delay of the tooltips and the switches of the rules are kept in the userscript manager\'s storage as well – written there from MusicBrainz (at the start of each of its pages, when one changes) – and read there on Harmony, whose own storage the script never sees: its link in the language chosen, its logo only while S704 is on, its tooltip (S715) after the delay chosen. "(also on Harmony)" beside them in ⚙ Settings. On MusicBrainz nothing changes. Switched off: Harmony with the defaults (English, the logo, 0.4 s)' },
+    { id: 'S719', where: 'hammondPhrase, mapRole, roleCreditForInner', note: 'Instruments (3.273.0; collected item Z-HAMMOND; S461): every Hammond organ is MusicBrainz\'s "Hammond organ" – "Hammond B3 Organ", "Hammond B-3 organ", "Hammond C3", "Hammond", "Organ [Hammond B3]" –, credited as written when it names a model ("Hammond B3 Organ"; a line in capitals as a model is written), without a credit when it does not ("Hammond Organ"). Until 3.272.0 a Hammond with a model became an organ. Off: as before' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -9142,6 +9198,21 @@
     const out = pick(w[0], w[1]) || pick(w[1], w[0]);
     return out && w.some((x) => /^(?:tenore|contralto|baritono|basso|sassofono|saxofono|clarinetto|flauto)$/.test(x)) ? out : '';
   }
+  /**
+   * [Z-HAMMOND] (3.273.0, S719) A Hammond organ in a role: the role itself ("Hammond B3 Organ", "Hammond") or an organ with it in its details ("Organ
+   * [Hammond B3]") – { phrase (as written), model (true when it names one), mod (the detail it came from) } or null.
+   */
+  function hammondPhrase(base, mods = []) {
+    const HAM = /^hammond(?![\p{L}])/iu;
+    const b = String(base || '').trim();
+    const k = /^(?:organ|organs|orgel|órgano|orgue|organo|keyboards?)$/i.test(b) ? (mods || []).findIndex((x) => HAM.test(String(x).trim())) : -1;
+    if (!HAM.test(b) && k < 0) return null;
+    const phrase = k >= 0 ? String(mods[k]).trim() : b;
+    // (besides "Hammond" and "organ" only a model – "B3", "B-3", "C3", "A-100", "XK-3c": "Hammond Manager" is no organ)
+    const words = phrase.replace(HAM, '').replace(/[()[\],]/g, ' ').split(/\s+/).filter((w) => w && !/^(?:organ|orgel|órgano|orgue|organo)$/i.test(w));
+    if (!words.every((w) => /^(?=[^\d]*\d)[A-Z]{1,3}-?\d{1,4}[A-Za-z]{0,2}$/i.test(w))) return null;
+    return { phrase, model: words.length > 0, mod: k >= 0 ? mods[k] : '' };
+  }
   function mapRole(baseIn, modsIn, { noTranslation = false } = {}) {
     // [S025, T034] a German, Spanish or French instrument or voice: mapped as its English term, without role credit
     // [S032, T039] (3.28.2) a role in Norwegian, Swedish or Danish ("Miksa av", "Produsert av"): the same
@@ -9179,6 +9250,15 @@
             consumed: [...(res.consumed || []), ...(k >= 0 ? ['honorary'] : [])] };
         }
       }
+    }
+    // [Z-HAMMOND] (3.273.0, S719) every Hammond organ is MusicBrainz's "Hammond organ" – "Hammond B3 Organ", "Hammond B-3", "Hammond C3", "Organ
+    // [Hammond B3]": credited as written when it names a model, without a credit when not ("Hammond", "Hammond Organ")
+    const ham = ruleOn('S719') ? hammondPhrase(baseIn, modsIn) : null;
+    if (ham) {
+      // (its other details as for any instrument: "[Additional]", "[Guest]", "[Solo]" tick their boxes)
+      const inner = mapRoleInner(String(baseIn || '').trim(), ham.mod ? (modsIn || []).filter((x) => x !== ham.mod) : modsIn);
+      return { ...inner, types: ['instrument'], level: inner.level === 'skip' ? 'skip' : 'recording', primaryCands: ['hammond organ', 'organ'], work: false, fallback: false,
+        base: String(baseIn || '').trim(), consumed: uniq([...(inner.consumed || []), ...(ham.mod ? [norm(ham.mod)] : [])]), rule: 'S719' };
     }
     // [Z-BCGROSSMANN] (3.219.0, S461) a model within an instrument's name – "Hammond B3 Organ", "Hammond B-3 organ": the instrument of the
     // name without it (Hammond organ), the model kept in the role credit as written
@@ -23796,10 +23876,90 @@
    */
   const logoSvg = (k, px, more = '') => `<svg class="dci-logo-ext" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true" focusable="false" style="display:inline-block;vertical-align:middle;flex:none;${more}">${LOGO_SVG[k]}</svg>`;
 
+  // --- [Z-MBTIPS] (3.273.0, S715; D5) The marks of the script on the pages of MusicBrainz and Harmony – its bar and start button, the line of the
+  // release page, "Enter edit & import credits", the link on Harmony … –: a tooltip of their own as in the dashboard (after the same delay, ⚙ Settings →
+  // Appearance; at once on the keyboard's focus; Esc, scrolling or a click close it) instead of the browser's. MusicBrainz's own stay the browser's.
+  const PAGE_TIP_ROOTS = '#dci-pagebar, #dci-after-edit, #dci-arrcom-notice, #dci-enter-import, #dci-harmony, #dci-livecom-nothead, #dci-livecom-notice, .dci-gapline, .dci-gapwhy, .dci-livecom-line, .dci-livecom-group, .dci-arrcom-line';
+  function pageTipsWire() {
+    if (pageTipsWire.done) return;
+    pageTipsWire.done = true;
+    const delay = () => {
+      try { const v = JSON.parse(globalRaw('dci-tip-delay')); return v == null ? '400' : String(v); } catch (e) { return '400'; }
+    };
+    const on = () => ruleOnPeek('S715') && delay() !== 'native';
+    const st = { box: null, el: null, timer: 0 };
+    const target = (t) => {
+      const el = t && t.closest && t.closest('[title], [data-dci-ptip]');
+      return el && el.closest(PAGE_TIP_ROOTS) && !el.closest('#dci-overlay') ? el : null;
+    };
+    // the browser's tooltip taken (its text kept on the element, read out as its name or description)
+    const take = (el) => {
+      const t = el.getAttribute('title');
+      if (t != null) {
+        el.dataset.dciPtip = t;
+        el.removeAttribute('title');
+        if (!el.getAttribute('aria-label') && !/\p{L}/u.test(el.textContent || '')) el.setAttribute('aria-label', t);
+        else if (el.getAttribute('aria-label') !== t) el.setAttribute('aria-description', t);
+      }
+      return el.dataset.dciPtip || '';
+    };
+    const give = (el) => { if (el.dataset.dciPtip != null && !el.hasAttribute('title')) el.setAttribute('title', el.dataset.dciPtip); };
+    const hide = () => {
+      clearTimeout(st.timer);
+      st.timer = 0;
+      if (st.box) st.box.hidden = true;
+      if (st.el) st.el.removeAttribute('aria-describedby');
+      st.el = null;
+    };
+    const show = (el) => {
+      const text = el.dataset.dciPtip || '';
+      if (!text || !el.isConnected) return;
+      if (!st.box) {
+        st.box = document.createElement('div');
+        st.box.id = 'dci-pagetip';
+        st.box.setAttribute('role', 'tooltip');
+        st.box.style.cssText = 'position:fixed;z-index:2147483000;max-width:min(380px,90vw);padding:8px 10px;border:1px solid #b9b5d6;border-radius:6px;background:#fff;color:#262430;box-shadow:0 6px 20px rgba(0,0,0,.22);pointer-events:none;font:12.5px/1.45 system-ui,sans-serif;text-align:left;';
+        document.body.appendChild(st.box);
+      }
+      st.box.innerHTML = text.split(/\n+/).filter((x) => x.trim()).map((p, k) => `<p style="margin:${k ? '6px' : '0'} 0 0">${esc(p.trim())}</p>`).join('');
+      st.box.hidden = false;
+      st.el = el;
+      el.setAttribute('aria-describedby', 'dci-pagetip');
+      const r = el.getBoundingClientRect();
+      const w = st.box.offsetWidth;
+      const h = st.box.offsetHeight;
+      st.box.style.left = `${Math.round(Math.max(8, Math.min(r.left, window.innerWidth - 8 - w)))}px`;
+      st.box.style.top = `${Math.round(r.bottom + 6 + h <= window.innerHeight - 8 ? r.bottom + 6 : Math.max(8, r.top - 6 - h))}px`;
+    };
+    document.addEventListener('pointerover', (e) => {
+      const el = target(e.target);
+      if (!el) return;
+      if (!on()) { give(el); return; }
+      if (e.pointerType === 'touch' || el === st.el || !take(el)) return;
+      hide();
+      const d = Math.max(0, Number(delay()) || 0);
+      if (d) st.timer = setTimeout(() => show(el), d);
+      else show(el);
+    }, true);
+    document.addEventListener('pointerout', (e) => {
+      const el = target(e.target);
+      if (el && !(e.relatedTarget && el.contains(e.relatedTarget))) hide();
+    }, true);
+    document.addEventListener('focusin', (e) => {
+      const el = target(e.target);
+      if (el && on() && e.target.matches && e.target.matches(':focus-visible') && take(el)) { hide(); show(el); }
+    }, true);
+    document.addEventListener('focusout', (e) => { if (st.el && (e.target === st.el || st.el.contains(e.target))) hide(); }, true);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && st.el) hide(); }, true);
+    document.addEventListener('pointerdown', hide, true);
+    window.addEventListener('scroll', hide, true);
+  }
+
   // [3.19.1] On Harmony's "Release Actions" (where MusicBrainz goes after an import seeded by Harmony): only the link
   // "Edit relationships with Credits Importer"
   if (HARMONY_HOST_RE.test(location.hostname)) {
     if (/^\/release\/actions/i.test(location.pathname)) initHarmonyHook();
+    pageTipsWire(); // [Z-MBTIPS] (3.273.0, S715)
     return;
   }
   // [Z-LCNOTE] (3.111.0) a label's edit page opened by ＋ of the note on a label code: the code filled in; nothing else
@@ -23814,10 +23974,12 @@
   const PAGE_KIND = releasePageKind(location.pathname);
   if (PAGE_KIND === 'editor') {
     initReleaseEditorHook();
+    pageTipsWire(); // [Z-MBTIPS] (3.273.0, S715)
     return;
   }
   if (PAGE_KIND === 'release') {
     initReleasePageHook();
+    pageTipsWire();
     return;
   }
   if (PAGE_KIND !== 'relationships' || !releaseMbid) return;
@@ -25034,6 +25196,15 @@
     // [W001–W003] A wording rule of the register wins (e.g. "Bass [Upright]" → "upright bass")
     const wr = wordingRuleFor(row);
     if (wr) return wr.credit;
+    // [Z-HAMMOND] (3.273.0, S719) a Hammond organ: its model as written ("Hammond B3 Organ"), none without one
+    if (row.ruleId === 'S719') {
+      const ham = hammondPhrase(row.base, row.mods);
+      // (as written; a line in capitals as a model is written – "HAMMOND B3 ORGAN" → "Hammond B3 Organ"); without a model: its other details
+      // as for any instrument ("Hammond Organ [Acoustic]" → "acoustic"), "Hammond" alone nothing
+      if (ham && ham.model) return ham.phrase === ham.phrase.toUpperCase() ? modelSpelling(ham.phrase) : ham.phrase;
+      const raw0 = suggestRoleCredit(row.mods, [...(row.consumed || []), ...(row.flagMods || []), ...repeatedDetails(row)], row.primaryText);
+      return raw0 ? creditCasing(currentLinkType(row))(raw0) : '';
+    }
     // [Z-SYN] (3.81.0, R113) a model as written ("Korg Minilogue", "Juno 101" – not in lower case); none when MusicBrainz's instrument is it
     if (row.ruleId === 'R113') return norm(row.primaryText) === norm(row.base) ? '' : modelSpelling(row.base); // ([Z-NORD] 3.96.0)
     // [Z-PLT] (3.89.0) "Plated By" – of a person or (as an artist) a company: the task "vinyl plating"
@@ -26589,6 +26760,7 @@
     // [Z-QSP] (3.75.0, S110) a setting of the profiles: kept in the active profile (or a new one, from "Standard") – ((review) only when
     // what is stored changed)
     if (area === 'localStorage' && writeJson.hook && before !== after) writeJson.hook(key);
+    if (area === 'localStorage' && before !== after) globalPush(key); // [Z-GLOBALSET] (3.273.0, S718) the language, the delay of the tooltips, the rules
   }
 
   // --- Log window ----------------------------------------------------------------
@@ -29315,11 +29487,12 @@
     return pdfjsLoading;
   }
 
-  /** The images of the release on the Cover Art Archive (none: []); the types that mostly carry credits ticked. */
-  async function ocrList() {
-    const r = await httpFetch(`${CAA_URL}${releaseMbid}`);
+  /** The images of the release on the Cover Art Archive (none: []); the types that mostly carry credits ticked. ([Z-OTHERISSUES] 3.273.0) Of
+   * another release (`mbid`) too. */
+  async function ocrList(mbid = releaseMbid) {
+    const r = await httpFetch(`${CAA_URL}${mbid}`);
     if (r.status === 404) return [];
-    if (r.status < 200 || r.status >= 300) throw new Error(tr('err.pageHttp', { status: r.status, url: `${CAA_URL}${releaseMbid}` }));
+    if (r.status < 200 || r.status >= 300) throw new Error(tr('err.pageHttp', { status: r.status, url: `${CAA_URL}${mbid}` }));
     const data = JSON.parse(r.body);
     const https = (u) => String(u || '').replace(/^http:\/\//, 'https://');
     return (data.images || []).map((im, k) => {
@@ -29547,6 +29720,144 @@
       if (o.discogsLinks.length) renderOcr();
     }, () => {});
     return [];
+  }
+
+  // --- [Z-OTHERISSUES] (3.273.0, S714) the artwork of the other issues of the release group: those with the same tracks per medium, the one with the
+  // most images on the Cover Art Archive first, and the Discogs releases they link to (S433) – loaded on request, never ticked by themselves; what is
+  // read from them comes as suggestions only ("From the artwork of …"), their track numbers carried over by the titles
+
+  /** The number of tracks of each medium of this release ([10, 12]). */
+  function ownMediumCounts() {
+    const out = [];
+    (S.mbTracks || []).forEach((t) => { const k = Math.max(0, Number(t.medium || 1) - 1); out[k] = (out[k] || 0) + 1; });
+    return Array.from(out, (n) => n || 0);
+  }
+  /** An issue as a short label: "12\" Vinyl · DR 001 · DE 2026". */
+  function issueLabel(r) {
+    const counts = new Map();
+    (r.media || []).map((m) => m.format || '').filter(Boolean).forEach((m) => counts.set(m, (counts.get(m) || 0) + 1));
+    const format = [...counts].map(([m, n]) => (n > 1 ? `${n}×${m}` : m)).join(' + ');
+    const catno = uniq((r['label-info'] || []).map((x) => x['catalog-number']).filter((x) => x && !/^\[none\]$/i.test(x))).join(', ');
+    return [format, catno, [r.country || '', r.date || ''].filter(Boolean).join(' ')].filter(Boolean).join(' · ') || r.title || r.id;
+  }
+  /** The other issues of the group as the window offers them: [{ id, label, n (images), discogs: [ids] }], the most images first. */
+  function issuesOf(releases) {
+    const own = ownMediumCounts().join(',');
+    const linked = new Set((S.sourceLinks || []).filter((l) => l.source === 'discogs').map((l) => String(l.id)));
+    return releases.filter((r) => r && r.id && r.id !== releaseMbid && own && (r.media || []).map((m) => Number(m['track-count'] || 0)).join(',') === own)
+      .map((r) => ({ id: r.id, label: issueLabel(r), n: Number((r['cover-art-archive'] || {}).count || 0),
+        discogs: uniq(sourceLinksOf((r.relations || []).filter((x) => x['target-type'] === 'url' && x.url).map((x) => x.url.resource))
+          .filter((l) => l.source === 'discogs' && !linked.has(String(l.id))).map((l) => String(l.id))) }))
+      .filter((x) => x.n || x.discogs.length)
+      .sort((a, b) => b.n - a.n);
+  }
+  /** The other issues (asked of MusicBrainz once per window; [] until they come). */
+  function ocrIssues() {
+    const o = S.ocr;
+    if (!o || !ruleOn('S714')) return [];
+    if (o.issues) return o.issues;
+    if (o.issuesAsked) return [];
+    o.issuesAsked = true;
+    (async () => {
+      let rg = S.releaseGroup && S.releaseGroup.id;
+      if (!rg) rg = ((await mbWs(`release/${releaseMbid}?inc=release-groups`, { background: true })) || {})['release-group']?.id;
+      if (!rg) return;
+      const d = await mbWs(`release?release-group=${rg}&inc=media+url-rels+labels&limit=100`, { background: true });
+      if (S.ocr !== o) return;
+      o.issues = issuesOf((d && d.releases) || []);
+      if (o.issues.length && o.step !== 'run') renderOcr();
+    })().catch(() => {});
+    return [];
+  }
+  /** An issue's tracks ({ position, aliases, title }) as the text reader takes them – asked once. */
+  async function issueTracks(x) {
+    if (x.tracks) return x.tracks;
+    const d = await mbWs(`release/${x.id}?inc=recordings`, { background: true });
+    const media = (d && d.media) || [];
+    const multi = media.length > 1;
+    x.tracks = media.flatMap((m, mi) => (m.tracks || []).map((t) => {
+      const num = String(t.number || t.position || '');
+      const med = Number(m.position || mi + 1);
+      return { position: multi ? `${med}.${num}` : num, aliases: multi && /\p{L}/u.test(num) ? [num] : [], title: t.title || (t.recording || {}).title || '', medium: med, number: num };
+    }));
+    return x.tracks;
+  }
+  /** "Images of …" / "Discogs … (…)": its images as cards, not ticked, marked as of another issue. */
+  async function ocrAddIssue(id, dg = '') {
+    const o = S.ocr;
+    const x = o && (o.issues || []).find((i) => i.id === id);
+    if (!o || !x || o.step === 'run') return;
+    const key = dg ? `dg:${dg}` : id;
+    if ((o.issueLoading || []).includes(key) || (o.issueDone || []).includes(key)) return;
+    o.issueLoading = [...(o.issueLoading || []), key];
+    o.error = '';
+    if (o.step !== 'list') o.step = 'pick';
+    renderOcr();
+    try {
+      const tracks = await issueTracks(x).catch(() => []);
+      const issue = { id: x.id, label: x.label, tracks };
+      let cards;
+      if (dg) {
+        const urls = await DISCOGS.pageImages(dg);
+        cards = urls.map((u, k) => ({ ...ocrOwnImage('url', u), src: 'discogs', discogs: dg, issue, name: tr('oi.discogsImage', { id: dg, n: k + 1, issue: x.label }), sel: false, shown: true }));
+      } else {
+        cards = (await ocrList(id)).map((im) => ({ ...im, issue, name: tr('oi.cardName', { what: ocrTypes(im), issue: x.label }), sel: false, shown: true }));
+      }
+      if (S.ocr !== o) return;
+      if (!cards.length) throw new Error(tr('oi.none', { issue: x.label }));
+      ocrTakeSaved(cards);
+      o.images.push(...cards);
+      o.issueDone = uniq([...(o.issueDone || []), key]);
+      log('info', 'ocrOwnAdded', { n: cards.length, what: dg ? `Discogs r${dg} (${x.label})` : x.label });
+    } catch (e) {
+      if (S.ocr === o) o.error = (e && e.message) || String(e);
+    } finally {
+      if (S.ocr === o) {
+        o.issueLoading = (o.issueLoading || []).filter((k) => k !== key);
+        renderOcr();
+      }
+    }
+  }
+  /** The part of the window with the other issues: a button for the images of each, one for each Discogs release it links to, the warning. */
+  function ocrIssuesHtml() {
+    const list = ocrIssues();
+    if (!list.length) return '';
+    const o = S.ocr;
+    const off = (k) => ((o.issueLoading || []).includes(k) || (o.issueDone || []).includes(k) ? ' disabled' : '');
+    const rows = list.map((x) => `<div class="dci-ocr-ownrow" data-issue="${esc(x.id)}">${x.n ? `<button type="button" class="dci-small" data-ocr-issue="${esc(x.id)}"${off(x.id)}>${srcIconHtml('mb')} ${esc(tr('oi.load', { issue: x.label, n: x.n }))}</button>` : ''}
+        ${x.discogs.map((d) => `<button type="button" class="dci-small" data-ocr-issue-dg="${esc(`${d}|${x.id}`)}"${off(`dg:${d}`)}>${srcIconHtml('dg')} ${esc(tr('oi.loadDiscogs', { id: d, issue: x.label }))}</button>`).join('')}</div>`).join('');
+    return `<fieldset class="dci-ocr-own dci-ocr-issues" data-el="ocr-issues"><legend>${esc(tr('oi.legend'))}</legend>${rows}
+        ${(o.issueLoading || []).length ? `<p class="dci-sub" role="status">${esc(tr('oi.loading'))}</p>` : ''}
+        <p class="dci-ocr-warn" data-el="oi-hint">${esc(tr('oi.hint'))}</p></fieldset>`;
+  }
+  /** The images ticked from more than one issue (this release's, another's): read apart. */
+  const ocrIssueMix = () => ruleOn('S714') && uniq(ocrToRead().map((im) => (im.issue ? im.issue.id : ''))).length > 1;
+  /** The issue of the images read (null: this release's). */
+  function ocrReadIssue() {
+    const done = ((S.ocr && S.ocr.results) || []).filter((r) => r.status === 'done');
+    const im = done.map((r) => r.img).find((x) => x && x.issue);
+    return ruleOn('S714') && im ? im.issue : null;
+  }
+  /**
+   * [Z-OTHERISSUES] (3.273.0, S714) The tracks of another issue named in its text ("A5", "1.2", "tracks 3-4") carried over to this release by their
+   * titles (A5 "Joy" → track 3 "Joy"); a track whose title this release has not is not carried over – noted in `miss` ({ spec, pos, title }).
+   */
+  function issueTrackResolver(issue, miss) {
+    const other = issue.tracks || [];
+    const key = (t) => normTitle(workTitleOf(t || '')).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    return (spec) => {
+      const set = other.length ? tracksInText(`tracks ${spec}`, other) : null;
+      if (!set || !set.size) return set;
+      const out = new Set();
+      for (const k of set) {
+        const t = other[k];
+        const hit = t ? S.mbTracks.find((x) => key(x.title) === key(t.title)) : null;
+        if (hit) out.add(hit.idx);
+        else if (t && !miss.some((m) => m.pos === t.position)) miss.push({ spec: String(spec), pos: t.number || t.position, title: t.title });
+      }
+      // (none carried over: no track of this release – the line is left out, named among those that cannot be taken)
+      return out.size ? out : new Set([Number.MAX_SAFE_INTEGER]);
+    };
   }
 
   /** Ctrl+V while the window is open: an image (a screenshot …) or an address; not while typing in a field. */
@@ -30718,6 +31029,12 @@
   }
   async function ocrRun0() {
     const o = S.ocr;
+    // ([Z-OTHERISSUES] 3.273.0, S714) the artwork of another issue read on its own
+    if (ocrIssueMix()) {
+      o.error = tr('oi.mix');
+      renderOcr();
+      return;
+    }
     const run = ++o.run;
     o.suppNote = ''; // ([Z-SUPPMSG] 3.116.0, review) said of the texts before
     const chosen = ocrToRead();
@@ -30882,7 +31199,9 @@
     const done = o.results.filter((r) => r.status === 'done' && textOf(r));
     const text = done.map(textOf).join('\n\n');
     // [3.34.5] with own images: their files and addresses
-    const caa = done.filter((r) => ocrIsCaa(r.img));
+    const caa = done.filter((r) => ocrIsCaa(r.img) && !r.img.issue);
+    // [Z-OTHERISSUES] (3.273.0, S714) the artwork of another issue: named as such
+    const issue = ocrReadIssue();
     const files = uniq(done.filter((r) => r.img.src === 'file' && !r.img.cocr).map((r) => r.img.name));
     // ([Z-COCR] 3.114.0, review) frames of the companion: the Discogs release they are from
     const crops = uniq(done.filter((r) => r.img.cocr).map((r) => `${r.img.cocrSite || 'discogs'}|${r.img.cocrRelease || ''}`));
@@ -30895,7 +31214,8 @@
       const key = r.img.from || r.img.file;
       pdfs.set(key, [...(pdfs.get(key) || []), r.img.page]);
     });
-    const parts = [caa.length ? `Cover Art Archive images (${uniq(caa.flatMap((r) => r.img.types.length ? r.img.types : ['other'])).join(', ')})` : '',
+    const parts = [issue ? `the artwork of another issue of the release group, ${issue.label} (https://musicbrainz.org/release/${issue.id})` : '',
+      caa.length ? `Cover Art Archive images (${uniq(caa.flatMap((r) => r.img.types.length ? r.img.types : ['other'])).join(', ')})` : '',
       files.length ? `own image files (${files.join(', ')})` : '', urls.length ? `images from ${urls.join(', ')}` : '',
       ...discogs.map((id) => `images of Discogs release ${DISCOGS.releaseUrl(id)}`),
       ...bandcamp.map((u) => `images of the Bandcamp page ${u}`),
@@ -30907,7 +31227,7 @@
       }),
       ...[...pdfs].map(([key, pages]) => `PDF ${key} (p. ${uniq(pages).join(', ')})`)].filter(Boolean);
     const origin = `${parts.join('; ')}, read with text recognition`;
-    return { text, origin };
+    return { text, origin, issue };
   }
 
   // [130c] (3.34.22) the crop of a line at most this large (px)
@@ -30963,10 +31283,19 @@
   }
 
   async function ocrImport(supp) {
-    const { text, origin } = ocrText();
+    const { text, origin, issue } = ocrText();
     if (!text.trim()) {
       showMessage('error', 'msg.textEmpty');
       return;
+    }
+    // [Z-OTHERISSUES] (3.273.0, S714) the artwork of another issue: only as suggestions beside an import of this release
+    if (issue) {
+      if (!(S.release && S.rows.length)) {
+        S.ocr.error = tr('oi.noImport');
+        renderOcr();
+        return;
+      }
+      supp = true;
     }
     // [Z-OCRSUPP] (3.115.0) an import there: replacing it only when confirmed (supplementing keeps it); ([Z-ASKLOOK] 3.269.0, S705) in the
     // dashboard, with "＋ Add as a source" as an answer of its own
@@ -30998,7 +31327,7 @@
       initOnce();
       return;
     }
-    if (supp) loadSupplement(TEXT, textSig(text), { text, origin, ocr: true, ocrLines: ocrLineOrigins(text) });
+    if (supp) loadSupplement(TEXT, textSig(text), { text, origin, ocr: true, ocrLines: ocrLineOrigins(text), ...(issue ? { issue } : {}) });
     else {
       S.textInput = { text, origin, ocr: true }; // ([Z-SRCTRUST] 3.148.0) trusted as text read from images
       // ([Z-OCRSUPP] 3.115.0) asked above already: not a second time
@@ -31052,14 +31381,16 @@
     const left = o.images.length - shown.length;
     // [3.34.2] back from the frames: an image left out there is read again when ticked here
     o.images.forEach((im) => { if (im.mode === 'skip') im.mode = 'frames'; });
-    const caa = o.images.filter(ocrIsCaa).length;
+    const caa = o.images.filter((im) => ocrIsCaa(im) && !im.issue).length; // ([Z-OTHERISSUES] 3.273.0) this release's
     // [3.37.5] a card waiting for its file (no image; its tick as it was)
     const card = (im, i) => `<label class="dci-ocr-card${im.sel ? ' dci-on' : ''}${ocrIsCaa(im) ? '' : ' dci-ocr-owncard'}${im.missing ? ' dci-ocr-gone' : ''}" data-ocr-card="${i}">
         ${im.missing ? '<span class="dci-ocr-goneimg" aria-hidden="true">?</span>' : `<img src="${esc(im.thumb)}" alt="${esc(ocrTypes(im))}" data-ocr-peek="${esc(im.id)}" data-ocr-preview>`}
         <span class="dci-ocr-type"><input type="checkbox" data-ocr-sel="${i}" ${im.sel ? 'checked' : ''} ${im.missing ? 'disabled' : ''}> ${srcIconHtml(ocrSrcKey(im))}<span>${esc(ocrTypes(im))}</span></span>
         ${im.missing ? '' : ocrLoadHtml(im, true)}
         ${im.comment ? `<span class="dci-sub">“${esc(im.comment)}”</span>` : ''}
-        ${ocrIsCaa(im) ? (im.sel || OCR_CREDIT_TYPES.some((t) => im.types.includes(t)) ? '' : `<span class="dci-sub">${esc(tr('ocr.rarely'))}</span>`)
+        ${im.issue ? `<span class="dci-oi-mark" data-el="oi-mark">${esc(tr('oi.cardMark', { issue: im.issue.label }))}</span>` : ''}
+        ${im.issue ? `<span class="dci-sub"><button type="button" class="dci-textbtn" data-ocr-remove="${i}" aria-label="${esc(tr('ocr.removeImage', { what: ocrTypes(im) }))}">${esc(tr('ocr.remove'))}</button></span>`
+          : ocrIsCaa(im) ? (im.sel || OCR_CREDIT_TYPES.some((t) => im.types.includes(t)) ? '' : `<span class="dci-sub">${esc(tr('ocr.rarely'))}</span>`)
           : `<span class="dci-sub">${esc(tr(im.missing ? 'ocr.missingCard' : im.src === 'file' ? 'ocr.ownFile' : im.src === 'pdf' ? (im.textLayer ? 'ocr.pdfText' : 'ocr.pdfScan') : im.src === 'discogs' ? 'ocr.ownDiscogs' : im.src === 'bandcamp' ? 'ocr.ownBandcamp' : 'ocr.ownUrl'))} <button type="button" class="dci-textbtn" data-ocr-remove="${i}" aria-label="${esc(tr('ocr.removeImage', { what: ocrTypes(im) }))}">${esc(tr('ocr.remove'))}</button></span>`}</label>`;
     // [3.34.5] "All images" (collected item 125): on – all, off – none, half – some
     const all = o.images.length > 1 ? `<label class="dci-check dci-ocr-all"><input type="checkbox" data-ocr-all ${n === o.images.filter((im) => !im.missing).length ? 'checked' : ''}> ${esc(tr('ocr.all', { n: o.images.length }))}</label>` : '';
@@ -31076,6 +31407,8 @@
         <div class="dci-ocr-pickhead">${auto}${all}${allShown}<span class="dci-sub" data-ocr-previews role="status" hidden></span></div>
         ${o.images.length ? `<div class="dci-ocr-grid">${o.images.map((im, i) => (im.shown ? card(im, i) : '')).join('')}</div>${more}` : ''}
         ${ocrOwnHtml()}
+        ${ocrIssuesHtml()}
+        ${ocrIssueMix() ? `<p class="dci-ocr-err" role="alert" data-el="oi-mix">${esc(tr('oi.mix'))}</p>` : ''}
         <div class="dci-ocr-opts">
           <fieldset><legend>${esc(tr('ocr.langs'))}</legend>
             ${Object.keys(OCR_LANGS).map((c) => `<label class="dci-check"><input type="checkbox" data-ocr-lang="${c}" ${o.langs.has(c) ? 'checked' : ''}> ${esc(LANGS[c])}</label>`).join('')}
@@ -31091,8 +31424,8 @@
       <div class="dci-ocr-foot"><span class="dci-sub">${esc(tr('ocr.chosen', { n, of: o.images.length }))}</span>
         <button type="button" class="dci-textbtn" data-ocr="close">${esc(tr('common.cancel'))}</button>
         ${o.results.some((r) => r.status === 'done') ? `<button type="button" class="dci-textbtn" data-ocr="toresult">${esc(tr('ocr.toResult'))} →</button>` : ''}
-        ${o.frameFirst ? `<button type="button" class="dci-apply dci-small" data-ocr="frames" ${n ? '' : 'disabled'}>${esc(tr('ocr.toFrames', { n }))}</button>`
-          : `<button type="button" class="dci-apply dci-small" data-ocr="run" ${n ? '' : 'disabled'}>${esc(tr('ocr.run', { n }))}</button>`}</div>`;
+        ${o.frameFirst ? `<button type="button" class="dci-apply dci-small" data-ocr="frames" ${n && !ocrIssueMix() ? '' : 'disabled'}>${esc(tr('ocr.toFrames', { n }))}</button>`
+          : `<button type="button" class="dci-apply dci-small" data-ocr="run" ${n && !ocrIssueMix() ? '' : 'disabled'}>${esc(tr('ocr.run', { n }))}</button>`}</div>`;
   }
 
   function ocrRunHtml() {
@@ -31266,6 +31599,7 @@
     // [Z-COCR] (3.114.0) ✕ at a frame of the companion: it goes, its frame there too
     const cocrDel = (r) => (r.img && r.img.cocr ? ` <button type="button" class="dci-iconbtn" data-ocr-cocr-del="${esc(r.img.cocr)}" title="${esc(tr('ocr.cocrDel'))}" aria-label="${esc(tr('ocr.cocrDel'))}">✕</button>` : '');
     const canSupp = !!(S.release && S.rows.length);
+    const issue = ocrReadIssue(); // [Z-OTHERISSUES] (3.273.0, S714)
     const sect = (r, i) => {
       if (r.status !== 'done') return `<section class="dci-ocr-res"><h3>${esc(ocrTypes(r.img))}${cocrDel(r)}</h3><p class="dci-sub">${esc(tr(`ocr.state.${r.status}`))}</p></section>`;
       const fixes = [r.fixes.pc ? tr('ocr.fixPc', { n: r.fixes.pc }) : '', r.fixes.dash ? tr('ocr.fixDash', { n: r.fixes.dash }) : '',
@@ -31289,6 +31623,7 @@
         ${o.error ? `<p class="dci-ocr-err" role="alert">${esc(o.error)}</p>` : ''}
         ${ocrMissingHtml()}
         ${busy.length ? `<div class="dci-ocr-busy" role="note" data-ocr-busy><strong>${esc(tr('ocr.busyTitle'))}</strong> ${busy.join(', ')}<br><span>${esc(tr('ocr.busyHint'))}</span></div>` : ''}
+        ${issue ? `<p class="dci-ocr-warn" data-el="oi-hint">${esc(tr('oi.hint'))}</p>` : ''}
         <p class="dci-sub">${esc(tr('ocr.resultHint'))}</p>${o.results.map(sect).join('')}</div>
       ${o.suppNote ? `<p class="dci-ocr-suppnote" role="status" data-el="ocr-suppnote">${esc(o.suppNote)}</p>` : ''}
       <div class="dci-ocr-foot"><button type="button" class="dci-textbtn" data-ocr="back">${esc(tr('ocr.back'))}</button>
@@ -31300,7 +31635,9 @@
           return done.length ? `<button type="button" class="dci-small dci-ocr-clean" data-ocr="clean-all" aria-pressed="${on}" title="${esc(tr('ocr.cleanTitle'))}">${esc(tr('ocr.cleanAll'))}</button>
             <span class="dci-sub" data-ocr-cleann="all">${esc(ocrCleanNote(on, done.reduce((a, r) => a + ocrCleanCount(r), 0)))}</span>` : '';
         })()}<span></span>
-        ${canSupp ? `<button type="button" class="dci-small" data-ocr="import" title="${esc(tr('ocr.importReplaceTitle'))}"${o.suppBusy ? ' disabled' : ''}>${esc(tr('ocr.import'))}</button>
+        ${issue ? (canSupp ? `<button type="button" class="dci-apply dci-small" data-ocr="supp" data-el="oi-supp"${o.suppBusy ? ' disabled' : ''}>${esc(tr('oi.supp'))}</button>`
+      : `<span class="dci-sub" data-el="oi-noimport">${esc(tr('oi.noImport'))}</span>`)
+    : canSupp ? `<button type="button" class="dci-small" data-ocr="import" title="${esc(tr('ocr.importReplaceTitle'))}"${o.suppBusy ? ' disabled' : ''}>${esc(tr('ocr.import'))}</button>
           <button type="button" class="dci-apply dci-small" data-ocr="supp"${o.suppBusy ? ' disabled' : ''}>${esc(tr('ocr.supp'))}</button>`
     // [Z-OCRSUPP] (3.115.0) with an import there, supplementing it is the main button; importing (it replaces the source) asks first
     : `<button type="button" class="dci-apply dci-small" data-ocr="import">${esc(tr('ocr.import'))}</button>`}</div>`;
@@ -31737,7 +32074,7 @@
       : o.step === 'run' ? ocrRunHtml() : o.step === 'result' ? ocrResultHtml() : o.step === 'frames' ? ocrFramesHtml() : ocrPickHtml();
     const cur = o.step === 'frames' ? ocrCurrent().img : null;
     el.innerHTML = `<div class="dci-ocr-head"><h2 id="dci-ocr-title">${esc(tr('ocr.title'))}</h2>
-        <span class="dci-sub">${esc(tr(`ocr.step.${o.step}`, { n: o.step === 'frames' ? ocrChosen().length : o.images.filter(ocrIsCaa).length, i: o.cur + 1, what: cur ? ocrTypes(cur) : '' }))}</span>
+        <span class="dci-sub">${esc(tr(`ocr.step.${o.step}`, { n: o.step === 'frames' ? ocrChosen().length : o.images.filter((im) => ocrIsCaa(im) && !im.issue).length, i: o.cur + 1, what: cur ? ocrTypes(cur) : '' }))}</span>
         <a href="https://musicbrainz.org/release/${esc(releaseMbid)}/cover-art" target="_blank" rel="noopener">${srcIconHtml('mb')} ${esc(tr('ocr.caaLink'))}</a>
         ${o.step === 'list' ? '' : `<button type="button" class="dci-textbtn dci-ocr-restart" data-ocr="restart" title="${esc(tr('ocr.restartTitle'))}">${esc(tr('ocr.restart'))}</button>`}
         <button type="button" class="dci-iconbtn" data-ocr="close" aria-label="${esc(tr('common.close'))}" title="${esc(tr('common.close'))}">✕</button></div>${body}`;
@@ -31840,6 +32177,18 @@
       cocrDrop(cd.dataset.ocrCocrDel, true); // [Z-COCR] (3.114.0)
       return;
     }
+    // [Z-OTHERISSUES] (3.273.0, S714) the images of another issue, or of a Discogs release it links to
+    const oi = t.closest('[data-ocr-issue]');
+    if (oi) {
+      ocrAddIssue(oi.dataset.ocrIssue);
+      return;
+    }
+    const oid = t.closest('[data-ocr-issue-dg]');
+    if (oid) {
+      const [d, rid] = oid.dataset.ocrIssueDg.split('|');
+      ocrAddIssue(rid, d);
+      return;
+    }
     const dg = t.closest('[data-ocr-discogs]');
     if (dg && S.ocr) {
       ocrAddDiscogs(dg.dataset.ocrDiscogs);
@@ -31859,6 +32208,11 @@
       // [3.37.5] and its text read
       S.ocr.results = S.ocr.results.filter((r) => r.img !== im);
       S.ocr.error = '';
+      // ([Z-OTHERISSUES] 3.273.0) the last image of another issue gone: its button again
+      if (im && im.issue) {
+        const key = im.src === 'discogs' ? `dg:${im.discogs}` : im.issue.id;
+        if (!S.ocr.images.some((x) => x.issue && (x.src === 'discogs' ? `dg:${x.discogs}` : x.issue.id) === key)) S.ocr.issueDone = (S.ocr.issueDone || []).filter((k) => k !== key);
+      }
       renderOcr();
       return;
     }
@@ -31956,15 +32310,13 @@
       im.autoSel = false;
       // [3.34.10] unticked: out of the queue of loading ahead
       if (!im.sel) ocrPreloadDrop(im);
-    } else if (t.dataset.ocrShown != null) {
-      // [3.34.16] the images shown
-      o.images.filter((im) => im.shown && !im.missing).forEach((im) => {
-        Object.assign(im, { sel: t.checked, autoSel: false });
-        if (!im.sel) ocrPreloadDrop(im);
-      });
-    } else if (t.dataset.ocrAll != null) {
-      o.images.filter((im) => !im.missing).forEach((im) => {
-        Object.assign(im, { sel: t.checked, autoSel: false });
+    } else if (t.dataset.ocrShown != null || t.dataset.ocrAll != null) {
+      // [3.34.16] the images shown; ([Z-OTHERISSUES] 3.273.0, S714) ticked: not those of another issue (read on their own) – unless there are no others
+      const them = o.images.filter((im) => !im.missing && (t.dataset.ocrAll != null || im.shown));
+      const own = them.filter((im) => !im.issue);
+      const tick = t.checked && ruleOn('S714') && own.length ? own : them;
+      them.forEach((im) => {
+        Object.assign(im, { sel: t.checked && tick.includes(im), autoSel: false });
         if (!im.sel) ocrPreloadDrop(im);
       });
     }
@@ -33728,7 +34080,12 @@
         setBusy('busy.supp', { source: source.name });
       }
       // ([Z-ORDER] 3.246.0, S620) read already beside the import (Wikipedia)
-      const rel = await (pre || source.release(id, { ...sourceContext(), input }));
+      const ctx = { ...sourceContext(), input };
+      // [Z-OTHERISSUES] (3.273.0, S714) the text of another issue's artwork: its track numbers carried over by their titles
+      const issueMiss = [];
+      const issue = input && input.issue && ruleOn('S714') ? input.issue : null;
+      if (issue) ctx.resolveTracks = issueTrackResolver(issue, issueMiss);
+      const rel = await (pre || source.release(id, ctx));
       // [Z-COVERLAYOUT] (3.236.0, S581) the back of a box: track lines, groups, the lineup of a composition, the places of the media
       if (source === TEXT) coverLayout(rel, (input && input.text) || String(rel.notes || ''));
       if (token !== S.suppSeq || seq !== importSeq || (quiet && S.supp)) {
@@ -33739,7 +34096,8 @@
       // [Z-SUPPNAV] (3.116.0) the text read from the cover art: its rows marked 🖼️, the images of its lines ((review) kept beside those
       // of a supplement read before)
       // ([Z-WIKI] 3.149.0, review) the badge's link one address (Wikipedia: its first article); the edit note names them all
-      S.supp = { source, id, rel, open: true, items: [], url: (source === WIKIPEDIA ? rel.url : rel.noteSource || rel.url) || '', typed, ocr: !!(input && input.ocr), rg: S.suppRgNext || null, prio };
+      S.supp = { source, id, rel, open: true, items: [], url: (source === WIKIPEDIA ? rel.url : rel.noteSource || rel.url) || '', typed, ocr: !!(input && input.ocr), rg: S.suppRgNext || null, prio,
+        ...(issue ? { issue: { id: issue.id, label: issue.label, miss: issueMiss } } : {}) };
       S.suppRgNext = null;
       // [Z-SUPPGROUPS] (3.225.0, S536) the groups of the added source's text ("Dreamtime is:" with its members): with those of the source
       // imported – checked again, so "＋ member of …" and "Create artist" fill in the group and the instruments from it too
@@ -33778,7 +34136,8 @@
       // [Z-TWOSOURCES] (3.235.0, S579) Discogs's notes as at the import: the places on the tracks its notes give them (S459), the studio of the
       // engineer no place (S571); its dates below (foundDateText)
       if (ruleOn('S579') && source === DISCOGS) addNotesCompanies(rel);
-      S.suppSources.set(source.short, { name: source.noteName, url: rel.noteSource || S.supp.url, ocr: !!S.supp.ocr, ...(input && input.text ? { text: input.text, origin: input.origin || '' } : {}) });
+      S.suppSources.set(source.short, { name: source.noteName, url: rel.noteSource || S.supp.url, ocr: !!S.supp.ocr, ...(input && input.text ? { text: input.text, origin: input.origin || '' } : {}),
+        ...(issue ? { issue: { id: issue.id, label: issue.label } } : {}) });
       await compareSupplement();
       // [Z-WIKIBG] (3.149.0) two languages of Wikipedia that contradict each other: said, both offered
       (rel.wikiConflicts || []).forEach((c) => {
@@ -34250,6 +34609,17 @@
         if (types.some((t) => /^(?:mix|mixed at|mixed in|mix-dj)$/.test(t)) || /\bmix(?:ed|ing)?\b/i.test(`${it.line || ''} ${it.rel || ''}`)) Object.assign(it, { sel: false, must: true });
       }
     }
+    // [Z-OTHERISSUES] (3.273.0, S714) the artwork of another issue: everything a suggestion (nothing ticked); a line naming a track this release has
+    // not (its title not here) cannot be taken
+    if (sp.issue && ruleOn('S714')) {
+      const missIn = (txt) => (sp.issue.miss || []).filter((m) => [m.spec, m.pos].filter(Boolean).some((k) => new RegExp(`(?<![\\p{L}\\p{N}])${escRe(String(k))}(?![\\p{L}\\p{N}])`, 'iu').test(txt)));
+      for (const it of items) {
+        it.sel = false;
+        const lines = [it.line, ...((it.c && it.c.lines) || []), ...((it.roles || []).map((x) => x.line))].filter(Boolean).join('\n');
+        const miss = missIn(lines);
+        if (miss.length) it.issueMiss = miss;
+      }
+    }
     sp.items = items;
     // New entries: what MusicBrainz has for them (shown in the list; looked up again when taken over)
     for (const it of items.filter((x) => x.kind === 'entry')) {
@@ -34625,6 +34995,35 @@
   /** ((3.148.0, review) The source a row's value came from before an added source changed it, for the edit note. */
   const rowPrevName = (row) => (row.suppTook ? row.suppTook.name : row.supp ? row.suppName : S.source.noteName);
 
+  /**
+   * [Z-OTHERISSUES] (3.273.0, S714) What of a line of another issue's artwork is taken: the line without what is struck out (a role left out; the
+   * tracks struck out: all tracks of this release) – null when nothing is left (the name or the only role struck out, a track this release has not).
+   */
+  function oiEffective(it) {
+    const st = it.struck || new Set();
+    if ((it.issueMiss || []).length || st.has('name')) return null;
+    const all = () => ({ tracks: selIdx(), all: true });
+    if (it.kind === 'entry') {
+      const roles = (it.roles || []).filter((_, k) => !st.has(`r${k}`)).map((x) => (st.has('tracks') ? { ...x, ...all() } : x));
+      return roles.length ? { ...it, roles } : null;
+    }
+    if (it.kind === 'role') {
+      if (st.has('r0')) return null;
+      return st.has('tracks') ? { ...it, ...all() } : it;
+    }
+    return it;
+  }
+  /** [Z-OTHERISSUES] (3.273.0, S714) The parts of a line one may strike out: the name, each role, the tracks (when not all). */
+  function oiParts(it) {
+    if (it.kind !== 'role' && it.kind !== 'entry') return [];
+    const a = it.artistKey ? S.artists.get(it.artistKey) : null;
+    // (the role as the group of S544 names it: "piano", not "instrument · piano")
+    const short = (x) => String(x || '').replace(/^(?:instrument|vocal) · /, '');
+    const roles = it.kind === 'entry' ? (it.roles || []).map((x, k) => ({ k: `r${k}`, text: short(x.rel || x.line) })) : [{ k: 'r0', text: short(it.rel) }];
+    return [{ k: 'name', text: it.name || (a && a.name) || '' }, ...roles.filter((x) => x.text),
+      ...(!it.all && (it.tracks || []).length ? [{ k: 'tracks', text: tr('supp.onTracks', { tracks: trackSetText(it.tracks, false) }) }] : [])];
+  }
+
   /** Takes the selected suggestions of the list into the dashboard. */
   /** [Z-TWOSOURCES] (3.235.0, S576) The instrument instead of "performer": the performer rows give those tracks up (none left: Skip, said). */
   function dropPerformerTracks(it) {
@@ -34639,14 +35038,17 @@
     }
   }
 
-  async function applySupplement() {
+  async function applySupplement({ only = null } = {}) {
     const sp = S.supp;
     if (!sp) return;
-    const chosen = sp.items.filter((it) => it.sel && it.kind !== 'unrec' && it.kind !== 'spell');
+    // ([Z-OTHERISSUES] 3.273.0, S714) "Take" of one line, "Take all"; of another issue's artwork without what is struck out
+    const oi = !!(sp.issue && ruleOn('S714'));
+    const chosen = sp.items.filter((it) => (only ? only.includes(it.id) : it.sel) && it.kind !== 'unrec' && it.kind !== 'spell' && (!oi || oiEffective(it)));
     // [Z-SUPPTIP] (3.245.0, S618) what is taken over, for the tooltip of the source's chip
     sp.taken = [...(sp.taken || []), ...chosen.map(suppItemLine)];
     const added = [];
-    for (const it of chosen) {
+    for (const it0 of chosen) {
+      const it = oi ? oiEffective(it0) : it0;
       if (it.kind === 'role') {
         const a = S.artists.get(it.artistKey);
         const row = a && suppRow(a.key, it, it.company ? a : null);
@@ -34872,7 +35274,9 @@
     const addName = sp.ocr ? tr('trust.ocr') : name;
     const mainName = S.source === TEXT && S.textInput && S.textInput.ocr ? tr('trust.ocr') : S.source.name;
     const count = (kind) => sp.items.filter((it) => it.kind === kind).length;
-    const selectable = sp.items.filter((it) => it.kind !== 'unrec' && it.kind !== 'spell');
+    // [Z-OTHERISSUES] (3.273.0, S714) the artwork of another issue: "Take" per line, "Take all", its parts struck out by a click
+    const oi = !!(sp.issue && ruleOn('S714'));
+    const selectable = sp.items.filter((it) => it.kind !== 'unrec' && it.kind !== 'spell' && (!oi || oiEffective(it)));
     const nSel = selectable.filter((it) => it.sel).length;
     // ([Z-SUPPMSG] 3.116.0) "more tracks": a difference that only adds tracks
     const chip = (kind) => `<span class="dci-supp-kind dci-supp-${kind === 'more' || kind === 'narrow' ? 'differ' : kind}">${esc(tr(`supp.kind.${kind}`))}</span>`;
@@ -34889,8 +35293,15 @@
       if (it.kind === 'name' || it.kind === 'spell') return esc(it.name);
       if (it.kind === 'unrec') return `<span class="dci-supp-line">${esc(it.line)}</span>`;
       // ([Z-WIKI] 3.149.0) not again for Wikipedia, whose lines name their tracks already
-      return `<span class="dci-supp-line">${esc(it.line)}</span>${it.kind === 'precise' ? `<div>${esc(it.rel)}</div>` : ''}${sp.source === WIKIPEDIA && /\(tracks [^()]*\)\s*$/.test(it.line || '') ? '' : tracksOf(it)}${it.must ? `<div class="dci-supp-must">${esc(tr('rgsrc.mixMust', { format: (sp.rg && sp.rg.format) || '' }))}</div>` : ''}`;
+      if (oi && oiParts(it).length) {
+        const st = it.struck || new Set();
+        const chips = oiParts(it).map((p) => `<button type="button" class="dci-oi-part${st.has(p.k) ? ' dci-oi-struck' : ''}" data-act="oi-strike" data-id="${it.id}" data-part="${p.k}" aria-pressed="${st.has(p.k)}" title="${esc(tr('oi.strikeTitle'))}">${esc(p.text)}</button>`).join(' ');
+        return `<span class="dci-supp-line">${esc(it.line)}</span><div class="dci-oi-parts" data-el="oi-parts">${chips}</div>${oiMissHtml(it)}`;
+      }
+      return `<span class="dci-supp-line">${esc(it.line)}</span>${it.kind === 'precise' ? `<div>${esc(it.rel)}</div>` : ''}${sp.source === WIKIPEDIA && /\(tracks [^()]*\)\s*$/.test(it.line || '') ? '' : tracksOf(it)}${it.must ? `<div class="dci-supp-must">${esc(tr('rgsrc.mixMust', { format: (sp.rg && sp.rg.format) || '' }))}</div>` : ''}${oi ? oiMissHtml(it) : ''}`;
     };
+    const missText = (ms) => ms.map((m) => tr('oi.missOne', { pos: m.pos, title: m.title })).join(', ');
+    const oiMissHtml = (it) => ((it.issueMiss || []).length ? `<div class="dci-supp-must" data-el="oi-miss">${esc(tr('oi.missLine', { list: missText(it.issueMiss) }))}</div>` : '');
     const mbCell = (it) => {
       if (it.kind === 'unrec') return esc(tr('supp.byHand'));
       if (it.kind === 'spell') return esc(tr('supp.spellCheck'));
@@ -34929,8 +35340,10 @@
         : `<strong>${esc(it.name)}</strong><div class="dci-sub">${esc(tr('supp.onlyHere', { name }))}</div>`;
       const off = it.kind === 'unrec' || it.kind === 'spell';
       const kind = it.more ? (it.narrow ? 'narrow' : 'more') : it.kind; // ((S575) narrowed: "fewer tracks")
+      const can = !oi || !!oiEffective(it);
+      const take = oi && !off ? ` <button type="button" class="dci-small" data-act="oi-take" data-id="${it.id}" ${can ? '' : 'disabled'} title="${esc(tr(can ? 'oi.takeTitle' : 'oi.cannotTitle'))}">${esc(tr('oi.take'))}</button>` : '';
       return `<tr class="dci-supp-row dci-supp-row-${it.kind}${it.conflict ? ' dci-supp-conflict' : ''}" data-supp="${it.id}">
-        <td><input type="checkbox" data-f="supp-sel" data-id="${it.id}" ${it.sel ? 'checked' : ''} ${off ? 'disabled' : ''} aria-label="${esc(`${tr(`supp.kind.${kind}`)}: ${it.name || it.line}`)}"></td>
+        <td><input type="checkbox" data-f="supp-sel" data-id="${it.id}" ${it.sel ? 'checked' : ''} ${off || !can ? 'disabled' : ''} aria-label="${esc(`${tr(`supp.kind.${kind}`)}: ${it.name || it.line}`)}">${take}</td>
         <td>${chip(kind)}</td><td>${who}</td><td>${esc(it.kind === 'precise' ? it.mainSays : it.rel || '–')}</td>
         <td>${mainCell(it)}</td><td>${addCell(it)}</td><td>${mbCell(it)}</td></tr>${whyRow(it)}`;
     };
@@ -34942,7 +35355,7 @@
     // one row – the person, "6 new roles" with a tick each and one for all, the line once, why the trust chose so once; ▸ opens the rows
     const groupKey = (it) => (it.kind === 'role' && !it.more && it.artistKey && it.line ? `${it.artistKey}|${it.line}` : '');
     const groupedRows = (items) => {
-      if (!ruleOn('S544')) return items.map(rowOf).join('');
+      if (!ruleOn('S544') || oi) return items.map(rowOf).join('');
       const by = new Map();
       items.forEach((it) => { const k = groupKey(it); if (k) { if (!by.has(k)) by.set(k, []); by.get(k).push(it); } });
       const done = new Set();
@@ -34972,11 +35385,11 @@
       + (count('precise') + count('name') ? tr('supp.summaryPrecise', { n: count('precise') + count('name') }) : '') + (count('spell') ? tr('supp.summarySpell', { n: count('spell') }) : '');
     const nothing = !selectable.length;
     el.innerHTML = `<div class="dci-supp-head">
-        <button type="button" class="dci-textbtn dci-supp-fold" data-act="supp-fold" aria-expanded="${sp.open}">${sp.open ? '▾' : '▸'} ${esc(tr('supp.title', { name }))}</button>
+        <button type="button" class="dci-textbtn dci-supp-fold" data-act="supp-fold" aria-expanded="${sp.open}">${sp.open ? '▾' : '▸'} ${esc(oi ? tr('oi.title', { issue: sp.issue.label }) : tr('supp.title', { name }))}</button>
         <span>${esc(summary)}</span>
         ${selectable.length ? `<label class="dci-check dci-supp-all"><input type="checkbox" data-f="supp-all" ${nSel === selectable.length ? 'checked' : ''}> ${esc(tr('supp.selectAll'))}</label>` : ''}
       </div>
-      ${sp.open ? `${sp.mismatch ? `<p class="dci-note dci-warn">${esc(tr('supp.mismatch', { name, ...sp.mismatch }))}</p>` : ''}${wikiLangsHtml(sp.rel)}${sp.source === WIKIPEDIA ? labelHintHtml(sp.rel) : ''}
+      ${sp.open ? `${oi ? `<p class="dci-note dci-warn" data-el="oi-hint">${esc(tr('oi.hint'))}</p>${(sp.issue.miss || []).length ? `<p class="dci-sub" data-el="oi-misslist">${esc(tr('oi.miss', { list: missText(sp.issue.miss) }))}</p>` : ''}` : ''}${sp.mismatch ? `<p class="dci-note dci-warn">${esc(tr('supp.mismatch', { name, ...sp.mismatch }))}</p>` : ''}${wikiLangsHtml(sp.rel)}${sp.source === WIKIPEDIA ? labelHintHtml(sp.rel) : ''}
       ${sp.items.length ? `<div class="dci-tablewrap"><table class="dci-table dci-supp-table"><thead><tr>
           <th scope="col"><span class="dci-vh">${esc(tr('supp.th.select'))}</span></th><th scope="col">${esc(tr('supp.th.kind'))}</th>
           <th scope="col">${esc(tr('supp.th.name'))}</th><th scope="col">${esc(tr('supp.th.rel'))}</th>
@@ -34984,6 +35397,7 @@
       ${nothing ? `<p class="dci-sub">${esc(sp.summary && sp.summary.nothing ? tr('supp.nothingNew') : tr('supp.empty', { name, short }))}</p>`
     : `<div class="dci-supp-foot"><span>${esc(tr('supp.nSelected', { n: nSel }))}</span>
           <button type="button" class="dci-apply dci-small" data-act="supp-apply" ${nSel ? '' : 'disabled'}>${esc(tr('supp.apply'))}</button>
+          ${oi ? `<button type="button" class="dci-small" data-act="oi-take-all" ${selectable.length ? '' : 'disabled'}>${esc(tr('oi.takeAll', { n: selectable.length }))}</button>` : ''}
           <button type="button" data-act="supp-discard">${esc(tr('supp.discard'))}</button>
           <span class="dci-sub">${esc(tr('supp.applyHint', { short }))}</span></div>`}${(sp.known || []).length ? `<details class="dci-supp-known" data-el="supp-known"><summary>${esc(tr((sp.known.length === 1 ? 'supp.known.one' : 'supp.known.other'), { n: sp.known.length }))}
           <button type="button" class="dci-textbtn dci-ruleid" data-act="rule-goto" data-rule="S327" title="${esc(tr('rules.gotoTitle'))}">S327</button></summary>
@@ -40438,7 +40852,7 @@
       ${repeatBtn}${suppBtn}`;
     const panels = $('srcpanels');
     if (!panels) return;
-    panels.innerHTML = `${S.repeatOpen && rel ? repeatAskHtml() : ''}${S.forgetOpen ? `<div class="dci-forget" role="group" aria-label="${esc(tr('forget.ask'))}"><strong>${esc(tr('forget.ask'))}</strong>
+    panels.innerHTML = `${S.repeatOpen && rel ? repeatAskHtml() : ''}${S.forgetOpen ? `<div class="dci-forget" role="group" aria-label="${esc(tr('forget.ask'))}">${barIco('trash', true)}<strong>${esc(tr('forget.ask'))}</strong>
         <p class="dci-sub">${esc(tr('forget.what'))}</p><p class="dci-sub">${esc(tr('forget.keeps'))}</p>
         ${ruleOn('S706') ? `<p class="dci-ask2-undo">${esc(tr('ask.undo'))}</p>` : ''}<div class="dci-mbdate-tools"><button type="button" class="${ask2Btn('red', 'dci-small')}" data-act="forget-do">${esc(tr('forget.do'))}</button>
           <button type="button" class="${ask2Btn('quiet', 'dci-textbtn')}" data-act="forget-cancel">${esc(tr('common.cancel'))}</button></div></div>` : ''}
@@ -40460,7 +40874,7 @@
     const card = (v, on) => `<label class="dci-repeat-card" title="${esc(tr(`repeat.${v}Title`))}"><input type="radio" name="dci-repeat" data-f="repeat-keep" value="${v}" ${on ? 'checked' : ''}>
       <strong>${esc(tr(`repeat.${v}`))}</strong><span class="dci-repeat-cardsub">${esc(tr(`repeat.${v}What`))}</span></label>`;
     return `<div class="dci-repeat" data-el="repeat" role="group" aria-label="${esc(tr('repeat.ask'))}">
-      <div class="dci-repeat-h"><span aria-hidden="true">↻</span> <strong>${esc(tr('repeat.ask'))}</strong></div>
+      <div class="dci-repeat-h">${ruleOn('S717') ? barIco('reset') : '<span aria-hidden="true">↻</span>'} <strong>${esc(tr('repeat.ask'))}</strong></div>
       <p class="dci-repeat-what">${esc(tr('repeat.what'))} <strong>${esc(tr('repeat.whatRules'))}</strong></p>
       <div class="dci-repeat-cards" role="radiogroup" aria-label="${esc(tr('repeat.ask'))}">${card('keep', keep)}${card('fresh', !keep)}</div>
       <div class="dci-repeat-tools"><button type="button" class="${ask2Btn('main', 'dci-repeat-go')}" data-act="repeat-do">${esc(tr(keep ? 'repeat.doKeep' : 'repeat.doFresh'))}</button>
@@ -60713,7 +61127,7 @@
       ${!skipped && !folded ? workSuggestHtml() : ''}
       ${!skipped && !folded ? titleComposerBarHtml() : ''}
       ${skipped ? `<p class="dci-sub">${esc(tr('matrix.skippedHint'))}</p>` : ''}
-      ${!skipped && S.worksLookups === 'ask' ? `<div class="dci-mx-ask" data-el="works-ask"><strong title="${esc(tr('matrix.askCountTitle'))}">${esc(tr('matrix.askLookups', { n: tracksWithoutWork().length }))}</strong>
+      ${!skipped && S.worksLookups === 'ask' ? `<div class="dci-mx-ask" data-el="works-ask">${barIco('ask')}<strong title="${esc(tr('matrix.askCountTitle'))}">${esc(tr('matrix.askLookups', { n: tracksWithoutWork().length }))}</strong>
         <span class="dci-sub">${esc(tr('matrix.askTime', { min: worksLookupMinutes() }))}</span>
         <button type="button" class="${ask2Btn('main', 'dci-primary')}" data-act="mx-lookups" data-on="1">${esc(tr('matrix.lookupsYes'))}</button>
         <button type="button" class="${ask2Btn('quiet', '')}" data-act="mx-lookups" data-on="0">${esc(tr('matrix.lookupsNo'))}</button></div>` : ''}
@@ -63156,8 +63570,10 @@
    * Null when it cannot be asked in the dashboard (closed, or asked from a window of the script outside it).
    */
   function askBox({ icon = 'warn', title, lines = [], main, more = [], cancel = tr('common.cancel'), danger = false, undo = false, msg = '', from = null }) {
-    const el = $('ask');
-    if (!el || !S.overlay || S.overlay.hidden || (from && !S.overlay.contains(from))) return null;
+    // [Z-WINASK] (3.273.0, S716; D5) asked from a window of the script (the rules, the text from cover art, the log): over that window, in the same look
+    const win = from && ruleOn('S716') && !(S.overlay && S.overlay.contains(from)) && from.closest ? from.closest(ASK_WINDOWS) : null;
+    const el = win ? winAskEl(win) : $('ask');
+    if (!win && (!el || !S.overlay || S.overlay.hidden || (from && !S.overlay.contains(from)))) return null;
     const btn = (b, cls) => `<button type="button" class="${cls}" data-ask="${esc(b.v)}">${esc(b.label)}</button>`;
     el.innerHTML = `<div class="dci-ask-panel dci-dgask dci-ask2${danger ? ' dci-ask2-danger' : ''}" role="alertdialog" aria-modal="true" aria-labelledby="dci-ask-title" aria-describedby="dci-ask-text" data-ask2="${icon}"${msg ? ` data-msg="${esc(msg)}"` : ''}>
         <div class="dci-dgask-head"><span class="dci-dgask-key">${ASK_ICONS[icon] || ASK_ICONS.warn}</span><h3 id="dci-ask-title">${esc(title)}</h3></div>
@@ -63165,6 +63581,26 @@
         <div class="dci-dgask-btns">${btn(main, `dci-dgask-main${danger ? ' dci-ask2-red' : ''}`)}${more.map((m) => btn(m, 'dci-dgask-quiet')).join('')}${btn({ v: 'no', label: cancel }, 'dci-dgask-quiet')}</div>
       </div>`;
     return askRun(el, { first: `[data-ask="${main.v}"]` });
+  }
+  /**
+   * [Z-BARICO] (3.273.0, S717; D5) The symbol of a question asked in a bar of the dashboard, in its round chip as in the windows of the questions: ↻
+   * "Repeat the import?", the bin "Delete the stored import?" (red), ? "Look up works?". '' with the rule off.
+   */
+  const barIco = (k, danger = false) => (ruleOn('S717') ? `<span class="dci-dgask-key dci-bar-ico${danger ? ' dci-bar-ico-red' : ''}" aria-hidden="true" data-el="bar-ico" data-ico="${k}">${ASK_ICONS[k] || ASK_ICONS.ask}</span>` : '');
+  // [Z-WINASK] (3.273.0, S716) the windows of the script outside the dashboard that ask
+  const ASK_WINDOWS = '#dci-rules, #dci-ocr, #dci-log';
+  /** [Z-WINASK] (3.273.0, S716) The place of a question over a window of the script: covering it (where it is now), the window's own (made once). */
+  function winAskEl(win) {
+    let el = [...win.children].find((x) => x.classList && x.classList.contains('dci-winask'));
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'dci-subdlg dci-ask-dlg dci-winask';
+      el.hidden = true;
+      win.appendChild(el);
+    }
+    const r = win.getBoundingClientRect();
+    Object.assign(el.style, { left: `${Math.round(r.left)}px`, top: `${Math.round(r.top)}px`, width: `${Math.round(r.width)}px`, height: `${Math.round(r.height)}px` });
+    return el;
   }
   /**
    * [Z-ASKLOOK] (3.268.0, S705) A question the browser asked until 3.267.0 (confirm): in the dashboard in its new look – true for the main answer –,
@@ -66639,6 +67075,25 @@
         renderGroups();
         renderWorks();
         break;
+      // [Z-OTHERISSUES] (3.273.0, S714) a line of another issue's artwork taken, all of them, a part struck out (again: back)
+      case 'oi-take':
+        applySupplement({ only: [btn.dataset.id] });
+        break;
+      case 'oi-take-all':
+        if (S.supp) applySupplement({ only: S.supp.items.filter((x) => x.kind !== 'unrec' && x.kind !== 'spell' && oiEffective(x)).map((x) => x.id) });
+        break;
+      case 'oi-strike': {
+        const it = S.supp && S.supp.items.find((x) => String(x.id) === String(btn.dataset.id));
+        if (!it) break;
+        if (!it.struck) it.struck = new Set();
+        const k = btn.dataset.part;
+        if (it.struck.has(k)) it.struck.delete(k); else it.struck.add(k);
+        if (!oiEffective(it)) it.sel = false;
+        renderSupp();
+        const b2 = [...S.overlay.querySelectorAll('[data-act="oi-strike"]')].find((x) => x.dataset.id === btn.dataset.id && x.dataset.part === k);
+        if (b2) b2.focus({ preventScroll: true });
+        break;
+      }
       case 'supp-group-open': { // [Z-CMPGROUP] (3.227.0, S544) the rows of a group shown or folded
         if (!S.suppGroupOpen) S.suppGroupOpen = new Set();
         const k = btn.dataset.key || '';
@@ -67618,8 +68073,8 @@
         break;
       }
       case 'supp-all':
-        // ((3.148.0, review) not the names to check; chosen by hand)
-        if (S.supp) S.supp.items.forEach((x) => { if (x.kind !== 'unrec' && x.kind !== 'spell') Object.assign(x, { sel: el.checked, touched: true }); });
+        // ((3.148.0, review) not the names to check; chosen by hand; ([Z-OTHERISSUES] 3.273.0) not a line that cannot be taken)
+        if (S.supp) S.supp.items.forEach((x) => { if (x.kind !== 'unrec' && x.kind !== 'spell' && (!S.supp.issue || oiEffective(x))) Object.assign(x, { sel: el.checked, touched: true }); });
         renderSupp();
         break;
       case 'work-type':
@@ -71501,6 +71956,8 @@
       general: () => [
         sh('language'),
         field(tr('lang.label'), `<select data-lb data-f="lang">${Object.entries(LANGS).map(([code, name]) => `<option value="${code}" ${code === LANG ? 'selected' : ''}>${name}</option>`).join('')}</select>`),
+        // [Z-GLOBALSET] (3.273.0, S718) it holds on Harmony too
+        ...(ruleOn('S718') ? [right(`<span class="dci-sub" data-el="also-harmony">${esc(tr('settings.alsoHarmony'))}</span>`, { sub: true })] : []),
         sh('log'),
         cb('data-set="log-open"', !!(S.logEl && !S.logEl.hidden), tr('settings.logOpen'), '', { def: true }),
         // [Z-LOGMORE] (3.128.0) each line not recognized or left out in the log
@@ -71585,7 +72042,9 @@
         ...(ruleOn('S567') ? [cb('data-set="head-shrink"', S.headShrink, tr('settings.headShrink'), tr('settings.headShrinkTitle'), { def: true })] : []),
         // [Z-INFOTIP2] (3.260.0, S691) the tooltips: their delay, or the browser's
         ...(ruleOn('S691') ? [segField(tr('settings.tipDelay'), 'tip-delay', 'v', ['0', '200', '400', '800', '1500', 'native'], S.tipDelay, '400',
-          (v) => (v === 'native' ? tr('settings.tipDelay.native') : tr('settings.tipDelay.s', { s: (Number(v) / 1000).toLocaleString(LANG) })), { title: tr('settings.tipDelayTitle') })] : []),
+          (v) => (v === 'native' ? tr('settings.tipDelay.native') : tr('settings.tipDelay.s', { s: (Number(v) / 1000).toLocaleString(LANG) })), { title: tr('settings.tipDelayTitle') }),
+        // [Z-GLOBALSET] (3.273.0, S718) on MusicBrainz's pages (S715) and Harmony too
+        ...(ruleOn('S718') ? [right(`<span class="dci-sub" data-el="also-harmony">${esc(tr('settings.alsoHarmony'))}</span>`, { sub: true })] : [])] : []),
         sh('symbols'),
         // [Z-SRCTAG] (3.127.0) emojis or words (the sources' badges, 🖼️, 📄, 💡, 🏷, ⌚; ⚠ and ⚙ stay)
 segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.chrome, 'words', (v) => tr(`settings.chrome.${v}`), { title: tr('settings.chromeTitle'), segEl: 'chrome-mode', ...(ruleOn('S560') ? { segCls: 'dci-seg-cols' } : {}) }),
@@ -76149,23 +76608,23 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-ask-links { font-size: 0.92em; }
       /* [Z-DGASKUI] (3.265.0, S699) the question of Discogs: a key, one sentence, one filled button and a quiet one, a link; the way without an
          access folded below a line, its warning in yellow (as the suggestions) */
-      #dci-overlay .dci-ask-panel.dci-dgask { display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 14); width: min(calc(var(--u, 1px) * 600), 100%);
+      #dci-overlay .dci-ask-panel.dci-dgask, .dci-winask .dci-ask-panel.dci-dgask { display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 14); width: min(calc(var(--u, 1px) * 600), 100%);
         max-width: 100%; box-sizing: border-box; border-radius: calc(var(--u, 1px) * 8); padding: calc(var(--u, 1px) * 20) calc(var(--u, 1px) * 22);
         line-height: 1.45; box-shadow: 0 6px 24px rgba(38, 36, 48, 0.22); }
-      #dci-overlay .dci-dgask p { margin: 0; }
-      #dci-overlay .dci-dgask #dci-ask-text { color: #3a3846; }
-      #dci-overlay .dci-dgask-head { display: flex; align-items: center; gap: calc(var(--u, 1px) * 12); }
-      #dci-overlay .dci-dgask-head h3 { margin: 0; font-size: calc(var(--u, 1px) * 17); font-weight: 700; color: var(--ink); }
-      #dci-overlay .dci-dgask-key { flex: none; display: flex; align-items: center; justify-content: center; width: calc(var(--u, 1px) * 38);
+      #dci-overlay .dci-dgask p, .dci-winask .dci-dgask p { margin: 0; }
+      #dci-overlay .dci-dgask #dci-ask-text, .dci-winask .dci-dgask #dci-ask-text { color: #3a3846; }
+      #dci-overlay .dci-dgask-head, .dci-winask .dci-dgask-head { display: flex; align-items: center; gap: calc(var(--u, 1px) * 12); }
+      #dci-overlay .dci-dgask-head h3, .dci-winask .dci-dgask-head h3 { margin: 0; font-size: calc(var(--u, 1px) * 17); font-weight: 700; color: var(--ink); }
+      #dci-overlay .dci-dgask-key, .dci-winask .dci-dgask-key { flex: none; display: flex; align-items: center; justify-content: center; width: calc(var(--u, 1px) * 38);
         height: calc(var(--u, 1px) * 38); border-radius: 50%; background: #f0eff9; color: var(--purple-d); }
-      #dci-overlay .dci-dgask-key svg { width: calc(var(--u, 1px) * 20); height: calc(var(--u, 1px) * 20); }
-      #dci-overlay .dci-dgask-btns { display: flex; align-items: center; gap: calc(var(--u, 1px) * 10); flex-wrap: wrap; }
-      #dci-overlay .dci-dgask-main { min-height: calc(var(--u, 1px) * 40); padding: 0 calc(var(--u, 1px) * 18); border: 0; border-radius: calc(var(--u, 1px) * 6);
+      #dci-overlay .dci-dgask-key svg, .dci-winask .dci-dgask-key svg { width: calc(var(--u, 1px) * 20); height: calc(var(--u, 1px) * 20); }
+      #dci-overlay .dci-dgask-btns, .dci-winask .dci-dgask-btns { display: flex; align-items: center; gap: calc(var(--u, 1px) * 10); flex-wrap: wrap; }
+      #dci-overlay .dci-dgask-main, .dci-winask .dci-dgask-main { min-height: calc(var(--u, 1px) * 40); padding: 0 calc(var(--u, 1px) * 18); border: 0; border-radius: calc(var(--u, 1px) * 6);
         background: #4b4585; color: #fff; font-weight: 600; }
-      #dci-overlay .dci-dgask-main:hover { background: #3d3870; }
-      #dci-overlay .dci-dgask-quiet { min-height: calc(var(--u, 1px) * 40); padding: 0 calc(var(--u, 1px) * 12); border: 0; border-radius: calc(var(--u, 1px) * 6);
+      #dci-overlay .dci-dgask-main:hover, .dci-winask .dci-dgask-main:hover { background: #3d3870; }
+      #dci-overlay .dci-dgask-quiet, .dci-winask .dci-dgask-quiet { min-height: calc(var(--u, 1px) * 40); padding: 0 calc(var(--u, 1px) * 12); border: 0; border-radius: calc(var(--u, 1px) * 6);
         background: none; color: var(--muted); font-weight: 500; }
-      #dci-overlay .dci-dgask-quiet:hover { background: var(--soft); color: var(--ink); }
+      #dci-overlay .dci-dgask-quiet:hover, .dci-winask .dci-dgask-quiet:hover { background: var(--soft); color: var(--ink); }
       #dci-overlay .dci-dgask-how { margin-left: auto; display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 4); font-size: 0.96em; }
       #dci-overlay .dci-dgask-how svg { width: calc(var(--u, 1px) * 12); height: calc(var(--u, 1px) * 12); }
       #dci-overlay .dci-dgask-more { display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 10); border-top: 1px solid var(--line); padding-top: calc(var(--u, 1px) * 10); }
@@ -76183,20 +76642,36 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         background: #fff; color: var(--sugg-ink); font-weight: 500; }
       #dci-overlay .dci-dgask-pg:hover { background: #fffdf3; }
       /* [Z-ASKLOOK] (3.268.0, S705) the other questions in that look: red where something is deleted or reset, "This cannot be undone." */
-      #dci-overlay .dci-ask2-danger .dci-dgask-key { background: #fdecea; color: #b3261e; }
-      #dci-overlay .dci-dgask-main.dci-ask2-red { background: #b3261e; color: #fff; }
-      #dci-overlay .dci-dgask-main.dci-ask2-red:hover { background: #8f1f18; }
-      #dci-overlay .dci-ask2-undo { margin-top: calc(var(--u, 1px) * 6); color: #b3261e; font-weight: 600; }
+      #dci-overlay .dci-ask2-danger .dci-dgask-key, .dci-winask .dci-ask2-danger .dci-dgask-key { background: #fdecea; color: #b3261e; }
+      #dci-overlay .dci-dgask-main.dci-ask2-red, .dci-winask .dci-dgask-main.dci-ask2-red { background: #b3261e; color: #fff; }
+      #dci-overlay .dci-dgask-main.dci-ask2-red:hover, .dci-winask .dci-dgask-main.dci-ask2-red:hover { background: #8f1f18; }
+      #dci-overlay .dci-ask2-undo, .dci-winask .dci-ask2-undo { margin-top: calc(var(--u, 1px) * 6); color: #b3261e; font-weight: 600; }
       /* [Z-PLACEINST] (3.272.0, S711) more instruments of a place's row, each with its credit; [Z-RCUPDATE] (S713) the box at the entry */
       #dci-overlay .dci-inst-more { display: flex; gap: calc(var(--u, 1px) * 4); align-items: center; margin-top: calc(var(--u, 1px) * 2); }
       #dci-overlay .dci-inst-credit { width: 9em; }
       #dci-overlay .dci-rcupd ul { margin: calc(var(--u, 1px) * 2) 0 0 1.2em; padding: 0; }
+      /* [Z-OTHERISSUES] (3.273.0, S714) the cards of another issue, the parts of its lines struck out by a click */
+      #dci-ocr .dci-oi-mark { display: block; font-size: 0.86em; color: #7a4a00; background: #fff6dd; border: 1px solid #e7c873; border-radius: 4px; padding: 0 4px; margin-top: 2px; }
+      #dci-ocr .dci-ocr-issues .dci-ocr-warn { margin-top: 4px; }
+      #dci-overlay .dci-oi-parts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+      #dci-overlay .dci-oi-part { font: inherit; font-size: 0.92em; padding: 0 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); cursor: pointer; }
+      #dci-overlay .dci-oi-part:hover { border-color: var(--purple); }
+      #dci-overlay .dci-oi-part.dci-oi-struck { text-decoration: line-through; color: var(--muted); background: var(--soft); }
       /* [Z-ASKLOOK] (3.270.0, S706) the head of the dialogs "Choose media" and "Several linked releases"; the buttons of the bars */
       #dci-overlay .dci-sub-head.dci-ask2-head { padding: calc(var(--u, 1px) * 14) calc(var(--u, 1px) * 18) calc(var(--u, 1px) * 10); border-bottom: 0; }
       #dci-overlay .dci-ask2-head .dci-dgask-head h3 { margin: 0; }
       #dci-overlay .dci-forget .dci-ask2-undo { margin: calc(var(--u, 1px) * 4) 0; }
       #dci-overlay .dci-mx-ask .dci-dgask-main, #dci-overlay .dci-mx-ask .dci-dgask-quiet { min-height: calc(var(--u, 1px) * 32); }
       #dci-overlay .dci-ask2 #dci-ask-text p + p { margin-top: calc(var(--u, 1px) * 6); }
+      /* [Z-BARICO] (3.273.0, S717) the symbols of the questions in the bars */
+      #dci-overlay .dci-dgask-key.dci-bar-ico { display: inline-flex; vertical-align: middle; width: calc(var(--u, 1px) * 28); height: calc(var(--u, 1px) * 28); margin-right: calc(var(--u, 1px) * 6); }
+      #dci-overlay .dci-dgask-key.dci-bar-ico svg { width: calc(var(--u, 1px) * 16); height: calc(var(--u, 1px) * 16); }
+      #dci-overlay .dci-dgask-key.dci-bar-ico-red { background: #fdecea; color: #b3261e; }
+      /* [Z-WINASK] (3.273.0, S716) a question over a window of the script (its colours as in the dashboard) */
+      .dci-winask { --ink: #262430; --muted: #6d6a7c; --line: #dddae8; --soft: #f7f6fb; --purple: #736dab; --purple-d: #4b4585; --orange: #eb743b;
+        position: fixed; z-index: 30; box-sizing: border-box; border-radius: 4px; padding: calc(var(--u, 1px) * 16); color: var(--ink); font: inherit; }
+      .dci-winask[hidden] { display: none; }
+      .dci-winask .dci-dgask-main, .dci-winask .dci-dgask-quiet { cursor: pointer; font: inherit; }
       .dci-join-undo { white-space: nowrap; }
       #dci-overlay.dci-dm-drag-entry section.dci-group.dci-dm-over { outline: 2px dashed var(--purple); outline-offset: 2px; }
       /* [Z-DEDKINDSWITCH] (3.207.0, S408) */
@@ -77527,6 +78002,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
   document.addEventListener('dci:from-discogs', onFromDiscogs);
   injectStyles();
   insertLauncher();
+  pageTipsWire(); // [Z-MBTIPS] (3.273.0, S715) its bar and the marks of the script on the page
   resumePanicIfRequested();
   if (S.autostart) openWhenReady();
   setTimeout(() => {

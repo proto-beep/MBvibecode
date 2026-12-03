@@ -2693,7 +2693,7 @@ Catalog Number: DR 21 CD"""
             results.append(len(jd) == 1 and jd[0][4] == '1,3' and jd[0][1] == 'Hammond B3 Organ' and any(r[0] == 'Radomir Milojkovic' and r[4] == '0,1,2' for r in rows)
                            and not any(r[0] == 'Radomir Miljokovic' for r in rows) and '“Radomir Miljokovic” → “Radomir Milojkovic”' in hint)
             results.append(not errs)
-            rows2, unrec2, ign2, hint2, errs2 = run(p, off=['S460', 'S461', 'S462', 'S463', 'S464', 'S465'])
+            rows2, unrec2, ign2, hint2, errs2 = run(p, off=['S460', 'S461', 'S462', 'S463', 'S464', 'S465', 'S719'])  # ([3.273.0] S719: Hammond too)
             print('D)', unrec2, [r for r in rows2 if r[0] == 'Barry Guy'])
             results.append(any('Hammond' in u[0] for u in unrec2) and any(u[0].startswith('1: Some prose') for u in unrec2)
                            and any('video' in r[2] for r in rows2 if r[0] == 'Barry Guy') and not errs2)
@@ -3957,6 +3957,37 @@ def case_placeinst3272():
     finally:
         for k in range(len(NEW)):
             H.ATTRS.pop(9620 + k, None)
+        H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_hammond3273():
+    """Credits Importer 3.273.0 (collected item Z-HAMMOND; rule S719): every Hammond organ is MusicBrainz's "Hammond organ", credited as written when it
+    names a model (the personnel of "First Meditations on John Coltrane": "Abel Boquera - Hammond B3 Organ").
+    A) "Hammond B3 Organ" → Hammond organ "Hammond B3 Organ" (until 3.272.0 organ); "Hammond B-3 organ" → "Hammond B-3 organ"; "Hammond C3, Piano" →
+       Hammond organ "Hammond C3" and piano; "Hammond Organ" and "Hammond" → Hammond organ without a credit; "HAMMOND B3 ORGAN" → "Hammond B3 Organ".
+    B) S719 off: "Hammond B3 Organ" an organ as before."""
+    ALBUM = 'https://testband.bandcamp.com/album/first-meditations'
+    CREDITS = ('Abel Boquera - Hammond B3 Organ\nJohn Roe - Hammond B-3 organ\nAnn Poe - Hammond C3, Piano\n'
+               'Jane Doe - Hammond Organ\nJim Moe - Hammond\nJoe Caps - HAMMOND B3 ORGAN')
+    H.attr(9700, 'organ', 14, 14)
+    H.attr(9701, 'Hammond organ', 14, 9700)
+    ROWS = """Object.fromEntries([...window.__S.artists.values()].map(a => [a.name, window.__S.rows.filter(r => r.artistKey === a.key).map(r => [r.primaryText || '', r.roleCredit || ''])]))"""
+    results = []
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, ALBUM, CREDITS, act=lambda pg: pg.evaluate(ROWS))
+            g = o['act']
+            print('A)', o['unrec'], g, o['errs'])
+            results.append(o['unrec'] == [] and g.get('Abel Boquera') == [['Hammond organ', 'Hammond B3 Organ']] and g.get('John Roe') == [['Hammond organ', 'Hammond B-3 organ']]
+                           and g.get('Ann Poe') == [['Hammond organ', 'Hammond C3'], ['piano', '']] and g.get('Jane Doe') == [['Hammond organ', '']]
+                           and g.get('Jim Moe') == [['Hammond organ', '']] and g.get('Joe Caps') == [['Hammond organ', 'Hammond B3 Organ']] and not o['errs'])
+            c = bc3222(p, ALBUM, CREDITS, off=['S719'], act=lambda pg: pg.evaluate(ROWS))
+            print('B) aus:', c['act'].get('Abel Boquera'))
+            results.append((c['act'].get('Abel Boquera') or [['']])[0][0] == 'organ' and not c['errs'])
+    finally:
+        H.ATTRS.pop(9700, None)
+        H.ATTRS.pop(9701, None)
         H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 

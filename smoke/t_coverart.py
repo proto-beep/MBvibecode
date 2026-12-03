@@ -2392,4 +2392,192 @@ def case_imgarrows3218():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_otherissues3273():
+    """Credits Importer 3.273.0 (collected item Z-OTHERISSUES; rule S714): the artwork of the other issues of the release group in the window of the
+    text from cover art. The group has four other releases: a CD (3 images) and a 12" vinyl (2 images, linked to Discogs 777) with four tracks like
+    this release, a CD of five tracks and a 2×CD of 2 + 2 – those two left out.
+    A) "Other issues of this release group": the CD first (most images), then the vinyl and its Discogs release; the warning.
+    B) "Images of 12" Vinyl …": two cards, not ticked, "Another issue: …".
+    C) One of them ticked with this release's images: "Read … on its own", no "Read"; "All images" ticks only this release's.
+    D) The two read alone: the warning, only "＋ Add as suggestions" (no "Import").
+    E) The list "From the artwork of 12" Vinyl · DR 001 · DE 2026": nothing ticked; "A2" carried over by its title (track 2); "B1" ("Bonus Song",
+       not on this release) named above the list: Anna Neu's line ("B1") and Bob Bass's ("A1, B1") cannot be taken; "Take all" counts one.
+    F) The tracks of New Person's line struck out, "Take": New Person on all four tracks; the log names the issue.
+    G) S714 off: no other issues."""
+    import copy
+    OI = {k: f'99999999-0000-4000-8000-00000000000{k}' for k in range(1, 5)}
+    rel = lambda k, fmt, counts, n, catno, links=(): {'id': OI[k], 'title': 'Testalbum', 'country': 'DE', 'date': '2026', 'cover-art-archive': {'count': n, 'artwork': n > 0},
+                                                     'media': [{'position': i + 1, 'format': fmt, 'track-count': c} for i, c in enumerate(counts)],
+                                                     'label-info': [{'catalog-number': catno}],
+                                                     'relations': [{'target-type': 'url', 'type': 'discogs', 'url': {'resource': f'https://www.discogs.com/release/{d}'}} for d in links]}
+    browse = [rel(1, '12" Vinyl', [4], 2, 'DR 001', ['777']), rel(2, 'CD', [4], 3, 'DR 002'), rel(3, 'CD', [5], 9, 'DR 003'), rel(4, 'CD', [2, 2], 4, 'DR 004')]
+    vinyl = {'id': OI[1], 'media': [{'position': 1, 'format': '12" Vinyl', 'tracks': [{'number': n, 'position': k + 1, 'title': t} for k, (n, t) in
+                                                                                       enumerate([('A1', 'Song One'), ('A2', 'Song Two'), ('B1', 'Bonus Song'), ('B2', 'Song Four')])]}]}
+    texts = [{'text': 'Drum Guy - drums\n\nNew Person - tenor saxophone (A2)\n\nAnna Neu - piano (B1)\n\nBob Bass - bass guitar (A1, B1)\n', 'words': []}, {'text': '', 'words': []}]
+    LABEL = '12" Vinyl · DR 001 · DE 2026'
+    rg0, other0, art0 = copy.deepcopy(H.RG_BROWSE), dict(H.OTHER_RELEASES), dict(H.OTHER_ART)
+    results = []
+    try:
+        H.RG_BROWSE[:] = browse
+        H.OTHER_RELEASES[OI[1]] = vinyl
+        H.OTHER_ART.update({OI[1]: [(31, ['Back'], '', 1500, 1500), (32, ['Booklet'], '', 1500, 1500)], OI[2]: [(33, ['Front'], '', 1500, 1500)]})
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            for mode in ('on', 'off'):
+                H.COVER_ART = list(ART)
+                H.RULES_OFF = ['S714'] if mode == 'off' else []
+                try:
+                    ctx = H.new_context(b)
+                    beta_on(ctx)
+                    ctx.add_init_script('window.__ocrTexts = %s; window.__S0 = 1;' % json.dumps(texts))
+                    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1) if 'window.__S = {' not in H.MAIN else H.MAIN
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.src_menu(pg, 'ocr-open')
+                pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
+                if mode == 'off':
+                    pg.wait_for_timeout(1500)
+                    g = pg.evaluate("!!document.querySelector('#dci-ocr [data-el=ocr-issues]')")
+                    print('G) aus:', g, errs)
+                    results.append(not g and not errs)
+                    ctx.close()
+                    continue
+                H.wait_for(pg, "!!document.querySelector('#dci-ocr [data-el=ocr-issues]')", 20)
+                a = pg.evaluate("""[[...document.querySelectorAll('#dci-ocr [data-el=ocr-issues] button')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()),
+                  (document.querySelector('#dci-ocr [data-el=ocr-issues] [data-el=oi-hint]') || {}).textContent || '']""")
+                print('A)', a)
+                results.append(a[0] == ['Images of CD · DR 002 · DE 2026 (3)', f'Images of {LABEL} (2)', f'Discogs 777 ({LABEL})'] and a[1].startswith('Artwork of another issue – check whether'))
+                pg.click(f'#dci-ocr [data-ocr-issue="{OI[1]}"]')
+                H.wait_for(pg, "document.querySelectorAll('#dci-ocr [data-el=oi-mark]').length === 2", 20)
+                CARDS = "[...document.querySelectorAll('#dci-ocr .dci-ocr-card')].filter(c => c.querySelector('[data-el=oi-mark]')).map(c => [c.querySelector('.dci-ocr-type > span:last-child').textContent.trim(), c.querySelector('input').checked, c.querySelector('[data-el=oi-mark]').textContent.trim()])"
+                b1 = pg.evaluate(CARDS)
+                print('B)', b1, pg.evaluate(f"document.querySelector('#dci-ocr [data-ocr-issue=\"{OI[1]}\"]').disabled"))
+                results.append(b1 == [[f'Back · {LABEL}', False, f'Another issue: {LABEL}'], [f'Booklet · {LABEL}', False, f'Another issue: {LABEL}']])
+                pg.uncheck('#dci-ocr [data-ocr-framefirst]')
+                ix = pg.evaluate("[...document.querySelectorAll('#dci-ocr .dci-ocr-card')].map((c, i) => c.querySelector('[data-el=oi-mark]') ? Number(c.dataset.ocrCard) : -1).filter(i => i >= 0)")
+                pg.check(f'#dci-ocr [data-ocr-sel="{ix[0]}"]')
+                pg.wait_for_timeout(300)
+                c1 = pg.evaluate("[(document.querySelector('#dci-ocr [data-el=oi-mix]') || {}).textContent || '', document.querySelector('#dci-ocr [data-ocr=run]').disabled]")
+                pg.click('#dci-ocr [data-ocr-all]')
+                pg.wait_for_timeout(200)
+                if not pg.evaluate("document.querySelector('#dci-ocr [data-ocr-all]').checked"):
+                    pg.click('#dci-ocr [data-ocr-all]')
+                    pg.wait_for_timeout(200)
+                c2 = pg.evaluate("window.__S.ocr.images.map(im => [!!im.issue, im.sel])")
+                print('C)', c1, c2)
+                results.append(c1[0].startswith('Read the artwork of another issue on its own') and c1[1] and all(sel != iss for iss, sel in c2 if True) and any(sel for _, sel in c2))
+                # D) only the two of the vinyl
+                for i in pg.evaluate("[...document.querySelectorAll('#dci-ocr .dci-ocr-card')].filter(c => c.querySelector('input:checked')).map(c => Number(c.dataset.ocrCard))"):
+                    pg.uncheck(f'#dci-ocr [data-ocr-sel="{i}"]')
+                for i in ix:
+                    pg.check(f'#dci-ocr [data-ocr-sel="{i}"]')
+                pg.wait_for_timeout(200)
+                pg.click('#dci-ocr [data-ocr=run]')
+                pg.wait_for_selector('#dci-ocr [data-ocr-text]', timeout=20000)
+                d1 = pg.evaluate("""[!!document.querySelector('#dci-ocr [data-el=oi-hint]'), !!document.querySelector('#dci-ocr [data-ocr=import]'),
+                  (document.querySelector('#dci-ocr [data-ocr=supp]') || {}).textContent || '']""")
+                print('D)', d1)
+                results.append(d1 == [True, False, '＋ Add as suggestions'])
+                pg.click('#dci-ocr [data-ocr=supp]')
+                H.wait_for(pg, "!!document.querySelector('[data-el=supp] .dci-supp-row')", 30)
+                pg.wait_for_timeout(500)
+                pg.click('#dci-ocr [data-ocr=close]')
+                ROWS = """[...document.querySelectorAll('[data-el=supp] .dci-supp-row')].map(r => [(r.querySelector('td:nth-child(3) strong') || {}).textContent || '', r.querySelector('input').checked,
+                  (r.querySelector('[data-act=oi-take]') || {}).disabled, [...r.querySelectorAll('[data-act=oi-strike]')].map(x => x.textContent.trim()), (r.querySelector('[data-el=oi-miss]') || {}).textContent || ''])"""
+                e1 = pg.evaluate("""[(document.querySelector('[data-el=supp] .dci-supp-fold') || {}).textContent || '', (document.querySelector('[data-el=supp] [data-el=oi-hint]') || {}).textContent || '',
+                  (document.querySelector('[data-el=supp] [data-el=oi-misslist]') || {}).textContent || '', (document.querySelector('[data-el=supp] [data-act=oi-take-all]') || {}).textContent || '']""")
+                e2 = sorted(pg.evaluate(ROWS))
+                print('E)', e1, '\\n  ', e2)
+                np = next((r for r in e2 if r[0] == 'New Person'), None)
+                bb = next((r for r in e2 if r[0] == 'Bob Bass'), None)
+                an = next((r for r in e2 if r[0] == 'Anna Neu'), None)
+                results.append(e1[0].endswith(f'From the artwork of {LABEL}') and e1[1].startswith('Artwork of another issue') and 'B1 “Bonus Song”' in e1[2] and e1[3] == 'Take all (1)'
+                               and bool(np) and np[1] is False and np[2] is False and np[3] == ['New Person', 'saxophone', 'tracks 2'] and np[4] == ''
+                               and bool(bb) and bb[2] is True and 'B1 “Bonus Song”' in bb[4] and bool(an) and an[2] is True and 'B1 “Bonus Song”' in an[4])
+                # F) the tracks struck out, taken
+                pg.click("[data-el=supp] .dci-supp-row:has(strong:text-is('New Person')) [data-act=oi-strike][data-part=tracks]")
+                pg.wait_for_timeout(200)
+                pg.click("[data-el=supp] .dci-supp-row:has(strong:text-is('New Person')) [data-act=oi-take]")
+                pg.wait_for_timeout(1200)
+                f1 = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'New Person').map(r => [r.raw, [...r.tracks].length, r.dAllTracks])")
+                f2 = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /the artwork of another issue of the release group/.test(t)).length")
+                print('F)', f1, f2, errs)
+                results.append(f1 == [['tenor saxophone', 4, True]] and f2 >= 1 and not errs)
+                ctx.close()
+            b.close()
+    finally:
+        H.RG_BROWSE[:] = rg0
+        H.OTHER_RELEASES.clear()
+        H.OTHER_RELEASES.update(other0)
+        H.OTHER_ART.clear()
+        H.OTHER_ART.update(art0)
+        H.COVER_ART = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_winask3273():
+    """Credits Importer 3.273.0 (collected item D5; rule S716): a question asked from the window of the text from cover art (a window of the script
+    outside the dashboard) in the look of the dashboard's questions, over that window – until 3.272.0 the browser's.
+    A) Images ticked, "Start over": over the window "Start over?" with its symbol, its sentence, "Start over" red, "Cancel"; Cancel: nothing changed;
+       again and "Start over": started over (the log says so).
+    B) S716 off: the browser's question."""
+    LOGN = "[...document.querySelectorAll('#dci-log li')].filter(li => /started over/.test(li.textContent)).length"
+    results = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        for mode in ('on', 'off'):
+            H.COVER_ART = list(ART)
+            H.RULES_OFF = ['S716'] if mode == 'off' else []
+            try:
+                ctx = H.new_context(b)
+                beta_on(ctx)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+            finally:
+                H.RULES_OFF = []
+            msgs = []
+            pg.on('dialog', lambda d: (msgs.append(d.message), d.dismiss()))
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.src_menu(pg, 'ocr-open')
+            pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
+            pg.wait_for_timeout(400)
+            if mode == 'off':
+                pg.click('#dci-ocr [data-ocr=restart]')
+                pg.wait_for_timeout(600)
+                c = [msgs[:1], pg.evaluate("!!document.querySelector('.dci-winask:not([hidden])')"), pg.evaluate(LOGN)]
+                print('B) aus:', c, errs)
+                results.append(len(c[0]) == 1 and c[0][0].startswith('Start over?') and not c[1] and c[2] == 0 and not errs)
+                ctx.close()
+                continue
+            pg.evaluate("document.documentElement.setAttribute('data-noauto', '')")
+            n0 = pg.evaluate("document.querySelectorAll('#dci-ocr .dci-ocr-card input:checked').length")
+            pg.click('#dci-ocr [data-ocr=restart]')
+            pg.wait_for_selector('#dci-ocr .dci-winask:not([hidden]) .dci-ask2', timeout=5000)
+            a = pg.evaluate("""(() => { const w = document.querySelector('#dci-ocr .dci-winask'), r = w.getBoundingClientRect(), o = document.getElementById('dci-ocr').getBoundingClientRect();
+              return [w.querySelector('h3').textContent, !!w.querySelector('.dci-dgask-key svg'), w.querySelector('#dci-ask-text').textContent.trim().slice(0, 40),
+                w.querySelector('.dci-dgask-main').textContent, w.querySelector('.dci-dgask-main').classList.contains('dci-ask2-red'), w.querySelector('[data-ask=no]').textContent,
+                Math.abs(r.left - o.left) < 2 && Math.abs(r.top - o.top) < 2 && Math.abs(r.width - o.width) < 2, document.activeElement === w.querySelector('.dci-dgask-main')]; })()""")
+            pg.click('#dci-ocr .dci-winask [data-ask=no]')
+            pg.wait_for_timeout(300)
+            a2 = [pg.evaluate("document.querySelector('#dci-ocr .dci-winask').hidden"), pg.evaluate("document.querySelectorAll('#dci-ocr .dci-ocr-card input:checked').length"), pg.evaluate(LOGN)]
+            pg.click('#dci-ocr [data-ocr=restart]')
+            pg.wait_for_selector('#dci-ocr .dci-winask:not([hidden]) .dci-ask2', timeout=5000)
+            pg.click('#dci-ocr .dci-winask .dci-dgask-main')
+            pg.wait_for_timeout(800)
+            a3 = [pg.evaluate(LOGN), msgs]
+            print('A)', a, '\n  ', n0, a2, a3, errs)
+            results.append(a == ['Start over?', True, 'The images chosen, the texts read and yo', 'Start over', True, 'Cancel', True, True]
+                           and n0 > 0 and a2 == [True, n0, 0] and a3 == [1, []] and not errs)
+            ctx.close()
+        b.close()
+    H.COVER_ART = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

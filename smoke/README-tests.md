@@ -733,6 +733,7 @@ python3 t_rules_window.py       # The window "Mapping rules": its words, in the 
                                 #     of 3.40.4 (words): no change
 
 python3 t_ui_head.py            # Dashboard: its head, the head of an entry, "Add entry manually", messages, the page bar, ▲ ▼
+                                #   barico3273: 3.273.0 (D5, S717): "Repeat the import?" ↻ and "Delete the stored import?" the bin (red) in a round chip; off: ↻
                                 #   search3137r: 3.137.0 (review of Z-SEARCH): the search after the dashboard is built anew, Esc with "⚙ Options ▾" open,
                                 #     the role of a compact line (legacy), "/" in a field of the page, the focus after ✕
                                 #   search3137: 3.137.0 (Z-SEARCH): 🔍 and "/" (not in a field), hits as you type (no case, no accents; a name and its MB
@@ -1197,10 +1198,16 @@ python3 t_sources_bandcamp.py   # Bandcamp: as a source, the "about" text, leavi
                                 #   placeinst3272: 3.272.0 (Instrumentzeile A, Z-PLACEINST, Z-DRONEPLACE; S711, S712): "Drone Orchestra recorded at X" – the
                                 #     heading's instruments at the place (double bass "bowed bass" first, the others more instruments); "Harmonium recorded
                                 #     at Y" the instrument; "Additionally recorded at Z" additional; the row's fields, "⤴" (a row of its own), "×", "＋ Instrument"
+                                #   hammond3273: 3.273.0 (Z-HAMMOND, S719): "Hammond B3 Organ", "Hammond B-3 organ", "Hammond C3", "HAMMOND B3 ORGAN" → Hammond organ
+                                #     credited as written; "Hammond Organ", "Hammond" → without a credit; off: organ
 
 python3 t_start.py              # Starting: from the release editor, from Harmony, the source in the navigation
+                                #   mbtips3273: 3.273.0 (D5, S715): "Import credits …" a tooltip of its own after 0.4 s (its title taken, its description), Esc;
+                                #     MusicBrainz's own title stays; "Browser's" or S715 off: the browser's
+                                #   globalset3273: 3.273.0 (D5, S718): MusicBrainz in German, S704 off, delay 0 – Harmony's link in German, no logo, its own
+                                #     tooltip at once; S718 off: English, the logo
                                 #   logomb3267: 3.267.0 (Z-LOGOMB, S704): the logos before "Import credits …" and the companion's status, in the line of the
-                                #     release page, in "Enter edit & import credits", on Harmony (instead of its sign); S704 off: none on MusicBrainz
+                                #     release page, in "Enter edit & import credits", on Harmony (instead of its sign); S704 off: none ([3.273.0] Harmony too)
                                 #   gaporder3141: 3.141.0 (Z-GAPORDER, Z-GAPBGTIP; S236): a digital release – the line reads Bandcamp, a CD Discogs, the order of the
                                 #     sources changed – Bandcamp; ↗ "… and open the Bandcamp source tab in the background"
                                 #   gaprefresh3139: 3.139.0 (Z-GAPREFRESH2b, S223): a credit taken out on tracks 2 and 3 only – kept with them, asked "(on
@@ -1273,6 +1280,10 @@ python3 t_discogs.py            # Discogs access (3.264.0, milestone; Z-DGAUTH, 
                                 #     picture, alt "MB"), the matrix too; Symbols: Text and S701 off: the purple "MB"
 
 python3 t_coverart.py           # Text from cover art (3.34.1, item E3; until 3.114 a beta): ⚙ Settings → Sources, the Cover Art Archive, Tesseract.js (stand-in)
+                                #   otherissues3273: 3.273.0 (Z-OTHERISSUES, S714): the other issues of the group (same tracks per medium, the most images
+                                #     first, their Discogs releases), the cards not ticked and marked, read on their own, "＋ Add as suggestions"; "From the
+                                #     artwork of …": nothing ticked, "A2" by its title, "B1" not here – its lines cannot be taken; tracks struck out, "Take"
+                                #   winask3273: 3.273.0 (D5, S716): "Start over?" over the window in the look of the dashboard's questions; off: the browser's
                                 #   ocrpipe3144: 3.144.0 (Z-PIPE, S243): "|" / "¦" at the edge of a line taken out, the series recognized; off: as read
                                 #   bcimages3141: 3.141.0 (Z-BCIMAGES, Z-SUPPICONS; S237): "Load Bandcamp images (…)" – the cover and the vinyl's photo, not ticked;
                                 #     Bandcamp loaded: at once; the symbols of the sources in "Supplement with", the cards and buttons; words with Symbols: Text
