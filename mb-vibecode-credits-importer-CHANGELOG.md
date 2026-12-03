@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-02 | 3.262.0 – 3.267.0 | 1.29.0 |
+| 2026-12-02 | 3.262.0 – 3.268.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
@@ -178,6 +178,11 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-02
+
+### Import 3.268.0
+
+- **The questions of the dashboard in a new look, part 1** (rule S705, D4): a symbol, the title, the sentence, one filled answer – red where something is deleted or reset, with "This cannot be undone." where it is so. Nine questions the browser asked in its grey window are asked in the dashboard now: delete the statistics, forget the remembered releases, clear the stored works, reset a topic of the settings, delete a rule of yours, take back one or all changes of built-in rules, remove the dates of the works matrix, the emergency reset. "Join these entries?" and "Take the Discogs access?" get their symbols.
+- **Tests:** t_ui_settings.py asklook3268; the test harness answers the new windows like the browser's questions (the cases written before).
 
 ### Import 3.267.0 · COMPANION 1.29.0
 

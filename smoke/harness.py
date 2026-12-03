@@ -1525,7 +1525,72 @@ def new_context(browser):
     install_routes(ctx)
     add_mapping(ctx)
     ctx.add_init_script(script=CHIP_TEXT_INIT)
+    # [3.268.0] (Z-ASKLOOK, S705) the questions the browser asked until 3.267.0 are asked in the dashboard: answered as a browser's question was
+    ctx.expose_binding('__dciDialog', _dci_dialog)
+    ctx.add_init_script(script=ASK_DIALOG_INIT)
     return ctx
+
+
+# [3.268.0] (Z-ASKLOOK, S705; D4) The questions the browser asked until 3.267.0 (confirm) are windows of the dashboard now. For the cases written
+# before, such a window is answered as its browser's question was: each handler a case gave the page for "dialog" (pg.on / pg.once) is called
+# with a dialog of the window's text (data-msg: the browser's text) – accept() clicks the main answer, dismiss() the last; with none: the last
+# (Playwright dismisses a browser's question nobody handles). A case of the new windows (an attribute data-noauto on <html>) answers itself.
+from playwright.sync_api._generated import Page as _SyncPage
+
+_page_on0, _page_once0 = _SyncPage.on, _SyncPage.once
+
+
+def _page_on(self, event, f):
+    if event == 'dialog':
+        self._impl_obj.__dict__.setdefault('_dci_dialogs', []).append([f, False])
+    return _page_on0(self, event, f)
+
+
+def _page_once(self, event, f):
+    if event == 'dialog':
+        self._impl_obj.__dict__.setdefault('_dci_dialogs', []).append([f, True])
+    return _page_once0(self, event, f)
+
+
+_SyncPage.on, _SyncPage.once = _page_on, _page_once
+
+
+class _AskDialog:
+    """What a case's handler gets for a question of the dashboard: as Playwright's dialog of the browser."""
+    type = 'confirm'
+    default_value = ''
+
+    def __init__(self, message):
+        self.message = message
+        self.answer = None
+
+    def accept(self, prompt_text=None):
+        self.answer = 'accept'
+
+    def dismiss(self):
+        self.answer = 'dismiss'
+
+
+def _dci_dialog(source, message):
+    page = source.get('page')
+    impl = getattr(page, '_impl_obj', page)
+    handlers = getattr(impl, '_dci_dialogs', None) or []
+    d = _AskDialog(message)
+    for h in list(handlers):
+        try:
+            h[0](d)
+        except Exception as e:  # the case's handler: as with a dialog of the browser
+            print('dialog handler:', e)
+        if h[1]:
+            handlers.remove(h)
+    return d.answer or 'dismiss'
+
+
+ASK_DIALOG_INIT = """(() => { if (window.top !== window) return; const seen = new WeakSet();
+  new MutationObserver(() => { const p = document.querySelector('#dci-overlay [data-el=ask] .dci-ask2[data-msg]');
+    if (!p || seen.has(p) || document.documentElement.hasAttribute('data-noauto') || !window.__dciDialog) return; seen.add(p);
+    window.__dciDialog(p.dataset.msg).then((a) => { if (!p.isConnected) return; const b = a === 'accept' ? p.querySelector('.dci-dgask-main') : p.querySelector('[data-ask=no]'); if (b) b.click(); });
+  }).observe(document, { childList: true, subtree: true }); })();"""
 
 
 # [3.239.0] (Z-POOLCOMPACT, S592, S593) the chips of the pools are short ("🎙️1 · 2016-05-27/28 5"); their whole text is their aria-label
