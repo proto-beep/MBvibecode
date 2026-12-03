@@ -6377,4 +6377,90 @@ def case_dglwords3271():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_rcupdate3272():
+    """Credits Importer 3.272.0 (collected item Z-RCUPDATE; rule S713): MusicBrainz has Bass Guy with the double bass on all four recordings, credited
+    "contrabass" and his name credited "B. Guy"; Discogs names him "Bassie G." with "Upright Bass" (W001: double bass credited "upright bass").
+    His row is on Skip since the import (MusicBrainz has it on all tracks): looked at for its credits all the same, one line for the four recordings.
+    A) At the entry "Written otherwise than in MusicBrainz": "double bass: MusicBrainz “contrabass”, the source “upright bass” · the name: MusicBrainz
+       “B. Guy”, the source “Bassie G.”" with "Take" and "Keep"; a question one may answer. "Take": "✓ changed at “Stage”"; "Stage" changes the four
+       relationships of MusicBrainz (credited "upright bass", "Bassie G."), the edit note says so.
+    B) "Keep": the box goes, nothing changed at "Stage".
+    C) S713 off: no box."""
+    import copy
+    import json
+    orig = H.discogs_release
+    extra0 = copy.deepcopy(H.MB_EXTRA)
+    H.ARTISTS[3336] = (H.uid('dddddddd', 3336), 'Bass Guy')
+    rel_ = {'target-type': 'artist', 'type': 'instrument', 'type-id': H.LTS[148]['gid'], 'attributes': ['double bass'], 'attribute-values': {},
+            'attribute-credits': {'double bass': 'contrabass'}, 'target-credit': 'B. Guy', 'artist': {'id': H.ARTISTS[3336][0], 'name': 'Bass Guy'}, 'begin': '', 'end': ''}
+    for rec in H.REC:
+        H.MB_EXTRA[rec] = H.MB_EXTRA.get(rec, []) + [dict(rel_)]
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': 'Bass Guy', 'anv': 'Bassie G.', 'role': 'Upright Bass', 'tracks': '', 'id': 3336, 'join': ''}]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    BOX = """(() => { const b = document.querySelector('#dci-overlay [data-el=rcupd]'); return b ? [...b.querySelectorAll('li')].map(l => l.textContent.replace(/\\s+/g, ' ').trim()) : null; })()"""
+    NOTE = "(document.querySelector('#edit-note-text, textarea[name$=edit_note]') || {}).value || ''"
+    FILLED = "[...document.querySelectorAll('#dci-log li')].filter(li => /Bass Guy/.test(li.textContent) && /credit/i.test(li.textContent)).length"
+    results = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            for mode in ('take', 'keep', 'off'):
+                H.RULES_OFF = ['S713'] if mode == 'off' else []
+                try:
+                    ctx = H.new_context(b)
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                box = pg.evaluate(BOX)
+                if mode == 'off':
+                    print('C) aus:', box)
+                    results.append(box is None and not errs)
+                    ctx.close()
+                    continue
+                yell = pg.evaluate("(() => { const g = document.querySelector('#dci-overlay [data-el=rcupd]'); const s = g && g.closest('section.dci-group'); const y = s && s.querySelector('.dci-yell-dot'); return y ? y.className : ''; })()")
+                # the relationships of MusicBrainz as the relationship editor has them (the test's editor: "existingRels")
+                at = {'type': {'gid': H.ATTRS[9102]['gid'], 'id': 9102, 'name': H.ATTRS[9102]['name']}, 'typeID': 9102, 'typeName': H.ATTRS[9102]['name'], 'credited_as': 'contrabass'}
+                ex = [{'id': 9400 + k, 'linkTypeID': 148, 'entity0': {'gid': H.ARTISTS[3336][0], 'entityType': 'artist', 'id': 3336, 'name': 'Bass Guy'},
+                       'entity1': {'gid': rec, 'entityType': 'recording', 'id': 5001 + k, 'name': 'x'}, 'begin_date': None, 'end_date': None, 'ended': False,
+                       'attributes': {'__tree': [at]}, 'entity0_credit': 'B. Guy', 'entity1_credit': '', '_status': 0} for k, rec in enumerate(H.REC)]
+                pg.evaluate(f"(() => {{ const re = MB.relationshipEditor; re.state = {{ ...re.state, existingRels: {json.dumps(ex)} }}; }})()")
+                pg.click(f"#dci-overlay [data-el=rcupd] [data-act=rc-{mode}]")
+                pg.wait_for_timeout(800)
+                box2 = pg.evaluate(BOX)
+                H.stage(pg)
+                pg.wait_for_timeout(1500)
+                note, filled = pg.evaluate(NOTE), pg.evaluate(FILLED)
+                # what "Stage" changed: the role credit and the credited name of each of MusicBrainz's four relationships
+                changed = pg.evaluate("window.__dispatched.filter(a => a.type === 'update-relationship-state' && a.oldRelationshipState && a.oldRelationshipState.id >= 9400 && a.oldRelationshipState.id < 9410).map(a => [a.newRelationshipState.entity0_credit, a.newRelationshipState.attributes.__tree.map(x => x.credited_as).join()])")
+                print('   geändert:', changed)
+                print('A)' if mode == 'take' else 'B)', box, yell, '\\n  ', box2, '| Log:', filled, '| Notiz:', [l for l in note.split('\\n') if l.startswith('Done')], errs)
+                if mode == 'take':
+                    results.append(box == ['double bass – double bass: MusicBrainz “contrabass”, the source “upright bass” · the name: MusicBrainz “B. Guy”, the source “Bassie G.” Take Keep']
+                                   and 'dci-yell-dot-can' in yell and bool(box2) and box2[0].endswith('✓ changed at “Stage” ↶') and filled >= 4
+                                   and changed == [['Bassie G.', 'upright bass']] * 4
+                                   and 'wrote the role credits or credited names of 4 existing relationships as the source does' in note and not errs)
+                else:
+                    results.append(bool(box) and box2 is None and filled == 0 and not changed and 'as the source does' not in note and not errs)
+                ctx.close()
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MB_EXTRA.clear()
+        H.MB_EXTRA.update(extra0)
+        H.ARTISTS.pop(3336, None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

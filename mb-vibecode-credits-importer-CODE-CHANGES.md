@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.271.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.272.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,13 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.272.0 · 2026-12-03
+
+- S711 (Instrumentzeile A, Z-PLACEINST): `primaryRootOf` prefers the instrument root, `vocalRootOf(lt)`; `buildAttrs` adds `row.moreInsts` (`{text, credit}`) and `row.vocalText`; `renderDatalists` the vocal roots; `attrCell` – role-credit field of a company row, `more-inst` / `more-inst-credit` (data-k), acts `inst-own-row` (`copyRowForEvent`, the copy after the row), `inst-del`, `inst-add`, field `vocal`; `instOfWord` (W rules, `INSTRUMENT_ALIASES`). Reader (`lineOfItsOwn`): "Additionally recorded at" / "Additional recording at" → `c.additional`; S446 with an instrument word and "recorded" → `c.placeInsts`. The release's role copy keeps `placeInsts` / `additional` / `headingOf`; `addCompanyEntry` sets `primaryText`, `roleCredit`, `moreInsts`, the flag "additional", `row.heading`. CSS `.dci-inst-more`, `.dci-inst-credit`.
+- S712 (Z-DRONEPLACE): `lineOfItsOwn` – "H recorded|tracked|overdubbed at Place" with H a heading of `P.fnHeads` → `c.headingOf`; after the headings are annotated: `placeInsts` = the heading's credits' roles, their tracks, `additional` when part of the tracks and another place has all.
+- S713 (Z-RCUPDATE): `creditsDiffer(key, item)`; `computePlan` – `S.rcOffers` anew each plan; rows on Skip since the import (`existingAll`) woken for the plan (`rcWoke`, back on Skip in `finally`), looked at for their credits only (`rcOnly`); taken (`S.rcTaken`): `item.fill = {attrs, texts: [], target, replace: true}`; the staging of `fill` replaces `credited_as` / the entity credit when `replace`; `S.noteStats.rcChanged` (edit note "wrote the role credits or credited names of N existing relationship(s) as the source does"). `rcHtml(a)` (data-el `rcupd`, after `dsupBoxHtml`): one line per row and spelling (`data-keys`), acts `rc-take` / `rc-untake` / `rc-keep` (`S.rcKept`); `yellItems` kind `rc`; per-entry signature `S.rcSig` → `rerenderGroupSoon`. Texts `inst.*`, `rc.*`, `log.instOwnRow`, `log.rc*`.
+- Tests: `t_sources_bandcamp.py` `case_placeinst3272` (S711, S712); `t_entries.py` `case_rcupdate3272` (S713); harness: `lt(693, 'recorded at', …, (1, 14, 3))`, `ws_to_js_rel` copies `attribute-credits` into `credited_as`.
 
 ## Import 3.271.0 · 2026-12-03
 

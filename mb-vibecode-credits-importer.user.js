@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.271.0
+// @version      3.272.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.271.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.271.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.272.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.272.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.271.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.272.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -222,6 +222,24 @@
       "ask.forget": "Forget",
       "ask.remove": "Remove",
       "ask.clear": "Clear",
+      "inst.creditPh": "Credited as",
+      "inst.ownRowTitle": "This instrument as a row of its own – for another “additional”, other tracks or another date (a relationship of its own in MusicBrainz)",
+      "inst.delTitle": "Remove this instrument",
+      "inst.add": "＋ Instrument",
+      "log.instOwnRow": "“{inst}” of {name}: a row of its own",
+      "rc.title": "Written otherwise than in MusicBrainz",
+      "rc.attrLine": "{what}: MusicBrainz “{mb}”, the source “{src}”",
+      "rc.nameLine": "the name: MusicBrainz “{mb}”, the source “{src}”",
+      "rc.noCredit": "no credit",
+      "rc.take": "Take",
+      "rc.takeTitle": "At “Stage” the relationship in MusicBrainz gets the source's spelling (an edit of it, named in the edit note)",
+      "rc.keep": "Keep",
+      "rc.keepTitle": "MusicBrainz's spelling stays – not offered again in this import",
+      "rc.taken": "✓ changed at “Stage”",
+      "rc.untakeTitle": "MusicBrainz's spelling stays after all",
+      "log.rcTaken": "{name}: the source's spelling taken for MusicBrainz's relationship",
+      "log.rcKept": "{name}: MusicBrainz's spelling kept",
+      "log.rcUntaken": "{name}: MusicBrainz's spelling stays after all",
       "ignored.take": "＋ To the dashboard",
       "ignored.takeTitle": "Takes the credits of this line into the dashboard – until then they are held on Skip at their entry (“named only in the text of the edition …”)",
       "ignored.taken": "✓ in the dashboard",
@@ -6734,6 +6752,9 @@
     { id: 'S708', where: 'TEXT.parse (promoLines: editionPipe, EDITION_FMT; tidyLines; moreTextLine S439), pkgAskSkip', note: 'Editions (3.271.0; collected item Z-AMESBLEUES): "12\" black vinyl | Âmes Bleues" – a format on one side of "|", a short title on the other: the name of the edition, left out ("the edition"); "comes with a two-sided insert with lyrics & illustrations | drawings & texts by Florence Giroud" – what the package holds left out ("about the package"), the credits after "|" read (S439): "texts" of an insert are its liner notes (for vinyl only), no longer the lyricist (lyrics, words, poems: the lyricist as before). An illustration named only in an edition\'s text is a suggestion for another medium like photography and liner notes (S293)' },
     { id: 'S709', where: 'TEXT.parse (headedFirstNames, P.fnHeads), addCreditRows, fnLineupTarget, fnLineupHtml (fnl-join, fnl-no), yellItems, editNoteBlock', note: 'Entries (3.271.0; collected item Z-DRONEHEAD): "Drone Orchestra. Muriel - Bowed Bass, Harmonium …" and "Drone Orchestra by Muriel - …" (the back of the LP) – a heading (no role, no name of the lineup) before a first name that is the first name of exactly one person of the same text\'s lineup: an entry of the first name ("Muriel"; until 3.270.0 "Drone Orchestra. Muriel"), with a question one may answer – "“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup?": "Join with Muriel Grossmann" joins the entries (credited as "Muriel", ↶ at the entry that stays), "No" keeps them apart. No question when the heading is a group in MusicBrainz (looked up once). The heading goes into the edit note: "Under a heading of the source (no relationship): “Drone Orchestra” – Muriel Grossmann (…)"' },
     { id: 'S710', where: 'dgLineupHtml', note: 'Lineup and track credits (3.271.0; collected item Z-DGLWORDS2; S468): "Who plays on which tracks?" names the tracks one plays on when they are fewer than those left out – "tracks 1, 2, 5", not "all tracks except 3, 4, 6, 7" –; its first answer "Keep as proposed (recommended)" with the line "the list above: everyone on the tracks shown, the other credits of the tracks stay" (until 3.270.0 "Combine both (recommended)")' },
+    { id: 'S711', where: 'primaryRootOf, vocalRootOf, attrCell (more-inst, more-inst-credit, vocal; inst-add, inst-del, inst-own-row), buildAttrs, renderDatalists, TEXT.parse (lineOfItsOwn: S446, "additionally"), instOfWord, addCompanyEntry', note: 'Places (3.272.0; collected item Z-PLACEINST): "recorded at" of a place has "additional", instruments and voices in MusicBrainz – its row in the dashboard as MusicBrainz\'s dialog: the instrument with its credit (until 3.271.0 the row offered the voice only: the first root by its id), "＋ Instrument" for more instruments of the same relationship (each with its credit; "⤴" makes one a row of its own – what differs, "additional", the tracks, a date, is a relationship of its own; "×"), the voice, "additional". Read: "Harmonium recorded at X" – the instrument of the place\'s relationship (until 3.271.0 its credit, which went into the edit note); "Additionally recorded at X", "Additional recording at X": the place with "additional"' },
+    { id: 'S712', where: 'TEXT.parse (lineOfItsOwn; P.fnHeads), addCompanyEntry, editNoteBlock', note: 'Places (3.272.0; collected item Z-DRONEPLACE; S709): "Drone Orchestra recorded at DreamlandRecords Studios" – a heading above a first name of the lineup (S709) recorded at a place: the place gets the instruments of the heading\'s credits (bowed bass → double bass credited "bowed bass" …) and their tracks; "additional" when those are part of the tracks and another place has all of them' },
+    { id: 'S713', where: 'creditsDiffer, computePlan (S.rcOffers, S.rcTaken, S.rcKept), rcHtml (rc-take, rc-untake, rc-keep), the staging of fill (replace), yellItems, editNoteBlock', note: 'Compared with MusicBrainz (3.272.0; collected item Z-RCUPDATE; S328): a relationship MusicBrainz has (the same person, the same role) whose role credit or credited name it writes otherwise than the source ("tubular bells" – "chimes", "M. Grossmann" – "Muriel Grossmann") – a box at the entry, "Written otherwise than in MusicBrainz", each relationship with what MusicBrainz and the source write: "Take" (at "Stage" MusicBrainz\'s relationship gets the source\'s spelling – an edit, named in the edit note), "Keep". Not for the same spelling (case aside), a slip of spelling, a special purpose artist, a word that is the role itself ("produced" of a producer: no credit). Where MusicBrainz has no credit only while "Fill role credits" is off (on, it fills them itself)' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -17670,6 +17691,28 @@
       if (moreTextLine(P, l, raw)) return true; // [Z-RAMMSTEIN] [Z-INSERTLINES] [Z-SHIPP] (3.215.0)
       // [Z-OVERDUBAT] (3.216.0, S446) a word before the verb – "Overdubs recorded by John Doe at Electric Lady and Sear Sound", "Strings
       // recorded at Studio X": the person as before (the word a detail), the place after "at" too, credited with the word
+      // [Z-PLACEINST] (3.272.0, S711) "Additionally recorded at X", "Additional recording at X": the place with "additional"
+      if (ruleOn('S711')) {
+        const ad = l.match(/^\s*(?:additionally\s+(recorded|mixed|engineered|tracked)|additional\s+(recording|mixing|engineering|tracking)s?)\s+(?:done\s+)?at\s+(\p{Lu}.+?)\s*\.?$/iu);
+        if (ad) {
+          const verb = ad[1] ? cap(ad[1].toLowerCase()) : { recording: 'Recorded', mixing: 'Mixed', engineering: 'Engineered', tracking: 'Recorded' }[ad[2].toLowerCase()];
+          const k0 = P.companies.length;
+          readLine0(P, `${verb} at ${ad[3]}`, true);
+          P.companies.slice(k0).forEach((c) => { c.additional = true; });
+          return true;
+        }
+      }
+      // [Z-DRONEPLACE] (3.272.0, S712) "Drone Orchestra recorded at DreamlandRecords Studios": a heading above a first name (S709) recorded at a
+      // place – the place gets the instruments and tracks of the heading's credits (finished with them, P.fnHeads)
+      if (ruleOn('S712') && P.fnHeads) {
+        const hd = l.match(/^\s*(.+?)\s+(recorded|tracked|overdubbed)\s+at\s+(\p{Lu}.+?)\s*\.?$/iu);
+        if (hd && [...P.fnHeads.values()].some((h) => norm(h.heading) === norm(hd[1]))) {
+          const k0 = P.companies.length;
+          readLine0(P, `Recorded at ${hd[3]}`, true);
+          P.companies.slice(k0).forEach((c) => { c.headingOf = hd[1].trim(); });
+          return true;
+        }
+      }
       if (ruleOn('S446')) {
         const od = l.match(/^((?:\p{L}+\s+){0,1}\p{L}+)\s+(recorded|mixed|mastered|edited|engineered|tracked)\s+(?:(by\s+.+?)\s+)?at\s+(\p{Lu}.+?)\s*\.?$/iu);
         const word = od && od[1].toLowerCase();
@@ -17678,7 +17721,10 @@
           if (od[3]) readLine0(P, `${od[1]} ${od[2]} ${od[3]}`, true);
           const k0 = P.companies.length;
           readLine0(P, `${verb} at ${od[4]}`, true);
-          P.companies.slice(k0).forEach((c) => { if (!c.roleCredit) c.roleCredit = word; });
+          // ([Z-PLACEINST] 3.272.0, S711) an instrument before the verb ("Harmonium recorded at X"): the instrument of the place's relationship (MusicBrainz
+          // has instruments on "recorded at"), no longer its credit (which went into the edit note)
+          const asInst = ruleOn('S711') && playable(P, word) && /^recorded$/i.test(od[2]);
+          P.companies.slice(k0).forEach((c) => { if (asInst) c.placeInsts = uniq([...(c.placeInsts || []), od[1]]); else if (!c.roleCredit) c.roleCredit = word; });
           return true;
         }
       }
@@ -19271,6 +19317,18 @@
         P.credits.forEach((c) => {
           const h = P.fnHeads.get(String(c.line || ''));
           if (h && c.who && norm(c.who.name) === norm(h.name)) Object.assign(c, { heading: h.heading, fnFull: h.full });
+        });
+        // ([Z-DRONEPLACE] 3.272.0, S712) the place of a heading: its credits' instruments and tracks; "additional" when they are part of the
+        // tracks and another place has all of them
+        P.companies.filter((c) => c.headingOf).forEach((c) => {
+          const own = P.credits.filter((x) => norm(x.heading || '') === norm(c.headingOf));
+          c.placeInsts = uniq(own.map((x) => String(x.role || '').trim()).filter(Boolean));
+          const some = own.filter((x) => x.tracks && !x.tracks.all && (x.tracks.indexes || []).length);
+          if (some.length && some.length === own.length) {
+            const ix = uniq(some.flatMap((x) => x.tracks.indexes)).sort((p, q) => p - q);
+            c.tracks = { indexes: ix, spec: uniq(some.map((x) => x.tracks.spec).filter(Boolean)).join(', ') };
+            if (P.companies.some((o) => o !== c && !o.headingOf && /^recorded at$/i.test(String(o.role || '').trim()) && (!o.tracks || o.tracks.all))) c.additional = true;
+          }
         });
       }
       if (!P.ctx0.noAlt && P.credits.some((c) => c.stackAmbig)) {
@@ -21024,7 +21082,7 @@
       // [3.21.3] a name without an id: the web profiles found next to it (T032)
       if (!who.id && (who.links || []).length) g.links = uniq([...g.links, ...who.links]);
       const same = g.roles.find((r) => norm(r.role) === norm(c.role));
-      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */
+      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
         ...(c.date ? { date: c.date } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.concert ? { concert: c.concert } : {}), ...(c.eventName ? { eventName: c.eventName } : {}),
         ...(c.partScope ? { partScope: c.partScope } : {}), refs: [] }); // ([Z-EXCEPTC] 3.125.0: the year of a commission; [Z-PARTSCOPE] 3.197.0)
@@ -24145,7 +24203,16 @@
       .map((attr) => ({ attr, hasChildren: (idx().children.get(attr.id) || new Map()).size > 0 }));
   }
 
-  const primaryRootOf = (lt) => (allowedRoots(lt).find((r) => r.hasChildren) || {}).attr || null;
+  // ([Z-PLACEINST] 3.272.0, S711) a type with an instrument and a vocal root (a place "recorded at"): the instrument is the primary one –
+  // until 3.271.0 the first by its id, the vocal (3 before 14): a place's row offered no instrument
+  const primaryRootOf = (lt) => ((ruleOn('S711') && allowedRoots(lt).find((r) => r.hasChildren && norm(r.attr.name) === 'instrument'))
+    || allowedRoots(lt).find((r) => r.hasChildren) || {}).attr || null;
+  /** [Z-PLACEINST] (3.272.0, S711) The vocal root of a type whose primary root is the instrument (both on one relationship), else null. */
+  const vocalRootOf = (lt) => {
+    const p = ruleOn('S711') ? primaryRootOf(lt) : null;
+    if (!p || norm(p.name) !== 'instrument') return null;
+    return (allowedRoots(lt).find((r) => r.hasChildren && norm(r.attr.name) === 'vocal') || {}).attr || null;
+  };
   const findChildAttr = (rootId, name) => (idx().children.get(rootId) || new Map()).get(norm(name)) || null;
 
   /**
@@ -24193,6 +24260,21 @@
       if (!found) return { error: tr('issue.unknownAttr', { root: root.name, value: row.primaryText }) };
       const withCredit = target && target.kind === 'credit' && norm(credit) !== norm(found.name);
       attrs.push(withCredit ? { type: found, credited_as: credit } : { type: found });
+    }
+    // [Z-PLACEINST] (3.272.0, S711) more instruments of one relationship (each with its credit) and its voice
+    if (root && (row.moreInsts || []).length && vocalRootOf(lt)) {
+      for (const m of row.moreInsts) {
+        if (!norm(m.text)) continue;
+        const f = findChildAttr(root.id, m.text);
+        if (!f) return { error: tr('issue.unknownAttr', { root: root.name, value: m.text }) };
+        if (!attrs.some((a) => a.type.id === f.id)) attrs.push(norm(m.credit) && norm(m.credit) !== norm(f.name) ? { type: f, credited_as: m.credit } : { type: f });
+      }
+    }
+    const vroot = vocalRootOf(lt);
+    if (vroot && norm(row.vocalText)) {
+      const f = findChildAttr(vroot.id, row.vocalText);
+      if (!f) return { error: tr('issue.unknownAttr', { root: vroot.name, value: row.vocalText }) };
+      attrs.push({ type: f });
     }
     for (const { attr, hasChildren } of allowedRoots(lt)) {
       if (hasChildren || attr.free_text) continue;
@@ -25538,6 +25620,24 @@
     return attrs.length || texts.length || target ? { attrs, texts, target } : null;
   }
 
+  /**
+   * [Z-RCUPDATE] (3.272.0, S713) What MusicBrainz's relationship writes otherwise than the source: the credits of its instruments and voices
+   * ("tubular bells" – "chimes") and the name ("M. Grossmann" – "Muriel Grossmann"); none written the same (case aside), a slip of spelling
+   * (typoNear), a special purpose artist. Where MusicBrainz has no credit: only while "Fill role credits" is off (on, it fills them itself).
+   * The source's words are those a new relationship would get (roleCreditFor, sourceCreditFor): "produced" is no credit of a producer.
+   */
+  function creditsDiffer(key, item) {
+    const ex = (S.existing.credits && S.existing.credits.get(key)) || { attr: {}, target: '' };
+    const off = (a, b) => !!a && !!b && typoNear(norm(a), norm(b));
+    const attrs = (item.attrs || []).filter((a) => a.text_value == null && norm(a.credited_as))
+      .map((a) => ({ id: a.type.id, name: a.type.name, src: a.credited_as, mb: ex.attr[norm(a.type.name)] || '' }))
+      .filter((x) => norm(x.src) !== norm(x.mb) && (x.mb || !S.fillCredits) && !off(x.src, x.mb));
+    const special = item.artist && item.artist.mbid && isSpecialArtist(item.artist.mbid, item.artist.mbName || item.artist.name);
+    const src = String(item.credit || '').trim();
+    const target = !special && norm(src) && norm(src) !== norm(ex.target) && (ex.target || !S.fillCredits) && !off(src, ex.target) ? { src, mb: ex.target || '' } : null;
+    return attrs.length || target ? { attrs, target } : null;
+  }
+
   /** Relationship states in the editor between an entity (by MBID) and an artist/label (by MBID), of one type. */
   function statesBetween(root, gidA, gidB, ltId) {
     // ([F-WALK] 3.152.0) from the index of the state – once for all items of a pass, not one whole walk each; never an _original
@@ -25642,6 +25742,7 @@
 
 
   function computePlan() {
+    S.rcOffers = new Map(); // [Z-RCUPDATE] (3.272.0, S713) the relationships of MusicBrainz written otherwise, found anew by each plan
     const items = [];
     const rowInfo = new Map();
     const seen = new Set();
@@ -25669,9 +25770,18 @@
     };
     const msynCredits = msynCreditsOf(S.rows, attrsOf);
     const dateIn = dateInRangeOf(S.rows, attrsOf); // [Z-DATEINRANGE] (3.200.0, S384)
+    // [Z-RCUPDATE] (3.272.0, S713) the rows MusicBrainz has on all their tracks (on Skip since the import): awake for this plan, looked at
+    // for their credits only (offered at the entry; taken: an edit of MusicBrainz's relationship), then back on Skip
+    const rcWoke = ruleOn('S713') ? S.rows.filter((r) => r.existingAll && r.level === 'skip' && r.levelBeforeSkip && r.levelBeforeSkip !== 'skip' && !r.entrySkip) : [];
+    rcWoke.forEach((r) => { r.level = r.levelBeforeSkip; });
+    const rcOnlyIds = new Set(rcWoke.map((r) => r.id));
+    try {
     for (const row of S.rows) {
-      const info = { issues: [], ready: 0, existing: 0, applied: 0, loose: 0, noWork: 0, mb: null, exact: 0, locked: 0 };
-      rowInfo.set(row.id, info);
+      const blankInfo = () => ({ issues: [], ready: 0, existing: 0, applied: 0, loose: 0, noWork: 0, mb: null, exact: 0, locked: 0 });
+      const rcOnly = rcOnlyIds.has(row.id);
+      const info = blankInfo();
+      // ([Z-RCUPDATE] 3.272.0) a woken row keeps the empty state of a skipped one
+      rowInfo.set(row.id, rcOnly ? blankInfo() : info);
       if (row.level === 'skip') continue;
       // [3.18.0] a row put on the works level by hand while the works matrix is skipped: nothing of it is staged
       if (row.level === 'work' && S.worksSkip) {
@@ -25767,6 +25877,8 @@
         // Rows that differ only in their date (several single dates, D013) are relationships of their own
         const baseKey = `${target.gid}|${artist.mbid}|${lt.gid}|${attrKey}`;
         const key = planKeyOf(target.gid, artist, lt, attrs, row);
+        // ([Z-RCUPDATE] 3.272.0) a woken row: only what MusicBrainz has (on a work nothing), its credits taken kept in the plan
+        if (rcOnly && (target.kind === 'work' || !S.existing.exact.has(baseKey) || (target.track && !inMedium(target.track.idx)))) return;
         // [Z-NWA] (3.57.0, S083) an existing work: not supplemented – what MusicBrainz has counts as there, the rest is left out
         // ((review) a hidden medium is not counted; what was entered from here already counts as applied)
         if (target.kind === 'work' && workLocked(target.work)) {
@@ -25790,6 +25902,7 @@
           return;
         }
         planned.add(key);
+        if (rcOnly && !(S.rcTaken && S.rcTaken.has(key))) planned.delete(key); // ([Z-RCUPDATE] 3.272.0) one not taken (any more): not staged
         if (target.track && !inMedium(target.track.idx)) return;
         // ([Z-MSYN] 3.97.0) the role credits of the other rows of this relationship too
         const item = { kind: 'credit', row, artist, lt, attrs: msynApply(attrs, msynCredits.get(key)), noteText, target, key,
@@ -25826,7 +25939,7 @@
         }
         if (S.existing.exact.has(baseKey)) {
           // [Z-DSUP] (3.106.0, S172) a date offered and taken: an edit of MusicBrainz's relationship
-          if (ruleOn('S172') && item.date && S.existing.list) {
+          if (ruleOn('S172') && !rcOnly && item.date && S.existing.list) {
             const xs = dsupOf(artist.mbid).filter((y) => `${y.target}|${y.mbid}|${y.typeId}|${y.attrKey}` === baseKey);
             // ([Z-DATEINRANGE] 3.200.0, S384) MusicBrainz has it more than once: one of them holding this date is enough
             const held = ruleOn('S384') && xs.some((y) => !dsupDateOf(item.date, y));
@@ -25859,6 +25972,22 @@
               return;
             }
           }
+          // [Z-RCUPDATE] (3.272.0, S713) MusicBrainz writes its role credit or the name otherwise than the source: offered at the entry ("Take" /
+          // "Keep"); taken: an edit of MusicBrainz's relationship at "Stage"
+          if (ruleOn('S713')) {
+            const diff = creditsDiffer(baseKey, item);
+            if (diff && !(S.rcKept && S.rcKept.has(key))) {
+              S.rcOffers.set(key, { key, rowId: row.id, artistKey: artist.key, lt, diff });
+              if (S.rcTaken && S.rcTaken.has(key) && !S.filled.has(key) && !seen.has(key)) {
+                seen.add(key);
+                item.fill = { attrs: diff.attrs.map((x) => ({ id: x.id, credit: x.src })), texts: [], target: diff.target ? diff.target.src : '', replace: true };
+                items.push(item);
+                info.ready++;
+                return;
+              }
+            }
+          }
+          if (rcOnly) return;
           const fill = S.fillCredits && !S.filled.has(key) && creditsToFill(baseKey, item);
           if (fill && !seen.has(key)) {
             seen.add(key);
@@ -25898,6 +26027,9 @@
         markTrack(target, info.ready > before[0] ? 'open' : info.applied > before[1] ? 'staged' : info.existing > before[2] ? 'mb' : null);
       }
     }
+    } finally {
+      rcWoke.forEach((r) => { r.level = 'skip'; });
+    }
     planWorkEdits(P, E);
     for (const { item, info, markTrack } of pendingUpdates) {
       if (unchanged.has(item.key) || seen.has(item.key)) {
@@ -25936,6 +26068,14 @@
       if (!r) continue;
       it.replaces = { key: r.key, staged: r.staged };
       removals.splice(removals.indexOf(r), 1);
+    }
+    // ([Z-RCUPDATE] 3.272.0, S713) the entries whose offers changed drawn again (the plan finds them after the entries are drawn)
+    if (ruleOn('S713')) {
+      const sigOf = (k) => [...S.rcOffers.values()].filter((o) => o.artistKey === k).map((o) => `${o.key}${S.rcTaken && S.rcTaken.has(o.key) ? '+' : ''}`).join('|');
+      const keys = uniq([...S.rcOffers.values()].map((o) => o.artistKey).concat([...(S.rcSig || new Map()).keys()]));
+      const next = new Map(keys.map((k) => [k, sigOf(k)]).filter(([, v]) => v));
+      keys.forEach((k) => { if ((next.get(k) || '') !== ((S.rcSig || new Map()).get(k) || '') && S.artists.has(k)) rerenderGroupSoon(S.artists.get(k)); });
+      S.rcSig = next;
     }
     return { items: joinPlan(items, removals, stagedItems), rowInfo, removals, waiting };
   }
@@ -28618,6 +28758,9 @@
     try {
       if (!S.liveCom && S.liveComOffer == null && S.rows.length && liveProposals().length) add('can', 'livecom', 'livecom');
     } catch (e) { /* no proposals */ }
+    // [Z-RCUPDATE] (3.272.0, S713) a relationship MusicBrainz writes otherwise: may
+    if (ruleOn('S713')) [...(S.rcOffers || new Map()).values()].filter((o) => !(S.rcTaken && S.rcTaken.has(o.key)) && S.artists.has(o.artistKey) && !skipped.get(o.artistKey))
+      .forEach((o) => add('can', 'rc', `rc:${o.key}`, { a: S.artists.get(o.artistKey) }));
     // [Z-DRONEHEAD] (3.271.0, S709) a first name under a heading that may be a person of the lineup: may
     if (ruleOn('S709')) [...S.artists.values()].filter((a) => a.fnLineup && !skipped.get(a.key) && fnLineupTarget(a)).forEach((a) => add('can', 'fnl', `fnl:${a.key}`, { a }));
     // [Z-YELLDATE] (3.112.0) the dates of the notes placed in the date matrix as suggestions (they wait for "✓ Apply" there)
@@ -28653,6 +28796,7 @@
     if (it.kind === 'preset') el = inRows('.dci-type-ask') || byRows();
     else if (it.kind === 'concert') el = inRows('.dci-concert-note') || byRows();
     else if (it.kind === 'fnl') el = sec && sec.querySelector('[data-el=fnlineup]'); // ([Z-DRONEHEAD] 3.271.0, S709)
+    else if (it.kind === 'rc') el = sec && sec.querySelector('[data-el=rcupd]'); // ([Z-RCUPDATE] 3.272.0, S713)
     else if (it.kind === 'case') el = inRows('.dci-case-note') || byRows();
     else if (it.kind === 'sugg') el = [...ov.querySelectorAll(`.dci-mx-cell[data-col="k:${it.a.key}"] .dci-mxchip-sugg`)].find(seen) || ov.querySelector(`th[data-colhead="k:${it.a.key}"]`);
     else if (it.kind === 'auto') {
@@ -32359,6 +32503,8 @@
     if (wl.workRels) done.push(`linked ${wl.workRels} work${wl.workRels === 1 ? '' : 's'} with the work${wl.workRels === 1 ? '' : 's'} ${wl.workRels === 1 ? 'it arranges or quotes' : 'they arrange or quote'}`);
     if (st.suiteParts) done.push(`linked ${st.suiteParts} part${st.suiteParts === 1 ? '' : 's'} with ${st.suiteParts === 1 ? 'its suite' : 'their suites'}`);
     if (st.filled) done.push(`added role credits to ${st.filled} existing relationship${st.filled === 1 ? '' : 's'}`);
+    // [Z-RCUPDATE] (3.272.0, S713) credits of MusicBrainz written as the source does (taken at the entry)
+    if (st.rcChanged) done.push(`wrote the role credits or credited names of ${st.rcChanged} existing relationship${st.rcChanged === 1 ? '' : 's'} as the source does`);
     if (st.datesFilled) done.push(`added dates to ${st.datesFilled} existing relationship${st.datesFilled === 1 ? '' : 's'} without a date`);
     if (st.linkAttrs) done.push(`added attributes (live, cover …) to ${st.linkAttrs} existing link${st.linkAttrs === 1 ? '' : 's'} between recording and work`);
     if (done.length) lines.push(`Done: ${done.join('; ')}.`);
@@ -36987,6 +37133,16 @@
       }
       row.srcRefs = r.refs || []; // [3.17.0]
       // [S026] a place or company for a medium the release does not have ("Lacquer Cut At", the studio of a vinyl mastering)
+      // [Z-PLACEINST] (3.272.0, S711) the instruments of a place ("Harmonium recorded at X", a heading's: S712) – the first the row's
+      // instrument, the others more instruments of the same relationship, each with its credit (W-rules, aliases); "additional"
+      if (ruleOn('S711') && (r.placeInsts || []).length) {
+        const items = r.placeInsts.map(instOfWord);
+        row.primaryText = items[0].text;
+        if (items[0].credit) Object.assign(row, { roleCredit: items[0].credit, roleCreditTouched: true });
+        row.moreInsts = items.slice(1);
+      }
+      if (ruleOn('S711') && r.additional) row.flags.add('additional');
+      if (r.headingOf) row.heading = r.headingOf; // ([Z-DRONEPLACE] 3.272.0, S712) named in the edit note
       // ([Z-RELDIST] 3.271.0, S707) a company of an edition's text (its distributor, its ℗ / ©): held with "Take", not dropped
       const hold = ruleOn('S707') && !!r.fromPkg && !!r.pkgBound;
       if (companyLeftOutForMedium(row, r, rel, r.line || `${g.name} – ${r.role}`, hold ? row : null)) {
@@ -39389,7 +39545,7 @@
           }
           const vals = treeValues(current.attributes).map((a) => {
             const f = it.fill.attrs.find((x) => x.id === (a.typeID || (a.type && a.type.id)));
-            return f && !norm(a.credited_as) ? { ...a, credited_as: typo(f.credit) } : a;
+            return f && (!norm(a.credited_as) || it.fill.replace) ? { ...a, credited_as: typo(f.credit) } : a; // ([Z-RCUPDATE] 3.272.0, S713) replaced when taken
           });
           for (const t of it.fill.texts || []) {
             if (!vals.some((a) => (a.typeID || (a.type && a.type.id)) === t.type.id)) {
@@ -39401,7 +39557,7 @@
           const newState = {
             ...current,
             attributes: vals.length ? mb.tree.fromDistinctAscArray(vals) : current.attributes,
-            ...(it.fill.target ? (artistFirst ? { entity0_credit: current.entity0_credit || typo(it.fill.target) } : { entity1_credit: current.entity1_credit || typo(it.fill.target) }) : {}),
+            ...(it.fill.target ? (artistFirst ? { entity0_credit: (!it.fill.replace && current.entity0_credit) || typo(it.fill.target) } : { entity1_credit: (!it.fill.replace && current.entity1_credit) || typo(it.fill.target) }) : {}),
             _original: current._original || current,
             _status: current._status === 0 ? 2 : current._status, // 2 = edited
           };
@@ -39411,6 +39567,7 @@
             creditsToChangeForSource: '', creditsToChangeForTarget: '', oldRelationshipState: current, newRelationshipState: newState,
           });
           S.filled.add(it.key);
+          if (it.fill.replace) S.noteStats.rcChanged = (S.noteStats.rcChanged || 0) + 1; // [Z-RCUPDATE] (3.272.0, S713)
           statFill(newState, it.row || null, sourceEntity, 'credits'); // [E8] (3.38.0)
           fillIds.push(newState.id);
           log('ok', 'creditFilled', { text });
@@ -39808,6 +39965,8 @@
       for (const lt of typesFor(level)) {
         const r = primaryRootOf(lt);
         if (r) roots.add(r.id);
+        const v = vocalRootOf(lt); // ([Z-PLACEINST] 3.272.0, S711)
+        if (v) roots.add(v.id);
       }
     }
     $('datalists').innerHTML = roleDatalists() + [...roots].map((rootId) => {
@@ -43523,6 +43682,7 @@
         ${ruleOn('S200') ? rmxHtml(a) : ''}
         ${a.company || a.other ? '' : instsBarHtml(a)}
         ${a.other ? '' : dsupBoxHtml(a)}
+        ${ruleOn('S713') ? rcHtml(a) : ''}
         ${isPlaceEntry(a) ? festPlaceHtml(a) : ''}
         ${a.aka && a.akaOk && !a.company && !a.mbid && (ruleOn('S127') || ruleOn('S386')) ? `<p class="dci-sub dci-aka-note" data-el="aka-note">${esc(tr(CJK_RE.test(a.aka) ? 'aka.noteCjk' : 'aka.note', { name: a.rawName || a.name, aka: a.aka }))}</p>` : ''}
         ${a.affil && !a.company && ruleOn('S262') ? `<p class="dci-sub dci-affil-note" data-el="affil-note">${esc(tr('affil.note', { name: a.rawName || a.name, org: a.affil }))}</p>` : ''}
@@ -43822,6 +43982,24 @@
           class="${valid ? '' : 'dci-invalid'}" placeholder="${esc(tr('attr.optional', { name: root.name }))}" aria-label="${esc(root.name)}">
         <span class="dci-mark ${valid ? 'dci-ok' : 'dci-bad'}" data-mark="${row.id}" aria-live="polite">${esc(markText(row))}</span>${valid ? instLinkHtml(row.primaryText, lt) : ''}
       </div>`);
+    }
+    // [Z-PLACEINST] (3.272.0, S711) a type with instruments and voices (a place "recorded at"): as MusicBrainz's dialog – the credit of the
+    // instrument, more instruments (each with its credit, "⤴" its own row, "×"), "＋ Instrument", the voice
+    const vroot = root ? vocalRootOf(lt) : null;
+    if (vroot) {
+      const cr = (v, f, k) => `<input type="text" class="dci-inst-credit" data-f="${f}"${k != null ? ` data-k="${k}"` : ''} value="${esc(v || '')}" placeholder="${esc(tr('inst.creditPh'))}" aria-label="${esc(tr('inst.creditPh'))}">`;
+      if (row.company) parts.push(`<div class="dci-primary dci-inst-more">${cr(row.roleCredit, 'role-credit')}</div>`);
+      (row.moreInsts || []).forEach((m, k) => {
+        const ok = !norm(m.text) || !!findChildAttr(root.id, m.text);
+        parts.push(`<div class="dci-primary dci-inst-more" data-k="${k}"><input type="text" data-f="more-inst" data-k="${k}" list="dci-dl-${root.id}" value="${esc(m.text)}"
+          class="${ok ? '' : 'dci-invalid'}" placeholder="${esc(tr('attr.optional', { name: root.name }))}" aria-label="${esc(root.name)}">${cr(m.credit, 'more-inst-credit', k)}
+          <button type="button" class="dci-textbtn" data-act="inst-own-row" data-row="${row.id}" data-k="${k}" title="${esc(tr('inst.ownRowTitle'))}" aria-label="${esc(tr('inst.ownRowTitle'))}">⤴</button>
+          <button type="button" class="dci-textbtn" data-act="inst-del" data-row="${row.id}" data-k="${k}" title="${esc(tr('inst.delTitle'))}" aria-label="${esc(tr('inst.delTitle'))}">×</button></div>`);
+      });
+      parts.push(`<div class="dci-inst-add"><button type="button" class="dci-textbtn" data-act="inst-add" data-row="${row.id}">${esc(tr('inst.add'))}</button></div>`);
+      const vok = !norm(row.vocalText) || !!findChildAttr(vroot.id, row.vocalText);
+      parts.push(`<div class="dci-primary"><input type="text" data-f="vocal" list="dci-dl-${vroot.id}" value="${esc(row.vocalText || '')}" class="${vok ? '' : 'dci-invalid'}"
+        placeholder="${esc(tr('attr.optional', { name: vroot.name }))}" aria-label="${esc(vroot.name)}"></div>`);
     }
     const flags = allowedRoots(lt).filter((r) => !r.hasChildren && !r.attr.free_text);
     if (flags.length) {
@@ -54011,6 +54189,41 @@
     }
     return f.group === false || !f.heading ? t : null;
   }
+  /**
+   * [Z-RCUPDATE] (3.272.0, S713) At the entry: its relationships MusicBrainz writes otherwise than the source – each with what MusicBrainz and
+   * the source write, "Take" (changed at "Stage") and "Keep".
+   */
+  function rcHtml(a) {
+    const offers = [...(S.rcOffers || new Map()).values()].filter((o) => o.artistKey === a.key);
+    if (!offers.length) return '';
+    // one line per row and spelling: the same relationship on each of its recordings is one offer ("Take" takes them all)
+    const groups = new Map();
+    offers.forEach((o) => {
+      const g = `${o.rowId}|${JSON.stringify(o.diff)}`;
+      if (!groups.has(g)) groups.set(g, { ...o, keys: [] });
+      groups.get(g).keys.push(o.key);
+    });
+    const taken = (o) => o.keys.every((k) => S.rcTaken && S.rcTaken.has(k));
+    const li = (o) => {
+      const row = S.rows.find((r) => r.id === o.rowId);
+      const what = (row && rowPhrase(row)) || o.lt.name;
+      const parts = [...o.diff.attrs.map((x) => tr('rc.attrLine', { what: x.name, mb: x.mb || tr('rc.noCredit'), src: x.src })),
+        ...(o.diff.target ? [tr('rc.nameLine', { mb: o.diff.target.mb || `${a.mbName || a.name} (${tr('rc.noCredit')})`, src: o.diff.target.src })] : [])];
+      const keys = esc(JSON.stringify(o.keys));
+      return `<li data-keys="${keys}"><span class="dci-sub">${esc(what)}</span> – ${esc(parts.join(' · '))} ${taken(o)
+        ? `<span class="dci-sub" data-el="rc-taken">${esc(tr('rc.taken'))}</span> <button type="button" class="dci-textbtn" data-act="rc-untake" data-keys="${keys}" title="${esc(tr('rc.untakeTitle'))}">↶</button>`
+        : `<button type="button" class="dci-small" data-act="rc-take" data-keys="${keys}" title="${esc(tr('rc.takeTitle'))}">${esc(tr('rc.take'))}</button> <button type="button" class="dci-textbtn" data-act="rc-keep" data-keys="${keys}" title="${esc(tr('rc.keepTitle'))}">${esc(tr('rc.keep'))}</button>`}</li>`;
+    };
+    return `<div class="dci-note dci-rcupd" data-el="rcupd"><strong>${esc(tr('rc.title'))}</strong><ul>${[...groups.values()].map(li).join('')}</ul></div>`;
+  }
+
+  /** [Z-PLACEINST] (3.272.0, S711) An instrument word as MusicBrainz names it, with its credit: "Bowed Bass" → double bass "bowed bass" (W010). */
+  function instOfWord(w) {
+    const k = norm(w);
+    const wr = WORDING_RULES.find((r) => ruleOn(r.id) && r.phrases.includes(k));
+    const al = INSTRUMENT_ALIASES[k];
+    return { text: al ? al[0] : k, credit: wr ? wr.credit : '' };
+  }
   /** [Z-DRONEHEAD] (3.271.0, S709) At the entry: "“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup?" */
   function fnLineupHtml(a) {
     const t = fnLineupTarget(a);
@@ -64108,6 +64321,51 @@
         refresh();
         break;
       }
+      // [Z-RCUPDATE] (3.272.0, S713) the source's spelling for MusicBrainz's relationship – or MusicBrainz's kept
+      case 'rc-take':
+      case 'rc-untake':
+      case 'rc-keep': {
+        let keys = [];
+        try { keys = JSON.parse(btn.dataset.keys || '[]'); } catch (e) { keys = []; }
+        const o = keys.map((k) => (S.rcOffers || new Map()).get(k)).find(Boolean);
+        if (!S.rcTaken) S.rcTaken = new Set();
+        if (!S.rcKept) S.rcKept = new Set();
+        keys.forEach((key) => {
+          if (act === 'rc-take') S.rcTaken.add(key);
+          else if (act === 'rc-untake') S.rcTaken.delete(key);
+          else S.rcKept.add(key);
+        });
+        log('info', act === 'rc-take' ? 'rcTaken' : act === 'rc-keep' ? 'rcKept' : 'rcUntaken', { name: o ? ((S.artists.get(o.artistKey) || {}).mbName || (S.artists.get(o.artistKey) || {}).name || '') : '' });
+        refresh();
+        const a = o && S.artists.get(o.artistKey);
+        if (a) rerenderGroup(a);
+        break;
+      }
+      // [Z-PLACEINST] (3.272.0, S711) one more instrument, one less, one instrument as a row of its own (what differs – "additional", the tracks,
+      // a date – is a relationship of its own in MusicBrainz)
+      case 'inst-add':
+      case 'inst-del':
+      case 'inst-own-row': {
+        const row = S.rows.find((r) => String(r.id) === String(btn.dataset.row));
+        if (!row) break;
+        const k = Number(btn.dataset.k);
+        if (act === 'inst-add') row.moreInsts = [...(row.moreInsts || []), { text: '', credit: '' }];
+        else {
+          const m = (row.moreInsts || [])[k];
+          if (!m) break;
+          row.moreInsts = row.moreInsts.filter((_, j) => j !== k);
+          if (act === 'inst-own-row' && norm(m.text)) {
+            const c = copyRowForEvent(row);
+            Object.assign(c, { primaryText: m.text, primaryTouched: true, roleCredit: m.credit || '', roleCreditTouched: !!m.credit, moreInsts: [], vocalText: '' });
+            S.rows.splice(S.rows.indexOf(row) + 1, 0, c);
+            log('info', 'instOwnRow', { inst: m.text, name: (S.artists.get(row.artistKey) || {}).name || '' });
+          }
+        }
+        const a = S.artists.get(row.artistKey);
+        if (a) rerenderGroup(a);
+        refresh();
+        break;
+      }
       // [Z-DRONEHEAD] (3.271.0, S709) the first name joined with the person of the lineup (↶ at that entry undoes it) – or not
       case 'fnl-join':
       case 'fnl-no': {
@@ -67151,6 +67409,24 @@
         row.creditTouched = true;
         refresh();
         break;
+      // [Z-PLACEINST] (3.272.0, S711) more instruments of one relationship, their credits, its voice
+      case 'more-inst':
+      case 'more-inst-credit': {
+        const m = (row.moreInsts || [])[Number(el.dataset.k)];
+        if (!m) break;
+        if (f === 'more-inst') m.text = el.value;
+        else m.credit = el.value;
+        el.classList.toggle('dci-invalid', f === 'more-inst' && !!norm(el.value) && !findChildAttr((primaryRootOf(currentLinkType(row)) || {}).id, el.value));
+        refresh();
+        break;
+      }
+      case 'vocal': {
+        row.vocalText = el.value;
+        const vr = vocalRootOf(currentLinkType(row));
+        el.classList.toggle('dci-invalid', !!norm(el.value) && !(vr && findChildAttr(vr.id, el.value)));
+        refresh();
+        break;
+      }
       case 'role-credit':
         row.roleCredit = el.value;
         row.roleCreditTouched = true;
@@ -75911,6 +76187,10 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-overlay .dci-dgask-main.dci-ask2-red { background: #b3261e; color: #fff; }
       #dci-overlay .dci-dgask-main.dci-ask2-red:hover { background: #8f1f18; }
       #dci-overlay .dci-ask2-undo { margin-top: calc(var(--u, 1px) * 6); color: #b3261e; font-weight: 600; }
+      /* [Z-PLACEINST] (3.272.0, S711) more instruments of a place's row, each with its credit; [Z-RCUPDATE] (S713) the box at the entry */
+      #dci-overlay .dci-inst-more { display: flex; gap: calc(var(--u, 1px) * 4); align-items: center; margin-top: calc(var(--u, 1px) * 2); }
+      #dci-overlay .dci-inst-credit { width: 9em; }
+      #dci-overlay .dci-rcupd ul { margin: calc(var(--u, 1px) * 2) 0 0 1.2em; padding: 0; }
       /* [Z-ASKLOOK] (3.270.0, S706) the head of the dialogs "Choose media" and "Several linked releases"; the buttons of the bars */
       #dci-overlay .dci-sub-head.dci-ask2-head { padding: calc(var(--u, 1px) * 14) calc(var(--u, 1px) * 18) calc(var(--u, 1px) * 10); border-bottom: 0; }
       #dci-overlay .dci-ask2-head .dci-dgask-head h3 { margin: 0; }

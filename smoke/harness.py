@@ -214,7 +214,8 @@ lt(359, 'cee6eeeb-14f5-4079-9789-632b46acfd33', 'publishing', 'label', 'release'
 LTS[359]['description'] = ''
 lt(711, '7387c5a2-9abe-4515-b667-9eb5ed4dd4ce', 'phonographic copyright', 'label', 'release', ())
 lt(708, '2ed5b5e5-1a2b-4c8b-9b5b-1c2d3e4f5a6b', 'copyright', 'label', 'release', ())
-lt(693, 'ad462279-14b0-4180-9b58-571d0eef7c51', 'recorded at', 'place', 'recording', ())
+# ((3.272.0, Z-PLACEINST) as on MusicBrainz: "recorded at" of a place has additional, instrument and vocal)
+lt(693, 'ad462279-14b0-4180-9b58-571d0eef7c51', 'recorded at', 'place', 'recording', (1, 14, 3))
 lt(694, '11d74801-1493-4a5d-bc0f-4ddc537acddb', 'mixed at', 'place', 'recording', ())
 # [3.40.12] an area of a recording ("Recorded in Hiroshima"), as on MusicBrainz (Z-AP: its date from the matrix)
 lt(698, '37ef3a0c-cac3-4172-b09b-4ca98d2857fc', 'recorded in', 'area', 'recording', ())
@@ -472,6 +473,9 @@ def ws_to_js_rel(r):
             x = {'type': {'gid': by_name[a]['gid']}}
             if a in (r.get('attribute-values') or {}):
                 x['text_value'] = r['attribute-values'][a]
+            # ((3.272.0, Z-RCUPDATE) the credit of an instrument as MusicBrainz's JSON has it)
+            if a in (r.get('attribute-credits') or {}):
+                x['credited_as'] = r['attribute-credits'][a]
             attrs.append(x)
     return {'id': 1, 'linkTypeID': lt_id, 'backward': et == 'artist', 'target_type': et, 'attributes': attrs,
             'entity0_credit': r.get('target-credit', '') if et == 'artist' else '', 'entity1_credit': '', 'begin_date': None, 'end_date': None, 'ended': False,
