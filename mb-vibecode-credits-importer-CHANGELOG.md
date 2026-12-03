@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-03 | 3.271.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
@@ -176,6 +177,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-03
+
+### Import 3.271.0
+
+- **The lines of an edition** (rules S707, S708; Z-RELDIST, Z-AMESBLEUES): "Released by A & Distributed by B ©" read; an edition's ℗ / © bound to its medium; a line of an edition's text for a medium this release has not held with "Take" and listed among the lines left out with **"＋ To the dashboard"**; "12\" black vinyl | Âmes Bleues" left out as the edition's name; "comes with … insert … | drawings & texts by …" – illustration and liner notes ("texts" no longer the lyricist).
+- **A heading above a first name** (rule S709; Z-DRONEHEAD): "Drone Orchestra. Muriel - …" and "Drone Orchestra by Muriel - …" – an entry "Muriel" with the question "Muriel Grossmann of this lineup?" ("Join" / "No"), the heading in the edit note. Bowed bass → double bass credited "bowed bass" (W010), "Tibetian Bells" → bell credited "Tibetan bells" (W011).
+- **"Who plays on which tracks?"** (rule S710; Z-DGLWORDS2): the tracks one plays on named when they are fewer ("tracks 1, 2, 5"); first answer "Keep as proposed (recommended)".
+- **Fix:** joining two entries kept one row per type of relationship – the other entry's instruments were lost; now the instrument counts as part of the role.
+- **Tests:** t_sources_bandcamp.py reldist3271 (pkg3161 adapted), t_entries.py dglwords3271 (dglineup3130 adapted), t_notes_companies.py texts3215 adapted ("texts" are liner notes now).
 
 ## 2026-12-02
 

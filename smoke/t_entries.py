@@ -4941,7 +4941,8 @@ def case_dglineup3130():
     B) "Per track": Bass Man bass on 1, 4 and a row of track 2 without the credit "B.Man"; Guitar Guy guitar on 1, 3, 4 (track 3's credit
        the same as the lineup's), acoustic guitar on 2. C) "The lineup's": each on all four tracks, one row each. D) "More precise everywhere" again: as A, the question answered
        (✓, nothing waits). E) Rule S217 off: no question, two rows of Bass Man (as before).
-    (3.220.0, S468) A) the question "Who plays on which tracks? (Discogs: lineup and track credits)", its buttons "Combine both (recommended)",
+    (3.220.0, S468) A) the question "Who plays on which tracks? (Discogs: lineup and track credits)", its buttons "Keep as proposed (recommended)" (3.271.0, S710;
+    until then "Combine both (recommended)"),
     "Only what the tracks say", "Only the lineup", each with its line below it. F) S468 off: "More precise everywhere", "Per track", "The lineup's"."""
     orig = H.discogs_release
     ex = lambda name, role, i, anv='': {'name': name, 'anv': anv, 'role': role, 'tracks': '', 'id': i, 'join': ''}
@@ -5002,7 +5003,7 @@ def case_dglineup3130():
                        and not box['done'] and r['Bass Man'] == [['bass', [1, 2, 4], '', 'recording']] and r['Drum Guy'] == [['drums (drum set)', [1, 3, 4], '', 'recording']]
                        and r['Guitar Guy'] == [['acoustic guitar', [1, 2, 3, 4], '', 'recording']] and 'Discogs' in st and not errs
                        and box['title'] == 'Who plays on which tracks? (Discogs: lineup and track credits)'
-                       and box['opts'] == ['Combine both (recommended) everyone on their tracks, with the more precise instrument',
+                       and box['opts'] == ['Keep as proposed (recommended) the list above: everyone on the tracks shown, the other credits of the tracks stay',
                                            'Only what the tracks say tracks with credits as their credits say, the lineup elsewhere',
                                            'Only the lineup everyone on all tracks, the track credits left out'])
         print('B)', r2)
@@ -6322,6 +6323,57 @@ def case_acbass3266():
         H.discogs_release = orig
         H.ENTRIES_VIEW = view0
         H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_dglwords3271():
+    """Credits Importer 3.271.0 (collected item Z-DGLWORDS2, rule S710): the lineup of case dglineup3130 with track credits on tracks 2, 3 and 4 (track 4:
+    Guitar Guy only) – Bass Man plays on 1, 2 (fewer than the two left out), Drum Guy on 1, 3.
+    A) "Bass Man: tracks 1, 2" and "Drum Guy: tracks 1, 3" (not "all tracks except …"); the first answer "Keep as proposed (recommended)" with its line.
+    B) S710 off: "all tracks except 3, 4" and "Combine both (recommended)" as until 3.270.0."""
+    orig = H.discogs_release
+    ex = lambda name, role, i, anv='': {'name': name, 'anv': anv, 'role': role, 'tracks': '', 'id': i, 'join': ''}
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Bass Man', 'Bass', 3001), ex('Guitar Guy', 'Guitar', 3002), ex('Drum Guy', 'Drums', 3004)]
+        d['companies'] = []
+        d['notes'] = ''
+        for k, t in enumerate(d['tracklist']):
+            t['extraartists'] = ([ex('Bass Man', 'Bass', 3001, 'B.Man'), ex('Guitar Guy', 'Acoustic Guitar', 3002)] if k == 1
+                                 else [ex('Guitar Guy', 'Guitar', 3002), ex('Drum Guy', 'Drums', 3004, 'D.Guy')] if k == 2
+                                 else [ex('Guitar Guy', 'Guitar', 3002)] if k == 3 else [])
+        return d
+    BOX = """(() => { const b = document.querySelector('[data-el=dglineup]'); return b ? { lines: [...b.querySelectorAll('.dci-dgl-list li')].map(l => l.textContent.replace(/\\s+/g, ' ').trim()),
+      opts: [...b.querySelectorAll('[data-act=dgl-pick]')].map(x => (x.closest('li') || x).textContent.replace(/\\s+/g, ' ').trim()) } : null; })()"""
+    results = []
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            for off in (False, True):
+                H.RULES_OFF = ['S710'] if off else []
+                try:
+                    ctx = H.new_context(b)
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                    pg.on('dialog', lambda d: d.accept())
+                    pg.wait_for_selector('#dci-open', timeout=20000)
+                    H.open_dashboard(pg)
+                    H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                    pg.wait_for_timeout(1500)
+                    box = pg.evaluate(BOX)
+                finally:
+                    H.RULES_OFF = []
+                print('B) aus:' if off else 'A)', box, errs)
+                if off:
+                    results.append(bool(box) and any(l.startswith('Bass Man: all tracks except') for l in box['lines']) and box['opts'][0].startswith('Combine both (recommended)'))
+                else:
+                    results.append(bool(box) and 'Bass Man: tracks 1, 2' in box['lines'] and 'Drum Guy: tracks 1, 3' in box['lines']
+                                   and box['opts'][0] == 'Keep as proposed (recommended) the list above: everyone on the tracks shown, the other credits of the tracks stay' and not errs)
+                ctx.close()
+            b.close()
+    finally:
+        H.discogs_release = orig
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

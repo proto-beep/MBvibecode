@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.270.0
+// @version      3.271.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.270.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.270.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.271.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.271.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.270.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.271.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -222,6 +222,20 @@
       "ask.forget": "Forget",
       "ask.remove": "Remove",
       "ask.clear": "Clear",
+      "ignored.take": "＋ To the dashboard",
+      "ignored.takeTitle": "Takes the credits of this line into the dashboard – until then they are held on Skip at their entry (“named only in the text of the edition …”)",
+      "ignored.taken": "✓ in the dashboard",
+      "fnl.ask": "“{name}” – {full} of this lineup?",
+      "fnl.askHead": "“{name}” (under the heading “{heading}”) – {full} of this lineup?",
+      "fnl.join": "Join with {full}",
+      "fnl.joinTitle": "The credits of “{name}” go to {full}, credited as “{name}”; ↶ at {full} undoes it",
+      "fnl.no": "No",
+      "dgl.only": "tracks {list}",
+      "dgl.precise3": "Keep as proposed (recommended)",
+      "dgl.preciseLine3": "the list above: everyone on the tracks shown, the other credits of the tracks stay",
+      "log.fnLineupGroup": "“{heading}” is a group in MusicBrainz – no question for the first name below it",
+      "log.fnLineupJoin": "“{name}” joined with {full}",
+      "log.fnLineupNo": "“{name}” stays apart from {full}",
       "ask.discard": "Discard",
       "msg.discardTitle": "Discard the selection?",
       "media.confirmTitle": "Choose the media again?",
@@ -6716,6 +6730,10 @@
     { id: 'S704', where: 'logoSvg, renderLauncher (#dci-open), renderControls (.dci-pb-logo), showReleaseGap, initReleaseEditorHook (#dci-enter-import), initHarmonyHook', note: 'Appearance (3.267.0; collected item Z-LOGOMB; S700): the logos on the pages of MusicBrainz and Harmony too – the importer\'s before "Import credits …" and the companion\'s before its status in the bar of the relationship editor, the importer\'s at the start of the line of the release page ("Discogs has … credits …"), in "Enter edit & import credits" of the release editor and at "Edit relationships with Credits Importer" on Harmony (instead of Harmony\'s own sign). Switched off: none there (the dashboard keeps them, S700) – except on Harmony, another site, which does not know the switches of MusicBrainz' },
     { id: 'S705', where: 'askBox, askConfirm, askDialog, askDup, ASK_ICONS, CSS (.dci-ask2)', note: 'Dashboard (3.268.0 – 3.270.0; D4): the questions of the dashboard in the look of the Discogs question (S699) – a symbol in a round chip (a key: an access; two joined: entries joined; a bin: deleted; ↺: reset; ⚠: work lost, or a step to think twice about; ?: a plain question, nothing lost either way), the title, its sentence, one answer filled and the others quiet; where something is deleted or reset the filled answer is red ("Delete", "Reset" …) and "This cannot be undone." says so where it is so. The questions the browser asked until 3.267.0 (its grey window) are asked in the dashboard (3.268.0: deleting and resetting; 3.269.0: the others – ⚠ in red: discarding the selection, choosing the media again, starting the cover-art window over, replacing the import with its text ("＋ Add as a source" an answer of its own); ⚠: a new work though MusicBrainz has one of the same title, another kind for a linked entry (the choice shows the old kind until the answer); ?: the rows of a date changed too, the tracks waiting for works marked as new works); Esc or a click beside one: the last answer (cancel). A question from a window of the script outside the dashboard (the rules as a window) or with the dashboard closed: the browser\'s, as before. Switched off: the browser\'s questions and the old look' },
     { id: 'S706', where: 'askHead, chooseMedia, chooseLink, repeatAskHtml, renderSource (the bar of "Delete stored import"), renderMatrix (data-el=works-ask), ASK_ICONS (disc, link)', note: 'Dashboard (3.270.0; D4 part 3, S705): the dialogs "Choose media" and "Several linked releases" with the head of the questions – a symbol in a round chip (a disc; a link), the title, the sentence below it – and their answers in that look ("OK" filled, "Cancel" quiet); their lists stay. The bars "↻ Repeat the import?", "Delete the stored import of this release?" and "Look up works for n tracks …?" stay bars with their buttons in that look – "Delete" red, with "This cannot be undone." (what is stored of this release is gone; the rows of the dashboard stay). Switched off: the old heads and buttons' },
+    { id: 'S707', where: 'TEXT.parse (tidyLines), BANDCAMP.toRelease (PKG_RIGHTS_ROLE), noteLeftOut, edHold, leftOutForMedium, companyLeftOutForMedium, renderSource (takeBtn), uncr-take', note: 'Editions (3.271.0; collected item Z-RELDIST; S293): "Released by DreamlandRecords & Distributed by RR GEMS Records ©" – two roles with "by" in one line: the label\'s line, the distributor, the ℗ / © at the end the releaser\'s. The ℗ / © an edition\'s text names (Bandcamp: the text of "Vinyl LP") are bound to its medium as its distributor. A line of an edition\'s text for a medium this release has not – its distributor, presser, ℗ / ©, a credit with that medium – is no longer dropped: held on Skip ("named only in the text of the edition “…”", "Take" at the entry), among the lines left out with its reason and "＋ To the dashboard" beside it (taken: "✓ in the dashboard"). Lines of other sources for another medium are left out as before (S026). Off: the line not recognized, edition lines dropped as until 3.270.0' },
+    { id: 'S708', where: 'TEXT.parse (promoLines: editionPipe, EDITION_FMT; tidyLines; moreTextLine S439), pkgAskSkip', note: 'Editions (3.271.0; collected item Z-AMESBLEUES): "12\" black vinyl | Âmes Bleues" – a format on one side of "|", a short title on the other: the name of the edition, left out ("the edition"); "comes with a two-sided insert with lyrics & illustrations | drawings & texts by Florence Giroud" – what the package holds left out ("about the package"), the credits after "|" read (S439): "texts" of an insert are its liner notes (for vinyl only), no longer the lyricist (lyrics, words, poems: the lyricist as before). An illustration named only in an edition\'s text is a suggestion for another medium like photography and liner notes (S293)' },
+    { id: 'S709', where: 'TEXT.parse (headedFirstNames, P.fnHeads), addCreditRows, fnLineupTarget, fnLineupHtml (fnl-join, fnl-no), yellItems, editNoteBlock', note: 'Entries (3.271.0; collected item Z-DRONEHEAD): "Drone Orchestra. Muriel - Bowed Bass, Harmonium …" and "Drone Orchestra by Muriel - …" (the back of the LP) – a heading (no role, no name of the lineup) before a first name that is the first name of exactly one person of the same text\'s lineup: an entry of the first name ("Muriel"; until 3.270.0 "Drone Orchestra. Muriel"), with a question one may answer – "“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup?": "Join with Muriel Grossmann" joins the entries (credited as "Muriel", ↶ at the entry that stays), "No" keeps them apart. No question when the heading is a group in MusicBrainz (looked up once). The heading goes into the edit note: "Under a heading of the source (no relationship): “Drone Orchestra” – Muriel Grossmann (…)"' },
+    { id: 'S710', where: 'dgLineupHtml', note: 'Lineup and track credits (3.271.0; collected item Z-DGLWORDS2; S468): "Who plays on which tracks?" names the tracks one plays on when they are fewer than those left out – "tracks 1, 2, 5", not "all tracks except 3, 4, 6, 7" –; its first answer "Keep as proposed (recommended)" with the line "the list above: everyone on the tracks shown, the other credits of the tracks stay" (until 3.270.0 "Combine both (recommended)")' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -8016,6 +8034,9 @@
   // (what is said of the making of an edition: for that medium only; what is asked when only an edition's text names it)
   const PKG_MEDIUM_ROLE = /^(?:distributed|manufactured|pressed|printed|duplicated|replicated|made|glass\s+mastered|lacquer\s+cut|plated)\b/i;
   const PKG_ASK_TYPES = ['photography', 'liner notes'];
+  // ([Z-RELDIST] 3.271.0, S707) the ℗ / © an edition's text names: for that medium only, as its distributor (the album's credits naming the same
+  // company hold for all – mergeMoreCompanies)
+  const PKG_RIGHTS_ROLE = /^(?:copyright|phonographic\s+copyright)\b/i;
   const PKG_DIGITAL_EXTRAS = /\bdigital\s+booklet\b|\bpdf\b|\bbooklet\s+(?:is\s+)?included\b|\bincludes?\s+(?:an?\s+|the\s+)?(?:\d+[- ]page\s+)?(?:digital\s+|full\s+)?booklet\b|\b(?:artwork|photos|photographs|liner\s+notes)\s+(?:are\s+|is\s+)?included\b|\bbonus\s+(?:items?|booklet)\b/i;
   /** [T035] The kind of a medium format of MusicBrainz ("Digital Media", "12\" Vinyl", "CD", "Cassette" …), 'other' else. */
   const formatKind = (f) => (/digital media/i.test(f) ? 'digital' : /vinyl|"|\blp\b|shellac|acetate|flexi/i.test(f) ? 'vinyl'
@@ -12311,6 +12332,15 @@
     const ENDORSE_LINE = /^[^.:–-]*\bplays?\s+exclusively\s+(?:on|with)\b/i; // ("He uses Zildjian cymbals" after a credit: the reader's own rule)
     const EDITION_NAME = /\s[-–]\s+(?:[\p{L}\d-]+\s+){0,3}(?:\d+\s?-?\s?x?\s?(?:lp|cd)s?|lp|cd|vinyl|cassette|tape)\b(?:\s+(?:set|edition|version|box|bundle))?(?:\s+with\s+[\p{L}\s-]{1,30})?$/iu;
     const MARKETING = /\b(?:legendary|landmark|deluxe|unseen|rare|officially|official|authori[sz]ed|for\s+the\s+(?:1st|first)\s+time|one-time|featuring|brand\s+new|new\s+liner\s+notes|from\s+the\s+original\s+(?:master|tape)s?|gatefold|booklet|limited|exclusive|proud\s+to\s+present|now\s+available|available\s+as\s+an?|long\s+circulating|must-have|highly\s+recommended|sought-after|cult\s+classic|masterpiece)\b/i;
+    // [Z-AMESBLEUES] (3.271.0, S708) "12\" black vinyl", "Limited 2LP", "Cassette edition": a format, as one side of an edition's name
+    const EDITION_FMT = /^(?:(?:\d{1,2}\s?(?:["”″]|inch\b|in\.)|\d+\s?x)\s*)?(?:[\p{L}-]+\s+){0,3}(?:vinyl|lp|2lp|cd|cassette|tape|record|disc|ep|box(?:\s?set)?)s?(?:\s+(?:edition|version|pressing|set))?$/iu;
+    const editionPipe = (t) => {
+      const parts = t.split(/\s+\|\s+/);
+      if (parts.length !== 2) return false;
+      const [a, b] = parts.map((x) => x.trim());
+      const title = (x) => !!x && x.split(/\s+/).length <= 8 && !/\bby\b|:|@|https?:/i.test(x);
+      return (EDITION_FMT.test(a) && title(b)) || (EDITION_FMT.test(b) && title(a));
+    };
     const PROMO_NAME = String.raw`(\p{Lu}[\p{L}.'’-]+(?:\s+(?:(?:de|van|von|la|le|di|du|der)\s+)?\p{Lu}[\p{L}.'’-]+){1,3})`;
     const PROMO_FACTS = [
       [new RegExp(String.raw`\bliner\s+notes?\s+by\s+${PROMO_NAME}`, 'u'), 'Liner Notes', 'liner'],
@@ -12345,6 +12375,9 @@
         else if (ENDORSE_LINE.test(t)) drop(i, 'endorsement');
         else if (SALE_HEAD.test(t) || /!{3,}/.test(t)) drop(i, 'sale');
         else if (EDITION_NAME.test(t) && (t.match(/\s[-–]\s/g) || []).length >= 2) drop(i, 'shop');
+        // [Z-AMESBLEUES] (3.271.0, S708) the name of an edition as a line: "12\" black vinyl | Âmes Bleues" – a format on one side of "|", a short
+        // title on the other (no credit)
+        else if (ruleOn('S708') && editionPipe(t)) drop(i, 'edition');
         // (a headline: eight words at least, all in capitals – no line of a track list, no "ROLE: NAME")
         // ([Z-CAPSPROMO] 3.223.0, S503) capitals are never a sign of advertising: only with words that sell, and no "BY <name>"
         else if (t.split(/\s+/).filter((w) => /\p{Lu}{2}/u.test(w)).length >= 8 && t === t.toUpperCase() && !/^[^:]{1,30}:\s/.test(t)
@@ -13862,6 +13895,32 @@
     const ARR_WORDS = String.raw`(?:arreglos?|arranjos?|arrangiament[oi]|arrangements?)`;
     const ARR_OF = String.raw`(?:de|di|des|du|of|for|für|para|per)`;
 
+    /**
+     * [Z-DRONEHEAD] (3.271.0, S709) "Drone Orchestra. Muriel - Bowed Bass, Harmonium …" and, on the back of the LP, "Drone Orchestra by Muriel -
+     * …": a heading (no role, no name of the lineup) before a first name that is the first name of exactly one person of the same text's lineup
+     * ("Muriel Grossmann - Tenor Saxophone") – the line of the first name alone; the heading and the full name kept for the credits
+     * (P.fnHeads by the line as written): the entry asks "Muriel Grossmann of this lineup?", the heading goes into the edit note.
+     */
+    function headedFirstNames(P, lines, keep) {
+      const NAME = /^\s*(\p{Lu}[\p{L}'’.-]+(?:\s+\p{Lu}[\p{L}'’.-]+){1,3})\s*[-–:]\s+\S/u;
+      const full = new Map();
+      for (const l of lines) {
+        const m = String(l).match(NAME);
+        if (m) full.set(norm(m[1].split(/\s+/)[0]), uniq([...(full.get(norm(m[1].split(/\s+/)[0])) || []), m[1]]));
+      }
+      if (!full.size) return lines;
+      const HEAD = /^\s*((?:\p{Lu}[\p{L}'’-]*\s+){0,3}\p{Lu}[\p{L}'’-]*)(?:\.\s+|\s+by\s+)(\p{Lu}[\p{L}'’-]+)\s*[-–:]\s+(.+)$/u;
+      return lines.map((l) => {
+        const m = String(l).match(HEAD);
+        if (!m) return l;
+        const names = full.get(norm(m[2])) || [];
+        const first = m[3].split(/\s*(?:,|&|\band\b)\s*/)[0];
+        if (names.length !== 1 || norm(names[0]) === norm(m[1]) || isRole(P, m[1]) || !isRole(P, first) || [...full.values()].flat().some((n) => norm(n) === norm(m[1]))) return l;
+        (P.fnHeads || (P.fnHeads = new Map())).set(String(l), { heading: m[1].trim(), full: names[0], name: m[2] });
+        return keep(`${m[2]} - ${m[3]}`, l);
+      });
+    }
+
     function shapes3248(P, lines0, keep) {
       const roleish = (x) => { const t = clean(x); return !!t && (isRole(P, cap(t)) || isRole(P, t) || isRole(P, `${cap(t)} By`) || playable(P, t)); };
       // (a line made here: kept with the line as written, also when a later rule of tidyLines rewrites it again – P.shaped)
@@ -14169,7 +14228,7 @@
       };
       // [3.248.0] (S626, S627, S629, S630) the shapes of a lineup first: tracks without the word "tracks", a hyphen after a name, a full stop
       // between roles, a name above the lines of its roles
-      const lines1 = shapes3248(P, lines0, keep);
+      const lines1 = shapes3248(P, ruleOn('S709') ? headedFirstNames(P, lines0, keep) : lines0, keep);
       // [Z-BOOKLET] (3.176.0, S300–S306) the shapes of a booklet first: its lines made ready for everything below
       let lines = [...BK_RULES].some(ruleOn) ? bookletLines(P, lines1) : lines1;
       // [Z-CLASSICALLIST] (3.177.0, S307) a classical track list: its composers, works, soloists and authors as lines of their own
@@ -14787,6 +14846,18 @@
           && ((ruleOn('S616') && BK_ART_TECH.test(m[1])) || (!isRole(P, cap(m[1])) && !/\b(?:design|layout|cover|album|photo|photography|original|additional|front|back|inner|inside|sleeve|booklet|insert|digital|all)\b/i.test(m[1])
           && !m[1].split(/\s+/).some((w) => isRole(P, cap(w)))))) {
           return [keep(`Artwork [${cap(m[1].toLowerCase())}] by ${m[2]}`, P.rawOf.get(l) || l)];
+        }
+        // [Z-AMESBLEUES] (3.271.0, S708) "comes with a two-sided insert with lyrics & illustrations | drawings & texts by Florence Giroud": what the
+        // package holds (left out, "about the package") and, after "|", the credits of it
+        if (ruleOn('S708') && (m = t.match(/^\s*((?:comes?\s+with|includes?|including|with)\b[^|]*?\b(?:insert|inlay|booklet|poster|leaflet|sheet|card|postcard|print|obi)s?\b[^|]*?)\s*\|\s*(.+?\bby\s+\p{Lu}.+)$/iu))) {
+          P.ignored.push({ text: m[1].trim(), why: 'package' });
+          return [keep(m[2].trim(), P.rawOf.get(l) || l)];
+        }
+        // [Z-RELDIST] (3.271.0, S707) "Released by DreamlandRecords & Distributed by RR GEMS Records ©": two roles with "by" in one line – the
+        // label's line, the distributor's line; the signs at the end the releaser's (as S484: its ℗ / ©, with the year after them)
+        if (ruleOn('S707') && (m = t.match(/^\s*((?:released|published|issued)\s+by)\s+(.+?)\s+(?:&|and|\+|,)\s+((?:distributed|marketed|manufactured|licensed|pressed|printed)\s+by\s+.+?)\s*((?:℗|Ⓟ|©|\((?:p|c)\))(?:\s*(?:&|and|,|\+)?\s*(?:℗|Ⓟ|©|\((?:p|c)\)))*)?\s*((?:19|20)\d{2})?\.?\s*$/iu))) {
+          const raw = P.rawOf.get(l) || l;
+          return [keep(`${m[1]} ${m[2]}`, raw), ...(m[4] ? [keep(`${m[4]}${m[5] ? ` ${m[5]}` : ''} ${m[2]}`, raw)] : []), keep(cap(m[3]), raw)];
         }
         // [Z-IZ-RELEASEDPC] (S484) "Released by RR GEMS Records ℗ ©": the signs after the name – the label's line and its ℗ / ©
         if (ruleOn('S484') && (m = t.match(/^\s*((?:released|published|issued)\s+by)\s+(.+?)\s+((?:℗|Ⓟ|©|\((?:p|c)\))(?:\s*(?:&|and|,|\+)?\s*(?:℗|Ⓟ|©|\((?:p|c)\)))*)\s*((?:19|20)\d{2})?\.?\s*$/iu))) {
@@ -17509,7 +17580,8 @@
         const m = l.match(/^(drawings?|illustrations?|paintings?)\s*(?:&|and|\+)\s*(texts?|lyrics|words|poems)\s+by\s+(\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){1,3})\s*\.?$/iu);
         if (m) {
           addCredit(P, m[3], 'Illustration [Vinyl]', null, { roleCredit: m[1].toLowerCase() });
-          addCredit(P, m[3], 'Lyrics By', null);
+          // ([Z-AMESBLEUES] 3.271.0, S708) "texts" of an insert are its liner notes (lyrics, words, poems: the lyricist as before)
+          addCredit(P, m[3], ruleOn('S708') && /^texts?$/i.test(m[2]) ? 'Liner Notes' : 'Lyrics By', null);
           return true;
         }
       }
@@ -19194,6 +19266,13 @@
           });
         }
       }
+      // ([Z-DRONEHEAD] 3.271.0, S709) the credits of a line with a heading before a first name: the heading, the full name of the lineup
+      if (P.fnHeads) {
+        P.credits.forEach((c) => {
+          const h = P.fnHeads.get(String(c.line || ''));
+          if (h && c.who && norm(c.who.name) === norm(h.name)) Object.assign(c, { heading: h.heading, fnFull: h.full });
+        });
+      }
       if (!P.ctx0.noAlt && P.credits.some((c) => c.stackAmbig)) {
         const alt = parse(P.text, { ...P.ctx0, stackUp: !P.stackUp, noAlt: true });
         return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: alt.credits.filter((c) => c.stackAmbig), stackAltUnrec: alt.unrecognized, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based, improvAll: P.improvAll || '' };
@@ -20013,7 +20092,8 @@
           const m = mergeMoreCredits(credits, res.credits.map((c) => ({ ...c, fromPkg: name, ...(pkgWord ? { pkgMedium: pkgWord } : {}) })),
             { into: cur.credits ? 'credits' : 'about', extra: name }); // ([Z-BCWHAT] 3.194.0, S349) the names of the two texts
           const mc = mergeMoreCompanies(companies, res.companies.map((c) => ({ ...c, fromPkg: name,
-            ...(pkgWord && !c.medium && PKG_MEDIUM_ROLE.test(String(c.role || '').trim()) ? { medium: pkgWord, pkgBound: true } : {}) })));
+            ...(pkgWord && !c.medium && (PKG_MEDIUM_ROLE.test(String(c.role || '').trim()) || (ruleOn('S707') && PKG_RIGHTS_ROLE.test(String(c.role || '').trim())))
+              ? { medium: pkgWord, pkgBound: true } : {}) })));
           pkgRead.push({ name, text, res, added: m.added + mc.added, same: m.same + mc.same, better: m.better, conflicts: m.conflicts || [] });
         }
       }
@@ -20874,6 +20954,7 @@
             fromAbout: !!c.fromAbout, fromNotes: !!c.fromNotes, titleComposer: !!c.titleComposer, tcpSingle: !!c.tcpSingle, rmxTitle: !!c.rmxTitle, fromTitle: !!c.fromTitle,
             ...(c.thanksFor ? { thanksFor: true } : {}), ...(c.lineup ? { lineup: true } : {}), // [Z-THANKSFOR] [Z-LINEUPHEAD] (3.146.0)
             ...(c.bracketHead ? { bracketHead: c.bracketHead } : {}), // [Z-BRACKETINSTS] (3.229.0, S551)
+            ...(c.fnFull ? { fnFull: c.fnFull, heading: c.heading || '' } : {}), // [Z-DRONEHEAD] (3.271.0, S709) a heading above a first name
             ...(c.secLine ? { secLine: true } : {}), // [Z-INSTSSECTION] (3.240.0, S600)
             ...(c.abbrAlt ? { abbr: c.abbr, abbrAlt: c.abbrAlt } : {}), // ([Z-ABBR] 3.101.0, review)
             ...(c.pkgMedium ? { pkgMedium: c.pkgMedium, fromPkg: c.fromPkg } : {}), // [Z-VINYLONLY] (3.161.0, S293)
@@ -20943,7 +21024,7 @@
       // [3.21.3] a name without an id: the web profiles found next to it (T032)
       if (!who.id && (who.links || []).length) g.links = uniq([...g.links, ...who.links]);
       const same = g.roles.find((r) => norm(r.role) === norm(c.role));
-      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}),
+      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
         ...(c.date ? { date: c.date } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.concert ? { concert: c.concert } : {}), ...(c.eventName ? { eventName: c.eventName } : {}),
         ...(c.partScope ? { partScope: c.partScope } : {}), refs: [] }); // ([Z-EXCEPTC] 3.125.0: the year of a commission; [Z-PARTSCOPE] 3.197.0)
@@ -28537,6 +28618,8 @@
     try {
       if (!S.liveCom && S.liveComOffer == null && S.rows.length && liveProposals().length) add('can', 'livecom', 'livecom');
     } catch (e) { /* no proposals */ }
+    // [Z-DRONEHEAD] (3.271.0, S709) a first name under a heading that may be a person of the lineup: may
+    if (ruleOn('S709')) [...S.artists.values()].filter((a) => a.fnLineup && !skipped.get(a.key) && fnLineupTarget(a)).forEach((a) => add('can', 'fnl', `fnl:${a.key}`, { a }));
     // [Z-YELLDATE] (3.112.0) the dates of the notes placed in the date matrix as suggestions (they wait for "✓ Apply" there)
     try {
       (dm().cells || []).filter((c) => c.auto).forEach((c) => add('can', 'date', `date:${c.id}`, { cell: c.id }));
@@ -28569,6 +28652,7 @@
     let el = null;
     if (it.kind === 'preset') el = inRows('.dci-type-ask') || byRows();
     else if (it.kind === 'concert') el = inRows('.dci-concert-note') || byRows();
+    else if (it.kind === 'fnl') el = sec && sec.querySelector('[data-el=fnlineup]'); // ([Z-DRONEHEAD] 3.271.0, S709)
     else if (it.kind === 'case') el = inRows('.dci-case-note') || byRows();
     else if (it.kind === 'sugg') el = [...ov.querySelectorAll(`.dci-mx-cell[data-col="k:${it.a.key}"] .dci-mxchip-sugg`)].find(seen) || ov.querySelector(`th[data-colhead="k:${it.a.key}"]`);
     else if (it.kind === 'auto') {
@@ -32310,6 +32394,16 @@
       if (dup.length) lines.push(`New works although MusicBrainz has works of the same title (not the same works): ${dup.join('; ')}.`);
     }
     if (S.noteDates.size) lines.push(`Dates entered in the dashboard: ${[...S.noteDates.values()].join('; ')}.`);
+    // [Z-DRONEHEAD] (3.271.0, S709) the headings of the source above a first name ("Drone Orchestra. Muriel - …"): no relationship, named here
+    if (ruleOn('S709')) {
+      const heads = new Map();
+      S.rows.filter((r) => r.heading && stagedRows.has(r.id)).forEach((r) => {
+        const a = S.artists.get(r.artistKey) || {};
+        const k = `${r.heading}\u0000${a.mbName || a.name || ''}`;
+        heads.set(k, uniq([...(heads.get(k) || []), rowPhrase(r) || r.raw || '']));
+      });
+      if (heads.size) lines.push(`Under a heading of the source (no relationship): ${[...heads].map(([k, roles]) => { const [h, n] = k.split('\u0000'); return `“${h}” – ${n} (${roles.filter(Boolean).join(', ')})`; }).join('; ')}.`);
+    }
     if (S.noteLines.size) {
       lines.push(`Not stored in MB (${S.source.noteName} wording):`);
       S.noteLines.forEach((l) => lines.push(`- ${l}`));
@@ -34278,11 +34372,20 @@
     return ruleOn('S026') && !!kinds.size && !kinds.has('other') && !kinds.has(kind);
   };
   const releaseFormats = () => uniq([...((S.mediaInfo && S.mediaInfo.values()) || [])].map((m) => m.format).filter(Boolean)).join(', ');
-  const noteLeftOut = (rel, text, word, role) => {
+  const noteLeftOut = (rel, text, word, role, held = null) => {
     rel.ignored = rel.ignored || [];
-    if (!rel.ignored.some((x) => x.text === text && x.why === 'medium')) rel.ignored.push({ text, why: 'medium', medium: word, release: releaseFormats() });
+    let x = rel.ignored.find((y) => y.text === text && y.why === 'medium');
+    if (!x) rel.ignored.push(x = { text, why: 'medium', medium: word, release: releaseFormats() });
+    // ([Z-RELDIST] 3.271.0, S707) a line of an edition's text: its rows held on Skip – "＋ To the dashboard" beside the line takes them
+    if (held) x.rows = uniq([...(x.rows || []), String(held.id)]);
     log('info', 'mediumLeftOut', { role, medium: word, release: releaseFormats() });
   };
+  /**
+   * [Z-RELDIST] (3.271.0, S707) A row of a line an edition's text names (Bandcamp: the text of "Vinyl LP"), for a medium this release has
+   * not: held on Skip like the credits of S293 – "named only in the text of the edition “…”" with "Take" at the entry –, its line among
+   * those left out with its reason and "＋ To the dashboard". Other sources leave it out as before (S026).
+   */
+  const edHold = (row, from) => Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: from, edHeld: true });
 
   /** [S026] The medium a row is for: a detail naming one ("Mastering [Vinyl LP]", "Mastered By [Vinyl]"), or a lacquer cut. */
   function mediumOfRow(row) {
@@ -34301,11 +34404,11 @@
    * [S026] A row for a medium the release does not have ("Vinyl LP mastering" on Digital Media) is left out: listed with
    * the reason among the lines left out on purpose (true). For a medium it has, a text's medium word is no role credit.
    */
-  function leftOutForMedium(row, rel, text, fromText) {
+  function leftOutForMedium(row, rel, text, fromText, held = null) {
     const bound = ruleOn('S026') ? mediumOfRow(row) : null;
     if (!bound) return false;
     if (mediumMissing(bound.kind)) {
-      noteLeftOut(rel, text, bound.word, row.raw || row.base);
+      noteLeftOut(rel, text, bound.word, row.raw || row.base, held);
       return true;
     }
     if (fromText && bound.word !== 'lacquer cut' && releaseMediaKinds().has(bound.kind)) {
@@ -34316,7 +34419,7 @@
   }
 
   /** [S026] A company row for a medium the release does not have: a lacquer cut, or the place of a text's vinyl mastering. */
-  function companyLeftOutForMedium(row, r, rel, text) {
+  function companyLeftOutForMedium(row, r, rel, text, held = null) {
     // [Z-PLT] (3.89.0) "Plated By" too
     const plated = /^plated\b/i.test(r.role || '');
     // ([Z-REMASTERAT] 3.154.0) "digital remastering … at X": the place of a remaster made digitally, not of digital media
@@ -34325,7 +34428,7 @@
     if (!kind || !mediumMissing(kind)) return false;
     // ([Z-VINYLONLY] 3.161.0, S293) named in the texts of several editions: left out only when the release has none of their media
     if ((r.media || []).some((w) => !mediumMissing(mediumKindOf(w)))) return false;
-    noteLeftOut(rel, text, (r.media || []).join(', ') || r.medium || (plated ? 'vinyl plating' : 'lacquer cut'), r.role);
+    noteLeftOut(rel, text, (r.media || []).join(', ') || r.medium || (plated ? 'vinyl plating' : 'lacquer cut'), r.role, held);
     return true;
   }
 
@@ -36259,6 +36362,11 @@
       const asConductor = musicalDirector(c, rel);
       const row = makeRow(artist.key, { raw: c.role.raw, base: asConductor ? 'music director' : c.role.base, mods: c.role.mods, anv: c.anv, artTask: !!c.role.artTask, artCredit: c.role.artCredit || '', guess: !!c.guess });
       if (asConductor) row.notes = [...(row.notes || []), 'directorConductor'];
+      // [Z-DRONEHEAD] (3.271.0, S709) the heading above the first name (the edit note) and the question of the entry
+      if (ruleOn('S709') && c.fnFull) {
+        row.heading = c.heading || '';
+        if (!artist.fnLineup) artist.fnLineup = { full: c.fnFull, heading: c.heading || '' };
+      }
       if (c.bracketHead && ruleOn('S551')) row.bracketHead = c.bracketHead; // [Z-BRACKETINSTS] (3.229.0) its head offered (guessInstrument)
       // [Z-DIRECTORCREDIT] (3.224.0, S528) credited as written – "director" –, not "music director" (the way to the conductor only)
       if (asConductor && ruleOn('S528')) Object.assign(row, { roleCredit: String(c.role.base || 'director').trim().toLowerCase(), roleCreditTouched: true });
@@ -36278,9 +36386,14 @@
       askVoice(row);
       if (c.guess) guessInstrument(row);
       askTechnician(row);
-      if (leftOutForMedium(row, rel, (c.lines || [])[0] || `${g.name} – ${c.role.raw}`, !!source.nameSearch)) {
-        leftOutKeys.add(artist.key);
-        continue;
+      // ([Z-RELDIST] 3.271.0, S707) a credit of an edition's text: held with "Take", not dropped
+      const hold = ruleOn('S707') && !!c.fromPkg;
+      if (leftOutForMedium(row, rel, (c.lines || [])[0] || `${g.name} – ${c.role.raw}`, !!source.nameSearch, hold ? row : null)) {
+        if (!hold) {
+          leftOutKeys.add(artist.key);
+          continue;
+        }
+        edHold(row, c.fromPkg);
       }
       pkgAskSkip(row, c, rel); // [Z-VINYLONLY] (3.161.0, S293)
       promoAskSkip(row, c); // [Z-BCEDITION] (3.187.0, S320)
@@ -36583,7 +36696,8 @@
    */
   function pkgAskSkip(row, c, rel) {
     if (!ruleOn('S293') || !c.pkgMedium || !c.fromPkg || row.level === 'skip' || row.uncrTaken) return;
-    if (!(row.types || []).some((t) => PKG_ASK_TYPES.includes(norm(t))) || !mediumMissing(c.pkgMedium) || (rel && rel.bcDigitalExtras)) return;
+    // ([Z-AMESBLEUES] 3.271.0, S708) also an illustration
+    if (!(row.types || []).some((t) => PKG_ASK_TYPES.includes(norm(t)) || (ruleOn('S708') && norm(t) === 'illustration')) || !mediumMissing(c.pkgMedium) || (rel && rel.bcDigitalExtras)) return;
     Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: c.fromPkg });
   }
   /**
@@ -36873,9 +36987,14 @@
       }
       row.srcRefs = r.refs || []; // [3.17.0]
       // [S026] a place or company for a medium the release does not have ("Lacquer Cut At", the studio of a vinyl mastering)
-      if (companyLeftOutForMedium(row, r, rel, r.line || `${g.name} – ${r.role}`)) {
-        leftOutKeys.add(company.key);
-        continue;
+      // ([Z-RELDIST] 3.271.0, S707) a company of an edition's text (its distributor, its ℗ / ©): held with "Take", not dropped
+      const hold = ruleOn('S707') && !!r.fromPkg && !!r.pkgBound;
+      if (companyLeftOutForMedium(row, r, rel, r.line || `${g.name} – ${r.role}`, hold ? row : null)) {
+        if (!hold) {
+          leftOutKeys.add(company.key);
+          continue;
+        }
+        edHold(row, r.fromPkg);
       }
       // A company for some tracks only (a text: "Published by X (1, 3)"), otherwise for all of them
       const some = r.tracks && !r.tracks.all && (r.tracks.indexes || []).length;
@@ -40090,8 +40209,17 @@
     // [Z-LEFTOUT-TABLE] (3.223.0, S519) a line about the package of a physical release MusicBrainz has no packaging for: a hint, nothing more
     const pkgHint = (l) => (ruleOn('S519') && (l.pkgWhy || l.why) === 'package' && S.release && !S.digital && !S.mbPackaging
       ? ` <span class="dci-sub dci-ign-pkg" data-el="ign-pkg">(${esc(tr('ignored.pkgHint'))})</span>` : '');
+    // [Z-RELDIST] (3.271.0, S707) a line of an edition's text held on Skip: "＋ To the dashboard" beside it (taken: said so)
+    const takeBtn = (l) => {
+      if (!ruleOn('S707') || !(l.rows || []).length) return '';
+      const rows = S.rows.filter((r) => l.rows.includes(String(r.id)));
+      if (!rows.length) return '';
+      const open = rows.filter(uncrPending);
+      return open.length ? ` <button type="button" class="dci-small" data-act="uncr-take" data-el="ign-take" data-rows="${esc(open.map((r) => r.id).join(','))}" title="${esc(tr('ignored.takeTitle'))}">${esc(tr('ignored.take'))}</button>`
+        : ` <span class="dci-sub" data-el="ign-taken">${esc(tr('ignored.taken'))}</span>`;
+    };
     const ignLi = (l) => `<li${linePeekAttrs(ignText(l))}>${l.why === 'prose' || l.why === 'review' ? ignProseHtml(l.text)
-        : bcSrcOf(ignText(l)) ? `${bcSrcOf(ignText(l)).html} <span class="dci-ign-text">${esc(bcSrcOf(ignText(l)).rest)}</span>` : `<span class="dci-ign-text">${esc(ignText(l))}</span>`}${l.why ? ` <span class="dci-sub dci-ign-why">– ${esc(tr(`ignored.why.${l.why}`, l))}</span>` : ''}${pkgHint(l)}</li>`;
+        : bcSrcOf(ignText(l)) ? `${bcSrcOf(ignText(l)).html} <span class="dci-ign-text">${esc(bcSrcOf(ignText(l)).rest)}</span>` : `<span class="dci-ign-text">${esc(ignText(l))}</span>`}${l.why ? ` <span class="dci-sub dci-ign-why">– ${esc(tr(`ignored.why.${l.why}`, l))}</span>` : ''}${pkgHint(l)}${takeBtn(l)}</li>`;
     // [Z-IGNGROUP] (3.217.0, S449) by reason (each reason a group with its number; the default) or in the order of the page
     const byWhy = ruleOn('S449') && S.ignOrder !== 'page';
     const whys = byWhy ? uniq(ign.map((l) => l.why || '')) : [];
@@ -43389,6 +43517,7 @@
         ${a.pageOf ? pageOfHtml(a) : ''}
         ${a.artl ? artlNoteHtml(a) : ''}
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
+        ${ruleOn('S709') && a.fnLineup ? fnLineupHtml(a) : ''}
         ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? uncrHtml(a) : ''}
         ${S.rows.some((r) => r.artistKey === a.key && r.edAsk) ? editionHtml(a) : ''}
         ${ruleOn('S200') ? rmxHtml(a) : ''}
@@ -48545,7 +48674,9 @@
    */
   function joinEntry(main, o) {
     const mine = S.rows.filter((r) => r.artistKey === o.key);
-    const typeOf = (r) => { const lt = r.level !== 'skip' ? currentLinkType(r) : null; return lt ? lt.gid : norm(String(r.raw || '')); };
+    // ((3.271.0, review of S709) the instrument or voice is part of the role: "harmonium" of one entry no longer goes for the "tenor saxophone"
+    // of the other – until 3.270.0 a join kept one row per type of relationship, and the instruments of the entry that went were lost)
+    const typeOf = (r) => { const lt = r.level !== 'skip' ? currentLinkType(r) : null; return lt ? `${lt.gid}|${norm(r.primaryText || '')}` : norm(String(r.raw || '')); };
     const size = (rows) => new Set(rows.flatMap((r) => [...(r.tracks || [])])).size;
     const credit = sourceCreditFor({ anv: o.name }, { ...main, name: o.name, regionPick: null });
     for (const t of uniq(mine.map(typeOf))) {
@@ -53860,6 +53991,36 @@
 
   // --- [Z-UNCR] (3.102.0, S167) credits Discogs marks [Uncredited]: on Skip until taken
   /** At the entry: all its roles uncredited – one "Take anyway"; some – each role with its button; "Take all uncredited" of the release. */
+  /**
+   * [Z-DRONEHEAD] (3.271.0, S709) The person of the lineup a first name under a heading may be ("Drone Orchestra. Muriel" – Muriel Grossmann):
+   * the other entry of that full name; none when the heading is a group in MusicBrainz (looked up once, in the background).
+   */
+  function fnLineupTarget(a) {
+    const f = a.fnLineup;
+    if (!f || f.done || !S.artists.has(a.key) || !S.rows.some((r) => r.artistKey === a.key)) return null;
+    const t = [...S.artists.values()].find((x) => x !== a && !x.company && norm(x.name) === norm(f.full));
+    if (!t) return null;
+    if (f.group === undefined && f.heading) {
+      f.group = null;
+      mbWs(`artist?query=${encodeURIComponent(`artist:${lucenePhrase(f.heading)} AND type:group`)}&limit=10`, { background: true }).then((d) => {
+        f.group = ((d && d.artists) || []).some((x) => norm(x.name) === norm(f.heading));
+        if (f.group) log('info', 'fnLineupGroup', { heading: f.heading });
+        renderGroups();
+        refresh();
+      }, () => { f.group = false; renderGroups(); });
+    }
+    return f.group === false || !f.heading ? t : null;
+  }
+  /** [Z-DRONEHEAD] (3.271.0, S709) At the entry: "“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup?" */
+  function fnLineupHtml(a) {
+    const t = fnLineupTarget(a);
+    if (!t) return '';
+    const f = a.fnLineup;
+    return `<div class="dci-note dci-fnlineup" data-el="fnlineup"><span>${esc(tr(f.heading ? 'fnl.askHead' : 'fnl.ask', { name: a.name, heading: f.heading, full: t.mbName || t.name }))}</span>
+      <button type="button" class="dci-small" data-act="fnl-join" data-key="${esc(a.key)}" title="${esc(tr('fnl.joinTitle', { name: a.name, full: t.mbName || t.name }))}">${esc(tr('fnl.join', { full: t.mbName || t.name }))}</button>
+      <button type="button" class="dci-textbtn" data-act="fnl-no" data-key="${esc(a.key)}">${esc(tr('fnl.no'))}</button></div>`;
+  }
+
   function uncrHtml(a) {
     // ([Z-EDITIONART] 3.252.0, S652) a credit of an edition has a question of its own
     const rows = S.rows.filter((r) => r.artistKey === a.key && !r.manual && !(r.edAsk && uncrPending(r)));
@@ -54394,19 +54555,23 @@
   function dgLineupHtml() {
     const q = S.dgLineup;
     if (!q || !ruleOn('S217')) return '';
+    // [Z-DGLWORDS2] (3.271.0, S710) the tracks one plays on named themselves when they are fewer than those left out ("tracks 1, 2, 5", not
+    // "all tracks except 3, 4, 6, 7"); the first answer says it keeps the list
+    const words2 = ruleOn('S710');
+    const plays = (x) => selIdx().filter((i) => !x.missing.includes(i));
     const lines = q.items.filter((x) => x.missing.length || x.mism.length).map((x) => {
       const parts = [];
-      if (x.missing.length) parts.push(tr('dgl.except', { list: trackListLabel(x.missing) }));
+      if (x.missing.length) parts.push(words2 && plays(x).length && plays(x).length <= x.missing.length ? tr('dgl.only', { list: trackListLabel(plays(x)) }) : tr('dgl.except', { list: trackListLabel(x.missing) }));
       x.mism.forEach((m) => parts.push(tr('dgl.mismatch', { lineup: m.lineup, track: m.track, list: trackListLabel(m.tracks) })));
       return `<li><strong>${esc(x.name)}</strong>: ${esc(parts.join(' · '))}</li>`;
     }).join('');
     // [Z-DGLWORDS] (3.220.0, S468) a plain question and buttons that say what they do – each with its line below it
     const plain = ruleOn('S468');
-    const label = (c) => tr(plain ? `dgl.${c}2` : `dgl.${c}`);
+    const label = (c) => tr(plain ? (words2 && c === 'precise' ? 'dgl.precise3' : `dgl.${c}2`) : `dgl.${c}`);
     const btn = (c) => `<button type="button" class="${c === 'precise' ? 'dci-small' : 'dci-textbtn'}" data-act="dgl-pick" data-choice="${c}" aria-pressed="${q.done && q.choice === c}" title="${esc(c === 'track' ? trSrc('dgl.trackTitle') : tr(`dgl.${c}Title`))}">${q.done && q.choice === c ? '✓ ' : ''}${esc(label(c))}</button>`;
     const title = plain ? (S.source === BANDCAMP ? tr('dgl.title2Bc') : trSrc('dgl.title2')) : trSrc('dgl.title');
     const offers = plain
-      ? `<ul class="dci-dgl-opts">${['precise', 'track', 'lineup'].map((c) => `<li>${btn(c)} <span class="dci-sub">${esc(tr(`dgl.${c}Line`))}</span></li>`).join('')}</ul>`
+      ? `<ul class="dci-dgl-opts">${['precise', 'track', 'lineup'].map((c) => `<li>${btn(c)} <span class="dci-sub">${esc(tr(words2 && c === 'precise' ? 'dgl.preciseLine3' : `dgl.${c}Line`))}</span></li>`).join('')}</ul>`
       : `<div class="dci-festival-offers">${['precise', 'track', 'lineup'].map(btn).join(' ')}</div>`;
     return `<div class="dci-festival dci-plays dci-dglineup${q.done ? ' dci-dgl-done' : ''}" role="note" data-el="dglineup"><p><strong>${esc(title)}</strong> ${esc(q.done ? tr('dgl.hintDone', { list: trackListLabel(q.tracks) }) : trSrc('dgl.hint', { list: trackListLabel(q.tracks) }))}</p>
       <ul class="dci-dgl-list">${lines}</ul>
@@ -63943,6 +64108,21 @@
         refresh();
         break;
       }
+      // [Z-DRONEHEAD] (3.271.0, S709) the first name joined with the person of the lineup (↶ at that entry undoes it) – or not
+      case 'fnl-join':
+      case 'fnl-no': {
+        const a = S.artists.get(btn.dataset.key);
+        if (!a || !a.fnLineup) break;
+        const t = fnLineupTarget(a);
+        a.fnLineup.done = act === 'fnl-join' ? 'join' : 'no';
+        log('info', act === 'fnl-join' ? 'fnLineupJoin' : 'fnLineupNo', { name: a.name, full: (t && (t.mbName || t.name)) || a.fnLineup.full });
+        if (act === 'fnl-join' && t) joinByHand(a, t);
+        else {
+          renderGroups();
+          refresh();
+        }
+        break;
+      }
       case 'uncr-take':
       case 'promo-all': // [Z-BCEDITION] (3.187.0, S320) every credit only a description names
       case 'uncr-all': {
@@ -63951,6 +64131,7 @@
         renderGroups();
         renderWorks();
         refresh();
+        if (ruleOn('S707') && btn.dataset.el === 'ign-take') renderSource(); // ([Z-RELDIST] 3.271.0) the line says it is taken
         break;
       }
       // [Z-EDITIONART] (3.252.0, S652) the artwork of an edition: this release is that edition, it is not, ask again

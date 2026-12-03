@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.270.0",
+  "version": "3.271.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343"]},
   "CHECKBOX_DETAILS": [
@@ -18,7 +18,9 @@
     {"id":"W005","where":"wordingRuleFor, roleCreditFor","note":"\"Flugel Horn\" (also Flügelhorn) is the MusicBrainz instrument flugelhorn, without role credit","phrases":["flugel horn","flugelhorn","flügelhorn","flugel-horn"],"credit":""},
     {"id":"W006","where":"wordingRuleFor, roleCreditFor","note":"\"Mix\", \"Mixed By\", \"Engineer [Mix]\" … are the MusicBrainz relationship mix, without role credit","phrases":["mix","mixing","mixed by","mixed-by","mix engineer","mixing engineer","engineer mix","engineer mixing","engineered by mix","mixdown","engineer mixdown"],"credit":""},
     {"id":"W007","where":"wordingRuleFor, roleCreditFor","note":"\"Recording\", \"Recorded By\", \"Engineer [Recording]\", \"Live Recording By\" … are the MusicBrainz relationship recording (recording engineer), without role credit","phrases":["recording","recorded by","recorded-by","recording engineer","engineer recording","engineered by recording","recording by","tracking","tracked by","engineer tracking","live recording by","live recording","live recorded by","recorded live by","live recording engineer"],"credit":""},
-    {"id":"W009","where":"wordingRuleFor, roleCreditFor","note":"The player of an instrument (3.250.0, S647): \"drummer\", \"additional drummer\", \"guitarist\", \"bassist\", \"pianist\" … are the instrument (drums, guitar, bass, piano), the player's word no role credit – it only names who plays it","phrases":["drummer","drummers","additional drummer","guitarist","bassist","pianist","percussionist","saxophonist","keyboardist","violinist","cellist","trumpeter","flautist","flutist","organist","harpist","clarinetist","clarinettist","trombonist","accordionist","banjoist","mandolinist"],"credit":""}
+    {"id":"W009","where":"wordingRuleFor, roleCreditFor","note":"The player of an instrument (3.250.0, S647): \"drummer\", \"additional drummer\", \"guitarist\", \"bassist\", \"pianist\" … are the instrument (drums, guitar, bass, piano), the player's word no role credit – it only names who plays it","phrases":["drummer","drummers","additional drummer","guitarist","bassist","pianist","percussionist","saxophonist","keyboardist","violinist","cellist","trumpeter","flautist","flutist","organist","harpist","clarinetist","clarinettist","trombonist","accordionist","banjoist","mandolinist"],"credit":""},
+    {"id":"W010","where":"wordingRuleFor, roleCreditFor","note":"Bowed bass is a double bass played with the bow; the word stays as role credit (3.271.0; collected item Z-DRONEHEAD)","phrases":["bowed bass","bass bowed"],"credit":"bowed bass"},
+    {"id":"W011","where":"wordingRuleFor, roleCreditFor","note":"Tibetan bells (also written \"Tibetian\") – MusicBrainz has no such instrument: the bell, credited \"Tibetan bells\" (3.271.0; collected item Z-DRONEHEAD)","phrases":["tibetan bells","tibetian bells","tibetan bell","tibetian bell"],"credit":"Tibetan bells"}
   ],
   "QUESTION_RULES": [
     {"id":"Q001","base":"bass","credit":"bass","options":["electric bass guitar","double bass","acoustic bass guitar","bass guitar"],"note":"Plain \"Bass\": which bass? (3.97.0, Z-QGTR: or bass guitar, the family)"},
@@ -276,6 +278,11 @@
     {"id":"R096","note":"Everything else is treated as an instrument; if MB has no such instrument, the row becomes \"misc\" (see makeRow)","types":["instrument"],"level":"recording"}
   ],
   "INSTRUMENT_ALIASES": {
+    "bowed bass": ["double bass"],
+    "tibetan bells": ["bell"],
+    "tibetian bells": ["bell"],
+    "tibetan bell": ["bell"],
+    "tibetian bell": ["bell"],
     "kick drum": ["bass drum"],
     "sinte": ["synthesizer"],
     "sintes": ["synthesizer"],

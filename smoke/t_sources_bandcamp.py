@@ -2275,7 +2275,7 @@ def case_pkg3161():
     "⊛ Mastered for vinyl by Reversed Reference", "⊛ Estimated shipping: February 2027", "⊛ Exclusive EU distribution via Hiraeth Records:",
     "⊛ Photos by Photo Guy"; the cassette's: "Orange cassette with full-color J-card", "Design by Gendema", "In stock and shipping now."
     A) The release Digital Media: Gendema – design, no role credit "⊛"; Reversed Reference (mastering for vinyl) and Hiraeth Records (the vinyl's
-       distributor) left out and listed so ("medium"); the shop lines left out as "shop"; nothing "not recognized"; no date "2027-02" offered;
+       distributor) left out and listed so ("medium") – (3.271.0, S707) held on Skip with "Take", "＋ To the dashboard" in the list; the shop lines left out as "shop"; nothing "not recognized"; no date "2027-02" offered;
        Photo Guy held on Skip – "Named only in the text of the edition “Vinyl LP” …" with "Take", a suggestion (may), not a question (must);
        "Take" puts the photographs on the release.
     B) The release 12" Vinyl: Reversed Reference mastering, Hiraeth Records distributed, Photo Guy's photographs at once (nothing held).
@@ -2329,7 +2329,9 @@ def case_pkg3161():
             foot = pg.evaluate("[...document.querySelectorAll('#dci-overlay [data-yell]')].map(x => [x.dataset.yell, x.textContent.replace(/\\s+/g, ' ').trim()])")
             yell = pg.evaluate("(() => { const d = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Photo Guy'); const y = d && d.querySelector('.dci-yell-dot'); return y ? y.className : ''; })()")
             print('A)', g, '\n   nicht erkannt:', unrec, '\n   ausgelassen:', ign, '\n   Daten:', dates, '\n   Photo Guy:', note, yell, foot[:4])
-            ok_a = (g.get('Gendema') == [['Design By', 'release']] and 'Reversed Reference' not in g and 'Hiraeth Records' not in g and unrec == []
+            # ((3.271.0, S707) the lines of the vinyl's text are held on Skip with "Take", no longer dropped)
+            ok_a = (g.get('Gendema') == [['Design By', 'release']] and g.get('Reversed Reference') == [['Mastering [vinyl]', 'skip']]
+                    and g.get('Hiraeth Records') == [['Distributed By', 'skip']] and unrec == []
                     and sum(1 for x in ign if 'shop' in x) >= 4 and sum(1 for x in ign if 'Reversed Reference' in x or 'Hiraeth' in x) >= 2
                     and not any('2027' in d for d in dates)
                     and g.get('Photo Guy') and g['Photo Guy'][0][1] == 'skip' and bool(note) and 'Named only in the text of the edition “Vinyl LP”' in note[0] and note[1] == '1'
@@ -2362,7 +2364,7 @@ def case_pkg3161():
             pg.on('dialog', lambda d: d.accept())
             g, unrec, ign = run(pg)
             print('C)', g.get('Hiraeth Records'), '| Reversed Reference:', g.get('Reversed Reference'))
-            results.append(bool(g.get('Hiraeth Records')) and 'Reversed Reference' not in g)
+            results.append(bool(g.get('Hiraeth Records')) and g['Hiraeth Records'][0][1] != 'skip' and g.get('Reversed Reference', [['', '']])[0][1] == 'skip')
             errs_c = list(errs)
             ctx.close()
             # D) S292 off
@@ -3811,6 +3813,79 @@ def case_mustgate3252():
             results.append(c['act'][0] == ['', '', False] and c['act'][1] and not c['errs'])
     finally:
         H.STAGE_OPEN_MUST = must0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_reldist3271():
+    """Credits Importer 3.271.0 (collected items Z-RELDIST, Z-AMESBLEUES, Z-DRONEHEAD; rules S707 – S709, W010, W011): the credits of "First Meditations
+    on John Coltrane" (Muriel Grossmann, Bandcamp) – "Muriel Grossmann - Tenor Saxophone", "Radomir Milojkovic - Guitar", "Drone Orchestra. Muriel - Bowed
+    Bass, Harmonium, Tibetian Bells, Percussion, Tambura", "℗ & © 2026 DreamlandRecords" –, the text of its edition "Vinyl LP": "Released by
+    DreamlandRecords & Distributed by RR GEMS Records ©".
+    A) Digital Media: nothing not recognized; DreamlandRecords ℗ and © for all (the album's credits name them); RR GEMS Records distributed held on Skip
+       ("Vinyl LP"); its line among those left out with "＋ To the dashboard" – a click: the row on the release, the line "✓ in the dashboard".
+       "Muriel" an entry of its own (the heading not part of the name): bowed bass → double bass credited "bowed bass" (W010), "Tibetian Bells" → bell
+       credited "Tibetan bells" (W011); the question "“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup?" – "Join with
+       Muriel Grossmann": one entry Muriel Grossmann with all six instruments.
+    B) 12" Vinyl: RR GEMS Records distributed at once, no line left out.
+    C) The text of an edition of "Âmes Bleues" (Carton Records): "12\" black vinyl | Âmes Bleues" left out as the edition, "comes with a two-sided
+       insert with lyrics & illustrations" as about the package; Florence Giroud's illustration ("drawings") and liner notes ("texts", S708) held with
+       "Take" for the digital release.
+    D) S707 – S709 off: the line of the edition not recognized, an entry "Drone Orchestra. Muriel" (as until 3.270.0)."""
+    ALBUM = 'https://testband.bandcamp.com/album/first-meditations'
+    CREDITS = ('Muriel Grossmann - Tenor Saxophone\nRadomir Milojkovic - Guitar\n\nDrone Orchestra. Muriel - Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura\n\n'
+               '℗ & © 2026 DreamlandRecords')
+    PKG = [{'type_name': 'Vinyl LP', 'title': 'Vinyl LP', 'description': 'Released by DreamlandRecords & Distributed by RR GEMS Records ©'}]
+    TITLES = ['Love', 'Compassion', 'Joy', 'Consequences', 'Serenity', 'Consequences alt take 3', 'Consequences alt take 6']
+    AMES = ('12" black vinyl | Âmes Bleues\n Record/Vinyl + Digital Album\n\nlimited edition of 500 vinyls\n'
+            'comes with a two-sided insert with lyrics & illustrations | drawings & texts by Florence Giroud\n')
+    LINE = 'Released by DreamlandRecords & Distributed by RR GEMS Records ©'
+    GROUPS = """Object.fromEntries([...window.__S.artists.values()].filter(a => window.__S.rows.some(r => r.artistKey === a.key)).map(a => [a.name,
+      window.__S.rows.filter(r => r.artistKey === a.key).map(r => [r.raw, r.level, r.primaryText || '', r.roleCredit || r.credit || '', r.pkgAsk || ''])]))"""
+    IGN = "[...document.querySelectorAll('.dci-ignored li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /dashboard/.test(t))"
+    NEW = ['tenor saxophone', 'harmonium', 'tambura', 'bell', 'double bass']
+    for k, n in enumerate(NEW):
+        H.attr(9620 + k, n, 14, 14)
+    results = []
+
+    def act(pg):
+        g0, ign0 = pg.evaluate(GROUPS), pg.evaluate(IGN)
+        fnl = pg.evaluate("[...document.querySelectorAll('[data-el=fnlineup]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())")
+        pg.evaluate("document.querySelector('[data-el=ign-take]').click()")
+        pg.wait_for_timeout(600)
+        g1, ign1 = pg.evaluate(GROUPS), pg.evaluate(IGN)
+        pg.click('[data-el=fnlineup] [data-act=fnl-join]')
+        pg.wait_for_timeout(800)
+        return {'g0': g0, 'ign0': ign0, 'fnl': fnl, 'g1': g1, 'ign1': ign1, 'g2': pg.evaluate(GROUPS)}
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, ALBUM, CREDITS, packages=PKG, titles=TITLES, act=act)
+            a = o['act']
+            print('A)', o['unrec'], '\n  ', a['g0'], '\n   Liste:', a['ign0'], '| Frage:', a['fnl'], '\n   ＋:', a['g1'].get('RR GEMS Records'), a['ign1'])
+            print('   vereint:', a['g2'].get('Muriel Grossmann'), 'Muriel' in a['g2'], o['errs'])
+            mu = {r[0]: r for r in a['g0'].get('Muriel', [])}
+            results.append(o['unrec'] == [] and [r[1] for r in a['g0'].get('DreamlandRecords', [])] == ['release', 'release']
+                           and a['g0'].get('RR GEMS Records') == [['Distributed By', 'skip', '', '', 'Vinyl LP']]
+                           and len(a['ign0']) == 1 and a['ign0'][0].startswith(LINE) and a['ign0'][0].endswith('＋ To the dashboard')
+                           and mu.get('Bowed Bass', [''] * 4)[2:4] == ['double bass', 'bowed bass'] and mu.get('Tibetian Bells', [''] * 4)[2:4] == ['bell', 'Tibetan bells']
+                           and a['fnl'] == ['“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup? Join with Muriel Grossmann No']
+                           and a['g1'].get('RR GEMS Records', [['', '']])[0][1] == 'release' and len(a['ign1']) == 1 and a['ign1'][0].endswith('✓ in the dashboard')
+                           and 'Muriel' not in a['g2'] and len(a['g2'].get('Muriel Grossmann', [])) == 6 and not o['errs'])
+            b = bc3222(p, ALBUM, CREDITS, packages=PKG, titles=TITLES, media_format='12" Vinyl', act=lambda pg: {'g': pg.evaluate(GROUPS), 'ign': pg.evaluate(IGN)})
+            print('B)', b['act']['g'].get('RR GEMS Records'), b['act']['ign'], b['ign'])
+            results.append(b['act']['g'].get('RR GEMS Records', [['', '']])[0][1] == 'release' and b['act']['ign'] == [] and not [x for x in b['ign'] if x[1] == 'medium'] and not b['errs'])
+            c = bc3222(p, ALBUM, 'Jane Doe - piano', packages=[{'type_name': 'Vinyl LP', 'title': '12" black vinyl', 'description': AMES}], titles=TITLES,
+                       act=lambda pg: {'g': pg.evaluate(GROUPS)})
+            fg = c['act']['g'].get('Florence Giroud', [])
+            print('C)', c['ign'], c['unrec'], fg)
+            results.append(['Vinyl LP: 12" black vinyl | Âmes Bleues', 'edition'] in c['ign'] and ['Vinyl LP: comes with a two-sided insert with lyrics & illustrations', 'package'] in c['ign']
+                           and c['unrec'] == [] and len(fg) == 2 and all(r[1] == 'skip' and r[4] == 'Vinyl LP' for r in fg) and not c['errs'])
+            d = bc3222(p, ALBUM, CREDITS, packages=PKG, titles=TITLES, off=['S707', 'S708', 'S709'], act=lambda pg: {'g': pg.evaluate(GROUPS)})
+            print('D) aus:', d['unrec'], list(d['act']['g']))
+            results.append(any(u.endswith(LINE) for u in d['unrec']) and 'Drone Orchestra. Muriel' in d['act']['g'] and not d['errs'])
+    finally:
+        for k in range(len(NEW)):
+            H.ATTRS.pop(9620 + k, None)
+        H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
