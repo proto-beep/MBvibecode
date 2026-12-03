@@ -4631,4 +4631,108 @@ def case_asklook3269():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_asklook3270():
+    """Credits Importer 3.270.0 (D4 part 3, rule S706): the dialogs "Choose media" and "Several linked releases" and the bars of the dashboard.
+    A) Two media: the dialog with the head of the questions – a disc in its chip, the title, the sentence below it –, "OK" filled (purple),
+       "Cancel" quiet; the list of media stays.
+    B) "Delete stored import …": the bar stays a bar ("Delete the stored import …?" bold), "Delete" red with "This cannot be undone.", "Cancel"
+       quiet; "↻ Repeat import": its button filled, "Cancel" quiet.
+    C) The question of the works (3 tracks without a work and more – the setting at 3): "Look up works" filled, "Not now" quiet.
+    D) A release linked to three Discogs releases (as case links of t_sources.py; S591 off): the dialog with a link in its chip, "Import" filled.
+    E) S706 off: the head and the buttons as before (no chip, "OK" small)."""
+    HEAD = """(sel) => { const d = document.querySelector(sel); if (!d || d.hidden) return null; const h = d.querySelector('.dci-sub-head');
+      const ok = d.querySelector('[data-mact=ok], [data-lact=ok]'); const no = d.querySelector('[data-mact=cancel], [data-lact=cancel]');
+      return { chip: !!h.querySelector('.dci-dgask-key svg'), title: h.querySelector('h3').textContent.trim(), first: (d.querySelector('.dci-media-body p') || {}).textContent || '',
+        ok: [ok.className, getComputedStyle(ok).backgroundColor], no: no.className, list: d.querySelectorAll('.dci-media-btn, .dci-link-opt').length }; }"""
+    BTN = """(sel) => { const b = document.querySelector(sel); return b ? [b.className, getComputedStyle(b).backgroundColor, b.textContent.trim()] : null; }"""
+    PURPLE, RED = 'rgb(75, 69, 133)', 'rgb(179, 38, 30)'
+    results = []
+    media0 = H.MEDIA
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            for off in (False, True):
+                H.RULES_OFF = ['S706'] if off else []
+                H.MEDIA = [2, 2]
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg, media=False)
+                pg.wait_for_selector('[data-el=media] [data-mact=ok]', timeout=30000)
+                a = pg.evaluate(HEAD, '[data-el=media]')
+                if off:
+                    print('E) aus:', a)
+                    results.append(bool(a) and not a['chip'] and a['ok'][0] == 'dci-small' and a['no'] == 'dci-textbtn' and a['list'] == 2)
+                    ctx.close()
+                    continue
+                print('A)', a)
+                results.append(bool(a) and a['chip'] and a['title'] and a['first'] and a['ok'] == ['dci-dgask-main', PURPLE] and a['no'] == 'dci-dgask-quiet' and a['list'] == 2)
+                H.answer_media(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+                pg.wait_for_timeout(600)
+                # B) the bars
+                H.src_menu(pg, 'forget-open')
+                b1 = [pg.evaluate(BTN, '[data-act=forget-do]'), pg.evaluate(BTN, '[data-act=forget-cancel]'),
+                      pg.evaluate("(document.querySelector('.dci-forget .dci-ask2-undo') || {}).textContent || ''"), pg.evaluate("(document.querySelector('.dci-forget strong') || {}).textContent || ''")]
+                pg.click('[data-act=forget-cancel]')
+                pg.wait_for_timeout(300)
+                pg.click('[data-act=repeat-open]')
+                pg.wait_for_timeout(300)
+                b2 = [pg.evaluate(BTN, '[data-act=repeat-do]'), pg.evaluate(BTN, '[data-act=repeat-cancel]')]
+                pg.click('[data-act=repeat-cancel]')
+                pg.wait_for_timeout(300)
+                print('B) Löschen:', b1, '| Wiederholen:', b2, '| Fehler:', errs)
+                results.append(b1[0][0] == 'dci-dgask-main dci-ask2-red' and b1[0][1] == RED and b1[1][0] == 'dci-dgask-quiet' and b1[2] == 'This cannot be undone.'
+                               and b1[3].startswith('Delete the stored import') and b2[0][0] == 'dci-dgask-main' and b2[0][1] == PURPLE and b2[1][0] == 'dci-dgask-quiet' and not errs)
+                ctx.close()
+            # C) the question of the works
+            H.RULES_OFF = []
+            H.MEDIA = media0
+            ctx = H.new_context(b)
+            ctx.add_init_script("localStorage.setItem('dci-aw-ask', '3');")
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            pg.click('#dci-open')
+            ok = H.wait_ok(pg, "!!document.querySelector('[data-el=works-ask]')", 60)
+            c = [pg.evaluate(BTN, '[data-el=works-ask] [data-act=mx-lookups][data-on="1"]'), pg.evaluate(BTN, '[data-el=works-ask] [data-act=mx-lookups][data-on="0"]')]
+            print('C)', ok, c, '| Fehler:', errs)
+            results.append(ok and c[0][0] == 'dci-dgask-main' and c[0][1] == PURPLE and c[1][0] == 'dci-dgask-quiet' and not errs)
+            ctx.close()
+            # D) two linked Discogs releases
+            # (as case links of t_sources.py: the dialog when the script does not take one itself)
+            dg = H.discogs_release()
+            more = dict(dg, id=1240, title='Testalbum (deluxe)')
+            more['extraartists'] = dg['extraartists'] + [{'name': 'Keys Guy', 'anv': '', 'role': 'Piano', 'tracks': '', 'id': 3003, 'join': ''}]
+            H.DG_API['/releases/1240'] = more
+            H.DG_API['/releases/999'] = None
+            orig_ws = H.ws_release
+
+            def ws(full=False):
+                d = orig_ws(full)
+                d['relations'] += [{'target-type': 'url', 'type': 'discogs', 'url': {'resource': 'https://www.discogs.com/release/1240'}},
+                                   {'target-type': 'url', 'type': 'discogs', 'url': {'resource': 'https://www.discogs.com/release/999'}}]
+                return d
+            H.ws_release = ws
+            H.RULES_OFF = ['S591']  # (the dialog that compares them; on: the one with the most relationships taken)
+            try:
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                pg.click('#dci-open')
+                pg.wait_for_selector('[data-el=links]:not([hidden])', timeout=20000)
+                d = pg.evaluate(HEAD, '[data-el=links]')
+                print('D)', d)
+                results.append(bool(d) and d['chip'] and '3 Discogs releases' in d['title'] and d['ok'] == ['dci-dgask-main', PURPLE] and d['no'] == 'dci-dgask-quiet' and d['list'] == 3)
+                ctx.close()
+            finally:
+                H.ws_release = orig_ws
+                H.DG_API.pop('/releases/1240', None)
+                H.DG_API.pop('/releases/999', None)
+        finally:
+            H.RULES_OFF = []
+            H.MEDIA = media0
+        b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

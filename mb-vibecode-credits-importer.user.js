@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.269.0
+// @version      3.270.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.269.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.269.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.270.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.270.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.269.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.270.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -6715,6 +6715,7 @@
     { id: 'S703', where: 'syncSite, syncStatusHtml (asleep), syncLastText, onFromDiscogs (found asleep), CSS (.dci-sync-badge[data-state=asleep])', note: 'Companion (3.267.0 with Companion 1.29.0; collected item Z-TABSLEEP): a Discogs (Bandcamp, YouTube, Wikipedia) tab the browser froze to save memory (Chrome, Edge, Opera, Brave say so before) is "asleep", not closed: the head says "Discogs tab asleep" with a grey half moon, its tooltip how to wake it (a click on that tab); ↻ and "Load the release there" are not offered (a tab asleep takes no command), "open in background" is; a jump says "Discogs tab asleep" instead of nothing. It counts as asleep for ten minutes at most (as a tab in the background). Firefox says nothing of it: closed, as before. Switched off: no tab, as with Companion 1.28.0' },
     { id: 'S704', where: 'logoSvg, renderLauncher (#dci-open), renderControls (.dci-pb-logo), showReleaseGap, initReleaseEditorHook (#dci-enter-import), initHarmonyHook', note: 'Appearance (3.267.0; collected item Z-LOGOMB; S700): the logos on the pages of MusicBrainz and Harmony too – the importer\'s before "Import credits …" and the companion\'s before its status in the bar of the relationship editor, the importer\'s at the start of the line of the release page ("Discogs has … credits …"), in "Enter edit & import credits" of the release editor and at "Edit relationships with Credits Importer" on Harmony (instead of Harmony\'s own sign). Switched off: none there (the dashboard keeps them, S700) – except on Harmony, another site, which does not know the switches of MusicBrainz' },
     { id: 'S705', where: 'askBox, askConfirm, askDialog, askDup, ASK_ICONS, CSS (.dci-ask2)', note: 'Dashboard (3.268.0 – 3.270.0; D4): the questions of the dashboard in the look of the Discogs question (S699) – a symbol in a round chip (a key: an access; two joined: entries joined; a bin: deleted; ↺: reset; ⚠: work lost, or a step to think twice about; ?: a plain question, nothing lost either way), the title, its sentence, one answer filled and the others quiet; where something is deleted or reset the filled answer is red ("Delete", "Reset" …) and "This cannot be undone." says so where it is so. The questions the browser asked until 3.267.0 (its grey window) are asked in the dashboard (3.268.0: deleting and resetting; 3.269.0: the others – ⚠ in red: discarding the selection, choosing the media again, starting the cover-art window over, replacing the import with its text ("＋ Add as a source" an answer of its own); ⚠: a new work though MusicBrainz has one of the same title, another kind for a linked entry (the choice shows the old kind until the answer); ?: the rows of a date changed too, the tracks waiting for works marked as new works); Esc or a click beside one: the last answer (cancel). A question from a window of the script outside the dashboard (the rules as a window) or with the dashboard closed: the browser\'s, as before. Switched off: the browser\'s questions and the old look' },
+    { id: 'S706', where: 'askHead, chooseMedia, chooseLink, repeatAskHtml, renderSource (the bar of "Delete stored import"), renderMatrix (data-el=works-ask), ASK_ICONS (disc, link)', note: 'Dashboard (3.270.0; D4 part 3, S705): the dialogs "Choose media" and "Several linked releases" with the head of the questions – a symbol in a round chip (a disc; a link), the title, the sentence below it – and their answers in that look ("OK" filled, "Cancel" quiet); their lists stay. The bars "↻ Repeat the import?", "Delete the stored import of this release?" and "Look up works for n tracks …?" stay bars with their buttons in that look – "Delete" red, with "This cannot be undone." (what is stored of this release is gone; the rows of the dashboard stay). Switched off: the old heads and buttons' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -32918,7 +32919,7 @@
     const counts = links.map(() => null);
     el.innerHTML = `
       <div class="dci-sub-panel dci-media-panel" role="dialog" aria-modal="true" aria-labelledby="dci-links-title">
-        <header class="dci-sub-head"><h3 id="dci-links-title">${esc(tr('links.title', { n: links.length, src: source.name }))}</h3></header>
+        ${askHead('link', 'dci-links-title', tr('links.title', { n: links.length, src: source.name }))}
         <div class="dci-media-body">
           <p>${esc(tr('links.intro'))}${source === BANDCAMP ? ` ${esc(tr('links.introBc'))}` : ''}</p>
           <div class="dci-link-list" role="radiogroup" aria-labelledby="dci-links-title">
@@ -32933,8 +32934,8 @@
           <label class="dci-check"><input type="checkbox" data-lf="remember" checked> ${esc(tr('links.remember'))}</label>
         </div>
         <footer class="dci-media-foot">
-          <button type="button" class="dci-small" data-lact="ok">${esc(tr('links.ok'))}</button>
-          <button type="button" class="dci-textbtn" data-lact="cancel">${esc(tr('common.cancel'))}</button>
+          <button type="button" class="${ask2Btn('main', 'dci-small')}" data-lact="ok">${esc(tr('links.ok'))}</button>
+          <button type="button" class="${ask2Btn('quiet', 'dci-textbtn')}" data-lact="cancel">${esc(tr('common.cancel'))}</button>
         </footer>
       </div>`;
     const row = (i) => el.querySelector(`[data-li="${i}"]`);
@@ -34897,7 +34898,7 @@
     const el = $('media');
     el.innerHTML = `
       <div class="dci-sub-panel dci-media-panel" role="dialog" aria-modal="true" aria-labelledby="dci-media-title">
-        <header class="dci-sub-head"><h3 id="dci-media-title">${esc(tr('media.title'))}</h3></header>
+        ${askHead('disc', 'dci-media-title', tr('media.title'))}
         <div class="dci-media-body">
           <p>${esc(tr('media.intro', { n: media.length + empty.length }))}</p>
           ${empty.length ? `<p class="dci-sub" data-mel="empty">${esc(tr('media.empty', { n: empty.length, list: formatMediaList(empty) }))}</p>` : ''}
@@ -34921,8 +34922,8 @@
         </div>
         <footer class="dci-media-foot">
           <span class="dci-sub" data-mel="sum"></span>
-          <button type="button" class="dci-small" data-mact="ok">${esc(tr('media.ok'))}</button>
-          <button type="button" class="dci-textbtn" data-mact="cancel">${esc(tr('common.cancel'))}</button>
+          <button type="button" class="${ask2Btn('main', 'dci-small')}" data-mact="ok">${esc(tr('media.ok'))}</button>
+          <button type="button" class="${ask2Btn('quiet', 'dci-textbtn')}" data-mact="cancel">${esc(tr('common.cancel'))}</button>
         </footer>
       </div>`;
     const input = el.querySelector('[data-mf="text"]');
@@ -40152,8 +40153,8 @@
     if (!panels) return;
     panels.innerHTML = `${S.repeatOpen && rel ? repeatAskHtml() : ''}${S.forgetOpen ? `<div class="dci-forget" role="group" aria-label="${esc(tr('forget.ask'))}"><strong>${esc(tr('forget.ask'))}</strong>
         <p class="dci-sub">${esc(tr('forget.what'))}</p><p class="dci-sub">${esc(tr('forget.keeps'))}</p>
-        <div class="dci-mbdate-tools"><button type="button" class="dci-small" data-act="forget-do">${esc(tr('forget.do'))}</button>
-          <button type="button" class="dci-textbtn" data-act="forget-cancel">${esc(tr('common.cancel'))}</button></div></div>` : ''}
+        ${ruleOn('S706') ? `<p class="dci-ask2-undo">${esc(tr('ask.undo'))}</p>` : ''}<div class="dci-mbdate-tools"><button type="button" class="${ask2Btn('red', 'dci-small')}" data-act="forget-do">${esc(tr('forget.do'))}</button>
+          <button type="button" class="${ask2Btn('quiet', 'dci-textbtn')}" data-act="forget-cancel">${esc(tr('common.cancel'))}</button></div></div>` : ''}
       ${S.srcOrderOpen ? sourceOrderHtml() : ''}${S.bcOpen ? bandcampSettingsHtml() : ''}
       ${suppOpen ? suppBarHtml() : ''}${festHtml}${liveHeadHtml()}${labelHintHtml(rel)}${wikiLangsHtml(rel)}${playsHtml()}${dgLineupHtml()}${rmdAskHtml()}${lcNoteHtml()}${unrecHtml}${ignHtml}${textForm}`;
     panels.hidden = !panels.textContent.trim() && !panels.querySelector('input, textarea, button');
@@ -40175,8 +40176,8 @@
       <div class="dci-repeat-h"><span aria-hidden="true">↻</span> <strong>${esc(tr('repeat.ask'))}</strong></div>
       <p class="dci-repeat-what">${esc(tr('repeat.what'))} <strong>${esc(tr('repeat.whatRules'))}</strong></p>
       <div class="dci-repeat-cards" role="radiogroup" aria-label="${esc(tr('repeat.ask'))}">${card('keep', keep)}${card('fresh', !keep)}</div>
-      <div class="dci-repeat-tools"><button type="button" class="dci-repeat-go" data-act="repeat-do">${esc(tr(keep ? 'repeat.doKeep' : 'repeat.doFresh'))}</button>
-        <button type="button" class="dci-small" data-act="repeat-cancel">${esc(tr('common.cancel'))}</button>
+      <div class="dci-repeat-tools"><button type="button" class="${ask2Btn('main', 'dci-repeat-go')}" data-act="repeat-do">${esc(tr(keep ? 'repeat.doKeep' : 'repeat.doFresh'))}</button>
+        <button type="button" class="${ask2Btn('quiet', 'dci-small')}" data-act="repeat-cancel">${esc(tr('common.cancel'))}</button>
         <span class="dci-sub dci-repeat-keys">${esc(tr('repeat.keys'))}</span></div></div>`;
   }
 
@@ -60336,8 +60337,8 @@
       ${skipped ? `<p class="dci-sub">${esc(tr('matrix.skippedHint'))}</p>` : ''}
       ${!skipped && S.worksLookups === 'ask' ? `<div class="dci-mx-ask" data-el="works-ask"><strong title="${esc(tr('matrix.askCountTitle'))}">${esc(tr('matrix.askLookups', { n: tracksWithoutWork().length }))}</strong>
         <span class="dci-sub">${esc(tr('matrix.askTime', { min: worksLookupMinutes() }))}</span>
-        <button type="button" class="dci-primary" data-act="mx-lookups" data-on="1">${esc(tr('matrix.lookupsYes'))}</button>
-        <button type="button" data-act="mx-lookups" data-on="0">${esc(tr('matrix.lookupsNo'))}</button></div>` : ''}
+        <button type="button" class="${ask2Btn('main', 'dci-primary')}" data-act="mx-lookups" data-on="1">${esc(tr('matrix.lookupsYes'))}</button>
+        <button type="button" class="${ask2Btn('quiet', '')}" data-act="mx-lookups" data-on="0">${esc(tr('matrix.lookupsNo'))}</button></div>` : ''}
       ${!skipped && S.worksLookups === 'no' && tracksWithoutWork().length ? `<p class="dci-sub" data-el="works-lookups-off">${esc(tr('matrix.lookupsOff'))}
         <button type="button" class="dci-textbtn" data-act="mx-lookups" data-on="1">${esc(tr('matrix.lookupsNow'))}</button></p>` : ''}
       ${!skipped && !folded ? dupAskHtml() : ''}
@@ -62764,6 +62765,9 @@
     trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h16"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/></svg>',
     reset: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v5h5"/></svg>',
     warn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5l9 16.5H3z"/><path d="M12 10v4.5"/><path d="M12 17.6v.01"/></svg>',
+    // ([Z-ASKLOOK] 3.270.0, S706) a disc (the media of a release), a link (the linked releases of a source)
+    disc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13.5a4.5 4.5 0 0 0 6.4.4l2.8-2.8a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10.5a4.5 4.5 0 0 0-6.4-.4l-2.8 2.8a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg>',
     // ([Z-ASKLOOK] 3.269.0) a plain question (nothing lost either way)
     ask: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4"/><path d="M12 17.4v.01"/></svg>',
   };
@@ -62796,6 +62800,17 @@
     const p = askBox({ icon, title: title || parts[0], lines: title ? parts.filter((x) => x !== title) : parts.slice(1), main: { v: 'yes', label: yes }, cancel: no, danger, undo, msg: text, from });
     return p ? p.then((v) => v === 'yes') : Promise.resolve(confirm(text));
   }
+
+  /**
+   * [Z-ASKLOOK] (3.270.0, S706) The head of a dialog of the dashboard in the look of its questions – the symbol in its chip, the title (its
+   * id for aria-labelledby) – or, the rule off, the head as before 3.270.0. `ask2Btn`: the class of an answer – the filled one, a red one, a
+   * quiet one – or the old one.
+   */
+  function askHead(icon, id, title) {
+    if (!ruleOn('S706')) return `<header class="dci-sub-head"><h3 id="${id}">${esc(title)}</h3></header>`;
+    return `<header class="dci-sub-head dci-ask2-head"><div class="dci-dgask-head"><span class="dci-dgask-key">${ASK_ICONS[icon] || ASK_ICONS.ask}</span><h3 id="${id}">${esc(title)}</h3></div></header>`;
+  }
+  const ask2Btn = (kind, old) => (!ruleOn('S706') ? old : kind === 'red' ? 'dci-dgask-main dci-ask2-red' : kind === 'main' ? 'dci-dgask-main' : 'dci-dgask-quiet');
 
   /** [Z-ASKLOOK] (3.269.0, S705) A work of the same title in MusicBrainz: "Create a new work anyway?" (none: yes at once). */
   const askDup = (same) => (!same.length ? Promise.resolve(true)
@@ -75715,6 +75730,11 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-overlay .dci-dgask-main.dci-ask2-red { background: #b3261e; color: #fff; }
       #dci-overlay .dci-dgask-main.dci-ask2-red:hover { background: #8f1f18; }
       #dci-overlay .dci-ask2-undo { margin-top: calc(var(--u, 1px) * 6); color: #b3261e; font-weight: 600; }
+      /* [Z-ASKLOOK] (3.270.0, S706) the head of the dialogs "Choose media" and "Several linked releases"; the buttons of the bars */
+      #dci-overlay .dci-sub-head.dci-ask2-head { padding: calc(var(--u, 1px) * 14) calc(var(--u, 1px) * 18) calc(var(--u, 1px) * 10); border-bottom: 0; }
+      #dci-overlay .dci-ask2-head .dci-dgask-head h3 { margin: 0; }
+      #dci-overlay .dci-forget .dci-ask2-undo { margin: calc(var(--u, 1px) * 4) 0; }
+      #dci-overlay .dci-mx-ask .dci-dgask-main, #dci-overlay .dci-mx-ask .dci-dgask-quiet { min-height: calc(var(--u, 1px) * 32); }
       #dci-overlay .dci-ask2 #dci-ask-text p + p { margin-top: calc(var(--u, 1px) * 6); }
       .dci-join-undo { white-space: nowrap; }
       #dci-overlay.dci-dm-drag-entry section.dci-group.dci-dm-over { outline: 2px dashed var(--purple); outline-offset: 2px; }

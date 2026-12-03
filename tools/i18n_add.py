@@ -3,11 +3,13 @@
 Usage: python3 i18n_add.py <anchor key> <json file {lang: {key: text}}>
 New keys go after the anchor key of each language; existing keys are replaced in place.
 From Credits Importer 3.27.1 a file with English only is enough: the other languages show the English text until the
-next translation round (the case i18n of smoke/t_static.py lists what is not translated yet). Watch out: a key that exists is replaced.
+next translation round (the case i18n of smoke/t_static.py lists what is not translated yet). Watch out: a key that exists is replaced –
+[3.270.0] the keys replaced are listed; with NEW_ONLY=1 nothing is written when one would be.
 [3.34.0] German, Spanish and French are in mb-vibecode-credits-importer-languages.json (one text a line); English, the base of
 the keys, stays in the script (const I18N = { en: { … } }).
 """
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -61,13 +63,23 @@ def apply(anchor, texts):
     a, b = en_block(s)
     body = s[a:b]
     add = []
+    replaced = []
     for k, v in texts['en'].items():
         line = f'      {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)},'
         pat = re.compile(r'^      ' + re.escape(json.dumps(k, ensure_ascii=False)) + r': .*,$', re.M)
-        if pat.search(body):
+        found = pat.search(body)
+        if found:
+            if found.group(0) != line:
+                replaced.append(k)
             body = pat.sub(lambda m: line, body, count=1)
         else:
             add.append(line)
+    # [3.270.0] a key that is there already is replaced – said aloud, so that a text used elsewhere is not lost unseen (3.268.0 and
+    # 3.269.0 gave four tooltips the titles of new questions: "settings.rememberTitle", "ocr.restartTitle" …). NEW_ONLY=1 stops then.
+    if replaced:
+        print('replaced existing keys (their old texts are gone):', ', '.join(replaced))
+        if os.environ.get('NEW_ONLY') == '1':
+            raise SystemExit('NEW_ONLY=1: nothing written')
     if add:
         al = re.search(r'^      ' + re.escape(json.dumps(anchor, ensure_ascii=False)) + r': .*,$', body, re.M)
         if not al:
