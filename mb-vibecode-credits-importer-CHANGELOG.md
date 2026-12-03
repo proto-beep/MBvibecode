@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-03 | 3.271.0 – 3.272.0 | – |
+| 2026-12-03 | 3.271.0 – 3.273.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
@@ -179,6 +179,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-03
+
+### Import 3.273.0
+
+- **The artwork of other issues** (rule S714; Z-OTHERISSUES): in "Text from cover art" the images of the other issues of the release group with the same tracks per medium (the most images first) and of the Discogs releases they link to – never ticked, marked, with the warning; read on their own, only as suggestions: "From the artwork of …" with "Take" per line, "Take all" and parts struck out by a click; track numbers carried over by the titles, a track this release has not: the line cannot be taken.
+- **Tooltips of their own on MusicBrainz and Harmony** (rule S715; D5): the script's bar, start button, the line of the release page, "Enter edit & import credits", the Harmony link – after the delay of ⚙ Appearance; MusicBrainz's own stay the browser's.
+- **Questions over the script's windows** (rule S716; D5): rules, text from cover art and log ask in the look of the dashboard's questions instead of the browser's.
+- **Symbols in the question bars** (rule S717; D5): ↻ "Repeat the import?", the bin "Delete the stored import?", ? "Look up works?".
+- **Settings that hold on Harmony too** (rule S718; D5): the language, the delay of the tooltips and the switches of the rules also in the userscript manager's storage – Harmony's link in the language chosen, its logo only while S704 is on; "(also on Harmony)" in ⚙ Settings.
+- **Hammond organs** (rule S719; Z-HAMMOND): every Hammond organ is MusicBrainz's "Hammond organ" – "Hammond B3 Organ", "Hammond B-3 organ", "Hammond C3", "Organ [Hammond B3]" credited as written when they name a model, "Hammond Organ" and "Hammond" without a credit; its other details as before ("[Additional]" ticks the box). Until 3.272.0 a Hammond with a model became an organ.
+- **Tests:** t_coverart.py otherissues3273, winask3273; t_start.py mbtips3273, globalset3273 (logomb3267 adapted: Harmony follows S704 now); t_ui_head.py barico3273; t_sources_bandcamp.py hammond3273 (grossmann3219: S719 off with the rules of 3.219.0); t_notes_companies.py texts3215 adapted to S708 ("texts" are liner notes); harness: other releases (OTHER_RELEASES, OTHER_ART), the questions over windows answered as the browser's, the manager's settings emptied for each new context.
 
 ### Import 3.272.0
 

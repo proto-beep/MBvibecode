@@ -1806,7 +1806,8 @@ def case_logomb3267():
     B) The release page: the importer's logo at the start of the line "Discogs: about N relationships …".
     C) The release editor: the logo in "Enter edit & import credits" (its text as before).
     D) Harmony: "Edit relationships with Credits Importer" with the importer's logo instead of Harmony's sign.
-    E) S704 off: no logo on the pages of MusicBrainz (Harmony, another site, does not know the switch: its logo stays)."""
+    E) S704 off: no logo on the pages of MusicBrainz. ([Z-GLOBALSET] 3.273.0, S718) Nor on Harmony: it knows the switches of MusicBrainz now
+       (until 3.272.0 its logo stayed)."""
     REL = H.REL
     HARMONY = 'https://harmony.pulsewidth.org.uk/release/actions'
     FILL = "(sel) => { const s = document.querySelector(sel + ' svg.dci-logo-ext'); return s ? s.querySelector('rect').getAttribute('fill') : null; }"
@@ -1817,6 +1818,8 @@ def case_logomb3267():
             H.RULES_OFF = off
             try:
                 ctx = H.new_context(b)
+                # ([3.273.0] Z-GLOBALSET, S718) the manager's storage on every page (Harmony reads the switches of MusicBrainz there)
+                ctx.add_init_script(H.GM_SHIM)
                 # A)
                 pg, errs = H.open_mb_edit(ctx, companion=True)
                 pg.wait_for_selector('#dci-open', timeout=20000)
@@ -1845,8 +1848,90 @@ def case_logomb3267():
                 results.append(a == ['#4b4585', 'Import credits …', '#eb743b'] and bb[0] == '#4b4585' and bb[1].startswith('Discogs') and c[0] == '#4b4585'
                                and c[1] == 'Enter edit & import credits' and d[0] == '#4b4585' and not d[1] and d[2] == 'Edit relationships with Credits Importer' and not errs_all)
             else:
-                # (Harmony is another site: it does not know the switches of MusicBrainz – its logo stays)
-                results.append(a == [None, 'Import credits …', None] and bb[0] is None and c[0] is None and d[0] == '#4b4585' and not errs_all)
+                # ([Z-GLOBALSET] 3.273.0, S718) Harmony knows the switches of MusicBrainz: Harmony's sign of an edit
+                results.append(a == [None, 'Import credits …', None] and bb[0] is None and c[0] is None and d[0] is None and d[1] and not errs_all)
+            ctx.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_mbtips3273():
+    """Credits Importer 3.273.0 (collected item D5; rule S715): the marks of the script on the pages of MusicBrainz a tooltip of their own.
+    A) The relationship editor: the pointer on "Import credits …": after the delay (0.4 s) the tooltip "Ctrl+Shift+I …" below it, the button
+       without its title (its text its description); Esc closes it. The tooltips of MusicBrainz's own elements stay the browser's.
+    B) "Browser's" (⚙ Appearance): the title stays, no tooltip of its own.
+    C) S715 off: the same."""
+    TIP = "(() => { const t = document.getElementById('dci-pagetip'); return t && !t.hidden ? t.textContent : ''; })()"
+    results = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        tip0 = H.TIP_DELAY
+        for mode in ('on', 'native', 'off'):
+            H.RULES_OFF = ['S715'] if mode == 'off' else []
+            # (the cases run with the browser's tooltips: here the default delay, 0.4 s)
+            H.TIP_DELAY = 'native' if mode == 'native' else None
+            try:
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+            finally:
+                H.RULES_OFF = []
+                H.TIP_DELAY = tip0
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            pg.evaluate("document.querySelector('#content').setAttribute('title', 'MusicBrainz own')")
+            title0 = pg.evaluate("document.getElementById('dci-open').title")
+            pg.hover('#dci-open')
+            pg.wait_for_timeout(150)
+            early = pg.evaluate(TIP)
+            pg.wait_for_timeout(600)
+            a = [early, pg.evaluate(TIP), pg.evaluate("document.getElementById('dci-open').getAttribute('title')"), pg.evaluate("document.getElementById('dci-open').getAttribute('aria-description')")]
+            pg.keyboard.press('Escape')
+            pg.wait_for_timeout(100)
+            a.append(pg.evaluate(TIP))
+            pg.hover('h1')
+            pg.wait_for_timeout(700)
+            a.append(pg.evaluate("[document.querySelector('#content').getAttribute('title'), (document.getElementById('dci-pagetip') || {}).hidden !== false]"))
+            print(mode, a, errs)
+            if mode == 'on':
+                results.append(bool(title0) and a[0] == '' and a[1] == title0 and a[2] is None and a[3] == title0 and a[4] == '' and a[5] == ['MusicBrainz own', True] and not errs)
+            else:
+                results.append(a[1] == '' and a[2] == title0 and not errs)
+            ctx.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_globalset3273():
+    """Credits Importer 3.273.0 (collected item D5; rule S718): the language, the delay of the tooltips and the switches of the rules hold on Harmony
+    too (kept in the manager's storage as well).
+    A) MusicBrainz in German, S704 off, delay 0: Harmony's link in German ("Beziehungen mit dem Credits Importer bearbeiten"), Harmony's sign (no logo);
+       its tooltip of its own at once (S715) with the German title.
+    B) S718 off: Harmony as before – English, the logo, the browser's tooltip."""
+    REL = H.REL
+    HARMONY = 'https://harmony.pulsewidth.org.uk/release/actions'
+    results = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        for mode in ('on', 'off'):
+            H.RULES_OFF = ['S704'] + (['S718'] if mode == 'off' else [])
+            try:
+                ctx = H.new_context(b)
+                ctx.add_init_script(H.GM_SHIM)
+                ctx.add_init_script("if (/musicbrainz\\.org$/.test(location.hostname)) { localStorage.setItem('dci-lang', JSON.stringify('de')); localStorage.setItem('dci-tip-delay', JSON.stringify('0')); }")
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                ph, errs2 = H.open_mb_any(ctx, f'{HARMONY}?bandcamp=testband%2Ftestalbum&release_mbid={REL}')
+                ph.wait_for_selector('#dci-harmony', timeout=15000)
+            finally:
+                H.RULES_OFF = []
+            d = [ph.evaluate("document.querySelector('#dci-harmony a').textContent"), ph.evaluate("!!document.querySelector('#dci-harmony svg.dci-logo-ext')"),
+                 ph.evaluate("document.querySelector('#dci-harmony a').getAttribute('title') || ''")]
+            ph.hover('#dci-harmony a')
+            ph.wait_for_timeout(300)
+            d.append(ph.evaluate("(() => { const t = document.getElementById('dci-pagetip'); return t && !t.hidden ? t.textContent : ''; })()"))
+            errs_all = [e for e in errs + errs2 if 'Synchronous XHR in page dismissal' not in e]
+            print(mode, d, errs_all)
+            if mode == 'on':
+                results.append(d[0] == 'Beziehungen mit dem Credits Importer bearbeiten' and not d[1] and d[2].startswith('Öffnet') and d[3] == d[2] and not errs_all)
+            else:
+                results.append(d[0] == 'Edit relationships with Credits Importer' and d[1] and d[3] == '' and not errs_all)
             ctx.close()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 

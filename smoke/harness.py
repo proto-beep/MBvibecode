@@ -30,6 +30,8 @@ RAW_GITHUB = {}
 # their files are PNGs of that size; CAA_REQUESTS records what was asked for. TESSERACT_FAKE: jsDelivr serves a stand-in of
 # Tesseract.js (window.__ocrTexts: [{text, words}] per piece read, in order; window.__ocr records the calls)
 COVER_ART = []
+# [3.273.0] (Z-OTHERISSUES) the images of other releases on the Cover Art Archive: mbid → [(id, types, comment, width, height)]
+OTHER_ART = {}
 CAA_REQUESTS = []
 TESSERACT_FAKE = True
 TESSERACT_REQUESTS = []
@@ -669,6 +671,8 @@ WIKI_HTML = {}
 GROUP_RELEASES = {}
 # [3.214.0] (Z-RGSOURCES) more releases of the group in the browse of the release group, as MusicBrainz gives them (url-rels, labels, media)
 RG_BROWSE = []
+# [3.273.0] (Z-OTHERISSUES) other releases looked up by their MBID (release/<mbid>?inc=recordings): mbid → the web service's answer
+OTHER_RELEASES = {}
 WD_ITEMS = {}
 # [3.250.0] (Z-AREAUP) Wikidata's search: text → [{'id': 'Q…', 'label': …, 'description': …}]
 WD_SEARCH = {}
@@ -1188,6 +1192,8 @@ def install_routes(ctx):
             return json_route(route, {'releases': [{'id': g, 'date': str(y), 'release-group': {'id': g}} for g, y, _ in hits], 'count': len(hits)})
         if p == '/ws/2/release' and 'release-group=' in u.query:
             return json_route(route, {'releases': [{'id': REL}] + [{'id': k} for k in GROUP_RELEASES] + RG_BROWSE})
+        if p.startswith('/ws/2/release/') and p[len('/ws/2/release/'):] in OTHER_RELEASES:
+            return json_route(route, OTHER_RELEASES[p[len('/ws/2/release/'):]])
         if p.startswith('/ws/2/release/') and p[len('/ws/2/release/'):] in GROUP_RELEASES:
             return json_route(route, GROUP_RELEASES[p[len('/ws/2/release/'):]])
         m = re.match(r'/ws/2/label/([0-9a-f-]{36})', p)
@@ -1359,16 +1365,17 @@ def install_routes(ctx):
         cors = {'Access-Control-Allow-Origin': '*'}
         m = re.match(r'^/release/([0-9a-f-]{36})/?$', u.path)
         if m:
-            if not COVER_ART or m.group(1) != REL:
+            art = COVER_ART if m.group(1) == REL else OTHER_ART.get(m.group(1), [])
+            if not art:
                 return route.fulfill(status=404, body='Not Found', headers=cors)
-            base = f'http://coverartarchive.org/release/{REL}'
+            base = f'http://coverartarchive.org/release/{m.group(1)}'
             images = [{'id': i, 'types': types, 'front': 'Front' in types, 'back': 'Back' in types, 'comment': comment, 'approved': True, 'edit': 1,
                        'image': f'{base}/{i}.jpg', 'thumbnails': {'250': f'{base}/{i}-250.jpg', '500': f'{base}/{i}-500.jpg', '1200': f'{base}/{i}-1200.jpg',
                                                                   'small': f'{base}/{i}-250.jpg', 'large': f'{base}/{i}-500.jpg'}}
-                      for i, types, comment, w, h in COVER_ART]
-            return route.fulfill(body=json.dumps({'images': images, 'release': f'https://musicbrainz.org/release/{REL}'}), content_type='application/json', headers=cors)
+                      for i, types, comment, w, h in art]
+            return route.fulfill(body=json.dumps({'images': images, 'release': f'https://musicbrainz.org/release/{m.group(1)}'}), content_type='application/json', headers=cors)
         m = re.match(r'^/release/[0-9a-f-]{36}/(\d+)(?:-(\d+))?\.jpg$', u.path)
-        hit = m and next((x for x in COVER_ART if str(x[0]) == m.group(1)), None)
+        hit = m and next((x for x in COVER_ART + [y for v in OTHER_ART.values() for y in v] if str(x[0]) == m.group(1)), None)
         if not hit:
             return route.fulfill(status=404, body='Not Found', headers=cors)
         w, h = hit[3], hit[4]
@@ -1528,6 +1535,9 @@ def new_context(browser):
         ctx.add_init_script(script=f'({NO_ANIM_INIT})({json.dumps(NO_ANIM_CSS)})')
     install_routes(ctx)
     add_mapping(ctx)
+    # [3.273.0] (Z-GLOBALSET, S718) a new context is a new browser: the settings MusicBrainz keeps in the manager's storage too start empty
+    for k in ('dci-lang', 'dci-tip-delay', 'dci-rules-off'):
+        STORE.data.pop(k, None)
     ctx.add_init_script(script=CHIP_TEXT_INIT)
     # [3.268.0] (Z-ASKLOOK, S705) the questions the browser asked until 3.267.0 are asked in the dashboard: answered as a browser's question was
     ctx.expose_binding('__dciDialog', _dci_dialog)
@@ -1535,7 +1545,8 @@ def new_context(browser):
     return ctx
 
 
-# [3.268.0] (Z-ASKLOOK, S705; D4) The questions the browser asked until 3.267.0 (confirm) are windows of the dashboard now. For the cases written
+# [3.268.0] (Z-ASKLOOK, S705; D4) The questions the browser asked until 3.267.0 (confirm) are windows of the dashboard now ([3.273.0] Z-WINASK, S716:
+# also over the windows of the script). For the cases written
 # before, such a window is answered as its browser's question was: each handler a case gave the page for "dialog" (pg.on / pg.once) is called
 # with a dialog of the window's text (data-msg: the browser's text) – accept() clicks the main answer, dismiss() the last; with none: the last
 # (Playwright dismisses a browser's question nobody handles). A case of the new windows (an attribute data-noauto on <html>) answers itself.
@@ -1591,7 +1602,7 @@ def _dci_dialog(source, message):
 
 
 ASK_DIALOG_INIT = """(() => { if (window.top !== window) return; const seen = new WeakSet();
-  new MutationObserver(() => { const p = document.querySelector('#dci-overlay [data-el=ask] .dci-ask2[data-msg]');
+  new MutationObserver(() => { const p = document.querySelector('#dci-overlay [data-el=ask] .dci-ask2[data-msg], .dci-winask .dci-ask2[data-msg]');
     if (!p || seen.has(p) || document.documentElement.hasAttribute('data-noauto') || !window.__dciDialog) return; seen.add(p);
     window.__dciDialog(p.dataset.msg).then((a) => { if (!p.isConnected) return; const b = a === 'accept' ? p.querySelector('.dci-dgask-main') : p.querySelector('[data-ask=no]'); if (b) b.click(); });
   }).observe(document, { childList: true, subtree: true }); })();"""

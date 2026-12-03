@@ -2613,4 +2613,42 @@ def case_mbtip3266():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_barico3273():
+    """Credits Importer 3.273.0 (collected item D5; rule S717): the questions in the bars with their symbol in a round chip, as in the windows of the
+    questions.
+    A) "↻ Repeat import": "Repeat the import?" with the symbol ↻ in its chip; "Delete the stored import" (menu "Source"): the bin, red.
+    B) S717 off: ↻ as a sign as before, no chips."""
+    ICO = """[...document.querySelectorAll('#dci-overlay [data-el=bar-ico]')].map(x => [x.closest('[data-el=repeat]') ? 'repeat' : x.closest('.dci-forget') ? 'forget' : '?',
+      x.dataset.ico, x.classList.contains('dci-bar-ico-red'), !!x.querySelector('svg'), getComputedStyle(x).borderRadius])"""
+    results = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        for mode in ('on', 'off'):
+            H.RULES_OFF = ['S717'] if mode == 'off' else []
+            try:
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+            finally:
+                H.RULES_OFF = []
+            pg.on('dialog', lambda d: d.dismiss())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            pg.click('[data-el=source] [data-act=repeat-open]')
+            pg.wait_for_selector('[data-el=repeat]', timeout=5000)
+            r = [pg.evaluate(ICO), pg.evaluate("document.querySelector('[data-el=repeat] .dci-repeat-h').textContent.trim()")]
+            pg.click('[data-el=repeat] [data-act=repeat-cancel]')
+            pg.wait_for_timeout(200)
+            H.src_menu(pg, 'forget-open')
+            pg.wait_for_selector('.dci-forget', timeout=5000)
+            f = pg.evaluate(ICO)
+            print(mode, r, f, errs)
+            if mode == 'on':
+                results.append(r[0] == [['repeat', 'reset', False, True, '50%']] and f == [['forget', 'trash', True, True, '50%']] and not r[1].startswith('↻') and not errs)
+            else:
+                results.append(r[0] == [] and r[1].startswith('↻') and f == [] and not errs)
+            ctx.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
