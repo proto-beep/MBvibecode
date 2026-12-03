@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-02 | 3.262.0 – 3.269.0 | 1.29.0 |
+| 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
@@ -178,6 +178,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-02
+
+### Import 3.270.0
+
+- **The questions of the dashboard in a new look, part 3** (rule S706, D4): the dialogs to choose the media and one of several linked releases get the head of the questions (a symbol in its chip, the title, the sentence) and their buttons in that look; the bars "Repeat the import?", "Delete the stored import?" (red, "This cannot be undone.") and "Look up works?" keep their place, with the buttons in that look.
+- **Fix (3.268.0, 3.269.0):** four tooltips had taken the titles of new questions – ⚙ Cache → "Remember per release", "Start over" and "Import this text" of the cover-art window, the kind of an entry; they say again what they do (the questions have texts of their own).
+- **Tests:** t_ui_settings.py asklook3270.
 
 ### Import 3.269.0
 

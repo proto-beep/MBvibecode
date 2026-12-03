@@ -905,6 +905,9 @@ python3 t_ui_settings.py        # Settings: tabs, the menu, the head symbols pre
                                 #     unless <html data-noauto>)
                                 #   asklook3269: 3.269.0 (D4 part 2, S705): another import discards the selection (red "Discard", Esc keeps the rows);
                                 #     another kind for a linked entry (⚠ purple, the choice shows the old kind until the answer); S705 off: the browser's questions
+                                #   asklook3270: 3.270.0 (D4 part 3, S706): the dialogs of the media and of several linked releases with the head of the
+                                #     questions (chip, title, sentence) and their buttons; the bars "Repeat", "Delete stored import" (red) and "Look up
+                                #     works?" with buttons in that look; S706 off: as before
                                 #   editnote: 3.41.9 (Z-EN), 3.42.0 (Z-EN2: no None, a stored "none" is Simple): no "edit note" in the footer; ⚙ Staging → Edit note Full | Simple (tooltips list
                                 #     (3.43.4, full review P5) E: "Done:" after a relationship was taken out (n) and staged again (n+1)
                                 #     the lines); Full: Done; Simple: Source + Script only, also in the work form; None: the block goes, no form note
