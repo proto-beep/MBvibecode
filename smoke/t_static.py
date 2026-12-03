@@ -365,7 +365,7 @@ def case_review3159():
     reg = dict(re.findall(r"\{ id: '(S\d{3})', where: '((?:[^'\\]|\\.)*)'", src))
     lines = src.split('\n')
     code = '\n'.join(l for l in lines if not re.match(r"\s*\{ id: '[A-Z]\d{3}', where:", l))
-    asked = set(re.findall(r"ruleOn(?:Stored)?\('(S\d{3})'\)", code)) | {r['special'] for r in mapping['ROLE_RULE_DATA'] if r.get('special')}
+    asked = set(re.findall(r"ruleOn(?:Stored|Peek)?\('(S\d{3})'\)", code)) | {r['special'] for r in mapping['ROLE_RULE_DATA'] if r.get('special')}
     fixed = set(re.findall(r"'(S\d{3})'", re.search(r'const FIXED_RULES = new Set\(\[([^\]]*)\]\)', src).group(1)))
     never = sorted(i for i in reg if i not in asked and i not in fixed)
     both = sorted(fixed & asked)

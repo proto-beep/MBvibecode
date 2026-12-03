@@ -1,6 +1,6 @@
 """Companion on Discogs: marks switched by a click, the check on the release page, marks on track lines (Credits Importer 3.31.1: the tests of this topic as cases, collected item 103).
 
-Cases: keepmarks, relcheck, trackmarks – each the former smoke/t_<case>.py, unchanged –, trackcells (3.38.8), multi (3.38.9), [Companion 1.10.1] copymarks, [3.43.1] review43, [Companion 1.12.0] sitedark, [1.13.0] copymarks2, [3.72.0] marksrelease (the former t_release.py), artworkbox (the former t_artwork.py), [1.28.0] rollcall128 (the roll call); `python3 t_companion_discogs.py <case> …` runs only those."""
+Cases: keepmarks, relcheck, trackmarks – each the former smoke/t_<case>.py, unchanged –, trackcells (3.38.8), multi (3.38.9), [Companion 1.10.1] copymarks, [3.43.1] review43, [Companion 1.12.0] sitedark, [1.13.0] copymarks2, [3.72.0] marksrelease (the former t_release.py), artworkbox (the former t_artwork.py), [1.28.0] rollcall128 (the roll call), [1.29.0] asleep129 (a tab asleep); `python3 t_companion_discogs.py <case> …` runs only those."""
 import harness as H  # noqa: F401 – used by the cases
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
 
@@ -1223,6 +1223,93 @@ def case_rollcall128():
         print('C) vorher da:', kept, '| Kopf:', txt, '| Eintrag:', 'tab:zzgone02' in H.STORE.data, '| Befehl:', cmd)
         results.append(kept and 'no Discogs tab' in txt and 'tab:zzgone02' not in H.STORE.data and cmd.get('target') != 'zzgone02' and not _real_errs(errs))
         ctx.close()
+        clear()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_asleep129():
+    """Companion 1.29.0 (Credits Importer 3.267.0, collected item Z-TABSLEEP, rule S703): a tab the browser froze is "asleep", not closed.
+    A) A Discogs tab in the background, its beats slowed (none of its own), then frozen (the event "freeze"): its entry says asleep; the head
+       says "Discogs tab asleep" (half moon, its tooltip how to wake it), no ↻, no "Load the release there", "open in background" there.
+    B) A jump (the dashboard's "show"): "Discogs tab asleep – click on it to wake it" (in the log) instead of nothing.
+    C) An entry asleep that does not answer the roll call (its beat a minute old): kept – still asleep.
+    D) Woken (the event "resume"): connected again.
+    E) S703 off: "no Discogs tab" (as with Companion 1.28.0)."""
+    import time
+    SYNC = "document.querySelector('[data-el=sync]').textContent"
+    BADGE = """(() => { const b = document.querySelector('.dci-head .dci-sync-badge'); if (!b) return null;
+      return { state: b.dataset.state, tip: b.title || b.dataset.dciTip || '', reload: !!document.querySelector('.dci-head [data-sync-reload]'),
+        load: !!document.querySelector('.dci-head [data-act=sync-load]'), open: !!document.querySelector('.dci-head [data-act=sync-open]') }; })()"""
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    results = []
+
+    def clear():
+        for k in [k for k in list(H.STORE.data) if k.startswith('tab:') or k in ('cmd', 'rollCall')]:
+            H.STORE.delete(k)
+
+    def editor(ctx):
+        pg, errs = H.open_mb_edit(ctx)
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        return pg, errs
+
+    def hidden_discogs(ctx):
+        dg = ctx.new_page()
+        dgerr = H.errors_of(dg)
+        dg.goto(f'https://www.discogs.com/release/{H.DISCOGS_ID}-Test-Band-Testalbum')
+        dg.evaluate("""() => { const si = window.setInterval; window.setInterval = function (fn, ms, ...a) { return fn && fn.name === 'beat' ? 0 : si.call(this, fn, ms, ...a); };
+          Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); }""")
+        H.with_companion(dg)
+        dg.wait_for_timeout(500)
+        return dg, dgerr, dg.evaluate("sessionStorage.getItem('dci-tab-id')")
+
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        # A), B), D)
+        clear()
+        ctx = H.new_context(b)
+        dg, dgerr, tid = hidden_discogs(ctx)
+        pg, errs = editor(ctx)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{SYNC}.includes('connected')", 20)
+        dg.evaluate("document.dispatchEvent(new Event('freeze'))")
+        H.wait_for(pg, f"{SYNC}.includes('asleep')", 15)
+        entry = H.STORE.data.get(f'tab:{tid}') or {}
+        a = pg.evaluate(BADGE)
+        print('A) Eintrag schläft:', bool(entry.get('asleep')), '| Kopf:', pg.evaluate(SYNC), a)
+        results.append(bool(entry.get('asleep')) and a and a['state'] == 'asleep' and 'click on that tab to wake it' in a['tip'].lower() and not a['reload'] and not a['load'] and a['open'])
+        pg.evaluate("window.__res = []; document.addEventListener('dci:from-discogs', (e) => { const m = JSON.parse(e.detail); if (m.type === 'result') window.__res.push(m.found); })")
+        pg.evaluate("""(rid) => document.dispatchEvent(new CustomEvent('dci:to-discogs', { detail: JSON.stringify({ type: 'show', site: 'discogs', releaseId: rid,
+          artistName: 'Bass Man', role: 'Bass', id: 'zz:test1' }) }))""", str(H.DISCOGS_ID))
+        pg.wait_for_timeout(1500)
+        cmd = H.STORE.data.get('cmd') or {}
+        res = pg.evaluate("window.__res")
+        print('B) Antwort:', res, '| Befehl an den schlafenden Tab:', cmd.get('target') == tid)
+        results.append(res == ['asleep'] and cmd.get('target') != tid)
+        dg.evaluate("document.dispatchEvent(new Event('resume'))")
+        H.wait_for(pg, f"{SYNC}.includes('connected')", 15)
+        print('D) geweckt:', pg.evaluate(SYNC), '| Eintrag:', (H.STORE.data.get(f'tab:{tid}') or {}).get('asleep'))
+        results.append('connected' in pg.evaluate(SYNC) and not (H.STORE.data.get(f'tab:{tid}') or {}).get('asleep') and not _real_errs(errs) and not _real_errs(dgerr))
+        ctx.close()
+        # C), E)
+        for off in (False, True):
+            clear()
+            H.RULES_OFF = ['S703'] if off else []
+            try:
+                ctx = H.new_context(b)
+                pg, errs = editor(ctx)
+                clear()
+                now = int(time.time() * 1000)
+                H.STORE.set('tab:zzsleep01', {'id': 'zzsleep01', 'site': 'discogs', 'ts': now - 60000, 'visible': False, 'lastVisible': now - 70000, 'asleep': now - 60000,
+                                              'releaseId': str(H.DISCOGS_ID), 'releaseIds': [str(H.DISCOGS_ID)]})
+                H.open_dashboard(pg)
+                pg.wait_for_timeout(9000)
+                txt = pg.evaluate(SYNC)
+                kept = 'tab:zzsleep01' in H.STORE.data
+            finally:
+                H.RULES_OFF = []
+            print('E) aus:' if off else 'C) nicht geantwortet:', txt, '| Eintrag:', kept)
+            results.append(kept and ('no Discogs tab' in txt if off else 'asleep' in txt) and not _real_errs(errs))
+            ctx.close()
         clear()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
