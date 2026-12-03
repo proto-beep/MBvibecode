@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-02 | 3.262.0 – 3.265.0 | 1.28.0 |
+| 2026-12-02 | 3.262.0 – 3.266.0 | 1.28.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
 | 2026-11-30 | 3.245.0 – 3.252.0 | – |
 | 2026-11-29 | 3.241.0 – 3.244.0 | – |
@@ -178,6 +178,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-02
+
+### Import 3.266.0
+
+- **"Acoustic Bass" asks** (rules S702, Q029, collected item Z-ACBASS): acoustic bass guitar, double bass or bass – until answered it stays bass credited "acoustic bass"; the genres of the release put the likely answer first, in yellow (double bass for jazz, classical, blues, bluegrass, rockabilly, swing, tango, klezmer, else acoustic bass guitar). Also "Bass [Acoustic]" and "akustischer Bass", "bajo acústico", "basse acoustique" …
+- **"＋ MB" has its tooltip always** (rule S617, collected item Z-MBTIP): it showed only with "Help" (head → More).
+- **Tests:** t_entries.py acbass3266; t_ui_head.py mbtip3266.
 
 ### Import 3.265.0 · COMPANION 1.28.0
 

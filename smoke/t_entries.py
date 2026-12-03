@@ -6248,4 +6248,81 @@ def case_insts3242():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_acbass3266():
+    """Credits Importer 3.266.0 (collected item Z-ACBASS, rules S702, Q029): "Acoustic Bass" asks – acoustic bass guitar, double bass or bass.
+    A) A jazz release (Discogs: Jazz / Spiritual Jazz): "Acoustic Bass" and "Bass [Acoustic]" each ask (Q029) – double bass first and in yellow
+       (its tooltip names the genres), then acoustic bass guitar, bass; "otherwise it stays bass, credited “acoustic bass”". Unanswered, staged:
+       bass “acoustic bass”. Answered double bass: double bass “acoustic bass”. "Bass" still asks its own question (Q001).
+    B) A rock release: acoustic bass guitar first (in yellow).
+    C) No genres: no suggestion, the order of the question (acoustic bass guitar, double bass, bass).
+    D) S702 off: no question – acoustic bass guitar “acoustic bass”, as before."""
+    CREDITS = [('Georgia Collins', 'Acoustic Bass', 3061), ('Detail Bassist', 'Bass [Acoustic]', 3062), ('Plain Bassist', 'Bass', 3063)]
+    for n, _r, i in CREDITS:
+        H.ARTISTS[i] = (H.uid('dddddddd', i - 2990), n)
+    orig = H.discogs_release
+    genres = {'v': None}
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': n, 'anv': '', 'role': r, 'tracks': '', 'id': i, 'join': ''} for n, r, i in CREDITS]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        if genres['v']:
+            d['genres'], d['styles'] = genres['v']
+        return d
+
+    ASK = """(q) => [...document.querySelectorAll('.dci-bass-ask[data-question="' + q + '"]')].map(x => ({ opts: [...x.querySelectorAll('[data-act=instr-pick]')].map(b => b.dataset.instr),
+      sugg: [...x.querySelectorAll('.dci-q-sugg')].map(b => [b.dataset.instr, getComputedStyle(b).backgroundColor, b.title || b.dataset.dciTip || '']), sub: (x.querySelector('.dci-sub') || {}).textContent || '' }))"""
+    results = []
+    H.discogs_release = rel
+    view0 = H.ENTRIES_VIEW
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            for part, g, off in (('A', (['Jazz'], ['Spiritual Jazz', 'Avant-garde Jazz']), False), ('B', (['Rock'], ['Indie Rock']), False), ('C', None, False), ('D', (['Jazz'], []), True)):
+                genres['v'] = g
+                H.ENTRIES_VIEW = 'legacy'
+                H.RULES_OFF = ['S702'] if off else []
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                pg.wait_for_timeout(1200)
+                a = pg.evaluate(ASK, 'Q029')
+                q1 = pg.evaluate(ASK, 'Q001')
+                print(part, 'Q029:', a, '| Q001:', [x['opts'] for x in q1])
+                if part in ('A', 'D'):
+                    H.stage(pg)
+                    added = pg.evaluate(ADDED)
+                    att = sorted({x for r in added for x in r['attrs'] if 'bass' in x})
+                    print('   gestagt:', att)
+                if part == 'A':
+                    ok = (len(a) == 2 and all(x['opts'] == ['double bass', 'acoustic bass guitar', 'bass'] for x in a)
+                          and all(x['sugg'] and x['sugg'][0][0] == 'double bass' and x['sugg'][0][1] == 'rgb(255, 248, 219)' and 'Jazz, Spiritual Jazz' in x['sugg'][0][2] for x in a)
+                          and all('otherwise it stays “bass”, credited “acoustic bass”' in x['sub'] for x in a) and len(q1) == 1
+                          and 'bass [acoustic bass]' in att and not any('acoustic bass guitar' in x for x in att))
+                    # answered: double bass
+                    pg.click('.dci-bass-ask[data-question="Q029"] [data-act=instr-pick][data-instr="double bass"]')
+                    pg.wait_for_timeout(600)
+                    H.stage(pg)
+                    att2 = sorted({x for r in pg.evaluate(ADDED) for x in r['attrs'] if 'bass' in x})
+                    print('   beantwortet:', att2, '| Fragen danach:', len(pg.evaluate(ASK, 'Q029')))
+                    results.append(ok and 'double bass [acoustic bass]' in att2 and len(pg.evaluate(ASK, 'Q029')) == 1 and not errs)
+                elif part == 'B':
+                    results.append(len(a) == 2 and all(x['opts'] == ['acoustic bass guitar', 'double bass', 'bass'] and x['sugg'] and x['sugg'][0][0] == 'acoustic bass guitar' for x in a) and not errs)
+                elif part == 'C':
+                    results.append(len(a) == 2 and all(x['opts'] == ['acoustic bass guitar', 'double bass', 'bass'] and not x['sugg'] for x in a) and not errs)
+                else:
+                    results.append(not a and 'acoustic bass guitar [acoustic bass]' in att and not errs)
+                ctx.close()
+    finally:
+        H.discogs_release = orig
+        H.ENTRIES_VIEW = view0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

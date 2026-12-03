@@ -2573,4 +2573,44 @@ def case_ui3245():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_mbtip3266():
+    """Credits Importer 3.266.0 (collected item Z-MBTIP, rule S617): the tooltip of "＋ MB" shows always.
+    A) The own tooltips on, "Help" off: over "＋ MB" its tooltip – "Add an entry of MusicBrainz – its URL or MBID; the role is asked next" –
+       (until 3.265.0 only with "Help": its text counted as a help).
+    B) S617 off ("＋ Entry"): its tooltip only with "Help", as before."""
+    TIP = """(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden ? t.textContent.replace(/\\s+/g, ' ').trim() : null; })()"""
+    BTN = '#dci-overlay [data-act=manual-open]'
+    CENTER = "(s) => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }"
+    results = []
+    tip0 = H.TIP_DELAY
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            for off in ([], ['S617']):
+                H.TIP_DELAY = '0'
+                H.RULES_OFF = off
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                pg.wait_for_timeout(600)
+                pg.mouse.move(3, 3)
+                x, y = pg.evaluate(CENTER, BTN)
+                pg.mouse.move(x, y)
+                pg.wait_for_timeout(500)
+                t = pg.evaluate(TIP)
+                k = pg.evaluate(f"document.querySelector('{BTN}').dataset.tipKind || ''")
+                print('aus' if off else 'an', '| Tooltip:', t, '| Art:', k)
+                if not off:
+                    results.append(bool(t) and t.startswith('Add an entry of MusicBrainz') and k == 'content' and not errs)
+                else:
+                    results.append(t is None and k == '' and not errs)
+                ctx.close()
+    finally:
+        H.TIP_DELAY = tip0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
