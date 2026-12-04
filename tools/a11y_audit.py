@@ -1,5 +1,6 @@
 # An accessibility audit of the dashboard on the test page (Credits Importer 3.160.0, review run 3): names of controls, contrast
-# (light and dark), places clicked that the keyboard cannot reach. Usage: python3 tools/a11y_audit.py smoke [dark]
+# (light and dark), places clicked that the keyboard cannot reach – the dashboard, the works matrix, every tab of the settings, and (3.278.0)
+# the windows "Mapping rules", "Text from cover art", the log and the tooltip on a page of MusicBrainz. Usage: python3 tools/a11y_audit.py smoke [dark]
 import json
 import sys
 sys.path.insert(0, sys.argv[1])
@@ -118,5 +119,46 @@ with sync_playwright() as p:
         show(f'settings: {tab}', res)
     if not total:
         print('FINDING: the settings were not read (0 texts)')
+    # ((3.278.0; proposal F-A11YWINDOWS of review run 4) the script's own windows – "Mapping rules", "Text from cover art", the log – and
+    # its tooltip on a page of MusicBrainz: until then only the dashboard, the works matrix and the settings were read
+    pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
+    pg.wait_for_timeout(300)
+
+    def window(tag, sel, opener):
+        try:
+            opener()
+            pg.wait_for_selector(sel, state='visible', timeout=10000)
+            pg.wait_for_timeout(500)
+            res = pg.evaluate(AUDIT.replace("document.querySelector('#dci-overlay')", f"document.querySelector({json.dumps(sel)})"))
+        except Exception as e:  # noqa: BLE001 – a window that does not open is a finding
+            print(f'FINDING: {tag} was not read ({str(e).splitlines()[0][:120]})')
+            return
+        show(tag, res)
+        if not res['texts']:
+            print(f'FINDING: {tag} was not read (0 texts)')
+
+    window('window: mapping rules', '#dci-rules', lambda: pg.locator('.dci-head [data-act=rules]').evaluate('b => b.click()'))
+    pg.keyboard.press('Escape')
+    window('window: log', '#dci-log', lambda: pg.evaluate("(() => { const el = document.getElementById('dci-log'); if (!el || el.hidden || !el.getClientRects().length) document.querySelector('#dci-overlay .dci-head [data-act=log]').click(); })()"))
+    window('window: text from cover art', '#dci-ocr', lambda: H.src_menu(pg, 'ocr-open'))
+    pg.keyboard.press('Escape')
+    # the tooltip of the script's button on a page of MusicBrainz (S715): its own delay instead of the browser's
+    tip0 = H.TIP_DELAY
+    H.TIP_DELAY = None
+    try:
+        ctx2 = b.new_context(viewport={'width': 1400, 'height': 1000}, device_scale_factor=1, color_scheme='dark' if DARK else 'light')
+        H.install_routes(ctx2)
+        H.add_mapping(ctx2)
+        pg2, errs2 = H.open_mb_edit(ctx2, companion=False)
+    finally:
+        H.TIP_DELAY = tip0
+    pg2.wait_for_selector('#dci-open', timeout=20000)
+
+    def tip():
+        pg2.hover('#dci-open')
+        pg2.wait_for_function("(() => { const t = document.getElementById('dci-pagetip'); return !!t && !t.hidden; })()", timeout=10000)
+
+    pg, errs = pg2, errs + errs2
+    window('tooltip on a page of MusicBrainz', '#dci-pagetip', tip)
     print('errors:', errs[:3])
     b.close()
