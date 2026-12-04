@@ -1198,8 +1198,9 @@ python3 t_sources_bandcamp.py   # Bandcamp: as a source, the "about" text, leavi
                                 #   placeinst3272: 3.272.0 (Instrumentzeile A, Z-PLACEINST, Z-DRONEPLACE; S711, S712): "Drone Orchestra recorded at X" – the
                                 #     heading's instruments at the place (double bass "bowed bass" first, the others more instruments); "Harmonium recorded
                                 #     at Y" the instrument; "Additionally recorded at Z" additional; the row's fields, "⤴" (a row of its own), "×", "＋ Instrument"
-                                #   hammond3273: 3.273.0 (Z-HAMMOND, S719): "Hammond B3 Organ", "Hammond B-3 organ", "Hammond C3", "HAMMOND B3 ORGAN" → Hammond organ
-                                #     credited as written; "Hammond Organ", "Hammond" → without a credit; off: organ
+                                #   hammond3273: 3.273.0 (Z-HAMMOND, S719): "Hammond B3 Organ", "Hammond B-3 organ", "Hammond C3", "HAMMOND B3 ORGAN", "Organ
+                                #     [Hammond b3]" → Hammond organ credited "Hammond <model> organ" ([3.274.0]; 3.273.0: as written); "Hammond Organ",
+                                #     "Hammond" → without a credit; off: organ
 
 python3 t_start.py              # Starting: from the release editor, from Harmony, the source in the navigation
                                 #   mbtips3273: 3.273.0 (D5, S715): "Import credits …" a tooltip of its own after 0.4 s (its title taken, its description), Esc;
