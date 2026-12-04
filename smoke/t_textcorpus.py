@@ -124,7 +124,7 @@ with sync_playwright() as p:
     pg.fill('[data-f=text-src]', TEXT)
     pg.click('[data-act=text-load]')
     H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-    pg.wait_for_timeout(800)
+    H.settle(pg, 800)
     g = {x['name']: x for x in pg.evaluate(GROUPS)}
     for x in g.values():
         print('   ', x['name'], x['status'], x['rows'], x['web'], x['sugg'])
@@ -150,12 +150,12 @@ with sync_playwright() as p:
 
     # F) the links shown with the setting
     pg.click('[data-act=settings-open]')
-    pg.wait_for_timeout(200)
+    H.settle(pg, 200)
     if not pg.locator('[data-set=weblinks-show]').count():
         pg.click('[data-act=settings-topic][data-topic=texts]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
     pg.check('[data-set=weblinks-show]')
-    pg.wait_for_timeout(500)
+    H.settle(pg, 500)
     g = {x['name']: x for x in pg.evaluate(GROUPS)}
     shown = {k: g[k]['web'] for k in ('Cole Barrington', 'Jane Roe', 'Sam Stream', 'Studio Sol') if k in g}
     print('F) mit der Einstellung:', shown, '| Sam Stream Vorschläge:', g.get('Sam Stream', {}).get('sugg'), '| gemerkt:', pg.evaluate("localStorage.getItem('dci-weblinks-show')"))
@@ -164,7 +164,7 @@ with sync_playwright() as p:
         and g.get('Sam Stream', {}).get('sugg') == [] and shown.get('Studio Sol') == [['instagram.com/studiosol', 'https://www.instagram.com/studiosol/']] \
         and pg.evaluate("localStorage.getItem('dci-weblinks-show')") == 'true'
     pg.click('[data-act=settings-open]')
-    pg.wait_for_timeout(200)
+    H.settle(pg, 200)
 
     # D) "Create artist …" with the profile
     def form(key):
@@ -173,7 +173,7 @@ with sync_playwright() as p:
         url = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
         info = pg.evaluate("document.querySelector('[data-el=sub-info]').textContent")
         pg.click('[data-act=sub-close]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         q = urllib.parse.urlparse(url)
         return q.path, dict(urllib.parse.parse_qsl(q.query)), info
     jane = form(g['Jane Roe']['key'])
@@ -184,7 +184,7 @@ with sync_playwright() as p:
     sol = urllib.parse.urlparse(pg.evaluate("document.querySelector('[data-el=sub-frame]').src"))
     sol_info = pg.evaluate("document.querySelector('[data-el=sub-info]').textContent")
     pg.click('[data-act=sub-close]')
-    pg.wait_for_timeout(200)
+    H.settle(pg, 200)
     sol_q = dict(urllib.parse.parse_qsl(sol.query))
     print('D) Jane Roe:', jane[0], jane[1], '|', re.sub(r'\s+', ' ', jane[2])[:120])
     print('   John Doe:', john[1], '| Sam Stream:', sam[1], '| Studio Sol:', sol.path, sol_q, re.sub(r'\s+', ' ', sol_info)[:100])
@@ -197,7 +197,7 @@ with sync_playwright() as p:
         and g['John Doe']['web'] == []
     # E) "Text" → lyricist: to the works matrix
     pg.click(f"section[data-group=\"{g['Evan Parker']['key']}\"] [data-act=type-pick][data-opt='1']")
-    pg.wait_for_timeout(800)
+    H.settle(pg, 800)
     after = {x['name']: x for x in pg.evaluate(GROUPS)}
     in_matrix = pg.evaluate("[...document.querySelectorAll('.dci-matrix th[data-colhead]')].some(th => /Evan Parker/.test(th.textContent))")
     print('E) Evan Parker danach:', after.get('Evan Parker', {}).get('rows'), '| in der Werk-Matrix:', in_matrix)

@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.280.0 | – |
+| 2026-12-04 | 3.275.0 – 3.281.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.281.0
+
+Tests only – the script is unchanged but for its version.
+
+- **The tests wait for the page, not for the clock** (F-TESTWAITS, part 2 of 3): the files of the notes, the sources, the start, the rules window and the text (820 waits more). Eight cases keep their fixed waits (`lclinks3190`, `awstop3220`, `timing3230`, `supp`, `gapmore`, `stackflip`, `kindcycle`, `kindrace`).
 
 ### Import 3.280.0
 
