@@ -95,6 +95,7 @@ RAW_REQUESTS = []
 # (/ws/2/instrument/<gid>?inc=instrument-rels: INSTRUMENT_RELS gid → [(parent or child gid, 'backward' when it is the parent)])
 ITREE_PATH = '/proto-beep/MBvibecode/stats/stats/mb-vibecode-credits-importer-instruments.json'
 ITREE_EDGES = []
+ITREE_DERIVED = []  # [3.283.0] "derived from" pairs (the instrument derived from, the derived one) – the file's key `derived`
 ITREE_OFF = [False]
 INSTRUMENT_RELS = {}
 INSTRUMENT_REQUESTS = []
@@ -106,7 +107,9 @@ def itree_file():
     at = {g: k for k, (g, _n) in enumerate(inst)}
     gid = lambda i: ATTRS[i]['gid'] if i in ATTRS else None
     pairs = [[at[gid(a)], at[gid(b)]] for a, b in ITREE_EDGES if gid(a) in at and gid(b) in at]
+    der = [[at[gid(a)], at[gid(b)]] for a, b in ITREE_DERIVED if gid(a) in at and gid(b) in at]
     return json.dumps({'format': 'mb-vibecode-instrument-tree', 'version': 1, 'dump': 'test', 'instruments': [list(x) for x in inst], 'subtype': pairs,
+                       **({'derived': der} if der else {}),
                        'changes': [{'dump': 'test', 'added': ['tzouras'], 'removed': [], 'moved': [], 'renamed': []}]})
 SYNC = (ROOT / 'mb-vibecode-credits-importer-companion.user.js').read_text()
 # [3.31.1] The script asks MusicBrainz's web service at most once every 1.1 s (MusicBrainz's rate limit). The test server

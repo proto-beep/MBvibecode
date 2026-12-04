@@ -497,6 +497,30 @@ console.log(JSON.stringify(['Lighting', 'Hair', 'Gaffer', 'Video Editor', 'Set D
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_dedsession3283():
+    """Credits Importer 3.283.0 (collected item F-DEDSESSION; rule S736) in Node: "for X" after a word that names what was made.
+    A) "This Live recording session for Morphic Resonance 81 was an extended track …", "Our set for Boiler Room was fun.", "A mix for
+       Radio Nova." – no dedication (until 3.282.0 "dedicated to Morphic Resonance").
+    B) "This record is for Peter Kowald." and a line "For Peter Kowald" stay dedications.
+    C) S736 off: the first sentence is a dedication again."""
+    import json
+    import subprocess
+    node = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const T = ['This Live recording session for Morphic Resonance 81 was an extended track from the Album "Nightfall" which was released back in July.',
+  'Our set for Boiler Room was fun.', 'A mix for Radio Nova.', 'This record is for Peter Kowald.', 'For Peter Kowald'];
+console.log(JSON.stringify(T.map((t) => m.findDedications(t).map((d) => d.kind + ':' + d.name))));
+"""
+    run = lambda off: json.loads(subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off)], capture_output=True, text=True).stdout or '[]')  # noqa: E731
+    a, c = run([]), run(['S736'])
+    print('A, B)', a, '\nC)', c)
+    K = ['dedicated:Peter Kowald']
+    results = [a[:3] == [[], [], []], a[3:] == [K, K], bool(c) and c[0] == ['dedicated:Morphic Resonance'] and c[3:] == [K, K]]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_video3164():
     """Credits Importer 3.164.0 (proposals F-CAMSWITCH, F-DJMIX) in Node.
     A) "Mixed By [DJ Mix]" is the DJ-mix on the release; "Mixed By" alone the mix on the recordings.

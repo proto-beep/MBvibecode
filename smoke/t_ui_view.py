@@ -1797,6 +1797,57 @@ def case_ui3237():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_growback3283():
+    """Credits Importer 3.283.0 (collected item F-PANELGROW; rule S734): the browser window made narrow and wide again.
+    A) The page 600 px wide: the dashboard too; the page wide again: the dashboard has the place and width it had before (until 3.282.0
+       it stayed 600 px wide).
+    B) The same for the height (900 → 500 → 900).
+    C) S734 off: it stays at the narrow width (as until 3.282.0)."""
+    results = []
+    W = "Math.round(document.querySelector('#dci-overlay .dci-panel').getBoundingClientRect().width)"
+    HT = "Math.round(document.querySelector('#dci-overlay .dci-panel').getBoundingClientRect().height)"
+
+    def page(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        return b, pg, errs
+
+    def size(pg, w, h):
+        pg.set_viewport_size({'width': w, 'height': h})
+        H.wait_still(pg, W + " + ':' + " + HT, 10, 300)
+        return pg.evaluate(f"[{W}, {HT}, Math.round(document.querySelector('#dci-overlay .dci-panel').getBoundingClientRect().left), window.innerWidth]")
+
+    with sync_playwright() as p:
+        b, pg, errs = page(p)
+        v0 = pg.viewport_size
+        w0 = size(pg, v0['width'], 900)
+        w1 = size(pg, 600, 900)
+        w2 = size(pg, v0['width'], 900)
+        print('A)', w0, w1, w2)
+        results.append(w0[0] > 600 and w1[0] <= 600 and w2 == w0)
+        h1 = size(pg, v0['width'], 500)
+        h2 = size(pg, v0['width'], 900)
+        print('B)', h1, h2, errs)
+        results.append(h1[1] <= 500 and h2[1] == w0[1] and h2[0] == w0[0] and not errs)
+        b.close()
+        b, pg, errs = page(p, ['S734'])
+        c0 = size(pg, v0['width'], 900)
+        size(pg, 600, 900)
+        c2 = size(pg, v0['width'], 900)
+        print('C)', c0, c2, errs)
+        results.append(c2[0] <= 600 < c0[0] and not errs)
+        b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_narrow3278():
     """Credits Importer 3.278.0 (proposal F-NARROW460 of review run 4; rule S725): a dashboard 460 px wide. The release has dates of the
     notes waiting as suggestions (they open "Dates & tracks" in a wide dashboard).

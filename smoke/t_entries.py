@@ -5026,6 +5026,57 @@ def case_dglineup3130():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_dgljump3283():
+    """Credits Importer 3.283.0: the question "Who plays on which tracks?" (S217, S468) is one of the open questions of the footer – and
+    "next" jumps to it. Until 3.282.0 it was counted but never jumped to (its buttons are a list since 3.220.0; the jump looked for the
+    old row of buttons). Discogs's lineup and track credits as in dglineup3130.
+    A) The question's buttons are marked as a question that must be answered.
+    B) "Next" in the footer, at most eight times: the place shown is inside the question."""
+    orig = H.discogs_release
+    ex = lambda name, role, i, anv='': {'name': name, 'anv': anv, 'role': role, 'tracks': '', 'id': i, 'join': ''}
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Bass Man', 'Bass', 3001), ex('Guitar Guy', 'Guitar', 3002), ex('Drum Guy', 'Drums', 3004)]
+        d['companies'] = []
+        d['notes'] = ''
+        for k, t in enumerate(d['tracklist']):
+            t['extraartists'] = ([ex('Bass Man', 'Bass', 3001, 'B.Man'), ex('Guitar Guy', 'Acoustic Guitar', 3002)] if k == 1
+                                 else [ex('Guitar Guy', 'Guitar', 3002), ex('Drum Guy', 'Drums', 3004, 'D.Guy')] if k == 2 else [])
+        return d
+    H.discogs_release = rel
+    results = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_for(pg, "!!document.querySelector('[data-el=dglineup] [data-act=dgl-pick]')", 20)
+            H.wait_for(pg, "!!document.querySelector('[data-act=yell-next].dci-yell-n:not([disabled])')", 20)
+            marked = H.wait_ok(pg, "!!document.querySelector('[data-el=dglineup] .dci-yell-must')", 5)
+            print('A)', marked)
+            results.append(marked)
+            hit, seen = False, []
+            for _ in range(8):
+                pg.locator('[data-act=yell-next].dci-yell-n:not([disabled])').first.click()
+                H.settle(pg, 300)
+                at = pg.evaluate("(() => { const f = document.querySelector('.dci-flash'); return f ? (f.closest('[data-el=dglineup]') ? 'dgl' : (f.className || f.tagName)) : null; })()")
+                seen.append(at)
+                if at == 'dgl':
+                    hit = True
+                    break
+            print('B)', seen, errs)
+            results.append(hit and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_dglineup3130r():
     """Credits Importer 3.130.0 (review of Z-DGLINEUP, S217): lineup Sax Man "Saxophone", Gtr Man "Guitar", Drum Guy "Drums" on the whole
     release; track 2 Sax Man "Alto Saxophone" and Gtr Man "Piano", track 3 Sax Man "Tenor Saxophone" and Drum Guy "Drums" as "D.Guy".
@@ -6177,6 +6228,81 @@ def case_dsupclear3214():
         for k, v in linked0.items():
             H.LINKED[k] = v
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_instfam3283():
+    """Credits Importer 3.283.0 (collected item F-ITREEORPHAN; rule S733): Discogs names Anna Reed with tenor saxophone, flute and bass
+    flute without tracks. MusicBrainz's tree: woodwind – saxophone – tenor saxophone, woodwind – flute; "bass flute" is a "type of" nothing.
+    A) The file of the workflow says bass flute is "derived from" flute: the family for the tracks is "woodwind" (the hint of the switch).
+    B) No "derived from" either: the name ends in "flute" – "woodwind" again.
+    C) S733 off: no family (as until 3.282.0 – "woodwind" is not named)."""
+    import copy
+    orig = H.discogs_release
+    lts0, attrs0 = copy.deepcopy(H.LTS), copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    H.attr(9140, 'woodwind', 14, 14)
+    for i, n in ((9132, 'tenor saxophone'), (9142, 'flute'), (9143, 'bass flute')):
+        H.attr(i, n, 14, 14)
+    H.ITREE_EDGES[:] = [(9140, 9106), (9106, 9132), (9140, 9142)]
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.ARTISTS[3311] = (H.uid('dddddddd', 3311), 'Anna Reed')
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': 'Anna Reed', 'anv': '', 'role': 'Tenor Saxophone, Flute, Bass Flute', 'tracks': '', 'id': 3311, 'join': ''}]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    HINT = """(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Anna Reed');
+      return g ? (g.querySelector('[data-el=insts-hint]') || { textContent: '' }).textContent.trim() : null; })()"""
+    results = []
+
+    def hint(p, off=()):
+        H.RULES_OFF = list(off)
+        H.ENTRIES_VIEW = 'legacy'
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            return pg.evaluate(HINT), errs
+        finally:
+            b.close()
+    try:
+        with sync_playwright() as p:
+            H.ITREE_DERIVED[:] = [(9142, 9143)]
+            a, errs = hint(p)
+            print('A)', a, errs)
+            results.append(bool(a) and 'woodwind' in a and not errs)
+            H.ITREE_DERIVED.clear()
+            bb, errs = hint(p)
+            print('B)', bb, errs)
+            results.append(bool(bb) and 'woodwind' in bb and not errs)
+            c, errs = hint(p, ['S733'])
+            print('C)', c, errs)
+            results.append(c is not None and 'woodwind' not in c and not errs)
+    finally:
+        H.discogs_release = orig
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.ITREE_EDGES.clear()
+        H.ITREE_DERIVED.clear()
+        H.RULES_OFF = []
+        H.ENTRIES_VIEW = 'legacy'
+        for k, v in linked0.items():
+            H.LINKED[k] = v
+        H.ARTISTS.pop(3311, None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 
 def case_insts3242():
     """Credits Importer 3.242.0 (collected item Z-INSTSALWAYS, rule S609): Discogs "Guitar – Drum Guy (tracks: 1)", "Bass – Drum Guy
