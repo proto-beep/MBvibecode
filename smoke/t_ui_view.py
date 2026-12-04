@@ -47,14 +47,14 @@ def case_compact():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         line = lambda name: pg.evaluate(LINE, name)
         # A) full at first; the symbol in the head
         VIEWBTN = '.dci-head [data-act=view-toggle]'
         a_full = [pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-compact')"), pg.locator(VIEWBTN).get_attribute('aria-pressed'),
                   pg.evaluate("document.querySelectorAll('.dci-toolbar [data-act=view]').length"), line('Bass Man')[0]['typeVisible']]
         pg.click(VIEWBTN)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         a0 = [pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-compact')"), pg.locator(VIEWBTN).get_attribute('aria-pressed'),
               pg.evaluate("[...document.querySelectorAll('.dci-variants')].filter(v => v.offsetParent !== null).length"),
               pg.evaluate("localStorage.getItem('dci-view')")]
@@ -66,11 +66,11 @@ def case_compact():
         # B) open, close
         rid = bass[0]['id']
         pg.click(f'tr[data-row="{rid}"] .dci-cl-role')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         b1 = [line('Bass Man')[0]['open'], line('Bass Man')[0]['typeVisible'], pg.evaluate("document.activeElement.dataset.f"),
               pg.evaluate("[...document.querySelectorAll('.dci-variants')].filter(v => v.offsetParent !== null).length")]
         pg.click(f'tr[data-row="{rid}"] .dci-cl-close')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         b2 = [line('Bass Man')[0]['open'], pg.evaluate("document.activeElement.classList.contains('dci-cl-tgl')")]
         print('B) offen, Typ sichtbar, Fokus, „credited as“:', b1, '| wieder zu, Fokus:', b2)
         results.append(b1 == [True, True, 'type', 1] and b2 == [False, True])
@@ -80,7 +80,7 @@ def case_compact():
         pg.check('[data-f=tg-track][data-i="0"]')
         pg.check('[data-f=tg-track][data-i="1"]')
         pg.click('[data-act=tg-save]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         guitar = line('Guitar Guy')[0]['id']
         gid = pg.evaluate("[...document.querySelectorAll('.dci-pools-body .dci-pchip-tg')].find(c => __chipText(c).includes('Side A')).dataset.id")
         # ([3.78.0] Z-DND) with ⇧ Shift: the row gets the group's tracks only (without it they are added)
@@ -94,7 +94,7 @@ def case_compact():
         results.append('tracks 1, 2' in c1['text'] and c2['hasDate'] and dlabel.split(' · ')[0] in c2['text'] and not c2['open'])
         # D) [3.32.3] the question answered in the compact line itself (until 3.32.2: in the opened row); the row stays closed
         pg.click(f'tr[data-row="{rid}"] .dci-cl-askq [data-act=instr-pick][data-instr="double bass"]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         d1 = line('Bass Man')[0]
         print('D) beantwortet:', d1['text'], d1['flags'], '| offen:', d1['open'])
         # [3.38.10] the line says MusicBrainz's name of the relationship (collected item 177): the instrument
@@ -102,12 +102,12 @@ def case_compact():
         # E) a skipped row: grey with ✕
         pg.click(f'tr[data-row="{guitar}"] .dci-cl-role')
         pg.click(f'tr[data-row="{guitar}"] [data-act=level][data-level=skip]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click(f'tr[data-row="{guitar}"] .dci-cl-close')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e1 = line('Guitar Guy')[0]
         pg.click(f'tr[data-row="{guitar}"] .dci-cl-x')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e2 = [line('Guitar Guy'), [m for m in pg.locator('.dci-msg').all_inner_texts() if 'Guitar Guy' in m][:1]]
         print('E) Skip:', e1['text'], e1['x'], e1['bg'], '| ✕:', e2)
         results.append(' '.join(e1['text'].split()).startswith('▸ guitar Skip') and e1['x'] and e1['bg'] != 'rgb(255, 255, 255)' and e2[0] is None and bool(e2[1]))
@@ -118,32 +118,32 @@ def case_compact():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         # [3.36.1] Guitar Guy's row removed with ✕ stays removed (the release is remembered in the tests: harness.REMEMBER)
         f2 = [pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-compact')"), line('Bass Man') is not None, line('Guitar Guy') is None]
         H.open_settings(pg, 'appearance')  # [3.29.2] the view is under "Appearance" now
         f3 = pg.evaluate("[...document.querySelectorAll('[data-el=settings] [data-act=view]')].map(b => [b.dataset.view, b.getAttribute('aria-pressed')])")
         pg.click('[data-el=settings] [data-act=view][data-view=full]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         f4 = [pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-compact')"), pg.evaluate("localStorage.getItem('dci-view')"),
               pg.locator(VIEWBTN).get_attribute('aria-pressed'), line('Bass Man')[0]['typeVisible']]
         pg.click('[data-el=settings] [data-act=view][data-view=compact]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         print('F) kompakt:', f1, '| neu geladen:', f2, '| Einstellungen:', f3, '| voll dort:', f4)
         results.append(f1 == [True, False, None] and f2 == [True, True, True] and f3 == [['compact', 'true'], ['full', 'false']] and f4 == [False, '"full"', 'false', True])
         pg.click('.dci-head [data-act=settings-open]')
         # G) a new row ("+ Another role") is open; closed and incomplete, a jump to it (› in the summary) opens it again
         pg.click('section.dci-group:has(.dci-gname strong:text-is("Bass Man")) [data-act=add-role]')
         pg.click('[data-el=arq] [data-act=arq-free]')  # ([Z-ARQ] 3.86.0) the role typed by hand
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         rows = line('Bass Man')
         new_row = rows[-1]
         pg.click(f'tr[data-row="{new_row['id']}"] .dci-cl-close')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         g0 = [new_row['open'], line('Bass Man')[-1]['open'], line('Bass Man')[-1]['flags'][:1]]
         for _ in range(3):
             pg.click('.dci-incomplete .dci-textbtn[data-act=inc-next]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             g1 = line('Bass Man')[-1]['open']
             if g1:
                 break
@@ -185,11 +185,11 @@ def case_fold():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         st = lambda name: pg.evaluate(STATE, name)
         a0 = st('Bass Man')
         pg.click(f"{SEC.format(name='Bass Man')} [data-act=group-fold]")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         a1, g1 = st('Bass Man'), st('Guitar Guy')
         print('A) vorher:', a0, '\n   eingeklappt:', a1, '\n   Guitar Guy:', g1)
         results.append(a0['arrow'][:2] == ['▾', 'true'] and a0['front'] and g1['front'] and a0['x'] == g1['x'] and not a0['folded'] and all(r[2] and not r[1] for r in a0['rows'])
@@ -198,40 +198,40 @@ def case_fold():
         # B) a line opens its row
         rid = a1['rows'][0][0]
         pg.click(f'tr[data-row="{rid}"] .dci-cl-role')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b1 = st('Bass Man')['rows'][0]
         pg.click(f'tr[data-row="{rid}"] .dci-cl-close')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b2 = st('Bass Man')['rows'][0]
         print('B) geöffnet:', b1, '| wieder zu:', b2)
         results.append(b1[2] and b1[3] and b2[1] and not b2[2] and not b2[3])
         # C) unfolded
         pg.click(f"{SEC.format(name='Bass Man')} [data-act=group-fold]")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c1 = st('Bass Man')
         print('C) ausgeklappt:', c1)
         results.append(not c1['folded'] and c1['arrow'][:2] == ['▾', 'true'] and all(r[2] for r in c1['rows']))
         # D) folded, imported again
         pg.click(f"{SEC.format(name='Bass Man')} [data-act=group-fold]")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d0 = st('Bass Man')['folded']
         H.src_menu(pg)
         pg.fill('[data-f=discogs-input]', f'https://www.discogs.com/release/{H.DISCOGS_ID}-x')
         pg.click('[data-act=discogs-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         d1 = st('Bass Man')
         print('D) eingeklappt:', d0, '| nach dem Import:', d1['folded'], [r[2] for r in d1['rows']])
         results.append(d0 and not d1['folded'] and all(r[2] for r in d1['rows']))
         # E) compact view: the arrow closes the open rows
         pg.click('.dci-head [data-act=view-toggle]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         rid = st('Bass Man')['rows'][0][0]
         pg.click(f'tr[data-row="{rid}"] .dci-cl-role')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e0 = st('Bass Man')
         pg.click(f"{SEC.format(name='Bass Man')} [data-act=group-fold]")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         e1 = st('Bass Man')
         print('E) kompakt, offen:', e0['rows'][0], e0['arrow'], '| nach dem Pfeil:', e1['rows'][0], e1['variants'])
         results.append(e0['rows'][0][3] and e0['arrow'][1] == 'true' and 'Close the open roles' in e0['arrow'][2] and not e1['rows'][0][3] and e1['rows'][0][1] and not e1['variants'])
@@ -283,26 +283,26 @@ def case_levels():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         cells = pg.evaluate("[...document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell')].map(c => [c.dataset.id, c.querySelector('.dci-chip-main').textContent.trim()])")
         june = next(cid for cid, t in cells if '2001-06-05' in t)
         pg.check(f'[data-f=dm-rel][data-cell="{june}"]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.evaluate("(() => { const g = " + SEC.format(name='Guitar Guy') + "; g.querySelector('tr.dci-row [data-act=level][data-level=release]').click(); })()")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.locator('[data-el=dates] .dci-apply').first.evaluate('b => b.click()')
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         # A) full view
         a1 = [pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-lvlc')"), pg.evaluate(PRESSED, 'Bass Man'), pg.evaluate(PRESSED, 'Guitar Guy')]
         print('A) Farben an, Bass Man, Guitar Guy:', a1)
         results.append(a1[0] and a1[1][:2] == ['recording', 'rgb(47, 109, 181)'] and a1[2][:2] == ['release', 'rgb(39, 121, 75)'] and 'inset' in a1[1][2])
         # B) compact: the level by a click
         pg.click('.dci-head [data-act=view-toggle]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         seq = [pg.evaluate(PILL, 'Bass Man')]
         for _ in range(6):
             pg.locator("section.dci-group:has(.dci-gname strong:text-is('Bass Man')) tr.dci-row .dci-cl-level").first.click()
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             seq.append(pg.evaluate(PILL, 'Bass Man'))
             if seq[-1][0] == 'recording':
                 break
@@ -328,23 +328,23 @@ def case_levels():
                        and app[4] == [['recording', '#2f6db5'], ['release', '#27794b'], ['release_group', '#96600a'], ['work', '#8a4f9e']])
         pg.evaluate("""(() => { const x = document.querySelector('.dci-set-pane [data-set=level-color][data-level=release]'); x.value = '#aa0000';
       x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); })()""")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.locator("section.dci-group:has(.dci-gname strong:text-is('Bass Man')) tr.dci-row .dci-cl-level").first.click()
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c1 = [pg.evaluate("localStorage.getItem('dci-level-palette')"), pg.evaluate(PILL, 'Bass Man')[:5:3] + pg.evaluate(PILL, 'Bass Man')[4:5]]
         pg.locator('.dci-set-pane [data-set=level-colors]').click()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('.dci-head [data-act=view-toggle]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c2 = [pg.evaluate("localStorage.getItem('dci-level-colors')"), pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-lvlc')"),
               pg.evaluate(PRESSED, 'Bass Man')[:2], pg.evaluate("document.querySelector('.dci-set-pane [data-set=level-color]').disabled")]
         pg.click('[data-el=settings] [data-act=settings-reset][data-topic=appearance]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         # [3.34.29] the ↺ of Appearance also sets the entries back to the matrix (E4, the default): this case looks at the rows
         # as before, so "Legacy" again
         matrix_back = pg.evaluate("[localStorage.getItem('dci-entries-view'), document.querySelectorAll('section.dci-em-entry, section.dci-em-centry').length > 0]")
         pg.click('.dci-set-pane [data-act=entries-view][data-view=legacy]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         c3 = [pg.evaluate("[localStorage.getItem('dci-level-colors'), localStorage.getItem('dci-level-palette')]"),
               pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-lvlc')"), pg.evaluate(PRESSED, 'Bass Man')[:2]]
         print('C) eigene Farbe:', c1, '| aus:', c2, '| ↺:', c3, '| Matrix wieder:', matrix_back)
@@ -400,11 +400,11 @@ def case_ui301():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         # A)
         a1 = pg.evaluate(GAP)
         pg.click('[data-act=msgs-fold]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         a2 = pg.evaluate(GAP)
         print('A) Abstand zur Leiste – offen:', a1, '| eingeklappt:', a2)
         results.append(a1[0] >= 0 and a2[0] >= 0 and a2[1] == 'dci-msgs-head')
@@ -416,11 +416,11 @@ def case_ui301():
         results.append(len(b1) == 2 and all(t for _, t in b1) and 'rests on a row' in b1[0][1] and 'Only a click' in b1[1][1])
         # C)
         pg.click('.dci-head [data-act=view-toggle]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         seq = [pg.evaluate(PILL)]
         for _ in range(4):
             pg.locator("section.dci-group:has(.dci-gname strong:text-is('Bass Man')) tr.dci-row .dci-cl-level").first.click()
-            pg.wait_for_timeout(350)
+            H.settle(pg, 350)
             seq.append(pg.evaluate(PILL))
             if seq[-1][0] == 'recording':
                 break
@@ -428,7 +428,7 @@ def case_ui301():
         results.append([x[0] for x in seq] == ['recording', 'release', 'skip', 'recording'] and len({x[1] for x in seq}) == 1
                        and seq[2][2] == '')
         pg.click('.dci-head [data-act=view-toggle]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         # D)
         # ([Z-SCOPE] 3.112.0) no "only works" any more; "Works: with | only | without" in the line, its label beside it
         d1 = pg.evaluate("""(() => { const ow = document.querySelector('[data-act=bulk-level][data-level=only-works]');
@@ -440,12 +440,12 @@ def case_ui301():
         pg.evaluate("document.getElementById('content').style.width = '2400px'")
         H.open_settings(pg, 'appearance')
         pg.click('[data-el=settings] [data-act=place-toggle]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         e1 = pg.evaluate("""(() => { const o = document.getElementById('dci-overlay'); const r = o.getBoundingClientRect();
       return [o.classList.contains('dci-inline'), Math.round(r.left), Math.round(r.right), document.documentElement.clientWidth,
         Math.round(document.getElementById('content').getBoundingClientRect().width)]; })()""")
         pg.set_viewport_size({'width': 1000, 'height': 900})
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         e2 = pg.evaluate("(() => { const r = document.getElementById('dci-overlay').getBoundingClientRect(); return [Math.round(r.right), document.documentElement.clientWidth]; })()")
         print('E) in der Seite (in Seite, links, rechts, Fenster, Seite):', e1, '| schmaler:', e2)
         results.append(e1[0] and e1[2] <= e1[3] and e1[4] >= 2400 and e2[0] <= e2[1])
@@ -487,7 +487,7 @@ def case_suggstack():
         pg.click('[data-act=text-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
         H.wait_for(pg, "[...document.querySelectorAll('section.dci-group')].some(s => s.querySelector('[data-act=name-use]'))", 30)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         h = pg.evaluate(HEAD)
         print('A) Reihenfolge:', h['order'], '| darunter:', h['below'], '| Fluss:', h['flow'], '| Zeilen:', h['lines'])
         print('   Tooltip:', h['tip'][:90], '| sichtbarer Erklärtext:', 'Same name in MusicBrainz' in h['text'])
@@ -495,17 +495,17 @@ def case_suggstack():
                        and h['lines'] == 1 and 'Same name in MusicBrainz' in h['tip'] and 'Same name in MusicBrainz' not in h['text'])
         # B) five, then "+ 3 more"
         style = pg.evaluate("(() => { const b = document.querySelector('[data-act=sugg-more]'); const cs = getComputedStyle(b); return [cs.fontWeight, cs.borderTopStyle, cs.borderTopWidth]; })()")
-        pg.locator('[data-act=sugg-more]').first.click(); pg.wait_for_timeout(300)
+        pg.locator('[data-act=sugg-more]').first.click(); H.settle(pg, 300)
         h2 = pg.evaluate(HEAD)
         # many: the block spreads into more lines (a narrow dashboard)
-        w0 = pg.evaluate("(() => { const p = document.querySelector('.dci-panel'); const w = p.style.width; p.style.width = '560px'; return w; })()"); pg.wait_for_timeout(500)
+        w0 = pg.evaluate("(() => { const p = document.querySelector('.dci-panel'); const w = p.style.width; p.style.width = '560px'; return w; })()"); H.settle(pg, 500)
         h3 = pg.evaluate(HEAD)
-        pg.evaluate(f"document.querySelector('.dci-panel').style.width = {w0!r}"); pg.wait_for_timeout(300)
+        pg.evaluate(f"document.querySelector('.dci-panel').style.width = {w0!r}"); H.settle(pg, 300)
         print('B) sichtbar:', h['shown'], h['more'], style, '| nach Klick:', h2['shown'], h2['more'], '| Zeilen breit:', h2['lines'], '| schmal:', h3['lines'])
         results.append(h['shown'] == 5 and h['more'] == '+ 3 more' and int(style[0]) >= 600 and style[1] == 'solid'
                        and h2['shown'] == 8 and h2['more'] == '− fewer' and h3['lines'] > h2['lines'])
         # C) assign the fourth
-        pg.locator(f'[data-act=name-use][data-mbid="{IDS[3]}"]').first.evaluate('b => b.click()'); pg.wait_for_timeout(500)
+        pg.locator(f'[data-act=name-use][data-mbid="{IDS[3]}"]').first.evaluate('b => b.click()'); H.settle(pg, 500)
         st = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'John Smith');
       return [g.className.match(/dci-st-(\\w+)/)[1], (g.querySelector('.dci-gmatch .dci-mblink') || {}).textContent || '', !!g.querySelector('.dci-sugg-stack')]; })()""")
         print('C) nach Klick:', st)
@@ -528,24 +528,24 @@ def case_rows():
         H.open_dashboard(pg)
         grp = lambda n: pg.locator('.dci-group').filter(has=pg.locator('.dci-gname strong', has_text=n)).first
         # 1) remove a row from Discogs and bring it back
-        grp('Bob Producer').locator('[data-act=remove-row]').click(); pg.wait_for_timeout(300)
+        grp('Bob Producer').locator('[data-act=remove-row]').click(); H.settle(pg, 300)
         gone = 'Bob Producer' not in names(pg)
         msg = [m for m in pg.locator('.dci-msg').all_inner_texts() if 'removed' in m.lower()]
-        pg.locator('.dci-msg [data-act=row-restore]').last.click(); pg.wait_for_timeout(300)
+        pg.locator('.dci-msg [data-act=row-restore]').last.click(); H.settle(pg, 300)
         back = 'Bob Producer' in names(pg)
         print('1) Entfernt:', gone, msg[-1:] if msg else '', '| zurückgeholt:', back)
         # 2) remove a staged row: it is taken out of the editor at the next "Stage"
         H.stage_click(pg, least=2500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
         n_before = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0.name === 'Bob Producer').length")
-        grp('Bob Producer').locator('[data-act=remove-row]').click(); pg.wait_for_timeout(300)
+        grp('Bob Producer').locator('[data-act=remove-row]').click(); H.settle(pg, 300)
         H.stage_click(pg, least=2500)
         removed = pg.evaluate("window.__removed.map(r => r.entity0.name)")
         n_after = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0.name === 'Bob Producer').length")
         print('2) Bob Producer im Editor vorher/nachher:', n_before, n_after, '| herausgenommen:', removed)
         # 3) "Skip" all, then ([Z-SCOPE] 3.112.0) "Works: only" (was "only works"): work relationships come back, all else stays skipped
-        pg.click('[data-act=bulk-level][data-level=skip]'); pg.wait_for_timeout(300)
-        pg.click('[data-act=scope][data-scope=work]'); pg.wait_for_timeout(500)
+        pg.click('[data-act=bulk-level][data-level=skip]'); H.settle(pg, 300)
+        pg.click('[data-act=scope][data-scope=work]'); H.settle(pg, 500)
         levels = pg.evaluate("""[...document.querySelectorAll('.dci-group')].map(g => g.querySelector('.dci-gname strong').textContent + ':' +
       ([...g.querySelectorAll('tr.dci-row [data-act=level][aria-pressed=true]')].map(x => x.dataset.level).join(',') || (g.querySelector('.dci-work-note') ? 'work' : '-')))""")
         print('3) Ebenen nach „nur Werke“:', levels)
@@ -567,7 +567,7 @@ def case_rows():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.click('[data-act=scope][data-scope=work]'); pg.wait_for_timeout(500)
+        pg.click('[data-act=scope][data-scope=work]'); H.settle(pg, 500)
         print('4) Ohne vorheriges Übernehmen, Plan:', pg.inner_text('[data-el=sum]').replace('\n', ' ')[:120])
         H.stage_click(pg, least=2500)
         kinds = pg.evaluate("[...new Set(MB.relationshipEditor.state.added.map(r => r.linkTypeID))].sort((a, b) => a - b)")
@@ -602,12 +602,12 @@ def case_clineask():
         pg, errs = H.open_mb_edit(ctx, companion=False, view='compact')
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         a = pg.evaluate(LINE)
         print('A) Zeile:', a)
         results.append(a['ask'] == ['conductor', 'chorus master', 'creative direction', 'miscellaneous support (task “director”)'] and not a['open'])
         pg.click(f'tr[data-row="{a["id"]}"] .dci-cl-askq [data-act=type-pick][data-opt="0"]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         b1 = pg.evaluate(LINE)
         print('B) gewählt:', b1)
         results.append(b1['ask'] is None and 'conductor' in b1['type'] and not b1['open'])
@@ -639,7 +639,7 @@ def case_kindcolors():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         a = [pg.evaluate(HEAD, 'Writer W'), pg.evaluate(HEAD, 'Pub Co')]
         print('A) Köpfe:', a)
         results.append(a[0][:3] == ['dci-kind-artist', 'Artist', 'rgb(91, 111, 140)'] and a[1][:3] == ['dci-kind-label', 'Label', 'rgb(35, 118, 118)']
@@ -649,13 +649,13 @@ def case_kindcolors():
       [...document.querySelectorAll('.dci-set-pane [data-set=kind-color]')].map(x => [x.dataset.kind, x.value])]""")
         pg.evaluate("""(() => { const x = document.querySelector('.dci-set-pane [data-set=kind-color][data-kind=artist]'); x.value = '#aa0000';
       x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); })()""")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b1 = [pg.evaluate(BAR, 'Bass Man'), pg.evaluate(HEAD, 'Writer W')[2], pg.evaluate("localStorage.getItem('dci-kind-palette')")]
         pg.locator('.dci-set-pane [data-set=kind-colors]').click()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b2 = [pg.evaluate(BAR, 'Bass Man'), pg.evaluate(HEAD, 'Pub Co')[2], pg.evaluate("localStorage.getItem('dci-kind-colors')")]
         pg.click('[data-el=settings] [data-act=settings-reset][data-topic=appearance]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         b3 = [pg.evaluate(BAR, 'Bass Man'), pg.evaluate("[localStorage.getItem('dci-kind-colors'), localStorage.getItem('dci-kind-palette')]")]
         print('B) Einstellung:', app, '| eigene Farbe:', b1, '| aus:', b2, '| ↺:', b3)
         results.append(app == [True, [['artist', '#5b6f8c'], ['label', '#237676'], ['place', '#447836'], ['area', '#8a6a3e'], ['event', '#8a4f7d'], ['other', '#8a8799']]]
@@ -700,12 +700,12 @@ def case_foot():
         pg.add_style_tag(content='#dci-log { display: none !important; }')
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         # A) wide
         a = pg.evaluate(M)
-        pg.click('.dci-foot-chip[data-msg=waiting]'); pg.wait_for_timeout(200)
+        pg.click('.dci-foot-chip[data-msg=waiting]'); H.settle(pg, 200)
         a_open = pg.evaluate(M)['msg']
-        pg.click('.dci-foot-chip[data-msg=waiting]'); pg.wait_for_timeout(200)
+        pg.click('.dci-foot-chip[data-msg=waiting]'); H.settle(pg, 200)
         a_shut = pg.evaluate(M)['msg']
         print('A) 1500:', a, '\n   Meldung:', a_open, a_shut)
         spread = max(a['tops']) - min(a['tops'])
@@ -718,50 +718,50 @@ def case_foot():
             and a['boxes'][0][2].startswith('add role credits') and a['boxes'][1][2].startswith('at most 500 per staging') \
             and a['infoTitle'].startswith('Nothing is submitted.') and a['stage'][2] < a['info'][0] and a['foot'][2] - a['info'][2] <= 30
         # B) medium
-        pg.set_viewport_size({'width': 900, 'height': 1000}); pg.wait_for_timeout(500)
+        pg.set_viewport_size({'width': 900, 'height': 1000}); H.settle(pg, 500)
         b1 = pg.evaluate(M)
         note0 = pg.locator('[data-f=fill-credits]').is_checked()
-        pg.click('[data-act=foot-opts]'); pg.wait_for_timeout(200)
+        pg.click('[data-act=foot-opts]'); H.settle(pg, 200)
         lst = pg.evaluate(LIST)
-        pg.click('.dci-foot-optlist [data-f=fill-credits]'); pg.wait_for_timeout(200)
+        pg.click('.dci-foot-optlist [data-f=fill-credits]'); H.settle(pg, 200)
         note1 = pg.locator('[data-f=fill-credits]').is_checked()
         still = pg.evaluate(LIST)
         # ((3.231.0, S562) the count is a button now: a click on the summary beside it)
-        pg.click('.dci-foot [data-el=sum]', position={'x': 2, 'y': 2}); pg.wait_for_timeout(200)
+        pg.click('.dci-foot [data-el=sum]', position={'x': 2, 'y': 2}); H.settle(pg, 200)
         shut1 = pg.evaluate(LIST)
-        pg.click('[data-act=foot-opts]'); pg.wait_for_timeout(200)
-        pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        pg.click('[data-act=foot-opts]'); H.settle(pg, 200)
+        pg.keyboard.press('Escape'); H.settle(pg, 200)
         shut2, open_dash = pg.evaluate(LIST), pg.evaluate("!document.getElementById('dci-overlay').hidden")
-        pg.click('[data-act=foot-opts]'); pg.click('.dci-foot-optlist [data-f=fill-credits]'); pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+        pg.click('[data-act=foot-opts]'); pg.click('.dci-foot-optlist [data-f=fill-credits]'); pg.keyboard.press('Escape'); H.settle(pg, 200)
         print('B) 900:', b1, '\n   Menü:', lst, '| fill role credits:', note0, '→', note1, '| bleibt:', bool(still), '| Klick daneben:', shut1, '| Esc:', shut2, open_dash)
         ok_b = b1['h'] <= 90 and len(b1['tops']) == 2 and b1['optbtn'] and all(not x[1] for x in b1['boxes']) and lst is not None \
             and lst[3] <= b1['stage'][1] and lst[0] >= b1['panel'][0] and lst[2] <= b1['panel'][2] and note1 is (not note0) and still is not None \
             and shut1 is None and shut2 is None and open_dash
         # C) narrow
-        pg.set_viewport_size({'width': 600, 'height': 1000}); pg.wait_for_timeout(500)
+        pg.set_viewport_size({'width': 600, 'height': 1000}); H.settle(pg, 500)
         c = pg.evaluate(M)
         print('C) 600:', c)
         ok_c = c['h'] <= 120 and c['stage'][0] >= c['panel'][0] and c['stage'][2] <= c['panel'][2] and c['info'][2] <= c['panel'][2]
         # D) staged (the dashboard stays as narrow as the window was)
-        pg.set_viewport_size({'width': 1500, 'height': 1000}); pg.wait_for_timeout(400)
+        pg.set_viewport_size({'width': 1500, 'height': 1000}); H.settle(pg, 400)
         # [3.38.13] (F-3) the chip of what was staged flashes once: count the chips that come with the class (and their animation)
         pg.evaluate("""(() => { window.__flash = []; new MutationObserver(() => document.querySelectorAll('.dci-foot-chip-flash').forEach(c => {
           if (!c.__seen) { c.__seen = 1; window.__flash.push(getComputedStyle(c).animationName); } })).observe(document.querySelector('.dci-foot'), { childList: true, subtree: true });
           window.__anim = 0; document.addEventListener('animationstart', (e) => { if (e.animationName === 'dci-chip-flash') window.__anim++; }, true); })()""")
         H.stage_click(pg, least=3000)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         d = pg.evaluate(M)
         done = [x for x in d['chips'] if x[0].startswith('✓')]
         # (clicked: its text below; again: hidden – no second flash)
-        pg.click('.dci-foot-chip[data-msg=stage-done]'); pg.wait_for_timeout(300)
-        pg.click('.dci-foot-chip[data-msg=stage-done]'); pg.wait_for_timeout(300)
+        pg.click('.dci-foot-chip[data-msg=stage-done]'); H.settle(pg, 300)
+        pg.click('.dci-foot-chip[data-msg=stage-done]'); H.settle(pg, 300)
         flash = pg.evaluate('window.__flash')
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         cls_gone = pg.evaluate("!document.querySelector('.dci-foot-chip-flash')")
         # (the dashboard closed and opened again: the chip is still there, it does not flash again)
-        pg.click('.dci-head [data-act=close]'); pg.wait_for_timeout(400)
-        pg.click('#dci-open'); pg.wait_for_timeout(1500)
+        pg.click('.dci-head [data-act=close]'); H.settle(pg, 400)
+        pg.click('#dci-open'); H.settle(pg, 1500)
         again = pg.evaluate("[!document.getElementById('dci-overlay').hidden, !!document.querySelector('.dci-foot-chip[data-msg=stage-done]'), window.__anim]")
         print('D) gestagt:', d['chips'], '| Höhe:', d['h'], d['tops'], '| aufgeblinkt:', flash, '| Klasse weg:', cls_gone, '| wieder geöffnet [offen, Chip, animationstart]:', again)
         ok_d = len(done) == 1 and ' in the editor (' in done[0][0] and done[0][1].startswith('✓ ') and done[0][1].endswith('Check them there and click “Enter edit”.') and d['h'] <= 120 \
@@ -775,11 +775,11 @@ def case_foot():
         pg, errs2 = H.open_mb_edit(ctx, companion=False)
         pg.add_style_tag(content='#dci-log { display: none !important; }')
         pg.wait_for_selector('#dci-open', timeout=20000)
-        pg.click('#dci-launcher [data-place=page]'); pg.wait_for_timeout(200)
+        pg.click('#dci-launcher [data-place=page]'); H.settle(pg, 200)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         pg.evaluate("window.scrollTo(0, document.querySelector('[data-el=companies]').getBoundingClientRect().top + window.scrollY - 200)")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e = pg.evaluate(M)
         bottom = pg.evaluate("Math.round(window.innerHeight - document.querySelector('.dci-foot').getBoundingClientRect().bottom)")
         print('E) in der Seite:', e['h'], e['tops'], '| Abstand unten:', bottom)
@@ -809,7 +809,7 @@ def case_addrolebtn():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         a0 = pg.evaluate(BTN)
         print('A)', a0)
         # ([Z-ARL] 3.73.0) "＋ Another role" without the name, the name in its tooltip
@@ -819,7 +819,7 @@ def case_addrolebtn():
         results.append(a0 is not None and a0[:4] == ['＋ Another role', True, False, 'solid'] and a0t == '+ Another role for Bass Man')
         pg.click('section.dci-group:has(.dci-gname strong:text-is("Bass Man")) > [data-act=add-role]')
         pg.click('[data-el=arq] [data-act=arq-free]')  # ([Z-ARQ] 3.86.0) the role typed by hand
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b0 = pg.evaluate(BTN)
         print('B)', b0)
         results.append(b0 is not None and a0 is not None and b0[4] == a0[4] + 1)
@@ -855,13 +855,13 @@ def case_entryskip():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         counts = pg.evaluate("""[[...document.querySelectorAll('section.dci-group')].length,
           [...document.querySelectorAll('section.dci-group .dci-ghead-r [data-act=entry-skip]')].length]""")
         sum0 = pg.evaluate(SUM)
         a0 = pg.evaluate(INFO, 'Bass Man')
         pg.click(SEC.format('Bass Man') + ' [data-act=entry-skip]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         a1 = pg.evaluate(INFO, 'Bass Man')
         sum1 = pg.evaluate(SUM)
         logs = [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'skipped:' in x]
@@ -870,25 +870,25 @@ def case_entryskip():
                        and a1['btn'] == '↺ Take again' and a1['grey'] and a1['focus'] and a1['levels'] == ['skip'] and float(a1['op']) < 0.6
                        and int(sum1.split()[0]) < int(sum0.split()[0]) and logs == ['Bass Man skipped: 1 row on “Skip”'])
         pg.click(SEC.format('Bass Man') + ' [data-act=entry-unskip]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         # B)
         pg.click(SEC.format('Bob Producer') + ' tr.dci-row [data-act=level][data-level=release]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         sumb = pg.evaluate(SUM)
         pg.click(SEC.format('Bob Producer') + ' [data-act=entry-skip]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b1 = pg.evaluate(INFO, 'Bob Producer')
         pg.click(SEC.format('Bob Producer') + ' [data-act=entry-unskip]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b2 = [pg.evaluate(INFO, 'Bob Producer'), pg.evaluate(INFO, 'Bass Man'), pg.evaluate(SUM)]
         print('B) ⊘:', b1, '| ↺:', b2, sumb)
         results.append(b1['levels'] == ['skip'] and b2[0]['levels'] == ['release'] and not b2[0]['grey'] and b2[0]['btn'] == 'Skip ⤼'
                        and b2[1]['levels'] == ['recording'] and b2[2] == sumb)
         # C)
         pg.click(SEC.format('Bass Man') + ' [data-act=entry-skip]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click(SEC.format('Bass Man') + ' tr.dci-row [data-act=level][data-level=recording]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c0 = pg.evaluate(INFO, 'Bass Man')
         print('C)', c0)
         results.append(c0['levels'] == ['recording'] and not c0['grey'] and c0['btn'] == 'Skip ⤼')
@@ -897,19 +897,19 @@ def case_entryskip():
         box = pg.locator('[data-el=settings] [data-set=skip-hide]')
         d0 = [box.is_checked(), box.evaluate("b => b.closest('label').textContent.trim()")]
         box.check()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         stored = pg.evaluate("localStorage.getItem('dci-skip-hide')")
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.click(SEC.format('Bass Man') + ' [data-act=entry-skip]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         LINE = "(el => el && !el.hidden ? [el.querySelector('.dci-skipped-toggle').textContent.trim(), [...el.querySelectorAll('li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim())] : null)(document.querySelector('[data-el=skipped]'))"
         d1 = [pg.evaluate(INFO, 'Bass Man'), pg.evaluate(LINE), pg.evaluate("document.activeElement && document.activeElement.className")]
         pg.click('[data-el=skipped] [data-act=skipped-toggle]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         d2 = pg.evaluate(LINE)
         pg.click('[data-el=skipped] [data-act=entry-unskip]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         d3 = [pg.evaluate(INFO, 'Bass Man'), pg.evaluate(LINE)]
         print('D) Box:', d0, stored, '| ⊘:', d1, '| ▸:', d2, '| ↺:', d3)
         results.append(d0 == [False, 'Remove skipped entries from the dashboard'] and stored == 'true' and d1[0] is None and d1[1] == ['1 skipped entry ▸', []]
@@ -918,19 +918,19 @@ def case_entryskip():
         # E) as a matrix, compact
         H.open_settings(pg, 'appearance')
         pg.click('[data-el=settings] [data-act=entries-view][data-view=matrix]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.locator('[data-el=settings] [data-set=skip-hide]').uncheck()
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         if pg.evaluate("!document.getElementById('dci-overlay').classList.contains('dci-compact')"):
             pg.locator('.dci-head [data-act=view-toggle]').evaluate('b => b.click()')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
         ES = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong') && s.querySelector('.dci-gname strong').textContent.trim() === name);
           if (!g) return null; const r = g.querySelector('.dci-ghead-r'); return { centry: g.classList.contains('dci-em-centry'), parts: r ? [...r.children].map(x => x.className.split(' ')[0] === 'dci-seg' ? 'seg' : x.textContent.trim()) : null,
             grey: g.classList.contains('dci-gskipped') }; }"""
         e0 = pg.evaluate(ES, 'Guitar Guy')
         pg.click(SEC.format('Guitar Guy') + ' [data-act=entry-skip]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         e1 = [pg.evaluate(ES, 'Guitar Guy'), pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(x => x.textContent).filter(t => /Guitar Guy skipped/.test(t)).length")]
         print('E)', e0, e1)
         results.append(e0 is not None and e0['centry'] and e0['parts'] == ['seg', 'Skip ⤼'] and e1[0]['grey'] and e1[0]['parts'] == ['seg', '↺ Take again'] and e1[1] == 1)
@@ -959,7 +959,7 @@ def case_entryskipkeep():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(1200)
+            H.settle(pg, 1200)
         load()
         # ([3.278.0] F-TESTSWITCH: no fixed waits – on a busy computer what is remembered was not written yet before the page was loaded again)
         KEPT = "Object.keys(localStorage).filter(k => /^dci-remember/.test(k)).map(k => localStorage.getItem(k)).join('|')"
@@ -1002,30 +1002,30 @@ def case_entryskipmodes():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1200)
-        scope = lambda v: (pg.click(f'[data-act=scope][data-scope={v}]'), pg.wait_for_timeout(400))
+        H.settle(pg, 1200)
+        scope = lambda v: (pg.click(f'[data-act=scope][data-scope={v}]'), H.settle(pg, 400))
         # A)
         scope('work')
-        pg.click(SEC + ' [data-act=entry-skip]'); pg.wait_for_timeout(300)
+        pg.click(SEC + ' [data-act=entry-skip]'); H.settle(pg, 300)
         scope('all')
         a0 = pg.evaluate(INFO, 'Bass Man')
-        pg.click(SEC + ' [data-act=entry-unskip]'); pg.wait_for_timeout(300)
+        pg.click(SEC + ' [data-act=entry-unskip]'); H.settle(pg, 300)
         a1 = pg.evaluate(INFO, 'Bass Man')
         print('A) Bereich wieder alle:', a0, '| ↺:', a1)
         results.append(a0 == ['entry-unskip', True, ['skip']] and a1 == ['entry-skip', False, ['recording']])
         # B)
-        pg.click(SEC + ' [data-act=entry-skip]'); pg.wait_for_timeout(300)
+        pg.click(SEC + ' [data-act=entry-skip]'); H.settle(pg, 300)
         scope('work')
-        pg.click(SEC + ' [data-act=entry-unskip]'); pg.wait_for_timeout(300)
+        pg.click(SEC + ' [data-act=entry-unskip]'); H.settle(pg, 300)
         b0 = pg.evaluate(INFO, 'Bass Man')
         scope('all')
         b1 = pg.evaluate(INFO, 'Bass Man')
         print('B) ↺ im Bereich „work“:', b0, '| alle:', b1)
         results.append(b0 is not None and b0[2] == ['skip'] and not b0[1] and b1 == ['entry-skip', False, ['recording']])
         # C)
-        pg.click(SEC + ' [data-act=entry-skip]'); pg.wait_for_timeout(300)
-        pg.click('[data-act=bulk-level][data-level=recording]'); pg.wait_for_timeout(400)
-        pg.click('[data-act=bulk-level][data-level=skip]'); pg.wait_for_timeout(400)
+        pg.click(SEC + ' [data-act=entry-skip]'); H.settle(pg, 300)
+        pg.click('[data-act=bulk-level][data-level=recording]'); H.settle(pg, 400)
+        pg.click('[data-act=bulk-level][data-level=skip]'); H.settle(pg, 400)
         c0 = pg.evaluate(INFO, 'Bass Man')
         print('C) alle Recording, dann Skip:', c0)
         results.append(c0 == ['entry-skip', False, ['skip']])
@@ -1057,22 +1057,22 @@ def case_footbar():
         pg.evaluate("localStorage.setItem('dci-geom:panel', JSON.stringify({ x: 100, y: 200, w: 1400, h: 800 }))")
         # the page wider and longer than the window: both scroll bars
         pg.evaluate("(() => { const d = document.createElement('div'); d.id = 'wide'; d.style.cssText = 'width: 2600px; height: 3000px'; document.body.appendChild(d); })()")
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         v0 = pg.evaluate(VIEW)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         a0 = pg.evaluate(BOX)
         print('A) Fenster ohne / mit Bildlaufleisten:', v0, '| Dashboard:', a0)
         results.append(v0[1] < v0[3] and v0[0] < v0[2] and a0['panel'][3] <= v0[1] and a0['foot'][3] <= v0[1] and a0['stage'][3] <= v0[1]
                        and a0['panel'][2] <= v0[0] and a0['info'][2] <= v0[0])
         # B) the page made narrow again, the window put at the bottom, then the page wider (no resize event)
-        pg.evaluate("document.getElementById('wide').style.width = '100px'"); pg.wait_for_timeout(300)
+        pg.evaluate("document.getElementById('wide').style.width = '100px'"); H.settle(pg, 300)
         v1 = pg.evaluate(VIEW)
         pg.evaluate("(() => { const p = document.querySelector('.dci-panel'); p.style.top = `${document.documentElement.clientHeight - p.offsetHeight}px`; })()")
-        pg.wait_for_timeout(100)
+        H.settle(pg, 100)
         b0 = pg.evaluate(BOX)
-        pg.evaluate("document.getElementById('wide').style.width = '2600px'"); pg.wait_for_timeout(500)
+        pg.evaluate("document.getElementById('wide').style.width = '2600px'"); H.settle(pg, 500)
         v2 = pg.evaluate(VIEW)
         b1 = pg.evaluate(BOX)
         print('B) ohne Leiste:', v1, b0['panel'], '| mit Leiste:', v2, b1['panel'], b1['foot'])
@@ -1099,12 +1099,12 @@ def case_inline():
         seg = pg.locator('#dci-launcher .dci-place-seg button')
         print('Schalter in der Seitenleiste:', seg.all_inner_texts(), [seg.nth(i).get_attribute('aria-pressed') for i in range(2)])
         pg.click('#dci-launcher [data-place=page]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         # 3.5.1: the switch shows the choice at once, before the dashboard was opened
         pressed0 = [seg.nth(i).get_attribute('aria-pressed') for i in range(2)]
         print('0) Schalter nach dem Klick (Dashboard noch zu):', pressed0)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         where = pg.evaluate("""(() => { const o = document.getElementById('dci-overlay'); const panel = o.querySelector('.dci-panel');
       return { afterBar: document.getElementById('dci-pagebar').nextElementSibling === o, inline: o.classList.contains('dci-inline'),
         position: getComputedStyle(panel).position, bodyOverflow: getComputedStyle(o.querySelector('.dci-body')).overflowY }; })()""")
@@ -1112,7 +1112,7 @@ def case_inline():
         ok1 = where['afterBar'] and where['inline'] and where['position'] == 'relative' and where['bodyOverflow'] == 'visible' and pressed0 == ['false', 'true']
         # 2) the page scrolls; the dates block ([3.18.0] with the line "Add entry manually") sticks to the top, the footer to the bottom
         pg.evaluate("window.scrollTo(0, document.querySelector('[data-el=companies]').getBoundingClientRect().top + window.scrollY - 200)")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pos = pg.evaluate("""(() => ({ y: Math.round(window.scrollY), dates: Math.round(document.querySelector('[data-el=stick]').getBoundingClientRect().top),
       foot: Math.round(window.innerHeight - document.querySelector('.dci-foot').getBoundingClientRect().bottom) }))()""")
         print('2) gescrollt:', pos)
@@ -1125,19 +1125,19 @@ def case_inline():
         ok3 = 'left' not in style
         # 4) back to a window – [3.26.0] in ⚙ Settings → General (the head has no switch any more); remembered
         H.open_settings(pg, 'appearance')  # [3.29.2] the place is under "Appearance" now
-        pg.click('[data-el=settings] [data-act=place-toggle]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=settings] [data-act=place-toggle]'); H.settle(pg, 300)
         back = pg.evaluate("""(() => { const o = document.getElementById('dci-overlay'); return { parent: o.parentNode === document.body,
       position: getComputedStyle(o.querySelector('.dci-panel')).position, stored: localStorage.getItem('dci-place') }; })()""")
         print('4) zurück als Fenster:', back)
         ok4 = back['parent'] and back['position'] == 'fixed' and back['stored'] is None
-        pg.click('[data-el=settings] [data-act=place-toggle]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=settings] [data-act=place-toggle]'); H.settle(pg, 200)
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
         pressed = pg.locator('#dci-launcher [data-place=page]').get_attribute('aria-pressed')
         pg.click('#dci-open'); pg.wait_for_selector('.dci-inline .dci-pools-head', timeout=30000)
         print('5) nach Neuladen: in der Seite gedrückt', pressed, '| Dashboard in der Seite:', pg.locator('#dci-overlay.dci-inline').count())
         ok5 = pressed == 'true' and pg.locator('#dci-overlay.dci-inline').count() == 1
         # 6) "↺ Reset all settings …" (⚙ Settings, until 3.24 "↺ Defaults"): window again
-        H.open_reset(pg); pg.click('[data-act=reset-do]'); pg.wait_for_timeout(500)
+        H.open_reset(pg); pg.click('[data-act=reset-do]'); H.settle(pg, 500)
         print('6) nach ↺ Standard: Fenster', pg.locator('#dci-overlay.dci-inline').count() == 0, '| Seitenleiste:', pg.locator('#dci-launcher [data-place=window]').get_attribute('aria-pressed'))
         ok6 = pg.locator('#dci-overlay.dci-inline').count() == 0 and pg.locator('#dci-launcher [data-place=window]').get_attribute('aria-pressed') == 'true'
         print('Ergebnis:', 'OK' if all([ok1, ok2, ok3, ok4, ok5, ok6]) else 'FEHLER', [ok1, ok2, ok3, ok4, ok5, ok6], '| Fehler:', errs)
@@ -1163,7 +1163,7 @@ def case_logplace():
     def place(pg, value):
         pg.evaluate(f"""() => {{ const s = document.querySelector('#dci-log [data-log-f=place]'); s.value = '{value}';
       s.dispatchEvent(new Event('change', {{ bubbles: true }})); }}""")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         return pg.evaluate(GEOM)
 
 
@@ -1184,7 +1184,7 @@ def case_logplace():
         print('A1) rechts:', g)
         ok_a = g['before'] and 'dci-log-dock-right' in g['cls'] and g['float'] == 'right' and g['pos'] == 'relative' and g['clear'] \
             and g['note'][0] + g['note'][2] <= g['log'][0] and abs(g['note'][1] - g['log'][1]) <= 2 and g['log'][3] == 140 and g['stored'] == '"right"'
-        pg.evaluate("document.getElementById('edit-note-text').style.height = '260px'"); pg.wait_for_timeout(300)
+        pg.evaluate("document.getElementById('edit-note-text').style.height = '260px'"); H.settle(pg, 300)
         g2 = pg.evaluate(GEOM)
         print('A2) Bearbeitungsnotiz höher gezogen → Protokoll:', g2['log'][3], '| Notiz:', g2['note'][3])
         ok_a = ok_a and abs(g2['log'][3] - g2['note'][3]) <= 1
@@ -1202,7 +1202,7 @@ def case_logplace():
         ok_b = ok_b and g['before'] and g['float'] == 'none' and g['log'][1] + g['log'][3] <= g['note'][1] and abs(g['log'][2] - g['note'][2]) <= 1 \
             and g['noteW'] == '' and not g['clear'] and g['log'][3] == 180
         # the dragged height above the edit note is remembered
-        pg.evaluate("document.getElementById('dci-log').style.height = '230px'"); pg.wait_for_timeout(800)
+        pg.evaluate("document.getElementById('dci-log').style.height = '230px'"); H.settle(pg, 800)
         stored_h = pg.evaluate("localStorage.getItem('dci-log-dock-h')")
         print('B3) Höhe gezogen → gespeichert:', stored_h)
         ok_b = ok_b and stored_h == '230'
@@ -1214,18 +1214,18 @@ def case_logplace():
         # C) too narrow beside it → above (hint); wider again → right; MB draws the edit note anew → the log follows
         place(pg, 'right')
         # ([3.78.0] Z-LOG) beside it from 300 + 240 px (and the gap) on: narrower than that
-        pg.set_viewport_size({'width': 500, 'height': 900}); pg.wait_for_timeout(500)
+        pg.set_viewport_size({'width': 500, 'height': 900}); H.settle(pg, 500)
         g = pg.evaluate(GEOM)
         hint = pg.evaluate("[document.querySelector('#dci-log [data-log-f=place]').title, document.querySelector('#dci-log [data-log-f=place]').className, document.querySelector('#dci-log [data-log-f=place]').value]")
         print('C1) schmal:', g['cls'], '| Hinweis:', hint)
         ok_c = 'dci-log-dock-above' in g['cls'] and 'Not enough room' in hint[0] and 'dci-log-place-off' in hint[1] and hint[2] == 'right' and g['noteW'] == ''
-        pg.set_viewport_size({'width': 1500, 'height': 1000}); pg.wait_for_timeout(500)
+        pg.set_viewport_size({'width': 1500, 'height': 1000}); H.settle(pg, 500)
         g = pg.evaluate(GEOM)
         print('C2) wieder breit:', g['cls'])
         ok_c = ok_c and 'dci-log-dock-right' in g['cls']
         pg.evaluate("""() => { const old = document.getElementById('edit-note-text'); const n = document.createElement('textarea');
       n.id = 'edit-note-text'; n.value = old.value; document.getElementById('content').appendChild(n); old.remove(); }""")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         g = pg.evaluate(GEOM)
         print('C3) Notiz neu gezeichnet → Protokoll davor:', g['before'], g['cls'])
         ok_c = ok_c and g['before'] and 'dci-log-dock-right' in g['cls']
@@ -1240,8 +1240,8 @@ def case_logplace():
         g = pg.evaluate(GEOM)
         print('D1) nach Neuladen:', g['cls'], g['before'])
         ok_d = 'dci-log-dock-right' in g['cls'] and g['before']
-        H.open_reset(pg); pg.wait_for_timeout(200)
-        pg.click('[data-act=reset-do]'); pg.wait_for_timeout(600)
+        H.open_reset(pg); H.settle(pg, 200)
+        pg.click('[data-act=reset-do]'); H.settle(pg, 600)
         g = pg.evaluate(GEOM)
         print('D2) Standard:', g['pos'], g['parent'], g['stored'], '| Breite Notiz:', repr(g['noteW']))
         ok_d = ok_d and g['pos'] == 'fixed' and g['parent'] == 'BODY' and g['stored'] is None and g['noteW'] == ''
@@ -1279,18 +1279,18 @@ def case_keepplace():
         sel = f'section.dci-group[data-group="{key}"]'
         # the entry in the middle of the screen
         pg.evaluate(f"document.querySelector('{sel}').scrollIntoView({{ block: 'center' }})")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         # 3.9.0: the button scrolled into view first (the click would scroll it), then the place is measured
         pg.locator(f'{sel} [data-act=artist-create]').scroll_into_view_if_needed()
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         top0 = pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().top")
         msgs0 = pg.locator('[data-el=msgs] > *').count()
         pg.click(f'{sel} [data-act=artist-create]')
         pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         # the form was submitted: MusicBrainz shows the new artist
         pg.evaluate(f"document.querySelector('[data-el=sub-frame]').src = 'https://musicbrainz.org/artist/{NEW}'")
-        pg.wait_for_timeout(2600)
+        H.settle(pg, 2600)
         top1 = pg.evaluate(f"document.querySelector('{sel}').getBoundingClientRect().top")
         msgs1 = pg.locator('[data-el=msgs] > *').count()
         status = pg.evaluate(f"document.querySelector('{sel}').className")
@@ -1304,7 +1304,7 @@ def case_keepplace():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         results.append(run(pg, False))
         # in the page
         pg2, errs2 = H.open_mb_edit(ctx, companion=False)
@@ -1315,7 +1315,7 @@ def case_keepplace():
         pg2.add_script_tag(content=H.MAIN)
         pg2.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg2)
-        pg2.wait_for_timeout(500)
+        H.settle(pg2, 500)
         results.append(run(pg2, True))
         print('Fehler:', errs, errs2)
         b.close()
@@ -1343,7 +1343,7 @@ def case_srctexts():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Checks complete/.test(x))", 90)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         a = pg.evaluate(TEXTS)
         print('A) Discogs:', a['ask'][:1], '|', a['ph'], '|', a['tag'][:1])
         results.append(any(x.startswith('Discogs only says “Guitar”') for x in a['ask']) and 'a role as the source writes it' in a['ph']
@@ -1352,7 +1352,7 @@ def case_srctexts():
         pg.fill('[data-f=text-src]', 'Guitar – John Smith\nLayout by Jane Roe')
         pg.click('[data-act=text-load]')
         H.wait_for(pg, f"{LOGS}.filter(x => /Checks complete/.test(x)).length >= 2", 90)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         t = pg.evaluate(TEXTS)
         print('B) Text:', t['ask'][:1], '|', t['ph'], '|', t['tag'][:1], '|', t['writers'][:1])
         results.append(any(x.startswith('The source (pasted text) only says “Guitar”') for x in t['ask'])
@@ -1379,7 +1379,7 @@ def case_lognarrow():
     def place(pg, value):
         pg.evaluate(f"""() => {{ const s = document.querySelector('#dci-log [data-log-f=place]'); s.value = '{value}';
       s.dispatchEvent(new Event('change', {{ bubbles: true }})); }}""")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         return pg.evaluate(GEOM)
 
     with sync_playwright() as p:
@@ -1394,7 +1394,7 @@ def case_lognarrow():
         results.append('dci-log-dock-left' in a['cls'] and a['note'] >= 300 and a['log'] >= 240 and a['note'] + a['log'] <= 600)
         pg.evaluate("document.getElementById('edit-note-text').style.width = '320px'")
         H.wait_ok(pg, "localStorage.getItem('dci-log-note-w') === '320'", 5)
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         g = pg.evaluate(GEOM)
         print('B) Notiz auf 320 px gezogen:', g)
         results.append(g['kept'] == '320' and g['note'] == 320 and g['log'] >= 240 and g['log'] > a['log'])
@@ -1446,32 +1446,32 @@ def case_mbsearch3123():
         pg.fill('[data-f=text-src]', 'Design by Jane Nine')
         pg.click('[data-act=text-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         sec = lambda: pg.locator('section.dci-group', has=pg.locator('.dci-gname strong', has_text='Jane Nine')).first
 
         def search(q):
             sec().locator('[data-f=artist-input]').fill(q)
             sec().locator('[data-f=artist-input]').press('Enter')
             H.wait_for(pg, f"(() => {{ const g = {SEC}; return !!g && !!g.querySelector('.dci-mbs') && !g.querySelector('.dci-mbs .dci-badge'); }})()", 20)
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         search('Jane Nine')
         a1 = pg.evaluate(STATE)
-        sec().locator('[data-act=mbs-more]').click(); pg.wait_for_timeout(300)
+        sec().locator('[data-act=mbs-more]').click(); H.settle(pg, 300)
         a2 = pg.evaluate(STATE)
         print('A)', a1, '| mehr:', a2['hits'], a2['more'])
         results.append(a1['hits'] == 3 and a1['more'] == '+ 2 more' and a1['kind'] != 'label' and a2['hits'] == 5 and not a2['more'])
         # B) a label
         dialogs.clear()  # (the question of loading the text)
-        sec().locator('[data-f=match-kind]').select_option('label'); pg.wait_for_timeout(800)
+        sec().locator('[data-f=match-kind]').select_option('label'); H.settle(pg, 800)
         b1 = pg.evaluate(STATE)
         search('Jane Nine')
-        sec().locator('[data-act=mbs-use]').first.click(); pg.wait_for_timeout(600)
+        sec().locator('[data-act=mbs-use]').first.click(); H.settle(pg, 600)
         b2 = pg.evaluate(STATE)
         print('B)', b1, '→', b2)
         results.append(b1['kind'] == 'label' and b1['rows'] == [['design', 'release']] and not dialogs and LAB in b2['link'] and b2['kind'] == 'label')
         # C) linked: back to an artist after a question
-        sec().locator('[data-act=artist-edit]').first.click(); pg.wait_for_timeout(300)
-        sec().locator('[data-f=match-kind]').select_option('artist'); pg.wait_for_timeout(800)
+        sec().locator('[data-act=artist-edit]').first.click(); H.settle(pg, 300)
+        sec().locator('[data-f=match-kind]').select_option('artist'); H.settle(pg, 800)
         c1 = pg.evaluate(STATE)
         print('C)', c1, '| Rückfrage:', dialogs)
         results.append(len(dialogs) == 1 and 'Jane Nine Design' in dialogs[0] and c1['kind'] != 'label' and not c1['link'] and [r[0] for r in c1['rows']] == ['design'])
@@ -1516,19 +1516,19 @@ def case_mbsearch3123r():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         sec = lambda: pg.locator('section.dci-group', has=pg.locator('.dci-gname strong', has_text='Jane Nine')).first
-        sec().locator('[data-f=match-kind]').select_option('label'); pg.wait_for_timeout(800)
+        sec().locator('[data-f=match-kind]').select_option('label'); H.settle(pg, 800)
         sec().locator('[data-f=artist-input]').fill('Jane Nine')
         sec().locator('[data-f=artist-input]').press('Enter')
         H.wait_for(pg, f"(() => {{ const g = {SEC}; return !!g && !!g.querySelector('[data-act=mbs-use]'); }})()", 20)
-        sec().locator('[data-act=mbs-use]').first.click(); pg.wait_for_timeout(800)
+        sec().locator('[data-act=mbs-use]').first.click(); H.settle(pg, 800)
         a = pg.evaluate(STATE)
         done = pg.evaluate("[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length")
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length > {done}", 60)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         b2 = pg.evaluate(STATE)
         print('vorher:', a, '| nach dem Neuladen:', b2)
         results.append(a['kind'] == 'label' and LAB in a['link'] and bool(b2) and b2['kind'] == 'label' and LAB in b2['link'] and b2['rows'] == [['design', 'release']])
@@ -1558,7 +1558,7 @@ def case_contrast3162():
             pg, errs = H.open_mb_edit(ctx, companion=False)
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(1200)
+            H.settle(pg, 1200)
             res = pg.evaluate(audit)
             low = sorted((v['ratio'], k) for k, v in res['low'].items())
             print('B)' if dark else 'A)', res['texts'], 'texts | below the limit:', low[:6])
@@ -1613,7 +1613,7 @@ def case_ui3231():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             btn = pg.locator('[data-el=sum] [data-act=new-next]')
             box = pg.locator('[data-f=filter-new]')
             head = pg.evaluate(HEAD)
@@ -1621,7 +1621,7 @@ def case_ui3231():
                 segs = None
                 H.open_settings(pg, 'appearance')
                 segs = pg.evaluate(SEGS)
-                pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+                pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 300)
                 scope = pg.evaluate(SCOPE)
                 print('F) aus:', btn.count(), box.count(), head, [[x[0] for x in s] for s in segs], scope)
                 results.append(btn.count() == 0 and box.count() == 0 and [x[0] for x in segs[1]] == ['Emojis', 'Text'] and scope['bg'] != scope['want'])
@@ -1633,7 +1633,7 @@ def case_ui3231():
                 for shift in (False, False, True):
                     # (the log may lie over the summary: the click as the page gets it)
                     btn.evaluate(f"b => b.dispatchEvent(new MouseEvent('click', {{ bubbles: true, shiftKey: {'true' if shift else 'false'} }}))")
-                    pg.wait_for_timeout(250)
+                    H.settle(pg, 250)
                     a.append([pg.evaluate(POS), pg.evaluate(FLASH)])
                 k = len(want)
                 print('A)', txt, '| neue Zeilen:', k, '|', a)
@@ -1642,15 +1642,15 @@ def case_ui3231():
                 # B) only new
                 rid = want[-1]
                 pg.click(f'tr[data-row="{rid}"] [data-act=level][data-level=skip]')
-                pg.wait_for_timeout(400)
+                H.settle(pg, 400)
                 all0 = pg.evaluate(VIS)
                 box.check()
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 vis = pg.evaluate(VIS)
                 nonew = pg.evaluate("[...document.querySelectorAll('#dci-overlay tr.dci-row.dci-nonew')].map(t => t.dataset.row)")
                 tracks = pg.evaluate(f"(() => {{ const t = document.querySelector('tr[data-tracksrow=\"{rid}\"]'); return t ? t.offsetParent === null : true; }})()")
                 box.uncheck()
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 back = pg.evaluate(VIS)
                 print('B) sichtbar:', len(all0), '→', len(vis), '| ohne Neues:', nonew, '| Spuren weg:', tracks, '| wieder:', len(back))
                 results.append(rid in nonew and rid in all0 and rid not in vis and all(r in vis for r in want[:-1]) and not set(vis) & set(nonew)
@@ -1659,7 +1659,7 @@ def case_ui3231():
                 # D) the settings
                 H.open_settings(pg, 'appearance')
                 segs = pg.evaluate(SEGS)
-                pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+                pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 300)
                 print('D)', segs)
                 c, e = segs
                 results.append([x[0] for x in c] == ['Words', 'Symbols'] and [x[0] for x in e] == ['Text', 'Emojis']
@@ -1670,7 +1670,7 @@ def case_ui3231():
                 results.append(scope['lvlc'] and scope['bg'] == scope['want'])
             # C) narrower: the buttons stay in the line of the name (off: below the matching)
             pg.set_viewport_size({'width': 700, 'height': pg.viewport_size['height']})
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             narrow = pg.evaluate(HEAD)
             print('C)', 'aus' if off else 'an', head, '| schmaler:', narrow)
             results.append(bool(head) and head['sameLine'] and head['right'] and bool(narrow) and narrow['sameLine'] == (not off))
@@ -1700,16 +1700,16 @@ def case_newnav3231m():
                 pg.wait_for_selector('#dci-open', timeout=20000)
                 H.open_dashboard(pg)
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-                pg.wait_for_timeout(600)
+                H.settle(pg, 600)
                 btn = pg.locator('[data-el=sum] [data-act=new-next]')
                 steps = []
                 for _ in range(2):
                     btn.evaluate("b => b.click()")
-                    pg.wait_for_timeout(300)
+                    H.settle(pg, 300)
                     steps.append([pg.evaluate(POS), pg.evaluate(FLASH)])
                 k = steps[0][0].split('/')[-1]
                 pg.evaluate("document.querySelector('[data-f=filter-new]').click()")
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 hid = pg.evaluate("[...document.querySelectorAll('#dci-overlay .dci-group.dci-gnonew')].map(e => e.offsetParent === null)")
                 shown = pg.evaluate("[...document.querySelectorAll('#dci-overlay .dci-group')].filter(e => e.offsetParent !== null).length")
                 print(view, '| Schritte:', steps, '| ohne Neues verborgen:', hid, '| sichtbar:', shown)
@@ -1754,7 +1754,7 @@ def case_ui3237():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             tb = pg.evaluate(TB)
             help0, yellow0 = pg.evaluate(HELP), pg.evaluate(YELLOW)
             if not off:
@@ -1762,21 +1762,21 @@ def case_ui3237():
                 labels = [x for r in tb['rows'] for x in r[2]]
                 chip = pg.locator('#dci-overlay [data-el=toolbar] .dci-tbchip:has([data-f=filter-new])')
                 chip.click()
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 on = pg.evaluate("document.querySelector('[data-f=filter-new]').checked")
                 tick = pg.evaluate("getComputedStyle(document.querySelector('#dci-overlay .dci-tbchip:has([data-f=filter-new])'), '::before').content")
                 chip.click()
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 print('   chip:', on, tick)
                 results.append([r[:2] for r in tb['rows']] == [['all', 'For all rows'], ['show', 'Show']] and tb['rows'][0][2][:1] == ['Level']
                                and not any(x.endswith(':') for x in labels) and all(27 <= hh <= 29 for hh in tb['heights']) and tb['pair'][:2] == ['as on Discogs', 'clear']
                                and tb['media'].startswith('Media: all · release level') and on is True and '✓' in tick)
                 print('B)', help0, yellow0)
                 pg.click('#dci-overlay [data-act=dm-help-more]')
-                pg.wait_for_timeout(250)
+                H.settle(pg, 250)
                 help1 = pg.evaluate(HELP)
                 pg.evaluate("document.querySelector('#dci-overlay [data-act=dm-apply]').click()")
-                pg.wait_for_timeout(500)
+                H.settle(pg, 500)
                 yellow1 = pg.evaluate(YELLOW)
                 print('   ⓘ:', [x[:60] for x in help1], '| after Apply:', yellow1)
                 results.append(help0 == ['Drag dates into columns, track groups onto dates. ⓘ'] and len(help1) == 2 and help1[1].startswith('① Drag dates')
@@ -1787,7 +1787,7 @@ def case_ui3237():
                                and not any('suggestion' in x for x in yellow0))
             # C) a date comes into the folded date pool
             pg.evaluate("document.querySelector('#dci-overlay [data-act=pool-fold][data-pool=dates]').click()")
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             pg.evaluate("(() => { const S = window.__S; const d = S.datePool[0]; S.datePool.push(Object.assign({}, d, { id: d.id + 'x', found: '' })); window.__renderDates(); })()")
             flash = pg.evaluate("[...document.querySelectorAll('#dci-overlay .dci-poolflash')].map(x => [x.dataset.flash, x.textContent.trim()])")
             print('C)' if not off else 'D) flash:', flash)
@@ -1851,7 +1851,7 @@ def case_narrow3278():
         b.close()
         b, pg, errs = page(p, off=['S725'])
         pg.set_viewport_size({'width': 460, 'height': 900})
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         e = pg.evaluate(M)
         print('D)', e, errs)
         results.append(e['open'] == 'true' and e['head'] > 150 and not e['narrow'] and not errs)

@@ -86,7 +86,7 @@ def check(pg, sel, label, scroller='#dci-overlay .dci-body'):
     steps = pg.evaluate("(s) => { " + PICK + " return Math.max(1, Math.ceil(e.scrollHeight / Math.max(200, e.clientHeight * 0.8))); }", scroller)
     for k in range(min(steps, 30)):
         pg.evaluate("([s, k]) => { " + PICK + " e.scrollTop = k * Math.max(200, e.clientHeight * 0.8); }", [scroller, k])
-        pg.wait_for_timeout(60)
+        H.settle(pg, 60)
         for x in pg.evaluate(OVERLAPS, sel):
             if x[:2] not in [y[:2] for y in o]:
                 o.append(x)
@@ -139,12 +139,12 @@ def case_stats():
         b, pg, errs = open_page(p)
         seed_stats(pg)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         for w in (1500, 1000):
             pg.set_viewport_size({'width': w, 'height': 1200})
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             results.append(check(pg, '[data-el=stats]', f'Statistik {w} px'))
         print('Fehler:', errs)
         results.append(not errs)
@@ -160,13 +160,13 @@ def case_dashboard():
         b, pg, errs = open_page(p)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         for w in (1500, 1100):
             pg.set_viewport_size({'width': w, 'height': 1100})
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             results.append(check(pg, '#dci-overlay', f'Fenster {w} px'))
         H.toggle_place(pg)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         results.append(check(pg, '#dci-overlay', 'in der Seite'))
         print('Fehler:', errs)
         results.append(not errs)
@@ -180,7 +180,7 @@ def case_settings():
     with sync_playwright() as p:
         b, pg, errs = open_page(p)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         H.open_settings(pg)
         # ([Z-BETAOFF] 3.115.0) not a tab greyed out (Beta)
         tabs = pg.evaluate("[...document.querySelectorAll('[data-el=settings] .dci-set-tab:not([aria-disabled=true])')].map(t => t.dataset.topic)")
@@ -188,7 +188,7 @@ def case_settings():
             pg.set_viewport_size({'width': w, 'height': 1100})
             for t in tabs:
                 pg.click(f'[data-el=settings] .dci-set-tab[data-topic={t}]')
-                pg.wait_for_timeout(250)
+                H.settle(pg, 250)
                 results.append(check(pg, '[data-el=settings]', f'{t} {w} px'))
         print('Fehler:', errs)
         results.append(not errs)
@@ -204,7 +204,7 @@ def case_detector():
     with sync_playwright() as p:
         b, pg, errs = open_page(p)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         pg.evaluate("""() => { const o = document.body; const d = document.createElement('div'); d.id = 'ovl-test';
           d.innerHTML = '<span style="position:absolute;left:40px;top:40px;font-size:20px">Overlapping one</span><span style="position:absolute;left:60px;top:44px;font-size:20px">Overlapping two</span>'
             + '<span style="position:absolute;left:40px;top:140px;font-size:20px">Hidden below</span><span style="position:absolute;left:30px;top:130px;width:300px;height:50px;background:#fff;font-size:20px">Cover on top</span>';
@@ -242,14 +242,14 @@ def case_pagebar():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         pg.evaluate("document.querySelectorAll('#dci-overlay [data-act=close]').forEach(b => b.click())")
         pg.evaluate("(() => { const d = document.createElement('div'); d.id = 'dci-twice'; d.textContent = 'Twice'; document.getElementById('dci-pagebar').prepend(d); })()")
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         TOPS = "['#dci-launcher', '#dci-controls', '#dci-langask', '#dci-twice'].map(s => { const e = document.querySelector(s); if (!e || e.hidden) return null; const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom)]; })"
         for w in (1500, 480):
             pg.set_viewport_size({'width': w, 'height': 900})
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             t = pg.evaluate(TOPS)
             print(f'   {w} px: launcher, controls, language:', t)
             if None in t[:2]:
@@ -281,19 +281,19 @@ def case_views():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         state = pg.evaluate("[document.documentElement.className, getComputedStyle(document.querySelector('#dci-overlay')).fontSize]")
         print('   Zustand:', state)
         for w in (1400, 900):
             pg.set_viewport_size({'width': w, 'height': 1000})
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             results.append(check(pg, '#dci-overlay', f'kompakt, 150 %, dunkel, {w} px'))
         pg.click('.dci-head [data-act=rules]')
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         results.append(check(pg, '#dci-rules', 'Mapping rules', scroller='#dci-rules .dci-rules-body'))
         pg.evaluate("document.querySelectorAll('#dci-rules [data-act=rules-close], #dci-rules .dci-close').forEach(b => b.click())")
         pg.evaluate("(() => { const l = document.getElementById('dci-log'); if (l) l.hidden = false; })()")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         results.append(check(pg, '#dci-log', 'Log', scroller='#dci-log'))
         print('Fehler:', errs)
         results.append(not errs)
