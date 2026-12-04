@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.275.0",
+  "version": "3.276.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343"]},
   "CHECKBOX_DETAILS": [
@@ -52,6 +52,9 @@
     {"id":"Q026","base":"drones","rule":"R129","ask":"typeAsk.askDrones","note":"\"Drones\" (3.183.0; collected item Z-LOOPSDRONES): the instrument effects credited \"drones\" (taken at once, a suggestion), a synthesizer, a sampler – each credited \"drones\" – or no relationship?","options":[{"type":"instrument","level":"recording","instrument":"effects","credit":"drones","label":"effects (credited “drones”)","suggested":true},{"type":"instrument","level":"recording","instrument":"synthesizer","credit":"drones","label":"synthesizer (credited “drones”)"},{"type":"instrument","level":"recording","instrument":"sampler","credit":"drones","label":"sampler (credited “drones”)"},{"type":"","level":"skip","label":"no relationship"}],"presetAnswer":0},
     {"id":"Q027","base":"original artwork","rule":"R130","ask":"typeAsk.askOriginalArt","note":"\"Original artwork\" (3.183.0; collected item Z-ARTWORKLINE): artwork (taken at once, a suggestion), illustration, or no relationship?","options":[{"type":"artwork","level":"release","label":"artwork","suggested":true},{"type":"illustration","level":"release","label":"illustration"},{"type":"","level":"skip","label":"no relationship"}],"presetAnswer":0},
     {"id":"Q028","base":"realization","rule":"R132","ask":"typeAsk.askRealization","note":"\"Realization\" alone (3.233.0; collected item Z-CONCEPTREAL): the graphic realization (graphic design), the production or miscellaneous support (task \"realization\")? Nothing is assumed; credited \"realization\"","options":[{"type":"graphic design","level":"release","credit":true,"label":"graphic design (credited “realization”)"},{"type":"producer","level":"release","credit":true,"label":"producer (credited “realization”)"},{"type":"misc","level":"release","task":"realization","label":"miscellaneous support (task “realization”)"}]},
+    {"id":"Q030","base":"chorus","rule":"R134","ask":"typeAsk.askChorus","note":"\"Chorus\" alone (3.276.0; proposal F-CHORUSHARP): background vocals (taken at once, a suggestion) or choir vocals?","options":[{"type":"vocal","level":"recording","instrument":"background vocals","label":"background vocals","suggested":true},{"type":"vocal","level":"recording","instrument":"choir vocals","label":"choir vocals"}],"presetAnswer":0},
+    {"id":"Q031","base":"evi","rule":"R135","ask":"typeAsk.askEvi","note":"\"EVI\" (3.276.0; proposal F-EVI): a wind synthesizer (taken at once, a suggestion), electronic instruments or other instruments – each credited \"EVI\"","options":[{"type":"instrument","level":"recording","instrument":"wind synthesizer","credit":"EVI","label":"wind synthesizer (credited “EVI”)","suggested":true},{"type":"instrument","level":"recording","instrument":"electronic instruments","credit":"EVI","label":"electronic instruments (credited “EVI”)"},{"type":"instrument","level":"recording","instrument":"other instruments","credit":"EVI","label":"other instruments (credited “EVI”)"}],"presetAnswer":0},
+    {"id":"Q032","base":"harp","rule":"R136","flag":"harpAsk","keep":true,"genres":["blues","rock","blues rock","rock & roll","rockabilly","country","folk"],"ask":"typeAsk.askHarp","pending":"typeAsk.pendingHarp","note":"\"Harp\" alone on a release of blues or rock (3.276.0; proposal F-CHORUSHARP; the genres and styles of Discogs, the tags of Bandcamp): the harp or a harmonica credited \"harp\"? The harp until answered; other releases (classical, experimental, no genres): the harp, not asked","options":[{"type":"instrument","level":"recording","instrument":"harp","label":"harp"},{"type":"instrument","level":"recording","instrument":"harmonica","credit":"harp","label":"harmonica (credited “harp”)"}]},
     {"id":"Q023","base":"named beside title","rule":"R126","ask":"typeAsk.askBesideTitle","note":"A name in brackets beside a title, below a composer's heading (3.177.0; Z-TRACKPAREN): lyricist (suggested), composer, librettist – on the work – or no relationship? Nothing is added before it is answered","options":[{"type":"lyricist","level":"work","suggested":true},{"type":"composer","level":"work"},{"type":"librettist","level":"work"},{"type":"","level":"skip","label":"no relationship"}]},
     {"id":"Q024","base":"named beside title alone","rule":"R127","ask":"typeAsk.askBesideTitle","note":"A name in brackets beside a title where no composer's heading holds (3.177.0; Z-TRACKPAREN): composer (suggested), lyricist, librettist – on the work – or no relationship? Nothing is added before it is answered","options":[{"type":"composer","level":"work","suggested":true},{"type":"lyricist","level":"work"},{"type":"librettist","level":"work"},{"type":"","level":"skip","label":"no relationship"}]}
   ],
@@ -69,7 +72,8 @@
     [{"$re":"^printed by","$flags":""},{"id":"C011","label":["printed"],"level":"release"}],
     [{"$re":"^pressed (by|at)","$flags":""},{"id":"C012","label":["pressed"],"place":["pressed at"],"level":"release"}],
     [{"$re":"^glass mastered (by|at)","$flags":""},{"id":"C013","label":["glass mastered"],"place":["glass mastered at"],"level":"release"}],
-    [{"$re":"^plated (by|at)","$flags":""},{"id":"C046","artist":["misc"],"level":"release","prefer":"artist"}],
+    [{"$re":"^plated (by|at)","$flags":""},{"id":"C046","place":["plated at"],"artist":["misc"],"level":"release","prefer":"place"}],
+    [{"$re":"^plated in","$flags":""},{"id":"C070","area":["plated in"],"level":"release"}],
     [{"$re":"^lacquer cut (by|at)","$flags":""},{"id":"C014","place":["lacquer cut at"],"artist":["lacquer cut"],"level":"release"}],
     [{"$re":"^mastered (by|at)","$flags":""},{"id":"C015","label":["mastering"],"place":["mastered at"],"artist":["mastering"],"level":"release"}],
     [{"$re":"^remastered (by|at)","$flags":""},{"id":"C016","label":["mastering"],"place":["mastered at"],"artist":["mastering"],"level":"release","flags":["re"]}],
@@ -159,6 +163,9 @@
     {"id":"R108","kind":"special","note":"\"Host\", \"Hosted By\" (3.41.8, Q-cn): spoken vocals credited \"host\", miscellaneous support \"host\" or skipped – no type is assumed, the dashboard asks (Q012); until 3.41.7 spoken vocals (R012)","re":{"$re":"^(host|hosts|hosted by)$","$flags":""},"types":[],"level":"recording"},
     {"id":"R109","kind":"simple","note":"\"Vocal sample\", \"drum sample\" (3.49.0, Z-ROL; Q-eu, Q-fe): material of the person that was sampled – samples from artist (\"contains samples by\"); next to the instrument of the same person (\"drums / drum sample\") the texts read it as sampler","re":{"$re":"^(vocal|voice|vox|drum|drums|percussion|guitar|bass|piano|keyboard|horn|string|strings|choir|speech|spoken word|field)\\s+samples?$","$flags":""},"types":["samples from artist"],"level":"recording"},
     {"id":"R012","kind":"special","note":"","re":{"$re":"^(announcer|commentator|interviewee|interviewer|dialog|dialogue|read by|presenter|compere|compère)$","$flags":""},"types":["vocal"],"level":"recording"},
+    {"id":"R134","kind":"simple","note":"\"Chorus\" alone (3.276.0; proposal F-CHORUSHARP of review run 4): background vocals as before – taken at once as a suggestion of the question Q030 – or choir vocals, each credited as written","re":{"$re":"^chorus$","$flags":""},"types":["vocal"],"level":"recording","primaryCands":["background vocals"]},
+    {"id":"R135","kind":"simple","note":"\"EVI\", \"Electronic Valve Instrument\" (3.276.0; proposal F-EVI of review run 4): a wind synthesizer credited \"EVI\" – taken at once as a suggestion of the question Q031 –, electronic instruments or other instruments, each credited \"EVI\"","re":{"$re":"^(evi|electronic valve instrument)$","$flags":""},"types":["instrument"],"level":"recording","primaryCands":["wind synthesizer"]},
+    {"id":"R136","kind":"simple","note":"\"Harp\" alone (3.276.0; proposal F-CHORUSHARP of review run 4): the harp – on a release of blues or rock (Discogs' genres and styles, Bandcamp's tags) the dashboard asks: the harp or a harmonica credited \"harp\" (Q032); the harp until answered","re":{"$re":"^harp$","$flags":""},"types":["instrument"],"level":"recording","primaryCands":["harp"]},
     {"id":"R013","kind":"simple","note":"","re":{"$re":"^(backing vocals?|background vocals?|harmony vocals?|chorus|backing vocalist)$","$flags":""},"types":["vocal"],"level":"recording","primaryCands":["background vocals"]},
     {"id":"R014","kind":"simple","note":"","re":{"$re":"^(choir|choir vocals?)$","$flags":""},"types":["vocal"],"level":"recording","primaryCands":["choir vocals"]},
     {"id":"R015","kind":"simple","note":"","re":{"$re":"^(voice|narrator|spoken word|speech|spoken vocals?|voice actor)$","$flags":""},"types":["vocal"],"level":"recording","primaryCands":["spoken vocals"]},
@@ -646,6 +653,12 @@
     "mastering": ["engineer","engineered"]
   },
   "FIXED_ROLE_CREDITS": [
+    {"base":"evi","instrument":"wind synthesizer","credit":"EVI"},
+    {"base":"evi","instrument":"electronic instruments","credit":"EVI"},
+    {"base":"evi","instrument":"other instruments","credit":"EVI"},
+    {"base":"electronic valve instrument","instrument":"wind synthesizer","credit":"EVI"},
+    {"base":"electronic valve instrument","instrument":"electronic instruments","credit":"EVI"},
+    {"base":"electronic valve instrument","instrument":"other instruments","credit":"EVI"},
     {"base":"juno","instrument":"analog synthesizer","credit":"Juno"},
     {"base":"roland juno","instrument":"analog synthesizer","credit":"Roland Juno"}
   ],
@@ -1325,7 +1338,7 @@
     [{"$re":"^\\[?(?:anonymous|anon\\.?)\\]?$","$flags":"i"},"f731ccc4-e22a-43af-a747-64213329e088","[anonymous]"],
     [{"$re":"^\\[?(?:traditional|trad\\.?)\\]?$","$flags":"i"},"9be7f096-97ec-4615-8957-8d40b5dcbc41","[traditional]"]
   ],
-  "TEXT_COMPANY_RE": {"$re":"^(published by|publisher|(broadcast|broadcasted|aired|transmitted) by|(recorded|overdubbed|mixed|remixed|mastered|remastered|edited|engineered|produced|lacquer cut|lacquers cut|cut|plated) at|(recorded|overdubbed|mixed|mastered|remastered|produced|remixed|engineered|composed|arranged|printed|manufactured|made|pressed|lacquer cut|lacquers cut|programmed|edited|transferred|written|lyrics written|libretto written|revised|translated) in|pressed by|manufactured by|distributed by|printed by|licensed (from|to|through)|funded by|marketed by|phonographic copyright|copyright|rights society)","$flags":""},
+  "TEXT_COMPANY_RE": {"$re":"^(published by|publisher|(broadcast|broadcasted|aired|transmitted) by|(recorded|overdubbed|mixed|remixed|mastered|remastered|edited|engineered|produced|lacquer cut|lacquers cut|cut|plated) at|(recorded|overdubbed|mixed|mastered|remastered|produced|remixed|engineered|composed|arranged|printed|manufactured|made|pressed|lacquer cut|lacquers cut|plated|programmed|edited|transferred|written|lyrics written|libretto written|revised|translated) in|pressed by|manufactured by|distributed by|printed by|licensed (from|to|through)|funded by|marketed by|phonographic copyright|copyright|rights society)","$flags":""},
   "MONTH_NAMES": {
     "1": ["january","jan","januar","jänner","jän","enero","ene","janvier","janv","gennaio","styczeń","stycznia","styczen","janeiro","januari"],
     "2": ["february","feb","februar","febrero","février","fevrier","févr","fevr","fév","febbraio","luty","lutego","fevereiro","februari"],

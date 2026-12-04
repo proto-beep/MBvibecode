@@ -476,6 +476,27 @@ console.log(JSON.stringify({ roles: Object.fromEntries(inp.roles.map((w) => [w, 
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_videooff3276():
+    """Credits Importer 3.276.0 (proposal F-S263TEXT of review run 4; rule S722) in Node: the quick switch "Video credits to misc." (S263).
+    A) On: Lighting, Hair, Gaffer, Video Editor, Set Designer, Colorist – miscellaneous support on the release.
+    B) Off: all of them left out (Skip) – until 3.275.0 the first five stayed miscellaneous support; "Management" (no video credit) stays.
+    C) Off and S722 off: as until 3.275.0 – only "Colorist" left out."""
+    import json
+    import subprocess
+    node = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+console.log(JSON.stringify(['Lighting', 'Hair', 'Gaffer', 'Video Editor', 'Set Designer', 'Colorist', 'Management'].map((w) => { const r = m.mapRole(w, []); return [(r.types || []).join(), r.level]; })));
+"""
+    run = lambda off: json.loads(subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off)], capture_output=True, text=True).stdout or '[]')  # noqa: E731
+    a, b, c = run([]), run(['S263']), run(['S263', 'S722'])
+    print('A)', a, '\nB)', b, '\nC)', c)
+    M, X = ['misc', 'release'], ['', 'skip']
+    results = [a == [M] * 7, b == [X] * 6 + [M], c == [M] * 5 + [X, M]]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_video3164():
     """Credits Importer 3.164.0 (proposals F-CAMSWITCH, F-DJMIX) in Node.
     A) "Mixed By [DJ Mix]" is the DJ-mix on the release; "Mixed By" alone the mix on the recordings.

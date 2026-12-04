@@ -4735,4 +4735,61 @@ def case_asklook3270():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_infotip3276():
+    """Credits Importer 3.276.0: an ⓘ is there for its tooltip only – its tooltip appears without "Help" (until 3.275.0 a text of help was
+    kept back and the browser's tooltip was taken away: nothing appeared at "ⓘ How to get an access").
+    A) ⚙ Settings → Discogs access, "ⓘ How to get an access": the pointer on it – the tooltip with the steps; "Help" is off.
+    B) The same in ⚙ Settings → Connections.
+    C) A button's help (the "Tooltips" control of Appearance) is still kept back without "Help"."""
+    results = []
+    tip0 = H.TIP_DELAY
+    TIP = """(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden && t.classList.contains('dci-tip2') ? t.textContent.trim() : null; })()"""
+    CENTER = "(s) => { const el = document.querySelector(s); el.scrollIntoView({ block: 'center' }); const r = el.getBoundingClientRect(); return [r.left + 8, r.top + r.height / 2]; }"
+    try:
+        with sync_playwright() as p:
+            H.TIP_DELAY = None
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            out = []
+            for tab, how in (('discogs', 'mouse'), ('connections', 'mouse')):
+                H.open_settings(pg)
+                pg.evaluate("(t) => document.querySelector(`[data-el=settings] .dci-set-tab[data-topic=${t}]`).click()", tab)
+                sel = '[data-el=settings] .dci-conn-guide'
+                pg.wait_for_selector(sel, state='attached', timeout=5000)
+                if how == 'mouse':
+                    pg.mouse.move(2, 2)
+                    x, y = pg.evaluate(CENTER, sel)
+                    pg.mouse.move(x, y)
+                else:
+                    pg.evaluate("(s) => document.querySelector(s).focus()", sel)
+                try:
+                    H.wait_for(pg, TIP + ' !== null', 3)
+                except Exception:  # noqa: BLE001 – the result says it
+                    pass
+                out.append((pg.evaluate(TIP) or '')[:60])
+                pg.keyboard.press('Escape') if how == 'focus' else pg.mouse.move(2, 2)
+                H.wait_for(pg, TIP + ' === null', 3)
+            helpmode = pg.evaluate("document.querySelector('#dci-overlay').classList.contains('dci-helpmode')")
+            # C) help of a control: kept back
+            pg.evaluate("document.querySelector('[data-el=settings] .dci-set-tab[data-topic=appearance]').click()")
+            pg.wait_for_timeout(200)
+            c = '[data-el=settings] [data-act=tip-delay], [data-el=settings] [data-f=tip-delay]'
+            kept = None
+            if pg.locator(c).count():
+                x, y = pg.evaluate(CENTER, c)
+                pg.mouse.move(x, y)
+                pg.wait_for_timeout(900)
+                kept = pg.evaluate(TIP)
+            print('A/B)', out, helpmode, 'C)', kept, errs)
+            results.append(all(len(t) > 20 for t in out) and not helpmode and kept is None and not errs)
+            b.close()
+    finally:
+        H.TIP_DELAY = tip0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
