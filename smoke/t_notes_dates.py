@@ -60,7 +60,7 @@ console.log(JSON.stringify(T.map((t) => m.findDates(t).map((d) => [d.text, d.rul
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         pool = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")
         mx = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}')")
         byId = {d['id']: d for d in pool}
@@ -120,7 +120,7 @@ def case_facets():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(2000)
+        H.settle(pg, 2000)
         pool = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")
         tgs = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-track-pool:{H.REL}') || '[]')")
         mx = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}')")
@@ -199,7 +199,7 @@ def case_trackside():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             places = pg.evaluate(PLACES)
             if run == 'notes':
                 pool = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")
@@ -217,7 +217,7 @@ def case_trackside():
                 pg.fill('[data-f=text-src]', 'Tracks A2 & B: Ann Blow – saxophone')
                 pg.click('[data-act=text-load]')
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
-                pg.wait_for_timeout(800)
+                H.settle(pg, 800)
                 ann = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => /Ann Blow/.test(x.querySelector('.dci-gname strong').textContent));
                   return g ? [g.querySelector('.dci-gname strong').textContent.trim(), [...g.querySelectorAll('tr.dci-row')].map(r => (r.innerText.match(/Text: [^\\n]*/) || [''])[0].trim())] : null; })()""")
                 print('D) Ann Blow:', ann)
@@ -271,7 +271,7 @@ def case_artwork():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         pool = {d['id']: d for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")}
         mx = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}')")
         cells = sorted((c['col'], pool[c['date']]['begin']['year'], pool[c['date']]['begin'].get('day')) for c in mx.get('cells', []))
@@ -279,15 +279,15 @@ def case_artwork():
         print('A) Matrix:', cells, '| Mary Vernon:', mary)
         results.append(cells == [('artwork', 1992, None), ('performance', 1993, 26)] and mary and mary['type'].strip() == 'illustration')
         if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
-            pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(800)
+            pg.click('.dci-pools-toggle'); H.settle(pg, 200)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 800)
         mary2, photo = pg.evaluate(ROW, 'Mary Vernon'), pg.evaluate(ROW, 'Photo Guy')
         print('B) Mary Vernon:', mary2, '| Photo Guy:', photo)
         results.append(mary2 and '1992' in mary2['chip'] and photo and '1992' not in photo['chip'] and not mary2['sugg'])
         ok_c = bool(photo and photo['sugg']) and photo['sugg'][0].endswith('1993-06-26') and photo['sugg'][1].startswith('The date of the concert (Performance: 1993-06-26) – the photos were taken there')
         rid = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => /Photo Guy/.test(x.querySelector('.dci-gname strong').textContent));
           return g ? g.querySelector('tr.dci-row').dataset.row : null; })()""")
-        pg.click(f'tr[data-row="{rid}"] .dci-datechip-sugg [data-act=date-take]'); pg.wait_for_timeout(400)
+        pg.click(f'tr[data-row="{rid}"] .dci-datechip-sugg [data-act=date-take]'); H.settle(pg, 400)
         photo2 = pg.evaluate(ROW, 'Photo Guy')
         print('C) Photo Guy danach:', photo2)
         results.append(ok_c and photo2 and '1993-06-26' in photo2['chip'] and not photo2['sugg'])
@@ -346,18 +346,18 @@ def case_artkinds():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
-                pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
+                pg.click('.dci-pools-toggle'); H.settle(pg, 200)
             out['cells'] = sorted(pg.evaluate(CELLS))
-            pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(800)
+            pg.click('[data-act=dm-apply]'); H.settle(pg, 800)
             out['rows'] = {n: pg.evaluate(ROW, n) for n in ('Mary Vernon', 'Keys Guy', 'Photo Guy', 'Live Shooter')}
             out['pool'] = [d['name'] for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')") if d.get('found') == 'photo:concert']
             if not off:
                 sel = pg.locator('.dci-dm-col[data-dmcol=artwork] .dci-dm-cell:has(.dci-chip-main:text-matches("1992")) [data-f=dm-art]')
                 sel.select_option('')
-                pg.wait_for_timeout(300)
-                pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(800)
+                H.settle(pg, 300)
+                pg.click('[data-act=dm-apply]'); H.settle(pg, 800)
                 out['keys2'] = pg.evaluate(ROW, 'Keys Guy')
                 # E) (review) a photography row added by hand: the date of its kind
                 pg.evaluate("document.querySelector('[data-el=manual]').hidden = false")
@@ -365,7 +365,7 @@ def case_artkinds():
                 pg.fill('[data-f=manual-artist]', f'https://musicbrainz.org/artist/{H.ARTISTS[3001][0]}')
                 pg.fill('[data-f=manual-role]', 'photography')
                 pg.click('[data-act=add-manual]')
-                pg.wait_for_timeout(800)
+                H.settle(pg, 800)
                 out['manual'] = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim().startsWith('Bass Man'));
                   const r = g && [...g.querySelectorAll('tr.dci-row')].pop(); return r ? ((r.querySelector('.dci-datechip:not(.dci-datechip-sugg)') || {}).textContent || '').replace(/\\s+/g, ' ').trim() : null; })()""")
             out['errs'] = errs
@@ -408,7 +408,7 @@ def case_choose():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pool = [re.sub(r'\s+', ' ', c) for c in pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(b => __chipText(b))")]
         print('1) Pool:', pool)
         print('   Matrix:', cells(pg)['performance'])
@@ -422,30 +422,30 @@ def case_choose():
             and cells(pg)['performance'][0][0].startswith('choose: 2 dates as on Discogs: 1980-06-16 · 1980-06-19') and 'month only: 1980-06' in cells(pg)['performance'][0][0] \
             and 'also as a period: 1980-06-16 – 1980-06-19' in item and '1 to choose' in pg.locator('.dci-pools-head').inner_text()
         # 2) Apply before choosing: nothing on the rows
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 300)
         print('2) vor der Wahl – Liberty:', lib(pg))
         ok2 = lib(pg) == [(list(range(1, 11)), '')]
         # 3) a group button moves the entry (Mix), then back to Performance
-        pg.locator('[data-el=datefind-list] li').first.locator('[data-act=datefind-use][data-group=mix]').click(); pg.wait_for_timeout(200)
+        pg.locator('[data-el=datefind-list] li').first.locator('[data-act=datefind-use][data-group=mix]').click(); H.settle(pg, 200)
         moved = (len(cells(pg)['mix']), len(cells(pg)['performance']))
         pg.evaluate("document.querySelector('[data-el=datefind]').open = true")
-        pg.locator('[data-el=datefind-list] li').first.locator('[data-act=datefind-use][data-group=performance]').click(); pg.wait_for_timeout(200)
+        pg.locator('[data-el=datefind-list] li').first.locator('[data-act=datefind-use][data-group=performance]').click(); H.settle(pg, 200)
         print('3) per Knopf nach Mix (Mix, Performance):', moved, '| zurück:', (len(cells(pg)['mix']), len(cells(pg)['performance'])), '| Pool:', pg.locator('.dci-pchip-date').count())
         ok3 = moved == (1, 0) and len(cells(pg)['performance']) == 1 and pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].filter(c => !__chipText(c).includes('(days)')).length") == 4
         # 4) choose the period: it goes onto the rows (the studio too)
-        pg.click('.dci-dm-choose [data-act=dm-choose][data-pick=range]'); pg.wait_for_timeout(200)
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(400)
+        pg.click('.dci-dm-choose [data-act=dm-choose][data-pick=range]'); H.settle(pg, 200)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 400)
         print('4) Zeitraum gewählt:', cells(pg)['performance'], '| Liberty:', lib(pg), '| Scholes:', lib(pg, 'Scholes'))
         ok4 = lib(pg) == [(list(range(1, 11)), '1980-06-16 – 1980-06-19')] and lib(pg, 'Scholes') == [(list(range(1, 11)), '1980-06-16 – 1980-06-19')] \
             and lib(pg, 'Brooklyn') == [(list(range(1, 11)), '')]
         # 5) a fresh entry to choose; the period leaves the pool: the single days stay in the matrix
-        pg.locator('.dci-dm-col[data-dmcol=performance] [data-act=dm-remove]').first.click(); pg.wait_for_timeout(150)
+        pg.locator('.dci-dm-col[data-dmcol=performance] [data-act=dm-remove]').first.click(); H.settle(pg, 150)
         pg.evaluate("document.querySelector('[data-el=datefind]').open = true")
-        pg.locator('[data-el=datefind-list] li').first.locator('[data-act=datefind-use][data-group=performance]').click(); pg.wait_for_timeout(200)
+        pg.locator('[data-el=datefind-list] li').first.locator('[data-act=datefind-use][data-group=performance]').click(); H.settle(pg, 200)
         rid = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => __chipText(c).includes('1–2 ·')).dataset.id")
-        pg.click(f'[data-act=pool-edit][data-id="{rid}"]'); pg.wait_for_timeout(150)
+        pg.click(f'[data-act=pool-edit][data-id="{rid}"]'); H.settle(pg, 150)
         pg.on('dialog', lambda d: d.accept())
-        pg.click('[data-act=pool-remove]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=pool-remove]'); H.settle(pg, 300)
         print('5) Zeitraum aus dem Pool gelöscht → Matrix:', cells(pg)['performance'])
         ok5 = [c[0] for c in cells(pg)['performance']] == ['Performance 1 · 1980-06-16', 'Performance 2 · 1980-06-19']
         print('Ergebnis:', 'OK' if all([ok1, ok2, ok3, ok4, ok5]) else 'FEHLER', [ok1, ok2, ok3, ok4, ok5], '| Fehler:', errs)
@@ -475,17 +475,17 @@ def case_lcdmenu():
             pg.on('dialog', lambda d: d.accept())
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
-                pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
+                pg.click('.dci-pools-toggle'); H.settle(pg, 200)
             c0 = cells(pg)['performance']
-            pg.click('.dci-dm-col[data-dmcol=performance] [data-act=dm-lcd-menu]'); pg.wait_for_timeout(200)
+            pg.click('.dci-dm-col[data-dmcol=performance] [data-act=dm-lcd-menu]'); H.settle(pg, 200)
             opts = [re.sub(r'\s+', ' ', x).strip() for x in pg.locator('.dci-dm-lcdmenu .dci-dm-opt').all_inner_texts()]
             print(f'{part}) Matrix:', c0, '| ▾:', opts)
             if part == 'A':
-                pg.click('.dci-dm-lcdmenu [data-pick=single]'); pg.wait_for_timeout(300)
+                pg.click('.dci-dm-lcdmenu [data-pick=single]'); H.settle(pg, 300)
                 c1 = cells(pg)['performance']
-                pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(500)
+                pg.click('[data-act=dm-apply]'); H.settle(pg, 500)
                 rows = lib(pg)
                 print('   einzelne Tage:', c1, '| Liberty:', rows)
                 ok = len(c0) == 1 and c0[0][0].endswith('· 1980-06') and opts == ['2 single days: 1980-06-16 · 1980-06-19 – one relationship per day',
@@ -494,7 +494,7 @@ def case_lcdmenu():
                     and sorted(r[1] for r in rows) == ['1980-06-16', '1980-06-19'] and all(r[0] == list(range(1, 11)) for r in rows)
             else:
                 pool0 = pg.locator('.dci-pchip-date').count()
-                pg.click('.dci-dm-lcdmenu [data-pick=range]'); pg.wait_for_timeout(300)
+                pg.click('.dci-dm-lcdmenu [data-pick=range]'); H.settle(pg, 300)
                 c1 = cells(pg)['performance']
                 pool1 = pg.locator('.dci-pchip-date').count()
                 print('   Zeitraum:', c1, '| Pool vorher/nachher:', pool0, pool1)
@@ -530,19 +530,19 @@ def case_periodsplit():
             pg.on('dialog', lambda d: d.accept())
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
-                pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
+                pg.click('.dci-pools-toggle'); H.settle(pg, 200)
             MENU = '.dci-dm-col[data-dmcol=performance] [data-act=dm-lcd-menu]'
             if part == 'A':
                 c0 = cells(pg)['performance']
-                pg.click(MENU); pg.wait_for_timeout(200)
-                pg.click('.dci-dm-lcdmenu [data-pick=range]'); pg.wait_for_timeout(300)
+                pg.click(MENU); H.settle(pg, 200)
+                pg.click('.dci-dm-lcdmenu [data-pick=range]'); H.settle(pg, 300)
                 c1 = cells(pg)['performance']
                 has = pg.locator(MENU).count()
-                pg.click(MENU); pg.wait_for_timeout(200)
+                pg.click(MENU); H.settle(pg, 200)
                 opts = [re.sub(r'\s+', ' ', x).strip() for x in pg.locator('.dci-dm-lcdmenu .dci-dm-opt').all_inner_texts()]
-                pg.click('.dci-dm-lcdmenu [data-act=dm-period][data-pick=single]'); pg.wait_for_timeout(300)
+                pg.click('.dci-dm-lcdmenu [data-act=dm-period][data-pick=single]'); H.settle(pg, 300)
                 c2 = cells(pg)['performance']
                 print('A) Matrix:', c0, '→ Zeitraum:', c1, '| ▾:', has, opts, '→', c2)
                 ok = len(c0) == 1 and c0[0][0].endswith('· 2009-01') and len(c1) == 1 and c1[0][0].endswith('2009-01-19 – 2009-01-20') and has == 1 \
@@ -551,7 +551,7 @@ def case_periodsplit():
             else:
                 CHIPS = "[...document.querySelectorAll('.dci-pchip-date')].map(c => [c.querySelector('.dci-chip-main') && __chipText(c.querySelector('.dci-chip-main')).replace(/\\s+/g, ' ').trim(), (c.querySelector('[data-act=pool-split]') || {}).textContent || ''])"
                 p0 = pg.evaluate(CHIPS)
-                pg.locator('[data-act=pool-split]').first.click(); pg.wait_for_timeout(300)
+                pg.locator('[data-act=pool-split]').first.click(); H.settle(pg, 300)
                 p1 = pg.evaluate(CHIPS)
                 logs = [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'split into its days' in x]
                 print('B) Pool:', p0, '→', p1, '| Protokoll:', logs)
@@ -586,7 +586,7 @@ def case_trackpool():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         return b, pg, errs
 
     # 1) two sessions, the second on two consecutive days
@@ -595,7 +595,7 @@ def case_trackpool():
     print('Matrix (Vorschläge):', cells(pg)['performance'])
     print('Track-Pool:', pg.locator('.dci-tracks-bar .dci-chip-main').all_inner_texts())
     before = lib(pg)
-    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(500)
+    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 500)
     for n in ['Liberty Ellman', 'Henry Threadgill', 'Jose Davila', 'Brooklyn Recording', 'Scholes Street Studio']:
         print(f'  {n}:', lib(pg, n))
     want = sorted([([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '2025-06-23 – 2025-06-24')])
@@ -603,16 +603,16 @@ def case_trackpool():
         and lib(pg, 'Brooklyn') == [([1, 2, 3, 4, 5], '2025-06-25')] and lib(pg, 'Scholes') == [([6, 7, 8, 9, 10], '2025-06-23 – 2025-06-24')] \
         and lib(pg, 'Jose Davila') == [([6, 7, 8, 9, 10], '2025-06-23 – 2025-06-24')] and not any(c[2] for c in cells(pg)['performance'])
     # applying again gives the same rows (no further copies)
-    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(400)
+    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
     ok1b = sorted(lib(pg)) == want
     print('Zweites „Anwenden“ unverändert:', ok1b)
     stage(pg)
     staged = pg.evaluate("""MB.relationshipEditor.state.added.filter(r => ['Liberty Ellman', 'Scholes Street Studio', 'Brooklyn Recording'].includes(r.entity0.name)).length""")
     print('Vorgemerkt (Liberty, Studios):', staged, '(erwartet 20)')
     # 1b) the second date goes: Liberty's rows come back together, the second part loses its date
-    pg.locator('.dci-dm-col[data-dmcol=performance] .dci-dm-cell').nth(1).locator('[data-act=dm-remove]').first.click(); pg.wait_for_timeout(200)
+    pg.locator('.dci-dm-col[data-dmcol=performance] .dci-dm-cell').nth(1).locator('[data-act=dm-remove]').first.click(); H.settle(pg, 200)
     print('Hinweis nach Entfernen:', pg.locator('[data-el=dates] .dci-dm-pending').first.inner_text())
-    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(400)
+    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
     print('Nach Entfernen von Performance 2 + Anwenden – Liberty:', lib(pg), '| Scholes:', lib(pg, 'Scholes'))
     ok1c = sorted(lib(pg)) == sorted([([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '')]) and lib(pg, 'Scholes') == [(list(range(1, 11)), '')]
     print('[zwei Tage] Ergebnis:', 'OK' if ok1 and ok1b and ok1c and staged == 20 else 'FEHLER', [ok1, ok1b, ok1c], '| Fehler:', errs)
@@ -622,12 +622,12 @@ def case_trackpool():
     b, pg, errs = run(zooid.NOTES_SEPARATE, 'getrennte Tage')
     print('Matrix:', cells(pg)['performance'], '| Wählen:', [re.sub(r'\s+', ' ', x) for x in pg.locator('.dci-dm-choose .dci-dm-opt').all_inner_texts()])
     print('Pool:', [re.sub(r'\s+', ' ', c) for c in pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(b => __chipText(b))")])
-    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(400)
+    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
     print('  vor der Wahl – Liberty:', lib(pg), '|', [m[:60] for m in pg.locator('.dci-msg').all_inner_texts() if 'choose' in m])
     ok2a = lib(pg) == [([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '')] and pg.locator('.dci-pchip-date').count() == 5
-    pg.click('.dci-dm-choose [data-act=dm-choose][data-pick=single]'); pg.wait_for_timeout(200)
+    pg.click('.dci-dm-choose [data-act=dm-choose][data-pick=single]'); H.settle(pg, 200)
     print('  gewählt „einzeln“:', cells(pg)['performance'])
-    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(400)
+    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
     print('  Liberty Ellman:', lib(pg))
     print('  Scholes Street Studio:', lib(pg, 'Scholes'))
     stage(pg)
@@ -638,12 +638,12 @@ def case_trackpool():
     # 3) "as single dates" for the consecutive days: the period's suggestion is replaced by two single dates
     b, pg, errs = run(zooid.NOTES_TWO_DAYS, 'einzelne Tage')
     pg.click('[data-el=datefind] summary')
-    pg.locator('[data-el=datefind-list] li').nth(1).locator('[data-act=datefind-split]').click(); pg.wait_for_timeout(200)
-    pg.locator('[data-el=datefind-list] li').nth(1).locator('[data-act=datefind-use][data-group=performance]').click(); pg.wait_for_timeout(300)
+    pg.locator('[data-el=datefind-list] li').nth(1).locator('[data-act=datefind-split]').click(); H.settle(pg, 200)
+    pg.locator('[data-el=datefind-list] li').nth(1).locator('[data-act=datefind-use][data-group=performance]').click(); H.settle(pg, 300)
     m = cells(pg)['performance']
     print('Matrix:', m)
     print('Fundliste:', re.sub(r'\s+', ' ', pg.locator('[data-el=datefind-list] li').nth(1).inner_text())[:140])
-    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(400)
+    pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
     print('  Liberty Ellman:', lib(pg))
     ok3 = len(m) == 3 and sorted(lib(pg)) == sorted([([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '2025-06-23'), ([6, 7, 8, 9, 10], '2025-06-24')])
     print('[einzelne Tage] Ergebnis:', 'OK' if ok3 else 'FEHLER', '| Fehler:', errs)
@@ -685,21 +685,21 @@ def case_reldate():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         cells = pg.evaluate("[...document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell')].map(c => [c.dataset.id, c.querySelector('.dci-chip-main').textContent.trim()])")
         print('Spalte Performance:', cells)
         june = next(cid for cid, t in cells if '2001-06-05' in t)
-        pg.check(f'[data-f=dm-rel][data-cell="{june}"]'); pg.wait_for_timeout(300)
-        level(pg, 'Guitar Guy', 'release'); pg.wait_for_timeout(300)
-        pg.locator('[data-el=dates] .dci-apply').first.evaluate('b => b.click()'); pg.wait_for_timeout(800)
+        pg.check(f'[data-f=dm-rel][data-cell="{june}"]'); H.settle(pg, 300)
+        level(pg, 'Guitar Guy', 'release'); H.settle(pg, 300)
+        pg.locator('[data-el=dates] .dci-apply').first.evaluate('b => b.click()'); H.settle(pg, 800)
         bass, guitar = rows_of(pg, 'Bass Man'), rows_of(pg, 'Guitar Guy')
         print('A) Bass Man:', bass, '| Guitar Guy (Release):', guitar)
         ok_a = bass == ['4 of 4 tracks | 2001-03-01 – 2001-03-03'] and guitar and guitar[0].endswith('| 2001-06-05')
         results.append(ok_a)
         # B) switching the level
-        level(pg, 'Bass Man', 'release'); pg.wait_for_timeout(400)
+        level(pg, 'Bass Man', 'release'); H.settle(pg, 400)
         up = rows_of(pg, 'Bass Man')
-        level(pg, 'Bass Man', 'recording'); pg.wait_for_timeout(400)
+        level(pg, 'Bass Man', 'recording'); H.settle(pg, 400)
         back = rows_of(pg, 'Bass Man')
         logs = [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'new level' in x]
         print('B) Bass Man → Release:', up, '| zurück:', back, '|', logs[-1:])
@@ -707,9 +707,9 @@ def case_reldate():
         results.append(ok_b)
         # C) a date typed by hand stays
         g = pg.locator('section.dci-group').filter(has=pg.locator('.dci-gname strong', has_text='Keys Guy')).first
-        g.locator('[data-act=date-edit]').first.click(); pg.wait_for_timeout(200)
-        g.locator('[data-f=rd-by]').first.fill('1999'); g.locator('[data-f=rd-by]').first.dispatch_event('input'); pg.wait_for_timeout(200)
-        level(pg, 'Keys Guy', 'release'); pg.wait_for_timeout(400)
+        g.locator('[data-act=date-edit]').first.click(); H.settle(pg, 200)
+        g.locator('[data-f=rd-by]').first.fill('1999'); g.locator('[data-f=rd-by]').first.dispatch_event('input'); H.settle(pg, 200)
+        level(pg, 'Keys Guy', 'release'); H.settle(pg, 400)
         keys = rows_of(pg, 'Keys Guy')
         print('C) Keys Guy (eigenes Datum) → Release:', keys)
         ok_c = keys and keys[0].split(' | ')[1].startswith('1999')
@@ -717,7 +717,7 @@ def case_reldate():
         # D) stored with the matrix, and still there after the dashboard was loaded again
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         stored = pg.evaluate(f"(JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}')).cells || []).filter(c => c.rel).map(c => c.date)")
         june_id = pg.evaluate(f"(JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}')) || []).filter(d => d.begin && d.begin.month === 6).map(d => d.id)")
         print('D) nach Neuladen als Release-Ebene markiert:', stored, '| Juni-Datum:', june_id)
@@ -778,7 +778,7 @@ def case_assistnotes():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             if not listed:
                 e = pg.evaluate(ENT)
                 names = [x[0] for x in e]
@@ -786,9 +786,9 @@ def case_assistnotes():
                 results.append(names == ['AreaHiroshima', 'PlaceMeguro Fukushi Center (Tokyo)', 'PlaceZojoji Hall (Tokyo)'] or sorted(names) == sorted(['AreaHiroshima', 'PlaceMeguro Fukushi Center (Tokyo)', 'PlaceZojoji Hall (Tokyo)']))
                 hs = pg.evaluate("(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Hiroshima'); return g ? g.dataset.group : ''; })()")
                 pg.locator(f'section[data-group="{hs}"] [data-act=name-use]').first.click()
-                pg.wait_for_timeout(600)
+                H.settle(pg, 600)
                 pg.click('[data-act=dm-apply]')
-                pg.wait_for_timeout(1500)
+                H.settle(pg, 1500)
                 e2 = {x[0].split(' (')[0]: x[1][0][2] for x in pg.evaluate(ENT)}
                 print('B) Daten:', e2)
                 results.append('1985-11-09' in e2.get('AreaHiroshima', '') and '1985-11-21' in e2.get('PlaceMeguro Fukushi Center', '') and '1985-11-12' in e2.get('PlaceZojoji Hall', ''))
@@ -822,15 +822,15 @@ def case_review43():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(300)
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(400)
+        H.settle(pg, 300)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 400)
         a0 = lib(pg)
         rid = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => __chipText(c).includes('1980-06-16')).dataset.id")
-        pg.click(f'[data-act=pool-edit][data-id="{rid}"]'); pg.wait_for_timeout(150)
+        pg.click(f'[data-act=pool-edit][data-id="{rid}"]'); H.settle(pg, 150)
         pg.fill('[data-f=pf-bd]', '18')
         pg.fill('[data-f=pf-ed]', '18')
         pg.once('dialog', lambda d: d.dismiss())
-        pg.click('[data-act=pool-save]'); pg.wait_for_timeout(500)
+        pg.click('[data-act=pool-save]'); H.settle(pg, 500)
         a1 = lib(pg)
         chip = pg.evaluate(f"__chipText(document.querySelector('.dci-pchip-date[data-id=\"{rid}\"]')).replace(/\\s+/g, ' ').trim()")
         print('A) Zeilen vorher:', a0, '| Eintrag geändert, nicht übernommen:', a1, '| Pool:', chip, '| Fehler:', errs)
@@ -859,7 +859,7 @@ def case_catno():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         tgs = pg.evaluate("[...document.querySelectorAll('.dci-pchip-tg')].map(c => __chipText(c).replace(/\\s+/g, ' ').trim())")
         print('A) Track-Gruppen:', tgs, '| Fehler:', errs)
         results.append(not any('Music & Arts' in t for t in tgs) and any('Pub Co' in t for t in tgs) and not errs)
@@ -1024,7 +1024,7 @@ Live at Club Montmartre, Copenhagen, Denmark
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         pool = {d['id']: d for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")}
         tgs = {g['id']: g for g in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-track-pool:{H.REL}') || '[]')")}
         mx = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}')")
@@ -1081,7 +1081,7 @@ Live at Club Montmartre, Copenhagen, Denmark
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         places = pg.evaluate(PLACES)
         for x in places:
             print('  Ort:', x[0], [r[0] for r in x[1]], '| Hinweis:', x[2])
@@ -1131,7 +1131,7 @@ Clara Stein conductor"""
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         rows = dict((g[0], g[1]) for g in pg.evaluate(ROWS))
         print('Zeilen:', rows)
         tr = pg.evaluate("""(() => { const out = {}; for (const g of document.querySelectorAll('section.dci-group')) { const n = g.querySelector('.dci-gname strong').textContent.trim();
@@ -1184,7 +1184,7 @@ Arr. Roger Harvey
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         tr = pg.evaluate("""(() => { const out = {}; for (const g of document.querySelectorAll('section.dci-group')) { const n = g.querySelector('.dci-gname strong').textContent.trim();
           if (!/Sibelius|Anna Berg|Verlaine|Roger Harvey/.test(n)) continue; out[n] = [...g.querySelectorAll('tr.dci-row')].map(r => [r.textContent.replace(/\\s+/g, ' ').trim().slice(0, 420),
             (r.querySelector('[data-f=level]') || {}).value || '']); } return out; })()""")
@@ -1243,7 +1243,7 @@ def case_datelevel3178():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         pool = {d['id']: d for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")}
         tgs = {g['id']: g for g in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-track-pool:{H.REL}') || '[]')")}
         mx = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}')")
@@ -1301,7 +1301,7 @@ def case_bybreak3187():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         pool = {d['id']: d for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")}
         mx = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}')")
         day = lambda d: '-'.join(str(d[k]) for k in ('year', 'month', 'day') if d and d.get(k))
@@ -1350,7 +1350,7 @@ def case_areas3179():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         groups = pg.evaluate("[...document.querySelectorAll('section.dci-group')].map(g => [g.querySelector('.dci-gname strong').textContent.trim(), [...g.querySelectorAll('tr.dci-row .dci-drole')].map(x => x.dataset.raw.trim())])")
         left = pg.evaluate("(() => { const r = [...document.querySelectorAll('.dci-ignored li, #dci-log li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim().slice(0, 220)).filter(t => /more precise/.test(t)); return r; })()")
         b.close()
@@ -1426,7 +1426,7 @@ Two years ago we played in Oslo for the first time."""
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         fmt = lambda d: '-'.join(str(d['begin'][k]).zfill(2 if k != 'year' else 4) for k in ('year', 'month') if d['begin'].get(k))
         pool = {d['id']: d for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")}
         mx = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}')")
@@ -1439,7 +1439,7 @@ Two years ago we played in Oslo for the first time."""
                        and not vv and len(fest) == 1 and 'Moers' in fest[0][0] and fest[0][1])
         chip = pg.evaluate("(document.querySelector('.dci-pools-head .dci-pools-r [data-act=mention-toggle]') || {}).textContent")
         pg.click('[data-act=mention-toggle]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         items = pg.evaluate("""[...document.querySelectorAll('[data-el=mention] li')].map(li => [li.dataset.mention, (li.querySelector('code') || {}).textContent || '',
           [...li.querySelectorAll('.dci-tg-tag')].map(t => t.textContent.trim()), (li.querySelector('.dci-mention-rel') || {}).textContent || '', li.querySelector('.dci-mention-line').textContent.slice(0, 30)])""")
         print('C) Chip:', chip, '| Liste:', items)
@@ -1449,7 +1449,7 @@ Two years ago we played in Oslo for the first time."""
                        and 'reckoned from “June 2019” (2019-06)' in by['2017'][3] and by['2015-07'][4].startswith('“The two first met'))
         k = by['2015-07'][0]
         pg.click(f'[data-el=mention] li[data-mention="{k}"] [data-act=mention-pool]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         pool2 = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]').map(d => [d.found, d.begin.year, d.begin.month])")
         dis = pg.evaluate(f"document.querySelector('[data-el=mention] li[data-mention=\"{k}\"] [data-act=mention-pool]').disabled")
         print('C2) Pool:', pool2, '| Knopf aus:', dis)
@@ -1489,17 +1489,17 @@ The two first met in March 2018 and toured for a while."""
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         fmt = lambda d: '-'.join(str(d['begin'][k]).zfill(2 if k != 'year' else 4) for k in ('year', 'month') if d['begin'].get(k))
         dates = sorted(fmt(d) for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')"))
         pg.click('[data-act=mention-toggle]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         items = pg.evaluate("[...document.querySelectorAll('[data-el=mention] li')].map(li => [li.dataset.mention, (li.querySelector('code') || {}).textContent || ''])")
         print('A) Pool:', dates, '| erwähnt:', items)
         results.append(dates == ['2017', '2018-03', '2019-05'] and sorted(v for _, v in items) == ['2008', '2010', '2018-03'])
         k = [k for k, v in items if v == '2018-03'][0]
         pg.click(f'[data-el=mention] li[data-mention="{k}"] [data-act=mention-pool]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         found = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]').map(d => d.found)")
         dis = pg.evaluate(f"document.querySelector('[data-el=mention] li[data-mention=\"{k}\"] [data-act=mention-pool]').disabled")
         print('B)', found, dis)
@@ -1541,7 +1541,7 @@ def case_crlfstale3207():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         pool = {d['id']: d for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")}
         mx = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}')")
         day = lambda d: '-'.join(str(d[k]) for k in ('year', 'month', 'day') if d and d.get(k))
@@ -1607,10 +1607,10 @@ def case_fieldrec3210():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         if pg.locator('[data-act=dm-apply]:not([disabled])').count():
             pg.click('[data-act=dm-apply]')
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
         rows = pg.evaluate(ROWS)
         b.close()
         return rows, errs
@@ -1658,7 +1658,7 @@ def case_mastertypo3213():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         out = pg.evaluate(CELLS)
         b.close()
         return out, errs
@@ -1718,7 +1718,7 @@ def case_recdisamb3213():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         out = pg.evaluate(OUT)
         b.close()
         return out, errs
@@ -1849,13 +1849,13 @@ Live at Club Montmartre, Copenhagen, Denmark
             pg.fill('[data-f=text-src]', text)
             pg.click('[data-act=text-load]')
             for _ in range(20):
-                pg.wait_for_timeout(500)
+                H.settle(pg, 500)
                 if pg.evaluate("!!document.querySelector('[data-mact=all]')"):
-                    pg.click('[data-mact=all]'); pg.wait_for_timeout(200); pg.click('[data-mact=ok]'); break
+                    pg.click('[data-mact=all]'); H.settle(pg, 200); pg.click('[data-mact=ok]'); break
                 if pg.evaluate("[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete|Text read/.test(li.textContent)).length >= 2"):
                     break
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete|Text read/.test(li.textContent)).length >= 2", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         live = json.loads(pg.evaluate(LIVE))
         ctx.close()
         H.RULES_OFF = []

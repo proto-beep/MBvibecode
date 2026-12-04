@@ -135,7 +135,7 @@ def page_part():
         pg.fill('[data-f=text-src]', '\n'.join(corpus['texts']))
         pg.click('[data-act=text-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         rows = pg.evaluate(ROWS)
         unrec = pg.evaluate("[...document.querySelectorAll('.dci-unrec li')].map(li => li.textContent)")
         pool = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]').map(d => [d.name, d.begin, d.end])")

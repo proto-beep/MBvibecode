@@ -156,7 +156,7 @@ console.log(JSON.stringify({ rel: ser(rel), groups: ser(groups), companies: ser(
             url = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
             info = pg.evaluate("document.querySelector('[data-el=sub-info]').innerHTML")
             pg.click('[data-act=sub-close]')
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
             q = urllib.parse.urlparse(url)
             return q.path, dict(urllib.parse.parse_qsl(q.query)), info
 
@@ -167,7 +167,7 @@ console.log(JSON.stringify({ rel: ser(rel), groups: ser(groups), companies: ser(
             pg, errs = H.open_mb_edit(ctx, companion=True)
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             logs = pg.locator('#dci-log li').all_inner_texts()
             # C1) aliases
             ag = group(pg, 'Alias Guy')
@@ -202,15 +202,15 @@ console.log(JSON.stringify({ rel: ser(rel), groups: ser(groups), companies: ser(
                 and q.get('edit-label.url.0.link_type_id') == '217' and note_ok(q.get('edit-label.edit_note', ''), 'https://www.discogs.com/label/1005')
             # C5) a new work: edit note with the release
             # ([3.52.0] the form is in the menu "＋ New ▾" of the row)
-            pg.locator('tr[data-work="1"] [data-act=mx-newmenu]').evaluate('b => b.click()'); pg.wait_for_timeout(200)
+            pg.locator('tr[data-work="1"] [data-act=mx-newmenu]').evaluate('b => b.click()'); H.settle(pg, 200)
             path, q, _ = form(pg, 'tr[data-work="1"] [data-act=work-create]')
             print('C5) Werk:', path, q.get('edit-work.name'), repr(q.get('edit-work.edit_note', '')[:140]))
             ok5 = path == '/work/create' and q.get('edit-work.edit_note', '').startswith('Source: https://www.discogs.com/release/1234\nPrefilled by') \
                 and q.get('edit-work.edit_note', '').endswith('; writers from Discogs credits.')
             # C6) live from the format; the US date order (rule test)
             hint = pg.evaluate("(document.querySelector('tr[data-work=\"0\"] .dci-wpill[data-attr=live]') || {}).title || ''")
-            pg.click('[data-act=rules]'); pg.wait_for_timeout(200)
-            pg.fill('#dci-rules [data-rf=test]', 'Recorded 1/11/2022'); pg.wait_for_timeout(200)
+            pg.click('[data-act=rules]'); H.settle(pg, 200)
+            pg.fill('#dci-rules [data-rf=test]', 'Recorded 1/11/2022'); H.settle(pg, 200)
             res = re.sub(r'\s+', ' ', pg.locator('#dci-rules [data-rf=result]').inner_text())
             pg.click('#dci-rules [data-rules-close]')
             print('C6) li?:', hint[:80], '| Datum (US):', res[:90])
@@ -221,7 +221,7 @@ console.log(JSON.stringify({ rel: ser(rel), groups: ser(groups), companies: ser(
             pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
             note = pg.evaluate("document.getElementById('edit-note-text').value")
             opened_before = pg.evaluate("(window.__opened || []).length")
-            pg.click('[data-el=sync] [data-act=sync-open]'); pg.wait_for_timeout(600)
+            pg.click('[data-el=sync] [data-act=sync-open]'); H.settle(pg, 600)
             opened = pg.evaluate("window.__opened || []")
             print('C7) Quelle:', src, '| Notiz:', [l for l in note.splitlines() if l.startswith('Source') or 'from Discogs' in l][:2], '| Discogs-Tab:', opened[opened_before:])
             ok7 = src[0] == 'https://www.discogs.com/release/1234' and 'Testalbum' in src[1] and 'Source: https://www.discogs.com/release/1234' in note.splitlines() \
@@ -262,7 +262,7 @@ console.log(JSON.stringify({ rel: ser(rel), groups: ser(groups), companies: ser(
             err999 = [m for m in pg2.locator('.dci-msg').all_inner_texts() if '999' in m]
             H.src_menu(pg2)
             pg2.fill('[data-f=discogs-input]', 'no release here')
-            pg2.click('[data-act=discogs-load]'); pg2.wait_for_timeout(500)
+            pg2.click('[data-act=discogs-load]'); H.settle(pg2, 500)
             msgs = pg2.locator('.dci-msg').all_inner_texts()
             print('C8) Dialog vorgewählt:', best, '| Auswahl:', opts, '| Zeilen nach Wahl:', rows, '| 999:', err999[:1], '| Text ohne Release:', [m[:60] for m in msgs][-1:])
             ok8 = opts == ['Choose a Discogs release …', 'Discogs 1234', 'Discogs 999'] or (opts[1:] == ['Discogs 1234', 'Discogs 999'])
@@ -280,7 +280,7 @@ console.log(JSON.stringify({ rel: ser(rel), groups: ser(groups), companies: ser(
           set('dci-notice-version', '2.19.1'); localStorage.setItem('dci-store-epoch', '3'); set('dci-lang', 'en'); set('dci-wattr-long', true);
           set('dci-user-rules', [{ id: 'U001', kind: 'instrument', discogs: 'gtr', instrument: 'guitar' }]); set('dci-date-pool:x', [{ id: 'd1' }]); }""")
             before = pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-')).sort()")
-            pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000); pg.wait_for_timeout(300)
+            pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000); H.settle(pg, 300)
             after = pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-')).sort()")
             n = re.sub(r'\s+', ' ', pg.locator('#dci-notice').inner_text()) if pg.locator('#dci-notice').count() else ''
             print('D) Update von 2.19.1 – Speicher vorher:', before, '| nachher:', after)
@@ -293,7 +293,7 @@ console.log(JSON.stringify({ rel: ser(rel), groups: ser(groups), companies: ser(
             pg.evaluate("""() => { const set = (k, v) => localStorage.setItem(k, JSON.stringify(v)); localStorage.removeItem('dci-updated-from');
           set('dci-notice-version', '3.5.0'); set('dci-wattr-long', true); set('dci-date-pool:x', [{ id: 'd1' }]); }""")
             before2 = pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-')).sort()")
-            pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000); pg.wait_for_timeout(300)
+            pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000); H.settle(pg, 300)
             after2 = pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-')).sort()")
             print('   innerhalb Generation 4 – vorher:', before2, '| nachher:', after2)
             results.append(ok_d and set(before2) <= set(after2) and not errs)
@@ -343,7 +343,7 @@ def case_links():
         pg.click('#dci-open')
         pg.wait_for_selector('[data-el=links]:not([hidden])', timeout=20000)
         H.wait_for(pg, "![...document.querySelectorAll('[data-el=links] [data-lel=count]')].some(s => /counting/.test(s.textContent))", 60)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         return pg.evaluate(DLG)
 
 
@@ -367,7 +367,7 @@ def case_links():
         results.append(ok_a)
         # B)
         pg.click('[data-el=links] [data-lact=tabs]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         tabs = pg.evaluate('window.__tabs')
         print('B) Hintergrund-Tabs:', tabs)
         results.append([t[0] for t in tabs] == ['https://www.discogs.com/release/1234', 'https://www.discogs.com/release/1240', 'https://www.discogs.com/release/999']
@@ -375,7 +375,7 @@ def case_links():
         # C)
         pg.click('[data-el=links] [data-lact=ok]')
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         src = pg.evaluate(SOURCE)
         chosen = [x for x in pg.evaluate(LOGS) if 'Chosen from' in x]
         kept = pg.evaluate(f"(JSON.parse(localStorage.getItem('dci-source-pick') || '{{}}')['{H.REL}'] || {{}}).id")
@@ -387,7 +387,7 @@ def case_links():
         pg.click('#dci-open')
         H.wait_for(pg, f"{LOGS}.some(x => /Source chosen for this release before/.test(x))", 60)
         H.wait_for(pg, "/Discogs 1240/.test(document.querySelector('[data-el=source]').innerText)", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         again = [pg.evaluate(SOURCE), pg.evaluate("!document.querySelector('[data-el=links]') || document.querySelector('[data-el=links]').hidden"),
                  [x for x in pg.evaluate(LOGS) if 'chosen' in x.lower()]]
         print('   neu geöffnet:', again)
@@ -403,7 +403,7 @@ def case_links():
         pg.click('[data-el=links] [data-lf=remember]')
         pg.click('[data-el=links] [data-lact=ok]')
         H.wait_for(pg, "/Discogs 1234/.test(document.querySelector('[data-el=source]').innerText)", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         d1 = [pg.evaluate(SOURCE), pg.evaluate("localStorage.getItem('dci-source-pick')")]
         print('D) von Hand 1234, nicht gemerkt:', d1)
         results.append('Discogs 1234' in d1[0] and d1[1] is None)
@@ -413,7 +413,7 @@ def case_links():
         pg.wait_for_selector('#dci-open', timeout=20000)
         open_dlg(pg)
         pg.click('[data-el=links] [data-lact=cancel]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         msgs = pg.locator('.dci-msg').all_inner_texts()
         e1 = [any('linked to 3 Discogs releases. Choose one above.' in m for m in msgs), pg.locator('tr.dci-row').count()]
         print('E) Abbrechen:', e1)
@@ -444,6 +444,7 @@ def case_supp():
        "From the added source: Bandcamp", the source "✓ added", in the log "Added source: Bandcamp – …"; no "supplement" in the log.
     B2) Credits Importer 3.132.0 (collected item Z-SUPPTOGGLE): with the supplement loaded, "+ Supplement" folds the bar (until 3.131.0 it
        stayed open) – the button keeps "BC ✓", the list of the supplement stays – and opens it again."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     import re
 
     H.attr(9120, 'trumpet', 14, 14)
@@ -691,12 +692,12 @@ def case_supptable3148():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         H.open_supp(pg)
         pg.click('[data-act=supp-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Bandcamp/.test(li.textContent))", 60)
         H.wait_for(pg, "!document.querySelector('[data-el=busy]').textContent", 30)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         heads = pg.evaluate("[...document.querySelectorAll('.dci-supp-table thead th')].map(th => th.textContent.trim())")
         rows = pg.evaluate(ROWS)
         why = pg.evaluate(WHY)
@@ -718,7 +719,7 @@ def case_supptable3148():
         t0 = pg.evaluate(TRUST)
         fixed = pg.evaluate("[document.querySelector('[data-srctrust] li').getAttribute('aria-disabled'), !document.querySelector('[data-srctrust] li:first-child [data-act]'), !!document.querySelector('[data-act=srctrust-reset]:disabled')]")
         pg.click('[data-act=srctrust-move][data-src=discogs][data-dir="-1"]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         t1 = pg.evaluate(TRUST)
         stored = pg.evaluate("JSON.parse(localStorage.getItem('dci-source-trust') || 'null')")
         k1 = [x for x in pg.evaluate(ROWS) if x[1] == 'Keys Guy']
@@ -730,9 +731,9 @@ def case_supptable3148():
                        and why1 == ['⚖ Discogs chosen over Bandcamp: higher in the trust of the sources (⚙ Settings → Sources)']
                        and lg and lg[0].startswith('Trust of the sources: MusicBrainz › Text from images › Wikidata › Wikipedia › Discogs › Bandcamp'))
         pg.evaluate("[...document.querySelectorAll('.dci-supp-row')].find(tr => tr.textContent.includes('Keys Guy')).querySelector('input').click()")
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.click('[data-act=srctrust-reset]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         t2 = pg.evaluate(TRUST)
         stored2 = pg.evaluate("localStorage.getItem('dci-source-trust')")
         k2 = [x for x in pg.evaluate(ROWS) if x[1] == 'Keys Guy']
@@ -741,27 +742,27 @@ def case_supptable3148():
         results.append(t2 == t0 and stored2 is None and k2 and k2[0][2] is True and why2 and why2[0].startswith('⚖ Bandcamp chosen over Discogs'))
         # C) the link of the reason
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         H.open_settings(pg, 'general')
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.click('.dci-supp-why [data-act=trust-open]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c = pg.evaluate("[!document.querySelector('[data-el=settings]').hidden, (document.querySelector('[data-el=settings] .dci-set-tab[aria-selected=true]') || {}).dataset.topic, !!document.querySelector('[data-srctrust]')]")
         print('C) Einstellungen:', c)
         results.append(c == [True, 'sources', True])
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         # D) taken over and staged
         pg.click('[data-act=supp-apply]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Used from Bandcamp: 4/.test(li.textContent))", 30)
         # the full name looked up again: its suggestion chosen (the edit note names only what has a MusicBrainz entry)
         H.wait_for(pg, "[...document.querySelectorAll('section.dci-group')].some(s => s.querySelector('.dci-gname strong').textContent.trim() === 'James Olski' && s.querySelector('[data-act=name-use]'))", 30)
         pg.evaluate("[...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'James Olski').querySelector('[data-act=name-use]').click()")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         # ((3.152.0) the artwork's type chosen, so that it is staged – the edit note names only what is in the editor)
         pg.select_option("section.dci-group:has(.dci-gname strong:text-is('James Olski')) tr.dci-row [data-f=type]", label='design')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         names = pg.evaluate("[...document.querySelectorAll('section.dci-group .dci-gname strong')].map(s => s.textContent.trim())")
         gg = pg.evaluate("[...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Guitar Guy').querySelector('[data-f=primary]').value")
         left = pg.evaluate("document.querySelectorAll('.dci-supp-row').length")
@@ -851,7 +852,7 @@ def case_wiki3149():
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Wikipedia/.test(li.textContent))", 90)
         H.wait_for(pg, "!document.querySelector('[data-el=busy]').textContent", 30)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         rows = pg.evaluate(ROWS)
         why = pg.evaluate("[...document.querySelectorAll('.dci-supp-why')].map(tr => tr.textContent.replace(/\\s+/g, ' ').trim())")
         langs = pg.evaluate("[...document.querySelectorAll('[data-el=supp] [data-el=wiki-langs] p')].map(p => p.textContent.replace(/\\s+/g, ' ').trim())")
@@ -877,7 +878,7 @@ def case_wiki3149():
         H.src_menu(pg)
         c0 = pg.evaluate("document.querySelector('[data-f=wiki-bg]').checked")
         pg.click('[data-f=wiki-bg]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         c1 = [pg.evaluate("localStorage.getItem('dci-wiki-bg')"), logs(pg, 'Wikipedia in the background: off')]
         print('C) Schalter:', c0, c1)
         results.append(c0 is True and c1[0] == 'false' and bool(c1[1]))
@@ -886,7 +887,7 @@ def case_wiki3149():
         pg.fill('[data-f=discogs-input]', 'https://en.wikipedia.org/wiki/Testalbum_(album)')
         pg.click('[data-act=discogs-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         names = pg.evaluate("[...document.querySelectorAll('section.dci-group .dci-gname strong')].map(s => s.textContent.trim())")
         langs2 = pg.evaluate("[...document.querySelectorAll('[data-el=wiki-langs] p')].map(p => p.textContent.replace(/\\s+/g, ' ').trim())")
         print('D) Einträge:', names, '| Sprachen:', langs2)
@@ -965,15 +966,15 @@ def case_suppwords3188():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             key = pg.evaluate("(name) => [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name).dataset.group", 'Lucia Guy')
             pg.click(f'section[data-group="{key}"] [data-act=insts-set][data-insts=release]')
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             H.open_supp(pg)
             pg.click('[data-act=supp-load]')
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Bandcamp/.test(li.textContent))", 60)
             H.wait_for(pg, "!document.querySelector('[data-el=busy]').textContent", 30)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             rows = pg.evaluate(ROWS)
             summary = pg.locator('.dci-supp-head span').first.inner_text()
             print('A)', rows, '|', summary)
@@ -1027,7 +1028,7 @@ def case_wikisemi3187():
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Wikipedia/.test(li.textContent))", 90)
             H.wait_for(pg, "!document.querySelector('[data-el=busy]').textContent", 30)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             added = [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if re.search('Added source: Wikipedia', x)]
             print('A)', added)
             results.append(bool(added) and '1 confirmed' in added[0] and '0 not recognized' in added[0])
@@ -1060,7 +1061,7 @@ def case_wikifail3149():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Wikipedia in the background: not read/.test(li.textContent))", 90)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         err = pg.evaluate("[...document.querySelectorAll('[data-el=msgs] .dci-msg-error')].map(m => m.textContent.trim())")
         supp = pg.evaluate("document.querySelector('[data-el=supp]').hidden")
         print('Protokoll:', logs(pg, 'Wikipedia in the background')[:2], '| Fehler oben:', err, '| keine Quelle:', supp)
@@ -1106,7 +1107,7 @@ def case_quickfill3150():
         print('A) Knopf versteckt:', a0, '| Beta:', a1)
         results.append(a0 is True and a1 == ['true', False])
         pg.click('[data-set=qf-on]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         b1 = [pg.evaluate("document.getElementById('dci-quickfill').hidden"), pg.evaluate("document.getElementById('dci-quickfill').textContent"), pg.evaluate("localStorage.getItem('dci-beta-qf')")]
         print('B) an:', b1)
         results.append(b1 == [False, 'Fill empty recordings', 'true'])
@@ -1238,7 +1239,7 @@ def case_fable3151():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         H.open_supp(pg)
         pg.click('[data-act=supp-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Bandcamp/.test(li.textContent))", 60)
@@ -1254,7 +1255,7 @@ def case_fable3151():
         # B) reset all settings
         before = pg.evaluate("['dci-stats-dur', 'dci-stats-len-of', 'dci-stats-fold'].map(k => localStorage.getItem(k) !== null)")
         H.open_reset(pg)
-        pg.click('[data-act=reset-do]'); pg.wait_for_timeout(2500)
+        pg.click('[data-act=reset-do]'); H.settle(pg, 2500)
         after = pg.evaluate("['dci-stats-dur', 'dci-stats-len-of', 'dci-stats-fold'].map(k => localStorage.getItem(k))")
         print('B) vorher:', before, '| nachher:', after)
         results.append(before == [True, True, True] and after == [None, None, None])
@@ -1296,13 +1297,13 @@ def case_fable3152():
         # A) the profile named in the question
         H.open_settings(pg, 'profiles')
         pg.click('[data-el=settings] [data-act=profile-new]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         name = pg.evaluate("(() => { const id = JSON.parse(localStorage.getItem('dci-profile')); return (JSON.parse(localStorage.getItem('dci-profiles')).find(p => p.id === id) || {}).name; })()")
         H.open_reset(pg)
         a1 = pg.evaluate("document.querySelector('[data-el=reset-ask]').textContent")
         pg.click('[data-act=reset-cancel]')
         pg.select_option('#dci-profile', 'std')
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         H.open_reset(pg)
         a2 = pg.evaluate("document.querySelector('[data-el=reset-ask]').textContent")
         pg.click('[data-act=reset-cancel]')
@@ -1313,7 +1314,7 @@ def case_fable3152():
         pg.evaluate("document.querySelector('[data-el=settings] [data-f=stage-open-must]').click()")
         # B) staged, Bass Man's relationships taken out by hand, "Enter edit"
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         H.stage_click(pg, least=3500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
         d0 = pg.evaluate(DONE)
@@ -1322,7 +1323,7 @@ def case_fable3152():
           return out.map(r => [(r.entity0 || {{}}).entityType, (r.entity1 || {{}}).entityType]); }})()""")
         pg.evaluate(ENTER_EDIT)
         pg.evaluate("document.getElementById('test-enter-edit').click()")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         d1 = pg.evaluate(DONE)
         num = lambda s, what: int((re.search(rf'(\d+) {what}', s) or [0, 0])[1])
         print('B) vorher:', d0, '| von Hand heraus:', gone, '| nachher:', d1)
@@ -1341,7 +1342,7 @@ def case_fable3152():
         H.open_settings(pg, 'staging')
         if not pg.evaluate("document.querySelector('[data-set=qf-on]').checked"):
             pg.click('[data-set=qf-on]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.evaluate("document.getElementById('dci-quickfill').click()")
         H.wait_for(pg, "!!document.querySelector('#dci-qf [data-qf=fill]')", 30)
         pg.evaluate("document.querySelector('#dci-qf [data-qf=fill]').click()")
@@ -1473,7 +1474,7 @@ def case_tracksfit():
         pg.click('#dci-open')
         pg.wait_for_selector('[data-el=links]:not([hidden])', timeout=20000)
         H.wait_for(pg, "![...document.querySelectorAll('[data-el=links] [data-lel=count]')].some(s => /counting/.test(s.textContent))", 60)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         rows = {r['name']: r for r in pg.evaluate(DLG)}
         for r in rows.values():
             print('   ', r)
@@ -1586,7 +1587,7 @@ console.log(JSON.stringify(out));
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(1000)
+            H.settle(pg, 1000)
             msg = pg.evaluate("[...document.querySelectorAll('.dci-msg-tracks')].map(m => m.textContent.trim())")
             tracks = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Bass Man');
               const tr = g && g.querySelector('tr.dci-row'); return tr ? [...g.querySelectorAll(`tr[data-tracksrow="${tr.dataset.row}"] input[data-f=track]`)].filter(c => c.checked).map(c => Number(c.dataset.i)) : null; })()""")
@@ -1632,13 +1633,13 @@ def case_repeat():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         head = pg.evaluate(HEAD)
         btn = pg.locator('[data-el=source] [data-act=repeat-open]')
         a0 = [' '.join(btn.inner_text().split()), btn.get_attribute('title').startswith('Read the source again and look up its entries in MusicBrainz anew')]
-        btn.click(); pg.wait_for_timeout(300)
+        btn.click(); H.settle(pg, 300)
         a1 = pg.evaluate(ASK)
-        pg.click('[data-el=repeat] [data-act=repeat-cancel]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=repeat] [data-act=repeat-cancel]'); H.settle(pg, 200)
         a2 = [pg.evaluate(ASK), pg.evaluate("document.activeElement && document.activeElement.dataset.act")]
         print('A) Kopf:', head, a0, '| Frage:', a1, '| Abbrechen:', a2)
         i = head.index('srcmenu') if 'srcmenu' in head else -9
@@ -1650,11 +1651,11 @@ def case_repeat():
         pg.press(f'tr.dci-row[data-row="{r}"] [data-f=role-credit]', 'Tab')
         photo = pg.evaluate(row_of, 'Photo Guy')
         pg.click(f'tr.dci-row[data-row="{photo}"] [data-act=remove-row]')
-        pg.wait_for_timeout(300)
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(600)
+        H.settle(pg, 300)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 600)
         b0 = pg.evaluate(OPEN)
         PLANNED = "!!document.querySelector('.dci-matrix tr[data-work=\"1\"][data-mrow^=\"p:\"]')"
-        pg.click('tr[data-work="1"] [data-act=work-pending]'); pg.wait_for_timeout(300)
+        pg.click('tr[data-work="1"] [data-act=work-pending]'); H.settle(pg, 300)
         p0 = pg.evaluate(PLANNED)
 
         def rel():
@@ -1663,32 +1664,32 @@ def case_repeat():
             return d
         H.discogs_release = rel
         n0 = len(dg)
-        pg.click('[data-el=source] [data-act=repeat-open]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=source] [data-act=repeat-open]'); H.settle(pg, 200)
         pg.click('[data-el=repeat] [data-act=repeat-do]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         b1 = [len(dg) - n0, pg.evaluate(ROWS, 'Jane Roe'), pg.evaluate(ROWS, 'Bass Man'), pg.evaluate(ROWS, 'Photo Guy'), pg.evaluate(OPEN),
               [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'Import repeated' in x], [p0, pg.evaluate(PLANNED)]]
         print('B) gefaltet:', b0, '| ↻ behalten:', b1)
         results.append(b0 == 'false' and b1[0] == 1 and b1[1] is not None and len(b1[1]) == 1 and b1[2] == ['fretless'] and b1[3] is None
                        and b1[4] == 'true' and b1[5] == ['Import repeated – your changes are kept'] and b1[6] == [True, True])
         # C)
-        pg.click('[data-el=source] [data-act=repeat-open]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=source] [data-act=repeat-open]'); H.settle(pg, 200)
         # (3.40.17, review) one question at a time
-        H.src_menu(pg, 'forget-open'); pg.wait_for_timeout(200)
+        H.src_menu(pg, 'forget-open'); H.settle(pg, 200)
         one = [pg.evaluate("!!document.querySelector('[data-el=repeat]')"), pg.evaluate("!!document.querySelector('.dci-forget:not(.dci-repeat)')")]
-        pg.click('[data-act=forget-cancel]'); pg.wait_for_timeout(200)
-        pg.click('[data-el=source] [data-act=repeat-open]'); pg.wait_for_timeout(200)
+        pg.click('[data-act=forget-cancel]'); H.settle(pg, 200)
+        pg.click('[data-el=source] [data-act=repeat-open]'); H.settle(pg, 200)
         pg.click('[data-el=repeat] label:has(input[value=fresh])')
         go = pg.locator('[data-el=repeat] [data-act=repeat-do]').inner_text().strip()
-        pg.click('[data-el=source] [data-act=srcmenu]'); pg.wait_for_timeout(150)
-        pg.click('[data-el=source] [data-act=srcmenu]'); pg.wait_for_timeout(150)
+        pg.click('[data-el=source] [data-act=srcmenu]'); H.settle(pg, 150)
+        pg.click('[data-el=source] [data-act=srcmenu]'); H.settle(pg, 150)
         kept = pg.locator('[data-el=repeat] input[value=fresh]').is_checked()
         # [Z-REPEATLOOK] (3.201.0) Enter in the question repeats
         pg.focus('[data-el=repeat] input[value=fresh]')
         pg.keyboard.press('Enter')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 3", 60)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         c1 = [pg.evaluate(ROWS, 'Bass Man'), pg.evaluate(ROWS, 'Photo Guy'), [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'Import repeated' in x][-1:]]
         c2 = pg.evaluate(PLANNED)
         print('C) eine Frage:', one, '| Wahl nach „Source ▾“:', kept, go, '| ↻ neu:', c1, '| neues Werk:', c2)
@@ -1730,7 +1731,7 @@ def case_aliascap():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 90)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         a0 = list(asked)
         msg = [m for m in pg.locator('.dci-msg').all_inner_texts() if 'Discogs aliases looked up' in m]
         btn = pg.evaluate("[...document.querySelectorAll('section.dci-group')].filter(g => g.querySelector('[data-act=aliases-fetch]')).map(g => g.querySelector('.dci-gname strong').textContent.trim())")
@@ -1794,7 +1795,7 @@ def case_alias3108():
                 after = None
                 if asks:
                     pg.click('[data-el=sub-info] [data-act=alias-dir][data-dir=fwd]')
-                    pg.wait_for_timeout(400)
+                    H.settle(pg, 400)
                     after = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
                     # D) (review) "open in window" after the answer: the window has it; answered again with the window open – the
                     #    window loads the new form, the frame stays empty
@@ -1804,13 +1805,13 @@ def case_alias3108():
                     popup.wait_for_load_state()
                     win1 = popup.url
                     pg.click('[data-el=sub-info] [data-act=alias-dir][data-dir=back]')
-                    pg.wait_for_timeout(800)
+                    H.settle(pg, 800)
                     win2, frame2 = popup.url, pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
                     popup.close()
                     out['win'] = (q(win1), q(win2), frame2)
                     print('D) Fenster:', {k: v for k, v in q(win1).items() if k.startswith('rels')}, {k: v for k, v in q(win2).items() if k.startswith('rels')}, '| Rahmen:', frame2)
                 pg.click('[data-act=sub-close]')
-                pg.wait_for_timeout(200)
+                H.settle(pg, 200)
                 out[name] = (q(url), ' '.join(info.split()), asks, q(after) if after else None)
                 print(name, {k: v for k, v in out[name][0].items() if k.startswith('rels')}, '|', out[name][1][:200], '|', asks, '|', {k: v for k, v in (out[name][3] or {}).items() if k.startswith('rels')})
             a, bb, c = out['Pseudo Man'], out['Plain Guy'], out['Some Group']
@@ -1878,7 +1879,7 @@ def case_artdates3141():
         url = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
         info = pg.evaluate("document.querySelector('[data-el=sub-info]').textContent")
         pg.click('[data-act=sub-close]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query))
         d = lambda k: (q.get(f'edit-artist.period.{k}_date.year'), q.get(f'edit-artist.period.{k}_date.month'), q.get(f'edit-artist.period.{k}_date.day'))
         return d('begin'), d('end'), q.get('edit-artist.period.ended'), info
@@ -1895,7 +1896,7 @@ def case_artdates3141():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             for i, n, prof, run, beg, end in PEOPLE + [(3108, 'Old Group', '', 'H', ('1965', None, None), ('1980', None, None))]:
                 bg, en, ended, info = form(pg, n.replace(' (2)', ''))
                 print(f'{run})' if not off else f'J{run})', n, bg, en, ended, '|', info[:140].replace('\n', ' '))
@@ -1948,7 +1949,7 @@ def case_artdates3141r():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         none = (None, None, None)
         for i, n, prof, run, beg, end in PEOPLE + [(3207, 'Reform Band', '', 'G', None, ('1995', None, None))]:
             sel = f"section.dci-group:has(.dci-gname strong:text-is('{n}')) [data-act=artist-create]"
@@ -1956,7 +1957,7 @@ def case_artdates3141r():
             pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
             q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(pg.evaluate("document.querySelector('[data-el=sub-frame]').src")).query))
             pg.click('[data-act=sub-close]')
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
             d = lambda k: (q.get(f'edit-artist.period.{k}_date.year'), q.get(f'edit-artist.period.{k}_date.month'), q.get(f'edit-artist.period.{k}_date.day'))
             print(f'{run})', n, d('begin'), d('end'))
             results.append(d('begin') == (beg or none) and d('end') == (end or none))
@@ -2007,7 +2008,7 @@ def case_video3164():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         got = pg.evaluate(ROWS)
         ctx.close()
         return got, errs
@@ -2069,7 +2070,7 @@ def case_videotracks3169():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         got = pg.evaluate(ROWS)
         ctx.close()
         return got, errs
@@ -2116,7 +2117,7 @@ def case_freshall3209():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             return pg, errs
         pg, errs = start()
         r = pg.evaluate(row_of, 'Bass Man')
@@ -2126,15 +2127,15 @@ def case_freshall3209():
         pg.fill('[data-f=tg-name]', 'Side A')
         pg.check('[data-f=tg-track][data-i="0"]')
         pg.click('[data-act=tg-save]')
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         before = [pg.evaluate(ROWS, 'Bass Man'), pg.evaluate(TG)]
         pg.evaluate(f"""() => {{ for (const k of ['dci-source-pick', 'dci-media-sel']) {{ const a = JSON.parse(localStorage.getItem(k) || '{{}}') || {{}};
           a['{H.REL}'] = k === 'dci-source-pick' ? {{ source: 'discogs', id: '1', at: Date.now() }} : {{ media: [1], release: true, at: Date.now() }}; localStorage.setItem(k, JSON.stringify(a)); }} }}""")
-        pg.click('[data-el=source] [data-act=repeat-open]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=source] [data-act=repeat-open]'); H.settle(pg, 200)
         pg.click('[data-el=repeat] label:has(input[value=fresh])')
         pg.click('[data-el=repeat] [data-act=repeat-do]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         after = [pg.evaluate(ROWS, 'Bass Man'), pg.evaluate(TG), pg.evaluate(STORE),
                  pg.evaluate(f"['dci-source-pick', 'dci-media-sel'].map(k => !!(JSON.parse(localStorage.getItem(k) || '{{}}') || {{}})['{H.REL}'])")]
         pg.close()
@@ -2190,7 +2191,7 @@ def case_noteallsupp3214():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         pg.evaluate(SETUP)
         H.stage_click(pg, least=3000)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
@@ -2243,18 +2244,18 @@ def case_rgsources3214():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         H.open_supp(pg)
         btn = pg.evaluate("(document.querySelector('[data-act=rg-src-toggle]') || {}).textContent || ''").strip()
         shown, items = [], []
         if btn:
             folded = pg.evaluate("!document.querySelector('.dci-supp-rg')")
             pg.click('[data-act=rg-src-toggle]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             shown = [folded] + pg.evaluate("[...document.querySelectorAll('.dci-supp-rg [data-act=supp-load]')].map(b => b.textContent.replace(/\\s+/g, ' ').trim())")
             pg.locator('.dci-supp-rg [data-act=supp-load]', has_text='Bandcamp').first.click()
             H.wait_for(pg, "document.querySelectorAll('.dci-supp-row').length > 0", 30)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             items = pg.evaluate("[...document.querySelectorAll('.dci-supp-row')].map(tr => [tr.textContent.includes('Mix Person') ? 'mix' : tr.textContent.includes('Guitar Guy') ? 'trumpet' : '?', !!(tr.querySelector('input') || {}).checked, !!tr.querySelector('.dci-supp-must')])")
         b.close()
         return btn, shown, items, errs
@@ -2317,7 +2318,7 @@ def case_links3238():
         with sync_playwright() as p:
             b, pg, errs = run(p, [])
             H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 90)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             src = pg.evaluate(SOURCE)
             auto = [x for x in pg.evaluate(LOGS) if 'linked Discogs pages' in x]
             tabs = pg.evaluate(TABS)
@@ -2387,7 +2388,7 @@ def case_overall3241():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 90)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         got, logs = pg.evaluate(ROWS), pg.evaluate(LOGS)
         b.close()
         return got, logs, errs
@@ -2514,13 +2515,13 @@ def case_videocopy3241():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         got = [pg.evaluate(ROW)]
         if clicks:
             for lv in ('release', 'recording'):
                 sel = "[...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Sony')"
                 pg.evaluate(f"(() => {{ const g = {sel}; const r = [...g.querySelectorAll('tr.dci-row')].find(r => /^Copyright/.test(r.querySelector('.dci-drole').dataset.raw)); r.querySelector('[data-act=level][data-level={lv}]').click(); }})()")
-                pg.wait_for_timeout(500)
+                H.settle(pg, 500)
                 got.append(pg.evaluate(ROW))
         ctx.close()
         return got, errs
@@ -2578,7 +2579,7 @@ def case_order3246():
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Wikipedia/.test(li.textContent))", 90)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         lines = pg.locator('#dci-log li').all_inner_texts()
         idx = lambda pat: next((i for i, x in enumerate(lines) if re.search(pat, x)), -1)  # noqa: E731
         out = {'supp': idx('Added source: Wikipedia'), 'done': idx('Import complete'), 'bg': len([x for x in lines if 'Wikipedia read in the background' in x]),
@@ -2647,7 +2648,7 @@ def case_order3262():
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Wikipedia/.test(li.textContent))", 90)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         lines = pg.locator('#dci-log li').all_inner_texts()
         idx = lambda pat: next((i for i, x in enumerate(lines) if re.search(pat, x)), -1)  # noqa: E731
         wd = [u for u in urls if 'wikidata.org' in u]

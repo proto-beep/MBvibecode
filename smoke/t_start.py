@@ -49,7 +49,7 @@ def case_afteredit():
         if pg.url != url:
             pg.goto(url)
         pg.wait_for_selector('#dci-enter-import', state='attached', timeout=15000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
 
 
     def path(pg):
@@ -68,7 +68,7 @@ def case_afteredit():
         at_editor(pg)
         a1 = btn(pg)
         pg.evaluate("__tab('edit-note')")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         a2 = btn(pg)
         old = pg.evaluate("localStorage.getItem('dci-after-edit')")
         print('A) Reiter Release-Info:', a1)
@@ -79,7 +79,7 @@ def case_afteredit():
         # B) "Enter edit"
         pg.click('#enter-edit')
         pg.wait_for_url(RELPAGE, timeout=10000)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         b1 = [path(pg), pg.evaluate("sessionStorage.getItem('dci-after-edit-go')")]
         print('B) Enter edit:', b1)
         results.append(b1 == [f'/release/{H.REL}', None])
@@ -87,11 +87,11 @@ def case_afteredit():
         pg.goto(EDIT)
         at_editor(pg)
         pg.evaluate("__tab('edit-note')")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('#dci-enter-import')
         pg.wait_for_url(f'**/release/{H.REL}/edit-relationships', timeout=15000)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         c1 = [x for x in pg.evaluate(LOGS) if 'release editor' in x or 'Discogs release' in x.lower() or 'Discogs 1234' in x]
         print('C) Protokoll:', c1, '| Seite:', path(pg))
         results.append(any('Started from the release editor' in x and 'Discogs 1234' in x for x in c1)
@@ -100,7 +100,7 @@ def case_afteredit():
         pg.goto(EDIT)
         at_editor(pg)
         pg.evaluate("__tab('edit-note')")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.focus('#edit-note-text')
         pg.keyboard.press('Control+Alt+Enter')
         pg.wait_for_url(f'**/release/{H.REL}/edit-relationships', timeout=15000)
@@ -111,14 +111,14 @@ def case_afteredit():
         pg.goto(EDIT)
         at_editor(pg)
         pg.evaluate("__tab('edit-note'); window.__fail = true")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('#dci-enter-import')
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         d1 = pg.evaluate("sessionStorage.getItem('dci-after-edit-go')")
         pg.evaluate("window.__fail = false")
         pg.click('#enter-edit')
         pg.wait_for_url(RELPAGE, timeout=10000)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         print('D) Fehler beim Abschicken – vorgemerkt:', d1, '| danach Enter edit – Seite:', path(pg))
         results.append(d1 is None and path(pg) == f'/release/{H.REL}')
         # E) Add release, a Bandcamp album typed in, German
@@ -126,19 +126,19 @@ def case_afteredit():
         pg.goto('https://musicbrainz.org/release/add')
         at_editor(pg, 'https://musicbrainz.org/release/add')
         pg.evaluate("__tab('edit-note')")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e1 = btn(pg)
         pg.evaluate("__tab('information')")
         pg.fill('#external-links-editor input.value', ALBUM)
         pg.evaluate("__tab('edit-note')")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         e2 = btn(pg)
         print('E) ohne Link:', e1['shown'], '| mit Bandcamp:', e2)
         pg.click('#dci-enter-import')
         pg.wait_for_url(f'**/release/{H.REL}/edit-relationships', timeout=15000)
         H.wait_for(pg, f"{LOGS}.some(x => /Quelle im Release-Editor/.test(x))", 60)
         H.wait_for(pg, f"{LOGS}.filter(x => /Import (complete|abgeschlossen)/.test(x)).length >= 2", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         e3 = [x for x in pg.evaluate(LOGS) if 'Release-Editor' in x]
         bc = pg.evaluate("[...document.querySelectorAll('.dci-gname strong')].map(s => s.textContent.trim())")
         print('   Einträge:', bc)
@@ -152,14 +152,14 @@ def case_afteredit():
         pg.goto(EDIT)
         at_editor(pg)
         pg.evaluate("__tab('edit-note')")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         f1 = btn(pg)
         print('F) Einstellung aus:', f1['shown'])
         results.append(not f1['shown'])
         pg.evaluate("localStorage.removeItem('dci-after-edit-btn')")
         # G) another page of the release
         pg.goto(f'https://musicbrainz.org/release/{H.REL}/cover-art')
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         g1 = pg.evaluate("[!!document.getElementById('dci-pagebar'), !!document.getElementById('dci-enter-import'), !!document.getElementById('dci-styles')]")
         print('G) Cover-Art-Seite:', g1)
         results.append(g1 == [False, False, False])
@@ -220,7 +220,7 @@ def case_harmony():
         pg.reload()
         pg.wait_for_selector('#dci-after-edit', state='attached', timeout=15000)
         pg.evaluate("__tab('edit-note')")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         # A) setting off: the note
         a1 = pg.evaluate(TICK)
         pg.click('#enter-edit')
@@ -239,9 +239,9 @@ def case_harmony():
         pg.reload()
         pg.wait_for_selector('#dci-after-edit', state='attached', timeout=15000)
         pg.evaluate("__tab('edit-note'); window.__fail = true")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         pg.click('#dci-enter-import')
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         a3 = pg.evaluate("MB.releaseEditor.redirectURI")
         # A2) setting on: the button, a background tab
         pg.evaluate("window.__fail = false")
@@ -249,7 +249,7 @@ def case_harmony():
         pg.click('#dci-enter-import')
         pg.wait_for_url(f'{HARMONY}**', timeout=15000)
         pg.wait_for_selector('#dci-harmony', timeout=10000)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         a5 = [pg.url, pg.evaluate("window.__gmTabs"), pg.evaluate("document.querySelector('#dci-harmony p').textContent.trim()")]
         print('A3) Fehler beim Abschicken – Rücksprung:', a3)
         print('A2) Einstellung an:', a4, '| Harmony:', a5)
@@ -260,7 +260,7 @@ def case_harmony():
                        and a5[2] == 'Edit relationships with Credits Importer – opened in a background tab')
         pg.reload()
         pg.wait_for_selector('#dci-harmony', timeout=10000)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         again = pg.evaluate("window.__gmTabs")
         print('   neu geladen – geöffnet:', again)
         results.append(again == [])
@@ -283,7 +283,7 @@ def case_harmony():
         mb.goto(b1['href'])
         H.wait_for(mb, f"{LOGS}.some(x => /Source handed over by the link/.test(x))", 60)
         H.wait_for(mb, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        mb.wait_for_timeout(800)
+        H.settle(mb, 800)
         c1 = [x for x in mb.evaluate(LOGS) if 'link' in x.lower() and ('Started' in x or 'handed' in x)]
         names = mb.evaluate("[...document.querySelectorAll('.dci-gname strong')].map(s => s.textContent.trim())")
         print('C) neuer Tab:', opened == want, '| Beziehungs-Editor:', mb.url, '| Protokoll:', c1, '| Einträge:', names)
@@ -294,7 +294,7 @@ def case_harmony():
         mb.close()
         # D)
         pg.goto(HARMONY)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         d1 = pg.evaluate("!!document.getElementById('dci-harmony')")
         pg.goto(f'{HARMONY}?discogs=1234&release_mbid={H.REL}')
         pg.wait_for_selector('#dci-harmony', timeout=10000)
@@ -303,7 +303,7 @@ def case_harmony():
         pg.goto(f'https://musicbrainz.org/release/{H.REL}/edit')
         pg.wait_for_selector('#dci-after-edit', state='attached', timeout=15000)
         pg.evaluate("__tab('edit-note')")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         d3 = pg.evaluate(TICK)
         print('D) ohne Release:', d1, '| Discogs:', d2, '| anderes Werkzeug:', d3)
         results.append(not d1 and d2.endswith('#dci-import&src=' + quote('https://www.discogs.com/release/1234', safe=''))
@@ -314,17 +314,17 @@ def case_harmony():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.locator('[data-act=settings-topic][data-topic=sources]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         SET = "[...document.querySelectorAll('[data-set=after-edit], [data-set=after-edit-bg]')].map(i => [i.dataset.set, i.checked, i.closest('label').textContent.trim().slice(0, 40)])"
         e1 = pg.evaluate(SET)
         pg.locator('[data-set=after-edit-bg]').evaluate('i => i.click()')
         pg.locator('[data-set=after-edit]').evaluate('i => i.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e2 = [pg.evaluate("localStorage.getItem('dci-after-edit-bg')"), pg.evaluate("localStorage.getItem('dci-after-edit-btn')"), pg.evaluate(SET)]
         pg.locator('[data-el=settings] [data-act=settings-reset][data-topic=sources]').evaluate('b => b.click()')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         e3 = [pg.evaluate("localStorage.getItem('dci-after-edit-btn')"), pg.evaluate("localStorage.getItem('dci-after-edit-bg')"), pg.evaluate(SET)]
         print('E) Einstellungen:', e1, '| beide aus:', e2, '| ↺ Quellen:', e3)
         # ([Z-SETTABS2] 3.137.0) shorter names, the rest below them
@@ -391,7 +391,7 @@ def case_navlink():
                     return True
             except Exception:
                 pass
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         raise TimeoutError(js)
 
 
@@ -404,11 +404,11 @@ def case_navlink():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        pg.wait_for_timeout(3500)
+        H.settle(pg, 3500)
         # A)
         a1 = pg.evaluate(BAR)
         pg.locator('#dci-controls [data-act=sync-open]').evaluate('b => b.click()')  # the dashboard window may cover the bar
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         opened = pg.evaluate("window.__opened || []")
         print('A) Leiste:', a1, '| geöffnet:', opened)
         results.append(a1 is not None and a1[0].startswith('Script Companion: no Bandcamp tab') and a1[1] is not None and a1[1][0] == '↗ Bandcamp'
@@ -439,7 +439,7 @@ def case_navlink():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        pg.wait_for_timeout(3500)
+        H.settle(pg, 3500)
         c1 = pg.evaluate(BAR)
         print('C) Discogs:', c1)
         results.append(c1 is not None and c1[1] is not None and c1[1][0] == '↗ Discogs' and c1[1][1] == f'https://www.discogs.com/release/{H.DISCOGS_ID}')
@@ -467,7 +467,7 @@ def case_mappingload():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.click('.dci-head [data-act=rules]'); pg.wait_for_timeout(300)
+        pg.click('.dci-head [data-act=rules]'); H.settle(pg, 300)
         src_a = pg.evaluate("document.querySelector('#dci-rules [data-rf=mapping-src]').textContent")
         log_a = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /Mapping file/.test(t))")
         print('A)', src_a, '|', log_a)
@@ -484,7 +484,7 @@ def case_mappingload():
         pg.wait_for_selector('#dci-open', timeout=30000)
         stored = pg.evaluate(f"!!localStorage.getItem('dci-mapping:{H.VERSION}')")
         H.open_dashboard(pg)
-        pg.click('.dci-head [data-act=rules]'); pg.wait_for_timeout(300)
+        pg.click('.dci-head [data-act=rules]'); H.settle(pg, 300)
         src_b = pg.evaluate("document.querySelector('#dci-rules [data-rf=mapping-src]').textContent")
         n1 = len(H.RAW_REQUESTS)
         pg.reload(); pg.wait_for_selector('#dci-open', timeout=30000)
@@ -543,7 +543,7 @@ def case_languagesload():
         pg.wait_for_selector('#dci-open', timeout=20000)
         btn_a = pg.locator('#dci-open').inner_text().strip()
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         log_a = pg.evaluate(LOG)
         print('A)', btn_a, '|', log_a)
         results += [btn_a == de['launcher.open'] and log_a and log_a[0][0] == 'languagesLoaded' and log_a[0][1]['version'] == H.VERSION
@@ -574,12 +574,12 @@ def case_languagesload():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.wait_for(pg, f"!!localStorage.getItem('dci-languages:{H.VERSION}')", 20)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         c1 = [pg.locator('#dci-open').inner_text().strip(), pg.evaluate("sessionStorage.getItem('t-loads')"), pg.locator('#dci-languages-missing').count(), len(H.RAW_REQUESTS)]
         H.open_dashboard(pg)
         H.open_settings(pg, 'general')
         pg.select_option('[data-el=settings] [data-f=lang]', 'de')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         c2 = pg.locator('.dci-head [data-act=settings-open]').get_attribute('aria-label')
         print('C) Englisch:', c1, '| auf Deutsch:', c2)
         results += [c1 == ['Import credits …', '1', 0, 1] and c2 == 'Einstellungen', not errs]
@@ -596,7 +596,7 @@ def case_languagesload():
         pg.click('#dci-languages-missing .dci-mapping-update')
         opened = pg.evaluate('window.__opened')
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         log_d = pg.evaluate(LOG)
         print('D)', msg[:120], '| Knopf:', btn_d, '| geöffnet:', opened, '| Log:', log_d)
         results += [msg.startswith('MB x Vibecode: Credits Importer – languages file missing') and 'Update script' in msg and btn_d == 'Import credits …'
@@ -631,10 +631,10 @@ def case_gapline():
         ctx.on('request', lambda r: dg.append(r.url) if 'api.discogs.com' in r.url else None)
         pr, errs = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}')
         pr.evaluate(f"localStorage.setItem('dci-gap-exact:{REL}', JSON.stringify({{ n: 25, at: Date.parse('2026-11-02T10:00:00Z') }}))")
-        pr.reload(); pr.wait_for_timeout(500)
+        pr.reload(); H.settle(pr, 500)
         H.wait_for(pr, "!!document.querySelector('.dci-gapline')", 20)
         a = pr.evaluate(LINE)
-        pr.click('.dci-gapline [data-gap=parts]'); pr.wait_for_timeout(200)
+        pr.click('.dci-gapline [data-gap=parts]'); H.settle(pr, 200)
         a2 = pr.evaluate(LINE)
         print('A)', a, '\n  ▸', a2)
         import re
@@ -643,34 +643,34 @@ def case_gapline():
         nums = [int(re.search(r'(\d+)', x).group(1)) for x in (a2 or {'parts': []})['parts'][:4]]
         results.append(bool(m) and a['after'] and a['hidden'] and not a2['hidden'] and len(nums) == 4 and sum(nums) == int(m.group(1)) and nums[0] > 0)
         n0 = len(dg)
-        pr.reload(); pr.wait_for_timeout(500)
+        pr.reload(); H.settle(pr, 500)
         H.wait_for(pr, "!!document.querySelector('.dci-gapline')", 20)
         kept = len(dg) == n0
-        pr.click('.dci-gapline [data-gap=close]'); pr.wait_for_timeout(200)
+        pr.click('.dci-gapline [data-gap=close]'); H.settle(pr, 200)
         gone = pr.evaluate("!document.querySelector('.dci-gapline')")
-        pr.reload(); pr.wait_for_timeout(2500)
+        pr.reload(); H.settle(pr, 2500)
         still = pr.evaluate("!document.querySelector('.dci-gapline')")
         H.MB_EXTRA.setdefault(H.REC[1], []).append({'target-type': 'artist', 'type': 'instrument', 'type-id': H.LTS[148]['gid'], 'attributes': ['bass'],
                                                     'attribute-values': {}, 'artist': {'id': H.ARTISTS[3001][0], 'name': 'Bass Man'}})
-        pr.reload(); pr.wait_for_timeout(500)
+        pr.reload(); H.settle(pr, 500)
         H.wait_for(pr, "!!document.querySelector('.dci-gapline')", 20)
         back = pr.evaluate(LINE)
         print('B) Discogs-Anfragen:', n0, len(dg), '| ✕:', gone, '| neu geladen weg:', still, '| eine mehr auf MB:', back and back['text'][:60])
         results.append(n0 >= 1 and kept and gone and still and back is not None and int(re.search(r'about (\d+)', back['text']).group(1)) == int(m.group(1)) - 1)
         pr.evaluate("localStorage.setItem('dci-gap-on', 'false')")
         n1 = len(dg)
-        pr.reload(); pr.wait_for_timeout(2500)
+        pr.reload(); H.settle(pr, 2500)
         c = pr.evaluate("!document.querySelector('.dci-gapline')")
         print('C) aus:', c, len(dg) == n1)
         results.append(c and len(dg) == n1)
         pr.evaluate("localStorage.removeItem('dci-gap-on')")
-        pr.reload(); pr.wait_for_timeout(500)
+        pr.reload(); H.settle(pr, 500)
         H.wait_for(pr, "!!document.querySelector('.dci-gapline')", 20)
         pr.click('.dci-gapline [data-gap=import]')
         pr.wait_for_url('**/edit-relationships', timeout=20000)
         H.wait_for(pr, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
         d = pr.evaluate("[location.pathname, !document.getElementById('dci-overlay').hidden, [...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /links there/.test(t)).join(' | ')]")
-        pr.wait_for_timeout(800)
+        H.settle(pr, 800)
         ex = pr.evaluate(f"[JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null'), (document.querySelector('.dci-sum-new') || {{}}).textContent || '']")
         print('D)', d, '| Zahl des Dashboards:', ex)
         # (review) the Discogs link goes with it (the dashboard does not choose the source by itself); the number once, with the Discogs release
@@ -701,34 +701,34 @@ def case_gaprefresh3131():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         before = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null')")
         H.stage_click(pg, least=3000)
         # "Enter edit": the edit note in a form with its submit button (as in MusicBrainz's editor), the submission stopped here
         pg.evaluate("""() => { const t = document.getElementById('edit-note-text'); const f = document.createElement('form'); t.parentNode.insertBefore(f, t); f.appendChild(t);
           const btn = document.createElement('button'); btn.type = 'submit'; btn.textContent = 'Enter edit'; f.appendChild(btn); f.addEventListener('submit', (e) => e.preventDefault()); }""")
         pg.evaluate("document.getElementById('edit-note-text').form.requestSubmit()")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         after = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null')")
         log = [x for x in pg.locator('#dci-log li').all_inner_texts() if 'Enter edit' in x and 'still missing' in x]
         print('A) vorher:', before, '| nach Enter edit:', after, log)
         results.append(before and not before.get('afterEdit') and after and after.get('afterEdit') and after['n'] < before['n'] and log and not errs)
         pg.evaluate("localStorage.setItem('dci-dev', 'true'); localStorage.setItem('dci-gap-why', 'true')")
         pr, errs2 = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}')
-        pr.wait_for_timeout(3000)
+        H.settle(pr, 3000)
         bb = pr.evaluate("[!!document.querySelector('.dci-gapline'), (document.querySelector('.dci-gapwhy') || {}).textContent || '']")
         print('B)', bb)
         results.append(not bb[0] and 'after “Enter edit”' in bb[1])
         pr.evaluate(f"localStorage.setItem('dci-gap-exact:{REL}', JSON.stringify({{ ...JSON.parse(localStorage.getItem('dci-gap-exact:{REL}')), n: 20, open: 0 }}))")
         pr.reload()
-        pr.wait_for_timeout(500)
+        H.settle(pr, 500)
         H.wait_for(pr, "!!document.querySelector('.dci-gapline')", 20)
         c = pr.evaluate("document.querySelector('.dci-gapline span').textContent")
         print('C)', c)
         results.append(bool(re.search(r'After “Enter edit” on \S+ the dashboard counted 20 still missing\.$', c)))
         pr.evaluate(f"localStorage.setItem('dci-gap-exact:{REL}', JSON.stringify({{ ...JSON.parse(localStorage.getItem('dci-gap-exact:{REL}')), n: 0, open: 1 }})); localStorage.setItem('dci-rules-off', JSON.stringify(['S218']))")
         pr.reload()
-        pr.wait_for_timeout(500)
+        H.settle(pr, 500)
         H.wait_for(pr, "!!document.querySelector('.dci-gapline')", 20)
         d = pr.evaluate("document.querySelector('.dci-gapline span').textContent")
         print('D)', d)
@@ -765,7 +765,7 @@ def case_gapsplit():
         ctx = H.new_context(b)
         pr, errs = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}')
         pr.evaluate("localStorage.setItem('dci-gap-none', 'true')")
-        pr.reload(); pr.wait_for_timeout(500)
+        pr.reload(); H.settle(pr, 500)
         H.wait_for(pr, "!!document.querySelector('.dci-gapline')", 30)
         a = pr.evaluate("document.querySelector('.dci-gapline [data-gap-text]').textContent")
         print('A)', a)
@@ -793,6 +793,7 @@ def case_gapmore():
        its parts and how it is counted, instruments in capitals ("Jane Roe – Electric Guitar", "Tenor Saxophone – Max Mustermann");
        "Count exactly" counts Bandcamp (its rows without a MusicBrainz entry named: still missing). An album page without credits
        – an "about" text with "Stream: …", "Length: …" – no line."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     import re
     import time
     REL = H.REL
@@ -1079,16 +1080,16 @@ def case_media():
         print('Track-Pool:', pg.locator('.dci-tracks-bar .dci-chip-main').all_inner_texts())
         opts = pg.locator('[data-f=tg-new-pick] option').all_inner_texts()
         print('Auswahl „+ neue Track-Gruppe“:', opts)
-        pg.select_option('[data-f=tg-new-pick]', 'pick'); pg.wait_for_timeout(200)
+        pg.select_option('[data-f=tg-new-pick]', 'pick'); H.settle(pg, 200)
         print('Medium-Überschriften im Formular:', pg.locator('.dci-track-form [data-act=tg-medium]').all_inner_texts())
-        pg.locator('.dci-track-form [data-act=tg-medium]').nth(1).click(); pg.wait_for_timeout(200)
+        pg.locator('.dci-track-form [data-act=tg-medium]').nth(1).click(); H.settle(pg, 200)
         checked = pg.evaluate("[...document.querySelectorAll('.dci-track-form input[data-f=tg-track]:checked')].map(c => Number(c.dataset.i))")
         print('Klick auf Medium 2 hakt an (Index):', checked)
-        pg.click('[data-act=tg-cancel]'); pg.wait_for_timeout(100)
-        pg.select_option('[data-f=tg-new-pick]', 'all'); pg.wait_for_timeout(200)
+        pg.click('[data-act=tg-cancel]'); H.settle(pg, 100)
+        pg.select_option('[data-f=tg-new-pick]', 'all'); H.settle(pg, 200)
         groups = [re.sub(r'\s+', ' ', g) for g in pg.evaluate("[...document.querySelectorAll('.dci-tracks-bar .dci-chip-main')].map(b => __chipText(b))")]  # (3.239.0: the whole text of a short chip)
         print('Nach „alle Medien“ (Medium 1 gibt es schon als „Tracks 1-1–1-5“):', groups)
-        pg.select_option('[data-f=tg-new-pick]', 'm:2'); pg.wait_for_timeout(200)
+        pg.select_option('[data-f=tg-new-pick]', 'm:2'); H.settle(pg, 200)
         again = len(pg.locator('.dci-tracks-bar .dci-chip-main').all_inner_texts())
         ok = ('tracks 2-1–2-3' in items[0] and checked == [5, 6, 7, 8, 9] and len(opts) == 5 and len(groups) == 3
               and 'Medium 2 · CD 5 tracks' in groups and again == len(groups)
@@ -1183,7 +1184,7 @@ def case_mediaload():
         pg.evaluate(EDITOR)
         H.open_dashboard(pg, media=False)
         pg.wait_for_selector('[data-el=media] [data-mact=ok]', timeout=30000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         return pg, errs
 
 
@@ -1191,7 +1192,7 @@ def case_mediaload():
         H.wait_for(pg, f"{LOGS}.filter(x => /Import complete/.test(x)).length >= 1", 60)
         for m in n:
             H.wait_for(pg, f"{LOGS}.some(x => /Medium {m} (loaded|did not load) in the editor/.test(x))", 40)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
 
 
     real = lambda es: [e for e in es if 'Synchronous XHR in page dismissal' not in e]
@@ -1202,10 +1203,10 @@ def case_mediaload():
         # A)
         a1 = pg.evaluate(DLG)
         pg.fill('[data-el=media] [data-mf=text]', '1')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         a2 = pg.evaluate(DLG)
         pg.locator('[data-el=media] [data-mact=all]').click()
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         print('A) Dialog:', a1)
         print('   nur Medium 1:', a2['state'], a2['works'])
         results.append(a1 is not None and a1['intro'].startswith('This release has 4 media.') and len(a1['media']) == 3
@@ -1250,7 +1251,7 @@ def case_mediaload():
         # D) media 1 and 3 only: the toggle of medium 3, not "Expand all mediums"
         pg, errs = start(ctx)
         pg.fill('[data-el=media] [data-mf=text]', '1, 3')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.locator('[data-el=media] [data-mact=ok]').click()
         loaded(pg, [3])
         d1 = [pg.evaluate("window.__all"), pg.evaluate("window.__clicks"), pg.evaluate("window.__more")]
@@ -1271,7 +1272,7 @@ def case_mediaload():
                                   'Medium 1: 1 track read from the relationship editor', 'Medium 2: 2 tracks read from the relationship editor'])
         pg.locator('[data-el=media] [data-mact=ok]').click()
         H.wait_for(pg, f"{LOGS}.filter(x => /Import complete/.test(x)).length >= 1", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         pg.evaluate("localStorage.removeItem('dci-aw-ask'); localStorage.removeItem('dci-media-load')")
         print('Fehler:', real(errs))
         results.append(not real(errs))
@@ -1331,7 +1332,7 @@ def case_mediasel():
 
     def done(pg):
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
 
 
     def names(st):
@@ -1413,7 +1414,7 @@ def case_mediasel():
         pg.click('[data-act=media-choose]')
         q = dialog(pg)
         print('C3) erneut gefragt, vorausgewählt:', q['pressed'], q['remember'], '|', q['hint'][:40])
-        pg.click(f'{DLG} [data-mact=cancel]'); pg.wait_for_timeout(300)
+        pg.click(f'{DLG} [data-mact=cancel]'); H.settle(pg, 300)
         st2 = pg.evaluate(STATE)
         ok_c = ok_c and q['pressed'] == [1] and q['remember'] and q['hint'].startswith('Preselected') and names(st2) == names(st) \
             and pg.locator(DLG).is_hidden()
@@ -1432,7 +1433,7 @@ def case_mediasel():
         print('D1) nach Neuladen:', q['pressed'], q['remember'], '| „1-4, x“:', bad['err'], bad['ok'], '| „1, 3“:', q2['pressed'], q2['ok'])
         ok_d = q['pressed'] == [1] and q['remember'] and 'Not a medium of this release: 4, x (media: 1-3)' == bad['err'] and not bad['ok'] \
             and q2['pressed'] == [1, 3] and q2['ok'] and q2['err'] == ''
-        pg.keyboard.press('Escape'); pg.wait_for_timeout(400)
+        pg.keyboard.press('Escape'); H.settle(pg, 400)
         msg = pg.locator('[data-el=msgs]').inner_text()
         print('D2) Escape:', pg.locator(DLG).is_hidden(), '| Nachricht:', re.sub(r'\s+', ' ', msg), '| Zeilen:', pg.locator('#dci-overlay section.dci-group').count())
         ok_d = ok_d and pg.locator(DLG).is_hidden() and 'Import cancelled' in msg and pg.locator('#dci-overlay section.dci-group').count() == 0
@@ -1500,7 +1501,7 @@ def case_gapwhy3105():
             H.mb_release_page = page(['https://example.com/x'])
             pr.evaluate("localStorage.removeItem('dci-dev')")
             pr.reload()
-            pr.wait_for_timeout(2500)
+            H.settle(pr, 2500)
             dd = pr.evaluate(WHY)
             print('D)', dd)
             results.append(dd is None)
@@ -1614,7 +1615,7 @@ def case_gaprefresh3135():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         H.stage_click(pg, least=3000)
         gg = H.ARTISTS[3002][0]
         n = pg.evaluate(f"""(() => {{ const re = MB.relationshipEditor; const own = re.state.added.filter(r => r.entity0 && r.entity0.gid === '{gg}');
@@ -1622,7 +1623,7 @@ def case_gaprefresh3135():
         pg.evaluate("""() => { const t = document.getElementById('edit-note-text'); const f = document.createElement('form'); t.parentNode.insertBefore(f, t); f.appendChild(t);
           const btn = document.createElement('button'); btn.type = 'submit'; btn.textContent = 'Enter edit'; f.appendChild(btn); f.addEventListener('submit', (e) => e.preventDefault()); }""")
         pg.evaluate("document.getElementById('edit-note-text').form.requestSubmit()")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         after = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null')")
         kept = pg.evaluate(f"(JSON.parse(localStorage.getItem('dci-removed-in-editor') || '{{}}')['{REL}'] || []).map(x => x.label)")
         print('A) herausgenommen:', n, '| nach Enter edit:', after, '| gemerkt:', kept)
@@ -1639,12 +1640,12 @@ def case_gaprefresh3135():
         pg2.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg2)
         H.wait_for(pg2, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg2.wait_for_timeout(1500)
+        H.settle(pg2, 1500)
         box = pg2.evaluate("(() => { const b = document.querySelector('[data-el=rmdask]'); return b ? [b.querySelector('strong').textContent, [...b.querySelectorAll('li')].map(l => l.textContent.trim())] : null; })()")
         lv0 = pg2.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Guitar Guy');
           return g ? [...g.querySelectorAll('tr.dci-row [data-act=level][aria-pressed=true]')].map(x => x.dataset.level) : null; })()""")
         pg2.click('[data-el=rmdask] [data-act=rmd-skip]')
-        pg2.wait_for_timeout(600)
+        H.settle(pg2, 600)
         lv1 = pg2.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Guitar Guy');
           return g ? [...g.querySelectorAll('tr.dci-row [data-act=level][aria-pressed=true]')].map(x => x.dataset.level) : null; })()""")
         done = pg2.evaluate("!!document.querySelector('[data-el=rmdask].dci-dgl-done')")
@@ -1657,7 +1658,7 @@ def case_gaprefresh3135():
         pg3.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg3)
         H.wait_for(pg3, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg3.wait_for_timeout(1000)
+        H.settle(pg3, 1000)
         again = pg3.evaluate("!!document.querySelector('[data-el=rmdask]')")
         print('C) noch einmal gefragt:', again)
         results.append(not again and not errs4)
@@ -1685,7 +1686,7 @@ def case_gaprefresh3139():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         t0 = pg.evaluate(TRACKS)
         H.stage_click(pg, least=3000)
         bm = H.ARTISTS[3001][0]
@@ -1695,7 +1696,7 @@ def case_gaprefresh3139():
         pg.evaluate("""() => { const t = document.getElementById('edit-note-text'); const f = document.createElement('form'); t.parentNode.insertBefore(f, t); f.appendChild(t);
           const btn = document.createElement('button'); btn.type = 'submit'; btn.textContent = 'Enter edit'; f.appendChild(btn); f.addEventListener('submit', (e) => e.preventDefault()); }""")
         pg.evaluate("document.getElementById('edit-note-text').form.requestSubmit()")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         after = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null')")
         kept = pg.evaluate(f"(JSON.parse(localStorage.getItem('dci-removed-in-editor') || '{{}}')['{REL}'] || [])")
         print('A) vorher:', t0, '| herausgenommen:', n, '| nach Enter edit:', after, '| gemerkt:', kept)
@@ -1705,10 +1706,10 @@ def case_gaprefresh3139():
         pg2.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg2)
         H.wait_for(pg2, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg2.wait_for_timeout(1500)
+        H.settle(pg2, 1500)
         box = pg2.evaluate("(() => { const b = document.querySelector('[data-el=rmdask]'); return b ? [...b.querySelectorAll('li')].map(l => l.textContent.trim()) : null; })()")
         pg2.click('[data-el=rmdask] [data-act=rmd-skip]')
-        pg2.wait_for_timeout(600)
+        H.settle(pg2, 600)
         t1 = pg2.evaluate(TRACKS)
         print('B) Frage:', box, '| nach ✓:', t1)
         results.append(bool(box) and len(box) == 1 and '(on tracks 2, 3 only)' in box[0] and t1 and len(t1) == 1 and t1[0][0] == 'recording'
@@ -1824,7 +1825,7 @@ def case_logomb3267():
                 pg, errs = H.open_mb_edit(ctx, companion=True)
                 pg.wait_for_selector('#dci-open', timeout=20000)
                 H.wait_for(pg, "!!document.querySelector('#dci-controls .dci-syncstatus') && !document.getElementById('dci-controls').hidden", 20)
-                pg.wait_for_timeout(500)
+                H.settle(pg, 500)
                 a = [pg.evaluate(FILL, '#dci-open'), pg.evaluate("document.getElementById('dci-open').textContent.trim()"), pg.evaluate(FILL, '#dci-controls')]
                 # B)
                 pr, errs2 = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}')
@@ -1834,7 +1835,7 @@ def case_logomb3267():
                 pe, errs3 = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}/edit')
                 pe.wait_for_selector('#dci-enter-import', state='attached', timeout=15000)
                 pe.evaluate("__tab('edit-note')")
-                pe.wait_for_timeout(400)
+                H.settle(pe, 400)
                 c = [pe.evaluate(FILL, '#dci-enter-import'), pe.evaluate("document.getElementById('dci-enter-import').textContent.trim()")]
                 # D)
                 ph, errs4 = H.open_mb_any(ctx, f'{HARMONY}?bandcamp=testband%2Ftestalbum&release_mbid={REL}')
@@ -1879,15 +1880,15 @@ def case_mbtips3273():
             pg.evaluate("document.querySelector('#content').setAttribute('title', 'MusicBrainz own')")
             title0 = pg.evaluate("document.getElementById('dci-open').title")
             pg.hover('#dci-open')
-            pg.wait_for_timeout(150)
+            H.settle(pg, 150)
             early = pg.evaluate(TIP)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             a = [early, pg.evaluate(TIP), pg.evaluate("document.getElementById('dci-open').getAttribute('title')"), pg.evaluate("document.getElementById('dci-open').getAttribute('aria-description')")]
             pg.keyboard.press('Escape')
-            pg.wait_for_timeout(100)
+            H.settle(pg, 100)
             a.append(pg.evaluate(TIP))
             pg.hover('h1')
-            pg.wait_for_timeout(700)
+            H.settle(pg, 700)
             a.append(pg.evaluate("[document.querySelector('#content').getAttribute('title'), (document.getElementById('dci-pagetip') || {}).hidden !== false]"))
             print(mode, a, errs)
             if mode == 'on':
@@ -1924,7 +1925,7 @@ def case_globalset3273():
             d = [ph.evaluate("document.querySelector('#dci-harmony a').textContent"), ph.evaluate("!!document.querySelector('#dci-harmony svg.dci-logo-ext')"),
                  ph.evaluate("document.querySelector('#dci-harmony a').getAttribute('title') || ''")]
             ph.hover('#dci-harmony a')
-            ph.wait_for_timeout(300)
+            H.settle(ph, 300)
             d.append(ph.evaluate("(() => { const t = document.getElementById('dci-pagetip'); return t && !t.hidden ? t.textContent : ''; })()"))
             errs_all = [e for e in errs + errs2 if 'Synchronous XHR in page dismissal' not in e]
             print(mode, d, errs_all)
