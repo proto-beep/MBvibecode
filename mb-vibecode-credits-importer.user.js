@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.285.0
+// @version      3.286.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.285.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.285.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.286.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.286.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.285.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.286.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -5493,6 +5493,9 @@
       "typeAsk.askEvi": "“EVI”: wind synthesizer, electronic instruments, or other instruments (credited “EVI”)?",
       "typeAsk.askHarp": "“Harp” on a blues or rock release: the harp, or a harmonica credited “harp”?",
       "typeAsk.pendingHarp": "Stays harp until you choose.",
+      "typeAsk.askDrum": "“{role}”: a drum of its own (membranophone), or the drum set? Either is credited as written.",
+      "typeAsk.pendingDrum": "Stays membranophone until you choose.",
+      "ignored.why.titlesBy": "who named the tracks – MusicBrainz has no relationship for it",
       "typeAsk.askOriginalArt": "“Original artwork”: artwork, illustration, or no relationship?",
       "ignored.why.artworkDetail": "the title, year and technique of the picture on the cover: no credit",
       "members.note": "Members per the text: {names}",
@@ -6860,6 +6863,14 @@
     { id: 'S739', where: 'lineShapes', note: 'Texts (3.285.0; collected items F-NAMEDASHDATE, F-NAMESDASHDATE): after "… by Names" a dash and then when or where – "Recorded by Aidan Girt - Between 2021 & 2023 in the Mile-Ex & The Lower Laurentians, QC", "Mixed & mastered by Aidan Girt & Eric Quach - February 2026" – is no part of the names: the date goes to the dates of the text (its group by the verbs of the line), the places after "in" / "at" are read as "Recorded in …" each (one verb only); until 3.284.0 a name "Aidan Girt -", and the second name was lost. Not when what follows the dash is a role or a company (S735). Switched off: as before' },
     { id: 'S740', where: 'lineShapes', note: 'Texts (3.285.0; collected item F-EXCEPTHELP; S480): "All songs written by Lost Harbours (R Thompson), except with additional help on:" – the name writes every track; the lines below it, up to one that is neither, are additional credits: "River Dream: Emma Reed (Pettaluck) – Flute / Clarinet" on that track, a line without a title ("Arvis Ahuns (EIII) – mixing") on the track of the title above it – each role with "additional". Switched off: as before (the heading not recognized, the titles part of the names)' },
     { id: 'S741', where: 'lineShapes', note: 'Texts (3.285.0; collected item F-TITLECOLONNAME; S671): "River Dream: Emma Reed – Flute / Clarinet" – a title of the release, a colon, then a name with a dash and known roles: those roles on that track; until 3.284.0 a name "River Dream: Emma Reed". Switched off: as before' },
+    { id: 'S742', where: 'TEXT.parse (splitRoles)', note: 'Instruments (3.286.0; collected item F-DOTCOMMA): a full stop typed for a comma between two roles of a list – "bass, drums, guitar, melodica. keys, voice" – when each side is a role alone (three words at most); until 3.285.0 one role "melodica. keys". Switched off: as before' },
+    { id: 'S743', where: 'pickPrimary', note: 'Instruments (3.286.0; collected item F-FIRSTWORDINST; S035): an instrument found only by the last word of its role ("shakuhachi flute" → flute) whose words before it are an instrument of MusicBrainz that is a kind of that one in the instruments\' tree (the shakuhachi is an end-blown flute, a flute): the more exact one, credited as written. Switched off: the last word\'s instrument as before' },
+    { id: 'S744', where: 'caseKeepOf, personCase', note: 'Names (3.286.0; collected item F-NAMECASE; S059): two capitals before small letters ("PStan Batcow") written the same way twice in the texts of the source are the name\'s own spelling, no slip of the shift key – kept; written once ("SHelley"): "Shelley" as before. Switched off: always put into normal case as until 3.285.0' },
+    { id: 'S745', where: 'lineShapes', note: 'Texts (3.286.0; collected item F-FINALMIX): "Final mix by X", "All tracks final mix by X and mastered by Y" (also stereo, mono, original, new mix) – the mix by X; until 3.285.0 not recognized. Switched off: as before' },
+    { id: 'S746', where: 'lineShapes', note: 'Texts (3.286.0; collected item F-ARTWORKCOLON): "Artwork: Photography and Art created by Katie Gerardine O’Neill" – a heading "Artwork:" (art, cover, sleeve, packaging) before roles with their "by" says nothing more, and "created by" / "made by" after a word of the artwork is "by": photography and artwork by that name; until 3.285.0 not recognized. Switched off: as before' },
+    { id: 'S747', where: 'lineShapes', note: 'Texts (3.286.0; collected item F-TITLESBY): "Artwork by Eric Quach; titles by Aidan Girt" – who named the tracks ("titles by", "song titles by", "track titles chosen by") has no relationship in MusicBrainz: listed as left out ("who named the tracks"), the rest of the line is read; until 3.285.0 the whole line was listed as not recognized. Switched off: as before' },
+    { id: 'S748', where: 'parseState', note: 'Texts (3.286.0; collected item F-ZWSP): signs nobody sees – zero-width spaces and joiners, the word joiner, a byte order mark – are taken out of a text before it is read; until 3.285.0 "James Quinlan" with two zero-width spaces after it was a second entry. Switched off: as before' },
+    { id: 'S749', where: 'lineShapes', note: 'Texts (3.286.0; collected item F-TRACKLISTHEAD; S204): "Tracklist", "Track list:", "Tracklisting" alone in a line is a heading; a title of the release with its time after it – "Sunrise 23.11", "Holy River 20:05", also without a number before it – and every line with a time below that heading is a line of the track list, left out as such; until 3.285.0 not recognized. Switched off: as before' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -7320,6 +7331,11 @@
       // instrument of that name first, else the kind; the model as written as role credit
       // ([Z-IMD] 3.92.0, S146) another instrument played on the model ("Nord stage2 [Wurlitzer]"): the model's kind, not that instrument
       R113: { test: () => !!gearKind(b), run: () => out(['instrument'], { primaryCands: [...instrumentCandidates(b, ruleOn('S146') ? [] : ms, { head: false }), gearKind(b)], credit: true }) },
+      // [F-DRUMWORD] (3.286.0, R138, Q033) "wanking monkey drum", "tribal drums": words before "drum" / "drums" that name no drum set (live,
+      // acoustic, electronic …) – a drum, not the drum set: MusicBrainz's instrument of that name if it has one (talking drum, frame drum),
+      // else "membranophone" (its word for drums of any kind), credited as written; the dashboard asks (Q033)
+      // ((review) not two capitalised words or more before a small "drums": "Nasheet Waits drums" is a name and the drums)
+      R138: { test: () => /^(?:\S+\s+){1,3}drums?$/.test(b) && !DRUMSET_BEFORE.test(b) && !aliasesFor(b).length && !/^(?:\p{Lu}\S*\s+){2,}drums?$/u.test(String(c.baseIn || '').trim()), run: () => out(['instrument'], { primaryCands: [...instrumentCandidates(b, ms, { head: false }), 'membranophone'], credit: true }) },
       R096: { test: () => true, run: () => {
         // [Z-ACBASS] (3.266.0, S702) "Bass [Acoustic]": the detail is part of the word a question asks about ("acoustic bass", Q029) – used by it
         if (ruleOn('S702') && ruleOn('S005') && ms.length === 1 && QUESTION_RULES.some((q) => q.default && qOn(q) && q.base === norm(joinDetail(ms[0], b)))) consumed.add(ms[0]);
@@ -7844,6 +7860,8 @@
   const reWords = (list) => (list || []).map((w) => String(w).trim().toLowerCase().replace(/[.*+?^$()|[\]{}\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]?')).filter(Boolean).join('|');
   let gearRes = null;
   /** [Z-SYN] The kind of a role that is a model ("juno 101", "korg minilogue", "roland tr-808") – 'synthesizer', 'drum machine', 'sampler' – or ''. */
+  // [F-DRUMWORD] (3.286.0, R138) words before "drums" that say how a drum set is played or recorded – no other drum
+  const DRUMSET_BEFORE = /^(?:(?:live|additional|add'l|extra|more|acoustic|electric|electronic|programmed|sampled|sample|midi|digital|real|overdubbed|studio|lead|second|main|double|jazz|rock|big|loud|heavy|trap|kit|some|all|the|and|on|guest|solo|brushed|processed|treated|prepared|distorted|looped|triggered)\s+)+drums?$/i;
   function gearKind(b) {
     if (!gearRes) {
       const brands = reWords(gearModels().brands);
@@ -12123,6 +12141,15 @@
       const parts = [];
       const seps = [];
       for (let i = 0; i < tokens.length; i += 2) {
+        // [F-DOTCOMMA] (3.286.0, S742) "melodica. keys": a full stop typed for a comma between two roles of a list – each side a role alone
+        const bits = ruleOn('S742') && tokens.length > 1 && /\p{L}{3,}\.\s+\p{L}{3,}/u.test(tokens[i]) ? tokens[i].split(/\.\s+/).map((x) => clean(x)).filter(Boolean) : [];
+        if (bits.length > 1 && bits.every((x) => x.split(' ').length <= 3 && isRole(P, x))) {
+          bits.forEach((x, k) => {
+            parts.push(x);
+            seps.push(k < bits.length - 1 ? ',' : norm(tokens[i + 1] || ''));
+          });
+          continue;
+        }
         parts.push(clean(tokens[i]));
         seps.push(norm(tokens[i + 1] || ''));
       }
@@ -15541,7 +15568,7 @@
      * - [F-TITLECOLONNAME] (S741) "River Dream: Emma Reed – Flute / Clarinet": a title of the release, a colon, a name and its roles.
      */
     const lineShapes = (P, lines) => {
-      if (!(ruleOn('S737') || ruleOn('S738') || ruleOn('S739') || ruleOn('S740') || ruleOn('S741'))) return lines;
+      if (!(ruleOn('S737') || ruleOn('S738') || ruleOn('S739') || ruleOn('S740') || ruleOn('S741') || ruleOn('S745') || ruleOn('S746') || ruleOn('S747') || ruleOn('S749'))) return lines;
       const out = [];
       const keep = (line, raw) => { if (line !== raw && !P.rawOf.has(line)) P.rawOf.set(line, P.rawOf.get(raw) || raw); return line; };
       const DASH = '\\s+[-–—]\\s+';
@@ -15552,9 +15579,58 @@
       const DATE_START = /^(?:(?:early|late|mid)[\s-]+)?(?:\d{1,2}(?:st|nd|rd|th)?[\s./-]|\d{4}\b|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|spring|summer|autumn|fall|winter)/i;
       const TAIL_START = /^(?:between|from|in|at|on|during|over|across)\b/i;
       let help = null;
-      for (const l of lines) {
-        const t = String(l || '').trim();
+      let listHead = false; // ([F-TRACKLISTHEAD] S749) below "Tracklist": the lines of titles, up to an empty one
+      const leftOut = (text, why) => { if (!P.ignored.some((y) => y.why === why && y.text === text)) P.ignored.push({ text, why }); };
+      for (const l0 of lines) {
+        let l = l0;
+        let t = String(l || '').trim();
         let m;
+        // [F-TRACKLISTHEAD] (3.286.0, S749) "Tracklist", "Track listing:" – a heading; below it (and anywhere) a title of the release with its
+        // time after it ("Sunrise 23.11", "Holy River 20:05") is a line of the track list, no credit
+        if (ruleOn('S749')) {
+          if (/^track\s?-?list(?:ing)?s?\s*:?$/i.test(t)) {
+            leftOut(String(P.rawOf.get(l) || l).trim(), 'heading');
+            listHead = true;
+            continue;
+          }
+          if (!t) listHead = false;
+          const tl = t.match(/^(?:\d{1,2}[.)]?\s+|[A-H]\d?[.)]?\s+)?(\S.*?)\s+[-–—]?\s*\(?\d{1,3}[:.]\d{2}\)?$/);
+          if (tl && (listHead || titleOf(tl[1])) && !/\sby\s/i.test(tl[1])) {
+            leftOut(String(P.rawOf.get(l) || l).trim(), 'scantrack');
+            continue;
+          }
+        }
+        // [F-FINALMIX] (3.286.0, S745) "Final mix by X", "All tracks final mix by X and mastered by Y": the mix
+        if (ruleOn('S745') && /\b(?:final|stereo|mono|original|new)\s+mix(?:es)?\s+by\s+\p{Lu}/iu.test(t)) {
+          l = keep(t.replace(/\b(?:final|stereo|mono|original|new)\s+mix(?:es)?\s+by\b/i, (x) => (/^\p{Lu}/u.test(x) ? 'Mixed by' : 'mixed by')), l);
+          t = l;
+        }
+        // [F-ARTWORKCOLON] (3.286.0, S746) "Artwork: Photography and Art created by X": the heading before roles with their "by" says
+        // nothing more; "created by" / "made by" after a word of the artwork is "by"
+        if (ruleOn('S746')) {
+          const made = (x) => x.replace(/\b(art|artwork|photography|photos?|photographs?|illustrations?|paintings?|drawings?|collages?|design|layout|cover)\s+(?:created|made|done)\s+by\b/gi, '$1 by');
+          const am0 = t.match(/^(?:artwork|art|cover|sleeve|packaging)\s*:\s+(\S.*\s+by\s+\p{Lu}.*)$/iu);
+          // (only before roles: "Artwork: ‘Untitled’ (2019) by Jane Roe" names the picture, as before)
+          const am = am0 && known(made(am0[1]).replace(/\s+by\s+\p{Lu}.*$/u, '')) ? am0 : null;
+          const u = made(am ? am[1] : t);
+          if (u !== t) {
+            l = keep(u, l);
+            t = l;
+          }
+        }
+        // [F-TITLESBY] (3.286.0, S747) "…; titles by Aidan Girt": who named the tracks – no relationship of MusicBrainz; left out, the rest
+        // of the line read
+        if (ruleOn('S747')) {
+          const TB = /^(?:(?:all\s+)?(?:song|track|album|the)\s+)?titles?\s+(?:chosen\s+|given\s+)?by\s+\p{Lu}/iu;
+          const bits = t.split(/\s*;\s*|\.\s+(?=\p{Lu})/u).map((x) => x.trim()).filter(Boolean);
+          if (bits.some((x) => TB.test(x))) {
+            bits.filter((x) => TB.test(x)).forEach((x) => leftOut(x.replace(/\.$/, ''), 'titlesBy'));
+            const rest = bits.filter((x) => !TB.test(x));
+            if (!rest.length) continue;
+            l = keep(rest.join('; '), l);
+            t = l;
+          }
+        }
         // (S740) the heading: the writer, without the exception; the lines below until an empty one or one that is neither
         if (ruleOn('S740') && (m = t.match(/^(.*\S\s+by\s+\S.*?),?\s+except\s+with\s+(?:some\s+)?additional\s+(?:help|contributions?|support|input)(?:\s+(?:on|from|by))?\s*:?\s*$/i))) {
           out.push(keep(m[1], l));
@@ -19704,6 +19780,11 @@
     }
     /** [F-PARSESTAGES] (3.193.0) The state of one reading: the options, the release, and what the stages collect (lists, sets, maps). */
     function parseState(text, ctx0) {
+      // [F-ZWSP] (3.286.0, S748) signs nobody sees – zero-width spaces and joiners, the word joiner, a byte order mark – are no part of a name
+      // ("producer James Quinlan\u200b\u200b." was a second entry beside James Quinlan)
+      if (ruleOn('S748')) text = String(text || '').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '');
+      // ([F-NAMECASE] S744: the spellings meant, of this text and – `caseText` – the source's other texts)
+      caseMeant = caseKeepOf({ notes: [text, (ctx0 && ctx0.caseText) || ''].join('\n') });
       const P = { text, ctx0 };
       P.langs = sentenceLangs(text); // [Z-LANGTAGS] (3.249.0, S634) the languages of the text
       P.addLines = new Set(); // [Z-ADDHEAD] (3.250.0, S639) the lines below "Additional musicians on this album:" (as written)
@@ -21252,6 +21333,14 @@
   // [S060] (3.38.12) a particle between the names of a name all in capitals: small ("PACO DE LUCÍA" → "Paco de Lucía")
   const PERSON_PARTICLE = /^(?:de|di|da|do|dos|das|del|della|dei|degli|van|von|der|den|ter|ten|du|la|le|y|af|zu|bin|ibn)$/i;
   const PERSON_VOWEL = /[AEIOUYÀ-ÆÈ-ÏÒ-ÖØ-ÝĀ-ſАЕЁИОУЫЭЮЯІЇЄΑΕΗΙΟΥΩΆΈΉΊΌΎΏ]/u;
+  // [F-NAMECASE] (3.286.0, S744) two capitals before small letters ("PStan Batcow") written the same way twice in the texts of the source:
+  // the name's own spelling, no slip of the shift key (S059) – the words kept, set per release (caseKeepOf)
+  let caseMeant = new Set();
+  function caseKeepOf(rel) {
+    const n = new Map();
+    if (ruleOn('S744')) for (const m of String((rel && rel.notes) || '').matchAll(/(?<![\p{L}])\p{Lu}\p{Lu}\p{Ll}{2,}(?![\p{L}])/gu)) n.set(m[0], (n.get(m[0]) || 0) + 1);
+    return new Set([...n].filter(([, k]) => k >= 2).map(([w]) => w));
+  }
   function personCase(n, { mixed = true, all = true } = {}) {
     const words = String(n || '').split(' ');
     const isMixed = words.some((w) => /\p{Ll}/u.test(w));
@@ -21261,7 +21350,7 @@
       const m = /^([^\p{L}]*)(\p{L}[\p{L}'’-]*)([^\p{L}]*)$/u.exec(w);
       // [S059] (3.50.0; Z-PRO) two capitals before small letters – a slip of the shift key: "SHelley" → "Shelley" (not "DAngelo", "OBrien",
       // "MCing" …)
-      if (m && isMixed && /^\p{Lu}\p{Lu}\p{Ll}{2,}$/u.test(m[2]) && !/^(?:MC|\p{Lu}J|[DOÓ])/u.test(m[2])) return m[1] + m[2].charAt(0) + m[2].slice(1).toLowerCase() + m[3];
+      if (m && isMixed && /^\p{Lu}\p{Lu}\p{Ll}{2,}$/u.test(m[2]) && !/^(?:MC|\p{Lu}J|[DOÓ])/u.test(m[2]) && !caseMeant.has(m[2])) return m[1] + m[2].charAt(0) + m[2].slice(1).toLowerCase() + m[3];
       if (!m || !/^\p{Lu}[\p{Lu}'’-]*$/u.test(m[2])) return w;
       const [, lead, core, trail] = m;
       if (!isMixed && words.length > 1 && PERSON_PARTICLE.test(core)) {
@@ -25686,6 +25775,13 @@
       const mods = new Set((row.mods || []).map(norm));
       for (const c of row.primaryCands) {
         const a = findChildAttr(root.id, c);
+        // [F-FIRSTWORDINST] (3.286.0, S743) "shakuhachi flute": found only by its last word (S035), but the words before it are an
+        // instrument of MusicBrainz that is a kind of that one (the instruments' tree) – the shakuhachi, credited as written
+        if (a && ruleOn('S743') && norm(lt.name) === 'instrument' && headNounCands(row.base).includes(norm(c))) {
+          const before = norm(row.base).split(' ').slice(0, -1).join(' ');
+          const first = before ? instrumentCandidates(before, [], { head: false }).map((n) => findChildAttr(root.id, n)).find(Boolean) : null;
+          if (first && first.gid && a.gid && first.gid !== a.gid && itreeAncestors(first.gid, itreeFamilyParents).includes(a.gid)) return first.name;
+        }
         if (a) return a.name;
         // [Z-DGBRACKETINSTR] (3.205.0, S397) Discogs's detail one letter off an instrument or one of its other names – "Reeds
         // [Fluteophone]": Tonette (alias "flutophone"), more exact than "reeds"; credited as written
@@ -36047,6 +36143,8 @@
     // [S033] (3.28.2) "Logo og kunst": tasks of the artwork joined by "and"
     if (splitArtTasks(p).length > 1) return true;
     const m = mapRole(p.base, p.mods);
+    // ([F-DRUMWORD] 3.286.0, R138, review) words before "drum" written like a name ("Bob Drum", "John Drums") are a name, as with S035
+    if (m.rule === 'R138' && /^\p{Lu}\S*(?:\s+\p{Lu}\S*)+$/u.test(String(p.base).trim())) return false;
     if (m.rule && m.rule !== 'R096' && !m.fallback) return true;
     // [121b] (3.34.21) a word a question asks about ("keys" of a question of your own: keyboard, synthesizer …)
     if (ruleOn('S005') && !p.mods.length && QUESTION_RULES.some((q) => qOn(q) && q.base === norm(p.base))) return true;
@@ -37359,6 +37457,13 @@
       if (ruleOn('S296') && row.ruleId === 'R033' && rgIsDjMix()) row.djMixRg = true;
       // [F-CHORUSHARP] (3.276.0, Q032) "Harp" on a release of blues or rock: the harp or a harmonica? – asked; elsewhere the harp
       if (row.ruleId === 'R136' && !(row.mods || []).length && genresHave((TYPE_QUESTIONS.find((q) => q.id === 'Q032') || {}).genres)) row.harpAsk = true;
+      // [F-DRUMWORD] (3.286.0, Q033) a drum MusicBrainz does not have by its name, taken as membranophone: the drum set instead? – asked
+      if (row.ruleId === 'R138' && norm(pickPrimary(row)) === 'membranophone') row.drumAsk = true;
+      // (a drum MusicBrainz has by its name – "talking drum": that instrument, no role credit of the same words)
+      else if (row.ruleId === 'R138' && norm(row.creditFromRole) === norm(pickPrimary(row))) {
+        row.creditFromRole = '';
+        refreshRowDetails(row);
+      }
       if (!releaseLevelChosen(row) || noMediaFor(row)) continue;
       suggestCommissioned(row);
       editionAskSkip(row, c, source, g.name || artist.name); // [Z-EDITIONART] (3.252.0, S652; once its level is settled)
@@ -38072,6 +38177,7 @@
       // [S026] entries whose credits were all left out for a medium the release does not have
       const leftOutKeys = new Set();
       // [Z-RMXTITLE] (3.126.0, S200) the remixers MusicBrainz's titles name
+      caseMeant = caseKeepOf(rel); // ([F-NAMECASE] 3.286.0, S744)
       for (const g of groupCredits(placeholderCredits(remixTitleCredits(titleByCredits(rel.credits))))) { // ([Z-TITLEBY] 3.253.0, S656)
         const artist = newPersonEntry(g);
         S.artists.set(artist.key, artist);
