@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-04 | 3.275.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -177,6 +178,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-04
+
+### Import 3.275.0
+
+- **Review run 4** (2026-12-04; the core checks K-01 – K-26 on 3.273.0, done by Claude Fable 5.2). Corrected:
+  - The form "Add work" (`/work/create`, read once per session for its types and languages) was fetched without the time limit of 30 s every other request to MusicBrainz has – now through `mbFetch`.
+  - ⚙ Settings → Connections: Tesseract.js and its language data name their licence (Apache License 2.0).
+  - The register's "where" of eleven rules (S604, S606, S610, S626, S628, S656, S660, S686, S691, S695, S706) named functions that were renamed or gone.
+  - Tests: `t_static.py review3159` did not count its parts C ("where" names), D (date hints) and E (aliases) since 3.223.0 – they stood behind the comment of the line; counted again, with a part F (no plain fetch of a page of MusicBrainz). `tools/a11y_audit.py` clicked a button of ⚙ Settings that has another name for long and read an empty pane ("texts 0") – it opens them as the tests do and reads every tab (light and dark: no finding). `smoke/mb_link_types.json` as of 2026-12-03 (701 types; new: "composed for", "plated at", "plated in"). `smoke/register_golden.json`: one line (the text of Connections for Tesseract.js).
 
 ## 2026-12-03
 
