@@ -898,4 +898,49 @@ def case_mblogo3265():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_dgstore3277():
+    """Credits Importer 3.277.0 (proposal F-DGSTORE of review run 4): the Discogs adapter keeps its three values through a store handed
+    in from outside – the same keys of the browser's storage as before.
+    A) The script's section 3 (sources, text recognition) names the browser's storage nowhere (the check "purity" of tools/review_checks.py).
+    B) An import with the access: 'dci-gap-last' holds the time of the last request (written through the store).
+    C) Without an access, the API says 401: 'dci-dg-open-no' is written; "Always" at the question: 'dci-dg-pages' is true, the pages are read."""
+    import importlib.util
+    import time
+    spec = importlib.util.spec_from_file_location('review_checks', str(H.ROOT / 'tools' / 'review_checks.py'))
+    rc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(rc)
+    found = rc.check_purity()
+    print('A)', found)
+    results = [found == []]
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        t0 = int(time.time() * 1000) - 2000
+        pg, errs = dg_open(ctx)
+        how = start(pg)
+        last = pg.evaluate("Number(localStorage.getItem('dci-gap-last'))")
+        print('B)', how, last >= t0, errs)
+        results.append(how == 'done' and last >= t0 and not errs)
+        b.close()
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        auth0, web0 = H.DG_API_AUTH, H.DG_WEB_MODE
+        try:
+            H.DG_API_AUTH, H.DG_WEB_MODE = 'auth', 'dsdata'
+            pg, errs = dg_open(ctx, access=False, pages=False)
+            pg.evaluate("localStorage.removeItem('dci-dg-open-no'); localStorage.removeItem('dci-dg-pages')")
+            how = start(pg)
+            no = pg.evaluate("Number(localStorage.getItem('dci-dg-open-no'))")
+            if how == 'ask':
+                answer(pg, 'always')
+            pages = pg.evaluate("localStorage.getItem('dci-dg-pages')")
+            done = pg.evaluate(DONE)
+            print('C)', how, no >= t0, pages, done, errs)
+            results.append(how == 'ask' and no >= t0 and pages == 'true' and done)
+        finally:
+            H.DG_API_AUTH, H.DG_WEB_MODE = auth0, web0
+        b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

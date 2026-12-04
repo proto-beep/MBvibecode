@@ -617,6 +617,7 @@ AREA_INFO = {}
 # [3.32.10] MusicBrainz's /ws/js/release/<gid>?inc=rels recordings (a test sets the answer) and the edits sent to /ws/js/edit/create
 WS_JS_RELEASE = {}
 EDITS_POSTED = []
+EDIT_HOLD = None  # [3.277.0] a list: the requests to /ws/js/edit/create are kept there unanswered – the test answers them (F-LIVEPOSTTIME)
 
 
 def fold(x):
@@ -1270,6 +1271,9 @@ def install_routes(ctx):
             return json_route(route, WS_JS_RELEASE)
         if p == '/ws/js/edit/create' and route.request.method == 'POST':
             EDITS_POSTED.append(json.loads(route.request.post_data or '{}'))
+            if EDIT_HOLD is not None:
+                EDIT_HOLD.append(route)
+                return None
             return json_route(route, {'edits': [{'edit_type': 72, 'response': 1, 'edit_id': 9000 + len(EDITS_POSTED)}]})
         # [3.22.2] an area with the area it is part of (AREA_PARENTS: gid → name)
         m = re.match(r'/ws/2/area/([0-9a-f-]{36})$', p)

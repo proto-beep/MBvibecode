@@ -229,6 +229,106 @@ def case_livecomrun():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_livepost3277():
+    """Credits Importer 3.277.0 (proposal F-LIVEPOSTTIME of review run 4; rule S723): the edit of the live comments on the release page,
+    MusicBrainz slow to answer (the test holds the request; the 8 s shortened to 0.6 s).
+    A) The request is sent with keepalive. No answer after the time: the box says "still on its way … not sent again", the job is marked
+       sent (not done); nothing is sent a second time.
+    B) The page loaded again within the minute: no second request.
+    C) A later visit (the mark older than a minute), MusicBrainz has the comment by then: nothing sent, "nothing to enter", the job done.
+    D) S723 off: no keepalive, no word while waiting; the answer: "1 comment entered"."""
+    PLACE = H.COMPANIES[1002][1]
+    area = {'name': 'New York', 'typeID': 3, 'containment': [{'name': 'New York', 'typeID': 2, 'primary_code': 'US-NY'},
+                                                             {'name': 'United States', 'typeID': 1, 'primary_code': 'US', 'country_code': 'US'}]}
+
+    def js_release(comments):
+        tracks = []
+        for i, g in enumerate(H.REC):
+            rels = [{'linkTypeID': 278, 'attributes': [{'typeID': 578}], 'target': {'gid': H.uid('cdcdcdcd', i + 1), 'name': H.TITLES[i]}},
+                    {'linkTypeID': 693, 'entity0_credit': 'Iridium', 'begin_date': {'year': 2001, 'month': 3, 'day': None}, 'end_date': {'year': 2001, 'month': 3, 'day': None},
+                     'target': {'gid': PLACE, 'name': 'Abbey Road Studios', 'area': area}}] if i else []
+            tracks.append({'number': str(i + 1), 'recording': {'gid': g, 'comment': comments.get(i + 1, ''), 'relationships': rels}})
+        return {'gid': H.REL, 'mediums': [{'position': 1, 'tracks': tracks}], 'releaseGroup': {'secondaryTypeIDs': [6]}}
+
+    want = 'live, 2001‐03: Iridium, New York, NY, USA'
+    armed = {'release': H.REL, 'at': 1, 'armedAt': 0, 'note': 'note\n\nMB: QoL: Seed the batch recording comments script v2022.6.13: Seed live comments',
+             'items': [{'rec': H.REC[1], 'pos': '2', 'comment': want, 'manual': False, 'place': {'mbid': PLACE, 'credit': 'Iridium', 'name': 'Abbey Road Studios'}}]}
+    JOB = f"JSON.parse(localStorage.getItem('dci-live-job:{H.REL}') || 'null')"
+    NOTICE = "(() => { const n = document.getElementById('dci-livecom-notice'); return n ? [...n.querySelectorAll('.dci-livecom-line, .dci-livecom-group')].map(d => d.textContent) : null; })()"
+    ARM = "(job) => { job.armedAt = Date.now(); localStorage.setItem('dci-live-job:%s', JSON.stringify(job)); }" % H.REL
+    results = []
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('const LIVE_SLOW_MS = 8000;', 'const LIVE_SLOW_MS = 600;', 1).replace(
+        "const req = fetch(`${location.origin}/ws/js/edit/create`, {", "const req = ((u, o) => { (window.__ka = window.__ka || []).push(!!o.keepalive); return fetch(u, o); })(`${location.origin}/ws/js/edit/create`, {", 1)
+    assert H.MAIN != main0 and 'window.__ka' in H.MAIN
+    del H.EDITS_POSTED[:]
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            H.WS_JS_RELEASE.clear()
+            H.WS_JS_RELEASE.update(js_release({}))
+            H.EDIT_HOLD = []
+            rp, errs = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{H.REL}')
+            rp.evaluate(ARM, armed)
+            rp.reload()
+            H.wait_for(rp, f"({NOTICE}) !== null", 20)
+            a, job, ka = rp.evaluate(NOTICE), rp.evaluate(JOB), rp.evaluate('window.__ka')
+            print('A)', a, {k: bool(job.get(k)) for k in ('sent', 'done', 'running')}, ka, len(H.EDITS_POSTED))
+            results.append(a == ['The comment of 1 live recording is still on its way to MusicBrainz – it is not sent again; the next visit of the release’s page enters only what is missing']
+                           and job.get('sent') and not job.get('done') and ka == [True] and len(H.EDITS_POSTED) == 1)
+            # B) loaded again within the minute
+            rp.reload()
+            rp.wait_for_timeout(1500)
+            print('B)', len(H.EDITS_POSTED), rp.evaluate(NOTICE))
+            results.append(len(H.EDITS_POSTED) == 1 and rp.evaluate(NOTICE) is None)
+            # C) a later visit: MusicBrainz has the comment
+            H.WS_JS_RELEASE.clear()
+            H.WS_JS_RELEASE.update(js_release({2: want}))
+            rp.evaluate("(() => { const k = 'dci-live-job:%s'; const j = JSON.parse(localStorage.getItem(k)); j.sent = Date.now() - 61000; localStorage.setItem(k, JSON.stringify(j)); })()" % H.REL)
+            rp.reload()
+            H.wait_for(rp, f"!!(({JOB}) || {{}}).done", 20)
+            c = rp.evaluate(NOTICE)
+            print('C)', len(H.EDITS_POSTED), c, errs)
+            results.append(len(H.EDITS_POSTED) == 1 and c == ['Comments of live recordings: nothing to enter (they are in MusicBrainz already)'] and not errs)
+            for r in H.EDIT_HOLD:  # (the request held: its page is gone)
+                try:
+                    r.abort()
+                except Exception:  # noqa: BLE001
+                    pass
+            b.close()
+            # D) the rule off
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            H.WS_JS_RELEASE.clear()
+            H.WS_JS_RELEASE.update(js_release({}))
+            H.EDIT_HOLD = []
+            del H.EDITS_POSTED[:]
+            H.RULES_OFF = ['S723']
+            try:
+                rp, errs = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{H.REL}')
+            finally:
+                H.RULES_OFF = []
+            rp.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['S723']))")
+            rp.evaluate(ARM, armed)
+            rp.reload()
+            H.wait_for(rp, "(window.__ka || []).length === 1", 20)
+            rp.wait_for_timeout(1200)
+            d0, ka = rp.evaluate(NOTICE), rp.evaluate('window.__ka')
+            H.EDIT_HOLD[0].fulfill(status=200, body='{"edits": []}', content_type='application/json')
+            H.wait_for(rp, f"({NOTICE}) !== null", 20)
+            d1 = rp.evaluate(NOTICE)
+            print('D)', d0, ka, d1, errs)
+            results.append(d0 is None and ka == [False] and d1 and d1[0] == '1 comment entered:' and not errs)
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.EDIT_HOLD = None
+        H.WS_JS_RELEASE.clear()
+        del H.EDITS_POSTED[:]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_liveoffer():
     """Credits Importer 3.37.3: the comments of live recordings offered while the setting is off (collected item 150b).
     A) The setting off, the release group Live: above "Stage …" the offer "Tracks 2–4 are live recordings. Propose
