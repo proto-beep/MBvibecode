@@ -1,4 +1,5 @@
 """Helpers shared by the date tests: rows of an entry (tracks and date) as the dashboard shows them."""
+import harness as H  # ([3.280.0] H.settle)
 
 
 def rows_of(pg, name):
@@ -37,9 +38,9 @@ def cells(pg):
 
 def stage(pg):
     pg.click('[data-act=apply]')
-    pg.wait_for_timeout(2500)
+    H.settle(pg, 2500)
     pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-    pg.wait_for_timeout(1500)
+    H.settle(pg, 1500)
 
 
 def drag(pg, src, dst, steps=10, shift=False):
@@ -58,7 +59,7 @@ def drag(pg, src, dst, steps=10, shift=False):
             sa = sb = None
         if sa and sb:
             break
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
     x0, y0 = sa['x'] + min(20, sa['width'] / 2), sa['y'] + sa['height'] / 2
     x1, y1 = sb['x'] + sb['width'] / 2, sb['y'] + sb['height'] / 2
     pg.mouse.move(x0, y0)
@@ -67,7 +68,7 @@ def drag(pg, src, dst, steps=10, shift=False):
     # pills of the rows above, say) may move it – and the pointer goes there
     for k in range(1, 3):
         pg.mouse.move(x0 + 4 * k, y0 + 4 * k)
-        pg.wait_for_timeout(30)
+        H.settle(pg, 30)
     try:
         sb2 = b.bounding_box(timeout=2000)
     except Exception:
@@ -79,11 +80,11 @@ def drag(pg, src, dst, steps=10, shift=False):
         pg.keyboard.down('Shift')
     for k in range(1, steps + 1):
         pg.mouse.move(xs + (x1 - xs) * k / steps, ys + (y1 - ys) * k / steps)
-        pg.wait_for_timeout(20)
+        H.settle(pg, 20)
     pg.mouse.up()
     if shift:
         pg.keyboard.up('Shift')
-    pg.wait_for_timeout(300)
+    H.settle(pg, 300)
 
 
 def date_field(row, f):

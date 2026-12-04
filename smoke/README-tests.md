@@ -84,7 +84,7 @@ takes about 1 s. [3.77.0] (Z-FLK) A case that fails runs once more on its own: g
 case with an error of the page (a fault of the script), one that took over 150 s, and after three second runs in one file. The files of
 reading and mapping set `H.NO_ANIM = True` (no transitions or animations, also after a reload; the context asks for reduced motion –
 the script's smooth scrolling in JavaScript stays); the UI files keep them. Waiting: `H.wait_for` (an exception after the time),
-`H.wait_ok` (True / False – the case prints what it measured), `H.wait_still` (a value unchanged for 150 ms: a smooth scroll ended). Cases whose checks depend on that time (artistworks, logplace) set `H.MAIN = H.MAIN_SLOW` (the script with its
+`H.wait_ok` (True / False – the case prints what it measured), `H.wait_still` (a value unchanged for 150 ms: a smooth scroll ended). [3.280.0] (F-TESTWAITS) `H.settle(pg, ms)` instead of `pg.wait_for_timeout(ms)`: until the page's DOM has been still for half of the time (80 ms – 0.5 s), at most twice the time; a case that times what it tests, or waits for another tab, keeps the fixed wait and says so in a comment; `DCI_SETTLE=0` = fixed waits everywhere. Cases whose checks depend on that time (artistworks, logplace) set `H.MAIN = H.MAIN_SLOW` (the script with its
 own gap). [3.72.0] The five files compared with logs of an older version (t_ar, t_artwork, t_basic, t_focus, t_release) are
 cases with their own checks now (annrep, artworkbox, marksrelease, focusfields – this one still with `H.MAIN_SLOW`; t_basic's checks
 are step 0 of marksrelease).

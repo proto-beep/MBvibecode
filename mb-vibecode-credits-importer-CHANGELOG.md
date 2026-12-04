@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.279.0 | – |
+| 2026-12-04 | 3.275.0 – 3.280.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.280.0
+
+Tests only – the script is unchanged but for its version.
+
+- **The tests wait for the page, not for the clock** (collected item F-TESTWAITS, part 1 of 3). A fixed wait ("300 ms, then look") is too long on an idle computer and too short on a busy one. `harness.settle(pg, ms)` waits until the page has been still – no change of its DOM – for half of the time (at least 80 ms, at most 0.5 s), and at most twice the time (short ones: a second more). In this version: the harness and the files of the Companion, cover art, Discogs, the entries, the dates and the mapping (802 waits). Twelve cases keep their fixed waits, because the time is what they test or because they wait for another tab (`itree3107`, nine of `t_companion_discogs.py`, two of `t_companion_bandcamp.py`); so do `stage`, `stage_click` and `wait_remembered` of the harness. `DCI_SETTLE=0` runs everything with the fixed waits as before.
 
 ### Import 3.279.0
 

@@ -177,7 +177,7 @@ def answer(pg, v):
         pg.click('#dci-overlay [data-el=ask] [data-dgask-fold]')
     pg.click(f'#dci-overlay [data-el=ask] [data-ask="{v}"]')
     H.wait_for(pg, f"{DONE} || ({ERR}).length > 0 || !document.querySelector('#dci-overlay [data-el=ask]').hidden && false", 90)
-    pg.wait_for_timeout(300)
+    H.settle(pg, 300)
 
 
 def case_dgorder3264():
@@ -270,7 +270,7 @@ def case_dgorder3264():
         H.DG_WEB_BLOCK = {'login', 'anon'}
         pg, errs = dg_open(ctx, access=False)
         st = start(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         err = pg.evaluate(ERR)
         print('F) Ende:', st, '| Seiten:', H.DG_WEB_CALLS, '| Fehler:', err)
         results.append(st == 'error' and H.DG_WEB_CALLS == [('/release/1234', False), ('/release/1234', True)] and err and 'Discogs page not readable' in err[0]
@@ -281,7 +281,7 @@ def case_dgorder3264():
         pg, errs = dg_open(ctx, access=False, pages=False)
         st = start(pg)
         answer(pg, 'settings')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         g = pg.evaluate("""[document.querySelector('[data-el=settings] .dci-set-tab[aria-selected=true], [data-el=settings] .dci-set-tab.dci-set-tab-on')?.dataset.topic || '',
           document.activeElement && document.activeElement.dataset.dgacc || '', !document.querySelector('[data-el=settings]').hidden]""")
         err = pg.evaluate(ERR)
@@ -357,7 +357,7 @@ def case_dgsettings3264():
         results.append(bb[0] == 'Discogs accepts it.' and 'Discogs accepts it.' in bb[1] and bb[2] == [('/releases/1', H.dg_auth_header())])
         # C)
         pg.click('[data-act=dg-acc-remove]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c = [pg.evaluate(STATE), pg.evaluate(GMACC), pg.evaluate("JSON.stringify(Object.assign({}, localStorage)).includes('TESTONLY')")]
         print('C)', c)
         results.append(c[0] == 'None entered.' and not c[1] and not c[2])
@@ -366,7 +366,7 @@ def case_dgsettings3264():
         pg.fill('[data-dgacc=secret]', 'TESTONLYfakeSecret0000000000001')
         pg.click('[data-dgacc=key]')
         pg.keyboard.press('Tab')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         kept = pg.evaluate("[document.querySelector('[data-dgacc=key]').value, document.querySelector('[data-dgacc=secret]').value]")
         H.DG_API_CALLS.clear()
         pg.click('[data-act=dg-acc-save]')
@@ -380,7 +380,7 @@ def case_dgsettings3264():
         # E)
         pg.fill('[data-dgacc=token]', 'abc def')
         pg.press('[data-dgacc=token]', 'Enter')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e1 = [pg.evaluate(MSG), json.loads(pg.evaluate(GMACC))]
         pg.fill('[data-dgacc=token]', FAKE)
         pg.press('[data-dgacc=token]', 'Enter')
@@ -392,7 +392,7 @@ def case_dgsettings3264():
         # F)
         f0 = pg.evaluate("[document.querySelector('input[data-set=dg-pages]').checked, document.querySelector('input[data-set=dg-pages]').closest('.dci-set-row').nextElementSibling.textContent]")
         pg.click('input[data-set=dg-pages]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         f1 = pg.evaluate("[localStorage.getItem('dci-dg-pages'), document.querySelector('input[data-set=dg-pages]').checked]")
         print('F)', f0, f1)
         results.append(f0[0] is False and 'terms of service' in f0[1] and f1 == ['true', True])
@@ -427,7 +427,7 @@ def case_dgconn3264():
                        and 'https://www.discogs.com/settings/developers' in row['tip'] and 'https://www.discogs.com/developers#page:authentication' in row['tip']
                        and 'Create an Application' in row['tip'] and 'GM_getValue / GM_setValue' in row['perms'] and 'GM_getValue / GM_setValue' in row['mgr'])
         pg.click('tr[data-conn=X002] [data-act=dg-acc-go]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         bb = pg.evaluate("[document.activeElement && document.activeElement.dataset.dgacc || '', !!document.querySelector('[data-el=settings] .dci-set-tab[data-topic=discogs][aria-selected=true]')]")
         print('B) ⚙ → Discogs access:', bb)
         results.append(bb == ['token', True] and not errs)
@@ -458,9 +458,9 @@ def case_dggap3264():
         ok_a = a and a['need'] == 'need' and a['text'].startswith('Discogs access needed:') and a['link'] == 'https://www.discogs.com/settings/developers' and a['after'] \
             and not H.DG_WEB_CALLS
         pr.click('.dci-gapneed [data-gap=close]')
-        pr.wait_for_timeout(200)
+        H.settle(pr, 200)
         pr.reload()
-        pr.wait_for_timeout(3000)
+        H.settle(pr, 3000)
         hid = [pr.locator('.dci-gapneed').count(), pr.locator('.dci-gapline').count(), bool(pr.evaluate("localStorage.getItem('dci-gap-need-hide')"))]
         print('   ✕, neu geladen:', hid)
         results.append(bool(ok_a) and hid == [0, 0, True])
@@ -508,11 +508,11 @@ def case_setdetails3264():
             start(pg)
             H.open_settings(pg, 'musicbrainz')
             pg.locator('[data-el=settings] details summary').nth(1).click()
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             a = pg.evaluate(DET)
             # a switch of the dashboard (drawn anew): the log's visibility in the footer
             pg.evaluate("document.querySelector('[data-el=settings] .dci-set-tab[data-topic=musicbrainz]').click()")
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             bb = pg.evaluate(DET)
             print('aus' if off else 'an', '– nach 0,6 s:', a[:3], '| neu gezeichnet:', bb[:3])
             if off:
@@ -528,16 +528,16 @@ def export_profiles(pg, tick=False):
     H.open_settings(pg, 'profiles')
     if not pg.locator('[data-el=settings] [data-act=profile-export]:not([disabled])').count():
         pg.click('[data-el=settings] [data-act=profile-new]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
     warn = None
     if tick:
         pg.click('[data-el=settings] input[data-f=prof-exp-access]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         warn = pg.evaluate("document.querySelector('[data-el=prof-exp-warn]') && document.querySelector('[data-el=prof-exp-warn]').textContent")
     with pg.expect_download() as dl:
         pg.click('[data-el=settings] [data-act=profile-export]')
     text = open(dl.value.path(), encoding='utf-8').read()
-    pg.wait_for_timeout(300)
+    H.settle(pg, 300)
     box = pg.evaluate("(() => { const b = document.querySelector('[data-el=settings] input[data-f=prof-exp-access]'); return b ? b.checked : null; })()")
     return text, dl.value.suggested_filename, warn, box
 
@@ -557,7 +557,7 @@ def case_dgprofile3264():
         # A, B) (the switch used as a user does: kept in the active profile)
         H.open_settings(pg, 'discogs')
         pg.click('[data-el=settings] input[data-set=dg-pages]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         text, name, _, _ = export_profiles(pg)
         data = json.loads(text)
         vals = data['profiles'][0]['values']
@@ -580,7 +580,7 @@ def case_dgprofile3264():
                 H.wait_for(pg, f"!!({ASK})", 10)
                 ask = pg.evaluate(ASK)
                 pg.click(f'#dci-overlay [data-el=ask] [data-ask="{"yes" if yes else "no"}"]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 got.append([ask['title'], json.loads(pg.evaluate(GMACC))])
         finally:
             import os
@@ -738,12 +738,12 @@ def case_dgask3265():
                        and a['focus'] == 'settings' and tabs == ['cancel', 'link', 'fold', 'settings', 'cancel'])
         # B)
         pg.click('#dci-overlay [data-dgask-fold]')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         b1 = pg.evaluate(DGASK)
         pg.focus('#dci-overlay .dci-dgask-main')
         tabs = pg.evaluate(TABS, 6)
         pg.click('#dci-overlay [data-dgask-fold]')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         b2 = pg.evaluate(DGASK)
         print('B) auf:', b1 and [b1['fold'][0], b1['open'], b1['boxText'], b1['boxColors'], b1['pg'], b1['terms']], '| Tab:', tabs, '| zu:', b2 and [b2['fold'][0], b2['open']])
         results.append(b1 and b1['fold'][0] == 'true' and b1['open'] and 'Reads the public pages of discogs.com instead – first with your login there, then without.' in b1['boxText']
@@ -762,7 +762,7 @@ def case_dgask3265():
         st = start(pg)
         c = pg.evaluate(DGASK)
         pg.keyboard.press('Escape')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         err = pg.evaluate(ERR)
         print('C) wieder zu:', st, c and [c['fold'][0], c['open']], '| Esc:', err, '| Seiten:', H.DG_WEB_CALLS)
         results.append(st == 'ask' and c and c['fold'][0] == 'false' and not c['open'] and err and 'Discogs needs an access' in err[0] and not H.DG_WEB_CALLS and not errs)
@@ -773,7 +773,7 @@ def case_dgask3265():
         st = start(pg)
         d = pg.evaluate(DGASK)
         pg.click('#dci-overlay .dci-dgask-main')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         g = pg.evaluate("""[document.querySelector('[data-el=settings] .dci-set-tab[aria-selected=true]')?.dataset.topic || '', document.activeElement && document.activeElement.dataset.act || '',
           !document.querySelector('[data-el=settings]').hidden]""")
         print('D) abgelehnt:', st, d and [d['kind'], d['title'], d['main'][:2]], d and d['text'], '| Einstellungen:', g)
@@ -819,13 +819,13 @@ def case_logos3265():
             try:
                 ctx = H.new_context(b)
                 dg, dgerr = H.open_discogs(ctx)
-                dg.wait_for_timeout(800)
+                H.settle(dg, 800)
                 pg, errs = dg_open(ctx)
                 st = start(pg)
                 H.wait_for(pg, "document.querySelector('[data-el=sync]').textContent.includes('connected')", 20)
                 a = pg.evaluate(LOGOS)
                 H.open_settings(pg, 'discogs')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 sett = pg.evaluate("""[...document.querySelectorAll('[data-el=settings] h4.dci-set-h')].filter(h => h.querySelector('svg.dci-logo')).map(h => [h.dataset.el, h.textContent.trim(),
                   h.querySelector('svg.dci-logo rect').getAttribute('fill')])""")
                 on_dg = dg.evaluate("document.querySelectorAll('svg.dci-logo, .dci-logo').length")
@@ -876,11 +876,11 @@ def case_mblogo3265():
                 ctx = H.new_context(b)
                 pg, errs = dg_open(ctx)
                 st = start(pg)
-                pg.wait_for_timeout(400)
+                H.settle(pg, 400)
                 if part == 'C':
                     H.open_settings(pg, 'appearance')
                     pg.click('[data-act=emoji-mode][data-mode=text]')
-                    pg.wait_for_timeout(400)
+                    H.settle(pg, 400)
                 m = pg.evaluate(MBMARKS)
                 full = pg.evaluate("(() => { const i = document.querySelector('#dci-overlay a.dci-mblink img.dci-mbico'); return i ? i.getAttribute('src') : ''; })()")
                 print(part, st, m, '| dasselbe Bild:', full == mb, len(png))
