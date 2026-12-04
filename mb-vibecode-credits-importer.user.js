@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.276.0
+// @version      3.277.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.276.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.276.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.277.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.277.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.276.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.277.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -989,6 +989,8 @@
       "log.liveSet": "Comments of {n} live recordings entered: {list}",
       "log.liveFailed": "The comments of the live recordings could not be entered: {msg}",
       "log.liveNone": "Comments of live recordings: nothing to enter (they are in MusicBrainz already)",
+      "log.liveOnWay.one": "The comment of {n} live recording is still on its way to MusicBrainz – it is not sent again; the next visit of the release’s page enters only what is missing",
+      "log.liveOnWay.other": "The comments of {n} live recordings are still on their way to MusicBrainz – they are not sent again; the next visit of the release’s page enters only what is missing",
       "livecom.noticeTitle": "MB x Vibecode: Credits Importer – comments of live recordings",
       "ded.from": "From “{phrase}” ({where})",
       "dedbox.title": "Dedications & tributes",
@@ -6824,6 +6826,7 @@
     { id: 'S720', where: 'mapCompanyRole (C046, C070), suggestByName (plateCompany), plateNone, roleCreditForInner', note: 'Companies (3.276.0; proposal F-PLATEDAT of review run 4; S141, S026): MusicBrainz has "plated at" (a place) and "plated in" (an area) since 2026 – "Plated By / At" of a company is "plated at" of MusicBrainz\'s place of that name (its places first, its artists after them: an artist stays miscellaneous support "vinyl plating"), "Plated in <town>" is "plated in" (C070); only for vinyl as before (S026). A person "Plated By" stays miscellaneous support (R114). Switched off: as until 3.275.0 – a company only as an artist, else left out' },
     { id: 'S721', where: 'findDedications, runDedications, dedSuggest, dedKinds, dedToggleTarget, toggleDedication, renderDedBox', note: 'Dedications (3.276.0; proposal F-COMPOSEDFOR of review run 4; S107, S109, S408): "composed for X", "written for X", "komponiert für X" in a text is MusicBrainz\'s "composed for" of the track\'s work – a suggestion of the box "Dedications & tributes" (with the artist of that name to take; never set by itself), where it can be switched to a dedication or a tribute: three buttons "Dedication | Composed for | Tribute" there and on the rows of the box. "for X" alone stays a dedication, "tribute to" a tribute. Switched off: "composed for X" a dedication of the work as until 3.275.0, two buttons' },
     { id: 'S722', where: 'R119 (test)', note: 'Roles (3.276.0; proposal F-S263TEXT of review run 4; S263): with the quick switch "Video credits to misc." off, every credit of a video MusicBrainz has no type for is left out (Skip) – also the words miscellaneous support had before 3.147.0 (Video Editor, Lighting, Hair, Gaffer, Set Designer, Stage Manager …), which stayed miscellaneous support until 3.275.0 although the switch says "off: left out". With S263 on nothing changes. Switched off: those words stay miscellaneous support with S263 off' },
+    { id: 'S723', where: 'runLiveJob (keepalive, LIVE_SLOW_MS)', note: 'Live comments (3.277.0; proposal F-LIVEPOSTTIME of review run 4): the edit with the comments of live recordings goes on when the page is left right after "Enter edit" (sent with keepalive); without an answer after 8 s the box says "still on its way" – it is not sent a second time (not within a minute either on another page), and the next visit of the release\'s page enters only the comments MusicBrainz does not have yet. Switched off: as until 3.276.0 – no word until the answer comes, the request ends with the page' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -10610,11 +10613,16 @@
     const PACE_KEY = 'dci-gap-last';
     // (3.44.1, review) one after another in this tab (several requests at once all waited the same and went together)
     let paceChain = Promise.resolve();
+    // [F-DGSTORE] (3.277.0) what the adapter keeps between pages – the time of the last request, "read the pages: always", the API's
+    // "no" without an access – goes through a store handed in from outside (setStore: the browser's storage, the same keys as before);
+    // without one a memory of this page only, which starts empty as a browser without anything stored does
+    const mem = new Map();
+    let store = { get: (k, d) => (mem.has(k) ? mem.get(k) : d), set: (k, v) => { if (v == null) mem.delete(k); else mem.set(k, v); } };
     function pace() {
       const p = paceChain.then(async () => {
-        const wait = 2500 - (Date.now() - (Number(readJson('localStorage', PACE_KEY, 0)) || 0));
+        const wait = 2500 - (Date.now() - (Number(store.get(PACE_KEY, 0)) || 0));
         if (wait > 0) await new Promise((r) => setTimeout(r, wait));
-        writeJson('localStorage', PACE_KEY, Date.now());
+        store.set(PACE_KEY, Date.now());
       });
       paceChain = p.catch(() => {});
       return p;
@@ -10632,8 +10640,8 @@
     const OPEN_NO_KEY = 'dci-dg-open-no'; // when the API without an access said 401 (then not asked for a day)
     const OPEN_NO_MS = 86400000;
     const dgErr = (msg, reason, status = 0) => Object.assign(new Error(msg), { dgReason: reason, status });
-    const pagesAllowed = () => ruleOn('S696') && (pagesOnce || readJson('localStorage', DG_PAGES_KEY, false) === true);
-    const openNo = () => Date.now() - (Number(readJson('localStorage', OPEN_NO_KEY, 0)) || 0) < OPEN_NO_MS;
+    const pagesAllowed = () => ruleOn('S696') && (pagesOnce || store.get(DG_PAGES_KEY, false) === true);
+    const openNo = () => Date.now() - (Number(store.get(OPEN_NO_KEY, 0)) || 0) < OPEN_NO_MS;
     function tell(via, path) {
       const kind = path.split('/')[0];
       if (!note || told.has(`${via}:${kind}`)) return;
@@ -10725,7 +10733,7 @@
           return Object.defineProperty(parse(r.body), 'viaOpen', { value: true });
         }
         if (r.status !== 401 && r.status !== 403) throw statusError(r.status, missingId);
-        writeJson('localStorage', OPEN_NO_KEY, Date.now());
+        store.set(OPEN_NO_KEY, Date.now());
       }
       if (!(await pagesPermitted())) {
         const rej = DGACCESS.rejected();
@@ -10738,7 +10746,7 @@
       if (pagesAllowed()) return true;
       const choice = ask && ruleOn('S696') ? await askPages(DGACCESS.rejected()) : null;
       if (choice === 'once') pagesOnce = true;
-      else if (choice === 'always') writeJson('localStorage', DG_PAGES_KEY, true);
+      else if (choice === 'always') store.set(DG_PAGES_KEY, true);
       return pagesAllowed();
     }
 
@@ -11249,6 +11257,10 @@
       setHooks(h) {
         ask = (h && h.ask) || null;
         note = (h && h.note) || null;
+      },
+      /** [F-DGSTORE] (3.277.0) Where the adapter keeps its three values: { get(key, fallback), set(key, value) }. */
+      setStore(st) {
+        if (st && typeof st.get === 'function' && typeof st.set === 'function') store = st;
       },
       newImport() {
         pagesOnce = false;
@@ -21219,6 +21231,10 @@
   // 3b. Dates, searches and forms for MusicBrainz (helpers)
   // ===========================================================================
 
+  // [F-DGSTORE] (3.277.0) the Discogs adapter's values in the browser's storage, under the keys they always had ('dci-gap-last',
+  // 'dci-dg-pages', 'dci-dg-open-no'): handed in here, so that section 3 itself never touches the storage
+  DISCOGS.setStore({ get: (k, d) => readJson('localStorage', k, d), set: (k, v) => writeJson('localStorage', k, v) });
+
   // --- Dates --------------------------------------------------------------------------
 
   const pad2d = (n) => String(n).padStart(2, '0');
@@ -23194,7 +23210,8 @@
       if (!saved) continue;
       // (once, also when the editor's page and the release page both see it)
       const again = readJson('localStorage', key, null);
-      if (!again || again.done || (again.running && Date.now() - again.running < 60000)) return false;
+      // ([F-LIVEPOSTTIME] 3.277.0, S723: an edit sent less than a minute ago is still on its way – not sent a second time)
+      if (!again || again.done || (again.running && Date.now() - again.running < 60000) || (again.sent && Date.now() - again.sent < 60000)) return false;
       writeJson('localStorage', key, { ...again, running: Date.now() });
       const lines = [];
       const say = (level, k, params) => {
@@ -23255,17 +23272,33 @@
       }
       let ok = true;
       if (edits.length) {
+        // [F-LIVEPOSTTIME] (3.277.0, S723) the edit goes on when the page is left (keepalive – the browser allows it up to 64 KiB); no
+        // answer after 8 s: said ("still on its way"), not sent again – the next visit of the release's page enters only what is missing
+        const body = JSON.stringify({ edits, editNote: job.note || SEED_NOTE_TEXT, makeVotable: false });
+        let slow = 0;
         try {
-          const res = await fetch(`${location.origin}/ws/js/edit/create`, {
-            method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json; charset=utf-8' },
-            body: JSON.stringify({ edits, editNote: job.note || SEED_NOTE_TEXT, makeVotable: false }),
+          const req = fetch(`${location.origin}/ws/js/edit/create`, {
+            method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body,
+            ...(ruleOn('S723') && body.length < 60000 ? { keepalive: true } : {}),
           });
+          if (ruleOn('S723')) {
+            slow = setTimeout(() => {
+              writeJson('localStorage', key, { ...again, running: 0, sent: Date.now() });
+              say('info', 'liveOnWay', { n: edits.length });
+              liveNotice(lines.filter((l) => l.key === 'liveOnWay'));
+            }, LIVE_SLOW_MS);
+          }
+          const res = await req;
+          clearTimeout(slow);
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           say('ok', 'liveSet', { n: edits.length, list: done.join('; ') });
         } catch (e) {
+          clearTimeout(slow);
           ok = false;
           say('error', 'liveFailed', { msg: e.message });
         }
+        // (answered after all: the line "still on its way" is not part of the result)
+        for (let k = lines.length - 1; k >= 0; k--) if (lines[k].key === 'liveOnWay') lines.splice(k, 1);
       } else {
         say('info', 'liveNone', {});
       }
@@ -23279,6 +23312,7 @@
     return false;
   }
   const SEED_NOTE_TEXT = 'MB: QoL: Seed the batch recording comments script v2022.6.13: Seed live comments';
+  const LIVE_SLOW_MS = 8000; // [F-LIVEPOSTTIME] (3.277.0, S723) no answer to the edit after this long: "still on its way"
 
   /**
    * [3.32.10] "Enter edit" in the relationship editor arms the job of this release (the submission of its form with the edit

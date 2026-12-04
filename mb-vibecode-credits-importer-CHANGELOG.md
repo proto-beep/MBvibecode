@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.276.0 | – |
+| 2026-12-04 | 3.275.0 – 3.277.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.277.0
+
+- **Live comments: the edit survives leaving the page** (proposal F-LIVEPOSTTIME of review run 4; rule S723). The edit with the comments of live recordings is sent with keepalive, so it goes on when the page is left right after "Enter edit". Without an answer after 8 s the box says "still on its way to MusicBrainz"; the edit is not sent a second time (not within a minute on another page either), and the next visit of the release's page enters only the comments MusicBrainz does not have yet.
+- **The Discogs adapter without the browser's storage** (proposal F-DGSTORE). Its three values – the time of the last request ('dci-gap-last'), "read the pages: always" ('dci-dg-pages'), the API's "no" without an access ('dci-dg-open-no') – go through a store handed in from outside (`DISCOGS.setStore`), under the same keys: nothing stored is lost, and an empty storage behaves as before. The check "purity" of `tools/review_checks.py` has no finding any more.
+- **Not built:** F-NOTESRESULTS – the Discogs notes take series, ensembles, live heads, covers, quotes and groups since 3.163.0 (S295) already; F-WIKIRESULTS – Wikipedia hands the reader only lines the script writes from the infobox, which cannot hold any of these.
 
 ### Import 3.276.0
 
