@@ -338,7 +338,9 @@ def case_review3159():
        for both; the members' question is Q016 now).
     B) Every S rule of the register is asked somewhere – ruleOn('S…') or a role rule's `special` – or is one of FIXED_RULES, whose
        switch the list of the mapping rules shows ticked and greyed (nine rules had a switch that changed nothing).
-    C) What a rule's "where" names exists in the code (six rules named functions that were renamed or gone).
+    C) What a rule's "where" names exists in the code (six rules named functions that were renamed or gone; 3.275.0: eleven more – C, D and E
+       were not counted from 3.223.0 to 3.274.0).
+    F) (3.275.0) No plain fetch of a page of MusicBrainz beside mbFetch (the form "Add work" was read without a time limit).
     D) Dates: "Remastered 2015" belongs to the remastering (not the mastering – "master" was found inside "remastered"), "Premastered"
        to the mastering; "Piano Concerto No. 2 (1901)" and "Konzertmeister" name no performance ("concert" was found inside them).
     E) Instruments under MusicBrainz's present names: shakers, tenor horn / alto horn."""
@@ -402,8 +404,14 @@ console.log(JSON.stringify(out));
     al = mapping['INSTRUMENT_ALIASES']
     ok_e = al.get('bug shaker', [''])[0] == 'shakers' and al.get('tenor horn', [''])[0] == 'tenor horn / alto horn' and al.get('alto horn', [''])[0] == 'tenor horn / alto horn'
     print('E)', al.get('bug shaker'), al.get('tenor horn'), al.get('alto horn'))
-    results = [not twice, not never and not both and len(fixed) == 12,  # (3.223.0) S515, (3.224.0) S532, (3.229.0) S556: aliases of the mapping, always on not gone, ok_d, ok_e,
-               'data-rule-fixed=' in src and '"rules.fixedTitle"' in src]
+    # F) (review run, 3.275.0) every request of the script to MusicBrainz's own pages goes through mbFetch (its time limit of 30 s) – the one
+    #    exception: the edits of the live comments (a POST is not sent twice)
+    plain = [l.strip()[:90] for l in code.split('\n') if re.search(r"(?<![\w.])fetch\((?:'/|`\$\{location\.origin\})", l) and 'ws/js/edit/create' not in l]
+    print('F) plain fetch of a page of MusicBrainz:', plain)
+    # (3.223.0) S515, (3.224.0) S532, (3.229.0) S556: aliases of the mapping, always on
+    # ((review run, 3.275.0) C, D and E count again: since 3.223.0 they stood behind the comment of the line and were only printed)
+    results = [not twice, not never and not both and len(fixed) == 12, not gone, ok_d, ok_e,
+               'data-rule-fixed=' in src and '"rules.fixedTitle"' in src, not plain]
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

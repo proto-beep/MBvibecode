@@ -105,11 +105,18 @@ with sync_playwright() as p:
     # the works matrix on its own
     wm = pg.evaluate(AUDIT.replace("document.querySelector('#dci-overlay')", "document.querySelector('#dci-overlay [data-el=works]')"))
     show('works matrix', wm)
-    pg.evaluate("document.querySelector('#dci-overlay .dci-head [data-act=settings]') && document.querySelector('#dci-overlay .dci-head [data-act=settings]').click()")
-    pg.wait_for_timeout(800)
-    sel = pg.evaluate("(() => { const e = document.querySelector('#dci-settings, .dci-settings, [data-el=settings]'); return e ? (e.id ? '#' + e.id : '.' + e.className.split(' ')[0]) : ''; })()")
-    print('settings root:', sel)
-    if sel:
-        show('settings', pg.evaluate(AUDIT.replace("document.querySelector('#dci-overlay')", f"document.querySelector('{sel}')")))
+    # ((review run, 3.275.0) ⚙ Settings: opened as the tests open them – the button has been "settings-open" for long, so the audit read an
+    # empty, hidden pane ("texts 0") – and every tab of them
+    H.open_settings(pg)
+    tabs = pg.evaluate("[...document.querySelectorAll('[data-el=settings] .dci-set-tab[data-topic]:not([aria-disabled=true])')].map(t => t.dataset.topic)")
+    total = 0
+    for tab in tabs or [None]:
+        if tab:
+            H.open_settings(pg, tab)
+        res = pg.evaluate(AUDIT.replace("document.querySelector('#dci-overlay')", "document.querySelector('#dci-overlay [data-el=settings]')"))
+        total += res['texts']
+        show(f'settings: {tab}', res)
+    if not total:
+        print('FINDING: the settings were not read (0 texts)')
     print('errors:', errs[:3])
     b.close()

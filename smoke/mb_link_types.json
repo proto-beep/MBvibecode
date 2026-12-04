@@ -758,8 +758,8 @@
 }
 },
 "source": {
-"commit": "1bedfed82b794a23ced029d397da01f2bd4d4256",
-"date": "2026-11-03",
+"commit": "226ae3911c9619fa52974b64c99c7c7f17f59450",
+"date": "2026-12-03",
 "files": [
 "po/relationships.pot",
 "t/sql/initial.sql"
@@ -2982,6 +2982,42 @@
 "name": "programmed in",
 "parent": null,
 "reverse_link_phrase": "{instrument} {additional:additionally} programmed in",
+"type0": "",
+"type1": ""
+},
+"1312": {
+"deprecated": false,
+"gid": "",
+"id": 1312,
+"link_phrase": "works composed for artist",
+"long_link_phrase": "{entity1} was composed for {entity0}",
+"name": "composed for",
+"parent": null,
+"reverse_link_phrase": "composed for",
+"type0": "",
+"type1": ""
+},
+"1313": {
+"deprecated": false,
+"gid": "",
+"id": 1313,
+"link_phrase": "plating location for",
+"long_link_phrase": "{entity1} was plated at {entity0}",
+"name": "plated at",
+"parent": null,
+"reverse_link_phrase": "plated at",
+"type0": "",
+"type1": ""
+},
+"1314": {
+"deprecated": false,
+"gid": "",
+"id": 1314,
+"link_phrase": "plating location for",
+"long_link_phrase": "{entity1} was plated in {entity0}",
+"name": "plated in",
+"parent": null,
+"reverse_link_phrase": "plated  in",
 "type0": "",
 "type1": ""
 },
