@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.284.0 | – |
+| 2026-12-04 | 3.275.0 – 3.285.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.285.0
+
+Found on four Bandcamp releases of Cruel Nature Records (Some Became Hollow Tubes, Cavesnake, Lost Harbours):
+
+- **"Performed by Aidan Girt - Drums & Eric Quach - Guitar"** (collected item F-NAMEDASHROLE; rule S737): each name with its instrument. Until 3.284.0 two performers named "Aidan Girt - Drums" and "Eric Quach - Guitar". Also after a heading in the same line ("Line-up: Bass Man - bass & Drum Guy - drums, percussion").
+- **"Personnel: Oxgoat & Sikander Louse"** (F-PERSONNELLINE; S738): the names in the line of the heading are performers. Until 3.284.0 the line was not recognized.
+- **"… by Names - when and where"** (F-NAMEDASHDATE, F-NAMESDASHDATE; S739). "Recorded by Aidan Girt - Between 2021 & 2023 in the Mile-Ex & The Lower Laurentians, QC": Aidan Girt recorded, the period 2021 – 2023 is a date of the recording, "Mile-Ex" and "Lower Laurentians" are where it was recorded. "Mixed & mastered by Aidan Girt & Eric Quach - February 2026": both mixed and mastered, February 2026 is the date of the mix and the mastering. Until 3.284.0 a name "Aidan Girt -", two single years, and Eric Quach was lost.
+- **"All songs written by Lost Harbours (R Thompson), except with additional help on:"** (F-EXCEPTHELP; S740): Lost Harbours writes every track; the lines below are additional credits – "River Dream: Emma Reed (Pettaluck) – Flute / Clarinet" additional flute and clarinet on that track, "Arvis Ahuns (EIII) – mixing" (no title in its line) additional mixing on the track of the title above it.
+- **"River Dream: Emma Reed – Flute / Clarinet"** (F-TITLECOLONNAME; S741): a title of the release, a colon, a name and its roles – the roles on that track. Until 3.284.0 a name "River Dream: Emma Reed".
+- **A date at the end of a line of credits** (F-YEAREND; D044): "All music written, performed and recorded by Cavesnake 2026" – 2026 is the date of the composition, the performance and the recording ("written" names the composition as "composed" does; not "notes written by"). "between 2021 & 2023" is a period as with "and".
+- Looked at, nothing to change: "… and various percussion on The Derelict Dominion." – "on <title>" at the end of a line already is the track of every instrument of the line; in the report the release of the test had no such title.
 
 ### Import 3.284.0
 

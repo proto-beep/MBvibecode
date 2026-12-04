@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.284.0
+// @version      3.285.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.284.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.284.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.285.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.285.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.284.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.285.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -6855,6 +6855,11 @@
     { id: 'S734', where: 'placeWindow, geomOf (the windows on "resize": want, fitted)', note: 'Layout (3.283.0; collected item F-PANELGROW): a window of the script (the dashboard, the log, the rules, the text from cover art) that was fitted into a browser window made smaller goes back to the place and size it had before when the browser window grows again; until 3.282.0 a browser window made narrow and wide again left the dashboard at the narrow width. Moved or sized by hand in between: that place and size count. Switched off: as before' },
     { id: 'S735', where: 'TEXT.parse (addCredit: dashCo, PERSON_CO), addCompanyEntry (coAsk), uncrHtml', note: 'Texts (3.283.0; collected item Z-NAMEDASHCOMPANY; S262, S707): "Mixed and Mastered by Frank Jacobsen – SFJ Productions" – the person before the dash has the roles; what follows and ends like a company (Productions, Studio, Mastering, Audio, Sound, Records, Recordings, Music, Media, GmbH, Ltd, Inc …) is their company: a studio by its name is the place of the role ("mixed at", as a company in brackets, S262); another one is held on Skip – "the company of Frank Jacobsen", with "Take anyway" at the entry and "＋ To the dashboard" among the lines left out. Until 3.282.0 one artist "Frank Jacobsen – SFJ Productions". Switched off: as before' },
     { id: 'S736', where: 'findDedications (DED_MADE_FOR)', note: 'Dedications (3.283.0; collected item F-DEDSESSION; S107): "for X" in a sentence right after a word that names what was made – "This live recording session for Morphic Resonance 81 was an extended track …", "a mix for NTS", "our set for Boiler Room" – is no dedication: session, recording, performance, set, show, concert, gig, mix, mixtape, remix, edit, broadcast, podcast, episode, programme, residency, commission, soundtrack, score, jingle, demo, audition (German: Aufnahme, Mitschnitt, Konzert, Sendung, Auftritt). "This record is for Peter Kowald" and a line "For Peter Kowald" stay dedications. Switched off: a dedication is suggested as until 3.282.0' },
+    { id: 'S737', where: 'lineShapes', note: 'Texts (3.285.0; collected item F-NAMEDASHROLE; S085): "Performed by Aidan Girt - Drums & Eric Quach - Guitar" – after "Performed by" / "Played by" (or a heading "Personnel:", "Line-up:" in the same line) names each with a dash and their instruments, joined by "&", "and", ";": each name with its instruments, as in a lineup of lines; until 3.284.0 performers named "Aidan Girt - Drums". Only when every part is a name with known roles. Switched off: as before' },
+    { id: 'S738', where: 'lineShapes', note: 'Texts (3.285.0; collected item F-PERSONNELLINE; S257): the names in the line of the heading of a lineup – "Personnel: Oxgoat & Sikander Louse", "Musicians: A, B and C" – are performers, as the names in the lines below such a heading; until 3.284.0 the line was not recognized. Switched off: as before' },
+    { id: 'S739', where: 'lineShapes', note: 'Texts (3.285.0; collected items F-NAMEDASHDATE, F-NAMESDASHDATE): after "… by Names" a dash and then when or where – "Recorded by Aidan Girt - Between 2021 & 2023 in the Mile-Ex & The Lower Laurentians, QC", "Mixed & mastered by Aidan Girt & Eric Quach - February 2026" – is no part of the names: the date goes to the dates of the text (its group by the verbs of the line), the places after "in" / "at" are read as "Recorded in …" each (one verb only); until 3.284.0 a name "Aidan Girt -", and the second name was lost. Not when what follows the dash is a role or a company (S735). Switched off: as before' },
+    { id: 'S740', where: 'lineShapes', note: 'Texts (3.285.0; collected item F-EXCEPTHELP; S480): "All songs written by Lost Harbours (R Thompson), except with additional help on:" – the name writes every track; the lines below it, up to one that is neither, are additional credits: "River Dream: Emma Reed (Pettaluck) – Flute / Clarinet" on that track, a line without a title ("Arvis Ahuns (EIII) – mixing") on the track of the title above it – each role with "additional". Switched off: as before (the heading not recognized, the titles part of the names)' },
+    { id: 'S741', where: 'lineShapes', note: 'Texts (3.285.0; collected item F-TITLECOLONNAME; S671): "River Dream: Emma Reed – Flute / Clarinet" – a title of the release, a colon, then a name with a dash and known roles: those roles on that track; until 3.284.0 a name "River Dream: Emma Reed". Switched off: as before' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -9848,6 +9853,7 @@
     { id: 'D041', where: 'findDates', note: 'Dates (3.215.0; collected item Z-RAMMSTEIN): a date in a sentence about the release, its announcement or a screening – "due for release on 20 November 2026", "Officially announced on 15 September 2026", "screened … in cinemas worldwide from 4 November 2026" – is an issue\'s date: not in the pool (D018). Off (as until 3.214.0): in the pool without a group' },
     { id: 'D042', where: 'findDates', note: 'Dates (3.216.0; collected item Z-RECCONT): a line that begins with a date and a place ("October 13, 2018 at Radio Kraków (CD#5)") right below "Recorded: …" (or "Mixed: …", "Mastered: …") is the same group – Performance. Off (as until 3.215.0): the date without a group' },
     { id: 'D043', where: 'pageDateLine, pageLines, notesForDates', note: 'Dates (3.253.0; collected item Z-POSTDATE): a line of a date with its time of day – "February 26, 2017 – 4:55 am", "Posted on 12 May 2019 at 10:31" – is when a page was written: left out ("the date of the page"), no date of the pool. Switched off: the date in the pool (as until 3.252.0)' },
+    { id: 'D044', where: 'findDates (DATE_HINTS)', note: 'Dates (3.285.0; collected item F-YEAREND; D020, D028): a date at the end of a line of credits is the date of every relationship the line names – "All music written, performed and recorded by Cavesnake 2026": the composition, the performance and the recording. "written" before a date names the group Composition as "composed" does (not "notes written by", "text written by", "written about"); "between 2021 & 2023" is a period as with "and" (D007). Switched off: "written" names no group, as until 3.284.0' },
     { id: 'D034', note: 'Relative dates (3.132.0; collected item Z-RELDATE; a quick switch): "last September", "earlier this year", "the following spring", "that summer", "two years ago", "letzten September", "im Frühjahr darauf", "vor zwei Jahren", "el pasado septiembre", "hace dos años", "en septembre dernier", "il y a deux ans" – reckoned from a date of the text itself: a dateline ("Berlin, June 2019") or a date of the same paragraph, never the date of the release (a text of a reissue belongs to the original); two possible dates or none: nothing. A season is a period (spring March–May, summer June–August, autumn September–November, winter December–February); "earlier this year" the year only' },
     { id: 'D025', note: 'The kinds of the artwork (3.73.0): a date of the column Artwork goes to the kind its words name – "Cover Painting: “View at Nice” (1992)" to the illustration only (not to design), "Cover Photo: “…” (1985)" to the photography, "Cover design … 1992" to design; "cover art", "artwork": illustration and design. Each date of the column says its kind (to change). The date of a concert is no date the photographs get by themselves: it goes into the pool named for them ("Photography By") and is suggested at their row' },
   ];
@@ -10141,7 +10147,7 @@
     { id: 'D007', re: `${P.D}${P.OF}\\s+${P.M}${P.TO}${P.D}${P.OF}\\s+${P.M},?\\s+${P.Y}`, make: (m) => span(ymd(m[5], monthNo(m[2]), m[1]), ymd(m[5], monthNo(m[4]), m[3])) },
     // [Z-BTW] (3.84.0) "between February 2025 and April 2026" (until 3.83.0 two months of their own)
     // ((review) also "entre febrero de 2025 y abril de 2026"; the earlier one first whatever the order)
-    { id: 'D007', re: `(?:between|zwischen|entre)\\s+${P.M},?\\s+(?:de\\s+)?${P.Y}\\s+(?:and|und|y|et)\\s+${P.M},?\\s+(?:de\\s+)?${P.Y}`, make: (m) => {
+    { id: 'D007', re: `(?:between|zwischen|entre)\\s+${P.M},?\\s+(?:de\\s+)?${P.Y}\\s+(?:and|&|und|y|et)\\s+${P.M},?\\s+(?:de\\s+)?${P.Y}`, make: (m) => {
       const x = ymd(m[2], monthNo(m[1]));
       const y = ymd(m[4], monthNo(m[3]));
       return Number(m[2]) * 12 + monthNo(m[1]) > Number(m[4]) * 12 + monthNo(m[3]) ? span(y, x) : span(x, y);
@@ -10153,7 +10159,7 @@
     { id: 'D006', re: `${P.D}${P.TO}${P.D}${P.OF}\\s+${P.M},?\\s+(?:de\\s+)?${P.Y}`, make: (m) => span(ymd(m[4], monthNo(m[3]), m[1]), ymd(m[4], monthNo(m[3]), m[2])) },
     { id: 'D001', re: '(?<!\\d)(\\d{4})(?:-(\\d{2})(?:-(\\d{2}))?)?(?:\\s+[-–—]\\s+|\\s*[–—]\\s*|\\s+(?:to|bis|until)\\s+)(\\d{4})(?:-(\\d{2})(?:-(\\d{2}))?)?(?!\\d)',
       make: (m) => span(ymd(m[1], m[2], m[3]), ymd(m[4], m[5], m[6])) },
-    { id: 'D007', re: '(?:between|zwischen|entre)\\s+(\\d{4})\\s+(?:and|und|y|et)\\s+(\\d{4})', make: (m) => span(ymd(m[1]), ymd(m[2])) },
+    { id: 'D007', re: '(?:between|zwischen|entre)\\s+(\\d{4})\\s+(?:and|&|und|y|et)\\s+(\\d{4})', make: (m) => span(ymd(m[1]), ymd(m[2])) },
     { id: 'D007', re: '(?<!\\d)(\\d{4})\\s*/\\s*(\\d{2}|\\d{4})(?![\\d/])', make: (m) => span(ymd(m[1]), ymd(m[2].length === 2 ? `${m[1].slice(0, 2)}${m[2]}` : m[2])) },
     { id: 'D005', re: `${P.O}(?:\\s+day)?${P.OF}\\s+${P.M},?\\s+${P.Y}`, make: (m) => single(ymd(m[3], monthNo(m[2]), ORDINALS.get(m[1].toLowerCase()))) },
     { id: 'D005', re: `${P.M}\\s+(?:the\\s+)?${P.O},?\\s+${P.Y}`, make: (m) => single(ymd(m[3], monthNo(m[1]), ORDINALS.get(m[2].toLowerCase()))) },
@@ -10364,7 +10370,9 @@
         const words = [];
         for (const [key, re] of DATE_HINTS) {
           if ((key === 'composition' || key === 'production') && !ruleOn('D028')) continue; // [Z-BTW] (3.84.0)
-          const g = new RegExp(re.source, 'gi');
+          // [F-YEAREND] (3.285.0, D044) "written" names the composition too ("All music written, performed and recorded by X 2026") – not
+          // what is written about the music (notes, a text, an essay)
+          const g = new RegExp(key === 'composition' && ruleOn('D044') ? `${re.source}|(?<!\\bnotes |\\btexts? |\\bessays? |\\bwords |\\bbiography )\\bwritten\\b(?!\\s+(?:about|on the occasion))` : re.source, 'gi');
           let h;
           while ((h = g.exec(before))) {
             const inName = sign >= 0 && key !== 'copyright' && h.index > segStart + sign && /^[A-ZÄÖÜ]/.test(h[0]);
@@ -15520,6 +15528,114 @@
      * to four; not a society's bracket, not over an empty or a numbered line). [Z-OCRP] (3.117.0, S182) "P1978 – Fantasy Records" (a
      * cover's ℗ read as P) is "℗ 1978 – Fantasy Records".
      */
+    /**
+     * [3.285.0] Lines written in a way of their own, put into a way the reader knows before they are read (what is shown as the line
+     * stays what was written: P.rawOf).
+     * - [F-NAMEDASHROLE] (S737) "Performed by Aidan Girt - Drums & Eric Quach - Guitar": each name with its instruments, a line each.
+     * - [F-PERSONNELLINE] (S738) "Personnel: Oxgoat & Sikander Louse": the names in the line of the heading – performers.
+     * - [F-NAMEDASHDATE] (S739) "Recorded by Aidan Girt - Between 2021 & 2023 in the Mile-Ex & The Lower Laurentians, QC", "Mixed & mastered
+     *   by Aidan Girt & Eric Quach - February 2026": what follows the dash is when and where, no part of the name.
+     * - [F-EXCEPTHELP] (S740) "All songs written by Lost Harbours, except with additional help on:" and the lines below it ("River Dream:
+     *   Emma Reed – Flute / Clarinet", "Arvis Ahuns – mixing"): the writer writes them all; the lines are additional credits of the track
+     *   named (a line without a title: of the title above it).
+     * - [F-TITLECOLONNAME] (S741) "River Dream: Emma Reed – Flute / Clarinet": a title of the release, a colon, a name and its roles.
+     */
+    const lineShapes = (P, lines) => {
+      if (!(ruleOn('S737') || ruleOn('S738') || ruleOn('S739') || ruleOn('S740') || ruleOn('S741'))) return lines;
+      const out = [];
+      const keep = (line, raw) => { if (line !== raw && !P.rawOf.has(line)) P.rawOf.set(line, P.rawOf.get(raw) || raw); return line; };
+      const DASH = '\\s+[-–—]\\s+';
+      const roleList = (r) => String(r).replace(/[.;]\s*$/, '').split(/\s*,\s*(?:and\s+|&\s+)?|\s+\/\s+|\s+&\s+|\s+and\s+/i).map((x) => x.trim()).filter(Boolean);
+      const known = (r) => !!P.isRoleKnown && roleList(r).length > 0 && !/^(?:for|of|to|with|in|on|from|about)\s/i.test(String(r).trim()) && roleList(r).every((x) => P.isRoleKnown(x));
+      const nameLike = (n) => !/^(?:an?|the|this|that|some|all)\s+\p{Ll}/iu.test(n) && /^\p{Lu}[\p{L}\p{M}\d'’.-]*(?:\s+[\p{L}\p{M}\d'’.-]+){0,3}(?:\s+\([^()]+\))?$/u.test(n) && looksLikeName(n.replace(/\s+\([^()]+\)$/, '')) && !(P.isRoleKnown && P.isRoleKnown(n));
+      const titleOf = (x) => (P.titleNames || []).find((n) => norm(n) === norm(x)) || '';
+      const DATE_START = /^(?:(?:early|late|mid)[\s-]+)?(?:\d{1,2}(?:st|nd|rd|th)?[\s./-]|\d{4}\b|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|spring|summer|autumn|fall|winter)/i;
+      const TAIL_START = /^(?:between|from|in|at|on|during|over|across)\b/i;
+      let help = null;
+      for (const l of lines) {
+        const t = String(l || '').trim();
+        let m;
+        // (S740) the heading: the writer, without the exception; the lines below until an empty one or one that is neither
+        if (ruleOn('S740') && (m = t.match(/^(.*\S\s+by\s+\S.*?),?\s+except\s+with\s+(?:some\s+)?additional\s+(?:help|contributions?|support|input)(?:\s+(?:on|from|by))?\s*:?\s*$/i))) {
+          out.push(keep(m[1], l));
+          help = { title: '' };
+          continue;
+        }
+        if (help) {
+          const tm = t.match(/^(.{2,90}?)\s*:\s+(\S.*)$/);
+          const title = tm ? titleOf(tm[1]) : '';
+          const rest = title ? tm[2] : t;
+          const nm = rest.match(new RegExp(`^(.+?)${DASH}(.+?)\\.?$`, 'u'));
+          if (t && nm && nameLike(nm[1].trim()) && known(nm[2]) && (title || help.title)) {
+            if (title) help.title = title;
+            const roles = roleList(nm[2]).map((r) => (/^add(?:itional|'l|\.)/i.test(r) ? r : `additional ${r}`));
+            out.push(keep(`${nm[1].trim()} – ${roles.join(', ')} on “${help.title}”`, l));
+            continue;
+          }
+          help = null;
+        }
+        // (S741) a title of the release before the name
+        if (ruleOn('S741') && (m = t.match(/^(.{2,90}?)\s*:\s+(\S.*)$/)) && titleOf(m[1])) {
+          const nm = m[2].match(new RegExp(`^(.+?)${DASH}(.+?)\\.?$`, 'u'));
+          if (nm && nameLike(nm[1].trim()) && known(nm[2])) {
+            out.push(keep(`${nm[1].trim()} – ${nm[2].trim()} on “${titleOf(m[1])}”`, l));
+            continue;
+          }
+        }
+        // (S737) (S738) the players after "Performed by" or in the line of the heading
+        // ((the heading of a lineup is taken off its line before this: the line as written has it)
+        const LEAD = /^(?:((?:performed|played)\s+by)|(personnel|musicians|line-?up|band\s+members|members|players)\s*:)\s+(\S.*?)\.?$/i;
+        const asWritten = String(P.rawOf.get(l) || l).trim();
+        const lead = t.match(LEAD) || (asWritten !== t && asWritten.replace(/^[^:]{1,20}:\s+/, '').replace(/\.$/, '') === t.replace(/\.$/, '') ? asWritten.match(LEAD) : null);
+        if (lead && (ruleOn('S737') || ruleOn('S738'))) {
+          const segs = lead[3].split(/\s+(?:&|and|\+)\s+|\s*;\s*|\s*,\s+(?=\p{Lu})/u).map((x) => x.trim()).filter(Boolean);
+          const groups = [];
+          let ok = segs.length > 0;
+          for (const sg of segs) {
+            const dm = sg.match(new RegExp(`^(.+?)${DASH}(.+)$`, 'u'));
+            if (dm && nameLike(dm[1].trim()) && known(dm[2])) groups.push({ name: dm[1].trim(), roles: [dm[2].trim()] });
+            else if (!dm && groups.length && groups[groups.length - 1].roles.length && known(sg)) groups[groups.length - 1].roles.push(sg);
+            else if (!dm && nameLike(sg) && !/\sby\s/i.test(sg)) groups.push({ name: sg, roles: [] });
+            else ok = false;
+          }
+          const withRoles = groups.filter((g) => g.roles.length);
+          if (ok && ruleOn('S737') && withRoles.length && withRoles.length === groups.length) {
+            groups.forEach((g) => out.push(keep(`${g.name} - ${g.roles.join(', ')}`, l)));
+            continue;
+          }
+          if (ok && ruleOn('S738') && lead[2] && groups.length && !withRoles.length) {
+            out.push(keep(`Performed by ${groups.map((g) => g.name).join(' & ')}`, l));
+            continue;
+          }
+        }
+        // (S739) "… by Names - when and where"
+        if (ruleOn('S739') && (m = t.match(new RegExp(`^(\\S.*?\\bby\\s+)(\\p{Lu}.*?)${DASH}(\\S.*?)\\.?$`, 'u')))) {
+          const [, head, names, tail0] = m;
+          const tail = tail0.replace(/^(between\s+\d{4})\s*&\s*(\d{4})/i, '$1 and $2');
+          const verbs = head.replace(/\s+by\s+$/i, '').trim();
+          if (!new RegExp(DASH).test(names) && !known(tail) && (DATE_START.test(tail) || TAIL_START.test(tail))) {
+            if (DATE_START.test(tail)) {
+              out.push(keep(`${head}${names} (${tail})`, l));
+              continue;
+            }
+            // (when, then where: the places a line each – "Recorded in X")
+            const pm = tail.match(/^(.*?)(?:^|\s+)(?:in|at)\s+((?:the\s+)?\p{Lu}.*)$/u);
+            const when = pm ? pm[1].trim() : tail;
+            const where = pm && /^\w+$/.test(verbs) && !/\d{4}/.test(pm[2]) ? pm[2].split(/\s+(?:&|and)\s+(?=(?:the\s+)?\p{Lu})/u).map((x) => x.trim()).filter(Boolean) : [];
+            if (pm && !where.length) {
+              out.push(keep(`${head}${names} ${tail.charAt(0).toLowerCase()}${tail.slice(1)}`, l));
+              continue;
+            }
+            out.push(keep(`${head}${names}${when ? ` ${when.charAt(0).toLowerCase()}${when.slice(1)}` : ''}`, l));
+            where.forEach((w) => out.push(keep(`${verbs} in ${w}`, l)));
+            continue;
+          }
+        }
+        out.push(l);
+      }
+      return out;
+    };
+
     const trackListLines = (P, lines) => {
       let out = lines;
       // ((review) a name after it, without digits: not "P 2000 Watt Amplifier", "P1978 Catalogue No. 5")
@@ -15826,7 +15942,7 @@
       // notes, a track page, an album of many tracks)
       // ([Z-QSNAMES] 3.133.0: S122 removed – S118 reads them in every free text of a release of one track)
       P.songRead = P.ctx0 && (P.ctx0.songs || P.ctx0.songsOk) && ruleOn('S118') ? songLists(P, allLines1, !P.ctx0.songs) : { lines: allLines1, songs: [] };
-      P.allLines = trackListLines(P, ruleOn('S161') ? joinWriterLines(P.songRead.lines.map(listLine)) : P.songRead.lines);
+      P.allLines = lineShapes(P, trackListLines(P, ruleOn('S161') ? joinWriterLines(P.songRead.lines.map(listLine)) : P.songRead.lines)); // ([3.285.0] S737 – S741)
       // ([Z-TBL] the positions of the text in their order: "A1", "A2" … "B4" – the tracks 1 … 8)
       for (const l of P.allLines) {
         const p = (String(l).trim().match(/^([A-Z]{1,2}\d{1,2})(?=[.):]?(?:\s|$))/) || [])[1];

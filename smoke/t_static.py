@@ -497,6 +497,29 @@ console.log(JSON.stringify(['Lighting', 'Hair', 'Gaffer', 'Video Editor', 'Set D
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_dates3285():
+    """Credits Importer 3.285.0 (collected item F-YEAREND; rule D044) in Node: a date at the end of a line of credits.
+    A) "All music written, performed and recorded by Cavesnake 2026": the year with the groups composition and performance.
+    B) "Recorded by Aidan Girt - Between 2021 & 2023 in the Mile-Ex": one period 2021 – 2023 (until 3.284.0 two years).
+    C) "Liner notes written by Ann Lee 2020": no group (what is written about the music is no composition).
+    D) D044 off: A has the performance only."""
+    import json
+    import subprocess
+    node = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const T = ['All music written, performed and recorded by Cavesnake 2026', 'Recorded by Aidan Girt - Between 2021 & 2023 in the Mile-Ex', 'Liner notes written by Ann Lee 2020'];
+console.log(JSON.stringify(T.map((t) => m.findDates(t).map((d) => [d.rule, d.value.begin.year, d.value.end.year, d.hint, d.hints]))));
+"""
+    run = lambda off: json.loads(subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off)], capture_output=True, text=True).stdout or '[]')  # noqa: E731
+    a, d = run([]), run(['D044'])
+    print('A – C)', a, '\nD)', d)
+    results = [a[0] == [['D010', 2026, 2026, 'performance', ['composition', 'performance']]], a[1] == [['D007', 2021, 2023, 'performance', []]],
+               a[2] == [['D010', 2020, 2020, '', []]], bool(d) and d[0] == [['D010', 2026, 2026, 'performance', []]]]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_dedsession3283():
     """Credits Importer 3.283.0 (collected item F-DEDSESSION; rule S736) in Node: "for X" after a word that names what was made.
     A) "This Live recording session for Morphic Resonance 81 was an extended track …", "Our set for Boiler Room was fun.", "A mix for

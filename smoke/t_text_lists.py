@@ -2850,6 +2850,92 @@ Improvised by Jane R.K. Doe"""
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_dashes3285():
+    """Credits Importer 3.285.0 (collected items F-NAMEDASHROLE, F-PERSONNELLINE, F-NAMEDASHDATE, F-NAMESDASHDATE, F-EXCEPTHELP,
+    F-TITLECOLONNAME; rules S737 – S741): lines of Bandcamp credits written in a way of their own, read by the reader inside the
+    dashboard's page (its real context; the release has "Song One" … "Song Four").
+    A) "Performed by Aidan Girt - Drums & Eric Quach - Guitar": each name with its instrument (S737).
+    B) "Recorded by Aidan Girt - Between 2021 & 2023 in the Mile-Ex & The Lower Laurentians, QC": Aidan Girt recorded; recorded in Mile-Ex
+       and in Lower Laurentians (S739). "Mixed & mastered by Aidan Girt & Eric Quach - February 2026": both, each role (S739).
+    C) "Personnel: Oxgoat & Sikander Louse": two performers (S738).
+    D) "All songs written by Lost Harbours (R Thompson), except with additional help on:" and its block: Lost Harbours the writer of
+       all; Emma Reed additional flute and clarinet on track 2, Sabine Moore additional vocals, production, mixing on track 3, Arvis Ahuns
+       (no title in his line) additional mixing on track 3 too; the line after the block is read as ever (S740).
+    E) "Song Three: Emma Reed (Pettaluck) – Flute / Clarinet" alone: flute and clarinet on track 3 (S741).
+    F) Not touched: "Mixed by Ann Lee - Blue Room Studio" (S735), "Personnel" above "Don Cherry: Pocket Trumpet, Flute".
+    G) S737 – S741 off: as until 3.284.0 – "Aidan Girt - Drums" a performer, "Aidan Girt -" recorded, no Eric Quach in the mix, the
+       personnel line not recognized, "Song Three: Emma Reed" a name."""
+    import copy
+    main0 = H.MAIN
+    attrs0 = copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy(H.LINKED.get('link_attribute_type'))
+    for i, n in enumerate(['flute', 'clarinet', 'pocket trumpet']):
+        H.attr(9320 + i, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.MAIN = H.MAIN.replace('  function sourceContext() {', '  window.__dci = { get SOURCES() { return SOURCES; }, ctx: () => sourceContext() };\n  function sourceContext() {', 1)
+    READ = """(text) => { const r = window.__dci.SOURCES.text.toRelease({ text }, window.__dci.ctx());
+      const tr = (c) => { const t = c.tracks; return !t || t.all ? 'all' : (t.indexes || []).map(i => i + 1).join(','); };
+      return { c: r.credits.map(c => [c.who.name, c.role, tr(c)]), co: r.companies.map(c => [c.who.name, c.role]), un: r.unrecognized.length }; }"""
+    T = {
+        'a': 'Performed by Aidan Girt - Drums & Eric Quach - Guitar',
+        'b': 'Recorded by Aidan Girt - Between 2021 & 2023 in the Mile-Ex & The Lower Laurentians, QC\nMixed & mastered by Aidan Girt & Eric Quach - February 2026',
+        'c': 'Personnel: Oxgoat & Sikander Louse',
+        'd': 'All songs written by Lost Harbours (R Thompson), except with additional help on:\nSong Two: Emma Reed (Pettaluck) – Flute / Clarinet\n'
+             'Song Three: Sabine Moore (Waterflower) – vocals, production, and mixing.\nArvis Ahuns (EIII) – mixing\nAll tracks mixed by Lost Harbours and mastered by Jane Doe.',
+        'e': 'Song Three: Emma Reed (Pettaluck) – Flute / Clarinet',
+        'f': 'Mixed by Ann Lee - Blue Room Studio\n\nPersonnel\nDon Cherry: Pocket Trumpet, Flute',
+    }
+    results = []
+
+    def read(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            return {k: pg.evaluate(READ, v) for k, v in T.items()}, errs
+        finally:
+            b.close()
+            H.RULES_OFF = []
+    try:
+        with sync_playwright() as p:
+            r, errs = read(p)
+            print('A)', r['a'])
+            results.append(r['a']['c'] == [['Aidan Girt', 'Drums', 'all'], ['Eric Quach', 'Guitar', 'all']] and not r['a']['un'])
+            print('B)', r['b'])
+            results.append(r['b']['c'] == [['Aidan Girt', 'Recorded By', 'all'], ['Aidan Girt', 'Mixed By', 'all'], ['Aidan Girt', 'Mastered By', 'all'],
+                                           ['Eric Quach', 'Mixed By', 'all'], ['Eric Quach', 'Mastered By', 'all']]
+                           and r['b']['co'] == [['Mile-Ex', 'Recorded In'], ['Lower Laurentians', 'Recorded In']] and not r['b']['un'])
+            print('C)', r['c'])
+            results.append(r['c']['c'] == [['Oxgoat', 'Performed By', 'all'], ['Sikander Louse', 'Performed By', 'all']] and not r['c']['un'])
+            print('D)', r['d'])
+            d = r['d']['c']
+            results.append(d[0][0] == 'Lost Harbours' and d[0][2] == 'all'
+                           and d[1:8] == [['Emma Reed', 'additional Flute', '2'], ['Emma Reed', 'additional Clarinet', '2'], ['Sabine Moore', 'additional vocals', '3'],
+                                          ['Sabine Moore', 'additional production', '3'], ['Sabine Moore', 'additional mixing', '3'], ['Arvis Ahuns', 'additional mixing', '3'],
+                                          ['Lost Harbours', 'Mixed By', 'all']] and ['Jane Doe', 'Mastered By', 'all'] in d and not r['d']['un'])
+            print('E)', r['e'])
+            results.append(r['e']['c'] == [['Emma Reed', 'Flute', '3'], ['Emma Reed', 'Clarinet', '3']] and not r['e']['un'])
+            print('F)', r['f'], errs)
+            results.append(r['f']['c'] == [['Ann Lee', 'Mixed By', 'all'], ['Don Cherry', 'Pocket Trumpet', 'all'], ['Don Cherry', 'Flute', 'all']]
+                           and r['f']['co'] == [['Blue Room Studio', 'Mixed At']] and not errs)
+            o, errs = read(p, ['S737', 'S738', 'S739', 'S740', 'S741'])
+            print('G)', o['a']['c'], o['b']['c'], o['c'], o['e']['c'], errs)
+            results.append(o['a']['c'][0][0] == 'Aidan Girt - Drums' and o['b']['c'][0][0] == 'Aidan Girt -' and not any(x[0] == 'Eric Quach' for x in o['b']['c'])
+                           and o['c']['un'] == 1 and o['e']['c'][0][0] == 'Song Three: Emma Reed' and not errs)
+    finally:
+        H.MAIN = main0
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = linked0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_aeoc3229():
     """Credits Importer 3.229.0 (collected items Z-TWOCOLS, Z-BRACKETINSTS, Z-COMMABREAK, Z-FESTAPOS, Z-DIRECTION, Z-VOCALKIND, Z-SPOKENWORD;
     rules S550 – S555): the back cover of "The Sixth Decade – From Paris to Paris" (Art Ensemble of Chicago) as the text recognition reads
