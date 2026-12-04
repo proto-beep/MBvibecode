@@ -808,6 +808,96 @@ Bass: Barry Guy
 Nagrano w Warszawie"""
 
 
+def case_twoscripts3287():
+    """Credits Importer 3.287.0 (collected item F-BILINGUAL; rules S750 – S752): credits in Chinese and English as a Bandcamp page of Taiwan
+    writes them (the release has "Song One" … "Song Four").
+    A) In the reader (inside the dashboard's page): the label by its Latin half, "、" parts names, a name in its own script with its Latin
+       form after it is one name with `latin`; "Drums & Percussion" two roles.
+    B) Labels: "Beats Arrangement (Track 4): X" – arrangement on track 4; "Arrangement: COLD DEW (except Track 3, arranged by Y & Z)" –
+       COLD DEW on 1, 2, 4, Y and Z on 3; "Recording Studios: 112F Recording Studio、One PeeR Studio" – two places recorded at; "Vocal
+       Recording Studio: 慕桑音樂 MoodSun Music Studio" – recorded at MoodSun Music Studio (its other spelling kept); "Mixing & Mastering
+       Studio: Sentient Sound Labs" – mixed at and mastered at; "Booklet Photography", "Cover & Inner Page Illustration".
+    C) In the dashboard: the Latin form beside the name; the message "2 names are given in their own script …" with three choices, "its own
+       script" chosen; "Latin letters": the bass player's row credited "Tsai Yu-Cheng"; "both, as printed": "蔡瑀晟 Tsai Yu-Cheng"; back: no credit.
+    D) S750 – S752 off: the lines not recognized (as until 3.286.0)."""
+    import copy
+    main0 = H.MAIN
+    attrs0 = copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy(H.LINKED.get('link_attribute_type'))
+    H.attr(9350, 'percussion', 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.MAIN = H.MAIN.replace('  function sourceContext() {', '  window.__dci = { get SOURCES() { return SOURCES; }, ctx: () => sourceContext() };\n  function sourceContext() {', 1)
+    READ = """(text) => { const r = window.__dci.SOURCES.text.toRelease({ text }, window.__dci.ctx());
+      const tr = (c) => { const t = c.tracks; return !t || t.all ? 'all' : (t.indexes || []).map(i => i + 1).join(','); };
+      return { c: r.credits.map(c => [c.who.name, c.role, tr(c), c.latin || '']), co: r.companies.map(c => [c.who.name, c.role, (c.who.altNames || []).join('|')]), un: r.unrecognized.length }; }"""
+    TA = '製作人 Album Producer: COLD DEW\n作詞 Lyricist: 林哲安 Lin Che-An\n吉他 Guitar: 吳征峻 Wu Cheng-Chun、林哲安 Lin Che-An\n爵士鼓 Drums & 打擊樂 Percussion: 吳征鴻 Wu Cheng-Hung'
+    TB = ('節奏編排 Beats Arrangement (Track 4): 吳征鴻 Wu Cheng-Hung\n編曲 Arrangement: COLD DEW (except Track 3, arranged by 林哲安 Lin Che-An & 吳征峻 Wu Cheng-Chun)\n'
+          '錄音室 Recording Studios: 112F Recording Studio、One PeeR Studio\n人聲錄音室 Vocal Recording Studio: 慕桑音樂 MoodSun Music Studio\n'
+          '混音、母帶後期處理錄音室 Mixing & Mastering Studio: Sentient Sound Labs\n內頁攝影 Booklet Photography: 朱旻修 Chu Min Hsiu\n封面與內頁繪圖 Cover & Inner Page Illustration: 林哲安 Lin Che-An')
+    results = []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        return b, pg, errs
+    CRED = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name);
+      return g ? { latin: (g.querySelector('[data-el=latin]') || { textContent: '' }).textContent.trim(), credits: [...g.querySelectorAll('[data-f=credit]')].map(i => i.value) } : null; }"""
+    MSG = """(() => { const m = [...document.querySelectorAll('#dci-overlay .dci-msg')].find(x => x.dataset.msgkey === 'msg.twoScripts');
+      return m ? { text: m.textContent.replace(/\\s+/g, ' ').trim().slice(0, 70), btns: [...m.querySelectorAll('[data-act=credit-script]')].map(b => [b.dataset.arg, b.getAttribute('aria-pressed')]) } : null; })()"""
+    try:
+        H.ENTRIES_VIEW = 'legacy'
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            a, bb = pg.evaluate(READ, TA), pg.evaluate(READ, TB)
+            print('A)', a)
+            results.append(a['c'] == [['COLD DEW', 'Album Producer', 'all', ''], ['林哲安', 'Lyricist', 'all', 'Lin Che-An'], ['吳征峻', 'Guitar', 'all', 'Wu Cheng-Chun'],
+                                      ['林哲安', 'Guitar', 'all', 'Lin Che-An'], ['吳征鴻', 'Drums', 'all', 'Wu Cheng-Hung'], ['吳征鴻', 'Percussion', 'all', 'Wu Cheng-Hung']] and not a['un'])
+            print('B)', bb)
+            results.append(bb['c'] == [['吳征鴻', 'Arrangement', '4', 'Wu Cheng-Hung'], ['COLD DEW', 'Arrangement', '1,2,4', ''], ['林哲安', 'Arrangement', '3', 'Lin Che-An'],
+                                       ['吳征峻', 'Arrangement', '3', 'Wu Cheng-Chun'], ['朱旻修', 'Photography', 'all', 'Chu Min Hsiu'], ['林哲安', 'Illustration', 'all', 'Lin Che-An']]
+                           and bb['co'] == [['112F Recording Studio', 'Recorded At', ''], ['One PeeR Studio', 'Recorded At', ''], ['MoodSun Music Studio', 'Recorded At', '慕桑音樂'],
+                                            ['Sentient Sound Labs', 'Mixed At', ''], ['Sentient Sound Labs', 'Mastered At', '']] and not bb['un'])
+            H.src_menu(pg, 'text-open')
+            pg.fill('[data-f=text-src]', '作詞 Lyricist: 林哲安 Lin Che-An\n貝斯 Bass: 蔡瑀晟 Tsai Yu-Cheng')
+            pg.click('[data-act=text-load]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+            pg.evaluate("document.querySelectorAll('section.dci-group [data-act=row-open]').forEach(b => b.click())")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            c0, m0 = pg.evaluate(CRED, '蔡瑀晟'), pg.evaluate(MSG)
+            got = [c0]
+            for arg in ('latin', 'both', 'orig'):
+                pg.click(f'#dci-overlay .dci-msg [data-act=credit-script][data-arg={arg}]')
+                H.wait_still(pg, "document.body.innerHTML", 10, 200)
+                got.append(pg.evaluate(CRED, '蔡瑀晟'))
+            m1 = pg.evaluate(MSG)
+            print('C)', m0, got, m1, errs)
+            results.append(bool(m0) and m0['text'].startswith('2 names are given in their own script and in Latin letters.') and m0['btns'] == [['orig', 'true'], ['latin', 'false'], ['both', 'false']]
+                           and got[0] == {'latin': 'Tsai Yu-Cheng', 'credits': ['']} and got[1]['credits'] == ['Tsai Yu-Cheng'] and got[2]['credits'] == ['蔡瑀晟 Tsai Yu-Cheng']
+                           and got[3]['credits'] == [''] and m1['btns'][0] == ['orig', 'true'] and not errs)
+            b.close()
+            b, pg, errs = page(p, ['S750', 'S751', 'S752'])
+            o, ob = pg.evaluate(READ, TA), pg.evaluate(READ, TB)
+            print('D)', o['c'], o['un'], ob['un'], errs)
+            results.append(o['un'] >= 2 and ob['un'] >= 5 and not any(x[3] for x in o['c']) and not errs)
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = linked0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_polish3259():
     """Credits Importer 3.259.0 (collected items Z-PLDECL, Z-TEKST; rules S688 – S690, R100; tables T071, T072): a Polish text.
     A) "Cała muzyka skomponowana przez Barry'ego Guya": Barry Guy composer (a name of the text's lines); "Nagrano w Warszawie, 12 maja 2019":

@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.286.0 | – |
+| 2026-12-04 | 3.275.0 – 3.287.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,21 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.287.0
+
+Found on Cold Dew – "臺北人文地景 Taipei, A Landscape" (Bandcamp, WV Sorcerer Productions): of 28 lines of credits 5 were read; now 25 are read, the thanks are left out as such, and two are listed as not recognized ("Production Supervisor", "Taiwanese Lyrics Proofreading" – no relationship of MusicBrainz the script could be sure of).
+
+- **Credits in two languages and scripts** (collected item F-BILINGUAL; rule S750).
+  - The label of a line is read by its Latin half: "製作人 Album Producer: COLD DEW", "爵士鼓 Drums & 打擊樂 Percussion: 吳征鴻 Wu Cheng-Hung" (drums and percussion). A label only in that script is not read.
+  - "、" parts names: "吳征峻 Wu Cheng-Chun、林哲安 Lin Che-An".
+  - A name in Chinese, Japanese or Korean script with the same name in Latin letters after it is one name. The entry has the name in its own script – MusicBrainz is searched by it and by the Latin form –, the Latin form stands beside the name. Nothing is transliterated: a Latin form is only what the text gives.
+  - **Credited as**: above the entries "11 names are given in their own script and in Latin letters. Credited as: its own script | Latin letters | both, as printed" – the source's own script is the default; the choice changes the rows of those entries that were not written by hand. Only shown when the source has such names.
+  - **"Create artist"**: the name in its own script, the Latin form as the sort name (MusicBrainz's style).
+  - A Latin name with its other script after it ("WV Sorcerer Productions 巫唱片"): the Latin name. A studio named in both ("慕桑音樂 MoodSun Music Studio"): read by the Latin name, the other kept as one of its spellings (searched too).
+- **Labels of credits in a way the reader knows** (S751): "Beats Arrangement (Track 6): X" – the tracks named in the label are those of the name; "Arrangement: COLD DEW (except Track 7, arranged by Y & Z)" – COLD DEW on the other tracks, Y and Z on track 7; "Recording Studios: A、B、C", "Mixing & Mastering Studio: A", "Vocal Recording Studio: A" – recorded, mixed, mastered at each place; "Vocal Recording Engineer: X" – the vocals recorded by X; a label that ends in a role the reader knows while the whole is none – "Booklet Photography", "Cover & Inner Page Illustration", "English Lyrics Translation", "Vocal Harmony Arrangement", "Beats Arrangement" – is that role.
+- **A studio with a number in its name** (S752): "112F Recording Studio", "Studio 301" – three digits in a row were no name until 3.286.0.
+- Not changed: "© & ℗ Cold Dew & WV Sorcerer Productions 2026" stays one entry "Cold Dew & WV Sorcerer Productions" at first (the dashboard offers to part it when MusicBrainz has no such name, as before).
 
 ### Import 3.286.0
 

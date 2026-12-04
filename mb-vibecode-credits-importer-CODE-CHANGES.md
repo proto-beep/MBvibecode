@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.286.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.287.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,13 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.287.0 · 2026-12-04
+
+- `lineShapes`: `twoScripts(t)` (S750; `CJK`, `HAS_CJK`, `LATIN_NAME`; `P.latinOf`: name in its script → Latin form), `labelShapes(t)` (S751; the label's "(tracks …)", the studios – `P.scriptOf` for a studio read by its Latin name –, "Vocal Recording Engineer", the last word of a label, "(except Track n, … by …)" with `P.trackCount` and `P.resolveTracks`). `parse`: `latin` (and `aka`) at the credits, `latin` at the companies, `altNames` for `scriptOf`. `looksLikeName`: `studioNumber` (S752).
+- `groupCredits`, `groupCompanies`, `newPersonEntry`, the entries of a supplement and of companies: `latin`. `sourceCreditFor`: `S.creditScript` ('orig' | 'latin' | 'both') for an entry with `latin`. `twoScriptEntries`, `twoScriptsSay` (the message `msg.twoScripts` with three buttons – `showMessage`'s new `actions`), the act `credit-script`. The head of an entry: `[data-el=latin]`; the note `latin.note`. `buildArtistSeed({ sortName })` – `edit-artist.sort_name`.
+- Texts: `msg.twoScripts(.one|.other)`, `script.orig`, `script.latin`, `script.both`, `latin.title`, `latin.note`, `log.creditScript`.
+- Tests: `t_text_languages.py` `twoscripts3287`; `t_static.py` `sortname3287`.
 
 ## Import 3.286.0 · 2026-12-04
 
