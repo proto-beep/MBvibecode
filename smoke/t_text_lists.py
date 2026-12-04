@@ -292,9 +292,10 @@ def case_exceptread():
         print(js.stderr[-1500:])
     g = json.loads(js.stdout)[0] if not js.returncode else None
     print('  ', g)
+    # ([3.279.0] S727: "Song Three" has only a quote below it – no exception: Writer W composed it too)
     ok = g is not None and sorted(g['credits']) == sorted([['Kevin Toney', 'Written By', '1'], ['Charles Stepney', 'Written By', '3'], ['Richard Rudolph', 'Written By', '3'],
                                                          ['Mocky', 'Arranged By', '3'], ['Writer W', 'Recorded By', 'all'], ['Writer W', 'Produced By', 'all'],
-                                                         ['Writer W', 'Composed By', '0'], ['Writer W', 'Lyrics By', '0']]) \
+                                                         ['Writer W', 'Composed By', '0,2'], ['Writer W', 'Lyrics By', '0,2']]) \
         and g['covers'] == [['Song Two', 'The Blackbyrds', False], ['Song Four', 'The New Rotary Connection', True]] and g['quotes'] == [['Song Three', 'Space Is the Place', 'Sun Ra']] \
         and sorted(g['companies']) == [['Chicago', 'Recorded In'], ['Los Angeles', 'Recorded In']] and not g['unrecognized'] \
         and [i[0] for i in g['ignored']] == ['exceptTitle', 'cover', 'exceptTitle', 'quote', 'exceptTitle', 'cover']

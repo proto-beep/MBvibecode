@@ -3007,6 +3007,15 @@ def case_lb3222():
         results.append(asst == ['Assistant Engineer', 'Assistant Engineer'] and ap == [('Additional Producer', 'recording')] and places == ['5DB', 'Dooboire Studios']
                        and pc == ['Copyright (c)', 'Phonographic Copyright (p)'] and whys.get('ALBUM CREDITS:') == 'heading' and whys.get('All songs:') == 'heading'
                        and not [u for u in o['unrec'] if '→ ?' not in u] and not o['errs'])
+        # F) (3.279.0; collected items F-VOICEWORD, F-TITLEMARKS; R137, S732) "Selina Josephs (Phone Call Voice)": spoken vocals credited "phone call
+        # voice" on track 8 – the line is no longer listed as not recognized; "El Pençe (**)" with its cedilla as a sign of its own: that track's heading
+        sj = [(r[5], r[4]) for r in _rows(o, 'Selina Josephs')]
+        import unicodedata
+        o3 = bc3222(p, D['url'], D['credits'].replace('El Pençe (**)', unicodedata.normalize('NFD', 'El Pençe (**)')), D['about'], D['titles'], packages=D['packages'])
+        o4 = bc3222(p, D['url'], D['credits'].replace('El Pençe (**)', unicodedata.normalize('NFD', 'El Pençe (**)')), D['about'], D['titles'], packages=D['packages'], off=['S732'])
+        print('F)', sj, o['unrec'], '| Zeichen getrennt:', o3['unrec'], {r[1]: r[4] for r in _rows(o3, 'Merve Erdem')}, '| S732 aus:', [u[:12] for u in o4['unrec']])
+        results.append(sj == [('spoken vocals', '8')] and o['unrec'] == [] and o3['unrec'] == [] and {r[1]: r[4] for r in _rows(o3, 'Merve Erdem')} == {'Vocals': '2'}
+                       and any(unicodedata.normalize('NFC', u).startswith('El Pençe') for u in o4['unrec']))
         o2 = bc3222(p, D['url'], D['credits'], D['about'], D['titles'], packages=D['packages'], off=['S479', 'S480', 'S481', 'S482', 'S483', 'S484', 'S485'])
         print('E)', [r[0] for r in o2['rows'] if r[1] == 'Written By'])
         results.append('Serra Petale except' in [r[0] for r in o2['rows'] if r[1] == 'Written By'] and not o2['errs'])
@@ -3991,6 +4000,166 @@ def case_hammond3273():
     finally:
         H.ATTRS.pop(9700, None)
         H.ATTRS.pop(9701, None)
+        H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+MEGIAPA_CREDITS = """Aankha Neal - additional vocals (5,13)
+Ahmad Muhammad - piano, Juno (3, 4, 8, 13,14)
+Aisha Mars - flute (5)
+Allakoi "Mic Holden" Peete - percussion (3, 5, 7, 9, 13)
+Blvck Spvde - additional vocals (13)
+Dave Vettraino - additional production (11)
+ghalani of Greenwood - bass (3, 7, 8, 9), additional bass (11)
+Juliana Markwardt - vocal sample (2)
+megiapa - production (2-14), vocals (1-14)
+Mekala Session - drums / drum sample (2, 11,13)
+Mocky - additional arrangement (13)
+Telemakus - additional vocals,Rhodes, synths,harp (8)
+10.4 ROG - instrumental production (1)
+Will Miller - trumpet, EVI, additional piano (7)
+
+All compositions and lyrics by megiapa except:
+
+Open Your Eyes
+Written by megiapa
+Produced by 10.4 ROG
+
+Dreaming About You
+Written by Kevin Toney
+Originally performed by The Blackbyrds
+
+( ( on the spaceway ) )
+End quote from Space Is the Place by Sun Ra
+
+Black Gold of the Sun
+Written by Charles Stepney and Richard Rudolph
+Originally performed by The New Rotary Connection
+
+Recorded and produced by megiapa between Chicago and Los Angeles
+
+Additional recording by Viraj Gandhi at Chakram's Aarti HQ
+Mixed by megiapa and Dave Vettraino
+Mastered by David Allen
+Artwork and photos by megiapa
+"""
+
+
+def case_megiapa3279():
+    """Credits Importer 3.279.0 (collected items F-GENERALVSTRACKS, F-EXCEPTQUOTE, F-COVERNOTE, F-SUPPANV, F-SUPPDETAILROW, F-UNKNOWNTRACK;
+    rules S726 – S731): megiapa – "Intentions", Bandcamp's credits (14 tracks; MusicBrainz has a 15th, "[unknown]") and Discogs added.
+    A) "megiapa - production (2-14)" and, further down, "Recorded and produced by megiapa between Chicago and Los Angeles": the producer of
+       tracks 2–14 only (track 1: "Produced by 10.4 ROG"); the credit without tracks listed as left out. Recorded by: all tracks.
+    B) "All compositions and lyrics by megiapa except:" – "( ( on the spaceway ) )" has only a quote below it: megiapa composed track 4 too
+       (not 3 and 5, written by others; track 1 "Written by megiapa").
+    C) Track 15 "[unknown]" is not in Bandcamp's list: a message; "Take them off": recorded by on 1–14; "Put them back": 1–15.
+    D) "＋ Source" Discogs: "Allakoi Peete" credited as "Allakoi "Mic Holden" Peete" and "Black Spade" as "Blvck Spvde" are the entries
+       of Bandcamp (no "new entry"); "Bass [Additional]" (track 11) is the additional bass, the bass stays on 3, 7–9; the notes'
+       "Originally performed by The Blackbyrds." is a cover, no performer.
+    E) The rules off (S726 – S731): as until 3.278.0 – megiapa the producer of all 15, track 4 without a composer, no message, two new
+       entries, The Blackbyrds a performer."""
+    attrs = ['guitar', 'bass guitar', 'drums (drum set)', 'synthesizer', 'piano', 'percussion', 'vocals', 'bass', 'flute', 'sampler', 'trumpet', 'harp', 'Rhodes piano',
+             'electric piano', 'wind synthesizer', 'electronic instruments', 'other instruments', 'harmonica', 'analog synthesizer']
+    for k, n in enumerate(attrs):
+        H.attr(9700 + k, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    titles = ['Open Your Eyes', '.....!', 'Dreaming About You', '( ( on the spaceway ) )', 'Black Gold of the Sun', 'To Enjoy', 'Can’t Believe', 'on the spaceway (frfr)', 'My Baby',
+              'wishing (u) well', '11.11', '(SMT)', 'Crashing Down', 'rising_outro', '[unknown]']
+    rec0, titles0, fmt0, main0, ws0, dg0 = list(H.REC), list(H.TITLES), H.MEDIA_FORMAT, H.MAIN, H.ws_release, H.discogs_release
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, len(titles) + 1)]
+    H.TITLES[:] = titles
+    H.MEDIA_FORMAT = 'Digital Media'
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ALBUM = 'https://megiapatest.bandcamp.com/album/intentions'
+    H.BC_PAGES[ALBUM] = H.bc_page({'artist': 'megiapa', 'current': {'title': 'Intentions', 'credits': MEGIAPA_CREDITS, 'about': ''}, 'packages': [],
+                                   'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 180.0} for i, t in enumerate(titles[:14])]}, band='Test Label')
+
+    def ws(full=False):
+        d = ws0(full)
+        d['relations'] = [{'target-type': 'url', 'type': 'purchase for download', 'url': {'resource': ALBUM}}]
+        return d
+    pos = ['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'B1', 'B2', 'B3', 'B4', 'B5', 'B6', 'B7', 'B8']
+    ex = lambda name, role, i, tracks='', anv='': {'name': name, 'anv': anv, 'role': role, 'tracks': tracks, 'id': i, 'join': ''}  # noqa: E731
+
+    def dg():
+        return {'id': H.DISCOGS_ID, 'title': 'Intentions', 'country': 'US', 'year': 2026,
+                'notes': 'All compositions and lyrics by megiapa except where noted.\nDreaming About You - Written by Kevin Toney. Originally performed by The Blackbyrds.\n'
+                         'Black Gold Of The Sun - Written by Charles Stepney and Richard Rudolph. Originally performed by The New Rotary Connection.',
+                'artists': [{'name': 'Megiapa', 'id': 7001, 'anv': '', 'role': '', 'join': ''}], 'genres': ['Hip Hop'], 'styles': [], 'labels': [], 'companies': [],
+                'extraartists': [ex('Ghalani of Greenwood', 'Bass', 0, 'A3, A7, B1, B2'), ex('Ghalani of Greenwood', 'Bass [Additional]', 0, 'B4'),
+                                 ex('Allakoi Peete', 'Percussion', 7005, 'A3, A5, A7, B2, B6', 'Allakoi "Mic Holden" Peete'),
+                                 ex('10.4 Rog', 'Producer', 7007, 'A1'), ex('Megiapa', 'Producer', 7001, 'A2 to B7'),
+                                 ex('Black Spade', 'Vocals [Additional Vocals]', 7010, 'B6', 'Blvck Spvde')],
+                'tracklist': [{'position': pos[i], 'title': t if i < 14 else 'Unknown title', 'type_': 'track', 'duration': '3:00',
+                               'extraartists': [ex('Kevin Toney', 'Written-By', 7012)] if i == 2 else []} for i, t in enumerate(titles)]}
+    ROWS = "window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.raw, (r.types || [])[0] || '', [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(','), r.supp ? 'S' : ''])"
+    MSG = "[...document.querySelectorAll('#dci-overlay .dci-msg')].map(m => m.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /unknown/.test(t))"
+    T14, T15 = ','.join(str(i) for i in range(1, 15)), ','.join(str(i) for i in range(1, 16))
+    results = []
+
+    def run(p, off=()):
+        H.ws_release, H.discogs_release = ws, dg
+        H.RULES_OFF = list(off)
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False, gm_xhr=True)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        rows = pg.evaluate(ROWS)
+        of = lambda name, typ, rr=None: sorted(r[3] for r in (rr or rows) if r[0] == name and r[2] == typ)  # noqa: E731
+        ign = pg.evaluate("((window.__S.release || {}).ignored || []).map(x => [x.text, x.why])")
+        msg = pg.evaluate(MSG)
+        unk = None
+        if msg and not off:
+            pg.evaluate("document.querySelector('#dci-overlay [data-act=unk-off]').click()")
+            H.wait_for(pg, "!!document.querySelector('#dci-overlay [data-act=unk-on]')", 10)
+            r1 = of('megiapa', 'recording', pg.evaluate(ROWS))
+            pg.evaluate("document.querySelector('#dci-overlay [data-act=unk-on]').click()")
+            H.wait_for(pg, "!!document.querySelector('#dci-overlay [data-act=unk-off]')", 10)
+            unk = [r1, of('megiapa', 'recording', pg.evaluate(ROWS)), pg.evaluate(MSG)]
+        H.open_supp(pg)
+        pg.fill('[data-f=supp-url]', f'https://www.discogs.com/release/{H.DISCOGS_ID}')
+        pg.click('[data-act=supp-url]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: /.test(li.textContent))", 120)
+        H.wait_still(pg, "document.body.innerHTML", 15, 500)
+        table = pg.evaluate("[...document.querySelectorAll('[data-el=supp] tr')].map(tr => tr.innerText.replace(/\\s+/g, ' ').trim()).filter(t => /^(new entry|more tracks|differs|new role)/.test(t)).map(t => t.slice(0, 60))")
+        pg.evaluate("(() => { const x = document.querySelector('[data-act=supp-apply]'); if (x && !x.disabled) x.click(); })()")
+        H.wait_still(pg, "document.body.innerHTML", 20, 600)
+        rows2 = pg.evaluate(ROWS)
+        b.close()
+        return {'prod': of('megiapa', 'producer'), 'rec': of('megiapa', 'recording'), 'rog': of('10.4 Rog', 'producer'), 'comp': of('megiapa', 'composer'),
+                'left': [x for x in ign if x[1] == 'generalBesideTracks'], 'msg': msg, 'unk': unk, 'table': table,
+                'bass': sorted([r[1], r[3]] for r in rows2 if r[0] == 'ghalani of Greenwood'), 'new': sorted({r[0] for r in rows2 if r[4] == 'S'}), 'errs': errs}
+
+    try:
+        with sync_playwright() as p:
+            a = run(p)
+            print('A)', a['prod'], a['rec'], a['rog'], a['left'])
+            results.append(a['prod'] == ['2,3,4,5,6,7,8,9,10,11,12,13,14'] and a['rec'] == [T15] and a['rog'] == ['1', '1'] and a['left'] == [['megiapa – Produced By', 'generalBesideTracks']])
+            print('B)', a['comp'])
+            results.append(a['comp'] == ['2,4,6,7,8,9,10,11,12,13,14'])
+            print('C)', a['msg'], a['unk'])
+            results.append(len(a['msg']) == 1 and a['msg'][0].startswith('Track 15 is “[unknown]” in MusicBrainz and not in the track list of Bandcamp') and bool(a['unk'])
+                           and a['unk'][0] == [T14] and a['unk'][1] == [T15] and len(a['unk'][2]) == 1)
+            print('D)', a['table'], a['bass'], a['new'], a['errs'])
+            results.append(not any(t.startswith('new entry') for t in a['table']) and a['bass'] == [['additional bass', '11'], ['bass', '3,7,8,9']] and a['new'] == [] and not a['errs'])
+            e = run(p, off=['S726', 'S727', 'S728', 'S729', 'S730', 'S731'])
+            print('E)', e['prod'], e['comp'], e['msg'], e['table'], e['bass'], e['new'], e['errs'])
+            results.append(sorted(e['prod']) == sorted([T15, '2,3,4,5,6,7,8,9,10,11,12,13,14']) and e['comp'] == ['2,6,7,8,9,10,11,12,13,14'] and e['msg'] == []
+                           and sum(t.startswith('new entry') for t in e['table']) >= 3 and ['bass', '3,7,8,9,11'] in e['bass'] and 'The Blackbyrds' in e['new'] and 'Allakoi Peete' in e['new'])
+    finally:
+        H.REC[:] = rec0
+        H.TITLES[:] = titles0
+        H.MEDIA_FORMAT, H.MAIN, H.ws_release, H.discogs_release = fmt0, main0, ws0, dg0
+        H.BC_PAGES.pop(ALBUM, None)
+        for k in range(len(attrs)):
+            H.ATTRS.pop(9700 + k, None)
         H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 

@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.278.0 | – |
+| 2026-12-04 | 3.275.0 – 3.279.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,22 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.279.0
+
+Found on megiapa – "Intentions" (Bandcamp, with Discogs added):
+
+- **A credit without tracks beside the same one with tracks** (collected item F-GENERALVSTRACKS; rule S726). "megiapa - production (2-14)" and, further down, "Recorded and produced by megiapa between Chicago and Los Angeles": the tracks named hold – megiapa is the producer of tracks 2–14, not of track 1, which the text gives to another ("Produced by 10.4 ROG"). The credit without tracks is listed as left out. The same relationship means MusicBrainz's type with its attributes (additional, guest …); writers and arrangers are not touched, nor instruments, voices and performers (a lineup beside credits of tracks is the question "Who plays on which tracks?").
+- **A quote is no exception** (F-EXCEPTQUOTE; S727). Below "All compositions and lyrics by megiapa except:" the title "( ( on the spaceway ) )" has only "End quote from Space Is the Place by Sun Ra" under it: megiapa wrote that track too. Until 3.278.0 it had no composer.
+- **"Originally performed by …" is a cover everywhere** (F-COVERNOTE; S728) – also after another sentence of its line, as in a Discogs note ("Dreaming About You - Written by Kevin Toney. Originally performed by The Blackbyrds."). Until 3.278.0 The Blackbyrds became a performer credited "originally".
+- **Two sources: the name "as credited"** (F-SUPPANV; S729). Discogs has "Allakoi Peete" and credits him here as "Allakoi "Mic Holden" Peete", as Bandcamp writes him: the same entry, not a second one "only in Discogs".
+- **Two sources: the row with the same attributes** (F-SUPPDETAILROW; S730). "Bass [Additional]" of the added source is compared with the row "additional bass", not with "bass" (which got its track too).
+- **Tracks nobody has named yet** (F-UNKNOWNTRACK; S731). Tracks at the end that MusicBrainz calls "[unknown]" and the source's track list does not have (Bandcamp lists 14 tracks, the download has a 15th): the credits without tracks are on them too, as before – a message says so and offers "Take them off", then "Put them back".
+
+Found on Los Bitchos – "Los Bitchos & Friends Vol 1" (Bandcamp):
+
+- **"Phone Call Voice"** (collected item F-VOICEWORD; rule R137): words that end in "voice" and are no rule of their own ("Phone Call Voice", "Telephone Voice", "Radio Voice" – not a singing voice: lead, backing, harmony, a range) are spoken vocals, credited as written. Until 3.278.0 an unknown instrument, and the whole line of the players was listed as not recognized with a question.
+- **A title with an accent of two signs** (F-TITLEMARKS; S732): "El Pençe (**)" above its players was not recognized when the page writes the "ç" as a "c" and a cedilla after it – the mark became a space when titles were compared. Titles are compared without their accents now (also "El Pence").
 
 ### Import 3.278.0
 
