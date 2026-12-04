@@ -338,7 +338,9 @@ def case_liveoffer():
        (not stored); the log says so;
        staged: the job of the release holds tracks 2 and 3.
     C) The page loaded again: the offer is back (for the case, not stored); ✕: no offer, no list, the log says so; the job is
-       gone."""
+       gone ([3.278.0] S724: a quiet line "Live comments: not for this release. ↺ Propose them after all" stays).
+    D) (3.278.0, collected item F-LIVECOMOFF, rule S724) "↺ Propose them after all": the list is back; "✕ Not for this release" beside its
+       heading: the quiet line again, the job of a staging gone. With the setting on the button is there too. S724 off: no such button."""
     PLACE = H.COMPANIES[1002][1]
     NYC, NYS, US = H.uid('abababab', 1), H.uid('abababab', 2), H.uid('abababab', 3)
     H.PLACE_AREAS[PLACE] = NYC
@@ -414,12 +416,50 @@ def case_liveoffer():
         pg.click('[data-act=livecom-no]'); pg.wait_for_timeout(500)
         c_offer2, c_list, c_logs, c_job = pg.evaluate(OFFER), pg.evaluate(LIST), pg.evaluate(LOGS), pg.evaluate(JOB)
         print('C) Angebot wieder:', bool(c_offer), '| nach ✕:', c_offer2, c_list, '\n   Protokoll:', c_logs, '| Auftrag:', c_job)
-        ok_c = bool(c_offer) and c_offer2 is None and c_list is None and any('not for this release' in t for t in c_logs) and c_job is None
+        # ([3.278.0] S724: one quiet line stays, with the way back)
+        c_off = pg.evaluate("(() => { const o = document.querySelector('[data-el=livecom]:not([hidden]) .dci-livecom-off'); return o ? o.textContent.replace(/\\s+/g, ' ').trim() : null; })()")
+        print('   Zeile:', c_off)
+        ok_c = bool(c_offer) and c_offer2 is None and c_list == [] and c_off == 'Live comments: not for this release. ↺ Propose them after all' \
+            and any('not for this release' in t for t in c_logs) and c_job is None
         print('A)', ok_a, '| B)', ok_b, '| C)', ok_c)
         results += [ok_a, ok_b, ok_c]
+        # D) back, and off again from the list's heading
+        OFF = "(() => { const o = document.querySelector('[data-el=livecom]:not([hidden]) .dci-livecom-off'); return o ? o.textContent.replace(/\\s+/g, ' ').trim() : null; })()"
+        NO = "!!document.querySelector('[data-el=livecom]:not([hidden]) .dci-livecom-headrow [data-act=livecom-no]')"
+        pg.click('[data-el=livecom] .dci-livecom-off [data-act=livecom-yes]'); pg.wait_for_timeout(500)
+        pg.evaluate(EXPAND); pg.wait_for_timeout(200)
+        d_list, d_no = pg.evaluate(LIST), pg.evaluate(NO)
+        stage(pg)
+        d_job = pg.evaluate(JOB)
+        pg.evaluate("document.querySelector('[data-el=livecom] .dci-livecom-headrow [data-act=livecom-no]').click()"); pg.wait_for_timeout(500)
+        d_off, d_list2, d_job2 = pg.evaluate(OFF), pg.evaluate(LIST), pg.evaluate(JOB)
+        print('D) Liste wieder:', d_list and len(d_list), d_no, bool(d_job), '| nach ✕:', d_off, d_list2, d_job2)
+        ok_d = bool(d_list) and len(d_list) == 3 and d_no and bool(d_job) and d_off == 'Live comments: not for this release. ↺ Propose them after all' and d_list2 == [] and d_job2 is None
         print('Fehler:', errs)
-        results.append(not errs)
+        results += [ok_d, not errs]
         b.close()
+        # the setting on: the button too; S724 off: none
+        for off in ([], ['S724']):
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            ctx.add_init_script("try { localStorage.setItem('dci-live-comments', 'true'); } catch (e) {}")
+            H.RULES_OFF = off
+            try:
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+            finally:
+                H.RULES_OFF = []
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "!!document.querySelector('[data-el=livecom]:not([hidden]) .dci-livecom-headrow')", 30)
+            has = pg.evaluate(NO)
+            line = None
+            if has:
+                pg.evaluate("document.querySelector('[data-el=livecom] .dci-livecom-headrow [data-act=livecom-no]').click()"); pg.wait_for_timeout(500)
+                line = pg.evaluate(OFF)
+            print('D) Einstellung an, aus:', off, '| Knopf:', has, '| Zeile:', line, errs)
+            results.append((has and bool(line) if not off else not has) and not errs)
+            b.close()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

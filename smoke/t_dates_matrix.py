@@ -280,7 +280,7 @@ def case_poolside():
     they do not fit in one line. The pools of the release: one date ("Session" 2001-03-02) and one track group ("Tracks 1–2").
     A) 1500 px wide: the date pool and the track pool side by side (the same top, the track pool to the right; until 3.42.0 always
        one below the other).
-    B) 600 px wide: the track pool below the date pool.
+    B) 600 px wide: the track pool below the date pool ([3.278.0] S725: "Dates & tracks" opened by hand there).
     C) The Zooid notes (three dates, two groups) at 1500 px: too long for one line – one below the other again."""
     import zooid
     POS = """(() => { const r = (s) => { const e = document.querySelector(s); if (!e) return null; const x = e.getBoundingClientRect(); return [Math.round(x.left), Math.round(x.top), Math.round(x.right), Math.round(x.bottom)]; };
@@ -313,6 +313,9 @@ def case_poolside():
         opened(pg)
         a0 = pg.evaluate(POS)
         pg.set_viewport_size({'width': 600, 'height': 1000}); pg.wait_for_timeout(600)
+        # ([3.278.0] S725: below 600 px "Dates & tracks" is folded – opened by hand there)
+        if pg.evaluate("document.querySelector('#dci-overlay .dci-pools-toggle').getAttribute('aria-expanded')") != 'true':
+            pg.evaluate("document.querySelector('#dci-overlay .dci-pools-toggle').click()"); pg.wait_for_timeout(400)
         b0 = pg.evaluate(POS)
         print('A) 1500:', a0, '| B) 600:', b0)
         results.append(a0['d'] and a0['t'] and abs(a0['d'][1] - a0['t'][1]) <= 4 and a0['t'][0] >= a0['d'][2])

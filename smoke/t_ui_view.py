@@ -3,6 +3,7 @@
 Cases: compact, fold, levels, ui301, suggstack, rows – each the former smoke/t_<case>.py, unchanged –, clineask, kindcolors, foot (3.38.4), addrolebtn (3.40.13), entryskip, entryskipkeep (3.40.15), entryskipmodes (3.40.17), footbar; `python3 t_ui_view.py <case> …` runs only those.
 
 3.72.0: also the cases of the former t_ui_place.py – inline, logplace, keepplace, srctexts (window or page, the log, the place after a form)."""
+import json
 import harness as H  # noqa: F401 – used by the cases
 from caserun import launch_own, run_cases, sync_playwright  # noqa: F401 – the shared browser
 
@@ -960,13 +961,18 @@ def case_entryskipkeep():
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             pg.wait_for_timeout(1200)
         load()
+        # ([3.278.0] F-TESTSWITCH: no fixed waits – on a busy computer what is remembered was not written yet before the page was loaded again)
+        KEPT = "Object.keys(localStorage).filter(k => /^dci-remember/.test(k)).map(k => localStorage.getItem(k)).join('|')"
+        before = pg.evaluate(KEPT)
         pg.click(SEC + ' [data-act=entry-skip]')
-        pg.wait_for_timeout(1600)
+        H.wait_for(pg, f"({KEPT}) !== {json.dumps(before)}", 20)
         pg.reload(); pg.add_script_tag(content=H.MAIN)
         load()
+        H.wait_for(pg, "!!document.querySelector('section.dci-group .dci-ghead-r [data-act=entry-unskip]')", 20)
         a0 = pg.evaluate(INFO, 'Bass Man')
         pg.click(SEC + ' [data-act=entry-unskip]')
-        pg.wait_for_timeout(400)
+        H.wait_for(pg, "!document.querySelector('section.dci-group .dci-ghead-r [data-act=entry-unskip]')", 20)
+        H.wait_still(pg, "document.querySelector('#dci-overlay [data-el=groups], #dci-overlay .dci-body').innerHTML", 10, 200)
         a1 = pg.evaluate(INFO, 'Bass Man')
         print('neu geladen:', a0, '| ↺:', a1)
         results.append(a0 == ['↺ Take again', True, ['skip']] and a1 == ['Skip ⤼', False, ['recording']])
@@ -1788,6 +1794,68 @@ def case_ui3237():
             results.append(bool(flash) and flash[0][0] == 'dates' if not off else not flash)
             results.append(not errs)
             ctx.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_narrow3278():
+    """Credits Importer 3.278.0 (proposal F-NARROW460 of review run 4; rule S725): a dashboard 460 px wide. The release has dates of the
+    notes waiting as suggestions (they open "Dates & tracks" in a wide dashboard).
+    A) 460 px: "Dates & tracks" folded; its line no higher than 60 px, the title in one line (until 3.277.0: open, the line 189 px high,
+       the title word by word).
+    B) Opened by hand there: open, the line in two rows (below 110 px), the title still in one line; nothing remembered.
+    C) Folded again by hand; "To the date matrix" (the message of the suggestions) opens it.
+    D) S725 off, 460 px: open, the line higher than 150 px (as until 3.277.0)."""
+    results = []
+    M = """(() => { const h = document.querySelector('#dci-overlay .dci-pools-head'); const t = document.querySelector('#dci-overlay .dci-pools-title');
+      return { open: document.querySelector('#dci-overlay .dci-pools-toggle').getAttribute('aria-expanded'), head: Math.round(h.getBoundingClientRect().height),
+        title: Math.round(t.getBoundingClientRect().height), stored: localStorage.getItem('dci-pools-open'), narrow: document.querySelector('#dci-overlay').classList.contains('dci-narrow') }; })()"""
+
+    def page(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        return b, pg, errs
+
+    def size(pg, w, want_narrow):
+        pg.set_viewport_size({'width': w, 'height': 900})
+        H.wait_for(pg, f"document.querySelector('#dci-overlay').classList.contains('dci-narrow') === {'true' if want_narrow else 'false'}", 10)
+        H.wait_still(pg, "document.querySelector('#dci-overlay [data-el=dates]').innerHTML", 10, 200)
+
+    with sync_playwright() as p:
+        b, pg, errs = page(p)
+        wide0 = pg.evaluate(M)
+        size(pg, 460, True)
+        a = pg.evaluate(M)
+        print('A)', wide0, a)
+        results.append(wide0['open'] == 'true' and a['open'] == 'false' and a['head'] <= 60 and a['title'] <= 30 and a['narrow'])
+        pg.evaluate("document.querySelector('#dci-overlay .dci-pools-toggle').click()")
+        H.wait_for(pg, "document.querySelector('#dci-overlay .dci-pools-toggle').getAttribute('aria-expanded') === 'true'", 10)
+        b1 = pg.evaluate(M)
+        print('B)', b1)
+        results.append(b1['head'] <= 110 and b1['title'] <= 30 and b1['stored'] is None)
+        pg.evaluate("document.querySelector('#dci-overlay .dci-pools-toggle').click()")
+        H.wait_for(pg, "document.querySelector('#dci-overlay .dci-pools-toggle').getAttribute('aria-expanded') === 'false'", 10)
+        d0 = pg.evaluate(M)
+        pg.evaluate("document.querySelector('#dci-overlay [data-act=dm-goto]').click()")
+        H.wait_for(pg, "document.querySelector('#dci-overlay .dci-pools-toggle').getAttribute('aria-expanded') === 'true'", 10)
+        d = pg.evaluate(M)
+        print('C)', d0['open'], d['open'], d['stored'], errs)
+        results.append(d0['open'] == 'false' and d['open'] == 'true' and d['stored'] is None and not errs)
+        b.close()
+        b, pg, errs = page(p, off=['S725'])
+        pg.set_viewport_size({'width': 460, 'height': 900})
+        pg.wait_for_timeout(600)
+        e = pg.evaluate(M)
+        print('D)', e, errs)
+        results.append(e['open'] == 'true' and e['head'] > 150 and not e['narrow'] and not errs)
+        b.close()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

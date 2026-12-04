@@ -1569,10 +1569,10 @@ def case_titlecomposers():
             b = p.chromium.launch(args=H.LAUNCH_ARGS)
             ctx = H.new_context(b)
             pg, errs = H.open_mb_edit(ctx, companion=False, gm_xhr=True)
-            pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['D023', 'S046', 'D026', 'S114', 'S155', 'S160', 'S242']))")  # ([3.144.0] S242 off: the suggestions)
+            pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['D023', 'S046', 'D026', 'S114', 'S155', 'S160']))")  # ([3.278.0] F-TESTSWITCH: S242 on as by default; until then off: the suggestions)
             pg.on('dialog', lambda d: d.accept())
             if off:
-                pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['S088', 'S242']))")
+                pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['S088']))")
             pg.wait_for_selector('#dci-open', timeout=20000)
             if off:
                 # (off: nothing read – no entries, no checks; the line of the log says what was not recognized)

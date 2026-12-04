@@ -14,7 +14,8 @@ def case_freetext():
     "Mastered by A at Studio", "Tracks 3–4: Strings arranged by Z" (tracks, "Arranged By [Strings]"),
     "Published by X (1, 3)" (a company for tracks 1 and 3), "℗ 2019 Label"; a line without credits is listed as not
     recognized ([3.21.0] thanks: listed apart as left out on purpose). Names have no links: MusicBrainz entries of the same name are only suggested (dashed, yellow), a click
-    assigns one ([3.37.1] Writer W, composer of "Song One" in MusicBrainz, marked "in this release: …", E5a). Track lists are not
+    assigns one ([3.37.1] Writer W, composer of "Song One" in MusicBrainz, marked "in this release: …", E5a; [3.278.0] with S242 on as by
+    default he is linked, "found in this release"). Track lists are not
     read again as notes (S022). The edit note names the text's origin."""
     import re
 
@@ -41,7 +42,7 @@ Thanks to everyone who came."""
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
         pg, errs = H.open_mb_edit(ctx, companion=False)
-        pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['D023', 'S046', 'D026', 'S114', 'S155', 'S160', 'S242']))")  # ([3.144.0] S242 off: names only suggested)
+        pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['D023', 'S046', 'D026', 'S114', 'S155', 'S160']))")  # ([3.278.0] F-TESTSWITCH: S242 on as by default; [3.144.0] off: names only suggested)
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
@@ -83,7 +84,10 @@ Thanks to everyone who came."""
         after = pg.evaluate(f"document.querySelector('section[data-group=\"{bm}\"]').className")
         link = pg.evaluate(f"(document.querySelector('section[data-group=\"{bm}\"] .dci-mblink') || {{}}).href || ''")
         print('C) Vorschläge:', sugg, '| Bass Man vorher:', status, '| Stil:', look, '| nach Klick:', after, link)
-        ok_c = sugg.get('Bass Man') == ['Bass Man'] and sugg.get('Writer W') == ['Writer W in this release: composer on “Song One”'] and 'Peter Evans' not in sugg and 'dci-st-missing' in status \
+        # ([3.278.0] F-TESTSWITCH: S242 on as by default – Writer W, the composer of "Song One" in this release, is linked by the name, not suggested)
+        ww = pg.evaluate("(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong').dataset.name || x.querySelector('.dci-gname strong').textContent.trim()) === 'Writer W'); return [(g.querySelector('.dci-mblink') || {}).href || '', /found in this release/.test(g.textContent)]; })()")
+        print('   Writer W:', ww)
+        ok_c = sugg.get('Bass Man') == ['Bass Man'] and 'Writer W' not in sugg and '/artist/' in ww[0] and ww[1] and 'Peter Evans' not in sugg and 'dci-st-missing' in status \
             and look == ['dashed', 'rgb(255, 248, 219)'] and 'dci-st-manual' in after and link.endswith(H.ARTISTS[3001][0]) \
             and any('Sony' in k for k in sugg) and any('Abbey Road' in k for k in sugg)
         # D) staging: the edit note names the text's origin

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.277.0
+// @version      3.278.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.277.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.277.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.278.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.278.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.277.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.278.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -978,6 +978,10 @@
       "livecom.offerYes": "✓ Propose comments",
       "livecom.offerNo": "✕ Not for this release",
       "livecom.offerTitle": "Asked for each release while the setting is off",
+      "livecom.offLine": "Live comments: not for this release.",
+      "livecom.offBack": "↺ Propose them after all",
+      "livecom.offBackTitle": "The comments of the live recordings are proposed again",
+      "livecom.noTitle": "No comments of live recordings for this release – nothing is entered",
       "log.liveOfferYes": "Comments of live recordings: proposed for this release (always: ⚙ Settings → Staging)",
       "log.liveOfferNo": "Comments of live recordings: not for this release",
       "log.liveSaved": "Comments of {n} live recordings will be entered after “Enter edit”, once the relationships are saved",
@@ -6827,6 +6831,8 @@
     { id: 'S721', where: 'findDedications, runDedications, dedSuggest, dedKinds, dedToggleTarget, toggleDedication, renderDedBox', note: 'Dedications (3.276.0; proposal F-COMPOSEDFOR of review run 4; S107, S109, S408): "composed for X", "written for X", "komponiert für X" in a text is MusicBrainz\'s "composed for" of the track\'s work – a suggestion of the box "Dedications & tributes" (with the artist of that name to take; never set by itself), where it can be switched to a dedication or a tribute: three buttons "Dedication | Composed for | Tribute" there and on the rows of the box. "for X" alone stays a dedication, "tribute to" a tribute. Switched off: "composed for X" a dedication of the work as until 3.275.0, two buttons' },
     { id: 'S722', where: 'R119 (test)', note: 'Roles (3.276.0; proposal F-S263TEXT of review run 4; S263): with the quick switch "Video credits to misc." off, every credit of a video MusicBrainz has no type for is left out (Skip) – also the words miscellaneous support had before 3.147.0 (Video Editor, Lighting, Hair, Gaffer, Set Designer, Stage Manager …), which stayed miscellaneous support until 3.275.0 although the switch says "off: left out". With S263 on nothing changes. Switched off: those words stay miscellaneous support with S263 off' },
     { id: 'S723', where: 'runLiveJob (keepalive, LIVE_SLOW_MS)', note: 'Live comments (3.277.0; proposal F-LIVEPOSTTIME of review run 4): the edit with the comments of live recordings goes on when the page is left right after "Enter edit" (sent with keepalive); without an answer after 8 s the box says "still on its way" – it is not sent a second time (not within a minute either on another page), and the next visit of the release\'s page enters only the comments MusicBrainz does not have yet. Switched off: as until 3.276.0 – no word until the answer comes, the request ends with the page' },
+    { id: 'S724', where: 'liveComOn, renderLiveComments (livecom-no, livecom-yes)', note: 'Live comments (3.278.0; collected item F-LIVECOMOFF): "✕ Not for this release" stands beside the heading of the list "Live disambiguation comments" too – after "✓ Propose comments", and with the setting on – and switches the comments off for this release: nothing is entered, one quiet line "Live comments: not for this release" stays with "↺ Propose them after all". Until 3.277.0 the only way back was to untick "All". Switched off: as before' },
+    { id: 'S725', where: 'dashNarrow, poolsOpen, renderDates (.dci-narrow), pools-toggle', note: 'Layout (3.278.0; proposal F-NARROW460 of review run 4): a narrow dashboard (below 600 px – half a window, a phone) keeps "Dates & tracks" folded – also with suggestions waiting, whose message "To the date matrix" opens it – until it is opened there by hand (for now only: what is remembered is the choice of a wide dashboard); its line has two rows, the title with the counts and the buttons, and no longer breaks word by word (460 px: 189 px high until 3.277.0). Switched off: as before' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -28230,7 +28236,7 @@
       <div class="dci-mio-row"><label class="dci-filebtn">${esc(tr('mapping.importFile'))} <input type="file" accept=".json,application/json" data-rules-import></label>
         <span class="dci-sub">${esc(tr('mapping.importHint'))}</span></div>
       <details class="dci-mio-paste"${S.mPasteOpen ? ' open' : ''}><summary>${esc(tr('mapping.paste'))}</summary>
-        <textarea data-mio="paste" rows="4" spellcheck="false">${esc(S.mPaste)}</textarea>
+        <textarea data-mio="paste" rows="4" spellcheck="false" aria-label="${esc(tr('mapping.paste'))}">${esc(S.mPaste)}</textarea>
         <button type="button" data-mio-read>${esc(tr('mapping.read'))}</button></details>
       <p class="dci-sub" data-rf="mio-status" role="status">${esc(S.mioStatus)}</p>
       ${S.mImport ? importPreviewHtml() : ''}</section>`;
@@ -37874,7 +37880,7 @@
       applyWorkGroups({ quiet: true });
       // [3.32.1] suggestions waiting for "Apply" (collected item 109): the dashboard opens (if it is closed) and "Dates & tracks" with
       // both pools – once for this import; what is remembered stays and counts again from the next import
-      S.poolsForce = dm().cells.some((c) => c.auto) ? { dates: true, tracks: true } : null;
+      S.poolsForce = dm().cells.some((c) => c.auto) ? { dates: true, tracks: true, auto: true } : null; // (auto: not in a narrow dashboard, S725)
       // [Z-PF2] (3.40.13) a fold after "Apply" counts for one import only
       S.poolsFoldApply = false;
       if (S.poolsForce) log('info', 'poolsOpened');
@@ -47713,9 +47719,16 @@
   }
 
   /** Dates & tracks are open: chosen once (remembered), otherwise open when there are dates; forms open it. */
+  /** [F-NARROW460] (3.278.0, S725) A narrow dashboard (below 600 px – half a window, a phone): "Dates & tracks" folded unless opened there. */
+  // (the width of the dashboard's own window – it can be narrower than the page)
+  const dashWidth = () => { const p = S.overlay && !S.overlay.hidden && (S.overlay.querySelector('.dci-panel') || S.overlay); return p ? p.clientWidth : 0; };
+  const dashNarrow = () => ruleOn('S725') && dashWidth() > 0 && dashWidth() < 600;
   function poolsOpen() {
     // [Z-DATEFORMPOP] (3.239.0, S596) a form in its own window leaves "Dates & tracks" folded
     if (((S.poolForm || S.trackForm) && !ruleOn('S596')) || S.poolClear) return true;
+    // [F-NARROW460] (3.278.0, S725) narrow: folded – also with suggestions waiting (their message leads there) and whatever is
+    // remembered for a wide dashboard; opened by hand or by "To the date matrix": open while it stays narrow (not remembered)
+    if (dashNarrow()) return !!S.poolsNarrowOpen || !!(S.poolsForce && !S.poolsForce.auto);
     // [3.32.1] suggestions of this import wait for "Apply" (item 109): open, without changing what is remembered
     if (S.poolsForce) return true;
     // [Z-PF2] (3.40.13) folded after "Apply" (for this import)
@@ -47778,6 +47791,13 @@
         </span>` : ''}${mentionChipHtml(mentioned)}</span>
       </div>`;
     // [Z-TRAY] (3.232.0, S565) folded: the pools kept and "Dates & tracks" in one line (next to "＋ Entry")
+    // [F-NARROW460] (3.278.0, S725) narrow: the line in two rows (CSS .dci-narrow)
+    S.dashNarrowWas = dashNarrow();
+    S.overlay.classList.toggle('dci-narrow', S.dashNarrowWas);
+    if (!S.narrowRO && typeof ResizeObserver !== 'undefined') {
+      S.narrowRO = new ResizeObserver(() => { if (S.overlay && dashNarrow() !== S.dashNarrowWas) renderDates(); });
+      S.narrowRO.observe(S.overlay.querySelector('.dci-panel') || S.overlay);
+    }
     el.classList.toggle('dci-tray', !open && ruleOn('S565'));
     el.classList.toggle('dci-tray-end', !open && ruleOn('S565') && ruleOn('S594')); // [Z-POOLCOMPACT] (3.239.0, S594)
     // [Z-POOLONELINE] (3.242.0, S606) the pools kept in one line (⇕); "＋ Entry" beside them short
@@ -52655,6 +52675,8 @@
 
   /** [3.37.3] The comments are proposed: the setting is on, or the offer was accepted for this release. */
   function liveComOn() {
+    // ([F-LIVECOMOFF] 3.278.0, S724) "✕ Not for this release" holds with the setting on and after "✓ Propose comments" too
+    if (S.liveComOffer === 'no' && ruleOn('S724')) return false;
     return S.liveCom || S.liveComOffer === 'yes';
   }
 
@@ -52946,12 +52968,22 @@
   function renderLiveComments() {
     const el = S.overlay && $('livecom');
     if (!el) return;
-    const list = (S.liveCom || S.liveComOffer !== 'no') && S.rows.length ? liveProposals() : [];
+    const list = (S.liveCom || S.liveComOffer !== 'no' || ruleOn('S724')) && S.rows.length ? liveProposals() : [];
     el.hidden = !list.length;
     // ([169] 3.38.4: a line of its own above the line of the footer – open or not, the heading stays at the bottom right)
     if (!list.length) {
       el.innerHTML = '';
       el.dataset.html = '';
+      return;
+    }
+    // [F-LIVECOMOFF] (3.278.0, S724) switched off for this release: one quiet line with the way back
+    if (S.liveComOffer === 'no' && ruleOn('S724')) {
+      const off = `<div class="dci-livecom-off"><span class="dci-sub">${esc(tr('livecom.offLine'))}</span>
+        <button type="button" class="dci-textbtn" data-act="livecom-yes" title="${esc(tr('livecom.offBackTitle'))}">${esc(tr('livecom.offBack'))}</button></div>`;
+      if (el.dataset.html !== off) {
+        el.innerHTML = off;
+        el.dataset.html = off;
+      }
       return;
     }
     if (!liveComOn()) {
@@ -53010,7 +53042,7 @@
     const html = `<div class="dci-livecom-box${open ? ' dci-livecom-boxopen' : ''}">${open ? `<div class="dci-livecom-body" id="dci-livecom-body" style="max-height:${max}">
       <p class="dci-sub">${esc(tr('livecom.hint'))}</p>
       <div class="dci-tablewrap"><table class="dci-livecom-table">${allRow ? `<thead>${allRow}</thead>` : ''}<tbody>${rows}</tbody></table></div></div>` : ''}
-      <div class="dci-livecom-headrow">${head}</div></div>`;
+      <div class="dci-livecom-headrow">${ruleOn('S724') ? `<button type="button" class="dci-textbtn dci-livecom-no" data-act="livecom-no" title="${esc(tr('livecom.noTitle'))}">${esc(tr('livecom.offerNo'))}</button>` : ''}${head}</div></div>`;
     if (el.dataset.html === html) return;
     // (3.40.17, review) the box focused (a tick or "All") keeps the focus when the list is drawn anew
     const had = el.contains(document.activeElement) ? document.activeElement : null;
@@ -66297,6 +66329,18 @@
         break;
       }
       case 'pools-toggle':
+        // ([F-NARROW460] 3.278.0, S725) in a narrow dashboard: for now only – what is remembered is the choice of a wide one
+        if (dashNarrow()) {
+          S.poolsNarrowOpen = !poolsOpen();
+          S.poolsForce = null;
+          S.poolForm = null;
+          S.trackForm = null;
+          S.poolClear = null;
+          renderDates();
+          const again0 = btn.classList.contains('dci-pools-toggle') ? S.overlay.querySelector('.dci-pools-toggle') : poolsFoldBtn();
+          if (again0) again0.focus({ preventScroll: true });
+          break;
+        }
         S.poolsOpen = !poolsOpen();
         S.poolsForce = null;
         S.poolsFoldApply = false; // [Z-PF2] (3.40.13) by hand: remembered instead
@@ -75834,7 +75878,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-rules .dci-qbtn { position: relative; flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: calc(var(--u, 1px) * 8); margin: 0; padding: calc(var(--u, 1px) * 5) calc(var(--u, 1px) * 9);
         border: 1px solid #c8c5d6; border-right: 0; border-radius: 4px 0 0 4px; background: #fff; color: #55526a; font: inherit; text-align: left; cursor: pointer; }
       #dci-rules .dci-qbtn:hover { border-color: #8e88c2; }
-      #dci-rules .dci-qlocked { opacity: 0.55; }
+      /* ([F-A11YWINDOWS] 3.278.0) only the switch itself is dimmed (a disabled control): the id beside it stays a link in full contrast,
+         "permanent" of a locked switch too (until 3.277.0 the whole box at 0.55 – 2.2 : 1 and 2.7 : 1) */
+      #dci-rules .dci-qlocked .dci-qbtn { opacity: 0.55; }
       #dci-rules .dci-qlocked .dci-qbtn { cursor: not-allowed; }
       #dci-rules .dci-qlocked-note { margin: 0; padding: 0 calc(var(--u, 1px) * 10) calc(var(--u, 1px) * 8); }
       #dci-rules .dci-qbtn:focus-visible { outline: 2px solid #5b55a0; outline-offset: 1px; }
@@ -77067,6 +77113,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-comrow > .dci-livecom { flex: 1 1 auto; min-width: 0; }
       .dci-arrcom .dci-livecom-offer input { min-width: calc(var(--u, 1px) * 180); }
       .dci-livecom-box { border: 1px solid #c8c5d6; border-radius: 4px; background: #fff; padding: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 8); }
+      /* [F-LIVECOMOFF] (3.278.0, S724) switched off for this release: a quiet line, at the right like the heading */
+      .dci-livecom-off { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: calc(var(--u, 1px) * 8); padding: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 8); }
+      .dci-livecom-headrow .dci-livecom-no { margin-right: calc(var(--u, 1px) * 10); }
       .dci-livecom-offer { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u, 1px) * 6); border: 1px solid #c8c5d6; border-radius: 4px; background: #f7f6fb; padding: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 8); cursor: help; }
       .dci-livecom-may { background: var(--sugg-bg); border: 1px dashed var(--sugg-line); } /* [Z-LIVEMAY] (3.184.0) a suggestion (may) */
       .dci-livecom-offer span { flex: 1 1 calc(var(--u, 1px) * 300); }
@@ -77216,6 +77265,14 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         background: linear-gradient(90deg, #e7e5f6 0%, var(--date-bg) 45%, var(--track-bg) 100%); box-shadow: 0 1px 2px rgba(38, 36, 48, 0.08); }
       .dci-pools-toggle { display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 7); border: 0; background: none; padding: 2px 0; font-weight: 700; color: var(--date-d); cursor: pointer; font-size: calc(var(--u, 1px) * 15); letter-spacing: 0.01em; }
       .dci-pools-toggle .dci-chev { display: inline-grid; place-items: center; width: calc(var(--u, 1px) * 20); height: calc(var(--u, 1px) * 20); border-radius: 50%; background: var(--date); color: #fff; font-size: calc(var(--u, 1px) * 10); line-height: 1; }
+      /* [F-NARROW460] (3.278.0, S725) a narrow dashboard: the title with its counts in one row, the buttons in a second one – no word of
+         the title on a line of its own */
+      #dci-overlay.dci-narrow .dci-pools-head, #dci-overlay.dci-narrow .dci-dates.dci-tray > .dci-pools-head { display: flex; flex-wrap: wrap; flex: 1 1 100%; margin-left: 0; row-gap: calc(var(--u, 1px) * 4); }
+      #dci-overlay.dci-narrow .dci-pools-l { flex: 1 1 100%; flex-wrap: nowrap; }
+      #dci-overlay.dci-narrow .dci-pools-toggle, #dci-overlay.dci-narrow .dci-pools-title { white-space: nowrap; }
+      #dci-overlay.dci-narrow .dci-pools-l > :not(.dci-pools-toggle) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #dci-overlay.dci-narrow .dci-pools-c, #dci-overlay.dci-narrow .dci-pools-r { flex: 0 1 auto; justify-self: auto; }
+      #dci-overlay.dci-narrow .dci-pools-r { margin-left: auto; }
       .dci-pools-l { display: flex; align-items: center; flex-wrap: wrap; gap: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 12); min-width: 0; }
       .dci-pools-c { justify-self: center; }
       .dci-pools-r { justify-self: end; min-width: 0; }

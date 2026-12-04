@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.277.0 | – |
+| 2026-12-04 | 3.275.0 – 3.278.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.278.0
+
+- **A narrow dashboard** (proposal F-NARROW460 of review run 4; rule S725). Below 600 px (half a window, a phone) "Dates & tracks" stays folded – also when suggestions wait, whose message "To the date matrix" opens it – until it is opened there by hand; what is remembered stays the choice of a wide dashboard. Its line has two rows (the title with the counts, the buttons) and no longer breaks word by word: at 460 px it was 189 px high, now 34 px folded and 88 px open.
+- **Live comments: "✕ Not for this release" in the list** (collected item F-LIVECOMOFF; rule S724). The button stands beside the heading "Live disambiguation comments" too – after "✓ Propose comments", and with the setting on. Nothing is entered then; one quiet line "Live comments: not for this release." stays, with "↺ Propose them after all". Until 3.277.0 the only way back was to untick "All".
+- **Corrected (found by the wider audit):** the field "Paste text" of "Mapping rules" had no name for a screen reader; the id beside a locked quick switch and its "permanent" were dimmed with the switch (2.2 : 1 and 2.7 : 1) – only the switch itself is dimmed now.
+- **Checks** (proposals F-A11YWINDOWS, F-K10ALL, F-TESTSWITCH): `tools/a11y_audit.py` reads the windows "Mapping rules", "Text from cover art", the log and the script's tooltip on a page of MusicBrainz as well (light and dark: no finding left). A test switches every one of the 23 quick switches and back (`quickall3278`). S242 is no longer switched off in `freetext` and `titlecomposers` (the check "rulesoff" has no finding; `linkedsugg` and `labelpage` keep it off, they are about the suggestions). `entryskipkeep`, which failed now and then on a busy computer, waits for what it needs instead of a fixed time.
 
 ### Import 3.277.0
 

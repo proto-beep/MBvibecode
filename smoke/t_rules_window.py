@@ -1,6 +1,7 @@
 """The window "Mapping rules": its words, in the dashboard, rule ids at rows, quick switches, ✎ at built-in rules, export and import (Credits Importer 3.31.1: the tests of this topic as cases, collected item 103).
 
 Cases: rulesname, rulesdock, rowrules – each the former smoke/t_<case>.py, unchanged –, quickswitch, [3.33.1] ruleedit, [3.34.4] wqedit, [3.34.21] wqnew, [3.33.1] mappingio, mappingconflict, [3.40.8] regionlist; `python3 t_rules_window.py <case> …` runs only those."""
+import json
 import harness as H  # noqa: F401 – used by the cases
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
 
@@ -1213,6 +1214,95 @@ def case_qsticks3218():
         print('C)', heads)
         results.append(bool(heads) and all(h >= 6 for h in heads))
         results.append(not errs)
+        b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_quickall3278():
+    """Credits Importer 3.278.0 (proposal F-K10ALL of review run 4): every quick switch of "Mapping rules", one after another – the tests
+    before named six of the 23.
+    A) Node: each switch of QUICK_GROUPS is a rule of the register, with a name and a description in English, German, Spanish and French.
+    B) The window: each switch shows its name, its description, its id (a link to its rule) and the state the mapping gives it (on, or
+       off for those off by default).
+    C) Each one switched with "permanent" ticked (a locked one stays as it is and says why): its state turns, the box in the list of the
+       rules follows, the browser's storage holds it ("S031" – or "+S046" for one off by default); switched back: as before, the
+       storage as before (S045, which needs S160: switched on again it brings S160 on with it – put back, then as before)."""
+    import subprocess
+    node = r"""
+global.localStorage = { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const src = require('fs').readFileSync(process.argv[1], 'utf8');
+const ids = [...src.match(/const QUICK_GROUPS = [\s\S]*?\]\];/)[0].matchAll(/'([A-Z]\d{3})'/g)].map((x) => x[1]);
+const reg = new Set([...src.matchAll(/\{ id: '([A-Z]\d{3})', where:/g)].map((x) => x[1]));
+const bad = [];
+for (const id of ids) {
+  if (!reg.has(id) && !new RegExp(`id: '${id}'`).test(src) && !new RegExp(`"id":"${id}"`).test(require('fs').readFileSync(process.argv[2], 'utf8'))) bad.push(`${id}: no rule`);
+  for (const lang of Object.keys(m.LANGS)) {
+    m.setLang(lang);
+    for (const k of [`quick.name.${id}`, `quick.${id}`]) { const t = m.tr(k); if (!t || t === k) bad.push(`${k} (${lang})`); }
+  }
+}
+console.log(JSON.stringify({ ids, bad }));
+"""
+    o = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), str(H.ROOT / 'mb-vibecode-credits-importer-mapping.json')], capture_output=True, text=True)
+    a = json.loads(o.stdout) if o.returncode == 0 and o.stdout.strip() else {'ids': [], 'bad': [o.stderr[-300:]]}
+    print('A)', len(a['ids']), a['bad'])
+    results = [len(a['ids']) == 23 and len(set(a['ids'])) == 23 and not a['bad']]
+    default_off = set(json.loads((H.ROOT / 'mb-vibecode-credits-importer-mapping.json').read_text(encoding='utf-8'))['DEFAULT_OFF_RULES']['$set'])
+    ONE = """(id) => { const w = [...document.querySelectorAll('#dci-rules [data-rf=quick] .dci-qbtn-wrap')].find(x => x.querySelector(`[data-qs-toggle="${id}"]`)); if (!w) return null;
+      const t = w.querySelector('[data-qs-toggle]'); const box = document.querySelector(`#dci-rules [data-rf=tables] [data-rule-on="${id}"]`);
+      return { name: w.querySelector('.dci-qname').textContent.trim(), desc: w.querySelector('.dci-qdesc').textContent.trim(), go: (w.querySelector('[data-qs-goto]') || {}).textContent || '',
+        on: t.getAttribute('aria-pressed') === 'true', locked: t.disabled, needs: w.classList.contains('dci-qneeds'), why: t.title, box: box ? box.checked : null, perm: !!w.querySelector(`[data-qs-perm="${id}"]`),
+        off: localStorage.getItem('dci-rules-off') || '[]' }; }"""
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        pg.click('.dci-head [data-act=rules]')
+        pg.wait_for_selector('#dci-rules [data-rf=quick] .dci-qbtn-wrap', timeout=10000)
+        shown, turned = [], []
+        for rid in a['ids']:
+            x = pg.evaluate(ONE, rid)
+            ok_b = bool(x) and len(x['name']) > 2 and len(x['desc']) > 8 and not x['name'].startswith('quick.') and x['go'].strip() == rid and x['on'] == (rid not in default_off)
+            if not ok_b:
+                shown.append((rid, x))
+            if not x:
+                continue
+            if x['locked']:
+                if len(x['why']) < 20:
+                    turned.append((rid, 'locked without a reason'))
+                continue
+            key = f'"+{rid}"' if rid in default_off else f'"{rid}"'
+            press = f"document.querySelector('#dci-rules [data-rf=quick] [data-qs-toggle=\"{rid}\"]').click()"
+            if x['perm'] and not pg.evaluate(f"document.querySelector('#dci-rules [data-rf=quick] [data-qs-perm=\"{rid}\"]').checked"):
+                pg.evaluate(f"document.querySelector('#dci-rules [data-rf=quick] [data-qs-perm=\"{rid}\"]').click()")
+            pg.evaluate(press)
+            try:
+                H.wait_for(pg, f"(localStorage.getItem('dci-rules-off') || '[]').includes('{key}')", 10)
+            except Exception:  # noqa: BLE001 – the result says it
+                pass
+            y = pg.evaluate(ONE, rid)
+            pg.evaluate(press)
+            try:
+                H.wait_for(pg, f"!(localStorage.getItem('dci-rules-off') || '[]').includes('{key}')", 10)
+            except Exception:  # noqa: BLE001
+                pass
+            z = pg.evaluate(ONE, rid)
+            # (a switch that needs another one which is off – S045 needs S160 –: switched on, that one comes on with it, F-S045DEP; put back here)
+            extra = [k for k in json.loads(z['off']) if k not in json.loads(x['off'])]
+            if x['needs'] and len(extra) == 1 and extra[0].startswith('+'):
+                pg.evaluate(f"document.querySelector('#dci-rules [data-rf=quick] [data-qs-toggle=\"{extra[0][1:]}\"]').click()")
+                H.wait_for(pg, f"!(localStorage.getItem('dci-rules-off') || '[]').includes('{extra[0]}')", 10)
+                z = pg.evaluate(ONE, rid)
+            if not (y['on'] != x['on'] and key in y['off'] and (y['box'] is None or y['box'] == y['on']) and z['on'] == x['on'] and key not in z['off']
+                    and json.loads(z['off']) == json.loads(x['off'])):
+                turned.append((rid, x['on'], y['on'], y['off'], z['on'], z['off']))
+        print('B)', shown, '\nC)', turned, errs)
+        results += [not shown, not turned and not errs]
         b.close()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
