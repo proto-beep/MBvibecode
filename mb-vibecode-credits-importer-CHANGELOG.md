@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.287.0 | – |
+| 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.288.0
+
+- **What is open at an entry, as a list of questions** (collected item Z-ENTRYHEADLOOK, step 1; rule S753). Until 3.287.0 an entry showed what it needs in several places and shapes: a red text beside the name, a yellow box below the head, marks at rows. Now the first two are questions of one list at the entry, each with its answers below it:
+  - **"Which artist is it?"** (label, place, series …) for an entry that is not assigned to MusicBrainz – the field, "Search / Link", "Search MB" and "Create …" as before, below the question. An entry wholly on Skip is not asked (it needs no MusicBrainz entry).
+  - **"Take “distributed by”?"** for rows held on Skip (uncredited, named only by an edition's text or by a description, the company of a person, two texts that differ) – the reason below it, "Take anyway" and, new, **"Leave it out"**: the rows stay on Skip and the question is answered.
+  - The questions are numbered; an orange number is a question that must be answered, a yellow one a suggestion that may be confirmed (the colours of the counters in the footer).
+  - **"Confirm all n as proposed"** in the head of an entry with two suggestions or more that can be confirmed (✓ of each; rows held because only an edition names them are left out). It follows single answers. To switch it off: ⚙ Settings → Staging, "“Confirm all as proposed” at an entry".
+- The other questions of an entry (which instrument, which relationship, an edition's artwork, a remixer of a title, a date order …) keep their places in this version; they move into the list step by step.
+- S753 switched off: the head as until 3.287.0.
 
 ### Import 3.287.0
 

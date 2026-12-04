@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.287.0
+// @version      3.288.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.287.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.287.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.288.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.288.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.287.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.288.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2677,6 +2677,17 @@
       "uncr.takeOne": "Take “{role}” anyway",
       "uncr.takeOneTitle": "This role of the person on its level, though the release does not name it",
       "uncr.takeAll": "Take all uncredited",
+      "task.linkQ": "Which {kind} is it?",
+      "task.takeQ.one": "Take “{role}”?",
+      "task.takeQ.other": "Take these {n} roles ({list})?",
+      "uncr.leave": "Leave it out",
+      "uncr.leaveTitle": "The rows stay on Skip and the question is answered (a row can still be taken by its level)",
+      "entry.confirm": "Confirm all {n} as proposed",
+      "entry.confirmTitle": "Every suggestion of this entry that can be confirmed is confirmed as proposed; rows held on Skip are left out. To switch this button off: ⚙ Settings → Staging",
+      "settings.entryConfirm": "“Confirm all as proposed” at an entry",
+      "settings.entryConfirmTitle": "An entry with two suggestions or more that can be confirmed offers one button for all of them",
+      "log.uncrLeft": "Left out, kept on Skip: {list}",
+      "log.entryConfirm": "{name}: {n} suggestions confirmed as proposed",
       "uncr.allTitle": "Every role marked uncredited on this release on its level (this release only)",
       "em.ghostTitle": "This event has no roles any more – tick a role here to put it back, ✕ takes the column away",
       "em.ghostDrop": "Take this empty column away",
@@ -6882,6 +6893,7 @@
     { id: 'S750', where: 'lineShapes (twoScripts), parse (latinOf, scriptOf), groupCredits, newPersonEntry, sourceCreditFor, twoScriptsSay, credit-script, buildArtistSeed', note: 'Texts and names (3.287.0; collected item F-BILINGUAL; S127, S206, S385, S386): credits in two languages and scripts – "製作人 Album Producer: COLD DEW", "作詞 Lyricist: 林哲安 Lin Che-An", "吉他 Guitar: 吳征峻 Wu Cheng-Chun、林哲安 Lin Che-An". The label of a line is read by its Latin half; "、" parts names; a name in Chinese, Japanese or Korean script with the same name in Latin letters after it is one name: the entry has the name in its own script (searched by it and by the Latin form), the Latin form stands beside it. Credited as: the source\'s own script (the default), the Latin form or both as printed – a choice above the entries, only when the source has such names. "Create artist" gets the name in its own script and the Latin form as its sort name. Nothing is transliterated: a Latin form is only what the text gives. A Latin name with its other script after it ("WV Sorcerer Productions 巫唱片"): the Latin name; a studio named in both: read by the Latin name, the other one of its spellings. Switched off: the lines as written, as until 3.286.0' },
     { id: 'S751', where: 'lineShapes (labelShapes)', note: 'Texts (3.287.0; collected item F-BILINGUAL): labels of credits in a way the reader knows – "Beats Arrangement (Track 6): X": the tracks of the label are those of the name; "Arrangement: X (except Track 7, arranged by Y & Z)": X on the other tracks, Y and Z on that one; "Recording Studios: A, B, C", "Mixing & Mastering Studio: A", "Vocal Recording Studio: A": recorded, mixed, mastered at, each place; "Vocal Recording Engineer: X": the vocals recorded by X; a label that ends in a role the reader knows while the whole is none ("Booklet Photography", "Cover & Inner Page Illustration", "English Lyrics Translation", "Vocal Harmony Arrangement", "Beats Arrangement"): that role. Switched off: as before' },
     { id: 'S752', where: 'looksLikeName (studioNumber)', note: 'Texts (3.287.0; collected item F-BILINGUAL): a studio with a number in its name – "Recorded at 112F Recording Studio", "Studio 301" – is a name (three digits or more were none until 3.286.0); not with a year or a number of five digits. Switched off: as before' },
+    { id: 'S753', where: 'entryTasks, taskOpenHtml, entryConfirmable, entryConfirmHtml, uncrLeave, uncr-leave, entry-confirm', note: 'Entries (3.288.0; collected item Z-ENTRYHEADLOOK, step 1): what is open at an entry as a list of questions with their answers below them – "Which label is it?" for an entry not assigned to MusicBrainz (the field, "Search / Link", the links and "Create …" as before), "Take “distributed by”?" for rows held on Skip, with "Take anyway" and – new – "Leave it out" (the question is answered, the rows stay on Skip). Numbered; a question that must be answered has an orange number, one that may be confirmed a yellow one (the colours of the counters in the footer). With two suggestions or more that can be confirmed, the head of the entry offers "Confirm all n as proposed" (to be switched off in ⚙ Settings → Staging). The other questions of an entry follow in later versions. Switched off: the head as until 3.287.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -29527,6 +29539,8 @@
     S.yellList = items;
     renderYell(items);
     stageMustMark(items); // [Z-MUSTGATE] (3.252.0, S653)
+    // [Z-ENTRYHEADLOOK] (3.288.0, S753) "Confirm all n as proposed" at the entries: as many as are open now
+    if (ruleOn('S753')) ov.querySelectorAll('section.dci-group[data-group]').forEach((sec) => { const a = S.artists.get(sec.dataset.group); if (a) entryConfirmSync(sec, a, items); });
     // ((review) all places found first, then written: one layout, not one per item)
     const ix = yellIndex();
     const found = items.map((it) => {
@@ -37799,6 +37813,11 @@
     Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip' });
   }
   const uncrPending = (r) => !!r.uncrOff && r.level === 'skip';
+  /** [Z-ENTRYHEADLOOK] (3.288.0, S753) Rows held on Skip left there: no question any more (the row can still be taken by its level). */
+  function uncrLeave(rows, quiet = false) {
+    rows.forEach((r) => { r.uncrOff = false; });
+    if (rows.length && !quiet) log('info', 'uncrLeft', { list: uniq(rows.map((r) => (S.artists.get(r.artistKey) || {}).name).filter(Boolean)).join(', ') });
+  }
   /**
    * [Z-VINYLONLY] (3.161.0, S293) Photographs and liner notes named only in the text of an edition (Bandcamp: "Limited Edition Vinyl LP"), the
    * release of another medium (the digital one): a suggestion – held on Skip like an uncredited role, with "Take" –, unless the page names
@@ -44329,6 +44348,97 @@
     return rows.length > 0 && rows.every((r) => r.level === 'skip') && rows.some((r) => r.entrySkip);
   }
 
+  /**
+   * [Z-ENTRYHEADLOOK] (3.288.0, S753) What is open at an entry as a list of questions – step 1: which entry of MusicBrainz it is (an entry
+   * not assigned) and whether rows held on Skip are taken (uncredited, named only by an edition or a description, a person's company …).
+   * Each a question with its answers below it, numbered, a question that must be answered marked so; the controls are the ones of before.
+   */
+  const entryTasks = (a) => {
+    if (!ruleOn('S753') || entrySkipped(a)) return [];
+    const rows = S.rows.filter((r) => r.artistKey === a.key);
+    const out = [];
+    // (an entry wholly on Skip needs no MusicBrainz entry: no question, as in the counters of the footer)
+    if (!a.mbid && a.status !== 'pending' && rows.some((r) => r.level !== 'skip')) out.push({ kind: 'link', must: true });
+    const held = rows.filter((r) => uncrPending(r) && !r.edAsk);
+    if (held.length) out.push({ kind: 'uncr', must: !held.every((r) => r.pkgAsk), rows: held });
+    return out;
+  };
+  function taskOpenHtml(a, kind) {
+    const tasks = entryTasks(a);
+    const k = tasks.findIndex((t) => t.kind === kind);
+    if (k < 0) return '';
+    const t = tasks[k];
+    const name = (r) => (r.primaryText || String(r.raw || '').replace(/\s*\[[^\]]*\]/g, '').trim() || rowTypeName(r));
+    const roles = kind === 'uncr' ? uniq(t.rows.map(name)) : [];
+    const q = kind === 'link' ? tr('task.linkQ', { kind: kindWord(a) }) : roles.length === 1 ? tr('task.takeQ.one', { role: roles[0] }) : tr('task.takeQ.other', { n: roles.length, list: roles.join(', ') });
+    return `<div class="dci-task dci-task-${t.must ? 'must' : 'can'}" data-task="${kind}"><span class="dci-task-n" aria-hidden="true">${k + 1}</span><div class="dci-task-b"><div class="dci-task-q"><strong>${esc(q)}</strong></div>`;
+  }
+  const taskCloseHtml = (a, kind) => (entryTasks(a).some((t) => t.kind === kind) ? '</div></div>' : '');
+  /**
+   * [Z-ENTRYHEADLOOK] (3.288.0, S753) The head of an entry drawn anew in its place (a search answered, an entry linked or opened again): the
+   * question "Which … is it?" comes and goes with it – the field itself stays the element it was (a name being typed keeps the focus) – and
+   * the questions are numbered again.
+   */
+  function taskSync(section, a) {
+    const gm = section.querySelector(`[data-match="${a.key}"]`);
+    if (!gm) return;
+    const wrap = gm.closest('.dci-task');
+    const open = taskOpenHtml(a, 'link');
+    if (wrap && !open) wrap.replaceWith(gm);
+    else if (open) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = `${open}</div></div>`;
+      const fresh = tmp.firstElementChild;
+      if (wrap) {
+        wrap.className = fresh.className;
+        wrap.querySelector('.dci-task-q').innerHTML = fresh.querySelector('.dci-task-q').innerHTML;
+      } else {
+        const act = document.activeElement;
+        gm.before(fresh);
+        fresh.querySelector('.dci-task-b').append(gm);
+        if (act && gm.contains(act) && document.activeElement !== act) act.focus();
+      }
+    }
+    [...section.querySelectorAll('.dci-task > .dci-task-n')].forEach((n, i) => { n.textContent = String(i + 1); });
+    entryConfirmSync(section, a);
+  }
+  /** [Z-ENTRYHEADLOOK] (3.288.0, S753) "Confirm all n as proposed" follows what is open (a suggestion confirmed or opened again by itself). */
+  function entryConfirmSync(section, a, items) {
+    const btn = section.querySelector('[data-act=entry-confirm]');
+    const html = entryConfirmHtml(a, items);
+    if (!btn && !html) return;
+    if (btn && !html) btn.remove();
+    else if (btn) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      if (btn.textContent !== tmp.firstElementChild.textContent) btn.textContent = tmp.firstElementChild.textContent;
+    } else {
+      const r = section.querySelector('.dci-ghead-r');
+      const skip = r && r.querySelector('.dci-gskip');
+      if (skip) skip.insertAdjacentHTML('beforebegin', html);
+      else if (r) r.insertAdjacentHTML('beforeend', html);
+    }
+  }
+  /** [Z-ENTRYHEADLOOK] (3.288.0, S753) The suggestions of an entry that can be confirmed as proposed (✓ of a suggestion; a held row left out). */
+  const entryConfirmable = (a, items) => {
+    if (!ruleOn('S753') || !S.entryConfirm) return [];
+    const ak = a.key;
+    return (items || entryYell()).filter((it) => it.a && it.a.key === ak && it.cls === 'can' && !it.done && (it.ok || it.kind === 'uncr'));
+  };
+  // (the open questions once for all entries drawn in one go, not once per entry)
+  let entryYellMemo = null;
+  function entryYell() {
+    if (!entryYellMemo) {
+      entryYellMemo = yellItems();
+      Promise.resolve().then(() => { entryYellMemo = null; });
+    }
+    return entryYellMemo;
+  }
+  function entryConfirmHtml(a, items) {
+    const n = entryConfirmable(a, items).length;
+    return n >= 2 ? `<button type="button" class="dci-textbtn dci-gconfirm" data-act="entry-confirm" data-key="${esc(a.key)}" title="${esc(tr('entry.confirmTitle'))}">${esc(tr('entry.confirm', { n }))}</button>` : '';
+  }
+
   function entrySkipHtml(a, rows) {
     if (!rows.length) return '';
     return entrySkipped(a)
@@ -44657,14 +44767,14 @@
       <section class="dci-group dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${hidden}${groupFolded(a.key) ? ' dci-gcompact' : ''}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${entrySkipped(a) ? ' dci-gskipped' : ''}" data-group="${a.key}">
         <div class="dci-ghead${ruleOn('S559') ? ' dci-ghead-top' : ''}">
           ${S.view === 'full' && !a.company ? groupFoldHtml(a) : ''}<div class="dci-gname">${mxOn(a) && rows.length && (S.view === 'compact' || S.emWide.has(a.key)) ? emWideHtml(a) : S.view === 'compact' && rows.length ? openAllHtml(a, rows) : ''}${ruleOn('S409') && rows.length ? `<span class="dci-entry-grip" data-drag="entry" data-id="${esc(a.key)}" draggable="true" role="img" title="${esc(tr('merge.gripTitle'))}" aria-label="${esc(tr('merge.gripTitle'))}"></span>` : ''}${kindTagHtml(a)}${entryNameHtml(a)}${a.latin && ruleOn('S750') ? ` <span class="dci-sub dci-latin" data-el="latin" title="${esc(tr('latin.title', { name: a.name, latin: a.latin }))}">${esc(a.latin)}</span>` : ''}${ruleOn('S201') ? entryOriginsHtml(a) : ''}${improvMarkHtml(S.rows.filter((r) => r.artistKey === a.key && r.level === 'work'))}${a.area ? ` <span class="dci-sub">(${esc(a.area)})</span>` : ''}${renamedHtml(a)} ${sourceLink} ${creditChipHtml(a)}${membersNoteHtml(a)}${siteNoteHtml(a)}${memberOfHtml(a)}</div>
-          <div class="dci-gmatch" data-match="${a.key}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}</div>
-          ${worksLink}<div class="dci-ghead-r">${compact ? emBySegHtml(a) : ''}${joinUndoHtml(a)}${entrySkipHtml(a, allRows)}</div>
+          ${taskOpenHtml(a, 'link')}<div class="dci-gmatch" data-match="${a.key}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}</div>${taskCloseHtml(a, 'link')}
+          ${worksLink}<div class="dci-ghead-r">${compact ? emBySegHtml(a) : ''}${joinUndoHtml(a)}${entryConfirmHtml(a)}${entrySkipHtml(a, allRows)}</div>
         </div>
         ${a.pageOf ? pageOfHtml(a) : ''}
         ${a.artl ? artlNoteHtml(a) : ''}
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
         ${ruleOn('S709') && a.fnLineup ? fnLineupHtml(a) : ''}
-        ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? uncrHtml(a) : ''}
+        ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? `${taskOpenHtml(a, 'uncr')}${uncrHtml(a)}${taskCloseHtml(a, 'uncr')}` : ''}
         ${S.rows.some((r) => r.artistKey === a.key && r.edAsk) ? editionHtml(a) : ''}
         ${ruleOn('S200') ? rmxHtml(a) : ''}
         ${a.company || a.other ? '' : instsBarHtml(a)}
@@ -50116,6 +50226,7 @@
     section.querySelectorAll('.dci-etc-wait').forEach((x) => x.remove());
     if (tag) tag.outerHTML = kindTagHtml(a);
     section.querySelector(`[data-match="${a.key}"]`).innerHTML = `${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}`;
+    taskSync(section, a); // [Z-ENTRYHEADLOOK] (3.288.0, S753)
     const spell = section.querySelector(`[data-spell="${a.key}"]`);
     if (spell) spell.innerHTML = spellHtml(a);
     // [Z-CP] (3.40.7) ⧉ only while no MusicBrainz entry is chosen
@@ -55369,9 +55480,12 @@
     const scope = !promo && !confl && off.every((r) => r.scopeAsk) ? off[0].scopeAsk : '';
     const promoAll = promo && S.rows.filter((r) => uncrPending(r) && r.promoAsk && !r.entrySkip).length > 1;
     const short = (x) => (x.length > 90 ? `${x.slice(0, 88)}…` : x);
-    return `<div class="dci-note dci-uncr${pkg ? ' dci-uncr-pkg' : ''}" data-el="uncr"${pkg ? ' data-pkg="1"' : ''}${promo ? ' data-promo="1"' : ''}><span${promo ? ` title="${esc(promo)}"` : ''}>${esc(promo ? tr('promo.ask', { line: short(promo.replace(/^[-–•*]\s+/, '')) }) : confl ? tr('conflict.ask', { list: confl }) : scope ? tr('partScope.ask', { text: scope }) : co ? tr('personCo.ask', { name: co }) : pkg ? tr('pkg.ask', { name: pkg }) : tr(all ? 'uncr.all' : 'uncr.some', { src: sourceLabel(entrySource(a)) }))}</span>${promoAll
+    // ([Z-ENTRYHEADLOOK] 3.288.0, S753) below its question "Take “role”?": the reason alone, not the question a second time
+    const why = (x) => (!scope && entryTasks(a).some((t) => t.kind === 'uncr') ? x.replace(/([.!»”“"])\s+[^.!]*\?\s*$/, '$1') : x);
+    return `<div class="dci-note dci-uncr${pkg ? ' dci-uncr-pkg' : ''}" data-el="uncr"${pkg ? ' data-pkg="1"' : ''}${promo ? ' data-promo="1"' : ''}><span${promo ? ` title="${esc(promo)}"` : ''}>${esc(why(promo ? tr('promo.ask', { line: short(promo.replace(/^[-–•*]\s+/, '')) }) : confl ? tr('conflict.ask', { list: confl }) : scope ? tr('partScope.ask', { text: scope }) : co ? tr('personCo.ask', { name: co }) : pkg ? tr('pkg.ask', { name: pkg }) : tr(all ? 'uncr.all' : 'uncr.some', { src: sourceLabel(entrySource(a)) })))}</span>${promoAll
       ? ` <button type="button" class="dci-textbtn" data-act="promo-all" title="${esc(tr('promo.takeAllTitle'))}">${esc(tr('promo.takeAll'))}</button>` : ''}${all
-      ? ` <button type="button" class="dci-small" data-act="uncr-take" data-rows="${esc(off.map((r) => r.id).join(','))}">${esc(tr('uncr.take'))}</button>` : per}${many
+      ? ` <button type="button" class="dci-small" data-act="uncr-take" data-rows="${esc(off.map((r) => r.id).join(','))}">${esc(tr('uncr.take'))}</button>` : per}${ruleOn('S753')
+      ? ` <button type="button" class="dci-textbtn" data-act="uncr-leave" data-rows="${esc(off.map((r) => r.id).join(','))}" title="${esc(tr('uncr.leaveTitle'))}">${esc(tr('uncr.leave'))}</button>` : ''}${many
       ? ` <button type="button" class="dci-textbtn" data-act="uncr-all" title="${esc(tr('uncr.allTitle'))}">${esc(tr('uncr.takeAll'))}</button>` : ''}</div>`;
   }
   /**
@@ -65518,6 +65632,29 @@
         }
         break;
       }
+      // [Z-ENTRYHEADLOOK] (3.288.0, S753) "Leave it out": the rows stay on Skip, the question is answered
+      case 'uncr-leave': {
+        const ids = new Set(String(btn.dataset.rows || '').split(','));
+        const rows = S.rows.filter((r) => uncrPending(r) && ids.has(String(r.id)));
+        uncrLeave(rows);
+        entryYellMemo = null;
+        renderGroups();
+        refresh();
+        break;
+      }
+      // [Z-ENTRYHEADLOOK] (3.288.0, S753) "Confirm all n as proposed": every suggestion of the entry that can be confirmed
+      case 'entry-confirm': {
+        const a = S.artists.get(btn.dataset.key);
+        const items = a ? entryConfirmable(a) : [];
+        items.filter((it) => it.kind === 'uncr').forEach(() => uncrLeave(S.rows.filter((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk), true));
+        S.yellList = null;
+        items.filter((it) => it.ok).forEach((it) => yellAnswer(it.key, 'ok'));
+        entryYellMemo = null;
+        if (items.length) log('info', 'entryConfirm', { name: a.mbName || a.name, n: items.length });
+        renderGroups();
+        refresh();
+        break;
+      }
       case 'uncr-take':
       case 'promo-all': // [Z-BCEDITION] (3.187.0, S320) every credit only a description names
       case 'uncr-all': {
@@ -68483,6 +68620,13 @@
       yellPaint();
       return;
     }
+    if (f === 'entry-confirm') { // [Z-ENTRYHEADLOOK] (3.288.0, S753)
+      S.entryConfirm = el.checked;
+      writeJson('localStorage', 'dci-entry-confirm', el.checked ? null : false);
+      log('info', 'settingValue', { what: tr('settings.entryConfirm'), value: tr(el.checked ? 'common.on' : 'common.off') });
+      renderGroups();
+      return;
+    }
     if (f === 'stage-open-must') { // [Z-MUSTGATE] (3.252.0, S653)
       S.stageOpenMust = el.checked;
       writeJson('localStorage', 'dci-stage-open-must', el.checked ? true : null);
@@ -70085,7 +70229,7 @@
     // ([Z-DGAUTH] 3.264.0, S696) "Read Discogs pages" – a setting of the profiles; the access never (not in localStorage)
     discogs: ['dci-sync-mode', 'dci-dg-status', 'dci-dg-hover', 'dci-dg-jump', 'dci-dg-release', 'dci-dg-artwork', 'dci-click-toggle', 'dci-keep-marks', 'dci-bc-hires', DG_PAGES_KEY],
     works: ['dci-aw-on', ...Object.values(AW_SETTINGS).map((d) => d.key), 'dci-role-codes', 'dci-wattr-long', 'dci-mx-skiprows', SUITE_NAMING_KEY, 'dci-work-dates', 'dci-magic-level', 'dci-magic-off'],
-    staging: [QF_KEY, 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', LIVE_COM_KEY, JOIN_KEY, EDIT_NOTE_KEY, 'dci-note-dup', 'dci-yell-one', 'dci-stage-open-must'],
+    staging: [QF_KEY, 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', LIVE_COM_KEY, JOIN_KEY, EDIT_NOTE_KEY, 'dci-note-dup', 'dci-yell-one', 'dci-stage-open-must', 'dci-entry-confirm'],
     dates: ['dci-dm-auto', DM_FOLD_KEY, 'dci-pools-keep', POOL_ONELINE_KEY, SIDE_RAIL_KEY, WORK_GROUPS_KEY, DROP_KEY],
     // [Z-BETAOFF] (3.115.0) no beta function at the moment: the tab greyed out
     beta: [], // [Z-QFBETA] (3.156.0) QF_KEY under "staging"
@@ -70128,6 +70272,7 @@
   S.noteDupWorks = readJson('localStorage', 'dci-note-dup', true) !== false;
   S.yellOne = readJson('localStorage', 'dci-yell-one', false) === true; // [Z-YELL] (3.110.0)
   S.stageOpenMust = readJson('localStorage', 'dci-stage-open-must', false) === true; // [Z-MUSTGATE] (3.252.0, S653)
+  S.entryConfirm = readJson('localStorage', 'dci-entry-confirm', true) !== false; // [Z-ENTRYHEADLOOK] (3.288.0, S753)
   S.sortOn = readJson('localStorage', 'dci-sort-on', true) !== false; // [Z-SORT] (3.112.0)
   S.mxHeads = readJson('localStorage', MX_HEADS_KEY, 'compact') === 'full' ? 'full' : 'compact'; // [W-COLHEAD] (3.165.0)
   S.chrome = chromeRead(); // [F-HEADCOUNT] (3.170.0)
@@ -72949,6 +73094,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         cb('data-f="yell-one"', S.yellOne, tr('settings.yellOne'), tr('settings.yellOneTitle'), { def: false, hint: tr('settings.yellOneHint') }),
         // [Z-MUSTGATE] (3.252.0, S653) Stage although questions (must) are open
         cb('data-f="stage-open-must"', S.stageOpenMust, tr('settings.stageOpenMust'), tr('settings.stageOpenMustTitle'), { def: false }),
+        // [Z-ENTRYHEADLOOK] (3.288.0, S753) "Confirm all n as proposed" at an entry with two suggestions or more
+        cb('data-f="entry-confirm"', S.entryConfirm, tr('settings.entryConfirm'), tr('settings.entryConfirmTitle'), { def: true }),
       ],
       dates: () => [
         cb('data-f="dm-auto"', S.dmAuto, tr('dm.auto'), tr('dm.autoTitle'), { def: false }),
@@ -74031,7 +74178,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     } else if (t === 'staging') {
       S.qfOn = false; // [Z-QFBETA] (3.156.0) from "Beta"
       renderLauncher();
-      Object.assign(S, { fillCredits: false, capOn: true, capLimit: 500, capRun: null, liveCom: false, joinAuto: true, editNoteMode: 'full', noteDupWorks: true, yellOne: false, stageOpenMust: false });
+      Object.assign(S, { fillCredits: false, capOn: true, capLimit: 500, capRun: null, liveCom: false, joinAuto: true, editNoteMode: 'full', noteDupWorks: true, yellOne: false, stageOpenMust: false, entryConfirm: true });
       // ([Z-SNW] 3.83.0, review) the edit note as the defaults write it (Full, works of the same title named)
       if (S.staged.size) writeEditNote();
       S.rows.forEach(updateHint);
@@ -74086,6 +74233,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-YELL] (3.110.0) one counter of what is open, not two
     'dci-yell-one',
     'dci-stage-open-must', // [Z-MUSTGATE] (3.252.0)
+    'dci-entry-confirm', // [Z-ENTRYHEADLOOK] (3.288.0)
     // [Z-SORT] (3.112.0) the choice of the order and whether it is offered
     'dci-sort-on', 'dci-sort',
     // [Z-INSTLCA] (3.113.0) the button ⑃ offered
@@ -74231,6 +74379,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     S.noteDupWorks = readJson('localStorage', 'dci-note-dup', true) !== false;
     S.yellOne = readJson('localStorage', 'dci-yell-one', false) === true;
     S.stageOpenMust = readJson('localStorage', 'dci-stage-open-must', false) === true;
+    S.entryConfirm = readJson('localStorage', 'dci-entry-confirm', true) !== false;
     S.sortOn = readJson('localStorage', 'dci-sort-on', true) !== false;
     S.instsCommonOn = true;
     S.mxHeads = readJson('localStorage', MX_HEADS_KEY, 'compact') === 'full' ? 'full' : 'compact';
@@ -78281,6 +78430,17 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       tr.dci-em-line.dci-em-mbonly > td { background: #fff8db; color: #6b4e00; font-style: italic; }
       .dci-dsup-tag { background: #fff1b8; border: 1px solid #e0c060; color: #6b4e00; border-radius: 8px; padding: 0 calc(var(--u, 1px) * 6); font-style: normal; }
       .dci-em-chip.dci-dsup-mark { box-shadow: 0 0 0 2px #e0b400; }
+      /* [Z-ENTRYHEADLOOK] (3.288.0, S753) the questions of an entry as a list: a number, the question, its answers below */
+      .dci-task { display: flex; align-items: flex-start; gap: calc(var(--u, 1px) * 10); flex: 1 1 100%; min-width: 0; padding: calc(var(--u, 1px) * 8) 0 calc(var(--u, 1px) * 2); border-top: 1px solid var(--line); }
+      .dci-ghead > .dci-task { order: 9; margin-top: calc(var(--u, 1px) * 4); }
+      .dci-task-n { flex: none; width: calc(var(--u, 1px) * 22); height: calc(var(--u, 1px) * 22); border-radius: 50%; font-size: calc(var(--u, 1px) * 12); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--sugg-line); background: var(--sugg-bg); color: var(--sugg-ink); }
+      .dci-task-must > .dci-task-n { border-color: #eb743b; background: #fde9df; color: #8a3410; }
+      .dci-task-b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 6); }
+      .dci-task-q { font-size: calc(var(--u, 1px) * 13.5); }
+      .dci-task .dci-gmatch { flex: 1 1 auto; }
+      .dci-task .dci-badge-bad { background: none; color: var(--muted); padding: 0; border-radius: 0; font-weight: 400; }
+      .dci-task .dci-note.dci-uncr { background: none; border: 0; padding: 0; color: inherit; }
+      .dci-gconfirm { margin-right: calc(var(--u, 1px) * 8); }
       .dci-uncr { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u, 1px) * 6); }
       /* [Z-UNCR2] (3.108.0) yellow, as everything that waits for a decision */
       .dci-note.dci-uncr { background: #fff8db; border: 1px solid #e8d48a; border-left: 4px solid #e0b400; border-radius: 3px; color: #4d3a00; padding: calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 8); }
