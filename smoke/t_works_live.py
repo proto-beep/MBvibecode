@@ -56,7 +56,7 @@ def case_livecom():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         a0 = pg.evaluate(LIST)
         offer0 = pg.evaluate("!!document.querySelector('[data-el=livecom] .dci-livecom-offer')")
         # (3.184.0, Z-LIVEMAY) the offer is a suggestion: yellow, and one of the open points of the footer
@@ -66,10 +66,10 @@ def case_livecom():
         sw = pg.locator('[data-el=settings] [data-set=live-comments]')
         off0 = sw.is_checked()
         sw.check()
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         stored = pg.evaluate("localStorage.getItem('dci-live-comments')")
         b0 = pg.evaluate(GROUPS), pg.evaluate(ALONE), pg.evaluate(HEAD)
-        pg.evaluate(EXPAND); pg.wait_for_timeout(200)
+        pg.evaluate(EXPAND); H.settle(pg, 200)
         b1 = pg.evaluate(LIST)
         print('A) vorher:', a0, '| Angebot:', offer0, '| Schalter an?', off0, '| gespeichert:', stored)
         print('B) Gruppen:', b0, '\n  ', b1)
@@ -85,15 +85,15 @@ def case_livecom():
           return g ? g.querySelector('tr.dci-row').dataset.row : null; })()""")
         pg.fill(f'tr[data-row="{rid}"] [data-f=credit]', 'Iridium')
         pg.locator(f'tr[data-row="{rid}"] [data-f=credit]').dispatch_event('change')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
-            pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(600)
+            pg.click('.dci-pools-toggle'); H.settle(pg, 200)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 600)
         c1 = pg.evaluate(LIST)
         pg.fill('tr[data-livecom] [data-f=livecom-text] >> nth=0', 'live, 2001: Iridium (by hand)')
         pg.locator('tr[data-livecom] [data-f=livecom-text] >> nth=0').dispatch_event('change')
         pg.locator('tr[data-livecom] [data-f=livecom-on] >> nth=1').uncheck()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c2 = pg.evaluate(LIST)
         print('C)', c1, '\n  ', c2)
         want = 'live, 2001‐03: Iridium, New York, NY, USA'
@@ -163,17 +163,17 @@ def case_livecomrun():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         rid = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(s => /Abbey Road Studios/.test(s.querySelector('.dci-gname').textContent));
           return g ? g.querySelector('tr.dci-row').dataset.row : null; })()""")
         pg.fill(f'tr[data-row="{rid}"] [data-f=credit]', 'Iridium')
         pg.locator(f'tr[data-row="{rid}"] [data-f=credit]').dispatch_event('change')
         if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
-            pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(600)
+            pg.click('.dci-pools-toggle'); H.settle(pg, 200)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 600)
         H.stage_click(pg, least=3000)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         job = pg.evaluate(JOB)
         print('A) Auftrag:', job and [(x['pos'], x['comment'], x['place']) for x in job['items']], '| Notiz endet:', job and repr(job['note'][-90:]), '| gesendet:', len(H.EDITS_POSTED))
         want = 'live, 2001‐03: Iridium, New York, NY, USA'
@@ -186,7 +186,7 @@ def case_livecomrun():
           btn.textContent = 'Enter edit'; btn.id = 'test-enter-edit'; f.appendChild(btn); })()""")
         # (the button is below the dashboard: clicked as the page would be)
         pg.evaluate("document.getElementById('test-enter-edit').click()")
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         posted = list(H.EDITS_POSTED)
         logs = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => [li.className, li.textContent.replace(/\\s+/g, ' ').trim()]).filter(x => /live recording|credit of|comment/i.test(x[1]))")
         notice = pg.evaluate("(() => { const n = document.getElementById('dci-livecom-notice'); return n ? n.textContent.replace(/\\s+/g, ' ').trim() : null; })()")
@@ -194,7 +194,7 @@ def case_livecomrun():
         print('   Gruppen:', groups)
         job2 = pg.evaluate(JOB)
         pg.evaluate("document.getElementById('test-enter-edit').click()")
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         print('B) gesendet:', posted, '\n   Protokoll:', logs, '\n   Kasten:', notice, '| erledigt:', bool(job2 and job2.get('done')), '| danach:', len(H.EDITS_POSTED))
         new = 'live, 2001‐03: The Iridium, New York, NY, USA'
         ok_b = len(posted) == 1 and [(e['edit_type'], e['to_edit'], e['comment']) for e in posted[0]['edits']] == [(72, H.REC[1], new), (72, H.REC[2], new)] \
@@ -212,7 +212,7 @@ def case_livecomrun():
         rp, errs2 = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{H.REL}')
         rp.evaluate("(job) => { job.armedAt = Date.now(); localStorage.setItem('dci-live-job:%s', JSON.stringify(job)); }" % H.REL, armed)
         rp.reload()
-        rp.wait_for_timeout(2500)
+        H.settle(rp, 2500)
         posted3 = H.EDITS_POSTED[1:]
         notice3 = rp.evaluate("(() => { const n = document.getElementById('dci-livecom-notice'); return n ? [...n.querySelectorAll('.dci-livecom-line')].map(d => [d.className, d.textContent]) : null; })()")
         logged = rp.evaluate("JSON.parse(sessionStorage.getItem('dci-log:%s') || '[]').map(e => [e.level, e.key])" % H.REL)
@@ -279,7 +279,7 @@ def case_livepost3277():
                            and job.get('sent') and not job.get('done') and ka == [True] and len(H.EDITS_POSTED) == 1)
             # B) loaded again within the minute
             rp.reload()
-            rp.wait_for_timeout(1500)
+            H.settle(rp, 1500)
             print('B)', len(H.EDITS_POSTED), rp.evaluate(NOTICE))
             results.append(len(H.EDITS_POSTED) == 1 and rp.evaluate(NOTICE) is None)
             # C) a later visit: MusicBrainz has the comment
@@ -313,7 +313,7 @@ def case_livepost3277():
             rp.evaluate(ARM, armed)
             rp.reload()
             H.wait_for(rp, "(window.__ka || []).length === 1", 20)
-            rp.wait_for_timeout(1200)
+            H.settle(rp, 1200)
             d0, ka = rp.evaluate(NOTICE), rp.evaluate('window.__ka')
             H.EDIT_HOLD[0].fulfill(status=200, body='{"edits": []}', content_type='application/json')
             H.wait_for(rp, f"({NOTICE}) !== null", 20)
@@ -374,7 +374,7 @@ def case_liveoffer():
     def stage(pg):
         H.stage_click(pg, least=3000)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
 
     results = []
     with sync_playwright() as p:
@@ -384,21 +384,21 @@ def case_liveoffer():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         a_offer, a_list = pg.evaluate(OFFER), pg.evaluate(LIST)
         print('A) Angebot:', a_offer, '| Liste:', a_list)
         ok_a = bool(a_offer) and a_offer[0] == f'Tracks 2–4 are live recordings. Propose disambiguation comments for them (“{base}”)?' \
             and a_offer[1] == 'Asked for each release while the setting is off' and a_offer[2] == ['✓ Propose comments', '✕ Not for this release'] \
             and a_list == []
         # B) ✓
-        pg.click('[data-act=livecom-yes]'); pg.wait_for_timeout(500)
-        pg.evaluate(EXPAND); pg.wait_for_timeout(200)
+        pg.click('[data-act=livecom-yes]'); H.settle(pg, 500)
+        pg.evaluate(EXPAND); H.settle(pg, 200)
         b_list, b_offer = pg.evaluate(LIST), pg.evaluate(OFFER)
         stored = pg.evaluate("localStorage.getItem('dci-live-comments')")
         H.open_settings(pg, 'staging')
         sw_on = pg.locator('[data-el=settings] [data-set=live-comments]').is_checked()
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b_logs = pg.evaluate(LOGS)
         stage(pg)
         job = pg.evaluate(JOB)
@@ -411,9 +411,9 @@ def case_liveoffer():
         pg.reload(); pg.add_script_tag(content=H.MAIN)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         c_offer = pg.evaluate(OFFER)
-        pg.click('[data-act=livecom-no]'); pg.wait_for_timeout(500)
+        pg.click('[data-act=livecom-no]'); H.settle(pg, 500)
         c_offer2, c_list, c_logs, c_job = pg.evaluate(OFFER), pg.evaluate(LIST), pg.evaluate(LOGS), pg.evaluate(JOB)
         print('C) Angebot wieder:', bool(c_offer), '| nach ✕:', c_offer2, c_list, '\n   Protokoll:', c_logs, '| Auftrag:', c_job)
         # ([3.278.0] S724: one quiet line stays, with the way back)
@@ -426,12 +426,12 @@ def case_liveoffer():
         # D) back, and off again from the list's heading
         OFF = "(() => { const o = document.querySelector('[data-el=livecom]:not([hidden]) .dci-livecom-off'); return o ? o.textContent.replace(/\\s+/g, ' ').trim() : null; })()"
         NO = "!!document.querySelector('[data-el=livecom]:not([hidden]) .dci-livecom-headrow [data-act=livecom-no]')"
-        pg.click('[data-el=livecom] .dci-livecom-off [data-act=livecom-yes]'); pg.wait_for_timeout(500)
-        pg.evaluate(EXPAND); pg.wait_for_timeout(200)
+        pg.click('[data-el=livecom] .dci-livecom-off [data-act=livecom-yes]'); H.settle(pg, 500)
+        pg.evaluate(EXPAND); H.settle(pg, 200)
         d_list, d_no = pg.evaluate(LIST), pg.evaluate(NO)
         stage(pg)
         d_job = pg.evaluate(JOB)
-        pg.evaluate("document.querySelector('[data-el=livecom] .dci-livecom-headrow [data-act=livecom-no]').click()"); pg.wait_for_timeout(500)
+        pg.evaluate("document.querySelector('[data-el=livecom] .dci-livecom-headrow [data-act=livecom-no]').click()"); H.settle(pg, 500)
         d_off, d_list2, d_job2 = pg.evaluate(OFF), pg.evaluate(LIST), pg.evaluate(JOB)
         print('D) Liste wieder:', d_list and len(d_list), d_no, bool(d_job), '| nach ✕:', d_off, d_list2, d_job2)
         ok_d = bool(d_list) and len(d_list) == 3 and d_no and bool(d_job) and d_off == 'Live comments: not for this release. ↺ Propose them after all' and d_list2 == [] and d_job2 is None
@@ -455,7 +455,7 @@ def case_liveoffer():
             has = pg.evaluate(NO)
             line = None
             if has:
-                pg.evaluate("document.querySelector('[data-el=livecom] .dci-livecom-headrow [data-act=livecom-no]').click()"); pg.wait_for_timeout(500)
+                pg.evaluate("document.querySelector('[data-el=livecom] .dci-livecom-headrow [data-act=livecom-no]').click()"); H.settle(pg, 500)
                 line = pg.evaluate(OFF)
             print('D) Einstellung an, aus:', off, '| Knopf:', has, '| Zeile:', line, errs)
             results.append((has and bool(line) if not off else not has) and not errs)
@@ -499,22 +499,22 @@ def case_livegroup():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         a = pg.evaluate(OFFER)
         print('A) Angebot:', a)
         # [3.38.13] (F-2) in the order of the positions (until 3.38.12 "CD 2, track 1.2")
         ok_a = a == 'Live recordings: track 1.2, CD 2. Propose disambiguation comments for them (“live: Abbey Road Studios”)?'
         # B)
-        pg.click('[data-act=livecom-yes]'); pg.wait_for_timeout(500)
+        pg.click('[data-act=livecom-yes]'); H.settle(pg, 500)
         g0 = pg.evaluate(GROUPS)
-        pg.click('[data-el=livecom] [data-act=livecom-group]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=livecom] [data-act=livecom-group]'); H.settle(pg, 200)
         s0 = pg.evaluate(SUBS)
         pg.fill('tr[data-livecom-group] [data-f=livecom-text]', 'live (all three)')
         pg.press('tr[data-livecom-group] [data-f=livecom-text]', 'Tab')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         s1 = pg.evaluate(SUBS)
         pg.locator('tr[data-livecom-group] [data-f=livecom-on]').uncheck()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         s2, g2 = pg.evaluate(SUBS), pg.evaluate(GROUPS)
         print('B) Gruppe:', g0, '\n   ▸:', s0, '\n   Text:', s1, '\n   aus:', g2, s2)
         ok_b = len(g0) == 1 and g0[0][0] == '1.2, CD 2' and g0[0][1] == '▸ 3 tracks' and g0[0][3] is True and [x[0] for x in s0] == ['1.2', '2.1', '2.2'] \
@@ -522,7 +522,7 @@ def case_livegroup():
             and len(g2) == 1 and g2[0][3] is False and all(x[2] is False for x in s2)
         # C) the heading
         c1 = pg.evaluate(BOX)
-        pg.click('[data-el=livecom] .dci-livecom-head'); pg.wait_for_timeout(300)
+        pg.click('[data-el=livecom] .dci-livecom-head'); H.settle(pg, 300)
         c2 = pg.evaluate(BOX)
         print('C) offen:', c1, '\n   zu:', c2)
         ok_c = bool(c1 and c2) and c1['last'] and c1['head'].startswith('▾ Live disambiguation comments: 0 of 3') and abs(c1['h'][2] - c1['box'][2]) <= 12 \
@@ -565,20 +565,20 @@ def case_liveall():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(2500)
-        pg.click('[data-act=livecom-yes]'); pg.wait_for_timeout(500)
+        H.settle(pg, 2500)
+        pg.click('[data-act=livecom-yes]'); H.settle(pg, 500)
         a0 = pg.evaluate(ALL)
         print('A)', a0)
         results.append(a0 == [True, False, 'All', 'All live disambiguation comments', 3])
-        pg.click('[data-el=livecom] [data-act=livecom-group]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=livecom] [data-act=livecom-group]'); H.settle(pg, 200)
         pg.locator('tr.dci-livecom-sub [data-f=livecom-on] >> nth=1').evaluate('x => x.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b0 = [pg.evaluate(ALL), pg.evaluate(HEAD)]
         print('B)', b0)
         results.append(b0[0] is not None and b0[0][:2] == [False, True] and b0[1].startswith('▾ Live disambiguation comments: 2 of 3'))
-        pg.click('[data-el=livecom] thead [data-f=livecom-on]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=livecom] thead [data-f=livecom-on]'); H.settle(pg, 300)
         c0 = [pg.evaluate(ALL), pg.evaluate(HEAD), pg.evaluate(ONS)]
-        pg.click('[data-el=livecom] thead [data-f=livecom-on]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=livecom] thead [data-f=livecom-on]'); H.settle(pg, 300)
         c1 = [pg.evaluate(ALL), pg.evaluate(HEAD), pg.evaluate(ONS)]
         print('C) an:', c0, '\n   aus:', c1)
         results.append(c0[0][:2] == [True, False] and c0[1].startswith('▾ Live disambiguation comments: 3 of 3') and all(c0[2])
@@ -628,11 +628,11 @@ def case_livedate():
             pg.evaluate(f"localStorage.setItem('dci-rules-off', JSON.stringify({['S089'] if off else []}))")
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(2500)
+            H.settle(pg, 2500)
             pool = pg.evaluate("[...document.querySelectorAll('[data-el=dates] .dci-pchip-date, .dci-pchip-date')].map(c => __chipText(c).replace(/\\s+/g, ' ').trim())")
             lst = pg.evaluate(LIST)
             if pg.evaluate("!!document.querySelector('[data-act=livecom-yes]')"):
-                pg.click('[data-act=livecom-yes]'); pg.wait_for_timeout(500)
+                pg.click('[data-act=livecom-yes]'); H.settle(pg, 500)
             hint = pg.evaluate("(() => { const el = document.querySelector('[data-el=livecom]'); return el ? el.textContent.includes('date of the concert (2018-02-22)') : null; })()")
             print('   Hinweis:', hint)
             b.close()
@@ -704,14 +704,14 @@ def case_live3108():
     def stage(pg):
         H.stage_click(pg, least=3000)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
 
     def opened(ctx):
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         return pg, errs
 
     results, errs_all = [], []
@@ -723,7 +723,7 @@ def case_live3108():
         offer = pg.locator('[data-act=livecom-yes]').count()
         stage(pg)
         a0 = pg.evaluate(JOB)
-        pg.click('[data-act=livecom-yes]'); pg.wait_for_timeout(600)
+        pg.click('[data-act=livecom-yes]'); H.settle(pg, 600)
         a1 = pg.evaluate(ITEMS)
         print('A) Angebot:', offer, '| nach Staging:', a0, '| nach ✓:', a1)
         ok_a = offer == 1 and a0 is None and a1 == ['2', '3']
@@ -733,17 +733,17 @@ def case_live3108():
         ctx = H.new_context(b)
         ctx.add_init_script("try { localStorage.setItem('dci-live-comments', 'true'); } catch (e) {}")
         pg, errs = opened(ctx)
-        n_off = pg.evaluate(TICK, False); pg.wait_for_timeout(300)
-        n_on = pg.evaluate(TICK, True); pg.wait_for_timeout(300)
+        n_off = pg.evaluate(TICK, False); H.settle(pg, 300)
+        n_on = pg.evaluate(TICK, True); H.settle(pg, 300)
         b0 = pg.evaluate(JOB)
-        pg.evaluate(TICK, False); pg.wait_for_timeout(300)
+        pg.evaluate(TICK, False); H.settle(pg, 300)
         stage(pg)
         b1 = pg.evaluate(JOB)
         saved0 = pg.evaluate(SAVED)
-        pg.evaluate(TICK, True); pg.wait_for_timeout(600)
+        pg.evaluate(TICK, True); H.settle(pg, 600)
         b2 = pg.evaluate(ITEMS)
         saved1 = pg.evaluate(SAVED)
-        pg.evaluate(TICK, False); pg.wait_for_timeout(600)
+        pg.evaluate(TICK, False); H.settle(pg, 600)
         b3 = pg.evaluate(JOB)
         print('B) aus/an:', n_off, n_on, '| vor Staging:', b0, '| nach Staging:', b1, '| angehakt:', b2, '| Protokoll:', saved0, saved1, '| wieder aus:', b3)
         ok_b = n_off >= 1 and n_on >= 1 and b0 is None and b1 is None and b2 == ['2', '3'] and saved1 == saved0 + 1 and b3 is None
@@ -755,7 +755,7 @@ def case_live3108():
         stage(pg)
         c0 = pg.evaluate(JOB)
         H.open_settings(pg, 'staging')
-        pg.locator('[data-el=settings] [data-set=live-comments]').check(); pg.wait_for_timeout(800)
+        pg.locator('[data-el=settings] [data-set=live-comments]').check(); H.settle(pg, 800)
         c1 = pg.evaluate(ITEMS)
         print('C) nach Staging:', c0, '| Einstellung an:', c1)
         ok_c = c0 is None and c1 == ['2', '3']

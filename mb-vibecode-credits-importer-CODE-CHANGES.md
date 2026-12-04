@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.281.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.282.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,12 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.282.0 · 2026-12-04
+
+- Tests only. `X.wait_for_timeout(n)` → `H.settle(X, n)` in `t_ui_head.py`, `t_ui_overlap.py`, `t_ui_settings.py`, `t_ui_view.py`, `t_works_cover.py`, `t_works_live.py`, `t_works_matrix.py`, `t_works_more.py`.
+- Kept fixed: `t_ui_settings.py` `stats`, `statstime`, `tips3260`; `t_ui_head.py` `copyname`; `t_works_more.py` `awstop3218`, `arrboth3256`, `suitegate3191`.
+- Measured: the full run 9,179 s → 8,496 s; the whole conversion ran as one full run, each of the three versions reran its own files.
 
 ## Import 3.281.0 · 2026-12-04
 

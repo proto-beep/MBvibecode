@@ -33,11 +33,11 @@ def case_settabs():
         # A)
         gear = '.dci-head [data-act=settings-open]'
         pg.click(gear)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         t1 = pg.evaluate(TABS)
         a = [pg.evaluate(f"!{SET}.hidden"), pg.evaluate(f"{SET}.querySelectorAll('[data-act=settings-open]').length"), pg.locator(gear).get_attribute('aria-expanded')]
         pg.click(gear)
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         a.append(pg.evaluate(f"{SET}.hidden"))
         print('A) Tabs:', [(t, s) for t, s, _ in t1], '| offen, Schließen innen, aria, wieder zu:', a)
         # ([Z-CONN2] 3.108.0) "ⓘ MusicBrainz" after "ⓘ Connections"; ([Z-SETTABS2] 3.137.0) "Beta" last, "Developer" only in developer mode
@@ -45,23 +45,23 @@ def case_settabs():
                        and [t for t, s, _ in t1 if s == 'true'] == ['general'] and a == [True, 0, 'true', True])
         # B) keys
         pg.click(gear)
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.focus('[data-el=settings] .dci-set-tab[data-topic=general]')
         pg.keyboard.press('ArrowDown')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         k1 = [(t, f) for t, s, f in pg.evaluate(TABS) if s == 'true']
         pg.keyboard.press('End')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         k2 = [(t, f) for t, s, f in pg.evaluate(TABS) if s == 'true']
         pg.keyboard.press('Home')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         k3 = [(t, f) for t, s, f in pg.evaluate(TABS) if s == 'true']
         print('B) ↓:', k1, '| Ende:', k2, '| Pos1:', k3)
         results.append(k1 == [('profiles', True)] and  # ([Z-QSP] 3.75.0) Profiles after General
                        k2 == [('musicbrainz', True)] and k3 == [('general', True)])  # ([Z-SETTABS2] 3.137.0) the last that can be chosen ([Z-QUICKFILL] 3.150.0: Beta again; [Z-QFBETA] 3.156.0: greyed again)
         # C) remembered
         pg.click('[data-el=settings] .dci-set-tab[data-topic=texts]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         c1 = [pg.evaluate("localStorage.getItem('dci-settings-tab')"), pg.evaluate(f"!!{SET}.querySelector('.dci-set-pane [data-set=weblinks-show]')"),
               pg.evaluate(f"!!{SET}.querySelector('.dci-set-pane [data-act=rules]')")]
         pg.reload()
@@ -69,14 +69,14 @@ def case_settabs():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         pg.click(gear)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c2 = [t for t, s, _ in pg.evaluate(TABS) if s == 'true']
         print('C) gespeichert, Links-Einstellung, Regeln-Knopf:', c1, '| nach Neuladen gewählt:', c2)
         results.append(c1 == ['"texts"', True, True] and c2 == ['texts'])
         pg.click(gear)
         # D) the connections ([3.36.5] the ⓘ in the head is gone, collected item 147c: ⚙ → ⓘ Connections)
         H.open_settings(pg, 'connections')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d1 = pg.evaluate(f"""(() => {{ const rows = [...{SET}.querySelectorAll('.dci-conn tbody tr[data-conn]')];
       const h = rows.find(r => r.dataset.conn === 'X005');
       return [rows.length, h ? [...h.cells].map(c => c.textContent.trim().slice(0, 40)) : null, h ? h.querySelector('a').href : '',
@@ -89,11 +89,11 @@ def case_settabs():
         # E) reset all, in the settings
         pg.click('[data-el=settings] .dci-set-tab[data-topic=works]')
         pg.click('[data-el=settings] [data-act=reset-open]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         e1 = [pg.evaluate(f"!!{SET}.querySelector('.dci-set-pane [data-el=reset] [data-act=reset-do]')"),
               [t for t, s, _ in pg.evaluate(TABS) if s == 'true'], pg.evaluate("document.activeElement.dataset.act")]
         pg.click('[data-el=settings] [data-act=reset-cancel]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         e2 = [pg.evaluate(f"!!{SET}.querySelector('[data-el=reset]')"), [t for t, s, _ in pg.evaluate(TABS) if s == 'true'],
               pg.evaluate("document.querySelectorAll('.dci-head [data-act=reset-open]').length")]
         print('E) Frage in den Einstellungen, gewählt, Fokus:', e1, '| nach Abbrechen:', e2)
@@ -102,18 +102,18 @@ def case_settabs():
         tops = f"[...{SET}.querySelectorAll('.dci-set-tab')].slice(0, 2).map(b => Math.round(b.getBoundingClientRect().top))"
         wide = pg.evaluate(tops)
         pg.evaluate("(() => { const p = document.querySelector('#dci-overlay .dci-panel'); p.style.width = '470px'; })()")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         narrow = pg.evaluate(tops)
         print('F) breit (oben):', wide, '| schmal:', narrow)
         results.append(wide[0] != wide[1] and narrow[0] == narrow[1])
         # G) [3.27.2] the heading "Settings" folds them in (item 57)
         if pg.evaluate(f"{SET}.hidden"):
             pg.click(gear)
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         title = pg.locator('[data-el=settings] .dci-set-title')
         g1 = [title.inner_text(), title.get_attribute('title'), pg.evaluate("getComputedStyle(document.querySelector('[data-el=settings] .dci-set-title')).textDecorationLine")]
         title.click()
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         g2 = [pg.evaluate(f"{SET}.hidden"), pg.locator(gear).get_attribute('aria-expanded'), pg.evaluate("document.activeElement.dataset.act")]
         print('G) Überschrift:', g1, '| danach zu, aria, Fokus:', g2)
         results.append(g1 == ['Settings', 'Fold the settings in (as ⚙ does)', 'none'] and g2 == [True, 'false', 'settings-open'])
@@ -163,8 +163,8 @@ def case_compsettings3201():
             print('A)', a)
             results.append(a[0].startswith('The Script Companion has not been seen') and a[1] == 'mb-vibecode-credits-importer-companion.user.js' and a[2] == 0 and not a[3])
             pg.evaluate("localStorage.setItem('dci-companion-seen', JSON.stringify({ version: '1.23.0', at: Date.now() }))")
-            pg.click('[data-el=settings] .dci-set-tab[data-topic=general]'); pg.wait_for_timeout(150)
-            pg.click('[data-el=settings] .dci-set-tab[data-topic=discogs]'); pg.wait_for_timeout(150)
+            pg.click('[data-el=settings] .dci-set-tab[data-topic=general]'); H.settle(pg, 150)
+            pg.click('[data-el=settings] .dci-set-tab[data-topic=discogs]'); H.settle(pg, 150)
             bb = pg.evaluate(PANE)
             print('B)', bb)
             results.append(bb[0] == '' and bb[2] >= 3 and bb[3] and bb[4])
@@ -202,9 +202,9 @@ def case_settings():
     def open_set(pg, topic=None):
         """[3.25.0] the settings open, the tab of a topic chosen (one at a time)."""
         if pg.evaluate(f"{SET}.hidden"):
-            pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 300)
         if topic and pg.locator(f'[data-act=settings-topic][data-topic={topic}]').get_attribute('aria-selected') != 'true':
-            pg.locator(f'[data-act=settings-topic][data-topic={topic}]').evaluate('b => b.click()'); pg.wait_for_timeout(200)
+            pg.locator(f'[data-act=settings-topic][data-topic={topic}]').evaluate('b => b.click()'); H.settle(pg, 200)
 
 
     def load(pg, wait_compare=True):
@@ -215,7 +215,7 @@ def case_settings():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.filter(x => x.includes('{word}')).length > {n}", 90)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
 
 
     def offered(pg):
@@ -233,7 +233,7 @@ def case_settings():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         # A) the menu
         open_set(pg)
         topics = pg.evaluate(f"[...{SET}.querySelectorAll('[data-act=settings-topic]')].map(b => [b.dataset.topic, b.getAttribute('aria-selected')])")
@@ -246,24 +246,24 @@ def case_settings():
                        and vals == [True, '4000', '10', '900', '7', '= 40 requests, about 44 s per artist'])
         # B) shared switches
         open_set(pg, 'dates')
-        pg.locator('[data-el=settings] [data-f=dm-auto]').check(); pg.wait_for_timeout(400)
+        pg.locator('[data-el=settings] [data-f=dm-auto]').check(); H.settle(pg, 400)
         below = pg.evaluate("[...document.querySelectorAll('[data-f=dm-auto]')].filter(x => !x.closest('[data-el=settings]')).map(x => x.checked)")
         stored = pg.evaluate("localStorage.getItem('dci-dm-auto')")
         open_set(pg, 'staging')
-        pg.locator('footer [data-f=fill-credits]').evaluate('x => x.click()'); pg.wait_for_timeout(400)
+        pg.locator('footer [data-f=fill-credits]').evaluate('x => x.click()'); H.settle(pg, 400)
         menu_fill = pg.evaluate(f"{SET}.querySelector('[data-f=fill-credits]').checked")
         print('B) „automatisch anwenden“ unter der Matrix:', below, '| gespeichert:', stored, '| „Rollen-Credits“ im Menü nach Klick unten:', menu_fill)
         results.append(below == [True] and stored == 'true' and menu_fill is True)
         # C) a value, steps, a topic's reset
         open_set(pg, 'works')
         f = pg.locator('[data-el=settings] [data-set=awMax]')
-        f.fill('2000'); f.press('Enter'); pg.wait_for_timeout(300)
+        f.fill('2000'); f.press('Enter'); H.settle(pg, 300)
         v1 = [pg.evaluate("localStorage.getItem('dci-aw-max')"), pg.evaluate(f"{SET}.querySelector('[data-el=aw-cost]').textContent")]
         f = pg.locator('[data-el=settings] [data-set=awMax]')
-        f.fill('2050'); f.press('Enter'); pg.wait_for_timeout(300)
+        f.fill('2050'); f.press('Enter'); H.settle(pg, 300)
         v2 = pg.evaluate("localStorage.getItem('dci-aw-max')")
         DIALOGS.clear()
-        pg.locator('[data-el=settings] [data-act=settings-reset][data-topic=works]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+        pg.locator('[data-el=settings] [data-act=settings-reset][data-topic=works]').evaluate('b => b.click()'); H.settle(pg, 400)
         v3 = [pg.evaluate("localStorage.getItem('dci-aw-max')"), pg.evaluate(f"{SET}.querySelector('[data-set=awMax]').value")]
         asked = list(DIALOGS)
         print('C) 2000:', v1, '| 2050 →', v2, '| ↺ Werke:', asked, v3)
@@ -275,10 +275,10 @@ def case_settings():
         stored_log = [x for x in pg.evaluate(LOGS) if 'Test Band' in x and 'from the store' in x]
         hit = offered(pg)
         open_set(pg, 'works')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         count = pg.evaluate(f"({SET}.querySelector('[data-act=aw-clear]').parentElement.textContent || '').replace(/\\s+/g, ' ').trim()")
         DIALOGS.clear()
-        pg.locator('[data-el=settings] [data-act=aw-clear]').evaluate('b => b.click()'); pg.wait_for_timeout(600)
+        pg.locator('[data-el=settings] [data-act=aw-clear]').evaluate('b => b.click()'); H.settle(pg, 600)
         asked = list(DIALOGS)
         cleared = [x for x in pg.evaluate(LOGS) if 'Stored works cleared' in x]
         load(pg)
@@ -290,17 +290,17 @@ def case_settings():
                        and hit == [W4] and '7 artists stored' in count and asked and 'of 7 artists' in asked[0] and cleared == ['Stored works cleared (7 artists)'])
         # E) switched off
         open_set(pg, 'works')
-        pg.locator('[data-el=settings] [data-set=aw-on]').uncheck(); pg.wait_for_timeout(300)
+        pg.locator('[data-el=settings] [data-set=aw-on]').uncheck(); H.settle(pg, 300)
         off_stored = pg.evaluate("localStorage.getItem('dci-aw-on')")
         nb = len(H.BROWSES)
         load(pg, wait_compare=False)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         print('E) aus – gespeichert:', off_stored, '| neue Anfragen:', len(H.BROWSES) - nb, '| Treffer Track 4:', offered(pg))
         results.append(off_stored == 'false' and len(H.BROWSES) == nb and offered(pg) == [])
         # F) a button of the Discogs view in the menu
         open_set(pg, 'discogs')
         before = pg.evaluate("localStorage.getItem('dci-dg-hover')")
-        pg.locator('[data-el=settings] [data-dg-hover]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+        pg.locator('[data-el=settings] [data-dg-hover]').evaluate('b => b.click()'); H.settle(pg, 400)
         # ([Z-SETTABS2] 3.137.0) a switch in the menu (a checkbox)
         after = [pg.evaluate("localStorage.getItem('dci-dg-hover')"), pg.evaluate("[...document.querySelectorAll('[data-el=settings] [data-dg-hover]')].map(b => String(b.checked))")]
         print('F) Track-Hervorhebung:', before, '→', after)
@@ -355,10 +355,10 @@ def case_pressed():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         # A)
         H.open_settings(pg, 'general')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         a1 = pg.evaluate(BR, 'settings-open')
         print('A) ⚙:', a1)
         results.append(a1['expanded'] == 'true' and a1['bg'] == TINT and no_bridge(a1))
@@ -366,17 +366,17 @@ def case_pressed():
         b1 = {}
         for t in TOPICS:
             H.open_settings(pg, t)
-            pg.wait_for_timeout(150)
+            H.settle(pg, 150)
             b1[t] = pg.evaluate(TABS)
         pg.click('[data-act=zoom-out]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b2 = {}
         for t in ('discogs', 'staging', 'dates'):
             H.open_settings(pg, t)
-            pg.wait_for_timeout(150)
+            H.settle(pg, 150)
             b2[t] = pg.evaluate(TABS)
         pg.click('[data-act=zoom-in]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         print('B) Inhalt und Reiter (100 %):', b1, '\n   90 %:', b2)
         results.append(all(tab_ok(t) for t in list(b1.values()) + list(b2.values()))
                        # the list of the connections from the top, its tab in the middle; the first tab joins at the top; a short one lower
@@ -384,41 +384,41 @@ def case_pressed():
                        and b1['general']['joinedTop'] and not b1['discogs']['joinedTop'])
         # F) the switch "Entries" in the settings (Appearance)
         H.open_settings(pg, 'appearance')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         f1 = pg.evaluate(SEG, '[data-el=settings] [data-act=entries-view]')
         # C)
         pg.click('.dci-head [data-act=rules]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c1, c2 = pg.evaluate(BR, 'rules'), pg.evaluate(BR, 'settings-open')
         print('C) Regeln:', c1, '| ⚙:', c2)
         results.append(c1['expanded'] == 'true' and c1['bg'] == TINT and no_bridge(c1) and c2['expanded'] == 'false' and c2['bg'] == WHITE)
         # D) the log (shown when the dashboard opens), ⌨ and the symbols that only do something
         if pg.evaluate("document.getElementById('dci-log').hidden"):
             pg.click('.dci-head [data-act=log]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
         d1 = {x[0]: x[1:] for x in pg.evaluate(HEAD)}
         shown = pg.evaluate("!document.getElementById('dci-log').hidden")
         pg.click('.dci-head [data-act=log]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d2 = {x[0]: x[1:] for x in pg.evaluate(HEAD)}
         hidden = pg.evaluate("document.getElementById('dci-log').hidden")
         pg.click('.dci-head [data-act=keys-open]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d3 = {x[0]: x[1:] for x in pg.evaluate(HEAD)}
         pg.click('.dci-head [data-act=keys-open]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         print('D) Log an:', shown, d1.get('log'), '| zu:', hidden, d2.get('log'), '| ⌨:', d3.get('keys-open'), '| A−, A+, ⤢:', [d3.get(k) for k in ('zoom-out', 'zoom-in', 'window-reset')])
         results.append(shown and hidden and d1['log'] == ['true', TINT] and d2['log'] == ['false', WHITE] and d3['keys-open'] == ['true', TINT]
                        and all(d3[k][0] == '' for k in ('zoom-out', 'zoom-in', 'window-reset')) and 'connections-open' not in d3)
         # E)
         pg.click('.dci-head [data-act=rules]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e1, e2 = pg.evaluate(BR, 'rules'), pg.evaluate(BR, 'settings-open')
         print('E) zu:', [e1['expanded'], e2['expanded'], e1['bg']])
         results.append(e1['expanded'] == 'false' and e2['expanded'] == 'false' and e1['bg'] == WHITE)
         # F) "by event | by role" at an entry of the compact matrix
         pg.click('.dci-head [data-act=view-toggle]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         f2 = pg.evaluate(SEG, '.dci-em-by button')
         print('F) Entries:', f1, '| by event / by role:', f2)
         seg_ok = lambda f: len(f) == 2 and [x[1] for x in f].count('true') == 1 and all((x[2], x[3]) == ((PURPLE, WHITE) if x[1] == 'true' else (WHITE, 'rgb(38, 36, 48)')) for x in f)
@@ -445,12 +445,12 @@ def case_settingsscroll():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         if pg.evaluate("document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded')") != 'true':
             pg.click('.dci-pools-toggle')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
         H.open_settings(pg, 'connections')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         pg.evaluate("""(() => { window.__tr = []; window.__styles = 0; const body = document.querySelector('#dci-overlay [data-el=body]');
       body.addEventListener('scroll', () => window.__tr.push(Math.round(body.scrollTop)), { passive: true });
       new MutationObserver((ms) => { window.__styles += ms.length; }).observe(document.querySelector('.dci-set-pane'), { attributes: true, attributeFilter: ['style', 'class'] }); })()""")
@@ -458,14 +458,14 @@ def case_settingsscroll():
         pg.mouse.move(box['x'] + 50, box['y'] + 50)
         for _ in range(12):
             pg.mouse.wheel(0, 300)
-            pg.wait_for_timeout(50)
-        pg.wait_for_timeout(400)
+            H.settle(pg, 50)
+        H.settle(pg, 400)
         down = pg.evaluate("document.querySelector('#dci-overlay [data-el=body]').scrollTop")
         pg.evaluate("window.__tr = []")
         for _ in range(int(down / 15) + 20):
             pg.mouse.wheel(0, -15)
-            pg.wait_for_timeout(30)
-        pg.wait_for_timeout(500)
+            H.settle(pg, 30)
+        H.settle(pg, 500)
         tr = pg.evaluate("window.__tr")
         top = pg.evaluate("document.querySelector('#dci-overlay [data-el=body]').scrollTop")
         back = [(tr[i - 1], tr[i]) for i in range(1, len(tr)) if tr[i] > tr[i - 1]]
@@ -499,10 +499,10 @@ def case_ui305():
         reqs = []
         pg.on('request', lambda r: reqs.append(r.url))
         pg.wait_for_selector('#dci-open', timeout=20000)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         # A) settings only
         pg.locator('#dci-controls [data-nav-settings]').click()
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         a1 = pg.evaluate("""(() => { const o = document.getElementById('dci-overlay'); const tab = document.querySelector('.dci-set-tab[aria-selected=true]');
       return [!!o && !o.hidden, !document.querySelector('[data-el=settings]').hidden, tab ? [tab.dataset.topic, tab.textContent.trim()] : null,
         [...document.querySelectorAll('[data-el=msgs] .dci-msg')].map(m => [m.textContent.replace(/\\s+/g, ' ').trim().slice(0, 80), !!m.querySelector('[data-act=start-import]')]),
@@ -514,39 +514,39 @@ def case_ui305():
         # B) start the import from the message
         pg.click('[data-el=msgs] [data-act=start-import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         b1 = pg.evaluate("[[...document.querySelectorAll('[data-el=msgs] .dci-msg')].some(m => /has not started/.test(m.textContent)), document.querySelectorAll('section.dci-group').length]")
         print('B) nach „Start import“ – Hinweis noch da, Einträge:', b1)
         results.append(not b1[0] and b1[1] > 3)
         # C) tracks typed into a track group
         if pg.evaluate("document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded')") != 'true':
             pg.click('.dci-pools-toggle')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
         pg.click('[data-act=tg-new]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         TICKS = "[...document.querySelectorAll('.dci-track-form input[data-f=tg-track]')].filter(c => c.checked).map(c => Number(c.dataset.i) + 1)"
         f = pg.locator('.dci-track-form input[data-f=tg-text]')
         f.fill('1-2, 4')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         c1 = [pg.evaluate(TICKS), pg.evaluate("document.activeElement.dataset.f")]
         pg.locator('.dci-track-form input[data-f=tg-track][data-i="2"]').check()
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         c2 = [pg.evaluate(TICKS), f.input_value()]
         f.fill('9')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         c3 = [pg.evaluate(TICKS), pg.locator('.dci-track-form .dci-err').inner_text()]
         pg.click('[data-act=tg-save]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c4 = [pg.evaluate("!!document.querySelector('.dci-track-form')"), pg.locator('.dci-track-form .dci-err').inner_text()]
         f = pg.locator('.dci-track-form input[data-f=tg-text]')
         f.fill('2-3')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         f.press('Enter')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         pool = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-track-pool:{H.REL}') || '[]').map(g => [g.name, g.tracks])")
         gid = pg.evaluate("(document.querySelector('[data-act=tg-edit]') || {dataset: {}}).dataset.id")
         pg.click(f'[data-act=tg-edit][data-id="{gid}"]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c5 = pg.locator('.dci-track-form input[data-f=tg-text]').input_value()
         print('C) „1-2, 4“:', c1, '| Häkchen 3 dazu:', c2, '| „9“:', c3, '| Speichern mit „9“:', c4, '| „2-3“ gespeichert:', pool, '| bearbeiten:', c5)
         results.append(c1 == [[1, 2, 4], 'tg-text'] and c2 == [[1, 2, 3, 4], '1–4'] and c3[0] == [1, 2, 3, 4] and '9' in c3[1]
@@ -555,7 +555,7 @@ def case_ui305():
         pg.click('[data-act=tg-cancel]')
         H.open_settings(pg, 'general')
         pg.select_option('[data-el=settings] [data-f=lang]', 'de')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         de = pg.evaluate("document.querySelector('.dci-set-tab[data-topic=discogs]').textContent.trim()")
         print('   Deutsch:', de)
         results.append(de == 'Quellseiten')
@@ -589,16 +589,16 @@ def case_reset():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.open_settings(pg, 'general')  # [3.26.0] the language is only in the settings
-        pg.select_option('[data-f=lang]', 'de'); pg.wait_for_timeout(300)
+        pg.select_option('[data-f=lang]', 'de'); H.settle(pg, 300)
         pg.click('[data-act=zoom-in]'); pg.click('[data-act=zoom-in]')
-        pg.click('.dci-pools-toggle'); pg.wait_for_timeout(150)
+        pg.click('.dci-pools-toggle'); H.settle(pg, 150)
         keys = lambda: pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-') && !k.startsWith('dci-geom')).sort()")
         print('Vorher:', keys(), '| Titel:', pg.locator('#dci-title .dci-title-full').inner_text(), '| Zoom:', pg.locator('[data-el=zoom]').inner_text())
         # 1) settings and own rules, not the pools
-        H.open_reset(pg); pg.wait_for_timeout(150)
+        H.open_reset(pg); H.settle(pg, 150)
         print('1) Dialog:', re.sub(r'\s+', ' ', pg.locator('[data-el=reset]').inner_text())[:260])
         pg.check('[data-f=reset-rules]')
-        pg.click('[data-act=reset-do]'); pg.wait_for_timeout(2500)
+        pg.click('[data-act=reset-do]'); H.settle(pg, 2500)
         after = keys()
         art = dg.evaluate("[localStorage.getItem('dci-art-pos'), localStorage.getItem('dci-art-collapsed')]")
         print('   Nachher:', after)
@@ -615,9 +615,9 @@ def case_reset():
             and pg.locator('#dci-title .dci-title-full').inner_text() == 'Credits Importer' and pg.locator('[data-el=zoom]').inner_text() == '100 %' \
             and art == [None, None] and live[0] is True and live[1] in (True, None) and live[2] in ('full', None)
         # 2) with the pools: the stored pools of all releases go, the created works stay
-        H.open_reset(pg); pg.wait_for_timeout(150)
+        H.open_reset(pg); H.settle(pg, 150)
         pg.check('[data-f=reset-pools]')
-        pg.click('[data-act=reset-do]'); pg.wait_for_timeout(800)
+        pg.click('[data-act=reset-do]'); H.settle(pg, 800)
         print('2) mit Pools:', keys())
         ok2 = 'dci-date-pool:other' not in keys() and 'dci-created-works:other' in keys()
         print('Ergebnis:', 'OK' if ok1 and ok2 else 'FEHLER', [ok1, ok2], '| Fehler:', errs, dg_errs)
@@ -640,7 +640,7 @@ def case_notice():
         pg.wait_for_selector('#dci-open', timeout=20000)
         keys = lambda: pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-')).sort()")
         notice = lambda: re.sub(r'\s+', ' ', pg.locator('#dci-notice').inner_text()) if pg.locator('#dci-notice').count() else None
-        reload = lambda: (pg.reload(), pg.add_script_tag(content=H.MAIN), pg.wait_for_selector('#dci-open', timeout=20000), pg.wait_for_timeout(300))
+        reload = lambda: (pg.reload(), pg.add_script_tag(content=H.MAIN), pg.wait_for_selector('#dci-open', timeout=20000), H.settle(pg, 300))
         print('1) Erstinstallation – Nachricht:', notice(), '| Speicher:', keys())
         ok1 = notice() is None and 'dci-notice-version' in keys() and 'dci-store-epoch' in keys()
         # 2) as if 2.10.0 ran before: old settings, own rules, pools, created works
@@ -659,7 +659,7 @@ def case_notice():
         # ([Z-MILESTONES-SCRIPT] 3.231.0) the milestones of 3.161.0 – 3.231.0 added; (3.232.0) the latest three are 3.232.0, 3.231.0 and 3.230.0; (3.237.0) 3.237.0, 3.235.0 and 3.234.0; (3.239.0) 3.239.0, 3.237.0 and 3.235.0; (3.242.0) 3.242.0, 3.239.0 and 3.237.0; (3.244.0) 3.244.0, 3.242.0 and 3.239.0; (3.257.0) 3.257.0, 3.244.0 and 3.242.0; (3.260.0) 3.260.0, 3.257.0 and 3.244.0; (3.264.0) 3.264.0, 3.260.0 and 3.257.0
         ok2 = ok2 and 'what’s new' in n and 'Credits Importer 3.264.0' in n and 'Credits Importer 3.260.0' in n and 'Credits Importer 3.257.0' in n and 'Credits Importer 3.244.0' not in n and 'reset once' in n
         # 3) closing is remembered
-        pg.click('#dci-notice .dci-notice-x'); pg.wait_for_timeout(200)
+        pg.click('#dci-notice .dci-notice-x'); H.settle(pg, 200)
         reload()
         print('3) geschlossen, neu geladen – Nachricht:', notice(), '| gesehen:', pg.evaluate("localStorage.getItem('dci-notice-version')"))
         ok3 = notice() is None and 'dci-updated-from' not in keys()
@@ -672,7 +672,7 @@ def case_notice():
         # ((3.257.0) the newest five: 3.257.0, 3.244.0, 3.242.0, 3.239.0, 3.237.0; (3.260.0) 3.260.0 – 3.239.0; (3.264.0) 3.264.0 – 3.242.0)
         ok4 = 'das ist neu' in n and 'Credits Importer 3.264.0' in n and 'Credits Importer 3.242.0' in n and 'Credits Importer 3.239.0' not in n and 'weitere Meilensteine' in n and 'Daten des Skripts einmal zurückgesetzt' not in n
         # 4b) update from 2.12.0 (generation 2): reset once more, the milestone of 2.13.0 and the note about the reset
-        pg.click('#dci-notice .dci-notice-x'); pg.wait_for_timeout(100)
+        pg.click('#dci-notice .dci-notice-x'); H.settle(pg, 100)
         pg.evaluate("""() => { const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
       set('dci-notice-version', '2.12.0'); localStorage.setItem('dci-store-epoch', '2'); set('dci-pools-keep', false); set('dci-lang', 'en'); }""")
         reload()
@@ -682,11 +682,11 @@ def case_notice():
             and pg.evaluate("localStorage.getItem('dci-store-epoch')") == '4'
         # 5) the companion: shared storage and the cover box settings on Discogs are cleared once
         dg, dg_errs = H.open_discogs(ctx)
-        dg.wait_for_timeout(500)
+        H.settle(dg, 500)
         dg.evaluate("""() => { GM_deleteValue('storeEpoch'); GM_setValue('statusMapIndex', ['x']); GM_setValue('statusMap:x', { a: 1 });
       localStorage.setItem('dci-art-pos', '{"x":5,"y":5}'); localStorage.removeItem('dci-store-epoch'); }""")
-        dg.wait_for_timeout(300)
-        dg.reload(); H.with_companion(dg); dg.wait_for_timeout(1200)
+        H.settle(dg, 300)
+        dg.reload(); H.with_companion(dg); H.settle(dg, 1200)
         gm = dg.evaluate("[GM_getValue('statusMapIndex'), GM_getValue('statusMap:x'), GM_getValue('storeEpoch'), localStorage.getItem('dci-art-pos'), localStorage.getItem('dci-store-epoch')]")
         print('5) Companion nach Update:', gm)
         ok5 = gm[0] is None and gm[1] is None and gm[2] == 4 and gm[3] is None and gm[4] == '4'
@@ -730,7 +730,7 @@ def case_cache():
                 pg.wait_for_selector('#dci-open', timeout=20000)
                 H.open_dashboard(pg)
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-                pg.wait_for_timeout(1200)
+                H.settle(pg, 1200)
 
             def again():
                 # (3.39.6) the log of the tab survives the reload: wait for one more "Import complete" (until then the old line was
@@ -741,7 +741,7 @@ def case_cache():
                 pg.wait_for_selector('#dci-open', timeout=20000)
                 H.open_dashboard(pg)
                 H.wait_for(pg, f"[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length > {n0}", 60)
-                pg.wait_for_timeout(1200)
+                H.settle(pg, 1200)
 
             def change():
                 bass = pg.evaluate("(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Bass Man'); return g.querySelector('tr.dci-row').dataset.row; })()")
@@ -755,7 +755,7 @@ def case_cache():
                 pg.fill('[data-f=pf-name]', 'Kept')
                 pg.fill('[data-f=pf-by]', '2019')
                 pg.click('[data-act=pool-save]')
-                pg.wait_for_timeout(1600)
+                H.settle(pg, 1600)
             state = lambda: (pg.evaluate(ROWS, 'Bass Man'), pg.evaluate(ROWS, 'Photo Guy'), pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => c.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /Kept/.test(t)).length"))
             stored = lambda: pg.evaluate("(keys) => keys.filter(k => localStorage.getItem(k) !== null)", [rel_key('date-pool'), rel_key('remember'), 'dci-remember-index'])
             load()
@@ -773,7 +773,7 @@ def case_cache():
             results.append(b0 == ([['recording', 'fretless']], [['skip', '-']], 1) and b1 == ([['recording', '']], [['release', '']], 0) and stored() == [])
             H.open_settings(pg, 'cache')
             pg.click('.dci-set-pane [data-set=remember]')
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             c0 = pg.evaluate(CACHE)
             change()
             again()
@@ -800,11 +800,11 @@ def case_cache():
             H.open_settings(pg, 'cache')
             pg.fill('.dci-set-pane [data-set=remember-max]', '0')
             pg.press('.dci-set-pane [data-set=remember-max]', 'Tab')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             e0 = pg.evaluate(CACHE)
             e0s = pg.evaluate("localStorage.getItem('dci-remember-on')")
             pg.click('.dci-set-pane [data-set=remember]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             e1 = pg.evaluate(CACHE)
             print('E) 0:', e0['on'], e0['max'], e0s, '| wieder an:', e1['on'], e1['max'])
             results.append(e0['on'] is False and e0['max'] == '0' and e0s is None and e1['on'] is True and e1['max'] == '50')
@@ -813,19 +813,19 @@ def case_cache():
                         " localStorage.setItem('dci-remember-index', JSON.stringify([[id, 1]])); }", other)
             pg.fill('.dci-set-pane [data-set=remember-max]', '1')
             pg.press('.dci-set-pane [data-set=remember-max]', 'Tab')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             # [3.36.1] the oldest go when something is stored next (not at each step of the field)
             f0 = pg.evaluate("(id) => localStorage.getItem('dci-date-pool:' + id) !== null", other)
             pg.click('[data-act=pool-new]')
             pg.fill('[data-f=pf-name]', 'Next')
             pg.fill('[data-f=pf-by]', '2020')
             pg.click('[data-act=pool-save]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             f1 = pg.evaluate("(id) => [localStorage.getItem('dci-date-pool:' + id), JSON.parse(localStorage.getItem('dci-remember-index') || '[]').map(x => x[0])]", other)
             print('F) anderes Release: noch da', f0, '| nach dem Speichern:', f1)
             results.append(f0 and f1[0] is None and f1[1] == [H.REL])
             pg.click('.dci-set-pane [data-act=remember-forget]')
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             g1 = pg.evaluate(CACHE)
             print('G) vergessen:', g1['size'], '| gespeichert:', stored())
             results.append(g1['size'].startswith('0 releases · ') and stored() == [] and g1['forget'] is False)
@@ -863,7 +863,7 @@ def case_cache2():
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             # ([3.173.0] F-TESTWAITS) what was remembered is drawn after "Import complete" – on a busy computer later than the 1.2 s
             # this waited: until the rows and their role credits stand still
-            pg.wait_for_timeout(1200)
+            H.settle(pg, 1200)
             H.wait_still(pg, "[...document.querySelectorAll('#dci-overlay [data-f=role-credit]')].map(e => e.value).join('|') + document.querySelectorAll('#dci-overlay tr.dci-row').length", 20, 1500)
 
         def again():
@@ -881,7 +881,7 @@ def case_cache2():
         photo = pg.evaluate(row_of, 'Photo Guy')
         pg.click(f'tr.dci-row[data-row="{photo}"] [data-act=remove-row]')
         # ([3.173.0] F-TESTWAITS) until it is stored, not a fixed 1.6 s
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         H.wait_remembered(pg, mark)
         again()
         a1 = (pg.evaluate(ROWS, 'Bass Man'), pg.evaluate(ROWS, 'Photo Guy'))
@@ -892,7 +892,7 @@ def case_cache2():
         pg.click('[data-act=text-load]')
         mark = H.remember_mark(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         H.wait_remembered(pg, mark)
         jane = pg.evaluate(ROWS, 'Jane Roe')
         again()
@@ -901,15 +901,15 @@ def case_cache2():
         results.append(bool(jane) and b1 == [['recording', 'fretless']])
         H.open_settings(pg, 'cache')
         pg.click('.dci-set-pane [data-set=remember]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         again()
         c0 = pg.evaluate(ROWS, 'Bass Man')
         H.open_settings(pg, 'cache')
         pg.click('.dci-set-pane [data-set=remember]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         msg = pg.evaluate("[...document.querySelectorAll('.dci-msg')].map(m => m.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /remembered before/.test(t))")
         credit('typed meanwhile')
-        pg.wait_for_timeout(1600)
+        H.settle(pg, 1600)
         again()
         c1 = pg.evaluate(ROWS, 'Bass Man')
         print('C) aus, neu geladen:', c0, '| Meldung:', msg, '| an, neu geladen:', c1)
@@ -942,18 +942,18 @@ def case_logdiag():
         a = [pg.evaluate(DIAGBTN), pg.locator('.dci-set-pane [data-set=dev-mode]').is_checked(),
              pg.evaluate("document.querySelector('.dci-set-pane [data-set=dev-mode]').closest('label').textContent.trim()")]
         pg.click('.dci-set-pane [data-set=dev-mode]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b1 = [pg.evaluate(DIAGBTN), pg.evaluate("localStorage.getItem('dci-dev')")]
         pg.evaluate("document.querySelector('#dci-log [data-log-act=diag]').click()")  # the log window may lie below the dashboard
-        pg.wait_for_timeout(700)
+        H.settle(pg, 700)
         c0 = pg.evaluate("(document.querySelector('#dci-log [data-log-act=diag]') || {}).textContent || ''")
         pg.click('.dci-set-pane [data-set=dev-mode]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c1 = [pg.evaluate(DIAGBTN), pg.evaluate("[...document.querySelectorAll('#dci-log li')].some(li => /Diagnosis stopped/.test(li.textContent))"), pg.evaluate("localStorage.getItem('dci-dev')")]
         pg.click('.dci-set-pane [data-set=dev-mode]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('.dci-set-pane [data-act=settings-reset][data-topic=general]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         d1 = [pg.evaluate(DIAGBTN), pg.locator('.dci-set-pane [data-set=dev-mode]').is_checked(), pg.evaluate("localStorage.getItem('dci-dev')")]
         print('A) Standard:', a, '| B) an:', b1, '| C) gestartet:', c0, '→ aus:', c1, '| D) zurückgesetzt:', d1)
         results.append(a == [False, False, 'Developer mode'] and b1 == [True, 'true'] and c0 == 'Stop diagnosis' and c1 == [False, True, None] and d1 == [False, False, None])
@@ -1020,6 +1020,7 @@ def case_stats():
     F) The release page MusicBrainz shows after "Enter edit": a job waiting there is counted – a relationship not in MusicBrainz is
        left out, and so is one MusicBrainz had before ("n0": no more of its kind than before); the time until the page began to load.
        F2) A job with nothing to look up there (a supplement): counted at once on the release page shown right after "Enter edit"."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     import re
     results = []
     with sync_playwright() as p:
@@ -1190,11 +1191,11 @@ def case_stats3192():
                 {'v': 3, 'id': 'm1:2', 'mbid': 'm1', 'at': now, 'start': now - 5000, 'ms': None, 'src': 'discogs', 'supp': [], 'rel': rel, 'own': 0, 'ocr': None, 'rels': [], 'x': x}]
         seeded = pg.evaluate(STAT_SEED, recs)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
         if pg.locator('[data-act=stats-scope][data-scope=local]').count():
             pg.click('[data-act=stats-scope][data-scope=local]')
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         CARD = "(k) => (c => c ? [...c.querySelectorAll('h5, li, p')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()) : null)(document.querySelector(`[data-el=stats-${k}]`))"
         a, bd, c, d, e = [pg.evaluate(CARD, k) for k in ('artists', 'dedications', 'magic', 'helpers', 'suites')]
         print('Gesät:', seeded, '\nA)', a, '\nB)', bd, '\nC)', c, '\nD)', d, '\nE)', e)
@@ -1264,11 +1265,11 @@ def case_stats3258():
                      'dev': {'unrec': [], 'dupes': 0}, 'x': x3, 'rels': [r5('instrument', UNK, '[unknown]')]}]
             seeded = pg.evaluate(STAT_SEED, recs)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             H.open_stats(pg)
             if pg.locator('[data-act=stats-scope][data-scope=local]').count():
                 pg.click('[data-act=stats-scope][data-scope=local]')
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             CARD = "(k) => (c => c ? [...c.querySelectorAll('h5, li, p')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()) : null)(document.querySelector(`[data-el=stats-${k}]`))"
             out = {k: pg.evaluate(CARD, k) or [] for k in ('credits', 'decisions', 'helpers', 'sources', 'found', 'artists', 'leftout', 'dev-gate')}
             out['pageTip'] = pg.evaluate("(document.querySelector('[data-el=stats-leftout-page]') || {}).title || ''")
@@ -1338,11 +1339,11 @@ def case_records3195():
                      'own': 0, 'ocr': None, 'rels': slow, 'x': {'works': {'linked': 4, 'created': 4, 'pending': 0}}}]
             pg.evaluate(STAT_SEED, recs)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             H.open_stats(pg)
             if pg.locator('[data-act=stats-scope][data-scope=local]').count():
                 pg.click('[data-act=stats-scope][data-scope=local]')
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             card = pg.evaluate("""(() => { const c = document.querySelector('[data-el=stats-toprecords]'); return c ? [...c.querySelectorAll('li')].map(li => [li.textContent.replace(/\\s+/g, ' ').trim(),
               [...li.querySelectorAll('a')].map(a => a.getAttribute('href'))]) : null; })()""")
             print('B)' if off else 'A)', card, errs)
@@ -1390,7 +1391,7 @@ def case_statsbutton():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         head = pg.evaluate(HEAD)
         a0 = pg.evaluate(STATE)
         H.open_settings(pg)
@@ -1402,23 +1403,23 @@ def case_statsbutton():
                        and a0['title'].startswith('Statistics:') and 'statistics' not in a1['tabs'] and a1['tab'] == 'general')
         # B) and C) – ⚙ is open now: the statistics close it
         pg.click('.dci-head [data-act=stats-open]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         b1 = pg.evaluate(STATE)
         print('B) offen:', b1)
         # (3.40.6, Z-ST) "this browser only" in the head of the statistics (Q-au)
         results.append(b1['stats'] and not b1['settings'] and b1['pressed'] == 'true' and b1['bg'] == TINT and b1['heading'] == 'Statistics'
                        and b1['switches'] == [] and b1['local'] == 'this browser only' and b1['localTitle'].startswith('These statistics are kept only in this browser'))
         pg.click('.dci-head [data-act=settings-open]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c1 = pg.evaluate(STATE)
         pg.click('.dci-head [data-act=rules]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c2 = pg.evaluate(STATE)
         pg.click('.dci-head [data-act=stats-open]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c3 = pg.evaluate(STATE)
         pg.click('.dci-head [data-act=rules]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c4 = pg.evaluate(STATE)
         print('C) ⚙:', [c1[k] for k in ('stats', 'settings', 'pressed')], '| Regeln:', [c2[k] for k in ('stats', 'settings', 'rules')],
               '| Statistik:', [c3[k] for k in ('stats', 'rules')], '| Regeln wieder:', [c4[k] for k in ('stats', 'rules', 'pressed')])
@@ -1426,9 +1427,9 @@ def case_statsbutton():
                        and c3['stats'] and not c3['rules'] and c4['rules'] and not c4['stats'] and c4['pressed'] == 'false')
         # D)
         pg.click('.dci-head [data-act=stats-open]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('[data-el=stats] [data-act=stats-fold]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d1 = pg.evaluate(STATE)
         focus = pg.evaluate("document.activeElement && document.activeElement.dataset.act")
         print('D) gefaltet:', d1['stats'], d1['pressed'], '| Fokus:', focus)
@@ -1459,33 +1460,33 @@ def case_statswhere():
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         a0 = [pg.evaluate(WHERE), pg.evaluate("document.querySelectorAll('[data-el=stats] [data-set]').length"),
               pg.evaluate("getComputedStyle(document.querySelector('[data-el=stats-where]')).color")]
         print('A)', a0)
         results.append(a0[0] is not None and 'dci-sub' in a0[0][0] and a0[0][1] == 'Collecting: on ⚙'
                        and a0[0][2] == 'Statistics are being collected – switched on and off in ⚙ Settings → Cache' and a0[1] == 0)
         pg.click('[data-el=stats] [data-act=stats-where]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         b0 = [pg.evaluate("!document.querySelector('[data-el=stats]').hidden"), pg.evaluate("!document.querySelector('[data-el=settings]').hidden"),
               pg.evaluate("(document.querySelector('[data-el=settings] .dci-set-tab[aria-selected=true]') || {dataset: {}}).dataset.topic"),
               pg.evaluate("localStorage.getItem('dci-settings-tab')"), pg.evaluate("document.activeElement && document.activeElement.dataset.set"), pg.evaluate(BOX)]
         print('B)', b0)
         results.append(b0 == [False, True, 'cache', '"cache"', 'stats-on', True])
         pg.uncheck('[data-el=settings] [data-set=stats-on]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c0 = [pg.evaluate("localStorage.getItem('dci-stats-on')"), [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'Collect statistics' in x][-1:]]
         H.open_stats(pg)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c1 = pg.evaluate(WHERE)
         print('C)', c0, c1)
         results.append(c0[0] == 'false' and c0[1] == ['Setting “Collect statistics”: off'] and c1 is not None
                        and c1[1] == 'Collecting: off ⚙' and c1[2] == 'Collecting statistics is off – nothing new is counted. Switched on and off in ⚙ Settings → Cache')
         H.open_settings(pg, 'cache')
         pg.click('[data-el=settings] [data-act=settings-reset][data-topic=cache]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         d0 = [pg.evaluate("localStorage.getItem('dci-stats-on')"), pg.evaluate(BOX)]
         print('D)', d0)
         results.append(d0 == [None, True])
@@ -1531,9 +1532,9 @@ def case_statsmore():
         ]
         seeded = pg.evaluate(STAT_SEED, recs)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         CARDS = """Object.fromEntries([...document.querySelectorAll('.dci-stats-card')].map(c => [c.dataset.el.replace('stats-', ''),
           [...c.querySelectorAll('li, p')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())
             .concat([...c.querySelectorAll('tbody tr')].map(t => `${t.children[0].textContent.trim()} ${t.children[1].textContent.trim()}`))]))"""
@@ -1626,13 +1627,13 @@ def case_statsb10():
         pg.evaluate("localStorage.setItem('dci-stats-scope', JSON.stringify('global'))")
         seeded = pg.evaluate(STAT_SEED, recs)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         pg.evaluate("localStorage.setItem('dci-stats-scope', 'null')")
         H.open_stats(pg)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         # (the scope remembered as "Global": "This browser" first)
         if pg.locator('[data-act=stats-scope][data-scope=local]').count():
-            pg.click('[data-act=stats-scope][data-scope=local]'); pg.wait_for_timeout(400)
+            pg.click('[data-act=stats-scope][data-scope=local]'); H.settle(pg, 400)
         # ((3.65.0, Z-CFT) "Counted from … on" is the tooltip of the card's head: taken with its texts)
         CARD = "(k) => (c => c ? [...c.querySelectorAll('li, p')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()).concat([(c.querySelector('.dci-stats-cardhead[data-since]') || {}).title].filter(Boolean)) : null)(document.querySelector(`[data-el=stats-${k}]`))"
         card = lambda k: pg.evaluate(CARD, k)
@@ -1650,7 +1651,7 @@ def case_statsb10():
         results.append(c0 is not None and all(x in c0 for x in ['single medium 4', 'several media 2', 'Album 3', 'EP 1', 'Single 1', 'no primary type 1', 'Live 3', 'Compilation 1'])
                        and c1 is not None and all(x in c1 for x in ['English 3', 'German 1', '[No linguistic content] 1', '[Artificial (Other)] 1', 'Latin 4', 'not set 1', '[Multiple scripts] 1']))
         d0 = card('lengths')
-        pg.click('[data-el=stats-lengths] [data-act=stats-len-view][data-view=mean]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=stats-lengths] [data-act=stats-len-view][data-view=mean]'); H.settle(pg, 300)
         d1 = [card('lengths'), pg.evaluate("localStorage.getItem('dci-stats-len')")]
         print('D)', d0, '|', d1)
         # ((review) per release: the median of each release's median too)
@@ -1658,8 +1659,8 @@ def case_statsb10():
                        and 'A recording: 3:06 (8 recordings)' in d1[0] and 'Per release (its recordings): 2:56 (5 releases)' in d1[0] and d1[1] == '"mean"')
         # E) when you work switched off
         H.open_settings(pg, 'cache')
-        pg.click('[data-el=settings] [data-set=stats-daily]'); pg.wait_for_timeout(300)
-        H.open_stats(pg); pg.wait_for_timeout(300)
+        pg.click('[data-el=settings] [data-set=stats-daily]'); H.settle(pg, 300)
+        H.open_stats(pg); H.settle(pg, 300)
         e0 = [card('when'), pg.evaluate("document.querySelectorAll('[data-el=stats-when] .dci-stats-cols').length"), pg.evaluate("localStorage.getItem('dci-stats-daily')")]
         print('E)', e0)
         results.append(e0[1] == 0 and e0[2] == 'false' and not any(('in a row:' in x or 'weekday by' in x or x.startswith('Most in a day')) for x in e0[0])
@@ -1668,8 +1669,8 @@ def case_statsb10():
         pg.evaluate("localStorage.setItem('dci-stats-scope', JSON.stringify('global'))")
         H.open_settings(pg, 'cache')
         n0 = len([u for u in H.RAW_REQUESTS if 'global' in u]) if hasattr(H, 'RAW_REQUESTS') else 0
-        pg.click('[data-el=settings] [data-set=stats-global-on]'); pg.wait_for_timeout(300)
-        H.open_stats(pg); pg.wait_for_timeout(500)
+        pg.click('[data-el=settings] [data-set=stats-global-on]'); H.settle(pg, 300)
+        H.open_stats(pg); H.settle(pg, 500)
         f0 = [pg.evaluate("document.querySelectorAll('[data-act=stats-scope]').length"), pg.evaluate("!!document.querySelector('.dci-stats-local')"),
               pg.evaluate("!!document.querySelector('[data-el=stats-when]')"), pg.evaluate("localStorage.getItem('dci-stats-global-on')"),
               (len([u for u in H.RAW_REQUESTS if 'global' in u]) if hasattr(H, 'RAW_REQUESTS') else 0) - n0]
@@ -1710,16 +1711,16 @@ def case_statsrec():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         H.stage_click(pg, least=2500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         added = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1).map(r => ({ lt: r.linkTypeID, e0: r.entity0.gid, e1: r.entity1.gid }))")
         H.WS_JS_RELEASE.clear()
         H.WS_JS_RELEASE.update(js_release_of(added))
         pg.evaluate(ENTER_EDIT)
         pg.evaluate("document.getElementById('test-enter-edit').click()")
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         recs = pg.evaluate(STAT_COUNT) or []
         r = recs[0] if recs else {}
         rel = r.get('rel') or {}
@@ -1778,11 +1779,11 @@ def case_statsart():
         H.ARTIST_INFO[ga[4]] = {'type': 'Person', 'gender': 'Female', 'life-span': {'begin': '1900', 'ended': False},
                                 'begin-area': {'name': 'Bavaria', 'iso-3166-2-codes': ['DE-BY']}, 'area': {'name': 'Germany', 'iso-3166-1-codes': ['DE']}}
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
         if pg.locator('[data-act=stats-scope][data-scope=local]').count():
             pg.click('[data-act=stats-scope][data-scope=local]')
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         # ((3.65.0, Z-CFT) "Counted from … on" is the tooltip of the card's head: taken with its texts)
         CARD = "(k) => (c => c ? [...c.querySelectorAll('li, p')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()).concat([(c.querySelector('.dci-stats-cardhead[data-since]') || {}).title].filter(Boolean)) : null)(document.querySelector(`[data-el=stats-${k}]`))"
         mine = lambda: [g for g, q in H.ARTIST_LOOKUPS if 'inc=' not in q]
@@ -1795,12 +1796,12 @@ def case_statsart():
         results.append(seeded and a0 is not None and all(x in a0 for x in want) and a1 == ['ECM 2', 'Intakt 1', 'Twin 1', 'Twin 1', 'Abbey Road 2'] and not mine())
         # B) collecting on: the fifth looked up in the background
         H.open_settings(pg, 'cache')
-        pg.click('[data-el=settings] [data-set=stats-on]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=settings] [data-set=stats-on]'); H.settle(pg, 200)
         pg.evaluate("localStorage.removeItem('dci-stats-on')")
         H.open_stats(pg)
         pg.evaluate("document.querySelector('[data-act=stats-period][data-period=day]') && document.querySelector('[data-act=stats-period][data-period=day]').click()")
         H.wait_for(pg, "!!JSON.parse(localStorage.getItem('dci-stats-artists') || '{}')['%s']" % ga[4], 30)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         b0 = [pg.evaluate("JSON.parse(localStorage.getItem('dci-stats-artists'))['%s']" % ga[4])[:6], pg.evaluate(CARD, 'artists')]
         print('B)', b0)
         results.append(b0[0] == ['Person', 'Female', 1900, None, 'DE', ''] and b0[1] and 'Artists as MusicBrainz has them: 5 of 5' in b0[1]
@@ -1814,7 +1815,7 @@ def case_statsart():
                              'begin-area': {'name': 'Germany', 'iso-3166-1-codes': ['DE']}}
         H.stage_click(pg, least=2500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         added = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1).map(r => ({ lt: r.linkTypeID, e0: r.entity0.gid, e1: r.entity1.gid }))")
         H.WS_JS_RELEASE.clear()
         H.WS_JS_RELEASE.update(js_release_of(added))
@@ -1827,14 +1828,14 @@ def case_statsart():
         pg2.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg2)
         H.wait_for(pg2, "(() => { const o = JSON.parse(localStorage.getItem('dci-stats-artists') || '{}'); return !!o['%s'] && !!o['%s']; })()" % (bm, ww), 60)
-        pg2.wait_for_timeout(3000)
+        H.settle(pg2, 3000)
         kept = pg2.evaluate("JSON.parse(localStorage.getItem('dci-stats-artists') || '{}')")
         looked = mine()[n0:]
         print('C) nachgeschlagen:', len(looked), '| Bass Man:', kept.get(bm, [])[:6], '| Writer W:', kept.get(ww, [])[:6], '| Writer Z:', wz in looked)
         c0 = kept.get(bm, [])[:6] == ['Person', 'Male', 1950, 2010, 'US', 'Memphis'] and kept.get(ww, [])[:6] == ['Group', '', 1977, None, 'DE', ''] \
             and len(looked) == len(set(looked)) and bm in looked and wz not in looked and kept.get(wz, [])[:6] == ['Person', '', 1960, None, 'FR', '']
         H.open_settings(pg2, 'cache')
-        pg2.click('[data-el=settings] [data-act=stats-delete]'); pg2.wait_for_timeout(800)
+        pg2.click('[data-el=settings] [data-act=stats-delete]'); H.settle(pg2, 800)
         gone = pg2.evaluate("localStorage.getItem('dci-stats-artists')")
         print('   gelöscht:', gone)
         results.append(c0 and gone is None)
@@ -1894,9 +1895,9 @@ def case_statsmore2():
         ]
         seeded = pg.evaluate(STAT_SEED, recs)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         # ((3.65.0, Z-CFT) "Counted from … on" is the tooltip of the card's head – no line in the card)
         CARDS = """Object.fromEntries([...document.querySelectorAll('.dci-stats-card')].map(c => [c.dataset.el.replace('stats-', ''),
           [...c.querySelectorAll('li, p')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()).concat([(c.querySelector('.dci-stats-cardhead[data-since]') || {}).title].filter(Boolean))]))"""
@@ -1919,13 +1920,13 @@ def case_statsmore2():
         pg.evaluate(STAT_SEED, [])
         H.stage_click(pg, least=2500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         added = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1).map(r => ({ lt: r.linkTypeID, e0: r.entity0.gid, e1: r.entity1.gid }))")
         H.WS_JS_RELEASE.clear()
         H.WS_JS_RELEASE.update(js_release_of(added))
         pg.evaluate(ENTER_EDIT)
         pg.evaluate("document.getElementById('test-enter-edit').click()")
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         recs2 = pg.evaluate(STAT_COUNT) or []
         r = recs2[0] if recs2 else {}
         print('B)', r.get('v'), r.get('x'), [it.get('a') for it in r.get('rels', [])][:6])
@@ -1985,9 +1986,9 @@ def case_stats3131():
         ]
         seeded = pg.evaluate(STAT_SEED, recs)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         CARDS = """Object.fromEntries([...document.querySelectorAll('.dci-stats-card')].map(c => [c.dataset.el.replace('stats-', ''),
           [...c.querySelectorAll('li, p')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()).concat([(c.querySelector('.dci-stats-cardhead[data-since]') || {}).title].filter(Boolean))]))"""
         c = pg.evaluate(CARDS)
@@ -2002,13 +2003,13 @@ def case_stats3131():
         pg.evaluate(STAT_SEED, [])
         H.stage_click(pg, least=2500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         added = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1).map(r => ({ lt: r.linkTypeID, e0: r.entity0.gid, e1: r.entity1.gid }))")
         H.WS_JS_RELEASE.clear()
         H.WS_JS_RELEASE.update(js_release_of(added))
         pg.evaluate(ENTER_EDIT)
         pg.evaluate("document.getElementById('test-enter-edit').click()")
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         recs2 = pg.evaluate(STAT_COUNT) or []
         r = recs2[0] if recs2 else {}
         x = r.get('x') or {}
@@ -2057,9 +2058,9 @@ console.log(JSON.stringify([m.SOURCES.bandcamp.pageTags(links), m.SOURCES.bandca
                 r2(3, 'm3', {'genres': ['jazz']})]
         seeded = pg.evaluate(STAT_SEED, recs)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         CARD = """(() => { const c = document.querySelector('[data-el=stats-genres]'); return { seg: [...c.querySelectorAll('[data-act=stats-genres-view]')].map(x => x.textContent.trim() + (x.getAttribute('aria-pressed') === 'true' ? ' ✓' : '')),
           heads: [...c.querySelectorAll('h5')].map(x => x.textContent.trim()), items: [...c.querySelectorAll('li')].map(x => [x.textContent.replace(/\\s+/g, ' ').trim(), x.title || '']) }; })()"""
         b1 = pg.evaluate(CARD)
@@ -2067,20 +2068,20 @@ console.log(JSON.stringify([m.SOURCES.bandcamp.pageTags(links), m.SOURCES.bandca
         results.append(seeded and b1['seg'] == ['Combined ✓', 'Separate'] and not b1['heads']
                        and b1['items'] == [['Jazz 3', 'Discogs 3 · Bandcamp 1'], ['Ambient 2', 'Bandcamp 2'], ['Drone 1', 'Bandcamp 1'], ['Free Jazz 1', 'Discogs 1']])
         pg.click('[data-el=stats-genres] [data-act=stats-genres-view][data-view=separate]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         b2 = pg.evaluate(CARD)
         stored = pg.evaluate("localStorage.getItem('dci-stats-genres')")
         # the statistics closed and shown again
         pg.locator('.dci-head [data-act=stats-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         H.open_stats(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         b3 = pg.evaluate(CARD)
         print('   Separate:', b2, '| gespeichert:', stored, '| wieder:', b3['seg'])
         results.append(b2['seg'] == ['Combined', 'Separate ✓'] and b2['heads'] == ['Discogs', 'Bandcamp']
                        and [x[0] for x in b2['items']] == ['Jazz 3', 'Free Jazz 1', 'Ambient 2', 'Drone 1', 'Jazz 1'] and stored == '"separate"' and b3['seg'] == ['Combined', 'Separate ✓'])
         pg.click('[data-el=stats-genres] [data-act=stats-genres-view][data-view=combined]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         b4 = pg.evaluate(CARD)
         stored2 = pg.evaluate("localStorage.getItem('dci-stats-genres')")
         print('   Combined wieder:', b4['seg'], stored2)
@@ -2103,9 +2104,9 @@ def case_conngroups():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         H.open_settings(pg, 'connections')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         g = pg.evaluate("""[...document.querySelectorAll('[data-el=settings] .dci-conn tbody')].map(t => [t.dataset.connGroup, t.querySelector('.dci-conn-group th').textContent.trim(),
           [...t.querySelectorAll('tr[data-conn]')].map(r => r.dataset.conn)])""")
         print('A)', g)
@@ -2135,14 +2136,14 @@ def case_statsdelete():
                'rels': [stat_rel('n', 'instrument', 'recording', 'artist', 'g1', 'Jane', ['piano'])]}
         pg.evaluate(STAT_SEED, [rec, dict(rec, id='a:2')])
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         H.open_stats(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         a0 = [pg.evaluate("!!document.querySelector('[data-el=stats] [data-act=stats-delete]')"), pg.evaluate("/[Dd]elet/.test(document.querySelector('[data-el=stats]').textContent)")]
         H.open_settings(pg, 'cache')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         a1 = pg.evaluate("[(document.querySelector('[data-el=settings] [data-act=stats-delete]') || {}).textContent || null, (document.querySelector('[data-el=stats-stored]') || {}).textContent || null]")
-        pg.click('[data-el=settings] [data-act=stats-delete]'); pg.wait_for_timeout(600)
+        pg.click('[data-el=settings] [data-act=stats-delete]'); H.settle(pg, 600)
         a2 = [pg.evaluate("(document.querySelector('[data-el=stats-stored]') || {}).textContent || null"), pg.evaluate("document.querySelector('[data-el=settings] [data-act=stats-delete]').disabled"),
               (lambda x: -1 if x is None else len(x))(pg.evaluate(STAT_COUNT))]
         print('A) in der Statistik:', a0, '| ⚙ Cache:', a1, '| gelöscht:', a2)
@@ -2172,25 +2173,25 @@ def case_statsdev():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         ROW = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name);
           const tr = g && g.querySelector('tr.dci-row'); return tr ? tr.dataset.row : null; }"""
         gid = pg.evaluate(ROW, 'Guitar Guy')
         pg.locator(f'tr[data-row="{gid}"] [data-act=instr-pick][data-instr="electric guitar"]').first.click()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         bid = pg.evaluate(ROW, 'Bass Man')
         pg.fill(f'tr[data-row="{bid}"] [data-f=role-credit]', 'four-string')
         pg.press(f'tr[data-row="{bid}"] [data-f=role-credit]', 'Tab')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         H.stage_click(pg, least=2500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         added = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1).map(r => ({ lt: r.linkTypeID, e0: r.entity0.gid, e1: r.entity1.gid }))")
         H.WS_JS_RELEASE.clear()
         H.WS_JS_RELEASE.update(js_release_of(added))
         pg.evaluate(ENTER_EDIT)
         pg.evaluate("document.getElementById('test-enter-edit').click()")
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         recs = pg.evaluate(STAT_COUNT) or []
         rels = recs[0]['rels'] if recs else []
         gg = [r for r in rels if r['tn'] == 'Guitar Guy' and r['lt'] == 'instrument']
@@ -2217,14 +2218,14 @@ def case_statsdev():
         pg.evaluate(STAT_SEED, seed)
         H.open_settings(pg, 'cache')
         H.open_stats(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         # [171] (3.38.5) shown in "Developer mode" (⚙ Settings → General; until 3.38.4 a switch of its own here)
         b0 = pg.evaluate("[!!document.querySelector('.dci-stats-dev'), !!document.querySelector('[data-set=stats-dev]')]")
         H.open_settings(pg, 'general')  # ([Z-SETTABS2] 3.137.0) the switch in General again
         pg.check('.dci-set-pane [data-set=dev-mode]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         H.open_stats(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         stored = pg.evaluate("localStorage.getItem('dci-dev')")
         CARDS = """Object.fromEntries([...document.querySelectorAll('.dci-stats-dev .dci-stats-card')].map(c => [c.dataset.el.replace('stats-dev-', ''),
           [...c.querySelectorAll('li, p, h5')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())]))"""
@@ -2263,23 +2264,23 @@ def case_editnote():
     def stage(pg):
         H.stage_click(pg, least=3000)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
 
     def work_form(pg):
         # (the first track without a work that offers one: what is staged is remembered for the next page)
         # ([3.52.0] the form is in the menu "＋ New ▾" of the row)
-        pg.locator('tr[data-work] [data-act=mx-newmenu]').first.evaluate('b => b.click()'); pg.wait_for_timeout(200)
+        pg.locator('tr[data-work] [data-act=mx-newmenu]').first.evaluate('b => b.click()'); H.settle(pg, 200)
         pg.locator('tr[data-work] [data-act=work-create]').first.evaluate('b => b.click()')
         pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
         url = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
-        pg.click('[data-act=sub-close]'); pg.wait_for_timeout(200)
+        pg.click('[data-act=sub-close]'); H.settle(pg, 200)
         return dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query))
 
     def mode(pg, m):
         H.open_settings(pg, 'staging')
-        pg.click(f'[data-el=settings] [data-act=edit-note-mode][data-mode={m}]'); pg.wait_for_timeout(200)
+        pg.click(f'[data-el=settings] [data-act=edit-note-mode][data-mode={m}]'); H.settle(pg, 200)
         stored = pg.evaluate("localStorage.getItem('dci-edit-note')")
-        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(200)
+        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 200)
         return stored
 
     def page(ctx):
@@ -2288,7 +2289,7 @@ def case_editnote():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         return pg, errs
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -2299,7 +2300,7 @@ def case_editnote():
         seg = pg.evaluate("""[...document.querySelectorAll('[data-el=settings] [data-act=edit-note-mode]')].map(b => [b.dataset.mode, b.textContent.trim(), b.getAttribute('aria-pressed'), b.title])""")
         # ([3.170.0] F-TOOLTIPLEN) the tooltips are one sentence; what the edit note holds is behind the ⓘ after the choice
         seg_more = pg.evaluate("""(() => { const b = document.querySelector('[data-el=settings] [data-act=edit-note-mode]'); const i = b && b.closest('.dci-set-ctl, .dci-set-row').querySelector('.dci-set-more'); return i ? i.title : ''; })()""")
-        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(200)
+        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 200)
         print('A) Fuß:', foot, '| Einstellung:', [x[:3] for x in seg])
         print('   Tooltips:', [x[3].split('\n') for x in seg])
         results.append(foot == ['fill role credits', '≤ 500 per staging'] and [x[:3] for x in seg] == [['full', 'Full', 'true'], ['simple', 'Simple', 'false']]
@@ -2324,7 +2325,7 @@ def case_editnote():
         pg.close()
         pg, errs2 = page(ctx)
         key = pg.evaluate("[...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === 'Bass Man').querySelector('[data-act=entry-skip]').dataset.skipkey")
-        pg.locator(f'[data-act=entry-skip][data-skipkey="{key}"]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+        pg.locator(f'[data-act=entry-skip][data-skipkey="{key}"]').evaluate('b => b.click()'); H.settle(pg, 300)
         q1 = work_form(pg)
         stage(pg)
         c0 = pg.evaluate(NOTE).splitlines()
@@ -2339,12 +2340,12 @@ def case_editnote():
         pg, errs3 = page(ctx)
         H.open_settings(pg, 'staging')
         d3 = pg.evaluate("[...document.querySelectorAll('[data-el=settings] [data-act=edit-note-mode]')].map(b => [b.dataset.mode, b.getAttribute('aria-pressed')])")
-        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(200)
+        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 200)
         q2 = work_form(pg)
         stage(pg)
         d0 = pg.evaluate(NOTE).splitlines()
         H.open_settings(pg, 'staging')
-        pg.click('[data-el=settings] [data-act=settings-reset][data-topic=staging]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=settings] [data-act=settings-reset][data-topic=staging]'); H.settle(pg, 300)
         d1 = [pg.evaluate("localStorage.getItem('dci-edit-note')"), pg.evaluate("document.querySelector('[data-el=settings] [data-act=edit-note-mode][aria-pressed=true]').dataset.mode")]
         # ((3.252.0, S653) the reset of the tab switches "Stage with open questions (must)" off too: on again for E, as the harness has it)
         pg.evaluate("document.querySelector('[data-el=settings] [data-f=stage-open-must]').click()")
@@ -2356,14 +2357,14 @@ def case_editnote():
         # taken out of the editor) – "added n"; the row back on the release and staged – "added n+1" (until 3.43.3 the note was not
         # written anew after a removal, and its count only ever grew: n+2 then)
         import re as _re
-        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(200)
+        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 200)
         ROWLEVEL = "(lv) => [...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === 'Photo Guy').querySelector('tr.dci-row [data-act=level][data-level=' + lv + ']').click()"
         done = lambda: [l for l in pg.evaluate(NOTE).splitlines() if l.startswith('Done:')]
         num = lambda e: int(_re.search(r'added (\d+) credit', e[0]).group(1)) if e and _re.search(r'added (\d+) credit', e[0]) else None
-        pg.evaluate(ROWLEVEL, 'skip'); pg.wait_for_timeout(400)
+        pg.evaluate(ROWLEVEL, 'skip'); H.settle(pg, 400)
         stage(pg)
         e1 = done()
-        pg.evaluate(ROWLEVEL, 'release'); pg.wait_for_timeout(400)
+        pg.evaluate(ROWLEVEL, 'release'); H.settle(pg, 400)
         stage(pg)
         e2 = done()
         print('E) Photo Guy ausgelassen:', e1, '| wieder dabei:', e2)
@@ -2391,6 +2392,7 @@ def case_statstime():
        2 min 0 s · 30 s; Average 2 min 50 s per release and all the time by all the relationships per relationship (510 s / 8 =
        1 min 4 s, as the tile); "with a supplement: 1" (releases).
     E) The field shows what was stored: 100000 → 86400."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     results = []
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -2503,18 +2505,18 @@ def case_statsdur():
             key = pg.evaluate("[...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent === 'Nobody Known').dataset.group")
             pg.locator(f'section.dci-group[data-group="{key}"] [data-act=artist-create]').evaluate('b => b.click()')
             pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             pg.evaluate(f"document.querySelector('[data-el=sub-frame]').src = 'https://musicbrainz.org/artist/{NEW}'")
-            pg.wait_for_timeout(2600)
+            H.settle(pg, 2600)
             H.stage_click(pg, least=2500)
             pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             added = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1).map(r => ({ lt: r.linkTypeID, e0: r.entity0.gid, e1: r.entity1.gid }))")
             H.WS_JS_RELEASE.clear()
             H.WS_JS_RELEASE.update(js_release_of(added))
             pg.evaluate(ENTER_EDIT)
             pg.evaluate("document.getElementById('test-enter-edit').click()")
-            pg.wait_for_timeout(2500)
+            H.settle(pg, 2500)
             recs = pg.evaluate(STAT_COUNT) or []
             r0 = recs[0] if recs else {}
             print('A) Datensatz: cr', r0.get('cr'), 'work', r0.get('work'), '| Fehler:', errs)
@@ -2535,15 +2537,15 @@ def case_statsdur():
                 return r
             pg.evaluate(STAT_SEED, [rec(1, 2, 60000, cr=20000), rec(2, 4, 120000)])
             H.open_dashboard(pg)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             H.open_stats(pg)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             TILES = """(() => ({ rel: (document.querySelector('[data-stat=perRelease] .dci-stats-num') || {}).textContent, per: (document.querySelector('[data-stat=perRel] .dci-stats-num') || {}).textContent,
               seg: [...document.querySelectorAll('[data-act=stats-dur]')].map(b => b.textContent.trim() + (b.getAttribute('aria-pressed') === 'true' ? ' ✓' : '')),
               src: [...document.querySelectorAll('[data-el=stats-sources] .dci-stats-srct tbody tr')].map(t => [...t.children].map(c => c.textContent.replace(/\\s+/g, ' ').trim()).slice(2, 4)) }))()"""
             b1 = pg.evaluate(TILES)
             pg.click('[data-act=stats-dur][data-view=with]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             b2 = pg.evaluate(TILES)
             stored = pg.evaluate("localStorage.getItem('dci-stats-dur')")
             print('B) ohne:', b1, '| mit:', b2, '| gespeichert:', stored)
@@ -2553,19 +2555,19 @@ def case_statsdur():
                            and b1['src'] != b2['src'])
             # C) Global: no switch; the rule off: none either, the times with everything
             pg.click('[data-act=stats-dur][data-view=without]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             pg.click('[data-el=stats] [data-act=stats-scope][data-scope=global]')
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             c1 = pg.locator('[data-act=stats-dur]').count()
             pg.click('[data-el=stats] [data-act=stats-scope][data-scope=local]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['S095']))")
             pg.reload(); pg.add_script_tag(content=H.MAIN)
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             H.open_stats(pg)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             c2 = pg.evaluate(TILES)
             print('C) Global-Schalter:', c1, '| Regel aus:', c2)
             results.append(c1 == 0 and c2['seg'] == [] and c2['rel'] == '1 min 30 s' and not errs2)
@@ -2603,7 +2605,7 @@ def case_globalgroups():
         head = pg.evaluate("""(() => { const h = document.querySelector('.dci-stats-head [data-el=stats-headline]');
           return h ? { info: !!h.querySelector('[data-act=stats-info]'), where: (h.querySelector('[data-el=stats-global-head]') || {}).textContent, reload: !!h.querySelector('[data-act=stats-global-reload]') } : null; })()""")
         pg.click('[data-el=stats-headline] [data-act=stats-info]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pop = pg.evaluate("(() => { const x = document.querySelector('[data-el=stats-info]'); return x ? [x.textContent.includes('All users of the script'), !!x.querySelector('[data-act=stats-fold-all]')] : null; })()")
         print('A)', head, pop)
         results.append(head and head['info'] and head['reload'] and 'Dump of 2026-11-08' in head['where'] and pop == [True, True])
@@ -2615,17 +2617,17 @@ def case_globalgroups():
         c0 = ver()
         more = pg.evaluate("(() => { const b = document.querySelector('[data-el=stats-global-core] [data-act=stats-list-more]'); return b ? b.textContent.trim() : null; })()")
         pg.click('[data-el=stats-global-core] [data-act=stats-list-more]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c1 = ver()
         print('C)', c0, more, c1)
         results.append(c0 == 3 and more == '+ 3 more' and c1 == 6)
         # (ⓘ is still open: its "Fold all")
         pg.click('[data-el=stats-info] [data-act=stats-fold-all]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         folded = pg.evaluate("[...document.querySelectorAll('[data-el=stats-global-core] .dci-stats-card')].map(c => c.classList.contains('dci-stats-folded'))")
         # ((review) "This browser" keeps its cards open
         pg.click('[data-el=stats] [data-act=stats-scope][data-scope=local]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         local = pg.evaluate("[...document.querySelectorAll('.dci-stats-card')].filter(c => c.classList.contains('dci-stats-folded')).length")
         print('D)', folded, '| This browser gefaltet:', local, errs)
         results.append(folded and all(folded) and local == 0 and not errs)
@@ -2679,7 +2681,7 @@ def case_theme():
         H.open_settings(pg, 'appearance')
         a = [pg.evaluate(f"({PRESSED})('window')"), pg.evaluate(f"({PRESSED})('page')"), pg.evaluate(DK)]
         pg.mouse.move(5, 5)
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         # ([3.173.0] F-TESTWAITS) the dashboard still fills after "Import complete" (lookups; the footer's chip turns from "checking" to
         # done) – the colours are compared once the checks are done and it stands still
         done = H.wait_ok(pg, "!!document.querySelector('#dci-overlay .dci-foot-run-done, #dci-overlay .dci-foot-chip-ok')", 25)
@@ -2691,7 +2693,7 @@ def case_theme():
         results.append(a == [['auto'], ['light'], []] and len(light1) > 1000)
         # G) dark and back: the light theme as at the start; the dark stylesheet read rule by rule
         pg.click('[data-el=settings] [data-act=theme-set][data-where=window][data-theme=dark]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         sheet = pg.evaluate("(() => { const d = document.getElementById('dci-styles-dark'); return [d.textContent.split('\\n').length, d.sheet.cssRules.length, d.disabled, /@keyframes dci-chip-flash-dk/.test(d.textContent)]; })()")
         # (as a window Auto again – the system light)
         pg.click('[data-el=settings] [data-act=theme-set][data-where=window][data-theme=auto]')
@@ -2708,7 +2710,7 @@ def case_theme():
         results.append(g0 is False and sheet[0] == sheet[1] and sheet[0] > 500 and sheet[2] is False and sheet[3] and g1 == [True, []] and light1 == light2)
         # B) as a window: dark
         pg.click('[data-el=settings] [data-act=theme-set][data-where=window][data-theme=dark]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         con = pg.evaluate(f"({CONTRAST})('#dci-overlay')")
         lv = pg.evaluate("[getComputedStyle(document.getElementById('dci-overlay')).getPropertyValue('--dci-lvl-recording').trim(), getComputedStyle(document.getElementById('dci-overlay')).getPropertyValue('--dci-lvl-recording-ink').trim()]")
         bb = [pg.evaluate(DK)[:1], pg.evaluate(f"({GROUND})('#dci-overlay .dci-panel')"), pg.evaluate(f"({GROUND})('#dci-open')"), pg.evaluate("localStorage.getItem('dci-theme-window')"), lv, con['n'], con['bad'][:6]]
@@ -2722,82 +2724,82 @@ def case_theme():
         best = pg.evaluate(f"""(() => {{ const m = document.createElement('span'); m.className = 'dci-link-bestmark'; m.textContent = 'best'; document.querySelector('#dci-overlay .dci-panel').appendChild(m);
           const r = ({PAIR})(m); m.remove(); return r; }})()""")
         pg.hover('[data-act=apply]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         hov = pg.eval_on_selector('[data-act=apply]', PAIR)
         pg.mouse.move(5, 5)
         print('H) Kontrast bestmark / Apply unter dem Zeiger:', best, hov)
         results.append(best >= 3 and hov >= 3)
         # C) in the page
         pg.click('[data-el=settings] [data-act=place-toggle]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         c1 = ['dci-dk-overlay' in pg.evaluate(DK), pg.evaluate(f"({GROUND})('#dci-overlay .dci-panel')")]
         H.open_settings(pg, 'appearance') if not pg.query_selector('[data-el=settings]') else None
         pg.click('[data-el=settings] [data-act=theme-set][data-where=page][data-theme=dark]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c2 = ['dci-dk-overlay' in pg.evaluate(DK), 'dci-dk-open' in pg.evaluate(DK), pg.evaluate(f"({GROUND})('#dci-open')") != 'rgb(255, 255, 255)']
         con2 = pg.evaluate(f"({CONTRAST})('#dci-pagebar')")
         print('C) in der Seite:', c1, '→ Seite dunkel:', c2, con2['bad'][:4])
         results.append(c1 == [False, 'rgb(255, 255, 255)'] and c2 == [True, True, True] and not con2['bad'])
         # D) the page Auto: as the system
         pg.click('[data-el=settings] [data-act=theme-set][data-where=page][data-theme=auto]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d0 = 'dci-dk-overlay' in pg.evaluate(DK)
         pg.emulate_media(color_scheme='dark')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d1 = 'dci-dk-overlay' in pg.evaluate(DK)
         pg.emulate_media(color_scheme='light')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d2 = 'dci-dk-overlay' in pg.evaluate(DK)
         print('D) Auto:', d0, d1, d2, pg.evaluate("localStorage.getItem('dci-theme-page')"))
         results.append([d0, d1, d2] == [False, True, False] and pg.evaluate("localStorage.getItem('dci-theme-page')") == '"auto"')
         # E) colours of their own (the dashboard dark again: in the page, dark)
         pg.click('[data-el=settings] [data-act=theme-set][data-where=page][data-theme=dark]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         auto = pg.evaluate("getComputedStyle(document.getElementById('dci-overlay')).getPropertyValue('--dci-lvl-recording').trim()")
         pg.check('[data-el=settings] [data-set=dark-colors]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         PICK = '[data-el=settings] [data-el=dark-levels] input[data-level=recording]'
         e0 = pg.eval_on_selector(PICK, 'e => e.value')
         pg.eval_on_selector(PICK, "e => { e.value = '#ff8800'; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); }")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e1 = [pg.evaluate("getComputedStyle(document.getElementById('dci-overlay')).getPropertyValue('--dci-lvl-recording').trim()"), pg.evaluate("localStorage.getItem('dci-level-palette-dark')"),
               pg.evaluate("localStorage.getItem('dci-dark-colors')"), pg.evaluate("localStorage.getItem('dci-level-palette')")]
         pg.click('[data-el=settings] [data-el=dark-levels] [data-act=dark-colors-reset]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e2 = [pg.evaluate("getComputedStyle(document.getElementById('dci-overlay')).getPropertyValue('--dci-lvl-recording').trim()"), pg.evaluate("localStorage.getItem('dci-level-palette-dark')"),
               pg.eval_on_selector(PICK, 'e => e.value')]
         print('E) eigene Farben:', auto, e0, e1, e2)
         results.append(e0 == auto and e1 == ['#ff8800', '{"recording":"#ff8800"}', 'true', None] and e2 == [auto, None, auto])
         # I) the tags beside the dark pickers in their dark colours – also with the dashboard light (the page Light)
         pg.click('[data-el=settings] [data-act=theme-set][data-where=page][data-theme=light]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         CHIP = "getComputedStyle(document.querySelector('[data-el=settings] [data-el=dark-levels] .dci-cl-level[data-level=recording]')).backgroundColor"
         i0 = pg.evaluate(CHIP)
         pg.eval_on_selector(PICK, "e => { e.value = '#00aa00'; e.dispatchEvent(new Event('input', { bubbles: true })); }")
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         i1 = pg.evaluate(CHIP)
         pg.eval_on_selector(PICK, "e => e.dispatchEvent(new Event('change', { bubbles: true }))")
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         rgb = lambda h: f'rgb({int(h[1:3], 16)}, {int(h[3:5], 16)}, {int(h[5:7], 16)})'
         print('I) Marke neben der Auswahl (Dashboard hell):', i0, '→', i1, '| hell wäre', rgb('#2f6db5'))
         results.append(i0 == rgb(auto) and i1 == 'rgb(0, 170, 0)')
         # J) "Reset all settings": no colours of their own any more
         pg.click('[data-el=settings] [data-act=reset-open]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         rs = pg.query_selector('[data-el=settings] [data-act=reset-do]')
         if rs:
             rs.click()
-            pg.wait_for_timeout(1000)
+            H.settle(pg, 1000)
         H.open_settings(pg, 'appearance')
         pg.click('[data-el=settings] [data-act=theme-set][data-where=window][data-theme=dark]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         j = [bool(rs), pg.evaluate("getComputedStyle(document.getElementById('dci-overlay')).getPropertyValue('--dci-lvl-recording').trim()"),
              pg.evaluate("localStorage.getItem('dci-level-palette-dark')"), pg.evaluate("!!document.querySelector('[data-el=settings] [data-set=dark-colors]:checked')")]
         print('J) nach „Reset all“:', j, '(hell gemacht:', auto, ')')
         results.append(j == [True, auto, None, False])
         # F) the defaults of the topic
         pg.click('[data-el=settings] [data-act=settings-reset][data-topic=appearance]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         f = [pg.evaluate(DK), [pg.evaluate(f"localStorage.getItem('{k}')") for k in ('dci-theme-window', 'dci-theme-page', 'dci-dark-colors', 'dci-level-palette-dark')]]
         print('F) Standard:', f, '| Fehler:', errs)
         results.append(f == [[], [None, None, None, None]] and not errs)
@@ -2915,11 +2917,11 @@ def case_globalstats():
             pg.on('dialog', lambda d: d.accept())
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             H.open_stats(pg)
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             pg.click('[data-el=stats] [data-act=stats-scope][data-scope=global]')
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             a = pg.evaluate(G)
             print('A) Global:', a, '| gespeichert:', pg.evaluate("localStorage.getItem('dci-stats-scope')"), '| Abrufe:', n_req())
             results.append('2026-11-04' in (a['head'] or [''])[0] and a['tiles'] == ['4,911', '68', '1', '4,291', '320']
@@ -2930,38 +2932,38 @@ def case_globalstats():
             pg.reload(); pg.add_script_tag(content=H.MAIN)
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             H.open_stats(pg)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             b1 = [pg.evaluate(G)['tiles'][:1], n_req()]
             pg.click('[data-el=stats] [data-act=stats-global-reload]')
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             b2 = n_req()
             print('B) neue Seite:', b1, '| neu geladen:', b2)
             results.append(b1 == [['4,911'], 1] and b2 == 2)
             # C) not there: with the copy – the copy and the line; without it – says so
             del H.RAW_GITHUB[PATH]
             pg.click('[data-el=stats] [data-act=stats-global-reload]')
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             c1 = pg.evaluate(G)
             pg.evaluate("localStorage.removeItem('dci-stats-global')")
             pg.reload(); pg.add_script_tag(content=H.MAIN)
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             H.open_stats(pg)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             c2 = pg.evaluate(G)
             print('C) mit Kopie:', c1['tiles'][:1], c1['old'], '| ohne:', c2['none'], c2['tiles'])
             results.append(c1['tiles'][:1] == ['4,911'] and c1['old'] and c2['none'] and not c2['tiles'])
             # D) the topic's defaults
             H.open_settings(pg, 'general')
             pg.click('[data-el=settings] [data-act=reset-open]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             pg.click('[data-el=settings] [data-act=reset-do]')
-            pg.wait_for_timeout(1000)
+            H.settle(pg, 1000)
             H.open_stats(pg)
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             d = [pg.evaluate("localStorage.getItem('dci-stats-scope')"), pg.evaluate("[...document.querySelectorAll('[data-act=stats-scope][aria-pressed=true]')].map(b => b.dataset.scope)")]
             print('D) Standard:', d)
             results.append(d == [None, ['local']])
@@ -2971,12 +2973,12 @@ def case_globalstats():
             H.RAW_GITHUB[PATH] = json.dumps(bad)
             pg.evaluate("localStorage.removeItem('dci-stats-global')")
             H.open_stats(pg)
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             pg.click('[data-el=stats] [data-act=stats-scope][data-scope=global]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             # (the last load failed – C: loaded anew by hand)
             pg.click('[data-el=stats] [data-act=stats-global-reload]')
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             e = pg.evaluate(G)
             print('E) Lücken:', e['months'], e['versions'], e['sources'], e['status'])
             results.append(e['months'] == ['2026-11 3 0 0', '2026-10 0 0 0'] and e['versions'] == ['3.47.1 1', '3.47.0 4', '3.47 2', '3.46.0 0']
@@ -2984,10 +2986,10 @@ def case_globalstats():
             # F) the keyboard
             pg.focus('[data-el=stats] [data-act=stats-scope][data-scope=local]')
             pg.keyboard.press('Enter')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             pg.focus('[data-el=stats] [data-act=stats-scope][data-scope=global]')
             pg.keyboard.press('Enter')
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             f = [pg.evaluate("document.activeElement && document.activeElement.dataset.scope"), pg.evaluate("localStorage.getItem('dci-stats-scope')")]
             print('F) Fokus nach Enter:', f)
             results.append(f == ['global', '"global"'])
@@ -2997,9 +2999,9 @@ def case_globalstats():
             pg.reload(); pg.add_script_tag(content=H.MAIN)
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             H.open_stats(pg)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             g = n_req() - n0
             print('G) alte Kopie → neu geladen:', g, '| Fehler:', errs)
             results.append(g == 1 and not errs)
@@ -3023,11 +3025,11 @@ def case_darkmeaning():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         light = pg.evaluate(CHIP)
         H.open_settings(pg, 'appearance')
         pg.click('[data-el=settings] [data-act=theme-set][data-where=window][data-theme=dark]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         dark = pg.evaluate(CHIP)
         con = pg.evaluate(f"({CONTRAST})('#dci-overlay')")
         print('hell:', light, '| dunkel:', dark, '| unter 3:', con['bad'][:4], '| Fehler:', errs)
@@ -3062,7 +3064,7 @@ def case_versions():
         pg.evaluate("localStorage.setItem('dci-companion-seen', JSON.stringify({ version: '1.13.0', at: Date.now() - 3600000 }))")
         H.RAW_REQUESTS.clear()
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_settings(pg)
         H.wait_for(pg, "!!document.querySelector('[data-el=versions] a.dci-ver-up')", 20)
         a = pg.evaluate(VERS)
@@ -3071,8 +3073,8 @@ def case_versions():
         results.append(a is not None and a[0].startswith(f'Credits Importer {H.VERSION}') and f'mapping file {H.VERSION}' in a[0] and '9.9.9 available' in a[0]
                        and 'Companion 1.13.0 (last seen' in a[0] and '1.99.0 available' in a[0]
                        and a[1] == ['mb-vibecode-credits-importer.user.js', 'mb-vibecode-credits-importer-companion.user.js'] and n1 == 3)
-        reopen = lambda: [pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'), pg.wait_for_timeout(250),
-                          pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'), pg.wait_for_timeout(400)]
+        reopen = lambda: [pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'), H.settle(pg, 250),
+                          pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'), H.settle(pg, 400)]
         reopen()
         n1b = len([u for u in H.RAW_REQUESTS if 'user.js' in u or 'mapping.json?t=' in u])
         pg.evaluate("localStorage.setItem('dci-update-check', JSON.stringify({ at: Date.now(), script: '" + H.VERSION + "', companion: '1.13.0' }))")
@@ -3097,9 +3099,9 @@ def case_versions():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.RAW_REQUESTS.clear()
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_settings(pg)
-        pg.wait_for_timeout(3000)
+        H.settle(pg, 3000)
         n = len([u for u in H.RAW_REQUESTS if 'user.js' in u or 'mapping.json?t=' in u])
         d = pg.evaluate(VERS)
         print('D) Abrufe in 3 s:', n, '|', d)
@@ -3141,14 +3143,14 @@ def case_statscompact():
         ]
         pg.evaluate(STAT_SEED, recs)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         HEAD = """(() => { const h = document.querySelector('[data-el=stats] [data-el=stats-headline]'); if (!h) return null;
           return { period: !!h.querySelector('[data-act=stats-period]'), info: !!h.querySelector('[data-act=stats-info]'), where: (h.querySelector('[data-el=stats-where]') || {}).textContent,
             hintShown: [...document.querySelectorAll('[data-el=stats] p')].some(p => /Counted once MusicBrainz/.test(p.textContent)), top: Math.round(h.getBoundingClientRect().height) }; })()"""
         a0 = pg.evaluate(HEAD)
-        pg.click('[data-el=stats] [data-act=stats-info]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=stats] [data-act=stats-info]'); H.settle(pg, 300)
         a1 = pg.evaluate("(() => { const x = document.querySelector('[data-el=stats-info]'); return x ? [x.textContent.replace(/\\s+/g, ' ').trim().slice(0, 40), !!x.querySelector('[data-act=stats-fold-all]'), !!x.querySelector('[data-act=stats-open-all]')] : null; })()")
         print('A)', a0, a1)
         results.append(a0 and a0['period'] and a0['info'] and a0['where'].strip() == 'Collecting: on ⚙' and not a0['hintShown'] and a0['top'] <= 40
@@ -3160,24 +3162,24 @@ def case_statscompact():
         ov = pg.evaluate("(() => { const g = document.querySelector('[data-group=overview]'); return g ? [!!g.querySelector('[data-el=stats-periods]'), g.querySelectorAll('.dci-stats-list').length] : null; })()")
         print('C)', groups, ov)
         results.append(groups == ['overview', 'when', 'what', 'who', 'releases', 'sources'] and ov == [True, 3])
-        pg.click('[data-el=stats-dates] [data-act=stats-card]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=stats-dates] [data-act=stats-card]'); H.settle(pg, 300)
         # ((review) the focus stays on that card's button)
         foc = pg.evaluate("(document.activeElement && document.activeElement.dataset.card) || ''")
         d0 = pg.evaluate("(() => { const c = document.querySelector('[data-el=stats-dates]'); return [c.classList.contains('dci-stats-folded'), (c.querySelector('.dci-stats-sum') || {}).textContent, c.querySelectorAll('li').length]; })()")
         st = pg.evaluate("localStorage.getItem('dci-stats-fold')")
-        H.open_stats(pg); pg.wait_for_timeout(200); H.open_stats(pg); pg.wait_for_timeout(400)
+        H.open_stats(pg); H.settle(pg, 200); H.open_stats(pg); H.settle(pg, 400)
         d1 = pg.evaluate("document.querySelector('[data-el=stats-dates]').classList.contains('dci-stats-folded')")
-        pg.click('[data-group=who] [data-act=stats-group]'); pg.wait_for_timeout(300)
+        pg.click('[data-group=who] [data-act=stats-group]'); H.settle(pg, 300)
         d2 = pg.evaluate("(() => { const g = document.querySelector('[data-group=who]'); return [g.classList.contains('dci-stats-gfolded'), !!g.querySelector('.dci-stats-card'), (g.querySelector('.dci-stats-sum') || {}).textContent || '']; })()")
         # ((review) "Fold all cards" while Who is folded: its cards folded too once it is opened)
         if not pg.locator('[data-el=stats-info]').count():
-            pg.click('[data-el=stats] [data-act=stats-info]'); pg.wait_for_timeout(200)
-        pg.click('[data-el=stats-info] [data-act=stats-fold-all]'); pg.wait_for_timeout(300)
-        pg.click('[data-group=who] [data-act=stats-group]'); pg.wait_for_timeout(300)
+            pg.click('[data-el=stats] [data-act=stats-info]'); H.settle(pg, 200)
+        pg.click('[data-el=stats-info] [data-act=stats-fold-all]'); H.settle(pg, 300)
+        pg.click('[data-group=who] [data-act=stats-group]'); H.settle(pg, 300)
         d3 = pg.evaluate("[document.querySelectorAll('[data-el=stats] .dci-stats-card').length, document.querySelectorAll('[data-el=stats] .dci-stats-card.dci-stats-folded').length]")
         if not pg.locator('[data-el=stats-info]').count():
-            pg.click('[data-el=stats] [data-act=stats-info]'); pg.wait_for_timeout(200)
-        pg.click('[data-el=stats-info] [data-act=stats-open-all]'); pg.wait_for_timeout(300)
+            pg.click('[data-el=stats] [data-act=stats-info]'); H.settle(pg, 200)
+        pg.click('[data-el=stats-info] [data-act=stats-open-all]'); H.settle(pg, 300)
         d4 = [pg.evaluate("document.querySelectorAll('[data-el=stats] .dci-stats-card.dci-stats-folded').length"), pg.evaluate("localStorage.getItem('dci-stats-fold')")]
         print('D)', foc, d0, st, d1, d2, d3, d4)
         results.append(foc == 'dates' and d0[0] and d0[1] and d0[2] == 0 and st == '{"cards":["dates"],"groups":[]}' and d1 and d2[0] and not d2[1] and d2[2]
@@ -3185,14 +3187,14 @@ def case_statscompact():
         e0 = pg.evaluate("(() => { const l = document.querySelector('[data-el=stats-top-instr]') ; const c = document.querySelector('[data-el=stats-instruments]');"
                          " const L = document.querySelector('[data-el=stats-top-artists]'); return L ? [[...L.querySelectorAll('li')].filter(li => !li.hidden).length, (L.querySelector('[data-act=stats-list-more]') || {}).textContent] : null; })()")
         pg.click('[data-el=stats-top-artists] [data-act=stats-list-more], [data-group=overview] [data-act=stats-list-more]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e1 = pg.evaluate("(() => { const L = document.querySelector('[data-el=stats-top-artists]'); return L ? [[...L.querySelectorAll('li')].filter(li => !li.hidden).length, (document.querySelector('[data-group=overview] [data-act=stats-list-more]') || {}).textContent] : null; })()")
         print('E)', e0, e1)
         f0 = pg.evaluate("Math.max(...[...document.querySelectorAll('[data-el=stats-when] .dci-stats-colbar')].map(x => parseFloat(x.style.height) || 0))")
         f1 = pg.evaluate("[...document.querySelectorAll('[data-el=stats-when] [data-el=stats-streaks]')].map(x => x.textContent.trim())")
         print('F)', f0, f1)
         results.append(f0 <= 32 and len(f1) == 1 and f1[0].startswith('In a row (now / longest): days'))
-        pg.click('[data-el=stats-lengths] [data-act=stats-len-of][data-view=release]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=stats-lengths] [data-act=stats-len-of][data-view=release]'); H.settle(pg, 300)
         g0 = [pg.evaluate("[...document.querySelectorAll('[data-el=stats-lengths] li')].map(x => x.textContent.trim())"), pg.evaluate("localStorage.getItem('dci-stats-len-of')")]
         print('G)', g0)
         # (median of 10:00 and 20:00: 15:00)
@@ -3242,25 +3244,25 @@ def case_profiles():
         print('A)', a)
         results.append(a[0] == ['Profile 1'] and a[1] == 'p1' and a[2] == {'opts': ['Standard', 'Profile 1'], 'sel': 'Profile 1', 'before': True} and a[3] == ['full', 'S078 off', 'box'])
         pg.select_option('#dci-profile', 'std')
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         b1 = [pg.evaluate(STATE), pg.evaluate(ACTIVE), [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'Profile “' in x]]
         print('B)', b1)
         results.append(b1[0] == ['compact', 'S078 on', 'box'] and b1[1] == 'std' and 'Profile “Standard” used' in b1[2])
         H.open_settings(pg, 'appearance')
         pg.locator('[data-el=settings] [data-set=ded-box]').evaluate('b => b.click()')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         c1 = [pg.evaluate(PROFS), pg.evaluate(ACTIVE), pg.evaluate(PICK), pg.evaluate(STATE)]
         print('C)', c1)
         results.append(len(c1[0]) == 2 and c1[0][1].startswith('Profile 2 · 20') and c1[1] != 'std' and c1[2]['sel'] == c1[0][1] and c1[3] == ['compact', 'S078 on', 'no box'])
         p2 = c1[1]
         pg.select_option('#dci-profile', 'std')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         c2 = pg.evaluate(STATE)
         pg.select_option('#dci-profile', 'p1')
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         d1 = pg.evaluate(STATE)
         pg.select_option('#dci-profile', p2)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         d2 = pg.evaluate(STATE)
         print('C) Standard wieder:', c2, '| D) Profile 1:', d1, '| Profile 2:', d2)
         results.append(c2 == ['compact', 'S078 on', 'box'] and d1 == ['full', 'S078 off', 'box'] and d2 == ['compact', 'S078 on', 'no box'])
@@ -3269,7 +3271,7 @@ def case_profiles():
         inp = pg.locator(f'[data-el=settings] [data-f=profile-name][data-id="{p2}"]')
         inp.fill('Jazz')
         inp.press('Tab')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e0 = pg.evaluate(PICK)
         with pg.expect_download() as dl:
             pg.click('[data-el=settings] [data-act=profile-export]')
@@ -3284,12 +3286,12 @@ def case_profiles():
         e1 = [pg.evaluate(PROFS), e0['opts'], [x['name'] for x in data['profiles']], data['format']]
         H.open_settings(pg, 'general')
         pg.click('[data-el=settings] .dci-iolog > summary')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         LOGQ = "[...document.querySelectorAll('[data-el=settings] .dci-iolist li')].map(li => li.querySelector('.dci-iodir').textContent)"
         io = [pg.evaluate(LOGQ)]
         for _ in range(3):
             pg.click('[data-el=settings] [data-act=io-filter]')
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
             io.append([pg.evaluate("document.querySelector('[data-el=settings] [data-act=io-filter]').textContent"), pg.evaluate(LOGQ)])
         print('E)', e1, '| Log:', io)
         results.append(e0['sel'] == 'Jazz' and e1[0] == ['Profile 1', 'Jazz', 'Profile 1 (2)', 'Jazz (2)'] and e1[2] == ['Profile 1', 'Jazz'] and e1[3] == 'mb-vibecode-profiles'
@@ -3297,16 +3299,16 @@ def case_profiles():
         # F) the active one deleted
         H.open_settings(pg, 'profiles')
         pg.click(f'[data-el=settings] [data-act=profile-delete][data-id="{p2}"]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         f1 = [pg.evaluate(PROFS), pg.evaluate(ACTIVE), pg.evaluate(STATE)]
         print('F)', f1)
         results.append(f1[0] == ['Profile 1', 'Profile 1 (2)', 'Jazz (2)'] and f1[1] == 'std' and f1[2] == ['compact', 'S078 on', 'box'])
         # G) reset all: all profiles deleted
         H.open_reset(pg)
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         pg.check('[data-f=reset-prof][value=all]')
         pg.click('[data-act=reset-do]')
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         g1 = [pg.evaluate(PROFS), pg.evaluate(ACTIVE), pg.evaluate(PICK)['opts']]
         print('G)', g1, '| Fehler:', errs)
         results.append(g1 == [[], 'std', ['Standard']] and not errs)
@@ -3315,16 +3317,16 @@ def case_profiles():
         pg.add_script_tag(content=H.MAIN)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         h1 = [pg.evaluate(PROFS), pg.evaluate(ACTIVE)]
         # I) (review) a quick switch under "Standard" (the window "Mapping rules"): a new profile with it
         pg.locator('.dci-head [data-act=rules]').first.evaluate('b => b.click()')
         H.wait_for(pg, "!!document.querySelector('[data-qs-toggle=S078]')", 15)
         # ([Z-QSSCOPE] 3.156.0) stored – and so in a profile – only with its box "permanent" ticked
         pg.locator('[data-qs-perm=S078]').first.evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.locator('[data-qs-toggle=S078]').first.evaluate('b => b.click()')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         i1 = [pg.evaluate(PROFS), pg.evaluate(ACTIVE) != 'std', pg.evaluate("JSON.parse(localStorage.getItem('dci-profiles'))[0].quick.S078")]
         print('H) wieder geladen:', h1, '| I) Schnellschalter:', i1)
         results.append(h1 == [[], 'std'] and len(i1[0]) == 1 and i1[0][0].startswith('Profile 1 · ') and i1[1] and i1[2] is False)
@@ -3358,9 +3360,9 @@ def case_statio():
         pg.wait_for_selector('#dci-open', timeout=20000)
         pg.evaluate(STAT_SEED, recs)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_settings(pg, 'cache')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         purpose = pg.evaluate("(document.querySelector('[data-el=settings] .dci-statio') || {}).parentElement ? document.querySelector('[data-el=settings] .dci-statio').parentElement.textContent.replace(/\\s+/g, ' ') : ''")
         with pg.expect_download() as dl:
             pg.click('[data-el=settings] [data-act=stats-export][data-kind=json]')
@@ -3395,13 +3397,13 @@ def case_statio():
         print('B)', b1, '| Kacheln:', tiles)
         results.append(b1[0] == 'stats.json'.join(['1 record added from ', ' (2 here already, 3 not readable)']) and b1[1] == [ID1, ID2] and tiles.get('rels') == '3')
         H.open_settings(pg, 'cache')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.set_input_files('[data-el=settings] [data-stats-import]', dl2.value.path())
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         c0 = pg.evaluate("document.querySelector('[data-el=settings] [data-el=statio-status]').textContent")
         H.open_settings(pg, 'general')
         pg.click('[data-el=settings] .dci-iolog > summary')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         io = pg.evaluate("[...document.querySelectorAll('[data-el=settings] .dci-iolist li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim())")
         print('C)', c0, '| Log:', io, '| Fehler:', errs)
         results.append(c0.endswith('is no file of statistics (JSON exported by this script)') and len(io) == 4 and io[0].startswith('⇩ I') and 'rejected' in io[0]
@@ -3430,7 +3432,7 @@ def case_dnda387():
         same = lambda k: len({x[k] for x in g}) == 1
         results.append(len(g) == 5 and same(0) and same(1) and same(2))
         pg.set_viewport_size({'width': 520, 'height': 900})
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         n = pg.evaluate("""(() => { const p = document.querySelector('[data-el=drop-grid] .dci-drop-place').getBoundingClientRect();
           const s = document.querySelector('[data-el=drop-grid] .dci-seg').getBoundingClientRect(); return s.top >= p.bottom - 1; })()""")
         print('B)', n)
@@ -3481,9 +3483,9 @@ def case_srr391():
                      'rels': [ins('g3')]}]
             pg.evaluate(STAT_SEED, recs)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             H.open_stats(pg)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             a = pg.evaluate(CARD, '[data-el=stats-perrelease]')
             grp = pg.evaluate("(c => c ? c.closest('.dci-stats-group').dataset.group : null)(document.querySelector('[data-el=stats-perrelease]'))")
             if off:
@@ -3533,7 +3535,7 @@ def case_profnew3108():
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             H.open_settings(pg, 'profiles')
             pg.click('[data-el=settings] [data-act=profile-new]')
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             a = [pg.evaluate(PROFS), pg.evaluate(ACTIVE), pg.evaluate(STATE),
                  pg.evaluate("document.activeElement && document.activeElement.dataset.f === 'profile-name' ? document.activeElement.value : null"),
                  [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'a copy of' in x]]
@@ -3541,15 +3543,15 @@ def case_profnew3108():
             results.append(len(a[0]) == 2 and a[0][0] == 'Profile 1' and a[0][1].startswith('Profile 2 · 20') and a[1] not in ('p1', 'std') and a[2] == ['full', 'S078 off']
                            and a[3] == a[0][1] and any('a copy of “Profile 1”' in x for x in a[4]))
             pg.select_option('#dci-profile', 'std')
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             H.open_settings(pg, 'profiles')
             pg.click('[data-el=settings] [data-act=profile-new]')
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             p3 = pg.evaluate(ACTIVE)
             b1 = [pg.evaluate(PROFS), pg.evaluate(STATE)]
             H.open_settings(pg, 'appearance')
             pg.locator('[data-el=settings] [data-set=ded-box]').evaluate('b => b.click()')
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             b2 = [pg.evaluate(PROFS), pg.evaluate(ACTIVE) == p3, pg.evaluate("JSON.parse(localStorage.getItem('dci-profiles')).find(p => p.name.startsWith('Profile 3')).values['dci-ded-box']")]
             print('B)', b1, b2, '| Fehler:', errs)
             results.append(len(b1[0]) == 3 and b1[0][2].startswith('Profile 3 · ') and b1[1] == ['compact', 'S078 on'] and len(b2[0]) == 3 and b2[1] and b2[2] == 'false' and not errs)
@@ -3588,7 +3590,7 @@ def case_devtab3108():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         H.open_settings(pg, 'sources')
         src = pg.locator('[data-el=settings] [data-set=gap-why], [data-el=settings] [data-set=dsup-why]').count()
         H.open_settings(pg, 'developer')
@@ -3596,12 +3598,12 @@ def case_devtab3108():
         dev = pg.evaluate("""(() => { const s = document.querySelector('[data-el=settings]'); return ['dev-mode', 'gap-why', 'dsup-why'].map(k => !!s.querySelector(`[data-set=${k}]`))
           .concat([!!s.querySelector('[data-act=dev-diag]'), !!s.querySelector('[data-act=dev-stats]'), (s.querySelector('[data-el=dev-tree]') || {}).textContent || '']); })()""")
         pg.click('[data-el=settings] [data-act=dev-diag]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         diag = pg.locator('[data-el=settings] [data-act=dev-diag]').get_attribute('aria-pressed')
         pg.click('[data-el=settings] [data-act=dev-diag]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('[data-el=settings] [data-act=dev-stats]')
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         stats = pg.evaluate("!!document.querySelector('[data-el=stats]') && !document.querySelector('[data-el=stats]').hidden")
         tree = ' '.join(dev[5].split())
         print('B)', src, tabs2[-3:], dev[:5], tree[:200], diag, stats, '| Fehler:', errs)
@@ -3630,7 +3632,7 @@ def case_settabs3136():
         sets = {}
         for tab in ('general', 'appearance', 'sources', 'works', 'staging', 'cache'):
             H.open_settings(pg, tab)
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
             heads[tab] = pg.evaluate("[...document.querySelectorAll('.dci-set-pane .dci-set-h')].map(h => h.textContent.trim())")
             sets[tab] = pg.evaluate("[...document.querySelectorAll('.dci-set-pane [data-set], .dci-set-pane [data-act]')].map(x => x.dataset.set || x.dataset.act)")
         print('A)', heads)
@@ -3646,7 +3648,7 @@ def case_settabs3136():
                        and 'dev-mode' in sets['general'] and 'work-dates' in sets['works'])
         H.open_settings(pg, 'works')
         pg.uncheck('.dci-set-pane [data-set=work-dates]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         stored = pg.evaluate("localStorage.getItem('dci-work-dates')")
         print('C) work-dates aus:', stored)
         results.append(stored == 'false')
@@ -3683,7 +3685,7 @@ def case_settabs3137():
         pg.set_viewport_size({'width': 1400, 'height': 1000})
         msgs0 = pg.evaluate("[...document.querySelectorAll('[data-el=msgs] .dci-msg')].filter(m => m.getClientRects().length).length")
         H.open_settings(pg, 'appearance')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         a = pg.evaluate("""(() => { const pane = document.querySelector('.dci-set-pane');
           const rows = [...pane.querySelectorAll('.dci-set-row')];
           const fields = rows.filter(r => r.classList.contains('dci-set-field'));
@@ -3698,7 +3700,7 @@ def case_settabs3137():
         DOTS = "[...document.querySelectorAll('.dci-set-pane .dci-set-dot')].map(d => [d.closest('.dci-set-row').querySelector('.dci-set-lbl').textContent.trim() || d.closest('.dci-set-row').textContent.trim(), d.title])"
         b1 = pg.evaluate(DOTS)
         pg.click('.dci-set-pane [data-act=view][data-view=compact]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b2 = pg.evaluate(DOTS)
         print('B)', b1, '→', b2)
         results.append(['View', 'Default: Compact'] in b1 and not any(x[0] == 'View' for x in b2))
@@ -3708,16 +3710,16 @@ def case_settabs3137():
         results.append(c == ['Offer the order of the entries', '“Order:” in the line “Level for all rows”'])
         H.open_settings(pg, 'sources')
         pg.uncheck('.dci-set-pane [data-set=gap-on]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         H.open_settings(pg, 'staging')
         pg.uncheck('.dci-set-pane [data-f=stage-cap]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d1 = pg.evaluate("(() => { const i = document.querySelector('.dci-set-pane [data-set=cap-limit]'); return [i.disabled, i.closest('.dci-set-row').classList.contains('dci-set-off')]; })()")
         H.open_settings(pg, 'sources')
         d2 = pg.evaluate("(() => { const i = document.querySelector('.dci-set-pane [data-set=gap-none]'); const r = i.closest('.dci-set-row'); return [i.disabled, r.classList.contains('dci-set-sub'), r.classList.contains('dci-set-off'), getComputedStyle(r.querySelector('.dci-set-ctl')).opacity]; })()")
         pg.check('.dci-set-pane [data-set=gap-on]')
         pg.check('.dci-set-pane [data-f=stage-cap]') if pg.locator('.dci-set-pane [data-f=stage-cap]').count() else None
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d3 = pg.evaluate("document.querySelector('.dci-set-pane [data-set=gap-none]').disabled")
         H.open_settings(pg, 'appearance')
         # ([Z-E9REVIEW] 3.263.0) the colours one after the other (flex), wrapping where they do not fit (before: a grid of four)
@@ -3725,10 +3727,10 @@ def case_settabs3137():
         # ((review) "Ask before the work lookups from …" counts for every work lookup: not greyed out with the lookups of the artists' works off
         H.open_settings(pg, 'works')
         pg.uncheck('.dci-set-pane [data-set=aw-on]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d5 = pg.evaluate("[document.querySelector('.dci-set-pane [data-set=awAsk]').disabled, document.querySelector('.dci-set-pane [data-set=awMax]').disabled]")
         pg.check('.dci-set-pane [data-set=aw-on]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         H.open_settings(pg, 'appearance')
         print('D)', d1, d2, d3, d4, d5)
         results.append(d1 == [True, True] and d2[:3] == [True, True, True] and float(d2[3]) < 1 and d3 is False and d4 == [True, 'flex'] and d5 == [False, True])
@@ -3737,13 +3739,13 @@ def case_settabs3137():
         H.open_settings(pg, 'general')
         devrow = pg.evaluate("!!document.querySelector('.dci-set-pane [data-set=dev-mode]')")
         pg.check('.dci-set-pane [data-set=dev-mode]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         e2 = pg.evaluate(TABS)
         H.open_settings(pg, 'developer')
         e3 = pg.evaluate("({ dev: !!document.querySelector('.dci-set-pane [data-set=dev-mode]'), tools: !!document.querySelector('.dci-set-pane [data-set=gap-why]') })")
         H.open_settings(pg, 'general')
         pg.uncheck('.dci-set-pane [data-set=dev-mode]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         H.open_settings(pg, 'sources')
         e4 = pg.evaluate("""(() => { const h = [...document.querySelectorAll('.dci-set-pane .dci-set-h')]; const i = h.findIndex(x => x.textContent.trim() === 'Discogs & Bandcamp');
           if (i < 0) return null; const sets = []; let n = h[i].nextElementSibling; while (n && !n.matches('.dci-set-h')) { n.querySelectorAll('[data-set], [data-f]').forEach(x => sets.push(x.dataset.set || x.dataset.f)); n = n.nextElementSibling; } return sets; })()""")
@@ -3752,20 +3754,20 @@ def case_settabs3137():
                        and e4 == ['bc-tracks', 'alias-max'])
         f1 = pg.evaluate("[...document.querySelectorAll('[data-el=msgs] .dci-msg')].filter(m => m.getClientRects().length).length")
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         f2 = pg.evaluate("[...document.querySelectorAll('[data-el=msgs] .dci-msg')].filter(m => m.getClientRects().length).length")
         print('F)', msgs0, f1, f2)
         results.append(msgs0 >= 1 and f1 == 0 and f2 == msgs0)
         H.open_settings(pg, 'discogs')
         g0 = pg.evaluate("(() => { const i = document.querySelector('.dci-set-pane input[type=checkbox][data-dg-status]'); return i ? i.checked : null; })()")
         pg.click('.dci-set-pane input[data-dg-status]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         g1 = [pg.evaluate("localStorage.getItem('dci-dg-status')"), pg.evaluate("document.querySelector('.dci-set-pane input[data-dg-status]').checked"),
               pg.evaluate("!!document.querySelector('.dci-set-pane input[data-dg-status]').closest('.dci-set-row').querySelector('.dci-set-dot')")]
         print('G)', g0, g1)
         results.append(g0 is True and g1 == ['false', False, True])
         pg.set_viewport_size({'width': 480, 'height': 1000})
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         H.open_settings(pg, 'appearance')
         h = pg.evaluate("""(() => { const r = [...document.querySelectorAll('.dci-set-pane .dci-set-field')].find(x => x.querySelector('.dci-set-lbl').textContent.trim() === 'Layout');
           const l = r.querySelector('.dci-set-lbl').getBoundingClientRect(), c = r.querySelector('.dci-set-ctl').getBoundingClientRect(); return [c.top >= l.bottom - 1, Math.abs(c.left - l.left) < 3]; })()""")
@@ -3832,14 +3834,14 @@ def case_setdot3142():
         H.open_dashboard(pg)
         pg.set_viewport_size({'width': 1400, 'height': 1000})
         H.open_settings(pg, 'appearance')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         POS = """(sel) => { const r = document.querySelector(sel).closest('.dci-set-row'); const l = r.querySelector('.dci-set-lbl').getBoundingClientRect(),
           c = r.querySelector('.dci-set-ctl').getBoundingClientRect(), d = r.querySelector('.dci-set-dot'); const dr = d && d.getBoundingClientRect();
           return { lr: Math.round(l.right), cl: Math.round(c.left), dot: !!d, between: !!d && dr.left >= l.right - 1 && dr.right <= c.left + 1 }; }"""
         slots = pg.evaluate("[...document.querySelectorAll('.dci-set-pane .dci-set-field')].every(r => r.querySelector(':scope > .dci-set-dotslot'))")
         a1 = pg.evaluate(POS, '.dci-set-pane [data-act=view][data-view=compact]')
         pg.click('.dci-set-pane [data-act=view][data-view=compact]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         a2 = pg.evaluate(POS, '.dci-set-pane [data-act=view][data-view=compact]')
         print('A)', slots, a1, a2)
         results.append(slots and a1['dot'] != a2['dot'] and a1['lr'] == a2['lr'] and a1['cl'] == a2['cl'] and (a1['between'] or a2['between']))
@@ -3848,13 +3850,13 @@ def case_setdot3142():
           return [Math.round(r.left), !!i.closest('.dci-set-row').querySelector('.dci-set-dot')]; }"""
         b1 = pg.evaluate(BOX)
         pg.click('.dci-set-pane [data-set=gap-on]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b2 = pg.evaluate(BOX)
         pg.click('.dci-set-pane [data-set=gap-on]')
         print('B)', b1, b2)
         results.append(b1[0] == b2[0] and b1[1] != b2[1])
         pg.set_viewport_size({'width': 480, 'height': 1000})
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         H.open_settings(pg, 'appearance')
         c = pg.evaluate("""(() => { const r = [...document.querySelectorAll('.dci-set-pane .dci-set-field')].find(x => x.querySelector('.dci-set-dot') && x.querySelector('.dci-set-lbl').textContent.trim());
           if (!r) return null; const l = r.querySelector('.dci-set-lbl').getBoundingClientRect(), c = r.querySelector('.dci-set-ctl').getBoundingClientRect(),
@@ -3893,9 +3895,9 @@ def case_uniq3142():
                        stat_rel('n', 'performance', 'recording', 'work', 'gW', 'W')])]
         pg.evaluate(STAT_SEED, recs)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
-        pg.wait_for_timeout(700)
+        H.settle(pg, 700)
         groups = pg.evaluate("[...document.querySelectorAll('.dci-stats-group')].map(g => [g.dataset.group, [...g.querySelectorAll('.dci-stats-card')].map(c => c.dataset.card)])")
         LI = "(sel) => [...document.querySelectorAll(sel + ' [data-el=stats-uniq] li')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())"
         a = pg.evaluate(LI, ".dci-stats-card[data-card='linked']")
@@ -3945,7 +3947,7 @@ def case_statsjson3145():
         pg.evaluate(STAT_SEED, recs)
         pg.evaluate("(m) => localStorage.setItem('dci-stats-made', JSON.stringify(m))", made)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         H.open_stats(pg)
         pg.wait_for_selector('.dci-stats-tile', timeout=10000)
         tiles = pg.evaluate("Object.fromEntries([...document.querySelectorAll('.dci-stats-tile')].map(t => [t.dataset.stat, [t.querySelector('.dci-stats-num').textContent.trim(), t.title]]))")
@@ -3955,7 +3957,7 @@ def case_statsjson3145():
                        and tiles.get('created', [''])[0] == '3' and 'labels 1' in tiles['created'][1] and 'series 1' in tiles['created'][1] and 'artists 1' in tiles['created'][1]
                        and 'before' not in tiles)
         H.open_settings(pg, 'cache')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         with pg.expect_download() as d0:
             pg.click('[data-el=settings] [data-act=stats-export][data-kind=json]')
         data = json.loads(open(d0.value.path(), encoding='utf-8').read())
@@ -4003,9 +4005,9 @@ def case_statsjson3145():
         pg.wait_for_selector('#dci-open', timeout=20000)
         pg.evaluate(STAT_SEED, [])
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         H.open_settings(pg, 'cache')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         fpath = tempfile.mkdtemp() + '/stats.json'
         json.dump(data, open(fpath, 'w', encoding='utf-8'))
         pg.set_input_files('[data-el=settings] [data-stats-import]', fpath)
@@ -4070,12 +4072,12 @@ def case_setsearch3161():
         H.open_dashboard(pg)
         H.open_settings(pg, 'general')
         pg.click('[data-el=settings] [data-act=set-search-open]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.fill('[data-f=set-search]', 'fill empty')
-        pg.wait_for_timeout(250)
+        H.settle(pg, 250)
         a0 = pg.evaluate(HITS)
         pg.keyboard.press('Enter')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         a1 = pg.evaluate("""(() => { const s = document.querySelector('[data-el=settings]'); const lit = s.querySelector('.dci-search-hit');
           return [(s.querySelector('[role=tab][aria-selected=true]') || {}).textContent, lit ? lit.textContent.replace(/\\s+/g, ' ').trim().slice(0, 21) : null,
             document.activeElement.dataset.set || '', !!s.querySelector('[data-f=set-search]')]; })()""")
@@ -4084,35 +4086,35 @@ def case_setsearch3161():
         got = {}
         for q in ('dark', 'profil', 'xyzzy'):
             pg.fill('[data-f=set-search]', q)
-            pg.wait_for_timeout(250)
+            H.settle(pg, 250)
             got[q] = pg.evaluate(HITS)
         print('B)', got)
         results.append(len(got['dark']) >= 2 and all(x.startswith('Appearance') for x in got['dark'][:2]) and 'Tab Profiles' in got['profil'] and got['xyzzy'] == ['No hits'])
         pg.keyboard.press('Escape')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         c0 = pg.evaluate("[!!document.querySelector('[data-f=set-search]'), document.activeElement.dataset.act || '']")
         pg.evaluate("document.activeElement.blur()")
         pg.locator('.dci-set-title').focus()
         pg.keyboard.press('/')
-        pg.wait_for_timeout(250)
+        H.settle(pg, 250)
         c1 = pg.evaluate("[!!document.querySelector('[data-el=settings] [data-f=set-search]'), document.activeElement.dataset.f || '', !!document.querySelector('[data-el=search] input')]")
         print('C)', c0, c1)
         results.append(c0 == [False, 'set-search-open'] and c1 == [True, 'set-search', False])
         pg.keyboard.press('Escape')
         H.open_settings(pg, 'general')
         pg.select_option('[data-el=settings] [data-set=lang], [data-el=settings] select[data-f=lang]', 'de') if pg.locator('[data-el=settings] [data-set=lang], [data-el=settings] select[data-f=lang]').count() else pg.evaluate("localStorage.setItem('dci-lang', JSON.stringify('de'))")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         if pg.evaluate("localStorage.getItem('dci-lang')") != '"de"':
             pg.evaluate("localStorage.setItem('dci-lang', JSON.stringify('de'))")
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         pg.click('[data-el=settings] [data-act=set-search-open]')
         d = {}
         for q in ('sprache', 'language'):
             pg.fill('[data-f=set-search]', q)
-            pg.wait_for_timeout(250)
+            H.settle(pg, 250)
             d[q] = pg.evaluate(HITS)
         print('D)', d)
         results.append(len(d['sprache']) >= 1 and len(d['language']) >= 1 and d['sprache'][0] == d['language'][0] and d['sprache'][0].endswith('Sprache'))
@@ -4136,6 +4138,7 @@ def case_tips3260():
     G) (Z-STATSINCE) Statistics, seeded (an import of 3.258.0 and one before): the headings of the sections of 3.258.0 a tooltip "Counted from
        3.258.0 on …" (content, by the keyboard too); the card's heading keeps it.
     H) The rules off (S691, S692): the browser's tooltips (the title stays), no "Tooltips" in the settings, the headings without tooltip."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     results = []
     tip0, main0 = H.TIP_DELAY, H.MAIN
     TIP = """(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden && t.classList.contains('dci-tip2')
@@ -4373,16 +4376,16 @@ def case_found3261():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         H.stage_click(pg, least=2500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         added = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1).map(r => ({ lt: r.linkTypeID, e0: r.entity0.gid, e1: r.entity1.gid }))")
         H.WS_JS_RELEASE.clear()
         H.WS_JS_RELEASE.update(js_release_of(added))
         pg.evaluate(ENTER_EDIT)
         pg.evaluate("document.getElementById('test-enter-edit').click()")
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         recs = pg.evaluate(STAT_COUNT) or []
         rels = [it for r in recs for it in r['rels']]
         a = [len(recs), [r.get('x', {}).get('v261') for r in recs], sorted({(it.get('lk'), it.get('ls')) for it in rels}, key=str)]
@@ -4420,15 +4423,15 @@ def case_found3261():
                      'dev': {'unrec': [], 'dupes': 0}, 'x': dict(base, out={}), 'rels': [r5('g-o', 'link'), r5('g-h', 'hand')]}]
             pg.evaluate(STAT_SEED, recs)
             H.open_dashboard(pg)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             H.open_stats(pg)
             if pg.locator('[data-act=stats-scope][data-scope=local]').count():
                 pg.click('[data-act=stats-scope][data-scope=local]')
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             more = pg.locator('[data-el=stats-found] [data-act=stats-list-more]')
             if more.count():
                 more.click()
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
             out = [pg.evaluate(LINES), pg.evaluate("(document.querySelector('[data-el=stats-found] .dci-stats-cardhead') || {}).title || ''"), errs]
             b.close()
             return out
@@ -4480,11 +4483,11 @@ def case_asklook3268():
                        'rels': [stat_rel('n', 'instrument', 'recording', 'artist', 'g1', 'Jane', ['piano'])]}
                 pg.evaluate(STAT_SEED, [rec, dict(rec, id='a:2')])
                 H.open_dashboard(pg)
-                pg.wait_for_timeout(500)
+                H.settle(pg, 500)
                 H.open_settings(pg, 'cache')
-                pg.wait_for_timeout(400)
+                H.settle(pg, 400)
                 pg.click('[data-el=settings] [data-act=stats-delete]')
-                pg.wait_for_timeout(400)
+                H.settle(pg, 400)
                 a = pg.evaluate(Q)
                 if off:
                     print('C) aus: Fenster', a, '| Browser:', asked, '|', pg.evaluate(STORED))
@@ -4492,12 +4495,12 @@ def case_asklook3268():
                     ctx.close()
                     continue
                 pg.keyboard.press('Escape')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 a_esc = [pg.evaluate(Q), pg.evaluate(STORED)]
                 pg.click('[data-el=settings] [data-act=stats-delete]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 pg.click('#dci-overlay [data-el=ask] .dci-dgask-main')
-                pg.wait_for_timeout(600)
+                H.settle(pg, 600)
                 a_del = pg.evaluate(STORED)
                 print('A)', a, '| Esc:', a_esc, '| gelöscht:', a_del)
                 results.append(a and a['icon'] == 'trash' and a['title'] == 'Delete all statistics?' and 'This cannot be undone.' in a['text'] and not a['undo']
@@ -4506,17 +4509,17 @@ def case_asklook3268():
                 # B)
                 H.open_settings(pg, 'appearance')
                 pg.click('[data-act=emoji-mode][data-mode=text]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 pg.click('[data-el=settings] [data-act=settings-reset][data-topic=appearance]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 bq = pg.evaluate(Q)
                 pg.click('#dci-overlay [data-el=ask] [data-ask=no]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 still = pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-emtext')")
                 pg.click('[data-el=settings] [data-act=settings-reset][data-topic=appearance]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 pg.click('#dci-overlay [data-el=ask] .dci-dgask-main')
-                pg.wait_for_timeout(500)
+                H.settle(pg, 500)
                 back = pg.evaluate("document.getElementById('dci-overlay').classList.contains('dci-emtext')")
                 print('B)', bq, '| nach Cancel noch Text:', still, '| nach Reset Text:', back)
                 results.append(bq and bq['icon'] == 'reset' and bq['title'] == 'Reset these settings?' and bq['undo'] and bq['text'].endswith('This cannot be undone.')
@@ -4570,26 +4573,26 @@ def case_asklook3269():
                     pg.click('[data-act=text-load]')
                     if n:
                         H.wait_for(pg, f"[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= {n}", 90)
-                        pg.wait_for_timeout(800)
+                        H.settle(pg, 800)
                 DONE = "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= %d"
                 H.wait_for(pg, DONE % 1, 90)
-                pg.wait_for_timeout(800)
+                H.settle(pg, 800)
                 sec = lambda: pg.locator('section.dci-group', has=pg.locator('.dci-gname strong', has_text='Jane Nine')).first
                 if off:
                     load('Design by Jane Nine', 2)
                 else:
                     # A) the release imported on opening; a text instead
                     load('Design by Jane Nine', 0)
-                    pg.wait_for_timeout(500)
+                    H.settle(pg, 500)
                     a = pg.evaluate(Q)
                     pg.keyboard.press('Escape')
-                    pg.wait_for_timeout(400)
+                    H.settle(pg, 400)
                     a_esc = [pg.evaluate(Q), len(pg.evaluate(NAMES)), 'Jane Nine' in pg.evaluate(NAMES)]
                     load('Design by Jane Nine', 0)
-                    pg.wait_for_timeout(500)
+                    H.settle(pg, 500)
                     pg.click('#dci-overlay [data-el=ask] .dci-dgask-main')
                     H.wait_for(pg, DONE % 2, 90)
-                    pg.wait_for_timeout(800)
+                    H.settle(pg, 800)
                     a_new = pg.evaluate(NAMES)
                     print('A)', a, '| Esc:', a_esc, '| verworfen:', a_new)
                     results.append(bool(a) and a['icon'] == 'warn' and a['title'] == 'Discard the selection?' and 'will be discarded' in a['text']
@@ -4597,14 +4600,14 @@ def case_asklook3269():
                                    and a['btns'] == [['yes', 'Discard'], ['no', 'Cancel']] and a_esc[0] is None and a_esc[1] > 3 and not a_esc[2]
                                    and a_new == ['Jane Nine'])
                 # B) linked to the label, then "artist"
-                sec().locator('[data-f=match-kind]').select_option('label'); pg.wait_for_timeout(800)
+                sec().locator('[data-f=match-kind]').select_option('label'); H.settle(pg, 800)
                 sec().locator('[data-f=artist-input]').fill('Jane Nine')
                 sec().locator('[data-f=artist-input]').press('Enter')
                 H.wait_for(pg, f"(() => {{ const g = {SEC}; return !!g && !!g.querySelector('.dci-mbs [data-act=mbs-use]'); }})()", 20)
-                sec().locator('[data-act=mbs-use]').first.click(); pg.wait_for_timeout(600)
+                sec().locator('[data-act=mbs-use]').first.click(); H.settle(pg, 600)
                 b0 = pg.evaluate(STATE)
-                sec().locator('[data-act=artist-edit]').first.click(); pg.wait_for_timeout(300)
-                sec().locator('[data-f=match-kind]').select_option('artist'); pg.wait_for_timeout(600)
+                sec().locator('[data-act=artist-edit]').first.click(); H.settle(pg, 300)
+                sec().locator('[data-f=match-kind]').select_option('artist'); H.settle(pg, 600)
                 if off:
                     c1 = pg.evaluate(STATE)
                     print('C) aus: Fenster', pg.evaluate(Q), '| Browser:', asked, '|', c1)
@@ -4613,11 +4616,11 @@ def case_asklook3269():
                     continue
                 b1 = [pg.evaluate(Q), pg.evaluate(STATE)]
                 pg.click('#dci-overlay [data-el=ask] [data-ask=no]')
-                pg.wait_for_timeout(400)
+                H.settle(pg, 400)
                 b2 = dict(pg.evaluate(STATE), editOpen=not sec().locator('[data-act=artist-edit]').count())
-                sec().locator('[data-f=match-kind]').select_option('artist'); pg.wait_for_timeout(600)
+                sec().locator('[data-f=match-kind]').select_option('artist'); H.settle(pg, 600)
                 pg.click('#dci-overlay [data-el=ask] .dci-dgask-main')
-                pg.wait_for_timeout(800)
+                H.settle(pg, 800)
                 b3 = pg.evaluate(STATE)
                 print('B)', b0, '|', b1, '| Cancel:', b2, '| geändert:', b3, '| Fehler:', errs)
                 q = b1[0] or {}
@@ -4669,18 +4672,18 @@ def case_asklook3270():
                 results.append(bool(a) and a['chip'] and a['title'] and a['first'] and a['ok'] == ['dci-dgask-main', PURPLE] and a['no'] == 'dci-dgask-quiet' and a['list'] == 2)
                 H.answer_media(pg)
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
-                pg.wait_for_timeout(600)
+                H.settle(pg, 600)
                 # B) the bars
                 H.src_menu(pg, 'forget-open')
                 b1 = [pg.evaluate(BTN, '[data-act=forget-do]'), pg.evaluate(BTN, '[data-act=forget-cancel]'),
                       pg.evaluate("(document.querySelector('.dci-forget .dci-ask2-undo') || {}).textContent || ''"), pg.evaluate("(document.querySelector('.dci-forget strong') || {}).textContent || ''")]
                 pg.click('[data-act=forget-cancel]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 pg.click('[data-act=repeat-open]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 b2 = [pg.evaluate(BTN, '[data-act=repeat-do]'), pg.evaluate(BTN, '[data-act=repeat-cancel]')]
                 pg.click('[data-act=repeat-cancel]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 print('B) Löschen:', b1, '| Wiederholen:', b2, '| Fehler:', errs)
                 results.append(b1[0][0] == 'dci-dgask-main dci-ask2-red' and b1[0][1] == RED and b1[1][0] == 'dci-dgask-quiet' and b1[2] == 'This cannot be undone.'
                                and b1[3].startswith('Delete the stored import') and b2[0][0] == 'dci-dgask-main' and b2[0][1] == PURPLE and b2[1][0] == 'dci-dgask-quiet' and not errs)
@@ -4776,13 +4779,13 @@ def case_infotip3276():
             helpmode = pg.evaluate("document.querySelector('#dci-overlay').classList.contains('dci-helpmode')")
             # C) help of a control: kept back
             pg.evaluate("document.querySelector('[data-el=settings] .dci-set-tab[data-topic=appearance]').click()")
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
             c = '[data-el=settings] [data-act=tip-delay], [data-el=settings] [data-f=tip-delay]'
             kept = None
             if pg.locator(c).count():
                 x, y = pg.evaluate(CENTER, c)
                 pg.mouse.move(x, y)
-                pg.wait_for_timeout(900)
+                H.settle(pg, 900)
                 kept = pg.evaluate(TIP)
             print('A/B)', out, helpmode, 'C)', kept, errs)
             results.append(all(len(t) > 20 for t in out) and not helpmode and kept is None and not errs)

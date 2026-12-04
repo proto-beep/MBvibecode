@@ -57,7 +57,7 @@ def case_artistworks():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         # A)
         s4, s3, s2 = same(pg, 3), same(pg, 2), same(pg, 1)
         print('A) Track 4:', s4)
@@ -80,10 +80,10 @@ def case_artistworks():
                   and 'Works of the artists compared: 3 works with the same title as a track (1.2, 1.3, 1.4)' in log
                   and not any('Guitar Guy' in x or 'large catalogue' in x for x in log))
         pg.locator('tr[data-work="3"]').locator(f'[data-act=work-pick][data-gid="{W4}"]').evaluate('b => b.click()')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         picked = [x for x in pg.evaluate(LOGS) if 'chosen for linking' in x]
         # 3.16.0: the work chosen goes into the stored works of the artists credited on the track (Bass Man plays on all tracks)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         kept = pg.evaluate("""new Promise(r => { const q = indexedDB.open('dci-works', 1); q.onsuccess = () => {
       const t = q.result.transaction('artists').objectStore('artists').get('%s'); t.onsuccess = () => r(t.result ? t.result.works.map(w => w[0]) : null); }; })""" % BASS)
         print('   gespeicherte Werke von Bass Man:', kept)
@@ -92,13 +92,13 @@ def case_artistworks():
                        and pg.locator('tr[data-work="3"]').locator('.dci-same').count() == 0)
         # C) a second import: compared again from what was read (the work chosen for track 4 is given up before)
         pg.locator('tr[data-work="3"] [data-act=work-unplan]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         n0 = len(H.BROWSES)
         H.src_menu(pg, 'text-open')
         pg.fill('[data-f=text-src]', 'Bass – Bass Man')
         pg.click('[data-act=text-load]')
         H.wait_for(pg, f"{LOGS}.filter(x => /Works of the artists compared/.test(x)).length >= 2", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         s4b = same(pg, 3)
         print('C) neue Anfragen:', len(H.BROWSES) - n0, '| Track 4:', s4b)
         results.append(len(H.BROWSES) == n0 and s4b is not None and s4b[1] == [[W4, 'Song – work of Test Band']])
@@ -147,7 +147,7 @@ def case_artistworks():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        pg.locator('[data-colhead] [data-act=mx-colmenu]').first.click(); pg.wait_for_timeout(300)
+        pg.locator('[data-colhead] [data-act=mx-colmenu]').first.click(); H.settle(pg, 300)
         pg.locator('[data-f=cd-by]').first.click()
         pg.keyboard.type('19', delay=100)
         H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
@@ -155,7 +155,7 @@ def case_artistworks():
         st = pg.evaluate("(() => { const a = document.activeElement; return [a && a.dataset ? a.dataset.f : '', a && a.value]; })()")
         during = same(pg, 3)
         print('E) beim Tippen:', st, '| Track 4:', during, '|', [x for x in pg.evaluate(LOGS) if 'compared' in x])
-        pg.evaluate("document.activeElement.blur()"); pg.wait_for_timeout(1200)
+        pg.evaluate("document.activeElement.blur()"); H.settle(pg, 1200)
         after = same(pg, 3)
         print('   nach dem Verlassen – Track 4:', after)
         results.append(st == ['cd-by', '1999'] and during is None and after is not None and after[1] == [[W4, 'Song – recorded by Drum Guy (“Song Four”)']])
@@ -220,7 +220,7 @@ def case_worksskip():
         pg.wait_for_selector('#dci-open', timeout=20000)
         pg.click('#dci-open')
         H.wait_for(pg, f"{LOGS}.some(x => /{wait}/.test(x))", 60)
-        pg.wait_for_timeout(1200)
+        H.settle(pg, 1200)
         return pg, errs
 
 
@@ -242,12 +242,12 @@ def case_worksskip():
                        and a2['fold'][1] == 'true' and a2['table'])
         # B) skip: mark new works first (links planned), then skip
         click(pg, '[data-el=works] [data-act=works-pending-all]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         plan0 = pg.evaluate(PLAN)
         lv0 = [level(pg, 'Writer W'), level(pg, 'Pub Co')]
         q0 = len(H.WORK_QUERIES)
         click(pg, '[data-el=works] [data-act=mx-skip]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         b1 = head(pg)
         plan1 = pg.evaluate(PLAN)
         lv1 = [level(pg, 'Writer W'), level(pg, 'Pub Co')]
@@ -270,7 +270,7 @@ def case_worksskip():
         H.BROWSES.clear()
         q1 = len(H.WORK_QUERIES)
         pg, errs2 = start(ctx, 'Import complete')
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         b2 = head(pg)
         lv2 = [level(pg, 'Writer W'), level(pg, 'Pub Co')]
         print('   neu geladen:', b2['badge'], b2['table'], lv2, '| Werk-Abfragen:', len(H.WORK_QUERIES) - q1, len(H.BROWSES))
@@ -279,7 +279,7 @@ def case_worksskip():
         #    release, as within the tab), so no track is looked up; their plans taken back, the next load looks the tracks up (D)
         click(pg, '[data-el=works] [data-act=mx-skip]')
         H.wait_for(pg, f"{LOGS}.some(x => /Works matrix taken again/.test(x))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         c1 = head(pg)
         lv3 = [level(pg, 'Writer W'), level(pg, 'Pub Co')]
         stored = pg.evaluate(f"localStorage.getItem('dci-works-skip:{H.REL}')")
@@ -291,8 +291,8 @@ def case_worksskip():
                        and plan2.count('Link work') == plan0.count('Link work') and len(H.WORK_QUERIES) == q1)
         while pg.locator('tr[data-mrow^="p:"] [data-act=work-unplan]').count():
             click(pg, 'tr[data-mrow^="p:"] [data-act=work-unplan]')
-            pg.wait_for_timeout(200)
-        pg.wait_for_timeout(1600)
+            H.settle(pg, 200)
+        H.settle(pg, 1600)
         pg.close()
         # D) the question for many tracks
         pg = ctx.new_page()
@@ -302,13 +302,13 @@ def case_worksskip():
         H.BROWSES.clear()
         q2 = len(H.WORK_QUERIES)
         pg, errs3 = start(ctx, 'Import complete')
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         d1 = head(pg)
         n1 = [len(H.WORK_QUERIES) - q2, len(H.BROWSES)]
         tip = pg.evaluate("document.querySelector('[data-el=works-ask] strong').title")
         print('D) Frage:', d1['ask'], '| Abfragen bis dahin:', n1, '| Matrix:', d1['table'], '| Tooltip:', tip)
         click(pg, '[data-el=works] [data-act=mx-lookups][data-on=\"0\"]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         d2 = head(pg)
         n2 = [len(H.WORK_QUERIES) - q2, len(H.BROWSES)]
         print('   „Jetzt nicht“:', d2['later'], '| Matrix:', d2['table'], '| Abfragen:', n2)
@@ -321,9 +321,9 @@ def case_worksskip():
                        and len(H.WORK_QUERIES) > q2 and not d3['later'] and not d3['ask'])
         # the setting in the menu
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.locator('[data-act=settings-topic][data-topic=works]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         # ([Z-SETTABS2] 3.137.0) a row of two columns: the name (with the tooltip) on the left, "(0: never)" below the field
         f = pg.evaluate("(() => { const i = document.querySelector('[data-set=awAsk]'); const r = i && i.closest('.dci-set-row'); return i ? [i.value, i.min, i.getAttribute('aria-label'), r.textContent.replace(/\\s+/g, ' ').trim(), r.querySelector('.dci-set-lbl').title] : null; })()")
         pg.evaluate("localStorage.removeItem('dci-aw-ask')")
@@ -332,18 +332,18 @@ def case_worksskip():
                        and tip.startswith('Counted are the tracks without a work') and f[4] == tip)
         # G) [3.19.3] the rows skipped with the works matrix: shown with their entries (setting, on) or not
         click(pg, '[data-el=works] [data-act=mx-skip]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         GROUP = """(n) => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === n);
       return g ? [g.querySelectorAll('tr.dci-row').length, [...g.querySelectorAll('.dci-work-note')].map(p => p.textContent.trim())] : null; }"""
         g1 = pg.evaluate(f"({GROUP})('Writer W')")
         pg.locator('[data-set=mx-skiprows]').evaluate('i => i.click()')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         g2 = [pg.evaluate(f"({GROUP})('Writer W')"), pg.evaluate("localStorage.getItem('dci-mx-skiprows')")]
         pg.locator('[data-set=mx-skiprows]').evaluate('i => i.click()')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         g3 = [pg.evaluate(f"({GROUP})('Writer W')"), pg.evaluate("localStorage.getItem('dci-mx-skiprows')")]
         click(pg, '[data-el=works] [data-act=mx-skip]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         print('G) übersprungen, gezeigt:', g1, '| Einstellung aus:', g2, '| wieder an:', g3)
         results.append(g1 is not None and g1[0] >= 1 and g2[0][0] == 0 and g2[0][1] == ['1 row skipped with the works matrix is not shown (setting)'] and g2[1] == 'false'
                        and g3[0][0] == g1[0] and g3[1] is None)
@@ -387,37 +387,37 @@ def case_workpick():
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
         pg.add_style_tag(content='#dci-log { display: none !important; }')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         st = lambda i: pg.evaluate(f"({STATE})({i})")
         a4, a3 = st(3), st(2)
         print('A) Track 1.4:', a4, '\n   Track 1.3:', a3)
         results.append(a4 and a4['btn'] == '2 works ▾' and a4['exp'] == 'false' and not a4['shown'] and a4['sameLine'] and a4['badge'].lstrip('○ ') == 'no work yet'
                        and a3 and a3['btn'] == '1 work ▾' and a3['badge'].lstrip('○ ') == 'no work yet' and not a3['shown'])
-        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); pg.wait_for_timeout(300)
+        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); H.settle(pg, 300)
         b1 = st(3)
-        pg.locator('tr[data-work="3"] .dci-mx-title strong').click(); pg.wait_for_timeout(300)
+        pg.locator('tr[data-work="3"] .dci-mx-title strong').click(); H.settle(pg, 300)
         b2 = st(3)
-        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); pg.wait_for_timeout(300)
-        pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); H.settle(pg, 300)
+        pg.keyboard.press('Escape'); H.settle(pg, 300)
         b3, still = st(3), pg.evaluate("!document.getElementById('dci-overlay').hidden")
-        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); pg.wait_for_timeout(300)
-        pg.locator('tr[data-work="2"] [data-act=mx-works]').click(); pg.wait_for_timeout(300)
+        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); H.settle(pg, 300)
+        pg.locator('tr[data-work="2"] [data-act=mx-works]').click(); H.settle(pg, 300)
         b4, b5 = st(3), st(2)
         # (3.38.16, review) with a list open, a click on another button acts at once: "＋ New work" of track 1.2
-        pg.locator('tr[data-work="1"] [data-act=work-pending]').click(); pg.wait_for_timeout(400)
+        pg.locator('tr[data-work="1"] [data-act=work-pending]').click(); H.settle(pg, 400)
         b6, pend = st(2), pg.evaluate("!!document.querySelector('tr[data-work=\"1\"] .dci-badge-plan')")
         print('B) offen:', b1, '\n   daneben geklickt:', b2['shown'], '| Esc:', b3['shown'], b3['focus'], still, '| eine zur Zeit:', b4['shown'], b5['shown'],
               '| anderer Knopf:', b6['shown'], pend)
         results.append(b1['shown'] and b1['exp'] == 'true' and b1['below'] and b1['gids'] == [W4, W5] and b1['disamb'] == ['(instrumental)'] and b1['focus']
                        and b1['btn'] == '2 works ▴' and not b2['shown'] and b2['exp'] == 'false' and not b3['shown'] and b3['focus'] and still
                        and not b4['shown'] and b5['shown'] and not b6['shown'] and pend)
-        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); pg.wait_for_timeout(300)
-        pg.locator(f'tr[data-work="3"] .dci-mx-wlist [data-act=work-pick][data-gid="{W5}"]').click(); pg.wait_for_timeout(500)
+        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); H.settle(pg, 300)
+        pg.locator(f'tr[data-work="3"] .dci-mx-wlist [data-act=work-pick][data-gid="{W5}"]').click(); H.settle(pg, 500)
         # (3.40.3) under load the matrix may be drawn anew by a result of the background just then: once more while the list is still open
         for _ in range(2):
             if [x for x in pg.evaluate(LOGS) if 'chosen for linking' in x] or not st(3)['shown']:
                 break
-            pg.locator(f'tr[data-work="3"] .dci-mx-wlist [data-act=work-pick][data-gid="{W5}"]').click(); pg.wait_for_timeout(1500)
+            pg.locator(f'tr[data-work="3"] .dci-mx-wlist [data-act=work-pick][data-gid="{W5}"]').click(); H.settle(pg, 1500)
         c = st(3)
         picked = [x for x in pg.evaluate(LOGS) if 'chosen for linking' in x]
         planned = pg.evaluate("(() => { const tr = document.querySelector('tr[data-work=\"3\"]'); return tr.querySelector('.dci-badge-plan') ? tr.querySelector('.dci-mblink').textContent : null; })()")
@@ -526,12 +526,12 @@ def case_suiteask():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "!!document.querySelector('[data-el=works] .dci-mx-suite')", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         a0 = pg.evaluate(ASK)
         print('A)', a0)
         results.append(a0 is not None and len(a0) == 1 and a0[0][1] == 'all 4 tracks: parts of the suite “Trisect”?' and a0[0][2] == ['✓ Yes', '✕ No suite', '✓ Yes, with this name']
                        and a0[0][3] == 'Trisect' and a0[0][4] == 'rgb(255, 248, 219)' and 'from the title of the release' in pg.evaluate("document.querySelector('[data-el=works] .dci-mx-suite').textContent"))
-        pg.click('[data-el=works] [data-act=suite-yes]'); pg.wait_for_timeout(500)
+        pg.click('[data-el=works] [data-act=suite-yes]'); H.settle(pg, 500)
         b0 = [pg.evaluate(PARTS, i) for i in range(4)] + [pg.evaluate(ASK)[0][1], [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'Suite “' in x]]
         print('B)', b0)
         results.append(b0[1] == [['', 'Trisect: Phase 1']] and b0[2] == [['part 1 of 2', 'Trisect: Phase 2'], ['part 2 of 2', 'Trisect: Phase 3']]
@@ -550,20 +550,20 @@ def case_suiteask():
         results.append([x for x in c0 if x[1].startswith('Trisect')] == sorted([[H.REC[1][-1], 'Trisect: Phase 1', 0, True], [H.REC[2][-1], 'Trisect: Phase 2', 1, True], [H.REC[2][-1], 'Trisect: Phase 3', 2, True],
                                                                               [H.REC[3][-1], 'Trisect: Coda', 3, True], [H.REC[3][-1], 'Trisect: Phase 4', 2, True], [H.REC[3][-1], 'Trisect: Transition', 1, True]]))
         H.open_settings(pg, 'works')
-        pg.click('[data-el=settings] [data-act=suite-naming][data-naming=comma]'); pg.wait_for_timeout(400)
+        pg.click('[data-el=settings] [data-act=suite-naming][data-naming=comma]'); H.settle(pg, 400)
         d0 = [pg.evaluate("localStorage.getItem('dci-suite-naming')"), pg.evaluate(PARTS, 2)]
-        pg.click('[data-el=settings] [data-act=settings-reset][data-topic=works]'); pg.wait_for_timeout(400)
+        pg.click('[data-el=settings] [data-act=settings-reset][data-topic=works]'); H.settle(pg, 400)
         d1 = [pg.evaluate("localStorage.getItem('dci-suite-naming')"), pg.evaluate(PARTS, 2)]
-        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(200)
+        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 200)
         print('D)', d0, d1)
         results.append(d0 == ['"comma"', [['part 1 of 2', 'Trisect, Phase 2'], ['part 2 of 2', 'Trisect, Phase 3']]] and d1 == [None, [['part 1 of 2', 'Trisect: Phase 2'], ['part 2 of 2', 'Trisect: Phase 3']]])
-        pg.click('[data-el=works] [data-act=suite-undo]'); pg.wait_for_timeout(400)
+        pg.click('[data-el=works] [data-act=suite-undo]'); H.settle(pg, 400)
         e0 = [pg.evaluate(ASK)[0][0], pg.evaluate(PARTS, 2)]
-        pg.click('[data-el=works] [data-act=suite-no]'); pg.wait_for_timeout(400)
+        pg.click('[data-el=works] [data-act=suite-no]'); H.settle(pg, 400)
         e1 = pg.evaluate(ASK)[0][1:3]
-        pg.click('[data-el=works] [data-act=suite-undo]'); pg.wait_for_timeout(400)
+        pg.click('[data-el=works] [data-act=suite-undo]'); H.settle(pg, 400)
         pg.fill('[data-el=works] [data-f=suite-name]', 'Trisect Suite')
-        pg.click('[data-el=works] [data-act=suite-yes-name]'); pg.wait_for_timeout(400)
+        pg.click('[data-el=works] [data-act=suite-yes-name]'); H.settle(pg, 400)
         e2 = [pg.evaluate(PARTS, 0), pg.evaluate(PARTS, 1)]
         print('E) ↺:', e0, '| ✕:', e1, '| anderer Name:', e2)
         results.append('dci-mx-suite' in e0[0] and len(e0[1]) == 1 and e0[1][0][0] == '' and e1 == ['all 4 tracks: no suite “Trisect” ↺ ask again', ['↺ ask again']]
@@ -615,7 +615,7 @@ def case_suiteparts():
     def stage():
         H.stage_click(pg, least=3500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
     results = []
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -625,18 +625,18 @@ def case_suiteparts():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "!!document.querySelector('[data-el=works] .dci-mx-suite')", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         # D) first: undone, nothing planned
-        pg.click('[data-el=works] [data-act=suite-yes]'); pg.wait_for_timeout(300)
-        pg.click('[data-el=works] [data-act=suite-undo]'); pg.wait_for_timeout(300)
-        pg.click('[data-act=preview]'); pg.wait_for_timeout(500)
+        pg.click('[data-el=works] [data-act=suite-yes]'); H.settle(pg, 300)
+        pg.click('[data-el=works] [data-act=suite-undo]'); H.settle(pg, 300)
+        pg.click('[data-act=preview]'); H.settle(pg, 500)
         d0 = pg.evaluate("[...document.querySelectorAll('.dci-preview li, [data-el=preview] li')].map(li => li.textContent).filter(t => /suite/.test(t)).length")
-        pg.click('[data-act=preview]'); pg.wait_for_timeout(300)
-        pg.click('[data-el=works] [data-act=suite-yes]'); pg.wait_for_timeout(500)
+        pg.click('[data-act=preview]'); H.settle(pg, 300)
+        pg.click('[data-el=works] [data-act=suite-yes]'); H.settle(pg, 500)
         a0 = pg.evaluate(LINE)
-        pg.click('[data-act=preview]'); pg.wait_for_timeout(500)
+        pg.click('[data-act=preview]'); H.settle(pg, 500)
         a1 = pg.evaluate(PREVIEW)
-        pg.click('[data-act=preview]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=preview]'); H.settle(pg, 300)
         stage()
         a2 = [pg.evaluate(PARTS), pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.linkTypeID === 278 && /^Trisect: /.test(r.entity1.name)).length")]
         print('A)', a0, '| Vorschau:', a1, '| vorgemerkt:', a2)
@@ -652,15 +652,15 @@ def case_suiteparts():
         H.WORK_TITLES[SUITE] = 'Trisect'
         pg.evaluate(f"document.querySelector('[data-el=sub-frame]').src = 'https://musicbrainz.org/work/{SUITE}'")
         H.wait_for(pg, "!!document.querySelector('[data-el=works] a.dci-suite-mb')", 20)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         b1 = [pg.evaluate(LINE), pg.evaluate("[...document.querySelectorAll('.dci-msg, [data-el=messages] *')].map(x => x.textContent).join(' ')")]
         print('B)', b0, '| Info:', info[:160], '\n  ', b1[0], '|', 'Suite “Trisect” has been created' in b1[1])
         results.append(b0 == [['Trisect'], ['6'], [WW], None, False] and 'work type Suite, writer: Writer W.' in info and 'Writer Z' not in info
                        and b1[0][1] == ['suite-naming1', 'suite-undo'] and b1[0][2] and b1[0][2].endswith(f'/work/{SUITE}') and 'Suite in MusicBrainz: Trisect' in b1[0][0]
                        and 'Suite “Trisect” has been created' in b1[1])
-        pg.click('[data-act=preview]'); pg.wait_for_timeout(500)
+        pg.click('[data-act=preview]'); H.settle(pg, 500)
         c1 = pg.evaluate(PREVIEW)
-        pg.click('[data-act=preview]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=preview]'); H.settle(pg, 300)
         stage()
         c0 = pg.evaluate(PARTS)
         rec = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.linkTypeID === 278 && r.entity1 && r.entity1.name === 'Trisect').length")
@@ -713,20 +713,20 @@ def case_medley():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "!!document.querySelector('.dci-matrix tr[data-work=\"2\"] [data-act=medley-mark]')", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         a0 = [pg.evaluate(ROWS), pg.evaluate("(b => b ? b.title : null)(document.querySelector('.dci-matrix tr[data-work=\"2\"] [data-act=medley-mark]'))"),
               pg.evaluate("document.querySelectorAll('[data-el=works] .dci-mx-suite').length")]
         print('A)', a0)
         results.append(a0[0] == [['', '', ['Split into 2 works (medley)']]] and a0[1] == 'Switch: when “＋ New” or “＋ New works” plans this track, each part becomes a work of its own: Alpha · Beta' and a0[2] == 0)
         # ([3.52.0] clicked through the page: scrolled into view, the button may end up below the log of the harness)
         # ([3.99.0, Z-MDLY2] a switch: the parts come with "＋ New")
-        pg.locator('.dci-matrix tr[data-work="2"] [data-act=medley-mark]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+        pg.locator('.dci-matrix tr[data-work="2"] [data-act=medley-mark]').evaluate('b => b.click()'); H.settle(pg, 300)
         pg.locator('.dci-matrix tr[data-work="2"] [data-act=work-pending]').evaluate('b => b.click()')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /MusicBrainz has works for/.test(li.textContent))", 30)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         b0 = [pg.evaluate(ROWS), [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'medley' in x or 'MusicBrainz has works' in x],
               pg.evaluate("[...document.querySelectorAll('.dci-matrix tr[data-work=\"2\"] [data-act=part-pick]')].map(b => b.textContent.trim())")]
-        pg.locator('.dci-matrix tr[data-work="2"] [data-act=part-pick]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+        pg.locator('.dci-matrix tr[data-work="2"] [data-act=part-pick]').evaluate('b => b.click()'); H.settle(pg, 400)
         b1 = pg.evaluate(ROWS)
         print('B)', b0, '\n  ', b1)
         results.append(b0[0] == [['medley 1 of 2', 'Alpha', ['↺ one work']], ['medley 2 of 2', 'Beta', []]] and b0[2] == ['Link “Beta”']
@@ -737,7 +737,7 @@ def case_medley():
         c0 = pg.evaluate(STAGED)
         print('C)', c0)
         results.append(c0 == [['Alpha', 1, [757]], ['Beta', 2, [757]]])
-        pg.locator('.dci-matrix tr[data-work="2"] [data-act=medley-join]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+        pg.locator('.dci-matrix tr[data-work="2"] [data-act=medley-join]').evaluate('b => b.click()'); H.settle(pg, 400)
         d0 = pg.evaluate(ROWS)
         print('D)', d0)
         # ((3.99.0, review) "＋ New" planned the track: joined, it is that one new work again, the split offered again)
@@ -849,18 +849,18 @@ def case_mdly398():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             a0 = pg.evaluate(HEAD)
             print('A)', a0)
             results.append(a0 == ['Medleys: split 1 title', '✎ /'])
-            pg.locator('[data-el=works] [data-act=medley-seps]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('[data-el=works] [data-act=medley-seps]').evaluate('b => b.click()'); H.settle(pg, 300)
             pg.fill('[data-el=works] [data-f=mx-medley-sep]', '+')
-            pg.press('[data-el=works] [data-f=mx-medley-sep]', 'Enter'); pg.wait_for_timeout(400)
+            pg.press('[data-el=works] [data-f=mx-medley-sep]', 'Enter'); H.settle(pg, 400)
             b0 = pg.evaluate(HEAD)
-            pg.locator('[data-el=works] [data-act=medley-split-all]').evaluate('b => b.click()'); pg.wait_for_timeout(500)
+            pg.locator('[data-el=works] [data-act=medley-split-all]').evaluate('b => b.click()'); H.settle(pg, 500)
             b2 = [pg.evaluate(PARTS, 1), pg.evaluate("(b => b ? [b.getAttribute('aria-pressed'), b.textContent.trim()] : null)(document.querySelector('[data-el=works] [data-act=medley-split-all]'))")]
             # ([3.99.0, Z-MDLY2] a switch: nothing split until "＋ New works")
-            pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); H.settle(pg, 600)
             b1 = [pg.evaluate(PARTS, 1), pg.evaluate(PARTS, 2), pg.evaluate(PARTS, 3)]
             print('B)', b0, b2, b1)
             results.append(b0 == ['Medleys: split 2 titles', '✎ / +'] and b2 == [['Alpha/Beta'], ['true', '✓ Medleys: split 2 titles']]
@@ -872,7 +872,7 @@ def case_mdly398():
             # ([3.99.0, Z-ARRUI] one line: "Alpha → arrangement of [list] ↗ ✓" – the list instead of a second link)
             results.append(bool(c0) and c0[0].startswith('Alpha → arrangement of Alpha – 3 recordings') and '↗' in c0[0] and 'Alpha (Other' in c0[0] and c0[1][0].startswith('Alpha – 3 recordings') and 'reel' in c0[1][1] and c0[2]
                            and 'Other Band arrangement' in c0[0])
-            pg.locator('.dci-matrix tr[data-work="1"] [data-act=arr-existing]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+            pg.locator('.dci-matrix tr[data-work="1"] [data-act=arr-existing]').evaluate('b => b.click()'); H.settle(pg, 400)
             d0 = [pg.evaluate(PARTS, 1), pg.evaluate(SUGG), pg.evaluate("[...document.querySelectorAll('.dci-matrix tr[data-work=\"1\"] .dci-mblink')].map(a => a.getAttribute('href'))")]
             print('D)', d0)
             results.append(d0[0] == ['Alpha', 'Beta'] and d0[1] is None and f'/work/{EX}' in d0[2])
@@ -931,21 +931,21 @@ def case_arrdis398():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(800)
-            pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); pg.wait_for_timeout(500)
+            H.settle(pg, 800)
+            pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); H.settle(pg, 500)
             a0 = pg.evaluate(BOX)
             print('A)', a0)
             results.append(bool(a0) and a0[0].startswith('Disambiguation “The Band arrangement” for the new arrangement works (3 new works · ') and '2' in a0[0] and '4' in a0[0] and a0[1] == [])
-            pg.locator('.dci-foot [data-act=arrcom-yes]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('.dci-foot [data-act=arrcom-yes]').evaluate('b => b.click()'); H.settle(pg, 300)
             b0 = pg.evaluate(BOX)
             pg.fill('.dci-foot [data-f=arrcom-text]', 'The Band arr.')
-            pg.press('.dci-foot [data-f=arrcom-text]', 'Enter'); pg.wait_for_timeout(300)
+            pg.press('.dci-foot [data-f=arrcom-text]', 'Enter'); H.settle(pg, 300)
             b1 = pg.evaluate(BOX)
             print('B)', b0, b1)
             results.append(bool(b0) and b0[1] == ['The Band arrangement'] and bool(b1) and b1[1] == ['The Band arr.'])
             H.stage_click(pg, least=3500)
             pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             c0 = [pg.evaluate(STAGED), pg.evaluate("(document.getElementById('dci-arrcom-notice') || {}).textContent || ''"),
                   [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'disambiguation' in x]]
             print('C)', c0)
@@ -997,11 +997,11 @@ def case_colw399():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         a0 = pg.evaluate("Math.max(...[...document.querySelectorAll('.dci-matrix th.dci-mx-front')].map(t => t.getBoundingClientRect().width))")
         print('A)', a0)
         results.append(a0 <= 460)
-        pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); pg.wait_for_timeout(500)
+        pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); H.settle(pg, 500)
         b0 = pg.evaluate("(tr => (tr.querySelector('.dci-mx-line strong') || {}).textContent)(document.querySelector('.dci-matrix tr[data-work=\"2\"]'))")
         H.stage_click(pg, least=3500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
@@ -1043,11 +1043,11 @@ def case_suiteadd():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "!!document.querySelector('[data-el=works] [data-act=suite-add-open]')", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         a0 = pg.evaluate(BOX)
-        pg.click('[data-el=works] [data-act=suite-add-open]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=works] [data-act=suite-add-open]'); H.settle(pg, 300)
         a1 = pg.evaluate(BOX)
-        pg.click('[data-el=suite-add] [data-act=suite-add-yes]'); pg.wait_for_timeout(300)
+        pg.click('[data-el=suite-add] [data-act=suite-add-yes]'); H.settle(pg, 300)
         a2 = pg.evaluate("(document.querySelector('[data-el=suite-add-error]') || {}).textContent || null")
         print('A)', a0, '\n  ', a1, '| ohne Namen:', a2)
         results.append(a0 == [['dci-small dci-mx-suite-add', '＋ Suite …', ['suite-add-open'], None]] and a1 and 'dci-mx-suite' in a1[0][0]
@@ -1056,7 +1056,7 @@ def case_suiteadd():
         pg.select_option('[data-el=suite-add] [data-f=mx-suite-from]', index=1)
         pg.select_option('[data-el=suite-add] [data-f=mx-suite-to]', index=3)
         pg.fill('[data-el=suite-add] [data-f=mx-suite-name]', 'Trisect')
-        pg.click('[data-el=suite-add] [data-act=suite-add-yes]'); pg.wait_for_timeout(500)
+        pg.click('[data-el=suite-add] [data-act=suite-add-yes]'); H.settle(pg, 500)
         b0 = [pg.evaluate(BOX), [pg.evaluate(PARTS, i) for i in range(4)], [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'Suite “Trisect”' in x]]
         print('B)', b0)
         # ((3.191.0, S338) the line is a field that must be answered: its words before it)
@@ -1070,20 +1070,20 @@ def case_suiteadd():
         print('B2) überlappend:', b1)
         results.append(b1 == {'open': False, 'head': '＋ Another suite …', 'disabled': True,
                               'title': 'Every track is in a suite already (or alone between them): nothing to add'})
-        pg.click('[data-el=works] [data-act=suite-undo]'); pg.wait_for_timeout(400)
+        pg.click('[data-el=works] [data-act=suite-undo]'); H.settle(pg, 400)
         c0 = [pg.evaluate(BOX), pg.evaluate(PARTS, 1)]
-        pg.click('[data-el=works] [data-act=suite-add-open]'); pg.wait_for_timeout(200)
-        pg.click('[data-el=suite-add] [data-act=suite-add-cancel]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=works] [data-act=suite-add-open]'); H.settle(pg, 200)
+        pg.click('[data-el=suite-add] [data-act=suite-add-cancel]'); H.settle(pg, 200)
         c1 = pg.evaluate(BOX)
         print('C)', c0, '|', c1)
         results.append(c0[0] == a0 and c0[1] and not c0[1][0].startswith('Trisect') and c1 == a0)
         # D) ([Z-SU2] 3.70.0, S105) a suite of tracks 3–4: tracks 1–2 are free, the box opens again for another suite, from track 1.1,
         # the tracks "(Duo)" cannot be chosen, "Suites: Duo (tracks 3–4)" in the box, the name field has the focus
-        pg.click('[data-el=works] [data-act=suite-add-open]'); pg.wait_for_timeout(200)
+        pg.click('[data-el=works] [data-act=suite-add-open]'); H.settle(pg, 200)
         pg.select_option('[data-el=suite-add] [data-f=mx-suite-from]', index=2)
         pg.select_option('[data-el=suite-add] [data-f=mx-suite-to]', index=3)
         pg.fill('[data-el=suite-add] [data-f=mx-suite-name]', 'Duo')
-        pg.click('[data-el=suite-add] [data-act=suite-add-yes]'); pg.wait_for_timeout(500)
+        pg.click('[data-el=suite-add] [data-act=suite-add-yes]'); H.settle(pg, 500)
         d0 = pg.evaluate("""(() => { const box = document.querySelector('[data-el=suite-add]'); if (!box) return null; const f = box.querySelector('[data-f=mx-suite-from]');
           return { from: f.value, disabled: [...f.options].filter(o => o.disabled).map(o => o.textContent.trim()), list: (box.querySelector('[data-el=suite-list]') || {}).textContent,
                    focus: document.activeElement && document.activeElement.dataset.f, head: document.querySelector('[data-el=works] [data-act=suite-add-open]').textContent.trim() }; })()""")
@@ -1134,7 +1134,7 @@ def case_subtracks():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         logs = [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'index track' in x or 'Tracks differ' in x]
         msgs = pg.evaluate("[...document.querySelectorAll('[data-el=messages] *')].map(x => x.textContent).join(' ')")
         print('A)', logs, '| Meldung:', 'tracks instead of' in msgs)
@@ -1205,7 +1205,7 @@ def case_suiterestage():
     def stage():
         H.stage_click(pg, least=3500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now|^yes$|^ja$/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
     results = []
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -1215,8 +1215,8 @@ def case_suiterestage():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "!!document.querySelector('[data-el=works] .dci-mx-suite')", 60)
-        pg.wait_for_timeout(500)
-        pg.click('[data-el=works] [data-act=suite-yes]'); pg.wait_for_timeout(400)
+        H.settle(pg, 500)
+        pg.click('[data-el=works] [data-act=suite-yes]'); H.settle(pg, 400)
         pg.click('[data-el=works] [data-act=suite-create]')
         H.wait_for(pg, "!!document.querySelector('[data-el=sub-frame]')", 20)
         H.COMPANIES[7096] = ('work', SUITE, 'Trisect')
@@ -1230,11 +1230,11 @@ def case_suiterestage():
         # ([Z-WORKIDS] 3.196.0, S355) the suite created is kept for the release; cleared here, the search offers it to link
         kept = pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-created-suites:')).map(k => localStorage.getItem(k)).join(' ')")
         pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-created-suites:')).forEach(k => localStorage.removeItem(k))")
-        pg.click('[data-el=works] [data-act=suite-undo]'); pg.wait_for_timeout(400)
+        pg.click('[data-el=works] [data-act=suite-undo]'); H.settle(pg, 400)
         pg.click('[data-el=works] [data-act=suite-yes]')
         H.wait_for(pg, "!!document.querySelector('[data-el=works] [data-act=suite-pick]')", 20)
         a2 = [pg.evaluate("document.querySelector('[data-el=works] [data-act=suite-pick]').textContent.trim()"), pg.evaluate("!!document.querySelector('[data-el=works] a.dci-suite-mb')")]
-        pg.click('[data-el=works] [data-act=suite-pick]'); pg.wait_for_timeout(400)
+        pg.click('[data-el=works] [data-act=suite-pick]'); H.settle(pg, 400)
         a3 = pg.evaluate("(document.querySelector('[data-el=works] a.dci-suite-mb') || {}).href || null")
         stage()
         a0 = pg.evaluate(CHECK)
@@ -1242,8 +1242,8 @@ def case_suiterestage():
         results.append(SUITE in kept and a1 == 7 and a2 == ['Link “Trisect”', False] and a3 and a3.endswith(SUITE)
                        and a0['phase2'] == ['Trisect: Phase 2'] and a0['parts'] == 7 and a0['orphans'] == [] and a0['suites'] == [SUITE])
         H.open_settings(pg, 'works')
-        pg.click('[data-el=settings] [data-act=suite-naming][data-naming=comma]'); pg.wait_for_timeout(400)
-        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(200)
+        pg.click('[data-el=settings] [data-act=suite-naming][data-naming=comma]'); H.settle(pg, 400)
+        pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 200)
         stage()
         b0 = pg.evaluate(CHECK)
         print('B)', b0)
@@ -1289,14 +1289,14 @@ def case_wts():
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
         pg.add_style_tag(content='#dci-log { display: none !important; }')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         return pg, errs
 
     def stage(pg):
-        pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+        pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); H.settle(pg, 400)
         H.stage_click(pg, least=3500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         return pg.evaluate(STAGED)
 
     with sync_playwright() as p:
@@ -1321,12 +1321,12 @@ def case_wts():
         print('E) aus dem Speicher:', e0)
         results.append(e0[0] is not None and e0[0][0] == 'Song · English' and any('from the store' in x for x in e0[1]))
         pg.bring_to_front()
-        pg.locator('[data-el=works] [data-act=mx-wts-accept]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
-        pg.locator('[data-el=works] [data-act=mx-defaults]').first.evaluate('b => b.click()'); pg.wait_for_timeout(300)
+        pg.locator('[data-el=works] [data-act=mx-wts-accept]').evaluate('b => b.click()'); H.settle(pg, 400)
+        pg.locator('[data-el=works] [data-act=mx-defaults]').first.evaluate('b => b.click()'); H.settle(pg, 300)
         c0 = [pg.evaluate(LINE), pg.evaluate(HINTS), [x for x in pg.evaluate(LOGS) if 'suggestion taken' in x],
               pg.evaluate("(document.querySelector('[data-el=works] select[data-f=work-type]') || {}).value"),
               pg.evaluate("[...document.querySelectorAll('[data-el=works] [data-el=works-defaults] .dci-lang-chip')].map(x => x.firstChild.textContent.trim())")]
-        pg.locator('[data-el=works] [data-act=mx-defaults]').first.evaluate('b => b.click()'); pg.wait_for_timeout(300)
+        pg.locator('[data-el=works] [data-act=mx-defaults]').first.evaluate('b => b.click()'); H.settle(pg, 300)
         c1 = stage(pg)
         print('C) angenommen:', c0, '| gestaged:', c1)
         results.append(c0[0] is None and c0[1] == [] and c0[2] == ['New works: Song · English – the suggestion taken (each work can still be changed)'] and c0[3] == '17' and c0[4] == ['English']
@@ -1396,34 +1396,34 @@ def case_wts397():
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
         pg.add_style_tag(content='#dci-log { display: none !important; }')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         a0 = [pg.evaluate(LINE), pg.evaluate(LABELS)]
         print('A)', a0)
         rows = {x[0]: x[1:] for x in a0[1]}
         results.append(a0[0] and rows['0'][0] == ['[no work type] (ro)'] and rows['0'][1] == []
                        and rows['1'][0] == ['[work type · languages]'] and len(rows['1'][1]) == 1 and rows['1'][1][0].startswith('? ') and 'Song · English' in rows['1'][1][0]
                        and rows['2'][0] == ['[– · [No lyrics]]'] and 'S153' in rows['2'][2] and rows['3'][0] == ['[work type · languages]'])
-        pg.locator('[data-el=works] [data-act=mx-defaults]').first.evaluate('b => b.click()'); pg.wait_for_timeout(300)
-        pg.select_option('[data-el=works] select[data-f=work-type]', '17'); pg.wait_for_timeout(400)
-        pg.locator('[data-el=works] [data-act=mx-defaults]').first.evaluate('b => b.click()'); pg.wait_for_timeout(300)
+        pg.locator('[data-el=works] [data-act=mx-defaults]').first.evaluate('b => b.click()'); H.settle(pg, 300)
+        pg.select_option('[data-el=works] select[data-f=work-type]', '17'); H.settle(pg, 400)
+        pg.locator('[data-el=works] [data-act=mx-defaults]').first.evaluate('b => b.click()'); H.settle(pg, 300)
         b0 = [pg.evaluate(LINE), pg.evaluate(LABELS), [x for x in pg.evaluate(LOGS) if 'chosen by hand' in x]]
         print('B)', b0)
         rows = {x[0]: x[1:] for x in b0[1]}
         results.append(not b0[0] and rows['1'][0] == ['[Song]'] and rows['1'][1] == [] and rows['3'][0] == ['[Song]'] and rows['2'][0] == ['[Song · [No lyrics]]']
                        and b0[2] == ['New works: Song – the defaults chosen by hand (the suggestion is not used)'])
-        pg.locator('.dci-matrix tr[data-work="1"] [data-act=medley-mark]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
-        pg.locator('.dci-matrix tr[data-work="1"] [data-act=work-pending]').evaluate('b => b.click()'); pg.wait_for_timeout(800)
+        pg.locator('.dci-matrix tr[data-work="1"] [data-act=medley-mark]').evaluate('b => b.click()'); H.settle(pg, 300)
+        pg.locator('.dci-matrix tr[data-work="1"] [data-act=work-pending]').evaluate('b => b.click()'); H.settle(pg, 800)
         c0 = pg.evaluate(LABELS)
-        pg.locator('.dci-matrix tr[data-work="1"] .dci-mx-wlabel').nth(1).evaluate('b => b.click()'); pg.wait_for_timeout(300)
-        pg.select_option('.dci-matrix tr[data-work="1"] .dci-row-opts select[data-f=mx-type]', ''); pg.wait_for_timeout(300)
-        pg.select_option('.dci-matrix tr[data-work="1"] .dci-row-opts select[data-f=work-lang-add]', '120'); pg.wait_for_timeout(300)
+        pg.locator('.dci-matrix tr[data-work="1"] .dci-mx-wlabel').nth(1).evaluate('b => b.click()'); H.settle(pg, 300)
+        pg.select_option('.dci-matrix tr[data-work="1"] .dci-row-opts select[data-f=mx-type]', ''); H.settle(pg, 300)
+        pg.select_option('.dci-matrix tr[data-work="1"] .dci-row-opts select[data-f=work-lang-add]', '120'); H.settle(pg, 300)
         c1 = [x for x in pg.evaluate(LABELS) if x[0] == '1']
         print('C)', c0, '\n  ', c1)
         results.append([x[1] for x in c0 if x[0] == '1'] == [['[Song]'], ['[Song]']] and [x[1] for x in c1] == [['[Song]'], ['[– · English]']])
-        pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+        pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()'); H.settle(pg, 400)
         H.stage_click(pg, least=3500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d0 = pg.evaluate(STAGED)
         print('D)', d0)
         results.append(d0 == [['Alpha', 17, []], ['Beta', None, [120]], ['Gamma (Instrumental)', 17, [486]], ['Song Four', 17, []]])
@@ -1566,7 +1566,7 @@ def case_bwv3138():
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Checks complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             picks = [pg.evaluate(f"({PICKS})({i})") for i in (1, 2, 3)]
             head = pg.evaluate("(document.querySelector('[data-el=works] tr[data-work=\"1\"] .dci-same strong') || {}).textContent || ''")
             log = [x for x in pg.locator('#dci-log li').all_inner_texts() if 'found by' in x]
@@ -1604,41 +1604,41 @@ def case_onework3138():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Checks complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         withCredits = pg.evaluate(CREDITS)
         pg.click('[data-el=works] [data-act=works-pending-all]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         p0 = pg.evaluate(PENDING)
         pg.click('[data-el=works] [data-act=wone-open]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         items = pg.locator('[data-el=works-one] [data-act=wone-pick]').count()
         pg.click('[data-el=works-one] [data-act=wone-pick][data-i="2"]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         p1 = pg.evaluate(PENDING)
         logl = [x for x in pg.locator('#dci-log li').all_inner_texts() if 'Works matrix – ' in x]
         undo = pg.locator('[data-el=works] [data-act=wone-undo]').count()
         pg.click('[data-el=works] [data-act=wone-undo]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         p2 = pg.evaluate(PENDING)
         print('A)', p0, items, p1, logl[-1:], undo, p2)
         results.append(p0 == [1, 2, 3] and items == 4 and p1 == [2] and logl and 'tracks with a work 2 of 4' in logl[-1] and undo == 1 and p2 == [1, 2, 3])
         pg.click('[data-el=works] [data-act=wone-existing]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         b1 = [pg.evaluate(PENDING), pg.evaluate("document.querySelector('[data-el=works] [data-act=wone-existing]').getAttribute('aria-pressed')"),
               pg.evaluate("!!document.querySelector('[data-el=works] tr[data-work=\"0\"] .dci-badge-ok')")]
         pg.click('[data-el=works] [data-act=wone-undo]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         b2 = pg.evaluate(PENDING)
         print('B)', b1, b2)
         results.append(b1 == [[], 'true', True] and b2 == [1, 2, 3])
         pg.click('[data-el=works] [data-act=wone-credits]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c1 = pg.evaluate(PENDING)
         print('C) mit Credits:', withCredits, '→', c1)
         results.append(c1 == [i for i in [1, 2, 3] if i in withCredits] and len(c1) < 3)
         H.open_settings(pg, 'appearance')
         pg.click('.dci-set-pane [data-act=emoji-mode][data-mode=text]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         d = pg.evaluate("[...document.querySelectorAll('[data-el=works] .dci-wone-btn')].map(b => b.textContent.trim())")
         print('D)', d)
         results.append(d == ['All', 'Credits', 'In MB', 'One'])
@@ -1686,7 +1686,7 @@ def case_bwv3138r():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Checks complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         picks = [pg.evaluate(f"({PICKS})({i})") for i in (1, 2, 3)]
         print('A-C)', picks)
         results.append(picks[0] == [titles[0]])
@@ -1694,21 +1694,21 @@ def case_bwv3138r():
         results.append(picks[2] == [titles[7]])
         # D) ☝ track 2 (all new works first, without the question of works of the same title: "all" anyway)
         pg.click('[data-el=works] [data-act=works-pending-all]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         if pg.locator('[data-act=mx-dup-answer][data-answer=all]').count():
             pg.click('[data-act=mx-dup-answer][data-answer=all]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
         d0 = pg.evaluate(PENDING)
         pg.click('[data-el=works] [data-act=wone-open]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.click('[data-el=works-one] [data-act=wone-pick][data-i="1"]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         d1 = pg.evaluate(PENDING)
         pg.click('[data-el=works] tr[data-work="3"] [data-act=work-pending]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         d2 = pg.evaluate(PENDING)
         pg.click('[data-el=works] [data-act=wone-undo]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         d3 = pg.evaluate(PENDING)
         focus = pg.evaluate("document.activeElement.dataset.act || ''")
         print('D) alle neu:', d0, '| ☝ 1.2:', d1, '| von Hand 1.4:', d2, '| ↺:', d3, '| Fokus:', focus)
@@ -1757,22 +1757,22 @@ def case_magic3155():
             results.append(bool(a) and a['items'] == [['work', '1.2 – link “Song Two”']] and 'Same title, same writers (1)' in a['text'] and 'Careful' in a['text'] and not pg.evaluate(PLAN))
             pg.locator('[data-act=magic-apply]').evaluate('b => b.click()')
             H.wait_for(pg, "!!document.querySelector('[data-act=magic-undo]')", 20)
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             b1 = [pg.evaluate(PLAN), pg.evaluate(MARK), pg.evaluate(LOG)]
             print('B)', b1)
             results.append(b1[0] and b1[1] and 'Song Two' in b1[1] and any('Works: 1.2' in x for x in b1[2]) and any('Answer all (Careful): 1 answer' in x for x in b1[2]))
             pg.locator('[data-act=magic-undo]').evaluate('b => b.click()')
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             c1 = [pg.evaluate(PLAN), pg.evaluate(MARK), pg.evaluate(LOG)[-1:], pg.evaluate("!!document.querySelector('[data-act=magic-undo]')")]
             print('C)', c1)
             results.append(not c1[0] and c1[1] is None and c1[2] == ['✨ Undo magic: 1 answer taken back'] and not c1[3])
             # D) Balanced at ▾; ⓘ
-            pg.locator('[data-act=magic-menu]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
-            pg.locator('[data-act=magic-level][data-level=balanced]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('[data-act=magic-menu]').evaluate('b => b.click()'); H.settle(pg, 300)
+            pg.locator('[data-act=magic-level][data-level=balanced]').evaluate('b => b.click()'); H.settle(pg, 300)
             stored = pg.evaluate("localStorage.getItem('dci-magic-level')")
             open_preview()
             d1 = pg.evaluate(PREVIEW)
-            pg.locator('[data-act=magic-info]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('[data-act=magic-info]').evaluate('b => b.click()'); H.settle(pg, 300)
             info = pg.evaluate("[...document.querySelectorAll('[data-el=magic-info] tbody tr')].map(tr => tr.querySelector('th').textContent.trim())")
             cur = pg.evaluate("(document.querySelector('[data-el=magic-info] .dci-mx-magiccur') || {}).textContent || ''")
             print('D)', stored, d1, '| ⓘ:', info, cur)
@@ -1782,9 +1782,9 @@ def case_magic3155():
                            and info == ['Suites', 'Works', 'Medleys', 'Live', 'Cover', 'Publishers', 'Column dates', 'Dedications'] and cur == 'Balanced')
             # E) the kind "Works" switched off
             H.open_settings(pg, 'works')
-            pg.locator('[data-el=settings] [data-set=magic-kind][data-kind=work]').uncheck(); pg.wait_for_timeout(300)
+            pg.locator('[data-el=settings] [data-set=magic-kind][data-kind=work]').uncheck(); H.settle(pg, 300)
             off = pg.evaluate("localStorage.getItem('dci-magic-off')")
-            pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 300)
             open_preview()
             e1 = pg.evaluate(PREVIEW)
             print('E)', off, e1)
@@ -1832,7 +1832,7 @@ def case_suiteprefix3189():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             return b, pg, errs
         with sync_playwright() as p:
             b, pg, errs = start(p)
@@ -1841,29 +1841,29 @@ def case_suiteprefix3189():
             results.append(bool(a) and len(a) == 1 and a[0][0] == 'tracks 1–3: parts of the suite “Trisect”?' and a[0][1] == ['✓ Yes', '✕ No suite', '✓ Yes, with this name'] and a[0][2])
             pg.locator('[data-act=magic-open]').evaluate('b => b.click()'); H.wait_for(pg, "!!document.querySelector('[data-act=magic-cancel]')", 30)
             p0 = pg.evaluate(PREVIEW)
-            pg.locator('[data-el=magic-item][data-kind=suite] input[type=checkbox]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('[data-el=magic-item][data-kind=suite] input[type=checkbox]').evaluate('b => b.click()'); H.settle(pg, 300)
             p1 = pg.evaluate(PREVIEW)
-            pg.locator('[data-el=magic-item][data-kind=suite] input[type=checkbox]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('[data-el=magic-item][data-kind=suite] input[type=checkbox]').evaluate('b => b.click()'); H.settle(pg, 300)
             p2 = pg.evaluate(PREVIEW)
             pg.locator('[data-act=magic-apply]').evaluate('b => b.click()')
             H.wait_for(pg, "!!document.querySelector('[data-act=magic-undo]')", 20)
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             parts = [pg.evaluate(PARTS, i) for i in range(4)]
             print('B)', p0, '\n  ', p1, '\n  ', p2, '\n  ', parts)
             su = lambda q: [x for x in q['items'] if x[0] == 'suite']
             n = lambda q: int(''.join(c for c in q['btn'] if c.isdigit()) or 0)
             results.append(bool(p0) and len(su(p0)) == 1 and 'suite “Trisect”' in su(p0)[0][1] and su(p0)[0][2] is True and su(p1)[0][2] is False and n(p1) == n(p0) - 1
                            and n(p2) == n(p0) and parts[1] == [['', 'Trisect: Phase 1']] and parts[2] == [['', 'Trisect: Phase 2 – Coda I–II']] and not any('Trisect' in x[1] for x in parts[3]))
-            pg.locator('[data-act=magic-undo]').evaluate('b => b.click()'); pg.wait_for_timeout(500)
-            pg.click('[data-el=works] [data-act=suite-no]'); pg.wait_for_timeout(400)
+            pg.locator('[data-act=magic-undo]').evaluate('b => b.click()'); H.settle(pg, 500)
+            pg.click('[data-el=works] [data-act=suite-no]'); H.settle(pg, 400)
             st = pg.evaluate("localStorage.getItem('dci-suite-no')")
             pg.reload(); pg.add_script_tag(content=H.MAIN)
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             c0 = pg.evaluate(ASK)
-            pg.click('[data-el=works] [data-act=suite-undo]'); pg.wait_for_timeout(400)
+            pg.click('[data-el=works] [data-act=suite-undo]'); H.settle(pg, 400)
             c1 = [pg.evaluate(ASK), pg.evaluate("localStorage.getItem('dci-suite-no')")]
             print('C)', st, c0, c1)
             results.append(bool(st) and 'prefix|Trisect|0,1,2' in st and bool(c0) and 'no suite “Trisect”' in c0[0][0] and len(c0[0][1]) == 1
@@ -1926,18 +1926,18 @@ def case_rowcolor3189():
             a = pg.evaluate(ROWS)
             print('A)', a)
             results.append(len(a) == 4 and a[0][1] == 'linked' and a[0][2] and a[0][3] and all(x[1] == 'none' and not x[2] and not x[3] for x in a[1:]))
-            pg.locator(f'tr[data-work="1"] [data-act=work-pick][data-gid="{FOUND}"]').first.evaluate('b => b.click()'); pg.wait_for_timeout(400)
-            pg.locator('tr[data-work="2"] [data-act=work-pending]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+            pg.locator(f'tr[data-work="1"] [data-act=work-pick][data-gid="{FOUND}"]').first.evaluate('b => b.click()'); H.settle(pg, 400)
+            pg.locator('tr[data-work="2"] [data-act=work-pending]').evaluate('b => b.click()'); H.settle(pg, 400)
             b1 = pg.evaluate(ROWS)
             print('B)', b1)
             results.append(b1[1][1] == 'found' and b1[2][1] == 'new' and len({b1[0][2], b1[1][2], b1[2][2]}) == 3 and all(x[3] for x in b1[:3])
                            and b1[1][4] == 'found, will be linked' and b1[2][4] == 'new work' and b1[3][1] == 'none')
             H.open_settings(pg, 'appearance')
-            pg.locator('[data-el=settings] [data-set=workrow-colors]').uncheck(); pg.wait_for_timeout(300)
+            pg.locator('[data-el=settings] [data-set=workrow-colors]').uncheck(); H.settle(pg, 300)
             c0 = [pg.evaluate("localStorage.getItem('dci-workrow-colors')"), pg.evaluate(ROWS)]
-            pg.locator('[data-el=settings] [data-set=workrow-colors]').check(); pg.wait_for_timeout(300)
+            pg.locator('[data-el=settings] [data-set=workrow-colors]').check(); H.settle(pg, 300)
             pg.locator('[data-el=settings] [data-set=workrow-color][data-state=new]').evaluate("el => { el.value = '#aa00aa'; el.dispatchEvent(new Event('change', { bubbles: true })); }")
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             c1 = [pg.evaluate("localStorage.getItem('dci-workrow-colors')"), pg.evaluate("localStorage.getItem('dci-workrow-palette')"), pg.evaluate(ROWS)]
             print('C)', c0, '\n  ', c1)
             results.append(c0[0] == 'false' and all(not x[2] and not x[3] for x in c0[1]) and c1[0] is None and c1[1] == '{"new":"#aa00aa"}' and c1[2][2][2] == 'rgb(170, 0, 170)'
@@ -1952,7 +1952,7 @@ def case_rowcolor3189():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(1000)
+            H.settle(pg, 1000)
             d0 = pg.evaluate(ROWS)
             H.open_settings(pg, 'appearance')
             d1 = pg.evaluate("!!document.querySelector('[data-el=settings] [data-set=workrow-colors]')")
@@ -1981,8 +1981,8 @@ def case_rowcolor3189():
                 H.open_dashboard(pg)
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
                 H.wait_for(pg, f"!!document.querySelector('tr[data-work=\"1\"] [data-act=work-pick][data-gid=\"{FOUND}\"]')", 30)
-                pg.locator(f'tr[data-work="1"] [data-act=work-pick][data-gid="{FOUND}"]').first.evaluate('b => b.click()'); pg.wait_for_timeout(400)
-                pg.locator('tr[data-work="2"] [data-act=work-pending]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+                pg.locator(f'tr[data-work="1"] [data-act=work-pick][data-gid="{FOUND}"]').first.evaluate('b => b.click()'); H.settle(pg, 400)
+                pg.locator('tr[data-work="2"] [data-act=work-pending]').evaluate('b => b.click()'); H.settle(pg, 400)
                 e0 = pg.evaluate(CON)
                 print('E)', theme, e0)
                 results.append(len(e0) == 3 and all(x[1] >= 4.5 and x[2] >= 3 for x in e0) and not errs)
@@ -2044,7 +2044,7 @@ def case_workfind3189():
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Checks complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             picks = [pg.evaluate(f"({PICKS})({i})") for i in (1, 2, 3)]
             head = pg.evaluate("(document.querySelector('[data-el=works] tr[data-work=\"1\"] .dci-same strong') || {}).textContent || ''")
             btn = pg.evaluate("!!document.querySelector('[data-el=works] tr[data-work=\"1\"] .dci-mx-wloosebtn')")
@@ -2094,6 +2094,7 @@ def case_suitegate3191():
     D) "Stage" again, the suite created in the form: staging goes on by itself – the parts are staged, the suite is linked.
     E) In Node: "-", "–", "***" are no heading of a suite; the index track below such a line names it.
     F) "✕ No suite" at the field: the parts are plain works, "Stage" stages without a form. Rule S338 off: staged at once."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     import json, subprocess, urllib.parse
     CT = H.uid('dddddddd', 3800)
     SUITE = H.uid('cccccccc', 191)
@@ -2217,7 +2218,7 @@ def case_head3161():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         INFO = """(() => { const w = document.querySelector('#dci-overlay [data-el=works]'); const cs = (e) => getComputedStyle(e);
           const lum = (c) => { const [r, g, b] = c.match(/\\d+/g).map(Number).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
           const ratio = (a, b) => { const x = lum(a), y = lum(b); return Math.round((Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05) * 100) / 100; };
@@ -2237,7 +2238,7 @@ def case_head3161():
         pg.evaluate("localStorage.setItem('dci-emoji-text', JSON.stringify(true))")
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         c = pg.evaluate(INFO)
         print('C)', c['wone'])
         results.append([x[0] for x in c['wone']] == ['Credits', 'In MB', 'One'] and all(x[1] for x in c['wone']))
@@ -2272,7 +2273,7 @@ def case_compact3165():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         pg.wait_for_selector('[data-el=works] th[data-colhead]', timeout=20000)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         a = pg.evaluate(INFO)
         print('A)', a['right'], a['skipBg'], a['keep'], a['legend'])
         results.append('mx-defaults' not in a['right'] and 'works-search-all' not in a['right'] and 'works-pending-all' in a['right'] and 'magic-open' in a['right']
@@ -2294,11 +2295,11 @@ def case_compact3165():
         pg.locator('[data-el=works] .dci-mx-colmenu [data-act=mx-colmenu]').first.click()
         pg.click('[data-el=works] [data-act=mx-more]')
         pg.click('[data-el=works-more] [data-act=mx-heads]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         full = pg.evaluate(INFO)
         pg.click('[data-el=works] [data-act=mx-more]')
         pg.click('[data-el=works-more] [data-act=mx-heads]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         back = pg.evaluate(INFO)
         print('C)', full['right'], full['headCredit'], full['headAll'], full['corner'], full['stored'], '→', back['headCredit'], back['stored'])
         results.append('mx-defaults' in full['right'] and full['headCredit'] and full['headAll'] and full['corner'] and full['stored'] == '"full"'
@@ -2334,7 +2335,7 @@ def case_rowstate3166():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         pg.wait_for_selector('[data-el=works] th[data-colhead]', timeout=20000)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         a = pg.evaluate("""[...document.querySelectorAll('[data-el=works] tbody tr')].map(tr => [(tr.querySelector('.dci-mx-title strong') || {}).textContent,
           ((tr.querySelector('[data-el=row-wait]') || {}).textContent || '').trim()]).filter(x => x[0])""")
         print('A)', a)
@@ -2345,13 +2346,13 @@ def case_rowstate3166():
             left: Math.round(first.getBoundingClientRect().left), col: Math.round(col.getBoundingClientRect().left), sl: Math.round(w.scrollLeft) }; })()"""
         b0 = pg.evaluate(B)
         pg.evaluate("document.querySelector('[data-el=works] .dci-mx-wrap').scrollLeft = 260")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b1 = pg.evaluate(B)
         print('B)', b0, '→', b1)
         results.append(b0['wide'] and b1['sl'] >= 200 and b1['left'] == b0['left'] and b1['col'] <= b0['col'] - 200)
         cells = pg.evaluate("""[...document.querySelectorAll('[data-el=works] tbody tr')].map(tr => [...tr.querySelectorAll('td.dci-mx-cell')].map(td => [...td.querySelectorAll('.dci-mxchip')].map(c => c.textContent.trim().replace(/\\s+/g, ' ')).join('+')))""")
         pg.click('[data-el=works] [data-act=works-pending-all]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         planned = pg.evaluate("[...document.querySelectorAll('[data-el=works] tbody tr')].filter(tr => /new work|New work/.test(tr.textContent)).length")
         waits = pg.evaluate("document.querySelectorAll('[data-el=works] [data-el=row-wait]').length")
         print('C)', cells[:3], planned, waits)
@@ -2405,16 +2406,16 @@ def case_done3167():
                 pg.wait_for_selector('#dci-open', timeout=20000)
                 H.open_dashboard(pg)
                 pg.wait_for_selector('[data-el=works] tbody tr[data-work]', timeout=20000)
-                pg.wait_for_timeout(800)
+                H.settle(pg, 800)
                 a = pg.evaluate(ROWS)
                 if heads is None:
                     print('A)', a)
                     results.append(a['rows'] == ['Song Four'] and a['done'].startswith('3 works complete in MusicBrainz') and a['done'].endswith('Show'))
                     pg.click('[data-el=works] [data-act=mx-done]')
-                    pg.wait_for_timeout(300)
+                    H.settle(pg, 300)
                     b1 = pg.evaluate(ROWS)
                     pg.click('[data-el=works] [data-act=mx-done]')
-                    pg.wait_for_timeout(300)
+                    H.settle(pg, 300)
                     b2 = pg.evaluate(ROWS)
                     print('B)', b1, '→', b2['rows'])
                     results.append(len(b1['rows']) == 4 and b1['done'].endswith('Hide') and b2['rows'] == ['Song Four'])
@@ -2439,7 +2440,7 @@ def case_done3167():
             fields = pg.evaluate("[...document.querySelectorAll('[data-el=works] .dci-mx-menu .dci-mx-date input')].map(i => i.dataset.f || i.name || i.className)")
             pg.locator('[data-el=works] .dci-mx-menu .dci-mx-date input').first.fill('1974')
             pg.click('[data-el=works] .dci-mx-menu [data-act=mx-celldate-apply]')
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             chips = pg.evaluate("[...document.querySelectorAll('[data-el=works] td.dci-mx-cell .dci-mxchip')].map(c => [c.textContent.replace(/\\s+/g, ' ').trim(), (c.querySelector('.dci-mxchip-date') || {}).textContent || ''])")
             print('D)', fields[:4], chips, errs)
             results.append(any(c[1].startswith('1974') for c in chips) and not errs)
@@ -2488,7 +2489,7 @@ def case_same3168():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         pg.wait_for_selector('[data-el=works] tbody tr', timeout=20000)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         return ctx, pg, errs
     try:
         H.ws_release = ws
@@ -2502,15 +2503,15 @@ def case_same3168():
             results.append(a['rows'] == 0 and a['same'].startswith('All 4 tracks') and 'no work yet' in a['same'] and 'Show per track' in a['same']
                            and [c for c in a['cells'] if c] == [[['writer', 'dci-mxchip-wait']]])
             pg.evaluate("document.querySelector('[data-el=works] tr.dci-mx-samerow [data-act=mx-same]').click()")  # (the log window of the test page lies over the row)
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             b1 = pg.evaluate(ROWS)
             pg.evaluate("document.querySelector('[data-el=works] tr.dci-mx-samebar [data-act=mx-same]').click()")  # (the log window of the test page lies over the row)
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             b2 = pg.evaluate(ROWS)
             print('B)', b1['rows'], b1['bar'], '→', b2['rows'], b2['same'][:14])
             results.append(b1['rows'] == 4 and b1['bar'].endswith('One row for all') and b2['rows'] == 0 and b2['same'].startswith('All 4 tracks'))
             pg.evaluate("document.querySelector('[data-el=works] tr.dci-mx-samerow [data-act=works-pending-all]').click()")  # (the log window of the test page lies over the row)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             c = pg.evaluate(ROWS)
             print('C)', c)
             results.append(c['rows'] == 0 and '4 new works' in c['same'] and [x for x in c['cells'] if x] == [[['writer', 'dci-mxchip-on']]])
@@ -2585,7 +2586,7 @@ def case_samework3192():
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Checks complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         return b, pg, errs
 
     def preview(pg):
@@ -2599,13 +2600,13 @@ def case_samework3192():
             a = pg.evaluate(ROW)
             print('A)', a)
             results.append(len(a) == 1 and 'the same work “Song Two”?' in a[0][0] and '2–4' in a[0][0] and a[0][1] == ['samework-one', 'samework-apart'] and a[0][2])
-            pg.locator('[data-sameworkrow] [data-act=samework-one]').evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            pg.locator('[data-sameworkrow] [data-act=samework-one]').evaluate('b => b.click()'); H.settle(pg, 600)
             b1 = pg.evaluate(ROW)
             n0 = pg.evaluate(ADDED)
             pg.click('[data-act=apply]')
             H.wait_for(pg, "!!document.querySelector('[data-el=sub-frame]') && /work\\/create/.test(document.querySelector('[data-el=sub-frame]').src)", 20)
             q = urllib.parse.parse_qs(urllib.parse.urlparse(pg.evaluate("document.querySelector('[data-el=sub-frame]').src")).query)
-            pg.click('[data-act=sub-close]'); pg.wait_for_timeout(600)
+            pg.click('[data-act=sub-close]'); H.settle(pg, 600)
             msg = pg.evaluate("[...document.querySelectorAll('.dci-msg, [data-el=messages] *')].map(x => x.textContent).join(' ')")
             print('B)', b1, q.get('edit-work.name'), pg.evaluate(ADDED) - n0, 'Nothing staged' in msg)
             ok_b = len(b1) == 1 and 'one work “Song Two”' in b1[0][0] and 'form opens at “Stage”' in b1[0][0] and not b1[0][2] and q.get('edit-work.name') == ['Song Two'] and pg.evaluate(ADDED) == n0 and 'Nothing staged' in msg
@@ -2615,16 +2616,16 @@ def case_samework3192():
             H.WORK_TITLES[WG] = 'Song Two'
             pg.evaluate(f"document.querySelector('[data-el=sub-frame]').src = 'https://musicbrainz.org/work/{WG}'")
             H.wait_for(pg, f"{ADDED} > {n0}", 30)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             linked = pg.evaluate(f"MB.relationshipEditor.state.added.filter(r => JSON.stringify(r).includes('{WG}')).length")
             print('B2)', linked, errs)
             results.append(ok_b and linked >= 3 and not errs)
             b.close()
             b, pg, errs = start(p)
-            pg.locator('[data-sameworkrow] [data-act=samework-one]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
-            pg.locator('[data-sameworkrow] [data-act=samework-undo]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+            pg.locator('[data-sameworkrow] [data-act=samework-one]').evaluate('b => b.click()'); H.settle(pg, 400)
+            pg.locator('[data-sameworkrow] [data-act=samework-undo]').evaluate('b => b.click()'); H.settle(pg, 400)
             c1 = pg.evaluate(ROW)
-            pg.locator('[data-sameworkrow] [data-act=samework-apart]').evaluate('b => b.click()'); pg.wait_for_timeout(400)
+            pg.locator('[data-sameworkrow] [data-act=samework-apart]').evaluate('b => b.click()'); H.settle(pg, 400)
             c2 = pg.evaluate(ROW)
             print('C)', c1, c2)
             results.append(c1[0][2] and 'separate works' in c2[0][0] and not c2[0][2] and not errs)
@@ -2645,10 +2646,10 @@ def case_samework3192():
             H.TITLES[:] = ['Song One', 'Song One (Take 2)', 'Song Three', 'Song Four']
             b, pg, errs = start(p)
             g0 = pg.evaluate(ROW)
-            pg.locator('[data-sameworkrow] [data-act=samework-one]').evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            pg.locator('[data-sameworkrow] [data-act=samework-one]').evaluate('b => b.click()'); H.settle(pg, 600)
             n0 = pg.evaluate(ADDED)
             pg.click('[data-act=apply]')
-            pg.wait_for_timeout(2500)
+            H.settle(pg, 2500)
             frame = pg.evaluate("!!document.querySelector('[data-el=sub-frame]') && /work\\/create/.test(document.querySelector('[data-el=sub-frame]').src)")
             w1 = pg.evaluate(f"MB.relationshipEditor.state.added.filter(r => JSON.stringify(r).includes('{H.WORK1}')).length")
             print('G)', g0, frame, pg.evaluate(ADDED) - n0, w1, errs)
@@ -2709,7 +2710,7 @@ def case_notesparts3192():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(2000)
+        H.settle(pg, 2000)
         return b, pg, errs
 
     def preview(pg):
@@ -2725,9 +2726,9 @@ def case_notesparts3192():
             results.append(any(r[0] == '1' and 'might be a suite?' in r[1] and 'Read suites from notes' in r[1] for r in a[0])
                            and any(r[0] == '0' and 'Durch Dick und Dünn' in r[1] for r in a[0]) and a[1] == []
                            and not any(re.search(r'Cliff|Peter|Hectopasil', x) for x in a[2]))
-            pg.locator('[data-act=notes-suites]').evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            pg.locator('[data-act=notes-suites]').evaluate('b => b.click()'); H.settle(pg, 600)
             b1 = pg.evaluate(SUITE)
-            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); H.settle(pg, 600)
             b2 = pg.evaluate(SUITE)
             print('B)', b1, b2, errs)
             results.append(len(b1) == 1 and '“Big Piece”' in b1[0] and 'from the notes of the track' in b1[0] and '3' in b2[0] and not errs)
@@ -2735,7 +2736,7 @@ def case_notesparts3192():
             c = []
             for lv in ('balanced', 'bold'):
                 b, pg, errs = start(p, level=lv)
-                pg.locator('[data-act=notes-suites]').evaluate('b => b.click()'); pg.wait_for_timeout(500)
+                pg.locator('[data-act=notes-suites]').evaluate('b => b.click()'); H.settle(pg, 500)
                 c.append(preview(pg))
                 b.close()
             print('C)', c)
@@ -2811,7 +2812,7 @@ def case_parthead3196():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         return b, pg, errs
 
     def preview(pg):
@@ -2824,7 +2825,7 @@ def case_parthead3196():
         H.WORK_TITLES[gid] = title
         H.COMPANIES[int(gid[-4:])] = ('work', gid, title)
         pg.evaluate(f"document.querySelector('[data-el=sub-frame]').src = 'https://musicbrainz.org/work/{gid}'")
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         rels = [(q.get(f'rels.{k}.target', [''])[0], q.get(f'rels.{k}.type', [''])[0], q.get(f'rels.{k}.backward', [''])[0]) for k in range(8) if f'rels.{k}.target' in q]
         return [q.get('edit-work.name', [''])[0], q.get('edit-work.type_id', [''])[0], rels]
     try:
@@ -2841,12 +2842,12 @@ def case_parthead3196():
             print('B)', c0, c1)
             pg.fill('[data-f=magic-suite-name]', 'Bosque')
             pg.locator('[data-act=magic-apply]').evaluate('b => b.click()'); H.wait_for(pg, "!!document.querySelector('[data-act=magic-undo]')", 20)
-            pg.wait_for_timeout(1200)
+            H.settle(pg, 1200)
             results.append(not any(k == 'suite' for k, _, _ in c0) and any(k == 'suite' and ('with 2 parts' in t or ', 2 parts' in t) and f for k, t, f in c1))  # (3.220.0, S467: "suite “…”, 2 parts")
             cc = pg.evaluate(LINE)
-            pg.locator('[data-act=suite-rename]').first.evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('[data-act=suite-rename]').first.evaluate('b => b.click()'); H.settle(pg, 300)
             pg.fill('[data-f=suite-rename]', 'Bosque de Niebla')
-            pg.press('[data-f=suite-rename]', 'Enter'); pg.wait_for_timeout(500)
+            pg.press('[data-f=suite-rename]', 'Enter'); H.settle(pg, 500)
             cd = pg.evaluate(LINE)
             print('C)', cc, '\n  ', cd)
             results.append('Suite “Bosque” with 2 parts' in cc[0][0] and 'Bosque, Part I' in cc[0][0] and 'Bosque, Part II' in cc[0][0]
@@ -2857,7 +2858,7 @@ def case_parthead3196():
             d2 = create(pg, P1, 'Bosque de Niebla, Part I')
             d3 = create(pg, P2, 'Bosque de Niebla, Part II')
             H.wait_for(pg, f"{ADDED}.length > {n0}", 30)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             parts = pg.evaluate(f"{ADDED}.filter(r => r.linkTypeID === 281).map(r => [(r.entity0 || {{}}).gid, (r.entity1 || {{}}).name])")
             print('D)', d1, d2, d3, '\n   parts:', parts, errs)
             p_lt = str(next(k for k, v in H.LTS.items() if v['name'] == 'parts' and v['type0'] == 'work' and v['type1'] == 'work')) if any(v.get('name') == 'parts' for v in H.LTS.values()) else None
@@ -2867,7 +2868,7 @@ def case_parthead3196():
             kept = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-created-suites:{H.REL}') || '[]').map(x => [x.title, x.gid, x.parent || '', x.partNo])")
             b.close()
             b, pg, errs = start(p, keep=[{'kind': 'suite', 'key': k[0], 'title': k[0], 'gid': k[1], 'parent': k[2], 'partNo': k[3]} for k in kept])
-            pg.locator('[data-act=suite-yes]').first.evaluate('b => b.click()'); pg.wait_for_timeout(800)
+            pg.locator('[data-act=suite-yes]').first.evaluate('b => b.click()'); H.settle(pg, 800)
             e = pg.evaluate(LINE)
             print('E)', kept, e)
             results.append(len(kept) == 3 and kept[0][1] == TOP and kept[1][2] == TOP and 'suite-create' not in e[0][1] and 'Suite in MusicBrainz: Bosque de Niebla' in e[0][0])
@@ -2926,27 +2927,27 @@ def case_suite3197():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(2500)
+            H.settle(pg, 2500)
             pg.on('request', lambda r: searches.append(urllib.parse.unquote(r.url)) if '/ws/2/work?query' in r.url else None)
             pg.locator('[data-act=suite-yes]').first.evaluate('b => b.click()')
-            pg.wait_for_timeout(4000)
+            H.settle(pg, 4000)
             a = pg.evaluate(LINE)
             print('A)', a, '\n   searches:', searches)
             results.append(a and '“Bosque de niebla, Part I: Fantasmas” ⇄ “Fantasmas”' in a[0] and ['up', ''] in a[2] and ['', 'movement'] in a[2]
                            and not any('Entre helechos' in x or 'Bejuco' in x for x in searches))
-            pg.locator('[data-act=suite-naming1]').evaluate('b => b.click()'); pg.wait_for_timeout(500)
+            pg.locator('[data-act=suite-naming1]').evaluate('b => b.click()'); H.settle(pg, 500)
             b1 = pg.evaluate(LINE)
-            pg.locator('[data-act=suite-naming1]').evaluate('b => b.click()'); pg.wait_for_timeout(500)
+            pg.locator('[data-act=suite-naming1]').evaluate('b => b.click()'); H.settle(pg, 500)
             b2 = pg.evaluate(LINE)
             print('B)', b1[0][-160:], '\n  ', b2[0][-160:])
             results.append('“Fantasmas” ⇄ “Bosque de niebla, Part I: Fantasmas”' in b1[0] and '“Bosque de niebla, Part I: Fantasmas” ⇄' in b2[0])
-            pg.select_option('select[data-f=suite-attr][data-level=up]', 'movement'); pg.wait_for_timeout(300)
-            pg.select_option('select[data-f=suite-attr][data-level=""]', ''); pg.wait_for_timeout(300)
+            pg.select_option('select[data-f=suite-attr][data-level=up]', 'movement'); H.settle(pg, 300)
+            pg.select_option('select[data-f=suite-attr][data-level=""]', ''); H.settle(pg, 300)
             n0 = len(pg.evaluate(ADDED))
             pg.click('[data-act=apply]')
             H.wait_for(pg, f"/work\\/create/.test({SRC})", 20)
             c0 = pg.evaluate(LINE)
-            pg.locator('[data-act=apply]').evaluate('b => b.click()'); pg.wait_for_timeout(800)
+            pg.locator('[data-act=apply]').evaluate('b => b.click()'); H.settle(pg, 800)
             src_before = pg.evaluate(SRC)
 
             def create(gid, title):
@@ -2955,13 +2956,13 @@ def case_suite3197():
                 H.WORK_TITLES[gid] = title
                 H.COMPANIES[int(gid[-4:])] = ('work', gid, title)
                 pg.evaluate(f"document.querySelector('[data-el=sub-frame]').src = 'https://musicbrainz.org/work/{gid}'")
-                pg.wait_for_timeout(1500)
+                H.settle(pg, 1500)
                 return q
             q1 = create(TOP, 'Bosque de niebla')
             q2 = create(P1, 'Bosque de niebla, Part I')
             create(P2, 'Bosque de niebla, Part II')
             H.wait_for(pg, f"{ADDED}.length > {n0}", 30)
-            pg.wait_for_timeout(1500)
+            H.settle(pg, 1500)
             parts = pg.evaluate(f"{ADDED}.filter(r => r.linkTypeID === 281).map(r => [(r.entity1 || {{}}).name, (r.attributes || []).length])")
             mv = H.ATTRS[1105]['gid']
             k_up = next((k for k in range(8) if q2.get(f'rels.{k}.target') == [TOP]), None)
@@ -2985,6 +2986,7 @@ def case_awstop3218():
        discard"; the log says so.
     C) "Continue": read on from where it stopped – the next request of Guitar Guy not from offset 0.
     D) "Stop" twice: what this search found discarded – the line says so, with "Read again"."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     H.MAIN = H.MAIN_SLOW
     GUITAR = H.ARTISTS[3002][0]
     LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
@@ -3099,9 +3101,9 @@ def case_awdup3223():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Works of the artists compared/.test(li.textContent))", 120)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         pg.locator('[data-el=works] [data-act=magic-open]').first.evaluate('b => b.click()')
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         items = pg.evaluate("[...document.querySelectorAll('[data-el=magic-item]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())")
         skip = pg.evaluate("[...document.querySelectorAll('[data-el=magic-skip]')].map(x => [x.dataset.why, x.textContent.replace(/\\s+/g, ' ').trim()])")
         b.close()
@@ -3182,9 +3184,9 @@ def case_awcount3226():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Works of the artists compared/.test(li.textContent))", 120)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         pg.locator('[data-el=works] [data-act=magic-open]').first.evaluate('b => b.click()')
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         items = pg.evaluate("[...document.querySelectorAll('[data-el=magic-item]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())")
         skip = pg.evaluate("[...document.querySelectorAll('[data-el=magic-skip]')].map(x => [x.dataset.why, x.textContent.replace(/\\s+/g, ' ').trim()])")
         b.close()
@@ -3270,7 +3272,7 @@ def case_awnorec3247():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 120)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         out = {'t3': pg.evaluate(f"({SAME})(2)"), 't4': pg.evaluate(f"({SAME})(3)"), 'browses': list(H.BROWSES), 'errs': errs,
                'msgs': [re.sub(r'\s+', ' ', m) for m in pg.locator('.dci-msg').all_inner_texts()], 'log': pg.evaluate(LOGS)}
         b.close()
@@ -3343,7 +3345,7 @@ def case_suiteacross3256():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         return b, pg, errs
 
     try:
@@ -3358,14 +3360,14 @@ def case_suiteacross3256():
             H.MEDIA_TITLES = ['', 'Odes and Meditations']
             b, pg, errs = start(p)
             bq = pg.evaluate(ASK)
-            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); H.settle(pg, 600)
             bp = json.loads(pg.evaluate(PARTS))
             print('B)', bq, bp)
             results.append(len(bq) == 1 and 'Odes and Meditations' in bq[0][0] and bq[0][1] and [x[0] for x in bp] == [2, 3] and not errs)
             b.close()
             b, pg, errs = start(p)
             pg.select_option('[data-suite] [data-f=suite-from]', '3')
-            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); H.settle(pg, 600)
             cp = json.loads(pg.evaluate(PARTS))
             print('C)', cp)
             results.append([x[0] for x in cp] == [3] and not errs)
@@ -3379,9 +3381,9 @@ def case_suiteacross3256():
             b.close()
             H.TITLES[:] = ['A', 'B', 'A', 'B']
             b, pg, errs = start(p, notes='Track 2:\nI. Alpha\nII. Beta')
-            pg.locator('[data-act=notes-suites]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            pg.locator('[data-act=notes-suites]').first.evaluate('b => b.click()'); H.settle(pg, 600)
             e = pg.evaluate(ASK)
-            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+            pg.locator('[data-suite] [data-act=suite-yes]').first.evaluate('b => b.click()'); H.settle(pg, 600)
             ep = json.loads(pg.evaluate(PARTS))
             print('E)', e, ep)
             results.append(len(e) == 1 and '1.2' in e[0][0] and '2.2' in e[0][0] and [x[0] for x in ep] == [1, 3] and [g for _, g in ep[0][1]] == [g for _, g in ep[1][1]] and len(ep[0][1]) == 2 and not errs)
@@ -3398,6 +3400,7 @@ def case_arrboth3256():
     A) The button at track 2 (none at track 1, which has its work); a click: the line "Original “Song Two”: a new work …".
     B) "Stage": first the form of the original – "Song Two", its writer (Writer W) prefilled.
     C) The original created: staging goes on – "arrangement of" from the track's new work to the original; Writer W not on the arrangement."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     import urllib.parse
     OG = H.uid('0a0a0a0a', 3256)
     H.lt(9932, H.uid('1a1a1a1a', 9932), 'arrangement', 'work', 'work', ())

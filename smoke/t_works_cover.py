@@ -72,7 +72,7 @@ def case_coverworks():
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
         pg.add_style_tag(content='#dci-log { display: none !important; }')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         same = lambda i: pg.evaluate(f"({SAME})({i})")
         s4, s3, s2 = same(3), same(2), same(1)
         logs = [x for x in pg.evaluate(LOGS) if 'the title names' in x]
@@ -84,8 +84,8 @@ def case_coverworks():
                        and sorted(logs) == sorted(['Track 1.3: the title names “Thelonious Monk” – the works of Thelonious Monk are compared',
                                                    'Track 1.2: the title names “Monk” – the works of Thelonious Monk are compared',
                                                    'Track 1.4: the title names “Monk” – the works of Thelonious Monk are compared']))
-        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); pg.wait_for_timeout(300)
-        pg.locator(f'tr[data-work="3"] .dci-mx-wlist [data-act=work-pick][data-gid="{W6}"]').click(); pg.wait_for_timeout(500)
+        pg.locator('tr[data-work="3"] [data-act=mx-works]').click(); H.settle(pg, 300)
+        pg.locator(f'tr[data-work="3"] .dci-mx-wlist [data-act=work-pick][data-gid="{W6}"]').click(); H.settle(pg, 500)
         # [3.39.9] "co?" once MusicBrainz said who is a member of whom (looked up in the background; (3.40.3) 45 s under load)
         H.wait_for(pg, f"!!({PILL})(3)", 45)
         b0 = pg.evaluate(f"({PILL})(3)")
@@ -94,14 +94,14 @@ def case_coverworks():
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
         staged = pg.evaluate(f"""(() => {{ const ids = (r) => r && r.attributes && r.attributes.__tree ? r.attributes.__tree.map(a => a.typeID || a.type.id) : [];
           return MB.relationshipEditor.state.added.filter(x => x.linkTypeID === 278 && x.entity1 && x.entity1.gid === '{W6}').map(ids); }})()""")
-        pg.wait_for_timeout(300)
-        pg.locator('tr[data-work="3"] .dci-wpill[data-attr=cover]').click(); pg.wait_for_timeout(300)
+        H.settle(pg, 300)
+        pg.locator('tr[data-work="3"] .dci-wpill[data-attr=cover]').click(); H.settle(pg, 300)
         b1 = pg.evaluate(f"({PILL})(3)")
         # the credited writer's own work of the same title: no "co?" (a songwriter's song is no cover)
-        pg.locator('tr[data-work="1"] [data-act=mx-works]').click(); pg.wait_for_timeout(300)
-        pg.locator(f'tr[data-work="1"] .dci-mx-wlist [data-act=work-pick][data-gid="{W11}"]').click(); pg.wait_for_timeout(500)
+        pg.locator('tr[data-work="1"] [data-act=mx-works]').click(); H.settle(pg, 300)
+        pg.locator(f'tr[data-work="1"] .dci-mx-wlist [data-act=work-pick][data-gid="{W11}"]').click(); H.settle(pg, 500)
         b2 = pg.evaluate(f"({PILL})(1)")
-        pg.locator('tr[data-work="3"] .dci-wpill[data-attr=cover]').click(); pg.wait_for_timeout(300)
+        pg.locator('tr[data-work="3"] .dci-wpill[data-attr=cover]').click(); H.settle(pg, 300)
         b1b = pg.evaluate(f"({PILL})(3)")
         print('B) co:', b0, '| gestaged:', staged, '→', b1, '→', b1b, '| eigenes Werk von Writer W:', b2)
         # [Z-CV] (3.40.17) set by itself (until 3.40.16 offered: "co?", a click set it)
@@ -125,24 +125,24 @@ def case_coverworks():
             H.open_dashboard(p2)
             H.wait_for(p2, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
             p2.add_style_tag(content='#dci-log { display: none !important; }')
-            p2.wait_for_timeout(400)
+            H.settle(p2, 400)
             # (3.40.3) under load: the button there first (60 s)
             p2.wait_for_selector('tr[data-work="3"] [data-act=mx-works]', timeout=60000)
             pick = p2.locator(f'tr[data-work="3"] .dci-mx-wlist [data-act=work-pick][data-gid="{W6}"]')
             for _ in range(3):
-                p2.locator('tr[data-work="3"] [data-act=mx-works]').click(); p2.wait_for_timeout(300)
+                p2.locator('tr[data-work="3"] [data-act=mx-works]').click(); H.settle(p2, 300)
                 if pick.is_visible():
                     break
-                p2.wait_for_timeout(1500)
+                H.settle(p2, 1500)
             pick.click()
-            p2.wait_for_timeout(3000)
+            H.settle(p2, 3000)
             # (3.40.1) the lookups (the composer's, (3.40.1) its other names'): until they are asked (30 s at most, under load), then a
             # moment for their answers and the matrix (the cases without a lookup wait as long as before)
             for _ in range(120):
                 if len(looked) >= len(look or [MONK]):
                     break
-                p2.wait_for_timeout(250)
-            p2.wait_for_timeout(3000)
+                H.settle(p2, 250)
+            H.settle(p2, 3000)
             out = p2.evaluate(f"({PILL})(3)")
             c2.close()
             return out, e2 + ([] if looked == (look or [MONK]) else [f'lookups: {looked}'])
@@ -253,7 +253,7 @@ def case_classiccredit3177():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         browsed = sorted(set(a for k, a, o in H.BROWSES if k == 'work'))
         print('A) Werke gelesen von:', ['Biber' if a == BIBER else 'Other' if a == OTHER else 'Maya' if a == MAYA else a[:8] for a in browsed])
         results.append(BIBER in browsed)

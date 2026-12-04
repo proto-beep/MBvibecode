@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.281.0 | – |
+| 2026-12-04 | 3.275.0 – 3.282.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.282.0
+
+Tests only – the script is unchanged but for its version.
+
+- **The tests wait for the page, not for the clock** (F-TESTWAITS, part 3 of 3): the files of the interface and of the works (1,178 waits more). Seven cases keep their fixed waits (`stats`, `statstime`, `tips3260`, `copyname`, `awstop3218`, `arrboth3256`, `suitegate3191`).
+- **What it brought.** 2,800 waits follow the page now, 206 are fixed (27 cases, three functions of the harness, the fallback). A full run of all files took 9,179 s before and 8,496 s after (−7.4 %) on the same computer: most of a run is the script's own work, not waiting. The gain is rather in the cases that failed on a busy computer because a fixed wait was too short.
 
 ### Import 3.281.0
 
