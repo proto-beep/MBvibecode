@@ -13,6 +13,7 @@ def case_keepmarks():
     B) "Click switches" off (navigation): a click on a mark shows its row (as before), nothing is switched.
     C) "Keep marks" off (default): the marks go when the editor is closed. On: they stay with the last state after the
        editor is closed; a click on them does nothing then; switched off again (in a dashboard), they go."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
     MARK = """(n) => { const li = [...document.querySelectorAll('#release-credits li')].find(l => l.textContent.includes(n));
   const m = li && li.querySelector('.dci-dg-mark'); return m ? [m.textContent, m.classList.contains('dci-mark-off'), li.classList.contains('dci-dg-offline'), m.title] : null; }"""
@@ -125,7 +126,7 @@ def case_relcheck():
                     return True
             except Exception:
                 pass
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         raise TimeoutError(js)
 
 
@@ -155,8 +156,8 @@ def case_relcheck():
         H.WS_FAIL['release'] = 1
         t0 = time.time()
         while H.WS_FAIL.get('release', 0) > 0 and time.time() - t0 < 40:
-            dg.wait_for_timeout(500)
-        dg.wait_for_timeout(2500)
+            H.settle(dg, 500)
+        H.settle(dg, 2500)
         b1 = dg.evaluate(MARKS)
         print('B) Prüfung ohne Antwort:', b1, '| nach', round(time.time() - t0), 's')
         poll(dg, f"(() => {{ const m = GM_getValue('statusMap:{H.REL}'); return m && m.checked > {checked0}; }})()", 30)
@@ -197,7 +198,7 @@ def case_cpremoved3131():
                     return True
             except Exception:
                 pass
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         raise TimeoutError(js)
 
     real = lambda es: [e for e in es if 'Synchronous XHR in page dismissal' not in e]
@@ -224,12 +225,12 @@ def case_cpremoved3131():
               own.forEach((r) => re.dispatch({{ type: 'remove-relationship', relationship: r }})); return own.length; }})()""")
             pg.evaluate("""() => { const t = document.getElementById('edit-note-text'); const f = document.createElement('form'); t.parentNode.insertBefore(f, t); f.appendChild(t);
               f.addEventListener('submit', (e) => e.preventDefault()); f.requestSubmit(); }""")
-            pg.wait_for_timeout(1000)
+            H.settle(pg, 1000)
             H.submit_staged(pg)
             pg.goto(f'https://musicbrainz.org/release/{H.REL}')
             H.with_companion(pg)
             poll(dg, f"(() => {{ const m = {MARKS}; return m.includes('✓') && !m.includes('●'); }})()", 30)
-            dg.wait_for_timeout(500)
+            H.settle(dg, 500)
             out = (n, dg.evaluate(GG), dg.evaluate(MARKS), real(errs) + real(dgerr))
             b.close()
             return out
@@ -249,6 +250,7 @@ def case_trackmarks():
     ✓ on both.
     [3.56.0, Z-CWR] Writer W is composer of track 1's work in MusicBrainz: the writer is left out there (rule S082) and its
     line is ✓ from the start (until 3.55.0 ○, then ●)."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     WRITER = H.ARTISTS[3007][0]
     results = []
 
@@ -311,6 +313,7 @@ def case_trackcells():
     B) Track 1 has "Written-By – Writer W" on the page, Discogs (its data) also "Lyrics By" for Writer W there: no mark for it in
        the line of "Written-By" (until 1.9.1 a mark as the first child of the table row – a cell of its own, the columns shifted).
     C) No mark is a child of a table row; every row keeps its three cells, the title in the second."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     orig_rel, orig_page = H.discogs_release, H.discogs_page
 
     def rel():
@@ -378,6 +381,7 @@ def case_multi():
        once, a click on a mark reaches it (Skip); the other closed: no note (at once in a browser; in the test after its last
        beat ran out).
     D) The dashboard, opened 8 s after the page, says nothing about an old companion (1.10.0 sends its version with each status)."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     OTHER = [H.uid('dededede', 1), H.uid('dededede', 2), H.uid('dededede', 3)]
     MARKS = "[...document.querySelectorAll('.dci-dg-mark')].map(m => m.textContent)"
     SEND = """(m) => { const send = (x) => document.dispatchEvent(new CustomEvent('dci:to-discogs', { detail: JSON.stringify(x) }));
@@ -489,8 +493,8 @@ def case_copymarks():
             for _ in range(100):
                 if dg.evaluate(f"({MARK})('Bass Man')"):
                     break
-                dg.wait_for_timeout(200)
-            dg.wait_for_timeout(1200)
+                H.settle(dg, 200)
+            H.settle(dg, 1200)
             a = {r: dg.evaluate(f"({MARK})('{r}')") for r in ('Phonographic Copyright ℗', 'Copyright © –', 'Recorded At')}
             print('A) Marken:', a)
             results.append(all(v and v[1] for v in a.values()))
@@ -500,7 +504,7 @@ def case_copymarks():
             for _ in range(60):
                 if dg.evaluate("!!document.querySelector('.dci-discogs-highlight')"):
                     break
-                dg.wait_for_timeout(200)
+                H.settle(dg, 200)
             hl = dg.evaluate("(h => h ? [h.tagName, h.textContent.replace(/\\s+/g, ' ').trim()] : null)(document.querySelector('.dci-discogs-highlight'))")
             print('B) Zeile:', rid, hl)
             results.append(bool(hl) and hl[0] == 'LI' and 'Copyright © – Sony' in hl[1] and 'Phonographic' not in hl[1])
@@ -531,7 +535,7 @@ def case_review43():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 90)
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         a0 = pg.evaluate(SYNC)
         # A) a tab of the Discogs release, last beat 30 s ago, in the background
         pg.evaluate(f"""() => GM_setValue('tab:fake30', {{ id: 'fake30', site: 'discogs', ts: Date.now() - 30000, visible: false, lastVisible: Date.now() - 30000,
@@ -546,7 +550,7 @@ def case_review43():
         # B) a result of a jump of another dashboard
         n0 = len(pg.evaluate(LOGS))
         pg.evaluate("document.dispatchEvent(new CustomEvent('dci:from-discogs', { detail: JSON.stringify({ type: 'result', id: 'other:c7', found: 'credit' }) }))")
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         b1 = [x for x in pg.evaluate(LOGS)[n0:] if 'Script Companion' in x]
         b2 = pg.evaluate(SYNC)
         print('B) fremdes Ergebnis – Protokoll:', b1, '| Anzeige:', b2)
@@ -563,7 +567,7 @@ def case_review43():
         H.with_companion(ct)
         ct.add_script_tag(content=H.MAIN)
         H.wait_for(ct, f"{LOGS}.some(x => /Import complete/.test(x))", 90)
-        ct.wait_for_timeout(4000)
+        H.settle(ct, 4000)
         c1 = ct.evaluate(f"[...GM_listValues()].filter(k => k === 'statusMap:{H.DISCOGS_ID}')")
         c2 = [x for x in ct.evaluate(LOGS) if 'Count exactly' in x]
         print('C) Zähl-Tab – Marken im Speicher:', c1, '| Start:', c2[:1], '| Fehler:', errs, cerrs)
@@ -585,16 +589,16 @@ def case_sitedark():
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
         dg, dgerr = H.open_discogs(ctx)
-        dg.wait_for_timeout(1200)
+        H.settle(dg, 1200)
         a = dg.evaluate(MARK)
         dg.evaluate("document.body.style.background = '#181818'")
-        dg.wait_for_timeout(400)
+        H.settle(dg, 400)
         b1 = dg.evaluate(MARK)
         dg.evaluate("document.body.style.background = '#ffffff'")
-        dg.wait_for_timeout(400)
+        H.settle(dg, 400)
         c = dg.evaluate(MARK)
         dg.evaluate("document.body.style.background = ''; document.documentElement.setAttribute('data-theme', 'dark')")
-        dg.wait_for_timeout(400)
+        H.settle(dg, 400)
         d = dg.evaluate(MARK)
         print('Discogs: hell', a, '| dunkler Hintergrund', b1, '| weiß', c, '| data-theme', d)
         results.append(a == [False, 'rgb(196, 196, 196)', 'rgb(51, 51, 51)'] and b1 == [True, 'rgb(92, 90, 102)', 'rgb(236, 235, 242)'] and not c[0] and d[0] and not dgerr)
@@ -604,15 +608,15 @@ def case_sitedark():
                    "document.body.classList.remove('header-dark'); document.documentElement.setAttribute('data-theme', 'darkblue-light')",
                    "document.documentElement.setAttribute('data-theme', 'theme-dark')"):
             dg.evaluate(js)
-            dg.wait_for_timeout(400)
+            H.settle(dg, 400)
             fp.append(dg.evaluate(MARK)[0])
         print('Discogs: ohne data-theme, oklch fast weiß, header-dark, darkblue-light, theme-dark:', fp)
         results.append(fp == [False, False, False, False, True])
         yt, yterr = H.open_youtube(ctx, 'https://www.youtube.com/watch?v=Dy-ChUlAg9B')
-        yt.wait_for_timeout(1500)
+        H.settle(yt, 1500)
         y0 = yt.evaluate("document.documentElement.classList.contains('dci-site-dark')")
         yt.evaluate("document.documentElement.setAttribute('dark', '')")
-        yt.wait_for_timeout(400)
+        H.settle(yt, 400)
         y1 = yt.evaluate("document.documentElement.classList.contains('dci-site-dark')")
         print('YouTube: hell', y0, '| html[dark]', y1, '| Fehler', yterr)
         results.append(y0 is False and y1 is True and not yterr)
@@ -634,7 +638,7 @@ def case_copymarks2():
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
         dg, dgerr = H.open_discogs(ctx)
-        dg.wait_for_timeout(1200)
+        H.settle(dg, 1200)
         c = dg.evaluate(COPY)
         MORE = """(() => { const ul = document.querySelector('#release-credits ul') || document.querySelector('#release-credits'); const lis = [...ul.querySelectorAll('li')].slice(0, 3);
           lis.forEach((li) => { if (!li.querySelector('.dci-dg-mark')) { const m = document.createElement('span'); m.className = 'dci-dg-mark dci-dg-mb'; m.textContent = '✓'; li.prepend(m); } });
@@ -670,10 +674,10 @@ def case_marksrelease():
     def marks_when(dg, want, least, timeout=40):
         """([3.173.0] F-TESTWAITS) The marks once they are `want` – at least `least` ms as before, on a busy computer up to `timeout` s
         (the marks follow the dashboard through the companion's storage, in steps of seconds)."""
-        dg.wait_for_timeout(least)
+        H.settle(dg, least)
         t = 0
         while marks(dg) != want and t < timeout * 1000:
-            dg.wait_for_timeout(500)
+            H.settle(dg, 500)
             t += 500
         return marks(dg)
     NAMES = ['Keys Guy', 'Drum Guy', 'Bob Producer', 'Photo Guy', 'Ann Rep', 'Sony', 'Abbey Road Studios']
@@ -687,7 +691,7 @@ def case_marksrelease():
         H.open_dashboard(pg)
         H.wait_for(pg, "document.querySelector('[data-el=sync]').textContent.includes('connected')", 20)
         # (the former t_basic.py) before "Apply": 14 entries, the import complete, on Discogs Writer W ✓ (in MusicBrainz), the rest ○
-        pg.wait_for_timeout(2500)
+        H.settle(pg, 2500)
         groups = pg.locator('.dci-group .dci-gname').count()
         done_log = [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if x[9:].startswith('Import complete:')]
         m0 = dg.locator('.dci-dg-mark').all_inner_texts()
@@ -731,6 +735,7 @@ def case_artworkbox():
     MusicBrainz's colours, still at the top after scrolling (72 px); a click opens Discogs's image view ([Z-CPVA4] 1.17.0: the image
     large in the page, Esc closes it; [Z-BIGFRAME] (companion 1.26.0, with 3.231.0) in a frame of 4 px in the same colours); dragged 300 px left and 200 px down it moves without opening it, after reloading it is at the same place; folded: no image, the button "🖼"; the switch
     "Artwork" off: gone, on: there again; the MusicBrainz page closed: gone."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     results = []
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -800,6 +805,7 @@ def case_artnav():
     left out): "1 / 3"; › twice: the second, the third ("3 / 3"); › once more: the first again; ‹: the third. The arrows do not move the
     box and open nothing; a click on the image opens Discogs's image view as before. One image only: no arrows. ([Z-CPVA2] 1.16.0) The
     second image shown: a click opens that one (the image itself, its image of the page having no link of its own)."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     import base64
     enc = lambda src: '/'.join(base64.b64encode(src.encode()).decode()[i:i + 16] for i in range(0, len(base64.b64encode(src.encode()).decode()), 16)) + '.jpeg'
     url = lambda src: f'https://i.discogs.com/sig{len(src)}/rs:fit/g:sm/q:90/h:150/w:150/{enc(src)}'
@@ -898,6 +904,7 @@ def case_artapi3108():
     image: back to the page. B) (review) the cover switched off while the images come: not drawn again by them.
     [Companion 1.27.0] (Credits Importer 3.264.0, Z-DGAUTH) Discogs' API answers only with an access now: the images come from the importer
     (which reads the release with the user's access) – the companion asks the API nothing (A, B: no request of the Discogs tab to it)."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     import base64
     enc = lambda src: '/'.join(base64.b64encode(src.encode()).decode()[i:i + 16] for i in range(0, len(base64.b64encode(src.encode()).decode()), 16)) + '.jpeg'
     url = lambda src: f'https://i.discogs.com/sig{len(src)}/rs:fit/g:sm/q:90/h:600/w:600/{enc(src)}'
@@ -974,6 +981,7 @@ def case_cocr3114():
     C) ✕ at the first in the window: gone there and in the large image; ✕ at the second in the large image: gone in the window.
     D) The MusicBrainz page closed, a frame drawn in the large image still open: it says that no dashboard is open – the release is
        linked to none on MusicBrainz here: "Search on MusicBrainz"."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     results = []
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -1055,20 +1063,20 @@ def case_yelljump3142():
         H.open_dashboard(pg)
         H.wait_for(pg, "document.querySelector('[data-el=sync]').textContent.includes('connected')", 20)
         H.wait_for(pg, "!!document.querySelector('[data-act=yell-next].dci-yell-n:not([disabled])')", 20)
-        dg.wait_for_timeout(1500)
+        H.settle(dg, 1500)
         dg.evaluate("document.querySelectorAll('.dci-discogs-highlight').forEach(x => x.classList.remove('dci-discogs-highlight'))")
         # (through the items until one is on the Discogs page – a company Discogs's page does not show has no line there)
         got = []
         for _ in range(8):
             pg.locator('[data-act=yell-next].dci-yell-n:not([disabled])').first.click()
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             flashed = pg.evaluate("(() => { const f = document.querySelector('.dci-flash'); const g = f && f.closest('section.dci-group'); return g ? g.querySelector('.dci-gname strong').textContent.trim() : null; })()")
             hl = None
             for _ in range(15):
                 hl = dg.evaluate("(h => h ? h.textContent.replace(/\\s+/g, ' ').trim() : null)(document.querySelector('.dci-discogs-highlight'))")
                 if hl:
                     break
-                dg.wait_for_timeout(200)
+                H.settle(dg, 200)
             got.append([flashed, hl])
             if hl and flashed and flashed.split()[-1] in hl:
                 break
@@ -1100,17 +1108,17 @@ def case_jump3144():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         rid = H.discogs_release()['id']
         send = lambda m: pg.evaluate("(m) => document.dispatchEvent(new CustomEvent('dci:from-discogs', { detail: JSON.stringify(m) }))", m)
         pg.evaluate("document.querySelector('#dci-overlay [data-el=body]').scrollTop = 0")
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         send({'type': 'hover-track', 'releaseId': rid, 'position': '3'})
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         a = [pg.evaluate(ST), pg.evaluate("document.querySelectorAll('#dci-overlay .dci-mx-hover').length")]
         row = pg.evaluate("(() => { const tr = document.querySelector('#dci-overlay tr[data-row]'); return tr ? tr.dataset.row : null; })()")
         send({'type': 'focus-row', 'releaseId': rid, 'row': row, 'hover': True})
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         bb = [pg.evaluate(ST), pg.evaluate(f"document.querySelector('#dci-overlay tr[data-row=\"{row}\"]').classList.contains('dci-flash')")]
         print('A)', a, '| B)', bb)
         results.append(a == [0, 1] and bb == [0, True])
@@ -1118,13 +1126,13 @@ def case_jump3144():
         c = pg.evaluate("""(() => { const s = document.querySelector('[data-el=settings]'); const hs = [...s.querySelectorAll('h4.dci-set-h')].map(h => h.textContent.trim());
           const j = s.querySelector('[data-dg-jump]'); return [hs, j ? (j.checked ?? j.getAttribute('aria-pressed')) : null]; })()""")
         pg.locator('[data-el=settings] [data-dg-jump]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         stored = pg.evaluate("localStorage.getItem('dci-dg-jump')")
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.evaluate("document.querySelector('#dci-overlay [data-el=body]').scrollTop = 0")
         send({'type': 'hover-track', 'releaseId': rid, 'position': '3'})
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         moved = pg.evaluate(ST)
         print('C)', c, '| gespeichert:', stored, '| danach:', moved)
         results.append('On the source page' in c[0] and 'In the dashboard' in c[0] and c[1] in (False, 'false') and stored == 'true' and moved > 0)
@@ -1144,6 +1152,7 @@ def case_rollcall128():
        answers at once (a beat) – still connected, its entry kept. ↻: asked first, then reloaded (the command for this tab).
     C) ↻ with an entry in the background that does not answer (its beat 5 s old: not asked yet): asked, no answer – nothing reloaded, the entry
        gone, "no Discogs tab"."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     import time
     SYNC = "document.querySelector('[data-el=sync]').textContent"
     results = []
@@ -1259,7 +1268,7 @@ def case_asleep129():
         dg.evaluate("""() => { const si = window.setInterval; window.setInterval = function (fn, ms, ...a) { return fn && fn.name === 'beat' ? 0 : si.call(this, fn, ms, ...a); };
           Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => 'hidden' }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); }""")
         H.with_companion(dg)
-        dg.wait_for_timeout(500)
+        H.settle(dg, 500)
         return dg, dgerr, dg.evaluate("sessionStorage.getItem('dci-tab-id')")
 
     with sync_playwright() as p:
@@ -1280,7 +1289,7 @@ def case_asleep129():
         pg.evaluate("window.__res = []; document.addEventListener('dci:from-discogs', (e) => { const m = JSON.parse(e.detail); if (m.type === 'result') window.__res.push(m.found); })")
         pg.evaluate("""(rid) => document.dispatchEvent(new CustomEvent('dci:to-discogs', { detail: JSON.stringify({ type: 'show', site: 'discogs', releaseId: rid,
           artistName: 'Bass Man', role: 'Bass', id: 'zz:test1' }) }))""", str(H.DISCOGS_ID))
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         cmd = H.STORE.data.get('cmd') or {}
         res = pg.evaluate("window.__res")
         print('B) Antwort:', res, '| Befehl an den schlafenden Tab:', cmd.get('target') == tid)
@@ -1302,7 +1311,7 @@ def case_asleep129():
                 H.STORE.set('tab:zzsleep01', {'id': 'zzsleep01', 'site': 'discogs', 'ts': now - 60000, 'visible': False, 'lastVisible': now - 70000, 'asleep': now - 60000,
                                               'releaseId': str(H.DISCOGS_ID), 'releaseIds': [str(H.DISCOGS_ID)]})
                 H.open_dashboard(pg)
-                pg.wait_for_timeout(9000)
+                H.settle(pg, 9000)
                 txt = pg.evaluate(SYNC)
                 kept = 'tab:zzsleep01' in H.STORE.data
             finally:

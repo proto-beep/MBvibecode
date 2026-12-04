@@ -30,13 +30,13 @@ def case_matrix():
         H.open_dashboard(pg)
         head = lambda: re.sub(r'\s+', ' ', pg.locator('.dci-pools-head').inner_text())
         print('Ohne Daten eingeklappt:', pg.locator('.dci-pools-toggle').get_attribute('aria-expanded'), '|', head())
-        pg.click('.dci-pools-toggle'); pg.wait_for_timeout(150)
+        pg.click('.dci-pools-toggle'); H.settle(pg, 150)
 
         def new_date(name, y, m, d):
             pg.click('[data-act=pool-new]')
             pg.fill('[data-f=pf-name]', name); pg.fill('[data-f=pf-by]', y); pg.fill('[data-f=pf-bm]', m); pg.fill('[data-f=pf-bd]', d)
             pg.click('[data-act=pf-copy]')
-            pg.click('[data-act=pool-save]'); pg.wait_for_timeout(200)
+            pg.click('[data-act=pool-save]'); H.settle(pg, 200)
 
         def new_group(name, tracks):
             pg.click('[data-act=tg-new]')
@@ -44,7 +44,7 @@ def case_matrix():
                 pg.fill('[data-f=tg-name]', name)
             for i in tracks:
                 pg.check(f'[data-f=tg-track][data-i="{i - 1}"]')
-            pg.click('[data-act=tg-save]'); pg.wait_for_timeout(200)
+            pg.click('[data-act=tg-save]'); H.settle(pg, 200)
         new_date('Session A', '2025', '06', '25')
         new_date('Overdub', '2025', '07', '02')
         new_group('', [1, 2, 3, 4, 5])
@@ -52,54 +52,54 @@ def case_matrix():
         ids = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => c.dataset.id)")
         tgs = pg.evaluate("[...document.querySelectorAll('.dci-pchip-tg')].map(c => c.dataset.id)")
         # 1) drag & drop: "Session A" into Performance, "Tracks 1–5" onto it
-        pg.drag_and_drop(f'.dci-pchip-date[data-id="{ids[0]}"]', '[data-dmdrop=performance]'); pg.wait_for_timeout(200)
-        pg.drag_and_drop(f'.dci-pchip-tg[data-id="{tgs[0]}"]', '.dci-dm-col[data-dmcol=performance] .dci-dm-cell'); pg.wait_for_timeout(200)
+        pg.drag_and_drop(f'.dci-pchip-date[data-id="{ids[0]}"]', '[data-dmdrop=performance]'); H.settle(pg, 200)
+        pg.drag_and_drop(f'.dci-pchip-tg[data-id="{tgs[0]}"]', '.dci-dm-col[data-dmcol=performance] .dci-dm-cell'); H.settle(pg, 200)
         print('1) nach Ziehen:', cells(pg)['performance'], '| Hinweis:', pg.locator('.dci-dm-foot .dci-dm-pending').count())
         ok1 = cells(pg)['performance'] == [['Session A · 2025-06-25', ['Tracks 1–5'], False]] and lib(pg)[0][1] == ''
         # (3.184.0, Z-APPLYFOLD) "✓ Apply & fold" in the middle of the head, beside "fold": applies and folds the bar
         af = pg.locator('.dci-pools-c [data-act=dm-apply-fold]').count()
-        pg.click('.dci-pools-c [data-act=dm-apply-fold]'); pg.wait_for_timeout(400)
+        pg.click('.dci-pools-c [data-act=dm-apply-fold]'); H.settle(pg, 400)
         folded = pg.locator('.dci-pools-toggle').get_attribute('aria-expanded')
         print('   „Apply & fold“:', af, '| danach offen:', folded, '| Knopf weg:', pg.locator('[data-act=dm-apply-fold]').count())
         ok_af = af == 1 and folded == 'false' and pg.locator('[data-act=dm-apply-fold]').count() == 0
-        pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
+        pg.click('.dci-pools-toggle'); H.settle(pg, 200)
         print('   nach „Anwenden“ – Liberty:', lib(pg))
         ok1 = ok1 and lib(pg) == [([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '')] and ok_af
         # 2) click alternative: grip of "Overdub", then "place here" in Mix; grip of "Overdubs", then "tracks here"
-        pg.click(f'.dci-pchip-date[data-id="{ids[1]}"] [data-act=dm-pick]'); pg.wait_for_timeout(150)
+        pg.click(f'.dci-pchip-date[data-id="{ids[1]}"] [data-act=dm-pick]'); H.settle(pg, 150)
         focus = pg.evaluate("document.activeElement.dataset.act + ':' + (document.activeElement.dataset.col || '')")
-        pg.click('[data-act=dm-drop-here][data-col=mix]'); pg.wait_for_timeout(150)
-        pg.click(f'.dci-pchip-tg[data-id="{tgs[1]}"] [data-act=dm-pick]'); pg.wait_for_timeout(150)
-        pg.locator('.dci-dm-col[data-dmcol=mix] [data-act=dm-drop-here]').click(); pg.wait_for_timeout(150)
+        pg.click('[data-act=dm-drop-here][data-col=mix]'); H.settle(pg, 150)
+        pg.click(f'.dci-pchip-tg[data-id="{tgs[1]}"] [data-act=dm-pick]'); H.settle(pg, 150)
+        pg.locator('.dci-dm-col[data-dmcol=mix] [data-act=dm-drop-here]').click(); H.settle(pg, 150)
         print('2) per Klick: Fokus danach', focus, '| Mix:', cells(pg)['mix'])
         ok2 = focus == 'dm-drop-here:performance' and cells(pg)['mix'] == [['Overdub · 2025-07-02', ['Overdubs'], False]]
         # 3) the editor moves "Overdub" to Performance (select), a cell is moved back by dragging
-        pg.locator('.dci-dm-col[data-dmcol=mix] [data-act=dm-edit]').first.click(); pg.wait_for_timeout(150)
-        pg.select_option('.dci-dm-editor [data-f=dm-col]', 'performance'); pg.wait_for_timeout(200)
+        pg.locator('.dci-dm-col[data-dmcol=mix] [data-act=dm-edit]').first.click(); H.settle(pg, 150)
+        pg.select_option('.dci-dm-editor [data-f=dm-col]', 'performance'); H.settle(pg, 200)
         print('3) Editor → Performance:', cells(pg)['performance'])
         ok3 = len(cells(pg)['performance']) == 2 and cells(pg)['mix'] == []
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(400)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 400)
         print('   Liberty (Overdub auf 7–8 dazu):', lib(pg))
         ok3 = ok3 and sorted(lib(pg)) == sorted([([1, 2, 3, 4, 5], '2025-06-25'), ([6, 9, 10], ''), ([7, 8], '2025-07-02')])
         cell = pg.evaluate("document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell')[1].dataset.id")
-        pg.drag_and_drop(f'.dci-dm-cell[data-id="{cell}"]', '[data-dmdrop=mastering]'); pg.wait_for_timeout(200)
+        pg.drag_and_drop(f'.dci-dm-cell[data-id="{cell}"]', '[data-dmdrop=mastering]'); H.settle(pg, 200)
         ok3 = ok3 and len(cells(pg)['mastering']) == 1
         print('   gezogen nach Mastering:', cells(pg)['mastering'])
         # 4) "apply automatically": the change goes onto the rows at once
-        pg.check('[data-f=dm-auto]'); pg.wait_for_timeout(400)
+        pg.check('[data-f=dm-auto]'); H.settle(pg, 400)
         print('4) automatisch an – Liberty:', lib(pg), '| noch offen:', pg.locator('.dci-dm-foot .dci-dm-pending').count())
         ok4 = sorted(lib(pg)) == sorted([([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '')])
-        pg.locator('.dci-dm-col[data-dmcol=performance] [data-act=dm-tg-remove]').first.click(); pg.wait_for_timeout(400)
+        pg.locator('.dci-dm-col[data-dmcol=performance] [data-act=dm-tg-remove]').first.click(); H.settle(pg, 400)
         print('   Track-Gruppe weg → Session A für alle:', lib(pg))
         ok4 = ok4 and lib(pg) == [(list(range(1, 11)), '2025-06-25')]
         pg.uncheck('[data-f=dm-auto]')
         # 5) a date with track groups in the row's column dropped onto a row: only on those tracks
-        pg.drag_and_drop(f'.dci-pchip-tg[data-id="{tgs[0]}"]', '.dci-dm-col[data-dmcol=performance] .dci-dm-cell'); pg.wait_for_timeout(200)
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(300)
+        pg.drag_and_drop(f'.dci-pchip-tg[data-id="{tgs[0]}"]', '.dci-dm-col[data-dmcol=performance] .dci-dm-cell'); H.settle(pg, 200)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 300)
         grp = pg.locator('.dci-group').filter(has=pg.locator('.dci-gname strong', has_text='Henry Threadgill')).first
         rows_before = lib(pg, 'Henry Threadgill')
         grp.locator('tr.dci-row').nth(1).locator('.dci-c-date').scroll_into_view_if_needed()
-        pg.drag_and_drop(f'.dci-pchip-date[data-id="{ids[0]}"]', '.dci-group:has(.dci-gname strong:text("Henry Threadgill")) tr.dci-row >> nth=1 >> .dci-c-date'); pg.wait_for_timeout(300)
+        pg.drag_and_drop(f'.dci-pchip-date[data-id="{ids[0]}"]', '.dci-group:has(.dci-gname strong:text("Henry Threadgill")) tr.dci-row >> nth=1 >> .dci-c-date'); H.settle(pg, 300)
         warn = [m for m in pg.locator('.dci-msg').all_inner_texts() if 'none of the tracks' in m]
         print('5) „Session A“ auf Zeile 6–10 gezogen:', warn[-1][:80] if warn else 'keine Meldung', '| unverändert:', lib(pg, 'Henry Threadgill') == rows_before)
         ok5 = bool(warn) and lib(pg, 'Henry Threadgill') == rows_before
@@ -108,7 +108,7 @@ def case_matrix():
         print('   Liberty vorgemerkt:', sorted(staged, key=lambda x: int(x.split()[0][1:])))
         # 6) after a reload the matrix is still there; the folding is remembered
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
-        pg.click('#dci-open'); pg.wait_for_selector('.dci-dm-cell', timeout=30000); pg.wait_for_timeout(300)
+        pg.click('#dci-open'); pg.wait_for_selector('.dci-dm-cell', timeout=30000); H.settle(pg, 300)
         print('6) nach Neuladen:', {k: v for k, v in cells(pg).items() if v}, '| offen:', pg.locator('.dci-pools-toggle').get_attribute('aria-expanded'))
         ok6 = cells(pg)['performance'] == [['Session A · 2025-06-25', ['Tracks 1–5'], False]] and len(cells(pg)['mastering']) == 1
         print('Ergebnis:', 'OK' if all([ok1, ok2, ok3, ok4, ok5, ok6]) and len(staged) == 10 else 'FEHLER', [ok1, ok2, ok3, ok4, ok5, ok6], '| Fehler:', errs)
@@ -142,7 +142,7 @@ def case_dragdates():
         pg, errs = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         chips = lambda: [re.sub(r'\s+', ' ', c) for c in pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(b => __chipText(b))")]
         ids = lambda: pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].map(c => c.dataset.id)")
         idof = lambda text: pg.evaluate(f"[...document.querySelectorAll('.dci-pchip-date')].find(c => c.querySelector('.dci-chip-main') && __chipText(c.querySelector('.dci-chip-main')).trim().startsWith({text!r})).dataset.id")
@@ -155,65 +155,65 @@ def case_dragdates():
             and any('no word naming' in m for m in msgs) and pg.locator('[data-act=pool-stamp]').count() == 0
         # 2) onto a row with a date of its own: ([3.78.0] Z-DND) replaced with ⇧ Shift (without it the row would keep its date and the
         # new one get a row of its own – t_entries.py dnd378)
-        row('Guitar Guy').locator('[data-act=date-open]').click(); pg.keyboard.type('1999'); pg.wait_for_timeout(300)
+        row('Guitar Guy').locator('[data-act=date-open]').click(); pg.keyboard.type('1999'); H.settle(pg, 300)
         perf = idof('Performance 1 ·')
         drag(pg, f'.dci-pchip-date[data-id="{perf}"] .dci-chip-main', dcell('Guitar Guy'), shift=True)
         # ([3.38.4] the footer lower: the field of Keys Guy lay near the bottom edge, where the dashboard scrolls while dragging –
         # dragged as above, from the middle)
-        drag(pg, f'.dci-pchip-date[data-id="{perf}"] .dci-chip-main', dcell('Keys Guy')); pg.wait_for_timeout(300)
+        drag(pg, f'.dci-pchip-date[data-id="{perf}"] .dci-chip-main', dcell('Keys Guy')); H.settle(pg, 300)
         print('2) Guitar Guy:', val('Guitar Guy', 'rd-by'), val('Guitar Guy', 'rd-bm'), val('Guitar Guy', 'rd-bd'), '| Keys Guy:', val('Keys Guy', 'rd-by'), val('Keys Guy', 'rd-bm'))
         ok2 = (val('Guitar Guy', 'rd-by'), val('Guitar Guy', 'rd-bm'), val('Guitar Guy', 'rd-bd')) == ('2001', '03', '01') and val('Keys Guy', 'rd-bm') == '03'
         # 3) works matrix: column date and the date of a cell
         head = pg.locator('[data-colhead] .dci-mx-card').first
         head.scroll_into_view_if_needed()
         # a pool date dropped onto the head of a column: the column date (its fields are in the ▾ menu)
-        pg.drag_and_drop(f'.dci-pchip-date[data-id="{perf}"]', '[data-colhead] .dci-mx-card >> nth=0'); pg.wait_for_timeout(400)
+        pg.drag_and_drop(f'.dci-pchip-date[data-id="{perf}"]', '[data-colhead] .dci-mx-card >> nth=0'); H.settle(pg, 400)
         chip = pg.locator('[data-colhead] .dci-mx-datechip').first.inner_text() if pg.locator('[data-colhead] .dci-mx-datechip').count() else ''
-        pg.locator('[data-colhead] [data-act=mx-colmenu]').first.click(); pg.wait_for_timeout(300)
+        pg.locator('[data-colhead] [data-act=mx-colmenu]').first.click(); H.settle(pg, 300)
         cd = pg.locator('[data-colhead] [data-f=cd-by]').first.input_value()
-        pg.locator('[data-colhead] [data-act=mx-colmenu]').first.click(); pg.wait_for_timeout(200)
+        pg.locator('[data-colhead] [data-act=mx-colmenu]').first.click(); H.settle(pg, 200)
         print('   Datum im Spaltenkopf:', chip)
         on = pg.locator('.dci-mx-cell.dci-mx-on').first
         mix = idof('Mix 1')
         # ([3.56.0, Z-CWR] the first cell is Writer W's writer on track 1, left out beside the composer in MusicBrainz: the next one;
         # [3.57.0, Z-NWA] nor a cell of WORK1, a work MusicBrainz has: locked)
-        pg.drag_and_drop(f'.dci-pchip-date[data-id="{mix}"]', '.dci-mx-cell.dci-mx-on:not(.dci-mx-locked):not(:has(.dci-mxchip-cwr)) >> nth=0'); pg.wait_for_timeout(400)
+        pg.drag_and_drop(f'.dci-pchip-date[data-id="{mix}"]', '.dci-mx-cell.dci-mx-on:not(.dci-mx-locked):not(:has(.dci-mxchip-cwr)) >> nth=0'); H.settle(pg, 400)
         own = pg.locator('.dci-mx-cell.dci-mx-on sup').count()
         print('3) Spaltendatum Jahr:', cd, '| Zellen mit eigenem Datum (⌚):', own)
         ok3 = cd == '2001' and own >= 1
         # 4) a date onto another date in the pool: a period of both
-        pg.drag_and_drop(f'.dci-pchip-date[data-id="{mix}"]', f'.dci-pchip-date[data-id="{perf}"]'); pg.wait_for_timeout(300)
+        pg.drag_and_drop(f'.dci-pchip-date[data-id="{mix}"]', f'.dci-pchip-date[data-id="{perf}"]'); H.settle(pg, 300)
         print('4) Pool nach Zusammenziehen:', chips())
         ok4 = any('2001-03-01 – 2001-05' in c and '+' in c for c in chips()) and len(chips()) == 5
         # 5) in the matrix: "Mix 1" (cell) onto "Performance 1" (cell) → one cell with the period, the mix cell goes
         perf_cell = pg.locator('.dci-dm-col[data-dmcol=performance] .dci-dm-cell').first
-        pg.drag_and_drop('.dci-dm-col[data-dmcol=mix] .dci-dm-cell', '.dci-dm-col[data-dmcol=performance] .dci-dm-cell .dci-dm-date'); pg.wait_for_timeout(300)
+        pg.drag_and_drop('.dci-dm-col[data-dmcol=mix] .dci-dm-cell', '.dci-dm-col[data-dmcol=performance] .dci-dm-cell .dci-dm-date'); H.settle(pg, 300)
         print('5) Matrix:', {k: v for k, v in cells(pg).items() if v}, '| Pool:', len(chips()))
         ok5 = cells(pg)['mix'] == [] and cells(pg)['performance'][0][0].endswith('2001-03-01 – 2001-05') and len(chips()) == 5
         # 6) cleared pools come back when the release is opened again
-        pg.click('[data-act=pool-clear][data-what=dates]'); pg.click('[data-act=pool-clear-do]'); pg.wait_for_timeout(200)
+        pg.click('[data-act=pool-clear][data-what=dates]'); pg.click('[data-act=pool-clear-do]'); H.settle(pg, 200)
         pg.click('[data-act=pool-clear][data-what=tracks]') if pg.locator('[data-act=pool-clear][data-what=tracks]:not([disabled])').count() else None
         if pg.locator('[data-act=pool-clear-do]').count():
             pg.click('[data-act=pool-clear-do]')
         print('6) geleert:', len(chips()))
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
-        pg.click('#dci-open'); pg.wait_for_selector('.dci-pchip-date', timeout=30000); pg.wait_for_timeout(600)
+        pg.click('#dci-open'); pg.wait_for_selector('.dci-pchip-date', timeout=30000); H.settle(pg, 600)
         print('   nach Neuladen der Seite:', chips(), '| Matrix:', {k: len(v) for k, v in cells(pg).items() if v})
         ok6 = len(chips()) == 4 and len(cells(pg)['performance']) == 1 and len(cells(pg)['mix']) == 1
         # 7) "load again from Discogs": own dates stay unless ticked
-        pg.click('[data-act=pool-new]'); pg.fill('[data-f=pf-name]', 'Mine'); pg.fill('[data-f=pf-by]', '2003'); pg.click('[data-act=pf-copy]'); pg.click('[data-act=pool-save]'); pg.wait_for_timeout(200)
-        pg.locator('.dci-dm-col[data-dmcol=mix] [data-act=dm-remove]').first.click(); pg.wait_for_timeout(150)
-        pg.click('[data-act=pool-clear][data-what=reload]'); pg.wait_for_timeout(100)
+        pg.click('[data-act=pool-new]'); pg.fill('[data-f=pf-name]', 'Mine'); pg.fill('[data-f=pf-by]', '2003'); pg.click('[data-act=pf-copy]'); pg.click('[data-act=pool-save]'); H.settle(pg, 200)
+        pg.locator('.dci-dm-col[data-dmcol=mix] [data-act=dm-remove]').first.click(); H.settle(pg, 150)
+        pg.click('[data-act=pool-clear][data-what=reload]'); H.settle(pg, 100)
         print('7) Rückfrage:', re.sub(r'\s+', ' ', pg.locator('.dci-pool-clear').inner_text())[:160])
-        pg.click('[data-act=pool-reload-do]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=pool-reload-do]'); H.settle(pg, 300)
         after1 = (chips(), {k: len(v) for k, v in cells(pg).items() if v})
-        pg.click('[data-act=pool-clear][data-what=reload]'); pg.check('[data-f=pool-reload-all]'); pg.click('[data-act=pool-reload-do]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=pool-clear][data-what=reload]'); pg.check('[data-f=pool-reload-all]'); pg.click('[data-act=pool-reload-do]'); H.settle(pg, 300)
         after2 = chips()
         print('   neu geladen:', after1, '| mit „auch eigene“:', after2)
         ok7 = len(after1[0]) == 5 and any('Mine' in c for c in after1[0]) and after1[1].get('mix') == 1 and len(after2) == 4 and not any('Mine' in c for c in after2)
         # 8) "Cover Art": artwork with the wording "cover art"
-        pg.click('[data-act=rules]'); pg.wait_for_timeout(200)
-        pg.fill('#dci-rules [data-rf=test]', 'Cover Art'); pg.wait_for_timeout(200)
+        pg.click('[data-act=rules]'); H.settle(pg, 200)
+        pg.fill('#dci-rules [data-rf=test]', 'Cover Art'); H.settle(pg, 200)
         res = re.sub(r'\s+', ' ', pg.locator('#dci-rules [data-rf=result]').inner_text())
         print('8) Regeltest „Cover Art“:', res[:220])
         ok8 = 'cover art' in res.lower().replace('cover art', 'X', 1).lower() or res.lower().count('cover art') >= 2
@@ -240,30 +240,30 @@ def case_pools():
       localStorage.setItem('dci-created-works:other', '[{"i":0,"gid":"g"}]'); }""")
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         store = lambda: pg.evaluate("Object.keys(localStorage).filter(k => k.endsWith(':other')).sort()")
         print('1) offen (Daten gefunden):', pg.locator('.dci-pools-toggle').get_attribute('aria-expanded'))
         ok1 = pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') == 'true'
-        pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(400)
+        pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
         applied = lib(pg)
         # 2) all track groups go: the dates stay in the matrix, dashed, for all tracks; rows keep their dates
-        pg.click('[data-act=pool-clear][data-what=tracks]'); pg.wait_for_timeout(150)
+        pg.click('[data-act=pool-clear][data-what=tracks]'); H.settle(pg, 150)
         print('2) Rückfrage:', re.sub(r'\s+', ' ', pg.locator('.dci-pool-clear').inner_text())[:200])
-        pg.click('[data-act=pool-clear-do]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=pool-clear-do]'); H.settle(pg, 300)
         print('   Matrix:', cells(pg)['performance'], '| Meldung:', [m[:70] for m in pg.locator('.dci-msg').all_inner_texts() if 'track groups' in m])
         print('   Liberty:', lib(pg), '| Speicher anderer Releases:', store())
         ok2 = all(c[2] and not c[1] for c in cells(pg)['performance']) and lib(pg) == applied and 'dci-track-pool:other' in store()
         # 3) all dates go, also those of other releases; rows keep their dates; "Apply" leaves them alone
-        pg.click('[data-act=pool-clear][data-what=dates]'); pg.wait_for_timeout(150)
+        pg.click('[data-act=pool-clear][data-what=dates]'); H.settle(pg, 150)
         print('3) Rückfrage:', re.sub(r'\s+', ' ', pg.locator('.dci-pool-clear').inner_text())[:220])
         pg.check('[data-f=pool-clear-all]')
-        pg.click('[data-act=pool-clear-do]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=pool-clear-do]'); H.settle(pg, 300)
         print('   Pool:', pg.locator('.dci-pchip-date').count(), '| Matrix:', sum(len(v) for v in cells(pg).values()), '| Speicher anderer Releases:', store())
-        pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(300)
+        pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 300)
         print('   Liberty nach „Anwenden“ mit leerer Matrix:', lib(pg))
         ok3 = pg.locator('.dci-pchip-date').count() == 0 and lib(pg) == applied and store() == ['dci-created-works:other', 'dci-track-pool:other']
         # 4) folded: one line with the counts; remembered after a reload
-        pg.click('.dci-pools-toggle'); pg.wait_for_timeout(150)
+        pg.click('.dci-pools-toggle'); H.settle(pg, 150)
         print('4) eingeklappt:', re.sub(r'\s+', ' ', pg.locator('.dci-pools-head').inner_text()), '| Matrix sichtbar:', pg.locator('.dci-dm').count())
         ok4 = pg.locator('.dci-dm').count() == 0
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
@@ -289,11 +289,11 @@ def case_poolside():
 
     def opened(pg):
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
-            pg.click('.dci-pools-toggle'); pg.wait_for_timeout(300)
+            pg.click('.dci-pools-toggle'); H.settle(pg, 300)
         H.wait_for(pg, "!!document.querySelector('[data-el=pool-col-tracks] .dci-tracks-bar')", 30)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
     orig = H.discogs_release
 
     def rel():
@@ -312,10 +312,10 @@ def case_poolside():
         pg.wait_for_selector('#dci-open', timeout=20000)
         opened(pg)
         a0 = pg.evaluate(POS)
-        pg.set_viewport_size({'width': 600, 'height': 1000}); pg.wait_for_timeout(600)
+        pg.set_viewport_size({'width': 600, 'height': 1000}); H.settle(pg, 600)
         # ([3.278.0] S725: below 600 px "Dates & tracks" is folded – opened by hand there)
         if pg.evaluate("document.querySelector('#dci-overlay .dci-pools-toggle').getAttribute('aria-expanded')") != 'true':
-            pg.evaluate("document.querySelector('#dci-overlay .dci-pools-toggle').click()"); pg.wait_for_timeout(400)
+            pg.evaluate("document.querySelector('#dci-overlay .dci-pools-toggle').click()"); H.settle(pg, 400)
         b0 = pg.evaluate(POS)
         print('A) 1500:', a0, '| B) 600:', b0)
         results.append(a0['d'] and a0['t'] and abs(a0['d'][1] - a0['t'][1]) <= 4 and a0['t'][0] >= a0['d'][2])
@@ -359,7 +359,7 @@ def case_poolsmx():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         # a track group, so that both pools have chips
         pg.evaluate(f"localStorage.setItem('dci-track-pool:{H.REL}', JSON.stringify([{{ id: 'tg1', name: 'Side A', tracks: [0, 1] }}]))")
         pg.reload()
@@ -367,28 +367,28 @@ def case_poolsmx():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "document.querySelector('.dci-pools-toggle') && document.querySelector('.dci-mx-wrap')", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         # [3.32.1] the suggestions of the notes applied: otherwise each import opens the pools for them (item 109)
         pg.click('[data-act=dm-apply]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         st = lambda: pg.evaluate(KEPT)
         # A) the folded block with the kept pools
         if pg.evaluate("document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded')") == 'true':
             pg.click('.dci-pools-toggle')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
         a0 = st()
         pg.click('[data-el=dates] .dci-pool-dates [data-act=pool-fold]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         a1 = st()
         pg.reload()
         pg.add_script_tag(content=H.MAIN)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, "document.querySelector('.dci-pools-toggle')", 60)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         a2 = st()
         pg.click('[data-el=dates] .dci-pool-dates [data-act=pool-fold]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         a3 = st()
         print('A) Leiste:', a0, '\n   Date pool zu:', a1, '\n   neu geladen:', a2, '\n   wieder auf:', a3)
         results.append(a0['dates'] == '▾ Date pool' and a0['dchips'] >= 1 and a0['tchips'] == 1 and a1['dates'] == '▸ Date pool (%d)' % a0['dchips'] and a1['dchips'] == 0
@@ -396,17 +396,17 @@ def case_poolsmx():
                        and a3['stored'] is None)
         # B) the open block
         pg.click('.dci-pools-toggle')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('[data-el=dates] .dci-pools-body .dci-tracks-bar [data-act=pool-fold]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b1 = st()
         pg.click('[data-el=dates] .dci-pools-body .dci-tracks-bar [data-act=pool-fold]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b2 = st()
         print('B) offen – Track pool zu:', b1, '| wieder auf:', b2)
         results.append(b1['tracks'] == '▸ Track pool (1)' and b1['tchips'] == 0 and b2['tracks'] == '▾ Track pool' and b2['tchips'] == 1)
         pg.click('.dci-pools-toggle')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         # C) the scroll bars of the works matrix
         MX = """(() => { const w = document.querySelector('.dci-mx-wrap'); const t = document.querySelector('[data-mxhs=top]'); const bt = document.querySelector('[data-mxhs=bottom]');
       const body = document.querySelector('#dci-overlay .dci-body').getBoundingClientRect();
@@ -414,21 +414,21 @@ def case_poolsmx():
         bottomIn: !bt.hidden && bt.getBoundingClientRect().bottom <= body.bottom + 1 && bt.getBoundingClientRect().top >= body.top,
         atEdge: !bt.hidden && Math.abs(bt.getBoundingClientRect().bottom - body.bottom) <= 2 }; })()"""
         pg.evaluate("document.querySelector('.dci-mx-wrap').scrollIntoView({ block: 'start' })")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c0 = pg.evaluate(MX)
         pg.evaluate("(() => { const t = document.querySelector('[data-mxhs=top]'); t.scrollLeft = 200; t.dispatchEvent(new Event('scroll')); })()")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c1 = pg.evaluate(MX)
         pg.evaluate("(() => { const w = document.querySelector('.dci-mx-wrap'); w.scrollLeft = 60; w.dispatchEvent(new Event('scroll')); })()")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c2 = pg.evaluate(MX)
         # the matrix starts near the bottom of the visible area: its lower edge out of view
         pg.evaluate("""(() => { const body = document.querySelector('#dci-overlay .dci-body'); const w = document.querySelector('.dci-mx-wrap');
       body.scrollTop += w.getBoundingClientRect().top - body.getBoundingClientRect().bottom + 160; })()""")
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         c3 = pg.evaluate(MX)
         pg.evaluate("document.querySelector('.dci-mx-end').scrollIntoView({ block: 'center' })")
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         c4 = pg.evaluate(MX)
         print('C) Matrix:', c0, '\n   oben 200:', c1, '\n   Matrix 60:', c2, '\n   unterer Rand außer Sicht:', c3, '\n   in Sicht:', c4)
         results.append(c0['over'] and c0['top'] and c1['wl'] == 200 and c2['tl'] == 60 and c3['bottom'] and c3['bottomIn'] and c3['atEdge'] and c3['bl'] == 60 and not c4['bottom'])
@@ -464,7 +464,7 @@ def case_tracksdrop():
             pg.evaluate(f"localStorage.setItem('dci-rules-off', JSON.stringify({json.dumps(rules_off)}))")
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         return b, pg, dg, errs
 
 
@@ -484,7 +484,7 @@ def case_tracksdrop():
     # ([3.57.0] rule S083 off: dates for the relationships of WORK1, a work MusicBrainz has, are what B2 tests)
     b, pg, _, errs = open_mb(rules_off=['S083'])
     pg.click('[data-act=tg-new]'); pg.fill('[data-f=tg-name]', 'Side A')
-    pg.check('[data-f=tg-track][data-i="0"]'); pg.check('[data-f=tg-track][data-i="1"]'); pg.click('[data-act=tg-save]'); pg.wait_for_timeout(200)
+    pg.check('[data-f=tg-track][data-i="0"]'); pg.check('[data-f=tg-track][data-i="1"]'); pg.click('[data-act=tg-save]'); H.settle(pg, 200)
     rel_row = pg.locator('tr.dci-row.dci-lv-release').first
     rel_id = rel_row.get_attribute('data-row')
     role = re.sub(r'\s+', ' ', rel_row.locator('.dci-c-role').inner_text())[:40]
@@ -501,7 +501,7 @@ def case_tracksdrop():
     drag(pg, f'.dci-pools-body .dci-pchip-date[data-id="{date}"] .dci-chip-main', empty)
     m1 = [m for m in pg.locator('.dci-msg').all_inner_texts() if 'no role switched on' in m]
     ww = '.dci-mx-cell[data-col="k:a15"][data-mrow^="w:0"]'
-    pg.click(f'{ww} [data-act=mx-cell]'); pg.wait_for_timeout(200)
+    pg.click(f'{ww} [data-act=mx-cell]'); H.settle(pg, 200)
     cell_now = re.sub(r'\s+', ' ', pg.locator(ww).inner_text())
     drag(pg, f'.dci-pools-body .dci-pchip-date[data-id="{date}"] .dci-chip-main', ww)
     m2 = [re.sub(r'\s+', ' ', x) for x in pg.locator(f'{ww} .dci-mx-fill').all_inner_texts()]   # MB's composer has no date: it is added (edit)
@@ -565,7 +565,7 @@ def case_tracksdrop():
   out.push(after(dst));
   return out;
 }})()""")
-    pg.wait_for_timeout(200)
+    H.settle(pg, 200)
     added = tracks(pg, 'Henry Threadgill')
     print('A2) Hinweise beim Ziehen (andere Zeile | darüber | mit Umschalt | danach):', hints)
     print('    ohne Umschalt Tracks 1–5 dazu:', added)
@@ -573,12 +573,12 @@ def case_tracksdrop():
         and hints[3] in ('none', 'normal', '')
     # the open track list of a row is a target too
     r = rid(pg, 'Liberty Ellman')
-    pg.click(f'tr[data-row="{r}"] [data-act=tracks-toggle]'); pg.wait_for_timeout(150)
+    pg.click(f'tr[data-row="{r}"] [data-act=tracks-toggle]'); H.settle(pg, 150)
     drag(pg, f'.dci-pools-body .dci-pchip-tg[data-id="{g1}"] .dci-chip-main', f'tr[data-tracksrow="{r}"] .dci-chips', shift=True)
     print('    auf die offene Trackliste von Liberty Ellman:', tracks(pg, 'Liberty Ellman'))
     ok_a2 = ok_a2 and tracks(pg, 'Liberty Ellman') == [1, 2, 3, 4, 5]
     # folded: the track pool stays in the bar and can be dragged from there
-    pg.click('.dci-pools-fold'); pg.wait_for_timeout(200)
+    pg.click('.dci-pools-fold'); H.settle(pg, 200)
     kept_tg = pg.locator('.dci-pools-kept .dci-pchip-tg').count()
     kept_dates = pg.locator('.dci-pools-kept .dci-pchip-date').count()
     print('A3) eingeklappt oben – Track-Gruppen:', kept_tg, '| Daten:', kept_dates, '| Option:', pg.evaluate("document.querySelector('[data-el=dates]').textContent.includes('keep') ? 'x' : ''"))
@@ -626,15 +626,15 @@ def case_titledates():
         H.open_dashboard(pg)
         settle(pg)
         if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
-            pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
+            pg.click('.dci-pools-toggle'); H.settle(pg, 200)
         a = [pg.evaluate(POOL), cells(pg).get('performance')]
         print('A) aus:', a)
         results.append(a[0] == [[], []] and a[1] == [])
-        pg.click('[data-act=rules]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=rules]'); H.settle(pg, 300)
         box = '#dci-rules [data-rf=tables] [data-rule-on=D023]'  # [3.32.0] also a quick switch at the top
         on0 = pg.locator(box).is_checked()
         pg.locator(box).scroll_into_view_if_needed()
-        pg.check(box); pg.wait_for_timeout(800)
+        pg.check(box); H.settle(pg, 800)
         b1 = [pg.evaluate(POOL), cells(pg).get('performance')]
         msg = pg.evaluate("[...document.querySelectorAll('#dci-msgs li, .dci-msg')].map(x => x.textContent).join(' | ')")
         stored = pg.evaluate("localStorage.getItem('dci-rules-off')")
@@ -644,12 +644,12 @@ def case_titledates():
                        and [c[0] for c in b1[1]] == ['March 23, 2004 · 2004-03-23', 'March 24, 2004 · 2004-03-24'] and all(c[2] for c in b1[1])
                        and [c[1] for c in b1[1]] == [['March 23, 2004 · 1, 2'], ['March 24, 2004 · 3, 4']]
                        and 'titles of the tracks' in msg and '+D023' in (stored or ''))
-        pg.uncheck(box); pg.wait_for_timeout(800)
+        pg.uncheck(box); H.settle(pg, 800)
         c1 = [pg.evaluate(POOL), cells(pg).get('performance')]
         print('C) wieder aus:', c1)
         results.append(c1[0] == [[], []] and c1[1] == [])
-        pg.check(box); pg.wait_for_timeout(800)
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(600)
+        pg.check(box); H.settle(pg, 800)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 600)
         d1 = lib(pg, 'Bass Man')
         print('D) nach „Anwenden“ – Bass Man:', d1)
         results.append(sorted(d1) == [([1, 2], '2004-03-23'), ([3, 4], '2004-03-24')])
@@ -678,8 +678,8 @@ def case_poolsopen():
         st = lambda: [pg.locator('.dci-pools-toggle').get_attribute('aria-expanded'), pg.locator('.dci-pool-dates.dci-pool-folded').count(),
                       pg.evaluate("[localStorage.getItem('dci-pools-open'), localStorage.getItem('dci-pool-fold')]")]
         a0 = st()
-        pg.click('[data-act=pool-fold][data-pool=dates]'); pg.wait_for_timeout(200)
-        pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
+        pg.click('[data-act=pool-fold][data-pool=dates]'); H.settle(pg, 200)
+        pg.click('.dci-pools-toggle'); H.settle(pg, 200)
         a1 = st()
         print('A) offen:', a0, '| zu, gefaltet:', a1)
         results.append(a0[0] == 'true' and a1[0] == 'false' and a1[2] == ['false', '{"dates":true}'])
@@ -693,12 +693,12 @@ def case_poolsopen():
         print('B) neu geladen:', b1, '| Protokoll:', logs)
         ok_b = b1[0] == 'true' and b1[1] == 0 and b1[2] == ['false', '{"dates":true}'] and logs
         # C) the form of a new track group
-        pg.click('[data-act=tg-new]'); pg.wait_for_timeout(200)
+        pg.click('[data-act=tg-new]'); H.settle(pg, 200)
         y = pg.evaluate("['tg-name', 'tg-text'].map(f => Math.round(document.querySelector('[data-f=' + f + ']').getBoundingClientRect().top))")
         print('C) Name / Tracks oben:', y)
         results.append(abs(y[0] - y[1]) < 4)
-        pg.click('[data-act=tg-cancel]'); pg.wait_for_timeout(200)
-        pg.click('[data-act=dm-apply]'); pg.wait_for_timeout(600)
+        pg.click('[data-act=tg-cancel]'); H.settle(pg, 200)
+        pg.click('[data-act=dm-apply]'); H.settle(pg, 600)
         pg.close()
         pg, errs3 = H.open_mb_edit(ctx, companion=False)
         pg.wait_for_selector('#dci-open', timeout=20000)
@@ -730,9 +730,9 @@ def case_dmgoto():
         msg = pg.evaluate("""(() => { const m = [...document.querySelectorAll('.dci-msg')].find(x => /placed in the date matrix/.test(x.textContent));
           const btn = m && m.querySelector('[data-act=dm-goto]'); return m ? [m.textContent.replace(/\\s+/g, ' ').trim(), btn ? btn.textContent.trim() : ''] : null; })()""")
         if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') == 'true':
-            pg.click('.dci-pools-toggle'); pg.wait_for_timeout(200)
+            pg.click('.dci-pools-toggle'); H.settle(pg, 200)
         closed = pg.locator('.dci-pools-toggle').get_attribute('aria-expanded')
-        pg.click('.dci-msg [data-act=dm-goto]'); pg.wait_for_timeout(150)
+        pg.click('.dci-msg [data-act=dm-goto]'); H.settle(pg, 150)
         after = pg.evaluate("""(() => { const mx = document.querySelector('[data-el=dm]'); const r = mx ? mx.getBoundingClientRect() : null;
           return [document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded'), !!mx && mx.classList.contains('dci-flash'),
             !!r && r.bottom > 0 && r.top < (document.querySelector('#dci-overlay') || document.documentElement).getBoundingClientRect().bottom]; })()""")
@@ -786,7 +786,7 @@ def case_workgroups():
             settle(pg)
             if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
                 pg.click('.dci-pools-toggle')
-                pg.wait_for_timeout(200)
+                H.settle(pg, 200)
             a_tg = pg.evaluate(TGS)
             a_box = pg.evaluate(BOX)
             print('A) Track-Pool:', a_tg, '| Kasten:', a_box)
@@ -796,43 +796,43 @@ def case_workgroups():
             pg.fill('[data-f=pf-by]', '2025')
             pg.fill('[data-f=pf-bm]', '06')
             pg.click('[data-act=pool-save]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             d_id = pg.evaluate("[...document.querySelectorAll('.dci-pchip-date')].find(c => /Session A/.test(__chipText(c))).dataset.id")
             w_id = pg.evaluate("[...document.querySelectorAll('.dci-pchip-tg')].find(c => /Work One/.test(__chipText(c))).dataset.id")
             pg.drag_and_drop(f'.dci-pchip-date[data-id="{d_id}"]', '[data-dmdrop=performance]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             cell = pg.evaluate("[...document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell')].find(c => /Session A/.test(c.textContent)).dataset.id")
             pg.drag_and_drop(f'.dci-pchip-tg[data-id="{w_id}"]', f'.dci-dm-cell[data-id="{cell}"]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             b1 = perf(pg)
             print('B) Matrix:', b1)
             results.append(len(b1) == 1 and b1[0][1] == ['Work One'])
             pg.click('[data-f=work-groups-pool]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             c_tg = pg.evaluate(TGS)
             c1 = perf(pg)
             logl = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /works of the source/.test(t))")
             print('C) aus:', works(c_tg), c1, '| Log:', logl[-1:] if logl else None)
             results.append(works(c_tg) == [] and c1 == [] and bool(logl) and '2 works of the source left out of the track pool' in logl[-1])
             pg.click('[data-f=work-groups-pool]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             d_tg = pg.evaluate(TGS)
             d1 = perf(pg)
             print('D) an:', works(d_tg), d1)
             results.append(len(works(d_tg)) == 2 and len(d1) == 1 and d1[0][1] == ['Work One'])
             H.open_settings(pg, 'dates')
             pg.click('[data-set=work-groups]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             e_tg = pg.evaluate(TGS)
             e_box = pg.evaluate(BOX)
             pg.click('[data-set=work-groups]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             e2_tg = pg.evaluate(TGS)
             e2 = perf(pg)
             print('E) Einstellung aus:', works(e_tg), e_box, '| an:', works(e2_tg), e2)
             results.append(works(e_tg) == [] and e_box is None and len(works(e2_tg)) == 2 and len(e2) == 1 and e2[0][1] == ['Work One'])
             pg.click('[data-f=work-groups-pool]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             pg.reload()
             pg.add_script_tag(content=H.MAIN)
             pg.wait_for_selector('#dci-open', timeout=20000)
@@ -841,7 +841,7 @@ def case_workgroups():
             settle(pg)
             if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
                 pg.click('.dci-pools-toggle')
-                pg.wait_for_timeout(200)
+                H.settle(pg, 200)
             f_tg = pg.evaluate(TGS)
             f_box = pg.evaluate(BOX)
             f1 = perf(pg)
@@ -849,7 +849,7 @@ def case_workgroups():
             results.append(len(works(f_tg)) == 2 and f_box == [True, '2 works as track groups'] and len(f1) == 1 and f1[0][1] == ['Work One'])
             H.open_settings(pg, 'dates')
             pg.click('[data-set=work-groups]')
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             pg.reload()
             pg.add_script_tag(content=H.MAIN)
             pg.wait_for_selector('#dci-open', timeout=20000)
@@ -858,12 +858,12 @@ def case_workgroups():
             settle(pg)
             if pg.locator('.dci-pools-toggle').get_attribute('aria-expanded') != 'true':
                 pg.click('.dci-pools-toggle')
-                pg.wait_for_timeout(200)
+                H.settle(pg, 200)
             # ([3.173.0] F-TESTWAITS) the pool is drawn anew after the import – on a busy computer later: until it has no work groups
             for _ in range(30):
                 if not works(pg.evaluate(TGS)):
                     break
-                pg.wait_for_timeout(500)
+                H.settle(pg, 500)
             g_tg = pg.evaluate(TGS)
             g_box = pg.evaluate(BOX)
             stored = pg.evaluate("localStorage.getItem('dci-work-groups')")
@@ -907,12 +907,12 @@ def case_foldapply():
         H.open_settings(pg, 'dates')
         a1 = pg.evaluate("(b => b ? b.checked : null)(document.querySelector('[data-el=settings] [data-f=dm-fold]'))")
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         print('A) Leiste:', a0, '| in ⚙:', a1)
         results.append(a0[0] == 'true' and a0[1] == [True, 'Fold bar after Apply'] and a0[2] is None and a1 is True)
         # B) Apply
         pg.click('[data-act=dm-apply]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         b0 = [pg.evaluate(OPEN), pg.evaluate("localStorage.getItem('dci-pools-open')"), pg.evaluate("document.activeElement && document.activeElement.className"),
               [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'folded after' in x]]
         print('B) nach „Apply“:', b0)
@@ -920,109 +920,109 @@ def case_foldapply():
         results.append(b0[0] == 'false' and b0[1] is None and ('dci-pools-fold' in (b0[2] or '') or 'dci-pools-toggle' in (b0[2] or '')) and b0[3] == ['“Dates & tracks” folded after “Apply”'])
         # C) off
         pg.click('.dci-pools-toggle')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.uncheck('[data-el=dm] [data-f=dm-fold]')
         pg.click('[data-act=dm-apply]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         c0 = [pg.evaluate(OPEN), pg.evaluate("localStorage.getItem('dci-dm-fold')")]
         print('C) aus:', c0)
         results.append(c0 == ['true', 'false'])
         # D) apply automatically
         pg.check('[data-el=dm] [data-f=dm-fold]')
         pg.check('[data-el=dm] [data-f=dm-auto]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         rel = pg.locator('[data-el=dm] [data-f=dm-rel]').first
         rel.click()
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         d0 = pg.evaluate(OPEN)
         box = pg.evaluate("(r => [r.left, r.bottom])(document.querySelector('[data-el=dates]').getBoundingClientRect())")
         pg.mouse.move(box[0] + 200, box[1] + 120)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         d1 = pg.evaluate(OPEN)
         pg.click('.dci-pools-toggle')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.locator('[data-el=dm] [data-f=dm-rel]').first.focus()
         pg.keyboard.press('Space')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         d2 = pg.evaluate(OPEN)
         pg.evaluate("document.querySelector('[data-el=body] section.dci-group button').focus()")
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         d3 = pg.evaluate(OPEN)
         print('D) automatisch – Zeiger in der Leiste:', d0, '| verlassen:', d1, '| Tastatur:', d2, '| Fokus draußen:', d3)
         results.append(d0 == 'true' and d1 == 'false' and d2 == 'true' and d3 == 'false')
         # E) reset of the topic
         H.open_settings(pg, 'dates')
         pg.locator('[data-el=settings] [data-f=dm-fold]').uncheck()
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         e0 = pg.evaluate("localStorage.getItem('dci-dm-fold')")
         pg.click('[data-el=settings] [data-act=settings-reset][data-topic=dates]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         e1 = [pg.evaluate("localStorage.getItem('dci-dm-fold')"), pg.evaluate("(b => b ? b.checked : null)(document.querySelector('[data-el=settings] [data-f=dm-fold]'))")]
         print('E) in ⚙ aus:', e0, '| ↺:', e1)
         results.append(e0 == 'false' and e1 == [None, True])
         # F) (3.40.11, review)
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         if pg.evaluate(OPEN) != 'true':
             pg.click('.dci-pools-toggle')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
         if not pg.locator('[data-el=dm] [data-f=dm-auto]').is_checked():
             pg.check('[data-el=dm] [data-f=dm-auto]')
         box = pg.evaluate("(r => [r.left, r.top, r.bottom])(document.querySelector('[data-el=dates]').getBoundingClientRect())")
         pg.mouse.move(box[0] + 200, box[1] + 20)
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.mouse.move(box[0] + 200, box[2] + 120)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         f0 = pg.evaluate(OPEN)
         pg.locator('[data-el=dm] [data-f=dm-rel]').first.click()
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         pg.uncheck('[data-el=dm] [data-f=dm-auto]')
         pg.locator('[data-el=dm] [data-f=dm-rel]').first.click()
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         pg.mouse.move(box[0] + 200, box[2] + 120)
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         f1 = [pg.evaluate(OPEN), pg.evaluate("!!document.querySelector('[data-el=dates] .dci-dm-pending')")]
         pg.click('[data-act=dm-apply]')
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         if pg.evaluate(OPEN) != 'true':
             pg.click('.dci-pools-toggle')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
         pg.check('[data-el=dm] [data-f=dm-auto]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         H.open_settings(pg, 'dates')
         wg = pg.locator('[data-el=settings] [data-set=work-groups]')
         wg.click()
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         wg.click()
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         pg.locator('[data-el=settings] [data-f=pools-keep]').focus()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         f2 = pg.evaluate(OPEN)
         pg.locator('[data-el=settings] [data-f=dm-fold]').uncheck()
         pg.locator('[data-el=settings] [data-f=dm-fold]').check()
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         f3 = pg.evaluate("localStorage.getItem('dci-dm-fold')")
         print('F) ohne Änderung verlassen:', f0, '| automatisch aus, Änderung wartet:', f1, '| Änderung aus ⚙:', f2, '| wieder an, gespeichert:', f3)
         results.append(f0 == 'true' and f1 == ['true', True] and f2 == 'true' and f3 is None)
         # G) (3.40.13) for this import only
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         if pg.evaluate(OPEN) != 'true':
             pg.click('.dci-pools-toggle')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
         if pg.locator('[data-el=dm] [data-f=dm-auto]').is_checked():
             pg.uncheck('[data-el=dm] [data-f=dm-auto]')
         pg.locator('[data-el=dm] [data-f=dm-rel]').first.click()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('[data-act=dm-apply]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         g0 = [pg.evaluate(OPEN), pg.evaluate("localStorage.getItem('dci-pools-open')")]
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         settle(pg)
         g1 = pg.evaluate(OPEN)
         pg.click('.dci-pools-toggle')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         g2 = [pg.evaluate(OPEN), pg.evaluate("localStorage.getItem('dci-pools-open')")]
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
@@ -1070,9 +1070,9 @@ def case_dateorder3121():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()')
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             who, other = ('Mix Man', 'Master Man') if run == 'A' else ('Master Man', 'Mix Man')
             q = pg.evaluate(f"({ASK})('{who}')")
             q2 = pg.evaluate(f"({ASK})('{other}')")
@@ -1085,7 +1085,7 @@ def case_dateorder3121():
             else:
                 results.append(bool(q) and '1964-09-20: before the mix' in q['ask'] and '1964-10-10' in q['ask'] and not (q2 or {}).get('ask'))
                 pg.locator('section.dci-group .dci-dateorder-ask [data-act=dateorder-drop]').first.click()
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             q3 = pg.evaluate(f"({ASK})('{who}')")
             dated = pg.evaluate(f"""(() => {{ const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === '{who}');
               return g ? g.innerText.replace(/\\s+/g, ' ') : ''; }})()""")
@@ -1132,10 +1132,10 @@ def case_pools3239():
             H.open_dashboard(pg)
             settle(pg)
             if pg.get_attribute('.dci-pools-toggle', 'aria-expanded') != 'true':
-                pg.click('.dci-pools-toggle'); pg.wait_for_timeout(300)
-            pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); pg.wait_for_timeout(600)
+                pg.click('.dci-pools-toggle'); H.settle(pg, 300)
+            pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 600)
             if pg.get_attribute('.dci-pools-toggle', 'aria-expanded') != 'true':
-                pg.click('.dci-pools-toggle'); pg.wait_for_timeout(300)
+                pg.click('.dci-pools-toggle'); H.settle(pg, 300)
             # A)
             a0 = pg.evaluate(CHIPS)
             print('A) Chips:', a0)
@@ -1145,14 +1145,14 @@ def case_pools3239():
                            and all((c['n'] == '0') == c['pale'] for c in a0) and any(c['n'] != '0' for c in a0)
                            and all(('on recordings' in c['tip'] or 'on the release' in c['tip']) if c['n'] != '0' else c['tip'].startswith('No relationship') for c in a0))
             H.open_settings(pg, 'appearance')
-            pg.click('[data-act=emoji-mode][data-mode=text]'); pg.wait_for_timeout(400)
+            pg.click('[data-act=emoji-mode][data-mode=text]'); H.settle(pg, 400)
             a1 = pg.evaluate(CHIPS)
-            pg.click('[data-act=emoji-mode][data-mode=emoji]'); pg.wait_for_timeout(400)
+            pg.click('[data-act=emoji-mode][data-mode=emoji]'); H.settle(pg, 400)
             print('   Wörter:', [c['text'] for c in a1])
             results.append(bool(a1) and all(c['text'].startswith('Performance') and not c['emo'] for c in a1))
-            pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); pg.wait_for_timeout(300)
+            pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()'); H.settle(pg, 300)
             # B)
-            pg.select_option('[data-f=tg-new-pick]', 'all'); pg.wait_for_timeout(300)
+            pg.select_option('[data-f=tg-new-pick]', 'all'); H.settle(pg, 300)
             bb = pg.evaluate(TGS)
             print('B) Track-Chips:', bb)
             results.append('💿1 4' in bb and '💿2 6' in bb and 'Tracks 6–10 5' in bb)
@@ -1168,44 +1168,44 @@ def case_pools3239():
             tgt = pg.locator('[data-dmdrop=remastering]').bounding_box()
             pg.mouse.move(src['x'] + src['width'] / 2, src['y'] + src['height'] / 2); pg.mouse.down()
             for k in range(1, 11):
-                pg.mouse.move(src['x'] + (tgt['x'] + tgt['width'] / 2 - src['x']) * k / 10, src['y'] + (tgt['y'] + tgt['height'] / 2 - src['y']) * k / 10); pg.wait_for_timeout(30)
-            pg.mouse.up(); pg.wait_for_timeout(300)
+                pg.mouse.move(src['x'] + (tgt['x'] + tgt['width'] / 2 - src['x']) * k / 10, src['y'] + (tgt['y'] + tgt['height'] / 2 - src['y']) * k / 10); H.settle(pg, 30)
+            pg.mouse.up(); H.settle(pg, 300)
             low = pg.evaluate("document.querySelectorAll('.dci-dm-colsplit .dci-dm-half-low .dci-dm-cell').length")
             print('C) Mastering:', mc, '| unten abgelegt:', low)
             results.append(bool(mc) and mc['keys'] == ['mastering', 'remastering'] and mc['heads'][0].startswith('Mastering') and mc['heads'][1].startswith('↻ Remastering')
                            and mc['stacked'] and int(mc['ncols']) == mc['tops'] and low == 1)
             # E) the matrix's help
-            pg.focus('.dci-dm-help1 .dci-infotip'); pg.wait_for_timeout(200)
+            pg.focus('.dci-dm-help1 .dci-infotip'); H.settle(pg, 200)
             e0 = pg.evaluate("(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden ? [t.querySelectorAll('p').length, t.textContent.slice(0, 40), t.getBoundingClientRect().width > 100] : null; })()")
             inline = pg.locator('[data-el=dm-help-full]').count()
-            pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+            pg.keyboard.press('Escape'); H.settle(pg, 200)
             e1 = pg.evaluate("(() => { const t = document.getElementById('dci-infotip'); return !t || t.hidden; })()")
             print('E) Tooltip:', e0, '| inline:', inline, '| Esc:', e1)
             results.append(bool(e0) and e0[0] >= 3 and e0[1].startswith('① Drag') and e0[2] and inline == 0 and e1)
             # F) + D) folded, the pools kept
             if not pg.is_checked('[data-f=pools-keep]'):
                 pg.check('[data-f=pools-keep]')
-            pg.click('.dci-pools-head .dci-pools-fold'); pg.wait_for_timeout(400)
+            pg.click('.dci-pools-head .dci-pools-fold'); H.settle(pg, 400)
             f0 = pg.evaluate("""(() => { const h = document.querySelector('.dci-pools-head'); const c = h.querySelector('.dci-pools-count');
               const tb = document.querySelector('.dci-pools-kept .dci-tracks-bar'); const hr = h.getBoundingClientRect(), tr = tb.getBoundingClientRect();
               return { text: c ? c.textContent.trim() : null, title: c ? c.title : '', sameLine: hr.top < tr.bottom && hr.bottom > tr.top, right: hr.left >= tr.right - 2 }; })()""")
             print('F) Zähler:', f0)
             results.append(bool(re.fullmatch(r'\d+ · \d+ · \d+', f0['text'] or '')) and 'dates' in f0['title'] and 'track groups' in f0['title'] and f0['sameLine'] and f0['right'])
             n0 = pg.evaluate("document.querySelectorAll('.dci-pools-kept .dci-pchip-date').length")
-            pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]'); pg.wait_for_timeout(400)
+            pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]'); H.settle(pg, 400)
             d0 = pg.evaluate("""(() => { const p = document.querySelector('[data-el=form-pop]'); const a = document.querySelector('.dci-pools-kept [data-act=pool-new]');
               if (!p) return null; const r = p.getBoundingClientRect(), q = a.getBoundingClientRect();
               return { body: !!document.querySelector('.dci-pools-body'), focus: document.activeElement && document.activeElement.dataset.f, near: Math.abs(r.top - q.bottom) < 12 || Math.abs(r.bottom - q.top) < 12,
                 fixed: getComputedStyle(p).position, tip: !!p.querySelector('.dci-formpop-head .dci-infotip'), para: [...p.querySelectorAll('.dci-sub')].some(x => /As in MusicBrainz/.test(x.textContent)), x: !!p.querySelector('.dci-formpop-x') }; })()""")
-            pg.keyboard.press('Escape'); pg.wait_for_timeout(300)
+            pg.keyboard.press('Escape'); H.settle(pg, 300)
             d1 = pg.evaluate("[!!document.querySelector('[data-el=form-pop]'), document.activeElement && document.activeElement.dataset.act, !!document.querySelector('.dci-pools-body')]")
-            pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]'); pg.wait_for_timeout(300)
-            pg.click('[data-el=form-pop] .dci-formpop-x'); pg.wait_for_timeout(300)
+            pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]'); H.settle(pg, 300)
+            pg.click('[data-el=form-pop] .dci-formpop-x'); H.settle(pg, 300)
             d2 = pg.locator('[data-el=form-pop]').count()
-            pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]'); pg.wait_for_timeout(300)
+            pg.click('.dci-pools-kept .dci-pool-dates [data-act=pool-new]'); H.settle(pg, 300)
             pg.fill('[data-el=form-pop] [data-f=pf-by]', '1999')
             pg.click('[data-el=form-pop] [data-act=pf-copy]')
-            pg.click('[data-el=form-pop] [data-act=pool-save]'); pg.wait_for_timeout(400)
+            pg.click('[data-el=form-pop] [data-act=pool-save]'); H.settle(pg, 400)
             d3 = [pg.locator('[data-el=form-pop]').count(), pg.evaluate("document.querySelectorAll('.dci-pools-kept .dci-pchip-date').length")]
             print('D) Fenster:', d0, '| Esc:', d1, '| ✕:', d2, '| gespeichert:', d3)
             results.append(bool(d0) and not d0['body'] and d0['focus'] == 'pf-by' and d0['near'] and d0['fixed'] == 'fixed' and d0['tip'] and not d0['para'] and d0['x']
@@ -1244,7 +1244,7 @@ def case_poolorder3241():
         H.open_dashboard(pg)
         settle(pg)
         H.open_supp(pg)
-        pg.click('[data-act=supp-text]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=supp-text]'); H.settle(pg, 300)
         pg.fill('[data-f=text-src]', TEXT)
         pg.click('[data-act=supp-text-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: /.test(li.textContent))", 60)
@@ -1306,7 +1306,7 @@ def case_dayset3243():
         H.open_dashboard(pg)
         settle(pg)
         H.open_supp(pg)
-        pg.click('[data-act=supp-text]'); pg.wait_for_timeout(300)
+        pg.click('[data-act=supp-text]'); H.settle(pg, 300)
         pg.fill('[data-f=text-src]', TEXT)
         pg.click('[data-act=supp-text-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: /.test(li.textContent))", 60)
@@ -1319,9 +1319,9 @@ def case_dayset3243():
         d = pg.locator(dst).first.bounding_box()
         for k in range(1, 9):
             pg.mouse.move(a['x'] + 6 + (d['x'] + d['width'] / 2 - a['x'] - 6) * k / 8, a['y'] + a['height'] / 2 + (d['y'] + d['height'] / 2 - a['y'] - a['height'] / 2) * k / 8)
-            pg.wait_for_timeout(30)
+            H.settle(pg, 30)
         pg.mouse.up()
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
     try:
         with sync_playwright() as p:
             b, pg, errs = run(p)
@@ -1333,26 +1333,26 @@ def case_dayset3243():
             sid = ds[0][0]
             # (picked at its grip, then the date of the row clicked – as dragging)
             pg.locator(f'.dci-pchip-date[data-id="{sid}"] [data-act=dm-pick]').first.click()
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
             tgt = pg.locator('.dci-group:has(.dci-gname strong:text("Liberty Ellman")) tr.dci-row >> nth=0 >> .dci-c-date')
             tgt.scroll_into_view_if_needed()
             tgt.click()
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             le = pg.evaluate(ROWS, 'Liberty Ellman')
             print('B)', le)
             results.append(le is not None and sorted(x[1] for x in le) == ['2022-10-01', '2022-10-02', '2022-10-04'])
             # C) the matrix: the column's suggestions out, the day set in, applied
             if pg.evaluate("document.querySelector('.dci-pools-toggle').getAttribute('aria-expanded')") != 'true':
-                pg.click('.dci-pools-head .dci-pools-toggle'); pg.wait_for_timeout(300)
+                pg.click('.dci-pools-head .dci-pools-toggle'); H.settle(pg, 300)
             for _ in range(8):
                 x = pg.locator('.dci-dm-col[data-dmcol=performance] [data-act=dm-remove]')
                 if not x.count():
                     break
-                x.first.click(); pg.wait_for_timeout(150)
+                x.first.click(); H.settle(pg, 150)
             drag(pg, f'.dci-pools-body .dci-pchip-date[data-id="{sid}"]', '[data-dmdrop=performance]')
             cells = pg.evaluate("[...document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell .dci-dm-date > .dci-chip-main')].map(b => b.textContent.trim())")
             pg.locator('[data-act=dm-apply], [data-act=dm-apply-fold]').first.click()
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             ht = pg.evaluate(ROWS, 'Henry Threadgill')
             print('C)', cells, ht, errs)
             results.append(len(cells) == 1 and cells[0].startswith('🎙️1–3') and ht is not None and sorted(x[1] for x in ht if x[0] == 'recording') == ['2022-10-01', '2022-10-02', '2022-10-04'] and not errs)

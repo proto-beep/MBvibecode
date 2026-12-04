@@ -88,7 +88,7 @@ def case_bcview():
                     return True
             except Exception:
                 pass
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         raise TimeoutError(js)
 
 
@@ -97,7 +97,7 @@ def case_bcview():
         bc.evaluate("document.querySelectorAll('.dci-bc-hl').forEach(x => x.classList.remove('dci-bc-hl'))")
         pg.locator(f'tr[data-row="{rid}"] .dci-drole').click()
         poll(bc, wait)
-        bc.wait_for_timeout(300)
+        H.settle(bc, 300)
         return bc.evaluate(HL)
 
 
@@ -110,11 +110,11 @@ def case_bcview():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        pg.wait_for_timeout(3500)
+        H.settle(pg, 3500)
         # A) no Bandcamp tab yet
         a1 = pg.evaluate(SYNC)
         pg.locator('[data-el=sync] [data-act=sync-open]').click()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         opened = pg.evaluate("window.__opened || []")
         dg_marks = dg.evaluate("document.querySelectorAll('.dci-dg-mark').length")
         print('A) Ansicht:', a1, '| geöffnet:', opened, '| Marken auf Discogs:', dg_marks)
@@ -131,7 +131,7 @@ def case_bcview():
         results.append(b1.startswith('Script Companion: a Bandcamp tab is open, but on another page') and b2.startswith('Script Companion: connected'))
         # C) the marks
         poll(bc, "document.querySelectorAll('.tralbum-credits .dci-dg-mark').length >= 7")
-        bc.wait_for_timeout(500)
+        H.settle(bc, 500)
         c1 = marks(bc)
         c_about = bc.evaluate("[...document.querySelectorAll('.tralbum-about .dci-dg-mark')].filter(m => !m.classList.contains('dci-bc-textmark') && /^[○●✓✗–!]$/.test(m.textContent)).length")
         shown = bc.evaluate("[...document.querySelectorAll('.tralbum-credits .bcTruncateMore')].map(x => x.style.display)")
@@ -216,11 +216,11 @@ def case_bcview():
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
         pg.evaluate("""document.dispatchEvent(new CustomEvent('dci:from-discogs', { detail: JSON.stringify({ type: 'status', tabs: 1,
       target: { id: 'x', visible: true, releaseId: '1234' }, releases: ['1234'] }) }))""")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         g1 = pg.evaluate(SYNC)
         pg.locator('.dci-head [data-act=settings-open]').click()
         pg.locator('[data-act=settings-topic][data-topic=discogs]').click()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         # [3.25.0] the topic is a tab, its content the pane
         g2 = pg.evaluate("""(() => { const s = document.querySelector('[data-el=settings]'); const t = s.querySelector('.dci-set-pane');
       return [s.querySelector('[data-act=settings-topic][data-topic=discogs]').textContent.trim(), t.querySelector('[data-dg-status]').closest('label').textContent.trim(),
@@ -285,7 +285,7 @@ def case_bcoff():
                     return True
             except Exception:
                 pass
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         raise TimeoutError(js)
 
 
@@ -318,7 +318,7 @@ def case_bcoff():
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
         poll(bc, "document.querySelectorAll('.tralbum-credits .dci-dg-mark').length >= 6")
-        bc.wait_for_timeout(500)
+        H.settle(bc, 500)
         # A) the pointer resting on a mark shows its row; a click switches the credit off
         bc.locator('.tralbum-credits .dci-dg-mark').nth(1).hover()
         H.wait_for(pg, "document.querySelectorAll('tr.dci-flash').length > 0", 10)
@@ -340,12 +340,12 @@ def case_bcoff():
         b1 = [bc.evaluate(MARKS)[2:4], bc.evaluate(GREY)]
         toggle(bc, 2)
         poll(bc, "[...document.querySelectorAll('.tralbum-credits .dci-dg-mark')][2].classList.contains('dci-mark-off')")
-        bc.wait_for_timeout(300)
+        H.settle(bc, 300)
         b2 = bc.evaluate(GREY)
         master = row(pg, 'Mark Master', 'Mastered By')
         toggle(bc, 3)
         poll(bc, "![...document.querySelectorAll('.tralbum-credits .dci-dg-mark')][3].classList.contains('dci-mark-off')")
-        bc.wait_for_timeout(300)
+        H.settle(bc, 300)
         b3 = [row(pg, 'Mark Master', 'Mastered By'), bc.evaluate(GREY)]
         print('B) eins aus:', b1, '| beide aus:', b2, master, '| wieder an:', b3)
         results.append(b1[0] == [['○', 'Mixed By', False], ['–', 'Mastered By', True]] and b1[1] == 'mixed by Bob Mix'
@@ -360,7 +360,7 @@ def case_bcoff():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         c1 = [row(pg, 'Bob Mix', 'Mixed By'), row(pg, 'Mark Master', 'Mixed By'), row(pg, 'Mark Master', 'Mastered By')]
         poll(bc, "[...document.querySelectorAll('.tralbum-credits .dci-dg-mark.dci-mark-off')].length === 2")
         c2 = [m[2] for m in bc.evaluate(MARKS)]
@@ -378,7 +378,7 @@ def case_bcoff():
         H.src_menu(pg, 'forget-open')
         pg.locator('[data-act=forget-do]').click()
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         e1 = [row(pg, 'Mark Master', 'Mixed By'), pg.evaluate(f"localStorage.getItem('dci-src-off:{H.REL}')")]
         poll(bc, "document.querySelectorAll('.tralbum-credits .dci-dg-mark.dci-mark-off').length === 0")
         print('E) nach „Gespeicherten Import löschen“:', e1)
@@ -440,7 +440,7 @@ def case_textmarks():
                     return True
             except Exception:
                 pass
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         raise TimeoutError(js)
 
 
@@ -454,7 +454,7 @@ def case_textmarks():
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
         poll(dg, "document.querySelectorAll('#release-notes .dci-txt-date').length >= 2")
-        dg.wait_for_timeout(600)
+        H.settle(dg, 600)
         a1 = dg.evaluate(UL)
         print('A) unterstrichen (Daten, Trackgruppen):', a1)
         results.append([x[0] for x in a1[0]] == ['March 1–3, 2001', 'May 2001'] and [x[0] for x in a1[1]] == ['Tracks 1-2']
@@ -472,7 +472,7 @@ def case_textmarks():
       src.dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }));
       return [true, true]; })()""")
         print('   gezogen:', dropped)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         poll(dg, "[...document.querySelectorAll('.dci-txt-date')].some(s => s.textContent === '1999')")
         b1 = dg.evaluate(UL)[0]
         print('B) 1999 auf einer Zeile:', b1)
@@ -535,7 +535,7 @@ def case_textmarks():
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
         poll(bc, "document.querySelectorAll('.dci-txt-date').length >= 2")
-        bc.wait_for_timeout(600)
+        H.settle(bc, 600)
         d1 = bc.evaluate("""(() => ['.tralbum-credits', '.tralbum-about'].map(sel => { const r = document.querySelector(sel);
       return [[...r.querySelectorAll('.dci-txt-date')].map(s => s.textContent), [...r.querySelectorAll('.dci-txt-tracks')].map(s => s.textContent),
         r.querySelectorAll('.dci-dg-mark').length, [...r.querySelectorAll('.dci-txt-date')].map(s => (s.previousSibling || {}).textContent || '')]; }))()""")
@@ -593,8 +593,8 @@ def case_multibc():
         for _ in range(100):
             if len(bc.evaluate(BCMARKS)) >= 5:
                 break
-            bc.wait_for_timeout(200)
-        bc.wait_for_timeout(1000)
+            H.settle(bc, 200)
+        H.settle(bc, 1000)
         a_bc = bc.evaluate(BCMARKS)
         dg, dgerr = H.open_discogs(ctx)
 
@@ -613,11 +613,11 @@ def case_multibc():
         for _ in range(50):
             if dg.evaluate(DGMARKS):
                 break
-            dg.wait_for_timeout(200)
+            H.settle(dg, 200)
         a_dg = dg.evaluate(DGMARKS)
         seen_bc, seen_dg = [], []
         for _ in range(40):
-            dg.wait_for_timeout(250)
+            H.settle(dg, 250)
             seen_bc.append(bc.evaluate(BCMARKS))
             seen_dg.append(dg.evaluate(DGMARKS))
         print('Bandcamp-Marken:', repr(a_bc), '| in 10 s:', sorted(set(seen_bc)))
@@ -639,6 +639,7 @@ def case_cocrbc3119():
     B) A frame drawn on the photo: the dashboard's window of the text from cover art opens with "Bandcamp, image 2: frame 1" and its
        text.
     C) ✕ at the frame in the window: gone in the large image too. D) A click with Ctrl stays Bandcamp's (no large image)."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     BAND = 'https://testband.bandcamp.com'
     ALBUM = f'{BAND}/album/testalbum'
     ART = 'https://f4.bcbits.com/img/a0111111111_10.jpg'
@@ -777,7 +778,7 @@ https://kexp.org"""
                     return True
             except Exception:
                 pass
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         raise TimeoutError(js)
 
     def row(pg, name, role):
@@ -793,11 +794,11 @@ https://kexp.org"""
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
-        pg.wait_for_timeout(3500)
+        H.settle(pg, 3500)
         # A)
         a1 = pg.evaluate(SYNC)
         pg.locator('[data-el=sync] [data-act=sync-open]').click()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         opened = pg.evaluate("window.__opened || []")
         print('A) Ansicht:', a1, '| geöffnet:', opened)
         results.append(a1.startswith('Script Companion: no YouTube tab') and f'https://www.youtube.com/watch?v={V1}' in opened)
@@ -813,7 +814,7 @@ https://kexp.org"""
         results.append(b1.startswith('Script Companion: a YouTube tab is open, but on another page') and b2.startswith('Script Companion: connected'))
         # C) the marks
         poll(yt, "document.querySelectorAll('#expanded .dci-dg-mark').length >= 4")
-        yt.wait_for_timeout(500)
+        H.settle(yt, 500)
         c1 = yt.evaluate(MARKS)
         unfolded = yt.evaluate("!document.querySelector('#expanded').hidden")
         print('C) Marken:', c1, '| aufgeklappt:', unfolded)
@@ -828,7 +829,7 @@ https://kexp.org"""
         rid = row(pg, 'Julian Martlew', 'Mixing Engineer')[0]
         pg.locator(f'tr[data-row="{rid}"] .dci-drole').click()
         poll(yt, "!!document.querySelector('.dci-bc-hl')")
-        yt.wait_for_timeout(300)
+        H.settle(yt, 300)
         d2 = yt.evaluate(HL)
         print('D) Protokoll:', d1, '| Sprung:', d2)
         results.append(d1 == ['From YouTube: Jim Beckmann – Editor'] and d2 == 'Audio & Mixing Engineer: Julian Martlew')
@@ -849,7 +850,7 @@ https://kexp.org"""
           document.dispatchEvent(new CustomEvent('yt-navigate-finish')); }"""
         yt.evaluate(SWAP, [V2, H.yt_desc_html('Nothing here\nat all')])
         poll(yt, "document.querySelectorAll('.dci-dg-mark').length === 0 && true", 10)
-        yt.wait_for_timeout(1500)
+        H.settle(yt, 1500)
         f1 = yt.evaluate("document.querySelectorAll('.dci-dg-mark').length")
         yt.evaluate(SWAP, [V1, H.yt_desc_html(DESC)])
         poll(yt, "document.querySelectorAll('#expanded .dci-dg-mark').length >= 4", 15)
@@ -866,17 +867,17 @@ https://kexp.org"""
         pg.locator(f'tr[data-row="{rid}"] .dci-drole').click()
         poll(yt, "!!document.querySelector('.dci-bc-hl')")
         yt.evaluate("""(vid) => { history.pushState({}, '', '/watch?v=' + vid); document.dispatchEvent(new CustomEvent('yt-navigate-finish')); }""", V2)
-        yt.wait_for_timeout(600)
+        H.settle(yt, 600)
         h1 = yt.evaluate("document.querySelectorAll('.dci-bc-hl').length")
         yt.evaluate("""(vid) => { history.pushState({}, '', '/watch?v=' + vid); document.querySelector('#description').innerHTML = '';
           document.dispatchEvent(new CustomEvent('yt-navigate-finish')); }""", V1)
-        yt.wait_for_timeout(2000)
+        H.settle(yt, 2000)
         yt.evaluate("(html) => { document.querySelector('#description').innerHTML = html; }", H.yt_desc_html(DESC))
         poll(yt, "document.querySelectorAll('#expanded .dci-dg-mark').length >= 4", 15)
         h2 = len(yt.evaluate(MARKS) or [])
         yt.click('#collapse')
         yt.evaluate("""(html) => { const t = document.createElement('div'); t.innerHTML = html; document.querySelector('#expanded').replaceWith(t.querySelector('#expanded')); }""", H.yt_desc_html(DESC))
-        yt.wait_for_timeout(4500)
+        H.settle(yt, 4500)
         h3 = yt.evaluate("document.querySelector('#expanded').hidden")
         print('H) Markierung nach anderem Video:', h1, '| Beschreibung später:', h2, '| zugeklappt bleibt zu:', h3)
         results.append(h1 == 0 and h2 == 4 and h3)
@@ -895,7 +896,7 @@ https://kexp.org"""
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
         pg.evaluate("""document.dispatchEvent(new CustomEvent('dci:from-discogs', { detail: JSON.stringify({ type: 'status', tabs: 0, target: null, releases: [],
           sites: { discogs: { tabs: 0, target: null, releases: [] }, bandcamp: { tabs: 0, target: null, releases: [] } }, version: '1.10.1' }) }))""")
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         g1 = pg.evaluate(SYNC)
         print('G) alter Companion:', g1)
         results.append(g1.startswith('Script Companion: version 1.11.0 or later needed for YouTube'))
@@ -931,7 +932,7 @@ def case_wpview3149():
                     return True
             except Exception:
                 pass
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         raise TimeoutError(js)
 
     with sync_playwright() as p:
@@ -948,11 +949,11 @@ def case_wpview3149():
         H.wait_for(pg, f"{LOGS}.filter(x => /Import complete/.test(x)).length >= 2", 60)
         wp, wperr = H.open_wikipedia(ctx, 'https://en.wikipedia.org/wiki/Testalbum_(album)')
         poll(wp, "document.querySelectorAll('.dci-wp-mark').length >= 3")
-        wp.wait_for_timeout(500)
+        H.settle(wp, 500)
         marks = wp.evaluate("[...document.querySelectorAll('.dci-wp-mark')].map(m => [m.closest('tr').querySelector('th').textContent, m.textContent])")
         y0 = wp.evaluate("scrollY")
         wp.hover('.dci-wp-mark')
-        wp.wait_for_timeout(300)
+        H.settle(wp, 300)
         hl = wp.evaluate("[...document.querySelectorAll('tr.dci-wp-hl')].map(tr => tr.querySelector('th').textContent)")
         y1 = wp.evaluate("scrollY")
         print('Marken:', marks, '| hell:', hl, '| Rollen:', y0, y1)
@@ -988,7 +989,7 @@ def case_wpsupp3149():
                     return True
             except Exception:
                 pass
-            pg.wait_for_timeout(200)
+            H.settle(pg, 200)
         raise TimeoutError(js)
 
     with sync_playwright() as p:
@@ -999,7 +1000,7 @@ def case_wpsupp3149():
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Added source: Wikipedia/.test(x))", 90)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         pg.click('[data-act=supp-apply]')
         H.wait_for(pg, f"{LOGS}.some(x => /Used from Wikipedia/.test(x))", 30)
         wp, wperr = H.open_wikipedia(ctx, 'https://en.wikipedia.org/wiki/Testalbum_(album)')
@@ -1017,6 +1018,7 @@ def case_cpnolink3124():
     """Companion 1.20.0 (Credits Importer 3.124.0, collected item Z-CPNOLINK): a Bandcamp album page while no dashboard of its release is
     open – a click on an artwork stays Bandcamp's (no large image of the companion, the click not taken; until 1.19.0 the companion's
     large image); the dashboard opened afterwards (the page not loaded again): the companion's large image."""
+    # ([3.280.0] the fixed waits kept here: the case times what it tests, or waits for another tab)
     BAND = 'https://testband.bandcamp.com'
     ALBUM = f'{BAND}/album/testalbum'
     ART = 'https://f4.bcbits.com/img/a0111111111_10.jpg'

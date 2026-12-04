@@ -47,7 +47,7 @@ def drag_img(pg, x0, y0, x1, y1):
     for i in range(1, 6):
         pg.mouse.move(*at(x0 + (x1 - x0) * i / 5, y0 + (y1 - y0) * i / 5))
     pg.mouse.up()
-    pg.wait_for_timeout(150)
+    H.settle(pg, 150)
 
 
 def case_ocrsetting():
@@ -75,19 +75,19 @@ def case_ocrsetting():
              pg.evaluate("(() => { const t = document.querySelector('[data-el=settings] .dci-set-tab[data-topic=beta]'); return [t.getAttribute('aria-disabled'), t.title, getComputedStyle(t).cursor]; })()")]
         # ((review) a click on it opens nothing – 3.150.0: it opens the tab)
         pg.click('[data-el=settings] .dci-set-tab[data-topic=beta]', force=True)
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         a.append(pg.evaluate("document.querySelector('[data-el=settings] .dci-set-tab[aria-selected=true]').dataset.topic"))
         pg.focus('[data-el=settings] .dci-set-tab[data-topic=dates]')
         pg.keyboard.press('ArrowDown')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         a.append(pg.evaluate("document.querySelector('[data-el=settings] .dci-set-tab[aria-selected=true]').dataset.topic"))
         H.open_settings(pg, 'sources')
         sw = pg.locator('[data-el=settings] [data-set=ocr-on]')
         sw.uncheck()
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b1 = [pg.evaluate("localStorage.getItem('dci-ocr-on')"), pg.evaluate(item), pg.evaluate(btn)]
         pg.click('[data-el=settings] [data-act=settings-reset][data-topic=sources]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         c1 = [pg.evaluate("localStorage.getItem('dci-ocr-on')"), pg.locator('[data-el=settings] [data-set=ocr-on]').is_checked(), pg.evaluate(item), pg.evaluate(btn)]
         H.open_settings(pg, 'connections')
         conn = pg.evaluate("[...document.querySelectorAll('[data-conn=X013], [data-conn=X014]')].map(r => r.innerText.replace(/\\s+/g, ' ').slice(0, 60))")
@@ -122,10 +122,10 @@ def case_ocrpick():
         results.append(a['cards'] == [['Front', False, True], ['Back', True, False], ['Booklet', True, False], ['Tray', True, False], ['Medium', False, True]]
                        and a['langs'] == ['en'] and a['run'] == 'Next: frames for 3 images →' and '5 images on the Cover Art Archive' in a['head'])
         pg.click('#dci-ocr [data-ocr-sel="4"]')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         b1 = pg.evaluate(DIALOG)
         pg.keyboard.press('Escape')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         gone = pg.evaluate("!document.getElementById('dci-ocr')")
         print('B) Medium dazu:', b1['run'], '| Escape:', gone)
         results.append(b1['run'] == 'Next: frames for 4 images →' and gone)
@@ -138,7 +138,7 @@ def case_ocrpick():
         pg2.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg2)
         H.src_menu(pg2, 'ocr-open')
-        pg2.wait_for_timeout(1200)
+        H.settle(pg2, 1200)
         c1 = pg2.evaluate(DIALOG)
         print('C) ohne Bilder:', c1['body'])
         results.append(c1['body'] == 'This release has no images on the Cover Art Archive.' or 'Cover Art Archive' in c1['body'])
@@ -191,7 +191,7 @@ def case_ocrrun():
         pg.fill('#dci-ocr [data-ocr-text="2:0"]', 'Produced by Bob Producer')
         pg.click('#dci-ocr [data-ocr=import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         c = pg.evaluate("""[!document.getElementById('dci-ocr'), document.querySelector('[data-el=source]').innerText.replace(/\\s+/g, ' ').trim(),
           [...document.querySelectorAll('section.dci-group .dci-gname strong')].map(x => x.textContent.trim())]""")
         print('B) Auswahl:', sel, '| übernommen:', c)
@@ -272,17 +272,17 @@ def case_ocrframes():
                        and a1['mode'] == 'frames' and b1['thumbs'][0] == 'Back 2 frames' and b1['mode'] == 'frames')
         pg.click('#dci-ocr [data-ocr=next]')
         pg.wait_for_selector('#dci-ocr [data-ocr-view]', timeout=10000)
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         c0 = pg.evaluate(STATE)
         pg.click('#dci-ocr [data-ocr=rotr]')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         pg.check('#dci-ocr [data-ocr-mode=whole]')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         c1 = pg.evaluate(STATE)
         pg.click('#dci-ocr [data-ocr=next]')
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         pg.check('#dci-ocr [data-ocr-mode=skip]')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         c2 = pg.evaluate(STATE)
         print('C) Booklet:', c0['view'], '→ gedreht:', c1['view'], c1['thumbs'], '| Tray:', c2['thumbs'][2], c2['run'])
         results.append(abs(c0['view'][0] / c0['view'][1] - 1246 / 1634) < 0.01 and c0['view'][1] > 620 and abs(c1['view'][0] / c1['view'][1] - 1634 / 1246) < 0.01 and c1['thumbs'][1] == 'Booklet the whole image'
@@ -291,7 +291,7 @@ def case_ocrframes():
         pg.wait_for_selector('#dci-ocr [data-ocr-text]', timeout=20000)
         d = pg.evaluate("[window.__ocr.calls, [...document.querySelectorAll('#dci-ocr .dci-ocr-res h3')].map(h => h.textContent.trim())]")
         pg.click('#dci-ocr [data-ocr=back]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         e1 = pg.evaluate(DIALOG)['cards']
         pg.click('#dci-ocr [data-ocr=frames]')
         pg.wait_for_selector('#dci-ocr .dci-ocr-thumb', timeout=10000)
@@ -349,37 +349,37 @@ def case_ocrown():
         ERR = "(document.querySelector('#dci-ocr .dci-ocr-err[role=alert]') || {}).textContent || ''"
         pg.set_input_files('#dci-ocr [data-ocr-files]', files=[{'name': 'booklet-scan.png', 'mimeType': 'image/png', 'buffer': H.png_of(1400, 1800)},
                                                               {'name': 'notes.txt', 'mimeType': 'text/plain', 'buffer': b'credits'}])
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b1 = [pg.evaluate(CARDS), pg.evaluate(ERR)]
         print('B) Dateien:', b1)
         results.append(b1[0] == [['booklet-scan.png', True, 'your file remove']] and b1[1] == 'Not an image or a PDF, left out: notes.txt')
         png = base64.b64encode(H.png_of(800, 600)).decode()
         pg.evaluate("""(b64) => { const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const dt = new DataTransfer();
           dt.items.add(new File([bytes], 'image.png', { type: 'image/png' })); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true })); }""", png)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         dt = pg.evaluate_handle("""(b64) => { const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const d = new DataTransfer();
           d.items.add(new File([bytes], 'drop.png', { type: 'image/png' })); return d; }""", png)
         pg.dispatch_event('#dci-ocr', 'dragover', {'dataTransfer': dt})
         pg.dispatch_event('#dci-ocr', 'drop', {'dataTransfer': dt})
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c1 = pg.evaluate(CARDS)
         pg.click('#dci-ocr .dci-ocr-owncard:nth-child(7) [data-ocr-remove]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         c2 = pg.evaluate(CARDS)
         print('C) eingefügt, gezogen:', c1, '| entfernt:', c2)
         results.append([x[0] for x in c1] == ['booklet-scan.png', 'pasted image 1', 'drop.png'] and all(x[1] for x in c1)
                        and [x[0] for x in c2] == ['booklet-scan.png', 'drop.png'])
         pg.fill('#dci-ocr [data-ocr-url]', 'https://images.example.org/scans/back%20cover.png')
         pg.press('#dci-ocr [data-ocr-url]', 'Enter')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         d1 = pg.evaluate(CARDS)
         pg.fill('#dci-ocr [data-ocr-url]', 'ftp://example.org/x.png')
         pg.click('#dci-ocr [data-ocr=url]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         d2 = pg.evaluate(ERR)
         pg.fill('#dci-ocr [data-ocr-url]', 'https://images.example.org/scans/back%20cover.png')
         pg.click('#dci-ocr [data-ocr=url]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         d3 = pg.evaluate(ERR)
         print('D) Adresse:', d1[-1], '| falsch:', d2, '| doppelt:', d3)
         results.append(d1[-1] == ['images.example.org/…/back cover.png', True, 'by its address remove'] and d2.startswith('Not the address of an image: ftp://example.org/x.png')
@@ -387,23 +387,23 @@ def case_ocrown():
         # E) a site without permission: only that image, no frames
         pg.fill('#dci-ocr [data-ocr-url]', 'https://nocors.example.org/x.png')
         pg.press('#dci-ocr [data-ocr-url]', 'Enter')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.uncheck('#dci-ocr [data-ocr-framefirst]')
         pg.click('#dci-ocr [data-ocr-all]')  # all ticked → none
         if pg.evaluate("document.querySelector('#dci-ocr [data-ocr-all]').checked"):
             pg.click('#dci-ocr [data-ocr-all]')
         pg.check('#dci-ocr .dci-ocr-owncard:last-child input')
         pg.click('#dci-ocr [data-ocr=run]')
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         e1 = pg.evaluate("(document.querySelector('#dci-ocr .dci-ocr-err') || {}).textContent || ''")
         print('E) ohne Erlaubnis:', e1)
         results.append(e1 == 'The image at https://nocors.example.org/x.png could not be read – the site does not let the script read it. Save the image and choose it as a file.')
         pg.click('#dci-ocr .dci-ocr-owncard:last-child [data-ocr-remove]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         # F) the own images read and imported
         for k in range(pg.locator('#dci-ocr .dci-ocr-owncard').count()):
             pg.check(f'#dci-ocr .dci-ocr-owncard >> nth={k} >> input')
-            pg.wait_for_timeout(100)
+            H.settle(pg, 100)
         f0 = pg.evaluate("[...document.querySelectorAll('#dci-ocr .dci-ocr-card input')].map(i => i.checked)")
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-text]', timeout=20000)
@@ -411,7 +411,7 @@ def case_ocrown():
           [...document.querySelectorAll('#dci-ocr .dci-ocr-warn')].length]""")
         pg.click('#dci-ocr [data-ocr=import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         f2 = pg.evaluate("document.querySelector('[data-el=source]').innerText.replace(/\\s+/g, ' ').trim()")
         print('F) gewählt:', f0, '| gelesen:', f1, '| Quelle:', f2[:260])
         results.append(f0 == [False] * 5 + [True] * 3 and f1[0] == ['booklet-scan.png', 'drop.png', 'images.example.org/…/back cover.png']
@@ -480,7 +480,7 @@ def case_ocrpdf():
         pg.wait_for_selector('#dci-ocr [data-ocr-view]', timeout=20000)
         pg.click('#dci-ocr [data-ocr=next]')
         pg.wait_for_selector('#dci-ocr [data-ocr-view]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         vw = pg.evaluate("document.querySelector('#dci-ocr [data-ocr-view]').width")
         drag_img(pg, 100, 600, 1200, 850)
         b1 = pg.evaluate("[...document.querySelectorAll('#dci-ocr .dci-ocr-thumb')].map(t => t.innerText.replace(/\\s+/g, ' ').trim())")
@@ -497,7 +497,7 @@ def case_ocrpdf():
                        and c['ocr']['created'] == 1 and c['ocr']['calls'] == [[2400, 2400]])
         pg.click('#dci-ocr [data-ocr=import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         d = pg.evaluate("document.querySelector('[data-el=source]').innerText.replace(/\\s+/g, ' ').trim()")
         print('D) Quelle:', d[:200])
         results.append('PDF booklet.pdf (p. 1, 2, 3), read with text recognition' in d)
@@ -587,7 +587,7 @@ def case_ocrdiscogs():
         H.wait_for(pg, "document.querySelectorAll('#dci-ocr .dci-ocr-owncard').length === 3", 20)
         pg.fill('#dci-ocr [data-ocr-url]', 'https://www.discogs.com/release/4242')
         pg.press('#dci-ocr [data-ocr-url]', 'Enter')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c1 = [pg.evaluate(CARDS)[-1], pg.evaluate("(document.querySelector('#dci-ocr .dci-ocr-err[role=alert]') || {}).textContent || ''")]
         print('C) andere Adresse:', c1)
         results.append(c1 == [['Discogs r4242 · 1', False, 'from Discogs'], 'This address is in the list already.'])
@@ -600,7 +600,7 @@ def case_ocrdiscogs():
             pg.click('#dci-ocr [data-ocr-all]')
         for k in range(2):
             pg.check(f'#dci-ocr .dci-ocr-owncard >> nth={k} >> input')
-            pg.wait_for_timeout(100)
+            H.settle(pg, 100)
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-text]', timeout=20000)
         d1 = pg.evaluate("[window.__ocr.calls, document.querySelectorAll('#dci-ocr .dci-ocr-warn').length]")
@@ -662,7 +662,7 @@ def case_dgimages3131():
             supp = None
             if with_images:
                 pg.click('[data-act=supp-open]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 supp = pg.evaluate("[...document.querySelectorAll('.dci-suppbar .dci-supp-btn')].map(b => [b.dataset.act, b.textContent.replace(/\\s+/g, ' ').trim()])")
                 pg.click('.dci-suppbar [data-act=ocr-open]')
             else:
@@ -670,7 +670,7 @@ def case_dgimages3131():
             pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
             pg.click('#dci-ocr [data-ocr-discogs]')
             H.wait_for(pg, "document.querySelectorAll('#dci-ocr .dci-ocr-owncard').length >= 2", 20)
-            pg.wait_for_timeout(500)
+            H.settle(pg, 500)
             cards = pg.evaluate("[...document.querySelectorAll('#dci-ocr .dci-ocr-owncard')].map(c => c.querySelector('.dci-ocr-type > span:last-child').textContent.trim())")
             b.close()
             return cards, list(pages) if with_images else [p for p, _ in H.DG_WEB_CALLS], supp, errs
@@ -703,7 +703,7 @@ def case_ocrstart():
         ctx0 = H.new_context(b)
         pg0, errs0 = H.open_mb_edit(ctx0, companion=False)
         pg0.wait_for_selector('#dci-open', timeout=20000)
-        pg0.wait_for_timeout(500)
+        H.settle(pg0, 500)
         a0 = pg0.evaluate("(() => { const b = document.getElementById('dci-open-ocr'); return !!b && !b.hidden && b.offsetParent !== null; })()")
         ctx = H.new_context(b)
         beta_on(ctx)
@@ -733,7 +733,7 @@ def case_ocrstart():
         c0 = pg.evaluate("!!document.querySelector('#dci-ocr [data-ocr=supp]')")
         pg.click('#dci-ocr [data-ocr=import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         c1 = pg.evaluate("""[document.querySelector('[data-el=source]').innerText.replace(/\\s+/g, ' ').trim(), [...document.querySelectorAll('section.dci-group .dci-gname strong')].map(x => x.textContent.trim()),
           [...document.querySelectorAll('[data-el=msgs] .dci-msg')].some(m => /has not started/.test(m.textContent))]""")
         dg = [u for u in reqs if 'discogs.com' in u]
@@ -741,7 +741,7 @@ def case_ocrstart():
         results.append('Cover Art Archive images (Back, Booklet, Tray), read with text recognition' in c1[0] and 'j4vaman' in c1[1] and not c1[2] and not c0 and not dg)
         H.open_settings(pg, 'sources')
         pg.uncheck('[data-el=settings] [data-set=ocr-on]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d1 = pg.evaluate("document.getElementById('dci-open-ocr').hidden")
         print('D) Beta aus – Knopf weg:', d1)
         results.append(d1)
@@ -789,7 +789,7 @@ def case_ocrsupp3115():
         print('A) Knöpfe:', a)
         results.append(a[0] and not a[1] and a[2].startswith('Replaces the import') and a[3])
         pg.click('#dci-ocr [data-ocr=import]')
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         b1 = [asked[:], pg.evaluate("!!document.querySelector('#dci-ocr [data-ocr-text]')"),
               pg.evaluate("document.querySelector('[data-el=source]').innerText.replace(/\\s+/g, ' ').trim()") == src0]
         print('B) gefragt:', [m[:70] for m in b1[0]], '| Fenster und Quelle wie vorher:', b1[1:])
@@ -797,7 +797,7 @@ def case_ocrsupp3115():
         answer['ok'] = True
         pg.click('#dci-ocr [data-ocr=import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         c1 = pg.evaluate("document.querySelector('[data-el=source]').innerText.replace(/\\s+/g, ' ').trim()")
         print('C) Quelle:', c1[:120], '| gefragt:', [m[:90] for m in asked])
         results.append(len(asked) == 2 and 'read with text recognition' in c1)
@@ -849,7 +849,7 @@ def case_suppnav3116():
         pg.wait_for_selector('#dci-ocr [data-ocr-text]', timeout=20000)
         pg.click('#dci-ocr [data-ocr=supp]')
         H.wait_for(pg, "(n => !!n && !/Adding the source/.test(n.textContent))(document.querySelector('#dci-ocr [data-el=ocr-suppnote]'))", 30)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         a = pg.evaluate("""[[...document.querySelectorAll('[data-el=msgs] .dci-msg')].map(m => m.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /^Added source:/.test(t)),
           document.querySelector('#dci-ocr [data-el=ocr-suppnote]').textContent.trim(),
           [...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /Added source: Text – 3 confirmed, 2 new/.test(t)).length,
@@ -860,12 +860,12 @@ def case_suppnav3116():
                        and sorted(a[3]) == [['Anna Neu', 'dci-supp-row-entry', True], ['Bob Producer', 'dci-supp-row-spell', False], ['Writer Z', 'dci-supp-row-role', True]])
         pg.click('#dci-ocr [data-ocr=close]')
         pg.click('[data-el=supp] [data-act=supp-apply]')
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         H.wait_still(pg, "document.body.innerHTML", 10, 300)
         b1 = [pg.evaluate("(c => c ? c.querySelector('.dci-yell-n').textContent.trim() : null)(document.querySelector('[data-el=yell] .dci-ocrnav-c'))"), pg.evaluate(OCRDOTS)]
         if b1[0]:
             pg.click('[data-el=yell] .dci-ocrnav-c [data-act=ocr-next].dci-yell-n')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b2 = pg.evaluate("(f => f ? (f.closest('section.dci-group').querySelector('.dci-gname strong') || {}).textContent : null)(document.querySelector('.dci-flash'))")
         # the image a line comes from, at the head of its entry (as for the rows of an import of the cover art)
         b3 = pg.evaluate("[...document.querySelectorAll('section.dci-group')].filter(s => s.querySelector('.dci-gcoverfrom')).map(s => [(s.querySelector('.dci-gname strong') || {}).textContent, s.querySelector('.dci-gcoverfrom').textContent.trim()]).sort()")
@@ -875,10 +875,10 @@ def case_suppnav3116():
                        and dict(b3).get('Writer Z', '').startswith('From the cover art · Booklet'))
         all0 = pg.evaluate(SECS)
         pg.check('[data-el=ocr-filter] input[data-f=filter-ocr]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c1 = sorted(pg.evaluate(SECS))
         pg.uncheck('[data-el=ocr-filter] input[data-f=filter-ocr]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         c2 = pg.evaluate(SECS)
         print('C) nur Bilder:', c1, '| aus:', len(c2), 'von', len(all0))
         results.append(c1 == b1[1] and len(c2) == len(all0) and 'Keys Guy' in all0)
@@ -890,7 +890,7 @@ def case_suppnav3116():
             boxes.nth(k).fill('Drum Guy - drums' if k == 0 else '')
         pg.click('#dci-ocr [data-ocr=supp]')
         H.wait_for(pg, "(n => !!n && /nothing new/.test(n.textContent))(document.querySelector('#dci-ocr [data-el=ocr-suppnote]'))", 30)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d1 = pg.evaluate("""[document.querySelector('#dci-ocr [data-el=ocr-suppnote]').textContent.trim(),
           [...document.querySelectorAll('[data-el=msgs] .dci-msg')].filter(m => /nothing new/.test(m.textContent)).length,
           document.querySelectorAll('[data-el=supp] .dci-supp-row').length, !!document.querySelector('[data-el=supp] [data-act=supp-apply]')]""")
@@ -934,7 +934,7 @@ def case_tcpmulti3117():
         H.wait_for(pg, "(n => !!n && !/Adding the source/.test(n.textContent))(document.querySelector('#dci-ocr [data-el=ocr-suppnote]'))", 30)
         pg.click('#dci-ocr [data-ocr=close]')
         pg.click('[data-el=supp] [data-act=supp-apply]')
-        pg.wait_for_timeout(2000)
+        H.settle(pg, 2000)
         H.wait_still(pg, "document.body.innerHTML", 10, 300)
         NAMES = "[...document.querySelectorAll('section.dci-group')].map(s => (s.querySelector('.dci-gname strong') || {}).textContent)"
         names = pg.evaluate(NAMES)
@@ -948,7 +948,7 @@ def case_tcpmulti3117():
         print('B) Frage:', b1)
         results.append(bool(b1) and b1[0].startswith('Guy: which person of that name?') and 'several of that name' in b1[0] and sorted(b1[1]) == ['Drum Guy', 'Guitar Guy', 'Keys Guy', 'Photo Guy'])
         pg.evaluate("(s => { const sel = s.querySelector('select[data-f=artist-pick]'); sel.value = [...sel.options].find(o => o.textContent.trim() === 'Drum Guy').value; sel.dispatchEvent(new Event('change', { bubbles: true })); })(%s)" % sec)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         b2 = pg.evaluate("[...document.querySelectorAll('section.dci-group')].filter(s => (s.querySelector('.dci-gname strong') || {}).textContent === 'Guy').map(s => s.querySelector('.dci-gmatch').innerText.replace(/\\s+/g, ' ').trim())")
         print('   gewählt:', b2)
         results.append(len(b2) == 1 and 'Drum Guy' in b2[0])
@@ -979,19 +979,19 @@ def case_ocrpeek():
         H.open_dashboard(pg)
         H.src_menu(pg, 'ocr-open')
         pg.wait_for_selector('#dci-ocr .dci-ocr-card img:not(.dci-sbi img)', timeout=10000)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         a = pg.evaluate("""[...document.querySelectorAll('#dci-ocr .dci-ocr-card img:not(.dci-sbi img)')].map(i => { const r = i.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), getComputedStyle(i).objectFit]; })""")
         print('A) Kacheln:', a)
         results.append(len(a) == 5 and len({(w, h) for w, h, _ in a}) == 1 and a[0][0] == a[0][1] and all(f == 'contain' for _, _, f in a))
         card = pg.locator('#dci-ocr .dci-ocr-card img:not(.dci-sbi img)').nth(2)
         card.hover()
-        pg.wait_for_timeout(100)
+        H.settle(pg, 100)
         b0 = pg.evaluate(PEEK)
-        pg.wait_for_timeout(700)
+        H.settle(pg, 700)
         b1 = pg.evaluate(PEEK)
         cr = card.bounding_box()
         pg.mouse.move(5, 5)
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         b2 = pg.evaluate(PEEK)
         print('B) sofort:', b0, '| nach der Pause:', b1, '| Kachel rechts:', round(cr['x'] + cr['width']), '| weg:', b2)
         # (b0: right after the mouse came – not checked, a slow machine may need longer than the pause to get there)
@@ -999,16 +999,16 @@ def case_ocrpeek():
                        and (b1['left'] >= cr['x'] + cr['width'] or b1['right'] <= cr['x']) and b1['label'] == 'Booklet' and b2 is None)
         # C) an own file and the frames step
         pg.set_input_files('#dci-ocr [data-ocr-files]', files=[{'name': 'narrow.png', 'mimeType': 'image/png', 'buffer': H.png_of(300, 800)}])
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.locator('#dci-ocr .dci-ocr-owncard img:not(.dci-sbi img)').hover()
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         c1 = pg.evaluate(PEEK)
         pg.mouse.move(5, 5)
         pg.click('#dci-ocr [data-ocr=frames]')
         pg.wait_for_selector('#dci-ocr [data-ocr-view]', timeout=10000)
         th = pg.locator('#dci-ocr .dci-ocr-thumb img').nth(1)
         th.hover()
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         c2 = pg.evaluate(PEEK)
         c3 = pg.evaluate("getComputedStyle(document.querySelector('#dci-ocr .dci-ocr-thumb img')).objectFit")
         print('C) eigene Datei:', c1, '| Rahmen-Schritt:', c2, c3)
@@ -1044,20 +1044,20 @@ def case_ocrload():
         H.open_dashboard(pg)
         H.src_menu(pg, 'ocr-open')
         pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         orig = lambda: sorted(r.request.url.rsplit('/', 1)[1] for r in held if not r.request.url.endswith('-250.jpg'))
         a = [pg.evaluate("(document.querySelector('#dci-ocr [data-ocr-previews]:not([hidden])') || {}).textContent || ''"), pg.evaluate(CARD), orig()]
         print('A) Vorschau:', a[0], '| Kacheln:', a[1], '| Originale angefragt:', a[2])
         results.append(a[0] == 'Previews: 0 of 5 loaded' and a[1] == {'Front': '', 'Back': 'loading …', 'Booklet': 'loading …', 'Tray': 'waiting to load', 'Medium': ''}
                        and a[2] == ['12.jpg', '13.jpg'])
         pg.uncheck('#dci-ocr [data-ocr-sel="3"]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.uncheck('#dci-ocr [data-ocr-sel="2"]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b1 = pg.evaluate(CARD)
         for r in [r for r in held if r.request.url.endswith('/12.jpg') or r.request.url.endswith('-250.jpg')]:
             r.fallback()
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         b2 = [pg.evaluate(CARD), orig(), pg.evaluate("(document.querySelector('#dci-ocr [data-ocr-previews]:not([hidden])') || {}).textContent || ''")]
         print('B) abgehakt:', b1, '| Back da:', b2)
         results.append(b1 == {'Front': '', 'Back': 'loading …', 'Booklet': '', 'Tray': '', 'Medium': ''} and b2[0]['Back'] == 'loaded' and b2[0]['Booklet'] == ''
@@ -1068,18 +1068,18 @@ def case_ocrload():
         H.open_settings(pg, 'sources')
         c0 = pg.evaluate("[!!document.querySelector('[data-el=settings] [data-set=ocr-preload]'), document.querySelector('[data-el=settings] [data-set=ocr-preload]').checked]")
         pg.uncheck('[data-el=settings] [data-set=ocr-preload]')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         stored = pg.evaluate("localStorage.getItem('dci-ocr-preload')")
         H.src_menu(pg, 'ocr-open')
         # [3.37.5] as it was left: started over (asked, accepted)
         pg.wait_for_selector('#dci-ocr [data-ocr=restart]', timeout=10000)
         pg.click('#dci-ocr [data-ocr=restart]')
         pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
-        pg.wait_for_timeout(600)
+        H.settle(pg, 600)
         c1 = [orig(), pg.evaluate(CARD)]
         pg.click('#dci-ocr [data-ocr=frames]')
         pg.wait_for_selector('#dci-ocr .dci-ocr-viewwait .dci-ocr-load:not([hidden])', timeout=10000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         THUMBS = "Object.fromEntries([...document.querySelectorAll('#dci-ocr .dci-ocr-thumb')].map(t => [t.querySelector('strong').textContent, (t.querySelector('.dci-ocr-load:not([hidden]) .dci-ocr-loadtext') || {}).textContent || '']))"
         c2 = [pg.evaluate("document.querySelector('#dci-ocr .dci-ocr-viewwait').innerText.replace(/\\s+/g, ' ').trim()"), orig(), pg.evaluate(THUMBS)]
         for r in list(held):
@@ -1129,7 +1129,7 @@ def case_ocrthumbs():
 
         def shown(what):
             H.wait_for(pg, "(() => { const h = document.querySelector('#dci-ocr .dci-ocr-head .dci-sub'); return h && h.textContent.includes(%s) && !!document.querySelector('#dci-ocr [data-ocr-view]'); })()" % json.dumps(what), 15)
-            pg.wait_for_timeout(150)
+            H.settle(pg, 150)
             return pg.evaluate(HEAD)
         a0 = pg.evaluate(HEAD)
         pg.click('#dci-ocr [data-ocr-cur="2"]')
@@ -1184,13 +1184,13 @@ def case_ocrwindow():
         H.open_dashboard(pg)
         H.src_menu(pg, 'ocr-open')
         pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         feet = [('pick', pg.evaluate(FOOT))]
         pg.click('#dci-ocr [data-ocr=frames]')
         views = []
         for i, what in enumerate(['Back', 'Booklet', 'Tray']):
             H.wait_for(pg, "(() => { const h = document.querySelector('#dci-ocr .dci-ocr-head .dci-sub'); return h && h.textContent.includes(%s) && !!document.querySelector('#dci-ocr [data-ocr-view]'); })()" % json.dumps(what), 15)
-            pg.wait_for_timeout(250)
+            H.settle(pg, 250)
             feet.append((what, pg.evaluate(FOOT)))
             views.append(pg.evaluate(VIEW))
             if i < 2:
@@ -1198,7 +1198,7 @@ def case_ocrwindow():
         last_next = pg.evaluate("(() => { const n = document.querySelector('#dci-ocr [data-ocr=next]'); return n ? n.disabled : null; })()")
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-text]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         feet.append(('result', pg.evaluate(FOOT)))
         print('A) Fußleiste:', feet, '| „Next image" am Ende gesperrt:', last_next)
         results.append(len({tuple(f[1][:2]) for f in feet}) == 1 and len({tuple(f[1][2]) for f in feet}) == 1 and last_next is True
@@ -1209,14 +1209,14 @@ def case_ocrwindow():
         pg.click('#dci-ocr [data-ocr=back]')
         pg.click('#dci-ocr [data-ocr=frames]')
         pg.wait_for_selector('#dci-ocr [data-ocr-view]', timeout=10000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         r0 = pg.evaluate(FOOT)[2]
         v0 = pg.evaluate(VIEW)
         pg.mouse.move(r0[0] + r0[2] - 3, r0[1] + r0[3] - 3)
         pg.mouse.down()
         pg.mouse.move(r0[0] + r0[2] - 303, r0[1] + r0[3] - 253, steps=6)
         pg.mouse.up()
-        pg.wait_for_timeout(700)
+        H.settle(pg, 700)
         r1 = pg.evaluate(FOOT)[2]
         v1 = pg.evaluate(VIEW)
         g1 = pg.evaluate("JSON.parse(localStorage.getItem('dci-geom:ocr') || 'null')")
@@ -1228,13 +1228,13 @@ def case_ocrwindow():
         pg.mouse.down()
         pg.mouse.move(hb['x'] + 140, hb['y'] + 68, steps=6)
         pg.mouse.up()
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         r2 = pg.evaluate(FOOT)[2]
         pg.click('#dci-ocr [data-ocr=back]')
         pg.click('#dci-ocr [data-ocr=close]')
         H.src_menu(pg, 'ocr-open')
         pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         r3 = pg.evaluate(FOOT)[2]
         print('C) verschoben', r2, '| wieder geöffnet', r3)
         results.append(abs(r2[0] - r1[0] - 120) <= 2 and abs(r2[1] - r1[1] - 60) <= 2 and r3 == r2)
@@ -1246,7 +1246,7 @@ def case_ocrwindow():
         top.append(pg.evaluate(TOP))
         pg.evaluate("document.querySelector('.dci-head [data-act=rules]').click()")
         pg.wait_for_selector('#dci-rules [data-rsect=roles]', timeout=10000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         top.append(pg.evaluate(TOP))
         pg.evaluate(DOWN, '#dci-rules')
         top.append(pg.evaluate(TOP))
@@ -1260,15 +1260,15 @@ def case_ocrwindow():
         #    window in front at once
         H.open_settings(pg)
         pg.locator('[data-el=settings] .dci-set-tab[data-topic=sources]').evaluate('b => b.click()')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         sw = pg.locator('[data-el=settings] [data-set=ocr-front]')
         e0 = sw.is_checked()
         sw.evaluate('x => x.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.evaluate(DOWN, '#dci-overlay .dci-panel')
         e1 = [pg.evaluate(TOP), pg.evaluate("localStorage.getItem('dci-ocr-front')")]
         sw.evaluate('x => x.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         e2 = [pg.evaluate(TOP), pg.evaluate("localStorage.getItem('dci-ocr-front')")]
         print('E) Einstellung an:', e0, '| aus, Klick ins Dashboard – Fenster vorn:', e1, '| wieder an:', e2)
         results.append(e0 is True and e1 == [False, 'false'] and e2 == [True, None])
@@ -1311,7 +1311,7 @@ def case_ocrtextfit():
         results.append(a0.startswith('Reads best: text on a plain, even background') and a1 == a0)
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-text="1:0"]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         H_ = "(() => { const t = document.querySelector('#dci-ocr [data-ocr-text=\"1:0\"]'); const c = document.querySelector('#dci-ocr [data-ocr-zoom=\"1:0\"]'); return [Math.round(t.getBoundingClientRect().height), Math.round(c.getBoundingClientRect().height), t.scrollHeight <= t.clientHeight + 1]; })()"
         b0 = pg.evaluate(H_)
         pg.click('#dci-ocr [data-ocr-text="1:0"]')
@@ -1377,9 +1377,9 @@ def case_ocrauto():
         # the settings below the window: clicked there directly
         H.open_settings(pg)
         pg.locator('[data-el=settings] .dci-set-tab[data-topic=sources]').evaluate('b => b.click()')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         pg.locator('[data-el=settings] [data-set=ocr-auto]').evaluate('x => x.click()')
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         d1 = [pg.evaluate(TICKS), pg.evaluate(AUTO)]
         # opened again ([3.34.18] the window stays in front of the dashboard: closed first, then from its menu)
         pg.click('#dci-ocr [data-ocr=close]')
@@ -1404,7 +1404,7 @@ def case_ocrauto():
         H.open_dashboard(pg)
         H.src_menu(pg, 'ocr-open')
         pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         loads = pg.evaluate("[...document.querySelectorAll('#dci-ocr .dci-ocr-card')].map(c => (c.querySelector('.dci-ocr-load:not([hidden]) .dci-ocr-loadtext') || {}).textContent || '')")
         print('E) Kacheln:', {x: loads.count(x) for x in set(loads)}, '| angefragt:', len(held), '| die letzten sechs:', loads[24:])
         results.append(loads[:2] == ['loading …'] * 2 and loads[2:24] == ['waiting to load'] * 22 and loads[24:] == [''] * 6 and len(held) == 2)
@@ -1443,7 +1443,7 @@ def case_ocrmore():
         H.open_dashboard(pg)
         H.src_menu(pg, 'ocr-open')
         pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         ST = """(() => { const el = document.getElementById('dci-ocr'); const m = el.querySelector('[data-ocr=more]'); const lab = (sel) => { const x = el.querySelector(sel); return x ? x.closest('label').textContent.trim() : null; };
           return { cards: el.querySelectorAll('.dci-ocr-card').length, more: m ? m.textContent.trim() : null, all: lab('[data-ocr-all]'), shown: lab('[data-ocr-shown]'),
             foot: el.querySelector('.dci-ocr-foot .dci-sub').textContent.trim() }; })()"""
@@ -1451,12 +1451,12 @@ def case_ocrmore():
         print('A) geöffnet:', a)
         results.append(a[0] == {'cards': 12, 'more': 'Load 12 more (18 not shown yet)', 'all': 'All images (30)', 'shown': 'All shown (12)', 'foot': '0 of 30 images'} and a[1] == 12)
         pg.click('#dci-ocr [data-ocr=more]')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         b1 = [pg.evaluate(ST), len(set(thumbs))]
         pg.check('#dci-ocr [data-ocr-shown]')
         b2 = pg.evaluate(ST)
         pg.click('#dci-ocr [data-ocr=more]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b3 = pg.evaluate(ST)
         print('B) mehr:', b1, '| alle gezeigten:', b2, '| alle:', b3)
         results.append(b1[0]['cards'] == 24 and b1[0]['more'] == 'Load 6 more (6 not shown yet)' and b1[1] == 24 and b1[0]['shown'] == 'All shown (24)'
@@ -1573,7 +1573,7 @@ def case_ocrremember():
         pg.check('#dci-ocr [data-ocr-size="1200"]')
         pg.click('#dci-ocr [data-ocr=frames]')
         pg.wait_for_selector('#dci-ocr [data-ocr-view]', timeout=10000)
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         pg.click('#dci-ocr [data-ocr=run]')
         H.wait_for(pg, "window.__ocr.calls.length >= 6", 20)
         c = pg.evaluate('window.__ocr.calls.slice(3)')
@@ -1582,12 +1582,12 @@ def case_ocrremember():
         pg.click('#dci-ocr [data-ocr=close]')
         H.src_menu(pg, 'forget-open')
         pg.click('[data-act=forget-do]')
-        pg.wait_for_timeout(1500)
+        H.settle(pg, 1500)
         d1 = pg.evaluate(STORE)
         pg.evaluate("localStorage.setItem('dci-ocr-frames', JSON.stringify({ 'x': { t: 1, imgs: { 'caa:1': { f: [], turn: 1, mode: 'frames' } } } }))")
         H.open_settings(pg, 'sources')
         pg.click('[data-el=settings] [data-act=settings-reset][data-topic=sources]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         d2 = pg.evaluate(STORE)
         print('D) vergessen:', d1, '| Quellen zurückgesetzt:', d2)
         results.append(d1 is None and d2 == {'x': {'t': 1, 'imgs': {'caa:1': {'f': [], 'turn': 1, 'mode': 'frames'}}}})
@@ -1624,7 +1624,7 @@ def case_ocrzoom():
         drag_img(pg, 150, 900, 750, 1200)
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-zoom]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         A = """(() => { const el = document.getElementById('dci-ocr'); const parts = [...el.querySelectorAll('[data-ocr-part]')];
           return { width: Math.round(el.getBoundingClientRect().width),
             parts: parts.map(p => { const c = p.querySelector('canvas'); const t = p.querySelector('textarea'); const g = c.getContext('2d');
@@ -1646,7 +1646,7 @@ def case_ocrzoom():
         pg.keyboard.down('Control')
         pg.mouse.wheel(0, -100)
         pg.keyboard.up('Control')
-        pg.wait_for_timeout(150)
+        H.settle(pg, 150)
         k3 = pg.evaluate(K)
         c.dblclick(position={'x': bb['width'] / 2, 'y': bb['height'] / 2})
         k4 = pg.evaluate(K)
@@ -1661,7 +1661,7 @@ def case_ocrzoom():
         pg.fill('#dci-ocr [data-ocr-text="0:1"]', 'Drums – Drum Guy\nBass – Bass Man')
         pg.click('#dci-ocr [data-ocr=import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(800)
+        H.settle(pg, 800)
         c1 = pg.evaluate("[...document.querySelectorAll('section.dci-group .dci-gname strong')].map(x => x.textContent.trim())")
         print('C) Einträge:', c1)
         results.append(all(n in c1 for n in ('Ann Lee', 'Drum Guy', 'Bass Man', 'Bob Producer')))
@@ -1718,7 +1718,7 @@ def case_ocrlocate():
         drag_img(pg, 150, 150, 1350, 450)
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-zoom="1:0"]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         z0 = pg.evaluate(ZQ, '0:0')
         pg.click('#dci-ocr [data-ocr-word="Bob"][data-ocr-in="0:0"]')
         z1 = pg.evaluate(ZQ, '0:0')
@@ -1772,7 +1772,7 @@ def case_ocrlocate():
         pg.wait_for_selector('#dci-ocr [data-ocr-view]', timeout=20000)
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-zoom="0:0"]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.focus('#dci-ocr [data-ocr-text="0:0"]')
         pg.keyboard.press('Control+End')
         d1 = pg.evaluate(ZQ, '0:0')
@@ -1822,12 +1822,12 @@ def case_ocrorigin():
             pg.uncheck('#dci-ocr [data-ocr-framefirst]')
             pg.click('#dci-ocr [data-ocr=run]')
             pg.wait_for_selector('#dci-ocr [data-ocr-text="1:0"]', timeout=20000)
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             if change:
                 pg.fill('#dci-ocr [data-ocr-text="1:0"]', 'Bass – Ann Other')
             pg.click('#dci-ocr [data-ocr=import]')
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-            pg.wait_for_timeout(1000)
+            H.settle(pg, 1000)
             rows = pg.evaluate(ROWS)
             for r in rows:
                 print('   ', r)
@@ -1839,11 +1839,11 @@ def case_ocrorigin():
                 results.append(ok_a)
                 sec = f'tr.dci-row[data-row="{by["Bob Lee"][4]}"]' if 'Bob Lee' in by else 'tr.none'
                 pg.locator(f'{sec} [data-act=cover-crop]').first.evaluate('b => b.click()')
-                pg.wait_for_timeout(400)
+                H.settle(pg, 400)
                 crop = pg.evaluate("""(sel) => { const f = document.querySelector(sel + ' .dci-coverfrom'); const im = f && f.querySelector('.dci-coverfrom-crops img');
                   return im ? [im.src.slice(0, 23), im.naturalWidth, im.naturalHeight, f.querySelector('figcaption').textContent, f.querySelector('[data-act=cover-crop]').getAttribute('aria-expanded')] : null; }""", sec)
                 pg.locator(f'{sec} [data-act=cover-crop]').first.evaluate('b => b.click()')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 gone = pg.evaluate("(sel) => !document.querySelector(sel + ' .dci-coverfrom-crops')", sec)
                 print('B) Ausschnitt:', crop, '| wieder zu:', gone)
                 results.append(bool(crop) and crop[0] == 'data:image/jpeg;base64,' and 0 < crop[1] <= 640 and 0 < crop[2] <= 160
@@ -1853,7 +1853,7 @@ def case_ocrorigin():
                 pg.fill('[data-f=text-src]', 'Mixed by Bob Lee')
                 pg.click('[data-act=text-load]')
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 3", 90)
-                pg.wait_for_timeout(1000)
+                H.settle(pg, 1000)
                 rows2 = pg.evaluate(ROWS)
                 print('D) anderer Text:', rows2)
                 results.append(bool(rows2) and all(r[2] == '' for r in rows2))
@@ -1907,12 +1907,12 @@ def case_ocrlinepeek():
         pg.uncheck('#dci-ocr [data-ocr-framefirst]')
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-text="0:0"]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('#dci-ocr [data-ocr=import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         pg.evaluate("document.querySelectorAll('.dci-unrec, .dci-ignored').forEach(d => { d.open = true; })")
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         lists = pg.evaluate(LISTS)
         print('A)', lists)
         un, ig = lists[0] or {'lines': [], 'hint': False}, lists[1] or {'lines': [], 'hint': False}
@@ -1922,21 +1922,21 @@ def case_ocrlinepeek():
         li = pg.locator('.dci-unrec li[data-line-peek]').first
         before = pg.evaluate(PEEK)
         li.hover()
-        pg.wait_for_timeout(700)
+        H.settle(pg, 700)
         peek = pg.evaluate(PEEK)
         lib = li.bounding_box()
         pg.mouse.move(5, 5)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         gone = pg.evaluate(PEEK)
         print('B) vorher:', before, '| Zeile:', peek, '| unter der Zeile:', lib and peek and peek['top'] >= lib['y'] + lib['height'] - 1, '| weg:', gone)
         ok_b = before is None and bool(peek) and peek['n'] == 1 and peek['src'] == 'data:image/jpeg;base64,' and peek['cap'] == 'Back: Qqzx Vrrt Plmnk' \
             and 0 < peek['w'] <= 720 and 120 < peek['h'] <= 280 and peek['top'] >= lib['y'] + lib['height'] - 1 and gone is None
         # C) the keyboard
         pg.locator('.dci-ignored li[data-line-peek]').first.focus()
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         peek2 = pg.evaluate(PEEK)
         pg.evaluate("document.activeElement.blur()")
-        pg.wait_for_timeout(200)
+        H.settle(pg, 200)
         gone2 = pg.evaluate(PEEK)
         print('C) Fokus:', peek2, '| weg:', gone2)
         ok_c = bool(peek2) and peek2['cap'] == 'Back: Thanks to all our friends' and gone2 is None
@@ -1945,7 +1945,7 @@ def case_ocrlinepeek():
         pg.fill('[data-f=text-src]', TEXT)
         pg.click('[data-act=text-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 3", 90)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         lists2 = pg.evaluate(LISTS)
         print('D)', lists2)
         ok_d = bool(lists2[0]) and all(x[1] == '' for x in lists2[0]['lines']) and not lists2[0]['hint'] and bool(lists2[1]) and all(x[1] == '' for x in lists2[1]['lines'])
@@ -1983,7 +1983,7 @@ def case_ocrkeep():
         pg.reload(); pg.add_script_tag(content=H.MAIN)
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
 
     def read(pg, own=True):
         H.src_menu(pg, 'ocr-open')
@@ -1996,7 +1996,7 @@ def case_ocrkeep():
         pg.uncheck('#dci-ocr [data-ocr-framefirst]')
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector(f'#dci-ocr [data-ocr-text="{1 if own else 0}:0"]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
 
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -2015,7 +2015,7 @@ def case_ocrkeep():
         gone = pg.evaluate("!document.getElementById('dci-ocr')")
         H.src_menu(pg, 'ocr-open')
         pg.wait_for_selector('#dci-ocr [data-ocr-text]', timeout=10000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         a = [gone, pg.evaluate(TEXTS), pg.evaluate('window.__ocr.calls.length'), pg.evaluate(DRAWN), pg.evaluate(LOGS)]
         print('A) weg:', a[0], '| Texte:', a[1], '| gelesen:', a[2], '| gezeichnet:', a[3], '| Protokoll:', a[4])
         want = ['Mixed by Bob Leeds', 'Saxophone – Ann Blow']
@@ -2126,7 +2126,7 @@ def case_ocrnonsense():
         pg.uncheck('#dci-ocr [data-ocr-framefirst]')
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-text="1:0"]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         t0 = pg.evaluate(TXT)
         pg.click('#dci-ocr [data-ocr-clean="0"]')
         a = [pg.evaluate(TXT), pg.evaluate(SW)]
@@ -2152,7 +2152,7 @@ def case_ocrnonsense():
         pg.click('#dci-ocr [data-ocr=clean-all]')
         pg.click('#dci-ocr [data-ocr=import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(500)
+        H.settle(pg, 500)
         names = pg.evaluate("[...document.querySelectorAll('section.dci-group .dci-gname strong')].map(e => e.textContent.trim())")
         print('D) Einträge:', names)
         results.append('Jo Smith' in names and not any('Rrrt' in n or 'Qx' in n for n in names))
@@ -2191,24 +2191,24 @@ def case_ocrentry():
         pg.uncheck('#dci-ocr [data-ocr-framefirst]')
         pg.click('#dci-ocr [data-ocr=run]')
         pg.wait_for_selector('#dci-ocr [data-ocr-text="1:0"]', timeout=20000)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.click('#dci-ocr [data-ocr=import]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         a = pg.evaluate(HEAD)
         print('A) Kopf:', a)
         results.append(bool(a) and a['head'] == 'From the cover art · Back, Tray' and a['btn'] and sorted(a['rows']) == ['From the cover art · Back', 'From the cover art · Tray'])
         pg.locator('.dci-gcoverfrom [data-act=cover-crop-entry]').first.evaluate('b => b.click()')
-        pg.wait_for_timeout(400)
+        H.settle(pg, 400)
         b1 = pg.evaluate(HEAD)
         pg.locator('.dci-gcoverfrom [data-act=cover-crop-entry]').first.evaluate('b => b.click()')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         b2 = pg.evaluate(HEAD)
         H.src_menu(pg, 'text-open')
         pg.fill('[data-f=text-src]', 'Mixed by Bob Lee')
         pg.click('[data-act=text-load]')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 3", 90)
-        pg.wait_for_timeout(1000)
+        H.settle(pg, 1000)
         b3 = pg.evaluate(HEAD)
         print('B) ⓘ:', b1 and b1['crops'], '| zu:', b2 and b2['crops'], '| anderer Text:', b3)
         results.append(bool(b1) and b1['crops'] == ['Back: Mixed by Bob Lee', 'Tray: Bob Lee – drums'] and b2['crops'] == [] and bool(b3) and b3['head'] == '' and b3['rows'] == [])
@@ -2266,7 +2266,7 @@ def case_bcimages3141():
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
-            pg.wait_for_timeout(600)
+            H.settle(pg, 600)
             if run == 'A':
                 H.open_supp(pg)
                 supp = pg.evaluate("[...document.querySelectorAll('.dci-suppbar .dci-supp-btn')].map(x => [x.textContent.replace(/\\s+/g, ' ').trim(), (x.querySelector('.dci-sbi') || {}).className || ''])")
@@ -2275,7 +2275,7 @@ def case_bcimages3141():
                                and supp[1][0] == '＋ 📄Text …' and 'dci-sbi-text' in supp[1][1] and supp[2][0] == '＋ 🖼️Images …' and 'dci-sbi-ocr' in supp[2][1])
             H.src_menu(pg, 'ocr-open')
             pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             caa = pg.evaluate("[...document.querySelectorAll('#dci-ocr .dci-ocr-card:not(.dci-ocr-owncard) .dci-sbi')].map(x => x.className)")
             btns = pg.evaluate("[...document.querySelectorAll('#dci-ocr [data-ocr-discogs], #dci-ocr [data-ocr-bandcamp]')].map(x => [x.textContent.replace(/\\s+/g, ' ').trim(), (x.querySelector('.dci-sbi') || {}).className])")
             if run == 'A':
@@ -2337,7 +2337,7 @@ def case_ocrpipe3144():
                                and res[1] == ['Corrected after reading: dash between a name and a role (2) · stroke of the artwork at the edge of a line removed (3)'])
                 pg.click('#dci-ocr [data-ocr=import]')
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
-                pg.wait_for_timeout(1000)
+                H.settle(pg, 1000)
                 names = pg.evaluate("[...document.querySelectorAll('section.dci-group .dci-gname strong')].map(x => x.textContent.trim())")
                 print('   Einträge:', names)
                 results.append('Spirit Room Series' in names and 'Marc D. Rusch' in names)
@@ -2373,7 +2373,7 @@ def case_imgarrows3218():
         seen = [pg.evaluate(HEAD)]
         for key in ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft']:
             pg.keyboard.press(key)
-            pg.wait_for_timeout(250)
+            H.settle(pg, 250)
             seen.append(pg.evaluate(HEAD))
         return b, pg, errs, seen
 
@@ -2441,7 +2441,7 @@ def case_otherissues3273():
                 H.src_menu(pg, 'ocr-open')
                 pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
                 if mode == 'off':
-                    pg.wait_for_timeout(1500)
+                    H.settle(pg, 1500)
                     g = pg.evaluate("!!document.querySelector('#dci-ocr [data-el=ocr-issues]')")
                     print('G) aus:', g, errs)
                     results.append(not g and not errs)
@@ -2461,13 +2461,13 @@ def case_otherissues3273():
                 pg.uncheck('#dci-ocr [data-ocr-framefirst]')
                 ix = pg.evaluate("[...document.querySelectorAll('#dci-ocr .dci-ocr-card')].map((c, i) => c.querySelector('[data-el=oi-mark]') ? Number(c.dataset.ocrCard) : -1).filter(i => i >= 0)")
                 pg.check(f'#dci-ocr [data-ocr-sel="{ix[0]}"]')
-                pg.wait_for_timeout(300)
+                H.settle(pg, 300)
                 c1 = pg.evaluate("[(document.querySelector('#dci-ocr [data-el=oi-mix]') || {}).textContent || '', document.querySelector('#dci-ocr [data-ocr=run]').disabled]")
                 pg.click('#dci-ocr [data-ocr-all]')
-                pg.wait_for_timeout(200)
+                H.settle(pg, 200)
                 if not pg.evaluate("document.querySelector('#dci-ocr [data-ocr-all]').checked"):
                     pg.click('#dci-ocr [data-ocr-all]')
-                    pg.wait_for_timeout(200)
+                    H.settle(pg, 200)
                 c2 = pg.evaluate("window.__S.ocr.images.map(im => [!!im.issue, im.sel])")
                 print('C)', c1, c2)
                 results.append(c1[0].startswith('Read the artwork of another issue on its own') and c1[1] and all(sel != iss for iss, sel in c2 if True) and any(sel for _, sel in c2))
@@ -2476,7 +2476,7 @@ def case_otherissues3273():
                     pg.uncheck(f'#dci-ocr [data-ocr-sel="{i}"]')
                 for i in ix:
                     pg.check(f'#dci-ocr [data-ocr-sel="{i}"]')
-                pg.wait_for_timeout(200)
+                H.settle(pg, 200)
                 pg.click('#dci-ocr [data-ocr=run]')
                 pg.wait_for_selector('#dci-ocr [data-ocr-text]', timeout=20000)
                 d1 = pg.evaluate("""[!!document.querySelector('#dci-ocr [data-el=oi-hint]'), !!document.querySelector('#dci-ocr [data-ocr=import]'),
@@ -2485,7 +2485,7 @@ def case_otherissues3273():
                 results.append(d1 == [True, False, '＋ Add as suggestions'])
                 pg.click('#dci-ocr [data-ocr=supp]')
                 H.wait_for(pg, "!!document.querySelector('[data-el=supp] .dci-supp-row')", 30)
-                pg.wait_for_timeout(500)
+                H.settle(pg, 500)
                 pg.click('#dci-ocr [data-ocr=close]')
                 ROWS = """[...document.querySelectorAll('[data-el=supp] .dci-supp-row')].map(r => [(r.querySelector('td:nth-child(3) strong') || {}).textContent || '', r.querySelector('input').checked,
                   (r.querySelector('[data-act=oi-take]') || {}).disabled, [...r.querySelectorAll('[data-act=oi-strike]')].map(x => x.textContent.trim()), (r.querySelector('[data-el=oi-miss]') || {}).textContent || ''])"""
@@ -2501,9 +2501,9 @@ def case_otherissues3273():
                                and bool(bb) and bb[2] is True and 'B1 “Bonus Song”' in bb[4] and bool(an) and an[2] is True and 'B1 “Bonus Song”' in an[4])
                 # F) the tracks struck out, taken
                 pg.click("[data-el=supp] .dci-supp-row:has(strong:text-is('New Person')) [data-act=oi-strike][data-part=tracks]")
-                pg.wait_for_timeout(200)
+                H.settle(pg, 200)
                 pg.click("[data-el=supp] .dci-supp-row:has(strong:text-is('New Person')) [data-act=oi-take]")
-                pg.wait_for_timeout(1200)
+                H.settle(pg, 1200)
                 f1 = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'New Person').map(r => [r.raw, [...r.tracks].length, r.dAllTracks])")
                 f2 = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /the artwork of another issue of the release group/.test(t)).length")
                 print('F)', f1, f2, errs)
@@ -2546,10 +2546,10 @@ def case_winask3273():
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             H.src_menu(pg, 'ocr-open')
             pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
-            pg.wait_for_timeout(400)
+            H.settle(pg, 400)
             if mode == 'off':
                 pg.click('#dci-ocr [data-ocr=restart]')
-                pg.wait_for_timeout(600)
+                H.settle(pg, 600)
                 c = [msgs[:1], pg.evaluate("!!document.querySelector('.dci-winask:not([hidden])')"), pg.evaluate(LOGN)]
                 print('B) aus:', c, errs)
                 results.append(len(c[0]) == 1 and c[0][0].startswith('Start over?') and not c[1] and c[2] == 0 and not errs)
@@ -2564,12 +2564,12 @@ def case_winask3273():
                 w.querySelector('.dci-dgask-main').textContent, w.querySelector('.dci-dgask-main').classList.contains('dci-ask2-red'), w.querySelector('[data-ask=no]').textContent,
                 Math.abs(r.left - o.left) < 2 && Math.abs(r.top - o.top) < 2 && Math.abs(r.width - o.width) < 2, document.activeElement === w.querySelector('.dci-dgask-main')]; })()""")
             pg.click('#dci-ocr .dci-winask [data-ask=no]')
-            pg.wait_for_timeout(300)
+            H.settle(pg, 300)
             a2 = [pg.evaluate("document.querySelector('#dci-ocr .dci-winask').hidden"), pg.evaluate("document.querySelectorAll('#dci-ocr .dci-ocr-card input:checked').length"), pg.evaluate(LOGN)]
             pg.click('#dci-ocr [data-ocr=restart]')
             pg.wait_for_selector('#dci-ocr .dci-winask:not([hidden]) .dci-ask2', timeout=5000)
             pg.click('#dci-ocr .dci-winask .dci-dgask-main')
-            pg.wait_for_timeout(800)
+            H.settle(pg, 800)
             a3 = [pg.evaluate(LOGN), msgs]
             print('A)', a, '\n  ', n0, a2, a3, errs)
             results.append(a == ['Start over?', True, 'The images chosen, the texts read and yo', 'Start over', True, 'Cancel', True, True]

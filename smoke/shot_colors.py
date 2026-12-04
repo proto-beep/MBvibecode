@@ -32,14 +32,14 @@ with sync_playwright() as p:
     pg, errs = H.open_mb_edit(ctx, companion=False)
     pg.wait_for_selector('#dci-open', timeout=20000)
     H.open_dashboard(pg)
-    pg.wait_for_timeout(800)
+    H.settle(pg, 800)
     # the same section before and after: the last artists and the companies
     pg.add_style_tag(content='#dci-log { display: none !important; } #dci-overlay [data-el=dates] { position: static !important; }')
     def shoot(name):
         first = pg.locator('.dci-group').filter(has=pg.locator('.dci-gname', has_text='Drum Guy')).first
         comp = pg.locator('[data-el=companies]')
         pg.evaluate("(y) => { const b = document.querySelector('[data-el=body]'); b.scrollTop += y - b.getBoundingClientRect().top - 8; }", first.bounding_box()['y'])
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         top = first.bounding_box()['y'] - 6
         groups = comp.locator('.dci-group')
         last = groups.nth(min(1, groups.count() - 1)).bounding_box()
@@ -52,7 +52,7 @@ with sync_playwright() as p:
         shoot('farben-vorher')
         pg.add_style_tag(content=PROPOSAL)
         pg.evaluate(KIND)
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         shoot('farben-nachher')
     print('ok', errs)
     b.close()

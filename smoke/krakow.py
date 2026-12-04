@@ -135,7 +135,7 @@ def add_source(pg, supp):
     H.open_supp(pg)
     if supp == 'text':
         pg.click('[data-act=supp-text]')
-        pg.wait_for_timeout(300)
+        H.settle(pg, 300)
         pg.fill('[data-f=text-src]', D['cover_text'])
         pg.click('[data-act=supp-text-load]')
     else:

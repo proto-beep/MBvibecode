@@ -1793,9 +1793,9 @@ def open_reset(pg):
     """[3.25.0] "↺ Reset all settings …" is in the settings (below their tabs): the settings open, then the question."""
     if pg.evaluate("!document.querySelector('[data-el=settings]') || document.querySelector('[data-el=settings]').hidden"):
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        settle(pg, 200)
     pg.click('[data-el=settings] [data-act=reset-open]')
-    pg.wait_for_timeout(150)
+    settle(pg, 150)
 
 
 def wait_for(pg, js, timeout=30):
@@ -1810,7 +1810,7 @@ def stage(pg, timeout=25, settle=300):
     n = pg.evaluate(count)
     pg.click('[data-act=apply]')
     ok = wait_ok(pg, f"{count} > {n}", timeout)
-    pg.wait_for_timeout(settle)
+    pg.wait_for_timeout(settle)  # (the fixed wait: its length is the caller's)
     return ok
 
 
@@ -1821,12 +1821,12 @@ def stage_click(pg, timeout=25, settle=400, least=1000):
     "Staging complete" uses stage()."""
     start = time.time()
     pg.click('[data-act=apply]')
-    pg.wait_for_timeout(250)
+    pg.wait_for_timeout(250)  # (the fixed wait: the busy mark comes after it)
     ok = wait_ok(pg, "(() => { const b = document.querySelector('#dci-overlay [data-el=busy]'); return !b || b.hidden; })()", timeout)
     wait_still(pg, "document.querySelectorAll('#dci-log li').length", 10, settle)
     rest = least - (time.time() - start) * 1000
     if rest > 0:
-        pg.wait_for_timeout(rest)
+        pg.wait_for_timeout(rest)  # (the fixed wait: at least `least`)
     return ok
 
 
@@ -1843,7 +1843,7 @@ def wait_remembered(pg, mark, timeout=20, settle=200):
     """[3.173.0] (F-TESTWAITS) Waits until what was changed after `mark` is stored for this release (the snapshot of "remember" is
     newer than the mark) – the script stores a second after the last change, later on a busy computer: a fixed 1.6 s was too short."""
     ok = wait_ok(pg, f"{REMEMBER_AT} >= {int(mark)}", timeout)
-    pg.wait_for_timeout(settle)
+    pg.wait_for_timeout(settle)  # (the fixed wait: its length is the caller's)
     return ok
 
 
@@ -1891,23 +1891,23 @@ def src_menu(pg, act=None):
     Bandcamp, "Leave out the about text", delete the stored import): opened if closed, then `act` clicked in it."""
     if pg.evaluate("(() => { const m = document.querySelector('#dci-overlay .dci-srcmenu'); return !m || m.hidden; })()"):
         pg.click('#dci-overlay [data-act=srcmenu]')
-        pg.wait_for_timeout(150)
+        settle(pg, 150)
     if act:
         pg.click(f'#dci-overlay .dci-srcmenu [data-act={act}]')
-        pg.wait_for_timeout(150)
+        settle(pg, 150)
 
 
 def open_supp(pg):
     """[3.26.0] "+ Supplement" in the head opens the bar "Supplement with" (open anyway while a supplement is loaded)."""
     if not pg.evaluate("!!document.querySelector('#dci-overlay .dci-suppbar')"):
         pg.click('#dci-overlay [data-act=supp-open]')
-        pg.wait_for_timeout(150)
+        settle(pg, 150)
 
 
 def toggle_place(pg):
     """[3.26.0] Window ⇄ in the page with the switch of the page bar (the head of the dashboard has none any more)."""
     pg.locator('#dci-launcher [data-place][aria-pressed=false]').evaluate('b => b.click()')
-    pg.wait_for_timeout(300)
+    settle(pg, 300)
 
 
 def manual_open(pg):
@@ -1923,10 +1923,10 @@ def open_settings(pg, tab=None):
     """⚙ Settings opened (if closed), at the tab `tab` if given ([3.26.0] the language is only there)."""
     if pg.evaluate("!document.querySelector('[data-el=settings]') || document.querySelector('[data-el=settings]').hidden"):
         pg.locator('.dci-head [data-act=settings-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        settle(pg, 200)
     if tab:
         pg.click(f'[data-el=settings] .dci-set-tab[data-topic={tab}]')
-        pg.wait_for_timeout(150)
+        settle(pg, 150)
 
 
 # [3.42.1] the date of an event in the head of an entry's matrix (a button since Z-EDM): its text, '' without a date
@@ -1939,7 +1939,7 @@ def ev_date(pg, scope, text, inline=False):
     inline, in an opened event."""
     if not inline:
         pg.click(f'{scope} th.dci-em-ev button.dci-em-evdate')
-        pg.wait_for_timeout(200)
+        settle(pg, 200)
     box = f'{scope} .dci-em-evedit [data-evdate]' if inline else f'{scope} th.dci-em-ev [data-evdate]'
     # (one date: begin and end the same, as a date typed into the field was read until 3.42.0)
     parts = text.split(' – ') if ' – ' in text else [text, text]
@@ -1954,7 +1954,7 @@ def open_stats(pg):
     """[189] (3.39.3) The statistics opened below the head (their own button next to ⚙; until 3.39.2 a tab of ⚙ Settings)."""
     if pg.evaluate("!document.querySelector('[data-el=stats]') || document.querySelector('[data-el=stats]').hidden"):
         pg.locator('.dci-head [data-act=stats-open]').evaluate('b => b.click()')
-        pg.wait_for_timeout(200)
+        settle(pg, 200)
 
 
 def nav_switch(pg, attr):
@@ -1962,4 +1962,32 @@ def nav_switch(pg, attr):
     Discogs and Bandcamp view now (the bar below "Import credits …" has the status only)."""
     open_settings(pg, 'discogs')
     pg.locator(f'[data-el=settings] [{attr}]').evaluate('b => b.click()')
-    pg.wait_for_timeout(150)
+    settle(pg, 150)
+
+
+# [3.280.0] (F-TESTWAITS) instead of a fixed wait: until the page has been still for a part of the time – no change of its DOM –, at
+# least half of it (at most 0.5 s), at most twice the time (a second more for short ones). Faster on an idle computer, patient on a
+# busy one. A page without the observer (a context of its own), a page that navigates or closes: the fixed wait as before.
+SETTLE_INIT = ("(() => { if (window.__dciMut) return; window.__dciMut = { t: performance.now() }; "
+               "const mo = new MutationObserver(() => { window.__dciMut.t = performance.now(); }); "
+               "const go = () => mo.observe(document.documentElement, { subtree: true, childList: true, attributes: true, characterData: true }); "
+               "if (document.documentElement) go(); else document.addEventListener('readystatechange', go, { once: true }); })()")
+SETTLE_JS = ("async ([quiet, limit]) => { if (!window.__dciMut) return false; const t0 = performance.now(); "
+             "for (;;) { const now = performance.now(); if (now - Math.max(window.__dciMut.t, t0) >= quiet || now - t0 >= limit) return true; "
+             "await new Promise((r) => setTimeout(r, 30)); } }")
+SETTLE_OFF = os.environ.get('DCI_SETTLE') == '0'
+
+
+def settle(pg, ms):
+    ms = int(ms)
+    if ms <= 0:
+        return
+    if not SETTLE_OFF:
+        try:
+            if not pg.evaluate('!!window.__dciMut'):
+                pg.evaluate(SETTLE_INIT)
+            if pg.evaluate(SETTLE_JS, [max(80, min(ms // 2, 500)), max(ms * 2, ms + 1000)]):
+                return
+        except Exception:  # noqa: BLE001 – the page navigates or is gone: the fixed wait
+            pass
+    pg.wait_for_timeout(ms)  # (the fixed wait)
