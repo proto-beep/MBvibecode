@@ -602,7 +602,7 @@ def case_labelpage():
         print('A) Yunclas:', yun['head'], '|', yun['match'], '| Vorschläge:', yun['sugg'])
         print('   Hinweis:', yun['page'], yun['pageLink'])
         print('   Quelle:', src, '\n   Protokoll:', logs)
-        ok_a = 'Bandcamp' not in yun['head'] and 'not assigned yet (no link)' in yun['match'] and 'dci-st-missing' in yun['cls'] \
+        ok_a = 'Bandcamp' not in yun['head'] and 'Not assigned to a MusicBrainz entry yet' in yun['match'] and 'dci-st-missing' in yun['cls'] \
             and yun['sugg'][:2] == ['Yunclas in this release: release artist', 'Yunclas (Spanish rapper)'] \
             and 'The Bandcamp page of this album belongs to Grabaciones Autobombo – not Yunclas\'s own page' in yun['page'] and yun['pageLink'] == PAGE \
             and 'in MusicBrainz: label Grabaciones Autobombo – a label of this release ✓' in yun['page'] \
@@ -663,7 +663,7 @@ console.log(JSON.stringify({ names, own: id('Test Band', 'The Test Band'), frien
         others = {k: v['sugg'] for k, v in g.items() if k != 'Yunclas' and v['sugg']}
         print('C) Yunclas (Discogs):', yd['head'], '|', yd['match'], '| Vorschläge:', yd['sugg'], '| andere mit Vorschlägen:', others)
         # ([Z-SRCTAG] 3.127.0) the source a badge in the head, its page a text link "Discogs artist ↗" beside the match
-        ok_c = yd.get('badges') == ['dg'] and 'no MB artist with this Discogs link' in yd['match'] and yd['sugg'][:2] == ['Yunclas in this release: release artist', 'Yunclas (Spanish rapper)'] \
+        ok_c = yd.get('badges') == ['dg'] and 'No artist in MusicBrainz has this Discogs link' in yd['match'] and yd['sugg'][:2] == ['Yunclas in this release: release artist', 'Yunclas (Spanish rapper)'] \
             and not others
         results.append(ok_c)
         print('A)', ok_a, '| B)', ok_b, '| C)', ok_c)
@@ -2334,7 +2334,7 @@ def case_pkg3161():
                     and g.get('Hiraeth Records') == [['Distributed By', 'skip']] and unrec == []
                     and sum(1 for x in ign if 'shop' in x) >= 4 and sum(1 for x in ign if 'Reversed Reference' in x or 'Hiraeth' in x) >= 2
                     and not any('2027' in d for d in dates)
-                    and g.get('Photo Guy') and g['Photo Guy'][0][1] == 'skip' and bool(note) and 'Named only in the text of the edition “Vinyl LP”' in note[0] and note[1] == '1'
+                    and g.get('Photo Guy') and g['Photo Guy'][0][1] == 'skip' and bool(note) and 'Only the text of the edition “Vinyl LP” names this' in note[0] and note[1] == '1'
                     and 'dci-yell-dot-can' in yell and 'dci-yell-dot-must' not in yell)
             results.append(bool(ok_a))
             pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Photo Guy');
@@ -2526,7 +2526,7 @@ def case_scope3197():
             print('A)', g, '\n   ', uncr, errs)
             js = dict(g.get('John Smith') or [])
             jd = dict(g.get('Jane Doe') or [])
-            results.append(js and all(v == 'skip' for v in js.values()) and any('The text says part of the album only (“Most of the songs”)' in x for x in uncr)
+            results.append(js and all(v == 'skip' for v in js.values()) and any('The text says this is for part of the album only (“Most of the songs”)' in x for x in uncr)
                            and jd and all(v != 'skip' for v in jd.values()) and not errs)
             b.close()
     finally:
@@ -3876,7 +3876,7 @@ def case_reldist3271():
                            and a['g0'].get('RR GEMS Records') == [['Distributed By', 'skip', '', '', 'Vinyl LP']]
                            and len(a['ign0']) == 1 and a['ign0'][0].startswith(LINE) and a['ign0'][0].endswith('＋ To the dashboard')
                            and mu.get('Bowed Bass', [''] * 4)[2:4] == ['double bass', 'bowed bass'] and mu.get('Tibetian Bells', [''] * 4)[2:4] == ['bell', 'Tibetan bells']
-                           and a['fnl'] == ['“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup? Join with Muriel Grossmann No']
+                           and a['fnl'] == ['“Muriel” (under “Drone Orchestra”): the same person as Muriel Grossmann in this lineup? Join with Muriel Grossmann No']
                            and a['g1'].get('RR GEMS Records', [['', '']])[0][1] == 'release' and len(a['ign1']) == 1 and a['ign1'][0].endswith('✓ in the dashboard')
                            and 'Muriel' not in a['g2'] and len(a['g2'].get('Muriel Grossmann', [])) == 6 and not o['errs'])
             b = bc3222(p, ALBUM, CREDITS, packages=PKG, titles=TITLES, media_format='12" Vinyl', act=lambda pg: {'g': pg.evaluate(GROUPS), 'ign': pg.evaluate(IGN)})

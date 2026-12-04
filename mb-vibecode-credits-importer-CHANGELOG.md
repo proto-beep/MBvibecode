@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.283.0 | – |
+| 2026-12-04 | 3.275.0 – 3.284.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.284.0
+
+- **The questions at the entries, worded anew** (collected item Z-TEXTSCLEAR). Some had to be read twice. 69 texts in English, German, Spanish and French; no rule changes, nothing is read or staged differently.
+  - Every question is a question: "“Alto”: viola (Spanish, French), alto saxophone, or alto voice?" instead of "“Alto” alone: the viola (Spanish, French), an alto saxophone or an alto voice? – please choose:".
+  - A row that is held back says why, where it is and what can be done: "Only the text of the edition “Vinyl LP” names this. It is on Skip for this release. Take it anyway?" – the same build for "uncredited", a description, a person's company, two texts that differ, part of the album, and for what MusicBrainz has otherwise.
+  - An entry without its MusicBrainz entry: "Not assigned to a MusicBrainz entry yet. Pick a suggestion, or search by name, address or MBID."; the suggestions ask "Is one of these meant?".
+  - An instrument MusicBrainz does not have: "MusicBrainz has no instrument “Chaims”. Did you mean one of these?".
+  - "MusicBrainz writes this differently. Take the source’s wording?" with "Take the source’s" and "Keep MusicBrainz’s" (until now "Written otherwise than in MusicBrainz", "Take", "Keep").
+  - "Keep them on the tracks" (until now "Keep them per track").
 
 ### Import 3.283.0
 
