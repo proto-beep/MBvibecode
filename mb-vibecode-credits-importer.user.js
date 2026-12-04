@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.282.0
+// @version      3.283.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.282.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.282.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.283.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.283.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.282.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.283.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2189,6 +2189,7 @@
       "cl.mediumOne": "medium {n}",
       "livecom.sameArea": "Places in the same area: {list} – the area in the comment",
       "ignored.why.engStudio": "the studio of the engineer – the release names the places it was recorded at; the studio keeps mixed at / mastered at",
+      "ignored.why.personCompany": "the company of the person named before it – no relationship of its own (“＋ To the dashboard” takes it as the place)",
       "ignored.why.generalBesideTracks": "the same credit names its tracks elsewhere in this text – without tracks it adds nothing",
       "ignored.why.society": "a rights society – no holder of the ℗ (⚙ quick switch “Take rights societies”: as a rights society of the release)",
       "log.coverLayout": "The layout of the text (the back of a box): {n} credits on their tracks – {media} media headings, groups: {groups}",
@@ -2631,6 +2632,7 @@
       "uncr.some": "Not named on the release ({src}: uncredited) – on Skip:",
       "uncr.take": "Take anyway",
       "pkg.ask": "Named only in the text of the edition “{name}” – on Skip for this release:",
+      "personCo.ask": "The company of {name} – no relationship of its own; on Skip for this release:",
       "edition.ask": "Bandcamp names an artwork of one edition (“{edition}”) but shows one front artwork for all its editions. Is this release ({format}) that edition?",
       "edition.askDigital": "Bandcamp names an artwork of one edition (“{edition}”). Is it the front artwork Bandcamp shows now – the cover of this digital release?",
       "edition.thisFormat": "physical",
@@ -6849,6 +6851,10 @@
     { id: 'S730', where: 'compareSupplement (compare: cands)', note: 'Two sources (3.279.0; collected item F-SUPPDETAILROW; S575): a role of the added source whose word fits several rows of the person ("Bass [Additional]" – the rows "bass" on tracks 3, 7–9 and "additional bass" on 11) is compared with the row of the same attributes (additional, guest, solo). Until 3.278.0 the first row took it: "bass" got track 11 too, beside the additional bass there. Switched off: as before' },
     { id: 'S731', where: 'unknownExtraTracks, unkRow, unknownTracksSay, loadRelease, unk-off / unk-on', note: 'Tracks (3.279.0; collected item F-UNKNOWNTRACK): tracks at the end of the release that MusicBrainz calls "[unknown]" and the source\'s own track list does not have (a hidden track of a Bandcamp download nobody has named yet): the credits without tracks (recorded, mixed, produced by …) are on them too, as before – a message says so and offers "Take them off"; then "Put them back". Nothing is assumed. Switched off: no message' },
     { id: 'S732', where: 'tracksByTitles (key), TEXT.parse (markedTitle)', note: 'Texts (3.279.0; collected item F-TITLEMARKS): a title of a track named in a text is compared without its accents – also when a letter is written in two signs (a "c" and a cedilla after it, as some pages write "El Pençe") or without its accent ("El Pence"). Until 3.278.0 the mark of two signs became a space ("pen c e") and the line "El Pençe (**)" above its players was not recognized. Switched off: as before' },
+    { id: 'S733', where: 'itreeFamilyParents, itreeClean (derived), itreePump (der), instsGroup', note: 'Instruments (3.283.0; collected item F-ITREEORPHAN; S170): the instrument family for the tracks ("on the release + instrument family on the tracks") also for instruments MusicBrainz gives no "type of" – 223 of 1,063 in November 2026, among them bass flute, alto flute, bass guitar, double bass, prepared piano: what the instrument is "derived from" (in the file of the instruments\' tree from 3.283.0 on, and in MusicBrainz\'s answer for one it does not have), else the instrument its name ends in ("bass flute" – flute; not "violoncello piccolo", "pipe and tabor"). Tenor saxophone, flute and bass flute are woodwind on the tracks – until 3.282.0 the plain "instrument". Switched off: only "type of", as before' },
+    { id: 'S734', where: 'placeWindow, geomOf (the windows on "resize": want, fitted)', note: 'Layout (3.283.0; collected item F-PANELGROW): a window of the script (the dashboard, the log, the rules, the text from cover art) that was fitted into a browser window made smaller goes back to the place and size it had before when the browser window grows again; until 3.282.0 a browser window made narrow and wide again left the dashboard at the narrow width. Moved or sized by hand in between: that place and size count. Switched off: as before' },
+    { id: 'S735', where: 'TEXT.parse (addCredit: dashCo, PERSON_CO), addCompanyEntry (coAsk), uncrHtml', note: 'Texts (3.283.0; collected item Z-NAMEDASHCOMPANY; S262, S707): "Mixed and Mastered by Frank Jacobsen – SFJ Productions" – the person before the dash has the roles; what follows and ends like a company (Productions, Studio, Mastering, Audio, Sound, Records, Recordings, Music, Media, GmbH, Ltd, Inc …) is their company: a studio by its name is the place of the role ("mixed at", as a company in brackets, S262); another one is held on Skip – "the company of Frank Jacobsen", with "Take anyway" at the entry and "＋ To the dashboard" among the lines left out. Until 3.282.0 one artist "Frank Jacobsen – SFJ Productions". Switched off: as before' },
+    { id: 'S736', where: 'findDedications (DED_MADE_FOR)', note: 'Dedications (3.283.0; collected item F-DEDSESSION; S107): "for X" in a sentence right after a word that names what was made – "This live recording session for Morphic Resonance 81 was an extended track …", "a mix for NTS", "our set for Boiler Room" – is no dedication: session, recording, performance, set, show, concert, gig, mix, mixtape, remix, edit, broadcast, podcast, episode, programme, residency, commission, soundtrack, score, jingle, demo, audition (German: Aufnahme, Mitschnitt, Konzert, Sendung, Auftritt). "This record is for Peter Kowald" and a line "For Peter Kowald" stay dedications. Switched off: a dedication is suggested as until 3.282.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -8424,6 +8430,8 @@
   // [Z-DED2] (3.71.0, S107) the words after "for" that begin no name ("for the …", "for you", "for promotion only" …); ([Z-DEDTITLEPHRASE]
   // 3.238.0, S586) in titles too
   const DED_FOR_STOP = /^(?:the|a|an|this|that|these|all|more|free|sale|promo\w*|promotion|radio|airplay|dj|djs|christmas|xmas|use|info|details|example|fun|life|ever|now|you|your|our|my|everyone|everybody|kids|children|beginners|today|tonight|only|review|reviewers|rental|internal|private|personal)\b/i;
+  // [F-DEDSESSION] (3.283.0, S736) the last word before "for" in a sentence that names what was made for someone: no dedication
+  const DED_MADE_FOR = /\b(?:sessions?|recordings?|performances?|sets?|shows?|concerts?|gigs?|mix(?:es|tapes?)?|remix(?:es)?|edits?|broadcasts?|podcasts?|episodes?|program(?:me)?s?|residenc(?:y|ies)|commissions?|soundtracks?|scores?|jingles?|demos?|auditions?|aufnahmen?|mitschnitt\w*|konzerte?|sendung(?:en)?|auftritte?)[ \t]*$/iu;
   /** [Z-DEDTITLEPHRASE] (3.238.0, S586) Words after "for" in a title that are no name: a stop word first, or an article or possessive after the first word. */
   const dedTitlePhrase = (x) => ruleOn('S586') && (DED_FOR_STOP.test(String(x).trim()) || /^\S+[ \t]+(?:the|a|an|our|my|your|his|her|its|their|this|that|these|those)\b/iu.test(String(x).trim()));
   function findDedications(text, { title = false, titleKind = 'tribute', phrases = true } = {}) {
@@ -8483,6 +8491,9 @@
         const sent = cut >= 0 ? head.slice(cut + 2) : head;
         const before = sent.toLowerCase();
         if (/\b(?:recorded|produced|commissioned|made|mixed|remixed|performed|played|mastered|engineered|edited|arranged|adapted|orchestrated|transcribed|compiled|curated|designed|photographed|filmed|broadcast|prepared|created|released|issued|licen[cs]ed|pressed|manufactured|distributed|printed|exclusive(?:ly)?|bonus|edition|version|thanks|thank you|thank|grateful|available|ready|aufgenommen|produziert|gemischt|danke|dank)\b/u.test(before)) continue;
+        // [F-DEDSESSION] (3.283.0, S736) "This live recording session for Morphic Resonance 81 …": what was played or made for a
+        // programme, a label, a series – the word before "for" names it (session, recording, set, mix, show …) –, no dedication
+        if (ruleOn('S736') && DED_MADE_FOR.test(before)) continue;
         const count = (re2) => (before.match(re2) || []).length;
         if (count(/[“„]/g) > count(/”/g) || count(/"/g) % 2 === 1) continue; // (inside a quote: a title)
         const prev = /(\S+)[ \t]+$/u.exec(sent);
@@ -8898,6 +8909,8 @@
     return named ? head : t;
   }
   // a company that is a studio: "(StudioMASS)", "(Abbey Road Studios)", "(Sterling Sound)" – the place of a studio's role
+  // [Z-NAMEDASHCOMPANY] (3.283.0, S735) a name that ends like a company (after "Name – ")
+  const PERSON_CO = /\b(?:productions?|studios?|mastering|audio|sound|recordings?|records|music|labs?|media|entertainment|tonstudio|gmbh|ltd\.?|inc\.?|llc)\s*$/i;
   const AFFIL_STUDIO = /\b(?:[Ss]tudios?|STUDIOS?|[Mm]astering|MASTERING|[Ss]ound|SOUND|[Aa]udio|AUDIO|[Ll]abs?|[Rr]ecordings?|[Tt]onstudio)\b|\p{Ll}\p{Lu}/u;
 
   /**
@@ -11916,6 +11929,16 @@
     const at = (P) => ({ line: P.line0, part: P.part0, pi: P.pi0, n: P.n0 });
 
     const addCredit = (P, name0, role0, scope, extra00 = {}) => {
+      // [Z-NAMEDASHCOMPANY] (3.283.0, S735) "Mixed and Mastered by Frank Jacobsen – SFJ Productions": the person before the dash, the
+      // company after it is theirs (a name that ends like a company: Productions, Studio, Mastering, Records …) – see below
+      let dashCo = '';
+      if (ruleOn('S735')) {
+        const mm = String(name0 || '').match(/^(.{3,60}?)\s+[–—-]\s+(\p{Lu}.{1,60})$/u);
+        if (mm && PERSON_CO.test(mm[2].trim()) && !PERSON_CO.test(mm[1].trim()) && looksLikeName(clean(mm[1]))) {
+          name0 = mm[1].trim();
+          dashCo = clean(mm[2]);
+        }
+      }
       // [Z-TMSIGN] (3.248.0, S631) "Jonás®": the name without the sign of a trade mark (searched so), credited as written
       const tm = ruleOn('S631') && /[®™]/.test(String(name0 || '')) ? String(name0).replace(/\s*[®™]\s*/g, ' ').replace(/\s+/g, ' ').trim() : '';
       // [Z-PREPNAME] (3.254.0, S664) the word for "by" of another language left before the name ("Cover von Kim Kroll", "Notas por …", "Foto av …")
@@ -11984,6 +12007,15 @@
         const verb = /^(?:master)/.test(b) ? 'Mastered' : /^(?:mix)/.test(b) ? 'Mixed' : /^(?:record)/.test(b) ? 'Recorded' : /^(?:engineer)/.test(b) ? 'Engineered' : '';
         if (verb && isCompanyRole(P, `${verb} At`) && !P.companies.some((x) => norm(x.who.name) === norm(affil) && x.role === `${verb} At`)) {
           P.companies.push({ who: who(P, affil), role: `${verb} At`, catno: '', tracks: scope ? tracksOf(P, scope) : null, ...at(P), affilOf: name });
+        }
+      }
+      // [Z-NAMEDASHCOMPANY] (3.283.0, S735) the company after the dash: a studio by its name the place of the role, as S262; another
+      // company (… Productions) the same place held on Skip – "the company of X", to be taken by hand
+      if (dashCo && !P.isCompanyRoleKnown(p.raw)) {
+        const b = String(p.base || p.raw).toLowerCase();
+        const verb = /^(?:master)/.test(b) ? 'Mastered' : /^(?:mix)/.test(b) ? 'Mixed' : /^(?:record)/.test(b) ? 'Recorded' : /^(?:engineer)/.test(b) ? 'Engineered' : '';
+        if (verb && isCompanyRole(P, `${verb} At`) && !P.companies.some((x) => norm(x.who.name) === norm(dashCo) && x.role === `${verb} At`)) {
+          P.companies.push({ who: who(P, dashCo), role: `${verb} At`, catno: '', tracks: scope ? tracksOf(P, scope) : null, ...at(P), affilOf: name, ...(AFFIL_STUDIO.test(dashCo) ? {} : { personCo: clean(name) }) });
         }
       }
       // [Z-RAD] (3.81.0, S121, T066) a broadcaster that recorded it ("recorded by Norwegian State radio"): a label – recording, and
@@ -21276,7 +21308,7 @@
       // [3.21.3] a name without an id: the web profiles found next to it (T032)
       if (!who.id && (who.links || []).length) g.links = uniq([...g.links, ...who.links]);
       const same = g.roles.find((r) => norm(r.role) === norm(c.role));
-      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
+      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.personCo ? { personCo: c.personCo } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
         ...(c.date ? { date: c.date } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.concert ? { concert: c.concert } : {}), ...(c.eventName ? { eventName: c.eventName } : {}),
         ...(c.partScope ? { partScope: c.partScope } : {}), refs: [] }); // ([Z-EXCEPTC] 3.125.0: the year of a commission; [Z-PARTSCOPE] 3.197.0)
@@ -23433,6 +23465,9 @@
   const ITREE_MAX_AGE = 7 * 24 * 3600 * 1000;
   const ITREE_LIVE_AGE = 30 * 24 * 3600 * 1000;
   const ITREE_SUBTYPE = '40b2bd3f-1457-3ceb-810d-57f87f0f74f0';
+  const ITREE_DERIVED = 'deaf1d50-e624-3069-91bd-88e51cafd605'; // [F-ITREEORPHAN] (3.283.0, S733) MusicBrainz's "derivation" ("derived from")
+  // (names that end in another instrument's name without being a kind of it)
+  const ITREE_NAME_NOT = new Set(['violoncello piccolo', 'pipe and tabor']);
   // tree: the file ({ dump, up, down, name: Maps by gid, changes }); live: what MusicBrainz said ({ gid: { at, up, down, names } });
   // version: counts each change (the caches of the chains and the questions go with it)
   const ITREE = { tree: null, loading: null, failed: false, err: '', live: null, asking: new Set(), version: 0, timer: null,
@@ -29127,7 +29162,9 @@
     else if (it.kind === 'rmx') el = sec && sec.querySelector('[data-el=rmx]');
     else if (it.kind === 'dsup') el = sec && (sec.querySelector('[data-el=dsup] .dci-dsup-ask, [data-el=dsup] [data-dsup=update]') || sec.querySelector('[data-el=dsup] .dci-dsup-h')); // ([Z-DSUPASK] 3.188.0: the question itself)
     else if (it.kind === 'plays') el = ov.querySelector(`[data-el=plays] [data-plays="${it.q.id}"]`);
-    else if (it.kind === 'dgl') el = ov.querySelector('[data-el=dglineup] .dci-festival-offers');
+    // ([3.283.0] the buttons of the question are a list since 3.220.0 (S468, .dci-dgl-opts): with the old class alone the question was counted as
+    // open but never jumped to)
+    else if (it.kind === 'dgl') el = ov.querySelector('[data-el=dglineup] .dci-festival-offers, [data-el=dglineup] .dci-dgl-opts');
     else if (it.kind === 'rmd') el = ov.querySelector('[data-el=rmdask] .dci-festival-offers');
     else if (it.kind === 'livecom') el = ov.querySelector('.dci-livecom-may'); // [Z-LIVEMAY] (3.184.0)
     else if (it.kind === 'arr') el = [...ov.querySelectorAll(`tr[data-work="${it.i}"] [data-act=arr-ok]`)].find((b) => String(b.dataset.n) === String(it.n));
@@ -37734,6 +37771,16 @@
           continue;
         }
         edHold(row, r.fromPkg);
+      }
+      // [Z-NAMEDASHCOMPANY] (3.283.0, S735) the company of a person ("… by Frank Jacobsen – SFJ Productions"), no studio by its name:
+      // held on Skip with "Take anyway", its line among those left out with "＋ To the dashboard"
+      if (ruleOn('S735') && r.personCo && row.level !== 'skip') {
+        Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: r.personCo, coAsk: r.personCo });
+        rel.ignored = rel.ignored || [];
+        const text = `${g.name} – ${r.role}`;
+        let x = rel.ignored.find((y) => y.why === 'personCompany' && y.text === text);
+        if (!x) rel.ignored.push(x = { text, why: 'personCompany' });
+        x.rows = uniq([...(x.rows || []), String(row.id)]);
       }
       // A company for some tracks only (a text: "Published by X (1, 3)"), otherwise for all of them
       const some = r.tracks && !r.tracks.all && (r.tracks.indexes || []).length;
@@ -53831,9 +53878,17 @@
       if (!down.has(a)) down.set(a, []);
       down.get(a).push(b);
     }
+    // [F-ITREEORPHAN] (3.283.0, S733) "derived from" (the file has it from 3.283.0 on): the instrument → those it is derived from
+    const up2 = new Map();
+    for (const pr of Array.isArray(d.derived) ? d.derived : []) {
+      if (!Array.isArray(pr) || !inst[pr[0]] || !inst[pr[1]] || pr[0] === pr[1]) continue;
+      const [a, b] = [inst[pr[0]][0], inst[pr[1]][0]];
+      if (!up2.has(b)) up2.set(b, []);
+      up2.get(b).push(a);
+    }
     const changes = (Array.isArray(d.changes) ? d.changes : []).filter((c) => c && typeof c === 'object').slice(0, 12).map((c) => ({
       dump: String(c.dump || ''), ...Object.fromEntries(['added', 'removed', 'moved', 'renamed'].map((k) => [k, (Array.isArray(c[k]) ? c[k] : []).map(String).slice(0, 200)])) }));
-    return { dump: String(d.dump || ''), generated: String(d.generated || ''), up, down, name, changes, raw: d };
+    return { dump: String(d.dump || ''), generated: String(d.generated || ''), up, down, up2, name, changes, raw: d };
   }
   /** The workflow's file: the copy of this browser (a week), else loaded – once; a change asks again what waits for it. */
   function itreeLoad() {
@@ -53900,10 +53955,13 @@
     const { gid, up } = ITREE.queue.shift();
     mbWsIdle(`instrument/${gid}?inc=instrument-rels`).then((j) => {
       const rels = ((j && j.relations) || []).filter((r) => r.instrument && r.instrument.id && (r['type-id'] === ITREE_SUBTYPE || norm(r.type || '') === 'subtype'));
+      // ([F-ITREEORPHAN] 3.283.0, S733) "derived from": this instrument derived from the other when it is entity1 (backward)
+      const der = ((j && j.relations) || []).filter((r) => r.instrument && r.instrument.id && r.direction === 'backward' && (r['type-id'] === ITREE_DERIVED || norm(r.type || '') === 'derivation'))
+        .map((r) => r.instrument.id);
       const names = Object.fromEntries(rels.map((r) => [r.instrument.id, String(r.instrument.name || '')]));
       // ("subtype": the instrument of entity0 has the other as a kind of it – this one "type of" the other when it is entity1, backward)
       const entry = { at: Date.now(), name: String((j && j.name) || ''), names,
-        up: rels.filter((r) => r.direction === 'backward').map((r) => r.instrument.id), down: rels.filter((r) => r.direction !== 'backward').map((r) => r.instrument.id) };
+        up: rels.filter((r) => r.direction === 'backward').map((r) => r.instrument.id), down: rels.filter((r) => r.direction !== 'backward').map((r) => r.instrument.id), der };
       itreeLive().set(gid, entry);
       // ((review) written once the answers stop coming (not the whole map after each)
       clearTimeout(ITREE.saveTimer);
@@ -53931,8 +53989,29 @@
   // ((review) the file for the instruments it has, MusicBrainz's answer for the others
   const itreeParents = (gid) => (ITREE.tree && ITREE.tree.name.has(gid) ? ITREE.tree.up.get(gid) || [] : (itreeLive().get(gid) || {}).up || []);
   const itreeKids = (gid) => (ITREE.tree && ITREE.tree.name.has(gid) ? ITREE.tree.down.get(gid) || [] : (itreeLive().get(gid) || {}).down || []);
+  /**
+   * [F-ITREEORPHAN] (3.283.0, S733) What an instrument belongs to when its family is looked for: what it is a "type of"; MusicBrainz says
+   * none (223 of 1,063 instruments in November 2026 – bass flute, bass guitar, double bass …): what it is "derived from"; none either:
+   * the instrument its name ends in ("bass flute" – flute, "prepared piano" – piano; not ITREE_NAME_NOT).
+   */
+  function itreeFamilyParents(gid) {
+    const sub = itreeParents(gid);
+    if (sub.length || !ruleOn('S733')) return sub;
+    const t = ITREE.tree;
+    const der = t && t.name.has(gid) ? (t.up2 && t.up2.get(gid)) || [] : (itreeLive().get(gid) || {}).der || [];
+    if (der.length) return der;
+    const name = norm((t && t.name.get(gid)) || (itreeLive().get(gid) || {}).name || '');
+    if (!t || !name || ITREE_NAME_NOT.has(name)) return [];
+    if (!t.byName) t.byName = new Map([...t.name].map(([g, n]) => [norm(n), g]));
+    const w = name.split(' ');
+    for (let i = 1; i < w.length; i++) {
+      const g = t.byName.get(w.slice(i).join(' '));
+      if (g && g !== gid) return [g];
+    }
+    return [];
+  }
   /** The instruments an instrument is a kind of, nearest first (each once, itself not) – asking for what is not known yet. */
-  function itreeAncestors(gid) {
+  function itreeAncestors(gid, parentsOf = itreeParents) {
     const out = [];
     let level = [gid];
     const seen = new Set([gid]);
@@ -53940,7 +54019,7 @@
       level.forEach((g) => itreeNeed(g));
       const next = [];
       for (const g of level) {
-        for (const p of itreeParents(g)) {
+        for (const p of parentsOf(g)) {
           if (seen.has(p)) continue;
           seen.add(p);
           out.push(p);
@@ -54552,7 +54631,8 @@
       const first = findChildAttr(root.id, r.primaryText);
       if (!first) return [];
       const out = [first];
-      if (first.gid) out.push(...itreeAncestors(first.gid).map((g) => attrByGid(g)).filter(Boolean));
+      // ([F-ITREEORPHAN] 3.283.0, S733: an instrument without a "type of" by what it is derived from, else by its name)
+      if (first.gid) out.push(...itreeAncestors(first.gid, itreeFamilyParents).map((g) => attrByGid(g)).filter(Boolean));
       let x = first.parent_id ? idx().atById.get(first.parent_id) : null;
       for (let k = 0; x && x.id !== root.id && k < 30; k++) {
         out.push(x);
@@ -54917,6 +54997,8 @@
     const many = S.rows.filter((r) => uncrPending(r) && !r.entrySkip && !r.edAsk).length > off.length;
     // ([Z-VINYLONLY] 3.161.0, S293) held because only an edition's text names it
     const pkg = off.every((r) => r.pkgAsk) ? off[0].pkgAsk : '';
+    // [Z-NAMEDASHCOMPANY] (3.283.0, S735) held because it is the company of a person, named after their name
+    const co = off.every((r) => r.coAsk) ? off[0].coAsk : '';
     // [Z-BCEDITION] (3.187.0, S320) held because only a description names it; all such of the import with one click
     const promo = off.every((r) => r.promoAsk) ? off[0].promoAsk : '';
     // [Z-BCWHAT] (3.194.0, S349) held because two texts give the person's instruments differently
@@ -54925,7 +55007,7 @@
     const scope = !promo && !confl && off.every((r) => r.scopeAsk) ? off[0].scopeAsk : '';
     const promoAll = promo && S.rows.filter((r) => uncrPending(r) && r.promoAsk && !r.entrySkip).length > 1;
     const short = (x) => (x.length > 90 ? `${x.slice(0, 88)}…` : x);
-    return `<div class="dci-note dci-uncr${pkg ? ' dci-uncr-pkg' : ''}" data-el="uncr"${pkg ? ' data-pkg="1"' : ''}${promo ? ' data-promo="1"' : ''}><span${promo ? ` title="${esc(promo)}"` : ''}>${esc(promo ? tr('promo.ask', { line: short(promo.replace(/^[-–•*]\s+/, '')) }) : confl ? tr('conflict.ask', { list: confl }) : scope ? tr('partScope.ask', { text: scope }) : pkg ? tr('pkg.ask', { name: pkg }) : tr(all ? 'uncr.all' : 'uncr.some', { src: sourceLabel(entrySource(a)) }))}</span>${promoAll
+    return `<div class="dci-note dci-uncr${pkg ? ' dci-uncr-pkg' : ''}" data-el="uncr"${pkg ? ' data-pkg="1"' : ''}${promo ? ' data-promo="1"' : ''}><span${promo ? ` title="${esc(promo)}"` : ''}>${esc(promo ? tr('promo.ask', { line: short(promo.replace(/^[-–•*]\s+/, '')) }) : confl ? tr('conflict.ask', { list: confl }) : scope ? tr('partScope.ask', { text: scope }) : co ? tr('personCo.ask', { name: co }) : pkg ? tr('pkg.ask', { name: pkg }) : tr(all ? 'uncr.all' : 'uncr.some', { src: sourceLabel(entrySource(a)) }))}</span>${promoAll
       ? ` <button type="button" class="dci-textbtn" data-act="promo-all" title="${esc(tr('promo.takeAllTitle'))}">${esc(tr('promo.takeAll'))}</button>` : ''}${all
       ? ` <button type="button" class="dci-small" data-act="uncr-take" data-rows="${esc(off.map((r) => r.id).join(','))}">${esc(tr('uncr.take'))}</button>` : per}${many
       ? ` <button type="button" class="dci-textbtn" data-act="uncr-all" title="${esc(tr('uncr.allTitle'))}">${esc(tr('uncr.takeAll'))}</button>` : ''}</div>`;
@@ -68986,7 +69068,25 @@
     }
   }
 
-  window.addEventListener('resize', () => movable.forEach((m) => clampWindow(m.win)));
+  // [F-PANELGROW] (3.283.0, S734) a window fitted into a page made smaller goes back to the place and size it had when the page
+  // grows again – until 3.282.0 a page made narrow and wide again left the dashboard at the narrow width (fitted in, never back).
+  // The place and size it "wants" are those before the page changed; moved or sized by hand since: those.
+  window.addEventListener('resize', () => {
+    movable.forEach((m) => {
+      const win = m.win;
+      const free = win.isConnected && win.getBoundingClientRect().width && !win.closest('.dci-inline') && !win.classList.contains('dci-log-docked') && !win.classList.contains('dci-rules-docked');
+      if (!free || !ruleOn('S734')) { m.want = null; clampWindow(win); return; }
+      // (what the window was given, not what the page lets it have right now: its "max-width: 100%" has narrowed it already)
+      const r = geomOf(win);
+      const px = (v, d) => (/^-?[\d.]+px$/.test(v || '') ? parseFloat(v) : d);
+      const given = () => ({ x: px(win.style.left, r.x), y: px(win.style.top, r.y), w: px(win.style.width, r.w), h: px(win.style.height, r.h) });
+      const g = given();
+      const same = (a, b) => a && b && ['x', 'y', 'w', 'h'].every((k) => Math.abs(a[k] - b[k]) <= 1);
+      if (!m.want || !same(g, m.fitted)) m.want = g;
+      placeWindow(win, m.want, true);
+      m.fitted = given();
+    });
+  });
   // [Z-SB2] (3.41.10) a scroll bar of the page that comes or goes (its content wider or longer than the window) narrows the room too:
   // the windows are moved into view again then (no "resize" for it)
   {

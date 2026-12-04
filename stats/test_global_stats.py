@@ -134,9 +134,11 @@ def build_core(path, cut=None, instruments=None, extra_ii=(), no_subtype=False):
             copy_line(5, 'g-flu', 'flute', 1, 0, 'x', '', '')]),
         ('iso_3166_1', [copy_line(1, 'US'), copy_line(3, 'DE')]),
         ('l_instrument_instrument', [copy_line(1, 51, 2, 3, 0, 'x', 0, '', ''), copy_line(2, 51, 2, 4, 0, 'x', 0, '', ''),
-                                     copy_line(3, 51, 1, 2, 0, 'x', 0, '', ''), copy_line(4, 52, 5, 2, 0, 'x', 0, '', ''), *extra_ii]),
+                                     copy_line(3, 51, 1, 2, 0, 'x', 0, '', ''), copy_line(4, 52, 5, 2, 0, 'x', 0, '', ''),
+                                     # ([3.283.0, F-ITREEORPHAN] link 53, type 737 "derivation": flute derived from woodwind – made up, for the key `derived`)
+                                     copy_line(5, 53, 1, 5, 0, 'x', 0, '', ''), *extra_ii]),
         ('language', [copy_line(120, 'eng', 'eng', 'en', 'English', 2, 'eng')]),
-        ('link', [copy_line(50, 1, N), copy_line(51, 737 if no_subtype else 736, N), copy_line(52, 738, N)]),
+        ('link', [copy_line(50, 1, N), copy_line(51, 737 if no_subtype else 736, N), copy_line(52, 738, N), copy_line(53, 737, N)]),
         ('link_attribute_type', [copy_line(3, N, 3, 0, 'g', 'vocal'), copy_line(4, 3, 3, 0, 'g', 'lead vocals'), copy_line(14, N, 14, 0, 'g', 'instrument'), copy_line(229, 14, 14, 0, 'g', 'guitar')]),
         ('medium', [copy_line(1, 701, 1, N), copy_line(2, 701, 2, N), copy_line(3, 702, 1, N), copy_line(4, 999, 1, N)]),
         ('recording', [copy_line(801, 'g', 'a', 1, 200000), copy_line(802, 'g', 'b', 1, 100000), copy_line(803, 'g', 'c', 1, N), copy_line(999, 'g', 'd', 1, 5)]),
@@ -282,6 +284,7 @@ def main():
                                            'by_level': {'recording': {'mean': 1.5, 'median': 1.5}, 'release': {'mean': 0.5, 'median': 0.5}}}),
         ('facts per release', fx['release_rec_rels'], [[701, 2], [702, 1]]),
         # [3.107.0, Z-ITREE] (names sorted: flute, saxophone, soprano saxophone, tenor saxophone, woodwind; "related to" left out)
+        ('instruments: derived from', t1.get('derived'), [[4, 0]]),
         ('instruments', [t1['format'], t1['instruments'], t1['subtype'], t1['changes']],
          ['mb-vibecode-instrument-tree', [['g-flu', 'flute'], ['g-sax', 'saxophone'], ['g-sop', 'soprano saxophone'], ['g-ten', 'tenor saxophone'],
                                           ['g-wood', 'woodwind']], [[1, 2], [1, 3], [4, 1]], []]),

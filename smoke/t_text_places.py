@@ -1911,6 +1911,70 @@ Anna Neu – Klavier"""
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_personco3283():
+    """Credits Importer 3.283.0 (collected item Z-NAMEDASHCOMPANY; rule S735): a pasted text
+    "Mixed and Mastered by Frank Jacobsen – SFJ Productions" / "Recorded by Ann Lee - Blue Room Studio".
+    A) Frank Jacobsen has the mix (recordings) and the mastering (release); "SFJ Productions" is his company: its rows "Mixed At" and
+       "Mastered At" are held on Skip, listed as left out ("the company of the person named before it"), the entry asks "The company of
+       Frank Jacobsen – …" with "Take anyway". Ann Lee recorded; "Blue Room Studio" (a studio by its name) is where it was recorded.
+    B) "Take anyway": the rows of SFJ Productions are taken (no longer on Skip).
+    C) S735 off: no entry "Frank Jacobsen" of its own with both roles and a company held (as until 3.282.0)."""
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    TEXT = "Mixed and Mastered by Frank Jacobsen – SFJ Productions\nRecorded by Ann Lee - Blue Room Studio"
+    ROWS = """window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.raw, (r.types || []).join('/'), r.level])"""
+    results = []
+
+    def page(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            rows = pg.evaluate(ROWS)
+            ign = pg.evaluate("((window.__S.release || {}).ignored || []).map(x => [x.text, x.why])")
+            ask = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'SFJ Productions');
+              const u = g && g.querySelector('[data-el=uncr]'); return u ? [u.querySelector('span').textContent.trim(), !!u.querySelector('[data-act=uncr-take]')] : null; })()""")
+            print('A)', rows, ign, ask, errs)
+            of = lambda n: sorted([r[1], r[3]] for r in rows if r[0] == n)  # noqa: E731
+            results.append(of('Frank Jacobsen') == [['Mastered By', 'release'], ['Mixed By', 'recording']]
+                           and of('SFJ Productions') == [['Mastered At', 'skip'], ['Mixed At', 'skip']]
+                           and sorted(ign) == [['SFJ Productions – Mastered At', 'personCompany'], ['SFJ Productions – Mixed At', 'personCompany']]
+                           and bool(ask) and ask[0].startswith('The company of Frank Jacobsen') and ask[1]
+                           and [r[1] for r in rows if r[0] == 'Ann Lee'] == ['Recorded By'] and [[r[2], r[3] != 'skip'] for r in rows if r[0] == 'Blue Room Studio'] == [['recorded at', True]]
+                           and not errs)
+            pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'SFJ Productions');
+              g.querySelector('[data-act=uncr-take]').click(); })()""")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            rows2 = pg.evaluate(ROWS)
+            print('B)', [r for r in rows2 if r[0] == 'SFJ Productions'], errs)
+            results.append([r[3] != 'skip' for r in rows2 if r[0] == 'SFJ Productions'] == [True, True] and not errs)
+            b.close()
+            b, pg, errs = page(p, ['S735'])
+            rows3 = pg.evaluate(ROWS)
+            print('C)', rows3, errs)
+            results.append(not any(r[0] == 'Frank Jacobsen' for r in rows3) and not any(r[0] == 'SFJ Productions' and r[3] == 'skip' for r in rows3) and not errs)
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_concert3132r():
     """Credits Importer 3.132.0 (review of Z-CONCERTHINT): a concert after a story's sentence in one line is the concert's ("The band first met in
     2010. Concert at Jazzclub Unterfahrt, Munich."); a story with a verb of a recording stays a story ("After the two first met at a concert at the

@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.282.0 | – |
+| 2026-12-04 | 3.275.0 – 3.283.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.283.0
+
+- **The instrument family, also for instruments that are a "type of" nothing** (collected item F-ITREEORPHAN; rule S733). "⑃ on the release + instrument family on the tracks" for tenor saxophone, flute and bass flute gave "instruments": MusicBrainz says of the bass flute only that it is "derived from" the flute (223 of 1,063 instruments had no "type of" in November 2026). The family is looked for in three steps now: "type of"; none – "derived from"; none either – the instrument the name ends in ("bass flute" – flute, "prepared piano" – piano). The file of the instruments' tree (the workflow "Global statistics") carries "derived from" from its next run on; until then, and for an instrument the file does not know, the name decides or MusicBrainz is asked.
+- **A window grows back with the browser window** (F-PANELGROW; S734). A browser window made narrow and wide again left the dashboard at the narrow width. A window of the script that was fitted into a smaller browser window goes back to the place and size it had before; moved or sized by hand in between, that counts.
+- **"Mixed and Mastered by Frank Jacobsen – SFJ Productions"** (Z-NAMEDASHCOMPANY; S735). Until 3.282.0 one name "Frank Jacobsen – SFJ Productions". Now Frank Jacobsen has the mix and the mastering; what follows the dash and ends like a company (Productions, Studio, Mastering, Audio, Sound, Recordings, Records, Music, Labs, Media, GmbH, Ltd …) is his company – no relationship of its own: its rows ("Mixed At", "Mastered At") are held on Skip, the entry asks "The company of Frank Jacobsen – …" with "Take anyway", and the line is listed among those left out. A studio by its name ("Ann Lee - Blue Room Studio") is the place where it was recorded, as with "Name (Studio)".
+- **"… session for X" is no dedication** (F-DEDSESSION; S736). "This Live recording session for Morphic Resonance 81 was an extended track …" was suggested as "dedicated to Morphic Resonance". "for X" right after a word that names what was made – session, recording, performance, set, show, concert, gig, mix, mixtape, remix, edit, broadcast, podcast, episode, programme, residency, commission, soundtrack, score, jingle, demo, audition – is no dedication. "This record is for Peter Kowald" stays one.
+- **Fixed: "next" did not jump to "Who plays on which tracks?"** The question (Discogs's lineup beside credits of tracks) was counted among the open questions in the footer but never jumped to: its buttons are a list since 3.220.0, the jump still looked for the old row of buttons.
 
 ### Import 3.282.0
 

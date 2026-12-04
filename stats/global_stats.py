@@ -524,6 +524,9 @@ TOP = 40
 # [3.107.0, Z-ITREE] MusicBrainz's link type "subtype" between instruments: entity0 has entity1 as a subtype ("soprano saxophone" is a
 # "type of" "saxophone"); the file the script reads (the data branch), and how many weeks of changes it keeps
 SUBTYPE_LT = 736
+# [3.283.0, F-ITREEORPHAN] "derivation": entity0 has entity1 as a derived instrument ("bass flute" is "derived from" flute) – for the
+# instruments MusicBrainz gives no "type of"
+DERIVED_LT = 737
 ITREE_FORMAT = 'mb-vibecode-instrument-tree'
 ITREE_NAME = 'mb-vibecode-credits-importer-instruments.json'
 ITREE_CHANGES = 12
@@ -671,8 +674,12 @@ class Core:
         at = {g: k for k, (g, _n) in enumerate(names)}
         pairs = sorted({(at[self.instr[e0][0]], at[self.instr[e1][0]]) for lk, e0, e1 in self.ii
                         if self.link_type.get(lk) == SUBTYPE_LT and e0 in self.instr and e1 in self.instr and e0 != e1})
+        # [3.283.0, F-ITREEORPHAN] the "derived from" relationships beside them (`derived`: [origin, derived instrument]); a script before
+        # 3.283.0 does not read the key
+        derived = sorted({(at[self.instr[e0][0]], at[self.instr[e1][0]]) for lk, e0, e1 in self.ii
+                          if self.link_type.get(lk) == DERIVED_LT and e0 in self.instr and e1 in self.instr and e0 != e1})
         out = {'format': ITREE_FORMAT, 'version': 1, 'dump': dump, 'generated': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
-               'instruments': [[g, n] for g, n in names], 'subtype': [list(x) for x in pairs], 'changes': []}
+               'instruments': [[g, n] for g, n in names], 'subtype': [list(x) for x in pairs], 'derived': [list(x) for x in derived], 'changes': []}
         changes = []
         if isinstance(old, dict) and old.get('format') == ITREE_FORMAT and isinstance(old.get('instruments'), list):
             changes = [c for c in (old.get('changes') or []) if isinstance(c, dict)]
@@ -863,7 +870,7 @@ def main():
                 json.dump(tree, fh, ensure_ascii=False, separators=(',', ':'))
                 fh.write('\n')
             os.replace(a.instruments + '.tmp', a.instruments)
-            print(f'instruments: {len(tree["instruments"])}, type of: {len(tree["subtype"])}, changes: {len(tree["changes"])}', file=sys.stderr)
+            print(f'instruments: {len(tree["instruments"])}, type of: {len(tree["subtype"])}, derived from: {len(tree.get("derived") or [])}, changes: {len(tree["changes"])}', file=sys.stderr)
     else:
         if a.input:
             with opener(a.input, 'rb') as fh:
