@@ -1566,9 +1566,10 @@ console.log(JSON.stringify(cases.map(([t, o]) => m.findDedications(t, o).map((d)
     o = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js')], capture_output=True, text=True)
     res = json.loads(o.stdout) if o.returncode == 0 else o.stderr[-300:]
     print(res)
-    D, T = 'dedicated', 'tribute'
-    want = [[[D, 'Cecil Taylor', True, False], [D, 'Ireland', True, True]], [], [], [], [], [[D, 'Ireland', True, False]], [], [], [],
-            [[D, 'Peter Kowald', True, False]], [], [[D, 'Peter Kowald', True, True]], [[D, 'Cecil Taylor', True, False]], [],
+    # ([3.276.0] S721: "composed for …", "… komponiert" – the kind "composed")
+    D, T, C = 'dedicated', 'tribute', 'composed'
+    want = [[[D, 'Cecil Taylor', True, False], [C, 'Ireland', True, True]], [], [], [], [], [[D, 'Ireland', True, False]], [], [], [],
+            [[D, 'Peter Kowald', True, False]], [], [[C, 'Peter Kowald', True, True]], [[D, 'Cecil Taylor', True, False]], [],
             [[T, 'Cecil Taylor', False, False]], [], [[D, 'Peter Kowald', True, False]], [[D, 'Peter Kowald', True, False], [D, 'Fred Anderson', True, False]]]
     results = [res == want]
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)

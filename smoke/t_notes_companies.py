@@ -1,6 +1,8 @@
 """Discogs notes: places, ℗ / © and publishers named in the notes (Credits Importer 3.31.1: the tests of this topic as cases, collected item 103).
 
 Cases: discnotes, pcline, publishers, personpub, placesearch, facets (3.36.7), notescredits (3.37.0), linkedsugg (3.37.1), festival (3.37.8), pcperson (3.37.10) – each the former smoke/t_<case>.py, unchanged, [3.74.0] dedbox; `python3 t_notes_companies.py <case> …` runs only those."""
+import json
+import os
 import harness as H  # noqa: F401 – used by the cases
 H.NO_ANIM = True  # [3.77.0] (Z-FLK) reading and mapping: no transitions or animations to wait for
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
@@ -1154,11 +1156,12 @@ def case_dedbox():
     entries "Peter Kowald", Ireland a country (a single word after "for": no track named).
     A) The entries, the box and the works matrix each in a narrow frame, the box between them; in it "dedicated to Cecil Taylor"
        (on the release group, added by itself); a suggestion "In memory of Peter Kowald" with both entries as buttons (the second
-       "(German painter)"); a suggestion "for Ireland" ("the work of which track?"); "Create …" only at "In memory of Nobody Known"
+       "(German painter)"); a suggestion "written for Ireland" ([3.276.0] S721: "composed for" – "the work of which track?"); "Create …" only at "In memory of Nobody Known"
        (MusicBrainz has none of the name: 3.124.0, Z-INMEM – until 3.123.0 nowhere in the box). C2) (3.128.0, Z-DEDBACK) a suggestion left
        out listed below the box with "↺ back", which brings it back.
     B) "Peter Kowald (German painter)": his row "dedicated to" on the release group, listed in the box, the suggestion gone.
-    C) "for Ireland": the work of track 2 chosen, the MBID of the area pasted, "Add": a row of the area on the work of track 2.
+    C) "written for Ireland": the work of track 2 chosen, the MBID of the area pasted, "Add": a row of the area on the work of track 2
+       ([3.276.0] an area: a dedication – "composed for" is MusicBrainz's of an artist).
     D) "＋ Dedication | Tribute" – the half "Tribute": a form; the link of Bass Man: his row "tribute to" on the release group.
        "Tribute" with the area: "MusicBrainz has no “tribute to” from area to a release group".
     E) ⚙ Settings → Appearance "Show the box …" off: the box gone (on: back). Rule S109 off: no box, no suggestions.
@@ -1218,7 +1221,7 @@ def case_dedbox():
             results.append(a and any(x.startswith('dedicated to Cecil Taylor on the release group') for x in a['list'])
                            and ['“In memory of Peter Kowald”', 'several entries of exactly that name in MusicBrainz – which one? (from the Discogs notes)',
                                 ['Peter Kowald', 'Peter Kowald (German painter)']] in a['sugg']
-                           and any(x[0] == '“for Ireland”' and x[1].startswith('the work of which track?') and not x[2] for x in a['sugg']) and a['create'] == ['“In memory of Nobody Known”']
+                           and any(x[0] == '“written for Ireland”' and x[1].startswith('the work of which track?') and not x[2] for x in a['sugg']) and a['create'] == ['“In memory of Nobody Known”']
                            and all(x and x[0] == '1px' and x[1] == 'solid' for x in fr) and fr[0][2] < fr[1][2] < fr[2][2])
             # (review) what is typed stays when the kind is switched
             k1 = pg.evaluate("[...document.querySelectorAll('[data-el=dedbox] .dci-dedsugg')].find(x => /Ireland/.test(x.textContent)).dataset.key")
@@ -1616,8 +1619,13 @@ def case_plt389():
         with sync_playwright() as p:
             H.ENTRIES_VIEW = 'legacy'
             b = p.chromium.launch(args=H.LAUNCH_ARGS)
-            ctx = H.new_context(b)
-            pg, errs = H.open_mb_edit(ctx, companion=False)
+            # ([3.276.0] S720 off: a company only as an artist, as until 3.275.0 – with it on: case_plated3276)
+            H.RULES_OFF = ['S720']
+            try:
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+            finally:
+                H.RULES_OFF = []
             pg.on('dialog', lambda d: d.accept())
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
@@ -1635,6 +1643,178 @@ def case_plt389():
                 results.append(pete is None and any('Pete Plater' in x and 'vinyl plating' in x for x in ign))
             results.append(not errs)
             b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_plated3276():
+    """Credits Importer 3.276.0 (proposal F-PLATEDAT of review run 4; rule S720; C046, C070): MusicBrainz has "plated at" (a place) and
+    "plated in" (an area). Discogs: "Plated By – Plate Co" (a place of MusicBrainz), "Plated By – Nix Plating" (nothing of that name),
+    "Plated By – Pete Plater" (a person).
+    A) A 12" vinyl: Plate Co "plated at" on the release, linked to MusicBrainz's place, without a task; Nix Plating a place "plated at" not
+       found – not left out (until 3.275.0: Skip, "only to an artist"); Pete Plater miscellaneous support "vinyl plating" as before.
+    B) A CD: all three left out (vinyl plating – this release: CD).
+    C) The roles: "Plated At" → a place "plated at", "Plated In" → an area "plated in" (C070); S720 off: "Plated By" only an artist."""
+    import subprocess
+    orig = H.discogs_release
+
+    def rel():
+        d = orig()
+        d['extraartists'].append({'name': 'Pete Plater', 'anv': '', 'role': 'Plated By', 'tracks': '', 'id': 3389, 'join': ''})
+        d['companies'] += [{'name': 'Plate Co', 'entity_type_name': 'Plated By', 'id': 1389, 'catno': ''},
+                           {'name': 'Nix Plating', 'entity_type_name': 'Plated By', 'id': 1390, 'catno': ''}]
+        return d
+    H.discogs_release = rel
+    H.lt(1131, '0b63af5e-85b2-4891-8234-bddab251399d', 'misc', 'artist', 'release', (1150,))
+    H.lt(1313, 'acdd4d9b-8bdb-434a-b617-9ff2b839ea4b', 'plated at', 'place', 'release', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    search0 = dict(H.MB_SEARCH)
+    H.MB_SEARCH['place'] = H.MB_SEARCH.get('place', []) + [{'id': H.uid('cccccccc', 1389), 'name': 'Plate Co', 'disambiguation': '', 'score': 100}]
+    ROWS = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname').textContent.includes(name));
+      return g ? [...g.querySelectorAll('tr.dci-row')].map(r => { const t = r.querySelector('[data-f=type]');
+        return [(t && t.selectedOptions[0] || {}).text || '', (r.querySelector('[data-act=level][aria-pressed=true]') || { dataset: {} }).dataset.level || '',
+          (r.querySelector('[data-f=role-credit]') || {}).value === 'vinyl plating', [...r.querySelectorAll('.dci-note')].map(n => n.textContent.slice(0, 40))]; }) : null; }"""
+    ENT = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname').textContent.includes(name));
+      return g ? [...g.querySelectorAll('a[href*="musicbrainz.org/"], a[href^="/place/"], a[href^="/artist/"], a[href^="/label/"]')].map(a => (a.getAttribute('href').match(/(place|artist|label|area)\\/[0-9a-f-]{36}/) || [''])[0].split('/')[0]).filter(Boolean) : null; }"""
+    results = []
+    try:
+        for fmt in ('12" Vinyl', 'CD'):
+            H.MEDIA_FORMAT = fmt
+            with sync_playwright() as p:
+                H.ENTRIES_VIEW = 'legacy'
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                pg.evaluate("document.querySelectorAll('section.dci-group [data-act=row-open]').forEach(b => b.click())")
+                H.wait_still(pg, "document.body.innerHTML", 10, 200)
+                pete, co, nix = pg.evaluate(ROWS, 'Pete Plater'), pg.evaluate(ROWS, 'Plate Co'), pg.evaluate(ROWS, 'Nix Plating')
+                ent = [pg.evaluate(ENT, 'Plate Co'), pg.evaluate(ENT, 'Nix Plating')]
+                ign = pg.evaluate("[...document.querySelectorAll('.dci-ignored li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim())")
+                print('A)' if fmt != 'CD' else 'B)', pete, co, nix, ent, [x[:70] for x in ign if 'Plat' in x], errs)
+                if fmt != 'CD':
+                    results.append(co == [['plated at', 'release', False, []]] and 'place' in (ent[0] or []) and 'artist' not in (ent[0] or [])
+                                   and bool(nix) and nix[0][0] == 'plated at' and nix[0][1] == 'release' and not any(n.startswith('“Plated By”') for n in nix[0][3])
+                                   and bool(pete) and pete[0][0] == 'misc' and pete[0][2] is True and not errs)
+                else:
+                    results.append(pete is None and co is None and nix is None and sum('vinyl plating' in x for x in ign) >= 3 and not errs)
+                b.close()
+    finally:
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(search0)
+        H.MEDIA_FORMAT = 'CD'
+    node = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+console.log(JSON.stringify(['Plated At', 'Plated By', 'Plated In'].map((r) => { const x = m.mapCompanyRole(r); return [x.rule || '', x.prefer, x.typeOptions.place || [], x.typeOptions.area || [], x.typeOptions.artist || []]; })));
+"""
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mb-vibecode-credits-importer.user.js')
+    got = [json.loads(subprocess.run(['node', '-e', node, script, json.dumps(off)], capture_output=True, text=True).stdout or '[]') for off in ([], ['S720'])]
+    print('C)', got)
+    results.append(got[0] == [['C046', 'place', ['plated at'], [], ['misc']], ['C046', 'place', ['plated at'], [], ['misc']], ['C070', 'area', [], ['plated in'], []]]
+                   and got[1][1] == ['C046', 'artist', [], [], ['misc']])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_composed3276():
+    """Credits Importer 3.276.0 (proposal F-COMPOSEDFOR of review run 4; rule S721): MusicBrainz's "composed for" (an artist and a work).
+    The notes: "Song Two was composed for Cecil Taylor." – MusicBrainz has one Cecil Taylor.
+    A) Never set by itself: a suggestion "composed for Cecil Taylor" in the box with the one entry as a button; three kinds "Dedication |
+       Composed for | Tribute", "Composed for" chosen; no row yet.
+    B) The entry taken: "composed for" on the work of track 2 (staged so in C), listed in the box with three buttons, "Composed for" filled.
+    C) "Dedication" there: switched; "Composed for" again: back – staged: Cecil Taylor "composed for" the work "Song Two".
+    D) Rule S721 off: "dedication" on the work of track 2 by itself, as until 3.275.0 (staged so); two buttons."""
+    CT = H.uid('dddddddd', 3800)
+    added_lts = {868: ('b41e7530-cde4-459c-b8c5-dfef08fc8295', 'dedicated to', 'artist', 'release_group'),
+                 846: ('26131498-00e8-4136-b937-22a4be01a63d', 'dedication', 'artist', 'work'),
+                 1312: ('03f08c58-0f01-418c-9b17-35f984b332e8', 'composed for', 'artist', 'work'),
+                 9440: (H.uid('94409440', 1), 'tribute', 'artist', 'release_group')}
+    for i, (g, n, t0, t1) in added_lts.items():
+        H.lt(i, g, n, t0, t1, dates=False)
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.ARTISTS[3800] = (CT, 'Cecil Taylor')
+    orig = H.discogs_release
+
+    def dg():
+        d = orig()
+        d['notes'] = 'Song Two was composed for Cecil Taylor.'
+        return d
+    H.discogs_release = dg
+    BOX = """(() => { const b = document.querySelector('[data-el=dedbox]'); if (!b || b.hidden) return null;
+      return { list: [...b.querySelectorAll('.dci-dedlist li')].map(li => [[...li.querySelectorAll('.dci-dedsw button')].map(x => x.dataset.kind + (x.classList.contains('dci-on') ? '*' : '')).join(' '),
+          li.querySelector('strong').textContent.trim(), li.querySelector('.dci-sub').textContent.replace(/\\s+/g, ' ').trim().slice(0, 30)]),
+        sugg: [...b.querySelectorAll('.dci-dedsugg:not(.dci-dedform)')].map(x => [x.querySelector('strong').textContent.trim(), x.querySelector('.dci-sub').textContent.trim().slice(0, 40),
+          [...x.querySelectorAll('[data-act=ded-pick]')].map(y => y.textContent.replace(/\\s+/g, ' ').trim()),
+          [...x.querySelectorAll('[data-act=ded-sugg-kind]')].map(y => y.dataset.kind + (y.getAttribute('aria-pressed') === 'true' ? '*' : '')).join(' ')]) }; })()"""
+    results = []
+
+    def open_page(p, off=None):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = off or []
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_for(pg, "!!document.querySelector('[data-el=dedbox] .dci-dedsugg, [data-el=dedbox] .dci-dedlist li')", 20)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return b, pg, errs
+
+    STAGED = """(() => MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1 && [868, 846, 1312, 9440].includes(r.linkTypeID)).map(r => [r.entity0.gid || r.entity0.name, r.linkTypeID, r.entity1.gid || r.entity1.name]))()"""
+
+    def rows(pg, stage=False):
+        # (an entry with relationships of works only: its rows are in the works matrix – what is staged says it)
+        if not stage:
+            return None
+        H.stage_click(pg, least=3000)
+        pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
+        pg.wait_for_timeout(500)
+        return pg.evaluate(STAGED)
+
+    try:
+        H.ENTRIES_VIEW = 'legacy'
+        with sync_playwright() as p:
+            b, pg, errs = open_page(p)
+            a, r0 = pg.evaluate(BOX), rows(pg)
+            print('A)', a, r0)
+            results.append(a['list'] == [] and len(a['sugg']) == 1 and a['sugg'][0][0] == '“composed for Cecil Taylor”' and a['sugg'][0][1].startswith('“composed for” is never set by itself')
+                           and a['sugg'][0][2] == ['Cecil Taylor'] and a['sugg'][0][3] == 'dedicated composed* tribute' and not r0)
+            pg.click('[data-el=dedbox] [data-act=ded-pick]')
+            H.wait_for(pg, "!!document.querySelector('[data-el=dedbox] .dci-dedlist li')", 20)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            b1, r1 = pg.evaluate(BOX), rows(pg)
+            print('B)', b1, r1)
+            results.append(b1['sugg'] == [] and len(b1['list']) == 1 and b1['list'][0][0] == 'dedicated composed* tribute' and b1['list'][0][1] == 'Cecil Taylor'
+                           and b1['list'][0][2].startswith('on the work of track 2'))
+            pg.click('[data-el=dedbox] .dci-dedsw [data-kind=dedicated]')
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            b2, r2 = pg.evaluate(BOX), rows(pg)
+            pg.click('[data-el=dedbox] .dci-dedsw [data-kind=composed]')
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            b3, r3 = pg.evaluate(BOX), rows(pg, True)
+            print('C)', b2['list'], r2, b3['list'], r3, errs)
+            results.append(b2['list'][0][0] == 'dedicated* composed tribute' and b3['list'][0][0] == 'dedicated composed* tribute'
+                           and r3 == [[CT, 1312, 'Song Two']] and not errs)
+            b.close()
+            b, pg, errs = open_page(p, off=['S721'])
+            d, r4 = pg.evaluate(BOX), rows(pg, True)
+            print('D)', d, r4, errs)
+            results.append(d['sugg'] == [] and len(d['list']) == 1 and d['list'][0][0] == 'dedicated* tribute' and r4 == [[CT, 846, 'Song Two']] and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        for i in added_lts:
+            H.LTS.pop(i, None)
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+        H.ARTISTS.pop(3800, None)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

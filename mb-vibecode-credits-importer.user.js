@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.275.0
+// @version      3.276.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.275.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.275.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.276.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.276.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.275.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.276.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -845,7 +845,9 @@
       "note.featuring": "“Featuring” is usually part of the artist credit already. Please check.",
       "note.misc": "MusicBrainz has no specific relationship for this role. It is added as “miscellaneous support” with the {src} role as task; set it to Skip if you do not want it.",
       "note.plateNone": "“Plated By”: MusicBrainz credits vinyl plating only to an artist, and has none of this name – left out on purpose (Skip).",
+      "note.plateLabel": "“Plated By”: MusicBrainz has “plated at” for a place and vinyl plating for an artist, nothing for a label – left out on purpose (Skip).",
       "log.plateNone": "{name}: “Plated By” left out – no artist of this name in MusicBrainz",
+      "log.plateLabel": "{name}: “Plated By” left out – a label in MusicBrainz (“plated at” needs a place)",
       "log.ppsSynced": "Personal publisher {name}: its works follow the writing credits of its people",
       "type.skipped": "not applied",
       "type.choose": "Choose type …",
@@ -1050,6 +1052,10 @@
       "ded.toggleTitle": "Switch between “dedicated to” and “tribute to” – they are easily mixed up",
       "ded.kind.dedicated": "dedicated to",
       "ded.kind.tribute": "tribute to",
+      "ded.kind.composed": "composed for",
+      "dedbox.composed": "Composed for",
+      "dedbox.add.composed": "Add “composed for”",
+      "dedbox.composedOne": "“composed for” is never set by itself – take the entry, or switch to a dedication (from {where})",
       "ded.src.discogs": "the Discogs notes",
       "ded.src.bandcamp": "Bandcamp",
       "ded.src.text": "the text",
@@ -5466,6 +5472,10 @@
       "typeAsk.askSoundscapes": "“Soundscapes”: effects credited “soundscapes”, sound effects, or miscellaneous support credited “soundscapes”?",
       "typeAsk.askLoops": "“Loops”: effects, a sampler, a drum machine or a synthesizer – credited “loops” – or no relationship?",
       "typeAsk.askDrones": "“Drones”: effects, a synthesizer or a sampler – credited “drones” – or no relationship?",
+      "typeAsk.askChorus": "“Chorus”: background vocals or choir vocals?",
+      "typeAsk.askEvi": "“EVI”: a wind synthesizer, electronic instruments or other instruments – credited “EVI”?",
+      "typeAsk.askHarp": "“Harp” on a release of blues or rock: the harp, or a harmonica credited “harp”? – please choose:",
+      "typeAsk.pendingHarp": "Until you choose, the row stays harp.",
       "typeAsk.askOriginalArt": "“Original artwork”: artwork, illustration, or no relationship?",
       "ignored.why.artworkDetail": "the title, year and technique of the picture on the cover: no credit",
       "members.note": "Members per the text: {names}",
@@ -6811,6 +6821,9 @@
     { id: 'S717', where: 'barIco, renderSource (forget), repeatAskHtml, renderWorks (works-ask)', note: 'Layout (3.273.0; collected item D5; S706): the questions asked in a bar of the dashboard with their symbol in a round chip, as in the windows of the questions: ↻ "Repeat the import?", the bin "Delete the stored import?" (red), ? "Look up works?". Switched off: the sign ↻ as before, no symbols' },
     { id: 'S718', where: 'GLOBAL_KEYS, globalRaw, globalPush, loadStore, writeJson, saveRules, the language (LANG), pageTipsWire', note: 'Settings (3.273.0; collected item D5): the language, the delay of the tooltips and the switches of the rules are kept in the userscript manager\'s storage as well – written there from MusicBrainz (at the start of each of its pages, when one changes) – and read there on Harmony, whose own storage the script never sees: its link in the language chosen, its logo only while S704 is on, its tooltip (S715) after the delay chosen. "(also on Harmony)" beside them in ⚙ Settings. On MusicBrainz nothing changes. Switched off: Harmony with the defaults (English, the logo, 0.4 s)' },
     { id: 'S719', where: 'hammondPhrase, mapRole, roleCreditForInner', note: 'Instruments (3.273.0; collected item Z-HAMMOND; S461): every Hammond organ is MusicBrainz\'s "Hammond organ" – "Hammond B3 Organ", "Hammond B-3 organ", "Hammond C3", "Hammond", "Organ [Hammond B3]" –, credited "Hammond <model> organ" as MusicBrainz writes it when it names a model ("Hammond B3 Organ", "HAMMOND B3 ORGAN", "Organ [Hammond B3]" → "Hammond B3 organ"; "Hammond C3" → "Hammond C3 organ"; 3.273.0: as written), without a credit when it does not ("Hammond Organ"). Until 3.272.0 a Hammond with a model became an organ. Off: as before' },
+    { id: 'S720', where: 'mapCompanyRole (C046, C070), suggestByName (plateCompany), plateNone, roleCreditForInner', note: 'Companies (3.276.0; proposal F-PLATEDAT of review run 4; S141, S026): MusicBrainz has "plated at" (a place) and "plated in" (an area) since 2026 – "Plated By / At" of a company is "plated at" of MusicBrainz\'s place of that name (its places first, its artists after them: an artist stays miscellaneous support "vinyl plating"), "Plated in <town>" is "plated in" (C070); only for vinyl as before (S026). A person "Plated By" stays miscellaneous support (R114). Switched off: as until 3.275.0 – a company only as an artist, else left out' },
+    { id: 'S721', where: 'findDedications, runDedications, dedSuggest, dedKinds, dedToggleTarget, toggleDedication, renderDedBox', note: 'Dedications (3.276.0; proposal F-COMPOSEDFOR of review run 4; S107, S109, S408): "composed for X", "written for X", "komponiert für X" in a text is MusicBrainz\'s "composed for" of the track\'s work – a suggestion of the box "Dedications & tributes" (with the artist of that name to take; never set by itself), where it can be switched to a dedication or a tribute: three buttons "Dedication | Composed for | Tribute" there and on the rows of the box. "for X" alone stays a dedication, "tribute to" a tribute. Switched off: "composed for X" a dedication of the work as until 3.275.0, two buttons' },
+    { id: 'S722', where: 'R119 (test)', note: 'Roles (3.276.0; proposal F-S263TEXT of review run 4; S263): with the quick switch "Video credits to misc." off, every credit of a video MusicBrainz has no type for is left out (Skip) – also the words miscellaneous support had before 3.147.0 (Video Editor, Lighting, Hair, Gaffer, Set Designer, Stage Manager …), which stayed miscellaneous support until 3.275.0 although the switch says "off: left out". With S263 on nothing changes. Switched off: those words stay miscellaneous support with S263 off' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -7251,7 +7264,8 @@
       R119: { test: () => {
         const e = VIDEO_CREDIT_OF.get(b);
         if (!e) return false;
-        const r095 = e.type === 'misc' && !ruleOn('S263') ? ROLE_RULE_DATA.find((r) => r.id === 'R095') : null;
+        // [F-S263TEXT] (3.276.0, S722) with S263 off these words are left out as well – the switch says "left out"
+        const r095 = e.type === 'misc' && !ruleOn('S263') && !ruleOn('S722') ? ROLE_RULE_DATA.find((r) => r.id === 'R095') : null;
         return !(r095 && r095.re && r095.re.test(b));
       }, run: () => {
         const e = VIDEO_CREDIT_OF.get(b);
@@ -8458,7 +8472,10 @@
         if (/^[ \t]*(?:only|exclusive|market|release|edition|pressing)\b/i.test(tail) || /\b(?:aufgenommen|produziert|gemischt|veröffentlicht)\b/iu.test(tail)) continue;
         const work = /\b(?:written|composed|geschrieben|komponiert)[ \t]*$/u.test(before) || /^[ \t]*(?:geschrieben|komponiert)\b/iu.test(tail);
         const n0 = out.length;
-        add('dedicated', after[1], m[1], m.index, m[1].toLowerCase() === 'für' ? 2 : 1);
+        // [Z-COMPOSEDFOR] (3.276.0, S721) "composed for X", "written for X", "komponiert für X", "für X komponiert": MusicBrainz's
+        // "composed for" of the work – a suggestion of the box, to be switched to a dedication there; "for X" alone stays a dedication
+        const verb = work && ruleOn('S721') ? (/(written|composed|geschrieben|komponiert)[ \t]*$/u.exec(before) || /^[ \t]*(geschrieben|komponiert)\b/iu.exec(tail) || [])[1] : '';
+        add(verb ? 'composed' : 'dedicated', after[1], verb ? `${verb.toLowerCase()} ${m[1]}` : m[1], m.index, m[1].toLowerCase() === 'für' ? 2 : 1);
         out.slice(n0).forEach((d) => Object.assign(d, { viaFor: true, ...(work ? { workOnly: true } : {}) }));
       }
     }
@@ -9139,6 +9156,15 @@
     for (const [answer, list] of Object.entries(q.suggest)) if ((list || []).some((w) => norm(w).split(' ').every((x) => words.has(x)))) return answer;
     return q.suggestElse || '';
   }
+  /**
+   * [F-CHORUSHARP] (3.276.0, Q032) Whether the genres of the release (as questionSuggestion reads them) have one of these words, each word
+   * whole ("blues rock" is blues and rock). Never without genres.
+   */
+  function genresHave(list) {
+    const words = new Set(statRels().flatMap((r) => [...(r.genres || []), ...(r.styles || []), ...(r.bcTags || []).map((t) => (t && t.name) || t)])
+      .flatMap((x) => norm(x).split(/[\s,&/-]+/)).filter(Boolean));
+    return !!words.size && (list || []).some((w) => norm(w).split(/[\s,&/-]+/).filter(Boolean).every((x) => words.has(x)));
+  }
   /** [Z-ACBASS] (S702) The genres named in the tooltip of the suggestion (Discogs' genres and styles, Bandcamp's tags; at most five). */
   const questionGenres = () => uniq(statRels().flatMap((r) => [...(r.genres || []), ...(r.styles || []), ...(r.bcTags || []).map((t) => (t && t.name) || t)])
     .map((x) => String(x || '').trim().replace(/^\p{Ll}/u, (c) => c.toUpperCase())).filter(Boolean)).slice(0, 5).join(', ');
@@ -9726,8 +9752,12 @@
     if (spec.place) typeOptions.place = spec.place;
     if (spec.area) typeOptions.area = spec.area;
     typeOptions.artist = spec.artist || [];
+    // [F-PLATEDAT] (3.276.0, S720) "Plated By / At" of a company: MusicBrainz's "plated at" of a place (new there in 2026); switched off as
+    // until 3.275.0 – only an artist (miscellaneous support, "vinyl plating")
+    const plateOld = ruleId === 'C046' && !ruleOn('S720');
+    if (plateOld) delete typeOptions.place;
     const companyFlags = spec.flags || [];
-    const prefer = spec.prefer || (spec.area ? 'area' : spec.place && (!spec.label || / at$/.test(r)) ? 'place' : spec.label ? 'label' : 'artist');
+    const prefer = plateOld ? 'artist' : spec.prefer || (spec.area ? 'area' : spec.place && (!spec.label || / at$/.test(r)) ? 'place' : spec.label ? 'label' : 'artist');
     // [F-PRECLEVEL] (3.164.0, S297; a quick switch, off) ℗ on the release instead of the recordings
     return { typeOptions, level: ruleId === 'C001' && ruleOn('S297') ? 'release' : spec.level, prefer, notes: [], flags: companyFlags, rule: ruleId };
   }
@@ -25212,7 +25242,8 @@
     // [Z-SYN] (3.81.0, R113) a model as written ("Korg Minilogue", "Juno 101" – not in lower case); none when MusicBrainz's instrument is it
     if (row.ruleId === 'R113') return norm(row.primaryText) === norm(row.base) ? '' : modelSpelling(row.base); // ([Z-NORD] 3.96.0)
     // [Z-PLT] (3.89.0) "Plated By" – of a person or (as an artist) a company: the task "vinyl plating"
-    if (row.ruleId === 'R114' || row.ruleId === 'C046') return 'vinyl plating';
+    // ([F-PLATEDAT] 3.276.0, S720: not of a place – "plated at" has no task)
+    if (row.ruleId === 'R114' || (row.ruleId === 'C046' && !(currentLinkType(row) && currentLinkType(row).type0 === 'place'))) return 'vinyl plating';
     // [Z-ENGTR] (3.109.0) a translation (Q007): no role credit – neither the word nor its language ("English Translation")
     if (row.askTranslation) return '';
     // [137d] (3.34.20) a word MusicBrainz does not know: "other instruments" credited as written, a similar instrument without
@@ -25265,7 +25296,10 @@
     const details = !raw ? '' : ruleOn('S152') && gearKind(raw) ? modelSpelling(raw) : creditCasing(currentLinkType(row))(raw);
     // [S052] (3.34.27) the task in lower case, proper names of MusicBrainz's instruments and models kept; (3.34.28) noted at the row
     // only for a role the register does not know (miscellaneous support)
-    const task = row.creditFromRole ? withoutBy(lowerCredit(row.creditFromRole, { quiet: !(row.notes || []).includes('unknownRole') })) : '';
+    // ([F-EVI] 3.276.0) a credit the mapping fixes for the word and its instrument ("EVI" of a wind synthesizer): as written there
+    const fixedTask = row.creditFromRole ? fixedRoleCredit(row.base, row.primaryText) : '';
+    const task = fixedTask && norm(fixedTask) === norm(row.creditFromRole) ? fixedTask
+      : row.creditFromRole ? withoutBy(lowerCredit(row.creditFromRole, { quiet: !(row.notes || []).includes('unknownRole') })) : '';
     // [S009] No Discogs brackets in role credits: the details come before the role ("tour coordinator")
     if (task) return details ? (ruleOn('S009') ? `${details} ${task}` : `${task} [${details}]`) : task;
     // [S084] (3.58.0) a detail that describes the instrument comes before it ("acoustic piano"); Discogs's short form is kept
@@ -25299,7 +25333,10 @@
     const wording = wordingCredit(row.base, row.mods, row.primaryText, lt ? lt.name : '', vocab);
     // [S035] (3.28.2) an instrument found by the last word of the role: the whole wording, in lower case ("wood flutes")
     if (wording && byHeadNoun(row.base, row.primaryText, row.mods)) return caseCredit(wording, vocab, { lowerUnknown: true });
-    return wording || fixedRoleCredit(row.base, row.primaryText);
+    // ([F-EVI] 3.276.0) the wording is the mapping's fixed credit in another case ("evi"): as the mapping writes it ("EVI")
+    const fixed = fixedRoleCredit(row.base, row.primaryText);
+    if (fixed && wording && fixed.toLowerCase() === String(wording).toLowerCase()) return fixed;
+    return wording || fixed;
   }
 
   /** After the type changed: tick matching attributes and, unless edited by hand, refresh the role credit. */
@@ -34650,7 +34687,8 @@
     // [Z-QPBAND] (3.124.0, Q015) "Soundscapes": its first answer (effects credited "soundscapes") taken at once as a suggestion
     // (3.183.0: also "loops", "drones" – Q025, Q026 – and "original artwork" – Q027)
     // ([Z-TEXTROLE] 3.224.0, S527: "Text" / "Texts" – liner notes, lyricist one click away – R100)
-    if ((['R118', 'R128', 'R129', 'R130'].includes(row.ruleId) || (row.ruleId === 'R100' && ruleOn('S527'))) && !row.company) {
+    // ([3.276.0] "Chorus" – Q030 – and "EVI" – Q031)
+    if ((['R118', 'R128', 'R129', 'R130', 'R134', 'R135'].includes(row.ruleId) || (row.ruleId === 'R100' && ruleOn('S527'))) && !row.company) {
       const q = typeQuestionFor(row);
       if (q && q.presetAnswer != null && row.typeAnswer == null && q.options[q.presetAnswer]) {
         const touched = !!row.levelTouched;
@@ -37041,6 +37079,8 @@
       }
       // [F-DJMIX] (3.164.0, S296) "Mixed By" on a DJ mix (the release group's type): the engineer of the mix or the DJ? – asked (Q022)
       if (ruleOn('S296') && row.ruleId === 'R033' && rgIsDjMix()) row.djMixRg = true;
+      // [F-CHORUSHARP] (3.276.0, Q032) "Harp" on a release of blues or rock: the harp or a harmonica? – asked; elsewhere the harp
+      if (row.ruleId === 'R136' && !(row.mods || []).length && genresHave((TYPE_QUESTIONS.find((q) => q.id === 'Q032') || {}).genres)) row.harpAsk = true;
       if (!releaseLevelChosen(row) || noMediaFor(row)) continue;
       suggestCommissioned(row);
       editionAskSkip(row, c, source, g.name || artist.name); // [Z-EDITIONART] (3.252.0, S652; once its level is settled)
@@ -38456,10 +38496,11 @@
           ((dataP && dataP.artists) || []).forEach((x) => items.push({ ...x, asArtist: true }));
         }
         // [Z-PLT] (3.89.0, S141) a company that plated (all its rows "Plated By"): only MusicBrainz's artists of that name count
+        // ([F-PLATEDAT] 3.276.0, S720) MusicBrainz's places of that name first ("plated at"), its artists after them
         if (plateCompany(a)) {
           const pw = luceneWords(a.name);
           const dataP = pw ? await mbWs(`artist?query=${encodeURIComponent(`artist:(${pw}) OR alias:(${pw})`)}&limit=25`) : null;
-          items.splice(0, items.length, ...((dataP && dataP.artists) || []).map((x) => ({ ...x, asArtist: true })));
+          items.splice(ruleOn('S720') ? items.length : 0, ruleOn('S720') ? 0 : items.length, ...((dataP && dataP.artists) || []).map((x) => ({ ...x, asArtist: true })));
         }
         // [3.31.2] a place in an area the source names (any part: "West Orange", "New Jersey") first; one elsewhere is similar
         const inArea = (x) => !areaParts.length || areaParts.some((p) => nameKey(p) === nameKey((x.area || {}).name || ''));
@@ -43265,7 +43306,7 @@
     const info = note ? `<span class="dci-em-chipinfo" role="img" tabindex="0" title="${esc(note)}" aria-label="${esc(note)}">ⓘ</span>` : '';
     const menu = open && answers.length ? `<span class="dci-em-chipmenu dci-em-ask" data-rows="${ids}" data-ask="${esc(key)}" role="group" aria-label="${esc(tr('em.chipAsk', { name }))}">${answers.map((o) => { const lk = o.act === 'instr-pick' ? instLinkHtml(o.value, lt) : ''; const b = `<button type="button" class="dci-textbtn" data-act="${o.act}"${o.attr ? ` data-${o.attr}="${esc(o.value)}"` : ''}>${esc(o.text)}</button>`; return lk ? `<span class="dci-em-chipopt">${b}${lk}</span>` : b; }).join('')}${lvMenu}</span>`
       : open ? `<span class="dci-em-chipmenu dci-em-lvmenu" data-ask="${esc(key)}" role="group" aria-label="${esc(tr('em.lvOf', { role: name }))}">${lvMenu}</span>` : '';
-    return `<span class="dci-em-chip${ask ? ' dci-em-chip-ask' : ''}${open ? ' dci-em-chip-open' : ''}${l.rows.some(dsupMark) ? ' dci-dsup-mark' : ''}${r.dedication && ruleOn('S408') ? ` dci-chip-${r.dedication.kind === 'tribute' ? 'tribute' : 'dedicated'}` : ''}" data-rows="${ids}" data-line="${esc(l.id)}"${e && !e.skip ? ` data-drag="em-chip" data-id="${esc(l.id)}" data-ev="${esc(e.key)}" draggable="true"` : e ? ` data-ev="${esc(e.key)}"` : ''}>
+    return `<span class="dci-em-chip${ask ? ' dci-em-chip-ask' : ''}${open ? ' dci-em-chip-open' : ''}${l.rows.some(dsupMark) ? ' dci-dsup-mark' : ''}${r.dedication && ruleOn('S408') ? ` dci-chip-${r.dedication.kind === 'tribute' ? 'tribute' : r.dedication.kind === 'composed' ? 'composed' : 'dedicated'}` : ''}" data-rows="${ids}" data-line="${esc(l.id)}"${e && !e.skip ? ` data-drag="em-chip" data-id="${esc(l.id)}" data-ev="${esc(e.key)}" draggable="true"` : e ? ` data-ev="${esc(e.key)}"` : ''}>
       <button type="button" class="dci-em-chipname" data-act="em-chip" title="${esc([tr(ask ? 'em.chipAskTitle' : 'drop.chipTitle'), roleLabel(r).title].filter(Boolean).join('\n'))}">${ask ? '? ' : ''}${esc(name)}${credit ? ` <em>${esc(tr('common.quoted', { text: credit }))}</em>` : ''}${joinedCredit ? ` <span class="dci-em-chipjoin" title="${esc(tr('em.chipJoined', { name, credit: joinedCredit }))}">⧉ ${esc(tr('common.quoted', { text: joinedCredit }))}</span>` : ''}${flags.length ? ` <span class="dci-sub">· ${esc(flags.join(' · '))}</span>` : ''}${as ? ` <span class="dci-em-chipas">${esc(tr('group.creditedAs', { name: tr('common.quoted', { text: as }) }))}</span>` : ''}</button>${lvBtn}${!ask && root ? instLinkHtml(r.primaryText, lt) : ''}${ruleOn('S201') ? rowOriginsHtml(l.rows, a || S.artists.get(r.artistKey)) : ''}${info}${q}${e ? `<button type="button" class="dci-em-chipx" data-act="em-chipout" data-ev="${esc(e.key)}" title="${esc(tr('em.chipOut', { name }))}" aria-label="${esc(tr('em.chipOut', { name }))}">✕</button>` : ''}${menu}</span>`;
   }
 
@@ -47426,6 +47467,8 @@
   function tipKindOf(el, text) {
     const k = el.dataset.tipKind;
     if (k === 'help' || k === 'content') return k;
+    // [3.276.0] an ⓘ is there for its tooltip only ("ⓘ How to get an access", the ⓘ of the footer and of the settings): shown without "Help"
+    if (el.classList.contains('dci-info')) return 'content';
     const own = (el.textContent || '').trim();
     if (el.matches('button, a, summary, [role="button"]') && own && !/\p{L}/u.test(own)) return 'content';
     if (!tipHelpSet || tipHelpSet.lang !== LANG) {
@@ -49658,14 +49701,17 @@
       if (r.ruleId !== 'C046' || r.levelTouched) continue;
       const a = S.artists.get(r.artistKey);
       if (!a) continue;
-      const none = a.mbid ? a.entityType && a.entityType !== 'artist' : Array.isArray(a.nameHits) && !a.nameHits.length;
-      const noted = (r.notes || []).includes('plateNone');
+      // ([F-PLATEDAT] 3.276.0, S720) a place is "plated at" now: left out only as a label, or – a place not found – never (it can be created)
+      const none = ruleOn('S720') ? !!(a.mbid && a.entityType === 'label')
+        : a.mbid ? a.entityType && a.entityType !== 'artist' : Array.isArray(a.nameHits) && !a.nameHits.length;
+      const key = ruleOn('S720') ? 'plateLabel' : 'plateNone';
+      const noted = (r.notes || []).some((n) => n === 'plateNone' || n === 'plateLabel');
       if (none && r.level !== 'skip') {
-        Object.assign(r, { level: 'skip', notes: uniq([...(r.notes || []), 'plateNone']) });
-        log('info', 'plateNone', { name: a.name });
+        Object.assign(r, { level: 'skip', notes: uniq([...(r.notes || []), key]) });
+        log('info', key, { name: a.name });
         rerenderGroup(a);
       } else if (!none && noted && a.mbid) {
-        Object.assign(r, { level: r.defaultLevel || 'release', notes: r.notes.filter((n) => n !== 'plateNone') });
+        Object.assign(r, { level: r.defaultLevel || 'release', notes: r.notes.filter((n) => n !== 'plateNone' && n !== 'plateLabel') });
         rerenderGroup(a);
       }
     }
@@ -51357,9 +51403,12 @@
 
   /** [Z-DED] (3.67.0, S097) The relationship types of a dedication or a tribute on a level, for an entity type. */
   function dedicationLt(kind, level, entityType) {
-    return typesFor(level, entityType).find((l) => (kind === 'tribute' ? ['tribute', 'tribute to'] : ['dedicated to', 'dedication']).includes(norm(l.name))) || null;
+    return typesFor(level, entityType).find((l) => (DED_TYPES[kind] || DED_TYPES.dedicated).includes(norm(l.name))) || null;
   }
-  const DED_TYPES = { tribute: ['tribute', 'tribute to'], dedicated: ['dedicated to', 'dedication'] };
+  // ([Z-COMPOSEDFOR] 3.276.0, S721: "composed for" – MusicBrainz's of an artist and a work)
+  const DED_TYPES = { tribute: ['tribute', 'tribute to'], dedicated: ['dedicated to', 'dedication'], composed: ['composed for'] };
+  /** [Z-COMPOSEDFOR] (3.276.0, S721) The kinds of the box: "composed for" between the two while its rule is on. */
+  const dedKinds = () => (ruleOn('S721') ? ['dedicated', 'composed', 'tribute'] : ['dedicated', 'tribute']);
 
   /**
    * [Z-DED] (3.67.0, S097) The dedications of the texts of the import – the notes of the source (Discogs, Bandcamp's credits and
@@ -51472,9 +51521,12 @@
       const key = `${d.kind}|${foldWord(d.name)}|${track != null ? track : ''}`;
       if (S.dedDone.has(key) || (choices[key] && choices[key].x)) continue;
       // ((review) areas and places only with a phrase naming a track (not from a title)
-      const level = d.kind === 'dedicated' && track != null ? 'work' : 'release_group';
+      const level = d.kind !== 'tribute' && track != null ? 'work' : 'release_group';
       // ([Z-DED2] 3.71.0) after "for": no label (that is a production)
-      const kinds = (d.kind === 'tribute' ? ['artist', 'label'] : level === 'work' && !d.fromTrackTitle ? ['artist', 'area', 'place', 'label'] : ['artist'])
+      // ([Z-COMPOSEDFOR] 3.276.0, S721) "composed for" is MusicBrainz's of an artist only: no artist of that name – read as a dedication
+      // as before ("composed for Ireland": the area)
+      let dk = d.kind;
+      const kindsOf = (kind) => (kind === 'tribute' ? ['artist', 'label'] : kind !== 'composed' && level === 'work' && !d.fromTrackTitle ? ['artist', 'area', 'place', 'label'] : ['artist'])
         .filter((et) => !(d.viaFor && et === 'label'));
       let hit = null;
       let failed = false;
@@ -51497,9 +51549,9 @@
       }
       // ((review) the names together first ("Simon & Garfunkel"), then each
       const names = uniq([d.whole && d.whole !== d.name && found.filter((x) => x.whole === d.whole).length > 1 ? d.whole : '', d.name].filter(Boolean));
-      outer: for (const name of names) {
-        for (const et of kinds) {
-          if (!dedicationLt(d.kind, level, et)) continue;
+      outer: for (const kindTry of d.kind === 'composed' ? ['composed', 'dedicated'] : [d.kind]) for (const name of names) {
+        for (const et of kindsOf(kindTry)) {
+          if (!dedicationLt(kindTry, level, et)) continue;
           let same;
           try {
             same = await search(et, name);
@@ -51511,10 +51563,12 @@
           if (seq !== importSeq) return;
           if (same.length === 1) {
             hit = { gid: same[0].id, name: same[0].name, entityType: et, level };
+            dk = kindTry;
             break outer;
           }
           if (same.length > 1) {
             several = true;
+            dk = kindTry;
             // [Z-DEDQ] (3.74.0) the entries of that name: offered in the box
             hits = same.slice(0, 8).map((x) => ({ gid: x.id, name: x.name, comment: x.disambiguation || '', entityType: et }));
             break outer;
@@ -51542,10 +51596,15 @@
       if (!hit) {
         log('info', ruleOn('S109') ? (several ? 'dedSeveralSugg' : 'dedNoTargetSugg') : several ? 'dedSeveral' : 'dedNoTarget', { name: d.name, phrase: d.phrase });
         // [Z-DEDQ] (3.74.0, S109) what was found but is not sure: a suggestion of the box (the entries of that name, a field for an MBID)
-        dedSuggest({ ...d, key, track, byWorks }, hits);
+        dedSuggest({ ...d, kind: dk, key, track, byWorks }, hits);
         continue;
       }
-      if (addDedicationRow(hit, { ...d, key, kind: (choices[key] && choices[key].kind) || d.kind }, track)) added++;
+      // [Z-COMPOSEDFOR] (3.276.0, S721) "composed for": never set by itself – a suggestion of the box with the one entry found
+      if (dk === 'composed' && ruleOn('S109') && !(choices[key] && choices[key].gid)) {
+        dedSuggest({ ...d, key, track, one: true }, [{ gid: hit.gid, name: hit.name, comment: '', entityType: hit.entityType }]);
+        continue;
+      }
+      if (addDedicationRow(hit, { ...d, key, kind: (choices[key] && choices[key].kind) || dk }, track)) added++;
     }
     S.dedRunning = false;
     if (added && seq === importSeq) {
@@ -51650,7 +51709,7 @@
     }
     const choices = dedChoices();
     const sugg = { key: d.key, kind: (choices[d.key] && choices[d.key].kind) || d.kind, name: d.name, phrase: d.phrase, where: d.where, sentence: String(d.sentence || '').slice(0, 200),
-      track: d.track != null ? d.track : null, needTrack: !!d.needTrack, fromTitle: !!d.fromTitle, fromTrackTitle: !!d.fromTrackTitle, hits, byWorks: !!d.byWorks,
+      track: d.track != null ? d.track : null, needTrack: !!d.needTrack, fromTitle: !!d.fromTitle, fromTrackTitle: !!d.fromTrackTitle, hits, byWorks: !!d.byWorks, one: !!d.one,
       // ([Z-DEDSEARCH] 3.206.0, S401) nothing found: the name in the field, to search for it
       ...(ruleOn('S401') && !hits.length && !d.needTrack ? { mbid: d.name } : {}) };
     // [Z-DEDBACK] (3.128.0) one left out before: listed below the box, to be brought back
@@ -51674,13 +51733,19 @@
     });
   }
   /** "Dedication | Tribute": one box split in two halves, each a button. */
-  const dedKindSeg = (act, kind, extra = '') => `<span class="dci-dedseg" role="group" aria-label="${esc(tr('dedbox.kind'))}">${['dedicated', 'tribute'].map((k) => `<button type="button"
+  const dedKindSeg = (act, kind, extra = '') => `<span class="dci-dedseg" role="group" aria-label="${esc(tr('dedbox.kind'))}">${dedKinds().map((k) => `<button type="button"
     data-act="${act}" data-kind="${k}" ${extra} ${act === 'ded-add' ? `aria-expanded="${!!(S.dedForm && S.dedForm.kind === k)}" aria-label="${esc(tr(`dedbox.add.${k}`))}"` : `aria-pressed="${kind === k}"`}>${act === 'ded-add' && k === 'dedicated' ? '＋ ' : ''}${esc(tr(`dedbox.${k}`))}</button>`).join('')}</span>`;
   /** The fields of an entry to add: an MBID or a link, the level, "Add" – for a suggestion (its key) or the box's own form. */
   function dedFieldsHtml(key, levelSel, help, draft = {}, kind = 'dedicated') {
     const k = esc(key);
     // ((review) a tribute: MusicBrainz's on the release group only)
     const tribute = kind === 'tribute';
+    // ([Z-COMPOSEDFOR] 3.276.0, S721) "composed for" is MusicBrainz's of a work only: the first track when none is chosen
+    const first0 = kind === 'composed' && !String(draft.level || levelSel).startsWith('work:') ? selTracks()[0] : null;
+    if (first0) {
+      levelSel = `work:${first0.idx}`;
+      draft = { ...draft, level: '' };
+    }
     return `<span class="dci-dedfields"><input type="text" data-f="ded-mbid" data-key="${k}" value="${esc(draft.mbid || '')}" placeholder="${esc(tr('dedbox.mbid'))}" aria-label="${esc(tr('dedbox.mbid'))}" title="${esc(help)}">
       <select data-f="ded-level" data-key="${k}" aria-label="${esc(tr('dedbox.level'))}" ${tribute ? `disabled title="${esc(tr('dedbox.tributeRg'))}"` : ''}>${dedLevelOptions(tribute ? 'release_group' : draft.level || levelSel)}</select>
       <button type="button" class="dci-small" data-act="ded-take" data-key="${k}" ${S.dedBusy ? 'disabled' : ''}>${esc(tr('dedbox.add'))}</button></span>`;
@@ -51705,11 +51770,11 @@
       const a = S.artists.get(r.artistKey) || {};
       const lv = r.level === 'work' && r.tracks && r.tracks.size ? tr('dedbox.onWork', { pos: trackListLabel([...r.tracks]) }) : tr('dedbox.onRg');
       // [Z-DEDKINDSWITCH] (3.207.0, S408) "Dedication | Tribute": two buttons, the chosen one filled in its colour – a click switches
-      const can = !!dedToggleTarget(r);
-      const kindHtml = ruleOn('S408') ? `<span class="dci-dedsw" role="group" aria-label="${esc(tr('dedbox.kindGroup'))}">${['dedicated', 'tribute'].map((k) => {
+      const kindHtml = ruleOn('S408') ? `<span class="dci-dedsw" role="group" aria-label="${esc(tr('dedbox.kindGroup'))}">${dedKinds().map((k) => {
         const on = r.dedication.kind === k;
+        const can = !!dedToggleTarget(r, k);
         return `<button type="button" class="dci-dedsw-${k}${on ? ' dci-on' : ''}" data-act="ded-kind" data-row="${esc(r.id)}" data-kind="${k}" aria-pressed="${on}"${!on && !can ? ' disabled' : ''}
-          title="${esc(on ? tr(`ded.kind.${k}`) : can ? tr('dedbox.kindTo', { kind: tr(`ded.kind.${k}`) }) : tr('dedbox.kindNo'))}">${esc(tr(k === 'tribute' ? 'dedbox.tribute' : 'dedbox.dedication'))}</button>`;
+          title="${esc(on ? tr(`ded.kind.${k}`) : can ? tr('dedbox.kindTo', { kind: tr(`ded.kind.${k}`) }) : tr('dedbox.kindNo'))}">${esc(tr(k === 'tribute' ? 'dedbox.tribute' : k === 'composed' ? 'dedbox.composed' : 'dedbox.dedication'))}</button>`;
       }).join('')}</span>` : `<span class="dci-dedkind">${esc(tr(`ded.kind.${r.dedication.kind}`))}</span>`;
       return `<li>${kindHtml} <strong>${esc(a.mbName || a.name || '')}</strong> <span class="dci-sub">${esc(lv)} · ${esc(r.dedication.where || '')}</span>
         <button type="button" class="dci-textbtn" data-act="ded-goto" data-row="${esc(r.id)}" title="${esc(tr('dedbox.gotoTitle'))}">${esc(tr('dedbox.goto'))}</button></li>`;
@@ -51735,7 +51800,7 @@
       const leave = `<button type="button" class="dci-textbtn" data-act="ded-dismiss" data-key="${esc(x.key)}" title="${esc(tr('dedbox.dismissTitle'))}">✕ ${esc(tr('dedbox.dismiss'))}</button>`;
       const near = ruleOn('S587');
       return `<div class="dci-dedsugg" data-key="${esc(x.key)}" role="group" aria-label="${esc(`${x.phrase} ${x.name}`)}">
-        <div><strong>“${esc(x.phrase)} ${esc(x.name)}”</strong> <span class="dci-sub" title="${esc(x.sentence)}">${esc(x.searched ? tr('dedbox.searched', { q: x.searched, n: x.hits.length }) : tr(x.byWorks ? 'dedbox.byWorks' : x.hits.length ? 'dedbox.several' : x.needTrack ? 'dedbox.noTrack' : ruleOn('S401') ? 'dedbox.noneSearch' : 'dedbox.none', { where: x.where }))}</span></div>
+        <div><strong>“${esc(x.phrase)} ${esc(x.name)}”</strong> <span class="dci-sub" title="${esc(x.sentence)}">${esc(x.searched ? tr('dedbox.searched', { q: x.searched, n: x.hits.length }) : tr(x.byWorks ? 'dedbox.byWorks' : x.one ? 'dedbox.composedOne' : x.hits.length ? 'dedbox.several' : x.needTrack ? 'dedbox.noTrack' : ruleOn('S401') ? 'dedbox.noneSearch' : 'dedbox.none', { where: x.where }))}</span></div>
         <div class="dci-dedrow">${near ? `<span class="dci-dedkindrow">${dedKindSeg('ded-sugg-kind', x.kind, `data-key="${esc(x.key)}"`)} ${leave}</span>` : dedKindSeg('ded-sugg-kind', x.kind, `data-key="${esc(x.key)}"`)}${hits}${dedFieldsHtml(x.key, lvl, tr('dedbox.mbidTitle'), x, x.kind)}
           ${ruleOn('S197') && !x.hits.length && !x.needTrack ? `<a class="dci-textbtn" data-el="ded-create" href="/artist/create?${toQuery([['edit-artist.name', x.name]])}" target="_blank" rel="noopener" title="${esc(tr('dedbox.createTitle', { name: x.name }))}">${esc(tr('dedbox.create'))}</a>` : ''}
           ${near ? '' : leave}</div></div>`;
@@ -51785,7 +51850,7 @@
       return;
     }
     const x = key === 'form' ? null : (S.dedSugg || []).find((s0) => s0.key === key);
-    const kind = x ? x.kind : (S.dedForm || {}).kind || 'dedicated';
+    let kind = x ? x.kind : (S.dedForm || {}).kind || 'dedicated';
     const lv = kind === 'tribute' ? 'release_group' : levelSel ? levelSel.value : 'release_group';
     const track = lv.startsWith('work:') ? Number(lv.slice(5)) : null;
     const level = track != null ? 'work' : 'release_group';
@@ -51802,6 +51867,8 @@
     S.dedBusy = false;
     if (seq !== importSeq) return;
     const et = String((e && e.entityType) || '').replace('-', '_');
+    // ([Z-COMPOSEDFOR] 3.276.0, S721) "composed for" found in a text, the entry given no artist (an area, a place): a dedication as before
+    if (x && kind === 'composed' && e && !dedicationLt(kind, level, et) && dedicationLt('dedicated', level, et)) kind = 'dedicated';
     // (a tribute is MusicBrainz's on the release group only; a dedication of a work: also an area, a place, a label)
     if (!e || !dedicationLt(kind, level, et)) {
       err.textContent = tr('dedbox.noType', { kind: tr(`ded.kind.${kind}`), type: et ? tr(`entity.${et}`) : '?', level: tr(level === 'work' ? 'dedbox.levelWorkShort' : 'dedbox.levelRg') });
@@ -51928,18 +51995,27 @@
   }
 
   /** [Z-DED] (3.67.0, review) The level a dedication of the other kind goes to: a tribute on the release group, a dedication back where it was. */
-  function dedToggleTarget(row) {
+  function dedToggleTarget(row, kind0) {
     const d = row.dedication;
-    const kind = d.kind === 'tribute' ? 'dedicated' : 'tribute';
-    const level = kind === 'tribute' ? 'release_group' : d.level0 || 'release_group';
-    return dedicationLt(kind, level, row.entityType || 'artist') ? { kind, level } : null;
+    // ([Z-COMPOSEDFOR] 3.276.0, S721) a kind named: that one ("composed for" only on a work); none: the next one that can be
+    const one = (kind) => {
+      const level = kind === 'tribute' ? 'release_group' : d.level0 || 'release_group';
+      return dedicationLt(kind, level, row.entityType || 'artist') ? { kind, level } : null;
+    };
+    if (kind0) return kind0 === d.kind ? null : one(kind0);
+    const ks = dedKinds();
+    for (let i = 1; i < ks.length; i++) {
+      const to = one(ks[(ks.indexOf(d.kind) + i) % ks.length]);
+      if (to) return to;
+    }
+    return null;
   }
 
   /** [Z-DED] (3.67.0, S097) One click: "dedicated to" ⇄ "tribute to" (a tribute on the release group, a dedication back on its level). */
-  function toggleDedication(row) {
+  function toggleDedication(row, kind0) {
     const d = row.dedication;
     if (!d) return;
-    const to = dedToggleTarget(row);
+    const to = dedToggleTarget(row, kind0);
     if (!to) return;
     const et = row.entityType || 'artist';
     d.kind = to.kind;
@@ -64614,7 +64690,7 @@
         // [Z-DEDKINDSWITCH] (3.207.0, S408)
         const r = S.rows.find((x) => x.id === btn.dataset.row);
         if (r && r.dedication && r.dedication.kind !== btn.dataset.kind) {
-          toggleDedication(r);
+          toggleDedication(r, btn.dataset.kind);
           refresh();
           renderDedBox();
         }
@@ -76690,6 +76766,10 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-em-chip.dci-chip-dedicated .dci-em-chipname { color: var(--ded-ink); }
       .dci-em-chip.dci-chip-tribute { background: var(--trib-bg); border-color: var(--trib-line); }
       .dci-em-chip.dci-chip-tribute .dci-em-chipname { color: var(--trib-ink); }
+      /* [Z-COMPOSEDFOR] (3.276.0, S721) "composed for": the colours of a dedication, its name in italics */
+      .dci-dedsw .dci-dedsw-composed.dci-on { background: var(--ded-bg); color: var(--ded-ink); border-color: var(--ded-line); font-weight: 600; font-style: italic; }
+      .dci-em-chip.dci-chip-composed { background: var(--ded-bg); border-color: var(--ded-line); }
+      .dci-em-chip.dci-chip-composed .dci-em-chipname { color: var(--ded-ink); font-style: italic; }
       .dci-dedsugg { margin-top: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 5) calc(var(--u, 1px) * 8); border: 1px dashed var(--line); border-radius: 6px; background: var(--soft); }
       .dci-dedrow, .dci-dedfields, .dci-dedhits { display: flex; flex-wrap: wrap; align-items: center; gap: 4px calc(var(--u, 1px) * 8); }
       .dci-dedrow { margin-top: 4px; }

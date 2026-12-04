@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 | – |
+| 2026-12-04 | 3.275.0 – 3.276.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.276.0
+
+- **"Plated at", "plated in"** (proposal F-PLATEDAT of review run 4; rule S720, C046, C070). MusicBrainz has both relationships since 2026. "Plated By" or "Plated At" of a company is "plated at" of MusicBrainz's place of that name – its places are searched first, its artists after them (an artist stays miscellaneous support "vinyl plating"); a place not found is no longer left out. "Plated in <town>" is "plated in" of the area. Only for vinyl, as before (S026). A person "Plated By" stays miscellaneous support. A company linked as a label is left out, with a note of its own.
+- **"Composed for"** (proposal F-COMPOSEDFOR; rule S721). "composed for X", "written for X", "komponiert für X", "für X komponiert" in a text is MusicBrainz's "composed for" of the track's work. It is never set by itself: a suggestion of the box "Dedications & tributes" with the artist of that name to take. The box and its rows have three kinds, "Dedication | Composed for | Tribute". No artist of the name (an area, a place): a dedication as before. "for X" alone stays a dedication, "tribute to" a tribute.
+- **"Chorus", "EVI", "Harp"** (proposals F-CHORUSHARP, F-EVI; R134 – R136, Q030 – Q032). "Chorus" stays background vocals, taken at once, with choir vocals to choose. "EVI" / "Electronic Valve Instrument" is a wind synthesizer – electronic instruments or other instruments to choose –, always credited "EVI". "Harp" on a release of blues or rock (also blues rock, rock & roll, rockabilly, country, folk – Discogs' genres and styles, Bandcamp's tags) asks: the harp or a harmonica credited "harp"; the harp until answered. Elsewhere, and without genres, the harp is not asked about.
+- **"Video credits to misc." off** (proposal F-S263TEXT; rule S722): every credit of a video MusicBrainz has no type for is left out – also Video Editor, Lighting, Hair, Gaffer, Set Designer, Stage Manager …, which stayed miscellaneous support until 3.275.0 although the switch says "off: left out".
+- **Corrected: the tooltip of an ⓘ.** "ⓘ How to get an access" (⚙ Settings → Discogs access, → Connections), the ⓘ of the footer and of the settings showed nothing: their text counted as help, shown only with "Help" on, and the browser's tooltip was taken away already. The tooltip of an ⓘ appears always.
 
 ### Import 3.275.0
 

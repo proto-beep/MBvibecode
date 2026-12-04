@@ -157,7 +157,7 @@ console.log(JSON.stringify(out));
     print('  ', lines[0]['credits'], lines[1]['credits'])
     want = [['production', 'R026', ['producer'], ''], ['instrumental production', 'R026', ['producer'], ''], ['composition', 'R003', ['composer', 'writer'], ''],
             ['vocal sample', 'R109', ['samples from artist'], ''], ['harmonic overtone singing', 'R011', ['vocal'], 'harmonic overtone singing'],
-            ['Juno', 'R113', ['instrument'], 'analog synthesizer'], ['EVI', 'R096', ['instrument'], 'electronic valve instrument'],
+            ['Juno', 'R113', ['instrument'], 'analog synthesizer'], ['EVI', 'R135', ['instrument'], 'wind synthesizer'],  # ([3.276.0] R135, Q031: a wind synthesizer credited "EVI")
             ['highland bagpipes', 'R096', ['instrument'], 'great highland bagpipe'], ['juno credit', 'Juno']]
     ok = got == want and lines[0]['credits'] == [['Mekala Session', 'drums', '2, 11,13'], ['Mekala Session', 'sampler', '2, 11,13']] \
         and lines[1]['credits'] == [['Juliana Markwardt', 'vocal sample', '2']]
@@ -1013,6 +1013,84 @@ def case_loopsart3183():
         print('D)', ln, errs)
         results.append(len(ln) == 1 and not ln[0][3] and not errs)
         b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_askroles3276():
+    """Credits Importer 3.276.0 (proposals F-CHORUSHARP, F-EVI of review run 4; R134–R136, Q030–Q032). Discogs: Jane Roe "Chorus",
+    John Doe "EVI", Mary Poe "Harp"; the release has the genre given (a text has no genres: the harp, not asked).
+    A) Blues: "Chorus" background vocals (taken at once), choir vocals to choose; "EVI" a wind synthesizer credited "EVI", electronic
+       instruments and other instruments to choose; "Harp" stays the harp and asks: the harp or a harmonica.
+    B) The answers: choir vocals; other instruments credited "EVI"; a harmonica credited "harp".
+    C) Classical: "Harp" is the harp, not asked. D) The questions off (Q030–Q032): background vocals, a wind synthesizer, the harp – no question."""
+    for i, n, root in [(9311, 'choir vocals', 3), (9312, 'wind synthesizer', 14), (9313, 'electronic instruments', 14), (9314, 'other instruments', 14),
+                       (9315, 'harp', 14), (9316, 'harmonica', 14)]:
+        H.attr(i, n, root, root)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    orig = H.discogs_release
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    ROWS = """(() => Object.fromEntries([...document.querySelectorAll('section.dci-group')].flatMap(g => [...g.querySelectorAll('tr.dci-row')].map(tr => [
+      tr.querySelector('.dci-drole').dataset.raw.trim().toLowerCase(), [((tr.querySelector('[data-f=primary]') || {}).value || ''), ((tr.querySelector('[data-f=role-credit]') || {}).value || ''),
+      ((tr.querySelector('[data-f=type]') || {}).selectedOptions || [{ textContent: '' }])[0].textContent.trim(),
+      [...tr.querySelectorAll('[data-act=type-pick]')].map(b => b.textContent.replace(/\\s+/g, ' ').trim().replace(/ ?[★✓].*$/, ''))]])).filter(([k]) => ['chorus', 'evi', 'harp'].includes(k))))()"""
+    PICK = """([role, n]) => { const tr = [...document.querySelectorAll('tr.dci-row')].find(t => t.querySelector('.dci-drole').dataset.raw.trim().toLowerCase() === role);
+      const b = tr && tr.querySelector(`[data-act=type-pick][data-opt="${n}"]`); if (b) b.click(); return !!b; }"""
+    results = []
+
+    def run(p, genre, off=()):
+        def dg():
+            d = orig()
+            d['genres'], d['styles'] = [genre], []
+            d['extraartists'] += [{'name': n, 'anv': '', 'role': r, 'tracks': '', 'id': 93760 + k, 'join': ''}
+                                  for k, (n, r) in enumerate([('Jane Roe', 'Chorus'), ('John Doe', 'EVI'), ('Mary Poe', 'Harp')])]
+            return d
+        H.discogs_release = dg
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{LOGS}.filter(x => /Import complete/.test(x)).length >= 1", 60)
+        pg.evaluate("document.querySelectorAll('section.dci-group [data-act=row-open]').forEach(b => b.click())")
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return b, pg, errs
+
+    try:
+        H.ENTRIES_VIEW = 'legacy'
+        with sync_playwright() as p:
+            b, pg, errs = run(p, 'Blues')
+            a = pg.evaluate(ROWS)
+            print('A)', a, errs)
+            results.append(a.get('chorus', [''])[0] == 'background vocals' and [x.split(' (')[0].replace(' suggested', '') for x in a['chorus'][3]] == ['background vocals', 'choir vocals']
+                           and a.get('evi', ['', ''])[:2] == ['wind synthesizer', 'EVI'] and [x.split(' (')[0] for x in a['evi'][3]] == ['wind synthesizer', 'electronic instruments', 'other instruments']
+                           and a.get('harp', ['', ''])[:2] == ['harp', ''] and [x.split(' (')[0] for x in a['harp'][3]] == ['harp', 'harmonica'] and not errs)
+            ok = [pg.evaluate(PICK, ['chorus', 1]), pg.evaluate(PICK, ['evi', 2]), pg.evaluate(PICK, ['harp', 1])]
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            b1 = pg.evaluate(ROWS)
+            print('B)', ok, b1, errs)
+            results.append(all(ok) and b1['chorus'][0] == 'choir vocals' and b1['evi'][:2] == ['other instruments', 'EVI'] and b1['harp'][:2] == ['harmonica', 'harp'] and not errs)
+            b.close()
+            b, pg, errs = run(p, 'Classical')
+            c = pg.evaluate(ROWS)
+            print('C)', c.get('harp'), errs)
+            results.append(c.get('harp', ['', '', '', ['x']])[0] == 'harp' and c['harp'][3] == [] and not errs)
+            b.close()
+            b, pg, errs = run(p, 'Blues', off=('Q030', 'Q031', 'Q032'))
+            d = pg.evaluate(ROWS)
+            print('D)', d, errs)
+            results.append(d.get('chorus', [''])[0] == 'background vocals' and d.get('evi', ['', ''])[:2] == ['wind synthesizer', 'EVI'] and d.get('harp', [''])[0] == 'harp'
+                           and not any(v[3] for v in d.values()) and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        for i in range(9311, 9317):
+            H.ATTRS.pop(i, None)
+        H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
@@ -2240,8 +2318,9 @@ console.log(JSON.stringify({ map, dates, live: r.liveHeads, ignored: r.ignored.m
         len(on['live']) == 1 and on['live'][0]['song'] == 'Water Dream' and on['live'][0]['event'] == 'Electronic Phantoms Tour 2024' and on['live'][0]['venue'] == 'SHIBUYA WWWX'
         and on['live'][0]['date']['begin'] == {'year': 2024, 'month': 12, 'day': 15} and on['ignored'].count('liveHead') == 2 and not on['unrec'],
         not off['live'] and len(off['unrec']) == 2,
-        # D) (review) VJ misc; S263 off keeps the old misc words (R095); "Lighting Design" misc, "Booking" booking; versions no dates; periods
-        mp['VJ'][1] == ['misc'] and mp['VJ'][3] == 'VJ' and mo['Lighting'][1] == ['misc'] and mo['Lighting'][0] == 'R095' and mo['Hair'][1] == ['misc']
+        # D) (review) VJ misc; ([3.276.0] S722) S263 off leaves out the old misc words too (until 3.275.0 R095 kept them: videooff3276 has both);
+        # "Lighting Design" misc, "Booking" booking; versions no dates; periods
+        mp['VJ'][1] == ['misc'] and mp['VJ'][3] == 'VJ' and mo['Lighting'][1] == [] and mo['Lighting'][0] == 'R119' and mo['Hair'][4] == 'skip'
         and mp['Lighting Design'][1] == ['misc'] and mp['Booking'][0] == 'R087'
         and not on['dates']['v2024.1.2'] and not on['dates']['Firmware 2023.10.1']
         and on['dates']['2024.12.15-2024.12.16'][0][1]['day'] == 15 and on['dates']['2024年12月15日〜16日'][0][0] == 'D035',
