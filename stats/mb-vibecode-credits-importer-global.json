@@ -7,13 +7,13 @@
   "MB x Vibecode: Credits Importer",
   "MB x Vibecode: Import Discogs credits"
  ],
- "dump": "20261128-002205",
- "generated": "2026-12-01T22:18:45Z",
+ "dump": "20261202-002233",
+ "generated": "2026-12-04T06:29:17Z",
  "since": "2026-09-01",
  "privacy": "numbers only: no editors, edits or URLs; \"editors\" is how many different ones; the records (core) name a release and a recording (their MBIDs and titles – public entries of MusicBrainz, no editor)",
  "totals": {
-  "edits": 10714,
-  "submissions": 119,
+  "edits": 11656,
+  "submissions": 125,
   "editors": 1
  },
  "by_month": {
@@ -23,8 +23,13 @@
    "editors": 1
   },
   "2026-11": {
-   "edits": 5854,
-   "submissions": 59,
+   "edits": 6738,
+   "submissions": 64,
+   "editors": 1
+  },
+  "2026-12": {
+   "edits": 58,
+   "submissions": 1,
    "editors": 1
   }
  },
@@ -272,14 +277,26 @@
   "3.230.0": {
    "edits": 109,
    "submissions": 1
+  },
+  "3.237.0": {
+   "edits": 84,
+   "submissions": 1
+  },
+  "3.240.0": {
+   "edits": 800,
+   "submissions": 4
+  },
+  "3.253.0": {
+   "edits": 58,
+   "submissions": 1
   }
  },
  "by_edit_type": {
-  "90 Add relationship": 9743,
-  "41 Add work": 550,
-  "72 Edit recording": 175,
-  "91 Edit relationship": 124,
-  "1 Add artist": 85,
+  "90 Add relationship": 10567,
+  "41 Add work": 591,
+  "72 Edit recording": 220,
+  "91 Edit relationship": 146,
+  "1 Add artist": 95,
   "61 Add place": 12,
   "10 Add label": 12,
   "92 Remove relationship": 11,
@@ -287,102 +304,105 @@
   "140 Add series": 1
  },
  "by_status": {
-  "applied": 10714
+  "applied": 11656
  },
  "auto_edits": {
-  "auto-edit": 10703,
+  "auto-edit": 11645,
   "voted": 11
  },
  "by_relationship_type": {
-  "instrument": 3279,
-  "composer": 860,
-  "recorded at": 645,
-  "producer": 628,
-  "recording": 623,
-  "performance": 613,
-  "mix": 564,
-  "phonographic copyright": 349,
-  "mixed at": 257,
-  "vocal": 231,
+  "instrument": 3534,
+  "composer": 927,
+  "recorded at": 709,
+  "performance": 696,
+  "recording": 686,
+  "producer": 653,
+  "mix": 601,
+  "phonographic copyright": 394,
+  "mixed at": 269,
+  "vocal": 240,
   "performer": 225,
   "writer": 146,
   "engineer": 138,
-  "editor": 111,
-  "discogs": 106,
-  "photography": 83,
-  "mastering": 77,
+  "editor": 118,
+  "discogs": 115,
+  "photography": 86,
+  "mastering": 82,
   "arranger": 68,
-  "design": 61,
-  "liner notes": 60,
-  "artwork": 57,
-  "publishing": 57,
-  "copyright": 50,
-  "lyricist": 49,
-  "parts": 44,
-  "mastered at": 34,
+  "design": 65,
+  "lyricist": 65,
+  "liner notes": 64,
+  "publishing": 62,
+  "artwork": 61,
+  "parts": 54,
+  "copyright": 53,
+  "mastered at": 37,
+  "social network": 37,
   "other databases": 34,
-  "social network": 34,
+  "member of band": 32,
   "recorded in": 28,
-  "member of band": 26,
-  "graphic design": 20,
+  "video shot at": 25,
+  "video director": 25,
+  "video copyright": 25,
+  "edited at": 22,
+  "graphic design": 21,
+  "conductor": 21,
+  "official homepage": 19,
   "misc": 19,
   "manufactured": 17,
   "field recordist": 17,
-  "official homepage": 16,
+  "allmusic": 16,
   "programming": 15,
-  "edited at": 15,
-  "allmusic": 14,
-  "conductor": 14,
   "remixer": 13,
   "dedication": 10,
   "composed in": 10,
   "produced in": 10,
   "arrangement": 8,
   "mixed in": 8,
+  "glass mastered at": 7,
   "illustration": 7,
   "named after artist": 7,
   "pressed": 6,
-  "glass mastered at": 6,
+  "distributed": 6,
   "commissioned": 6,
-  "distributed": 5,
   "pressed at": 5,
   "official site": 5,
   "part of": 5,
+  "production coordinator": 5,
   "wikidata": 5,
-  "owner": 4,
-  "audio": 4,
-  "VIAF": 4,
-  "headquarters": 4,
-  "production coordinator": 4
+  "owner": 4
  },
  "by_source": {
-  "discogs": 87,
-  "bandcamp": 28,
+  "discogs": 91,
+  "bandcamp": 29,
   "youtube": 3,
-  "other": 1
+  "other": 2
  },
  "supplements": {
   "bandcamp": 5,
-  "wikipedia": 2,
-  "other": 1,
+  "wikipedia": 4,
+  "other": 2,
   "discogs": 1
  },
- "supplements_read_only": {},
+ "supplements_read_only": {
+  "wikipedia": 1
+ },
  "supplemented": {
-  "n": 7,
-  "of": 119
+  "n": 10,
+  "of": 125
  },
  "source_mix": {
-  "discogs": 81,
-  "bandcamp": 27,
+  "discogs": 82,
+  "bandcamp": 28,
   "youtube": 3,
+  "discogs+wikipedia": 3,
+  "other": 2,
   "discogs+bandcamp": 2,
-  "other": 1,
-  "discogs+wikipedia": 1,
   "discogs+bandcamp+bandcamp": 1,
   "bandcamp+wikipedia": 1,
   "discogs+bandcamp+other": 1,
-  "discogs+discogs": 1
+  "discogs+discogs": 1,
+  "discogs+other": 1
  },
  "remixes": {
   "remixer": 13,
@@ -390,14 +410,14 @@
   "commissioned": 6
  },
  "done": {
-  "credit relationships": 8255,
-  "works linked": 593,
-  "dates added": 13
+  "credit relationships": 8812,
+  "works linked": 654,
+  "dates added": 35
  },
  "done_by_level": {
-  "recording": 6550,
-  "work": 1046,
-  "release": 655,
+  "recording": 7005,
+  "work": 1111,
+  "release": 692,
   "release group": 4
  },
  "levels": {
@@ -406,43 +426,43 @@
    "supplemented": 0
   },
   "release": {
-   "new": 19,
+   "new": 25,
    "supplemented": 3
   },
   "recording": {
-   "new": 200,
-   "supplemented": 27
+   "new": 275,
+   "supplemented": 49
   }
  },
  "created": {
-  "artist": 85,
+  "artist": 95,
   "label": 12,
   "place": 12,
   "series": 1,
   "event": 0,
-  "work": 550
+  "work": 591
  },
  "per_release": {
-  "n": 115,
+  "n": 121,
   "rels": {
-   "mean": 71.42608695652174,
-   "median": 56
+   "mean": 72.48760330578513,
+   "median": 53
   },
   "by_level": {
    "recording": {
-    "mean": 56.78260869565217,
+    "mean": 57.72727272727273,
     "median": 42
    },
    "release": {
-    "mean": 5.695652173913044,
+    "mean": 5.7190082644628095,
     "median": 5
    },
    "work": {
-    "mean": 8.91304347826087,
+    "mean": 9.008264462809917,
     "median": 4
    },
    "release group": {
-    "mean": 0.034782608695652174,
+    "mean": 0.03305785123966942,
     "median": 0
    }
   }
@@ -459,35 +479,35 @@
  },
  "credits": {
   "credited_as": {
-   "n": 1076,
-   "of": 9008
+   "n": 1115,
+   "of": 9760
   }
  },
  "linked": {
   "artist": {
-   "n": 670
+   "n": 701
   },
   "label": {
-   "n": 82
+   "n": 87
   },
   "place": {
-   "n": 112
+   "n": 119
   },
   "area": {
-   "n": 8
+   "n": 9
   },
   "event": {
    "n": 5
   },
   "work": {
-   "n": 596
+   "n": 657
   }
  },
  "rows_read": {
-  "edit": 153129212,
-  "edit_data": 153129210,
-  "edit_note": 108246168,
-  "edit_release": 222495516
+  "edit": 153416474,
+  "edit_data": 153416472,
+  "edit_note": 108495049,
+  "edit_release": 223251984
  },
  "core": {
   "dump": "20261128-002205",
