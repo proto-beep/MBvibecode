@@ -497,6 +497,24 @@ console.log(JSON.stringify(['Lighting', 'Hair', 'Gaffer', 'Video Editor', 'Set D
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_sortname3287():
+    """Credits Importer 3.287.0 (collected item F-BILINGUAL; rule S750) in Node: "Create artist" for a name the source gives in its own
+    script and in Latin letters – the name in its own script, the Latin form as the sort name; without a Latin form no sort name is sent
+    (MusicBrainz fills it in)."""
+    import json
+    import subprocess
+    node = r"""
+global.localStorage = { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const pick = (p) => Object.fromEntries(p.filter(([k]) => /^edit-artist\.(name|sort_name)$/.test(k)));
+console.log(JSON.stringify([pick(m.buildArtistSeed({ name: '林哲安', sortName: 'Lin Che-An', rels: [] })), pick(m.buildArtistSeed({ name: 'Jane Roe', rels: [] }))]));
+"""
+    out = json.loads(subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js')], capture_output=True, text=True).stdout or '[]')
+    print(out)
+    results = [out == [{'edit-artist.name': '林哲安', 'edit-artist.sort_name': 'Lin Che-An'}, {'edit-artist.name': 'Jane Roe'}]]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_dates3285():
     """Credits Importer 3.285.0 (collected item F-YEAREND; rule D044) in Node: a date at the end of a line of credits.
     A) "All music written, performed and recorded by Cavesnake 2026": the year with the groups composition and performance.

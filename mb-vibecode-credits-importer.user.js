@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.286.0
+// @version      3.287.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.286.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.286.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.287.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.287.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.286.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.287.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3551,6 +3551,14 @@
       "msg.unknownTracksOff.other": "The credits without tracks are off tracks {list} (“[unknown]”, not in the track list of {source}).",
       "unk.off": "Take them off",
       "unk.on": "Put them back",
+      "msg.twoScripts.one": "{n} name is given in its own script and in Latin letters. Credited as:",
+      "msg.twoScripts.other": "{n} names are given in their own script and in Latin letters. Credited as:",
+      "script.orig": "its own script",
+      "script.latin": "Latin letters",
+      "script.both": "both, as printed",
+      "latin.title": "“{latin}”: the Latin form the source gives for {name} – searched in MusicBrainz too; the sort name of a new artist",
+      "latin.note": "“{aka}” after {name}: the same name in Latin letters – MusicBrainz is searched by both.",
+      "log.creditScript": "Names in two scripts credited as: {how} ({n} entries)",
       "log.mediaChosen": "Media chosen: {text}",
       "log.mediaCancelled": "Media choice cancelled: nothing imported",
       "medium.load": "Load medium {list} in the editor",
@@ -6871,6 +6879,9 @@
     { id: 'S747', where: 'lineShapes', note: 'Texts (3.286.0; collected item F-TITLESBY): "Artwork by Eric Quach; titles by Aidan Girt" – who named the tracks ("titles by", "song titles by", "track titles chosen by") has no relationship in MusicBrainz: listed as left out ("who named the tracks"), the rest of the line is read; until 3.285.0 the whole line was listed as not recognized. Switched off: as before' },
     { id: 'S748', where: 'parseState', note: 'Texts (3.286.0; collected item F-ZWSP): signs nobody sees – zero-width spaces and joiners, the word joiner, a byte order mark – are taken out of a text before it is read; until 3.285.0 "James Quinlan" with two zero-width spaces after it was a second entry. Switched off: as before' },
     { id: 'S749', where: 'lineShapes', note: 'Texts (3.286.0; collected item F-TRACKLISTHEAD; S204): "Tracklist", "Track list:", "Tracklisting" alone in a line is a heading; a title of the release with its time after it – "Sunrise 23.11", "Holy River 20:05", also without a number before it – and every line with a time below that heading is a line of the track list, left out as such; until 3.285.0 not recognized. Switched off: as before' },
+    { id: 'S750', where: 'lineShapes (twoScripts), parse (latinOf, scriptOf), groupCredits, newPersonEntry, sourceCreditFor, twoScriptsSay, credit-script, buildArtistSeed', note: 'Texts and names (3.287.0; collected item F-BILINGUAL; S127, S206, S385, S386): credits in two languages and scripts – "製作人 Album Producer: COLD DEW", "作詞 Lyricist: 林哲安 Lin Che-An", "吉他 Guitar: 吳征峻 Wu Cheng-Chun、林哲安 Lin Che-An". The label of a line is read by its Latin half; "、" parts names; a name in Chinese, Japanese or Korean script with the same name in Latin letters after it is one name: the entry has the name in its own script (searched by it and by the Latin form), the Latin form stands beside it. Credited as: the source\'s own script (the default), the Latin form or both as printed – a choice above the entries, only when the source has such names. "Create artist" gets the name in its own script and the Latin form as its sort name. Nothing is transliterated: a Latin form is only what the text gives. A Latin name with its other script after it ("WV Sorcerer Productions 巫唱片"): the Latin name; a studio named in both: read by the Latin name, the other one of its spellings. Switched off: the lines as written, as until 3.286.0' },
+    { id: 'S751', where: 'lineShapes (labelShapes)', note: 'Texts (3.287.0; collected item F-BILINGUAL): labels of credits in a way the reader knows – "Beats Arrangement (Track 6): X": the tracks of the label are those of the name; "Arrangement: X (except Track 7, arranged by Y & Z)": X on the other tracks, Y and Z on that one; "Recording Studios: A, B, C", "Mixing & Mastering Studio: A", "Vocal Recording Studio: A": recorded, mixed, mastered at, each place; "Vocal Recording Engineer: X": the vocals recorded by X; a label that ends in a role the reader knows while the whole is none ("Booklet Photography", "Cover & Inner Page Illustration", "English Lyrics Translation", "Vocal Harmony Arrangement", "Beats Arrangement"): that role. Switched off: as before' },
+    { id: 'S752', where: 'looksLikeName (studioNumber)', note: 'Texts (3.287.0; collected item F-BILINGUAL): a studio with a number in its name – "Recorded at 112F Recording Studio", "Studio 301" – is a name (three digits or more were none until 3.286.0); not with a year or a number of five digits. Switched off: as before' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -11620,7 +11631,9 @@
     const clean = (s) => String(s || '').replace(/^[\s•·*▪◦>–—-]+/, '').replace(/[\s.;:]+$/, '').replace(/\s+/g, ' ').trim();
     /** A name: some words, no sentence, no address. */
     // ([Z-POETICS2] 3.205.0, S396) an "@" in an artist's name ("sPl@t!") – not an address of mail or a handle ("@name")
-    const looksLikeName = (n) => !!n && n.length <= 60 && n.split(' ').length <= 6 && !/https?:|www\.|\d{3,}/.test(n) && (ruleOn('S396') ? !/@[\w-]+\.\w|^@|\s@/.test(n) : !/@/.test(n)) && /\p{L}/u.test(n);
+    // ([F-STUDIONUMBER] 3.287.0, S752) a studio with a number in its name ("112F Recording Studio", "Studio 301") – no year, no long number
+    const studioNumber = (n) => ruleOn('S752') && /\bstudios?\b/i.test(n) && !/(?<![\p{L}\d])(?:1[89]|20)\d{2}(?![\p{L}\d])/u.test(n) && !/\d{5,}/.test(n);
+    const looksLikeName = (n) => !!n && n.length <= 60 && n.split(' ').length <= 6 && !/https?:|www\./.test(n) && (!/\d{3,}/.test(n) || studioNumber(n)) && (ruleOn('S396') ? !/@[\w-]+\.\w|^@|\s@/.test(n) : !/@/.test(n)) && /\p{L}/u.test(n);
 
     /**
      * [3.7.0] A place and its area: "Loft in Cologne, june 16/17 2018" and "Loft, Cologne" → { name: 'Loft',
@@ -15568,7 +15581,7 @@
      * - [F-TITLECOLONNAME] (S741) "River Dream: Emma Reed – Flute / Clarinet": a title of the release, a colon, a name and its roles.
      */
     const lineShapes = (P, lines) => {
-      if (!(ruleOn('S737') || ruleOn('S738') || ruleOn('S739') || ruleOn('S740') || ruleOn('S741') || ruleOn('S745') || ruleOn('S746') || ruleOn('S747') || ruleOn('S749'))) return lines;
+      if (!(ruleOn('S737') || ruleOn('S738') || ruleOn('S739') || ruleOn('S740') || ruleOn('S741') || ruleOn('S745') || ruleOn('S746') || ruleOn('S747') || ruleOn('S749') || ruleOn('S750') || ruleOn('S751'))) return lines;
       const out = [];
       const keep = (line, raw) => { if (line !== raw && !P.rawOf.has(line)) P.rawOf.set(line, P.rawOf.get(raw) || raw); return line; };
       const DASH = '\\s+[-–—]\\s+';
@@ -15581,7 +15594,93 @@
       let help = null;
       let listHead = false; // ([F-TRACKLISTHEAD] S749) below "Tracklist": the lines of titles, up to an empty one
       const leftOut = (text, why) => { if (!P.ignored.some((y) => y.why === why && y.text === text)) P.ignored.push({ text, why }); };
-      for (const l0 of lines) {
+      // [F-BILINGUAL] (3.287.0, S750) credits in two languages and scripts ("製作人 Album Producer: COLD DEW", "作詞 Lyricist: 林哲安 Lin Che-An",
+      // "吉他 Guitar: 吳征峻 Wu Cheng-Chun、林哲安 Lin Che-An"): the label is read by its Latin half; a name in Chinese, Japanese or Korean
+      // script with the same name in Latin letters after it is that name (the script's), the Latin form kept beside it (P.latinOf); "、"
+      // parts names. A Latin name with its other script after it ("WV Sorcerer Productions 巫唱片"): the Latin name
+      const CJK = '\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\p{Script=Hangul}';
+      const HAS_CJK = new RegExp(`[${CJK}]`, 'u');
+      const LATIN_NAME = "\\p{Lu}[\\p{Script=Latin}\\p{M}\\d'’.-]*(?:[ \\t]+\\p{Lu}[\\p{Script=Latin}\\p{M}\\d'’.-]*){0,4}";
+      const twoScripts = (t) => {
+        const ci = t.search(/:(?:\s|$)/);
+        let label = ci > 0 ? t.slice(0, ci) : '';
+        let value = ci > 0 ? t.slice(ci + 1).trim() : t;
+        if (label && HAS_CJK.test(label)) {
+          const lat = label.replace(new RegExp(`[${CJK}、，・･·]+`, 'gu'), ' ').replace(/\s+/g, ' ').trim();
+          if (!/\p{Script=Latin}{2,}/u.test(lat)) return t; // (a label only in that script: not read)
+          label = lat;
+        }
+        value = value.replace(new RegExp(`([${CJK}][${CJK}・･·]{0,14})[ \\t]+(${LATIN_NAME})(?![\\p{L}\\d])`, 'gu'), (x, own, latin) => {
+          if (/^(?:Track|Tracks|Side|Disc|CD|LP|Vol|Part)$/i.test(latin)) return x;
+          P.latinOf.set(norm(own), latin.trim());
+          return own;
+        });
+        value = value.replace(new RegExp(`(\\p{Lu}[\\p{Script=Latin}\\p{M}\\d'’.&-]*)[ \\t]+[${CJK}][${CJK}・･·]{0,14}(?=[ \\t]*(?:$|[,;.)&]|\\d{4}\\b))`, 'gu'), '$1');
+        value = value.replace(/\s*、\s*/g, ', ');
+        return label ? `${label}: ${value}` : value;
+      };
+      // [F-CREDITLABELS] (3.287.0, S751) labels of credits the reader does not know, in a way it knows: "Beats Arrangement (Track 6): X" –
+      // the tracks after the name; "Arrangement: X (except Track 7, arranged by Y & Z)" – X on the other tracks, Y and Z on that one;
+      // "Recording Studios: A, B", "Mixing & Mastering Studio: A", "Vocal Recording Studio: A" – recorded / mixed / mastered at, a line
+      // each; "Vocal Recording Engineer: X" – the vocals recorded by X; a label that ends in a role ("Booklet Photography", "Cover & Inner
+      // Page Illustration", "English Lyrics Translation", "Vocal Harmony Arrangement") – that role
+      const labelShapes = (t, raw) => {
+        const lm = t.match(/^([^:]{2,70}):\s+(\S.*)$/);
+        if (!lm || /\sby\s/i.test(lm[1])) return null;
+        let label = lm[1].trim();
+        let value = lm[2].trim();
+        let scope = '';
+        const sm = label.match(/^(.+?)\s*\(\s*(tracks?\s+[\d\s,&and–-]+?)\s*\)$/i);
+        if (sm) {
+          label = sm[1].trim();
+          scope = sm[2].trim();
+        }
+        const VERBS = { recording: 'Recorded', mixing: 'Mixed', mastering: 'Mastered' };
+        const st = label.match(/^(?:(vocals?)\s+)?((?:recording|mixing|mastering)(?:\s*(?:&|and|,)\s*(?:recording|mixing|mastering))*)\s+studios?$/i);
+        if (st) {
+          const verbs = st[2].toLowerCase().split(/\s*(?:&|and|,)\s*/).map((v) => VERBS[v]);
+          // (a studio named in its own script with its Latin name after it: read by the Latin name, the other kept as a spelling of it)
+          const places = value.replace(/\.$/, '').split(/\s*,\s*(?=\S)|\s+(?:&|and)\s+(?=\p{Lu}|\d)/u).map((x) => x.trim()).filter(Boolean).map((x) => {
+            const la = P.latinOf.get(norm(x));
+            if (!la) return x;
+            P.latinOf.delete(norm(x));
+            P.scriptOf.set(norm(la), x);
+            return la;
+          });
+          const verbText = verbs.length > 1 ? `${verbs.slice(0, -1).join(', ')} and ${verbs[verbs.length - 1].toLowerCase()}` : verbs[0];
+          return places.map((pl) => `${st[1] ? 'Vocals ' : ''}${st[1] ? verbText.toLowerCase() : verbText} at ${pl}${scope ? ` (${scope})` : ''}`);
+        }
+        const eng = label.match(/^(vocals?)\s+recording\s+engineers?$/i);
+        if (eng) return [`Vocals recorded by ${value}${scope ? ` (${scope})` : ''}`];
+        let out = null;
+        if (!known(label)) {
+          const last = label.match(/^(?:.+\s)?((?:vocal\s+)?arrangements?|photography|photos|illustrations?|translations?|design|layout|artwork)$/i);
+          const role = last ? (/^vocal/i.test(last[1]) || (/arrangement/i.test(last[1]) && /\bvocal/i.test(label)) ? 'Vocal Arrangement' : last[1].replace(/^./, (c) => c.toUpperCase())) : '';
+          if (role && known(role)) {
+            label = role;
+            out = true;
+          }
+        }
+        const ex = value.match(/^(.+?)\s*\(\s*(?:except|but|not)\s+(?:on\s+|for\s+)?(tracks?\s+[\d\s,&and–-]+?)\s*,\s*\p{L}+\s+by\s+(.+?)\s*\)\.?$/iu);
+        if (ex && P.resolveTracks && P.trackCount) {
+          const not = P.resolveTracks(ex[2].replace(/^tracks?\s+/i, ''));
+          const rest = not ? [...Array(P.trackCount).keys()].filter((i) => !not.has(i)).map((i) => i + 1) : [];
+          if (not && rest.length) return [`${label}: ${ex[1].trim()} (tracks ${rest.join(', ')})`, `${label}: ${ex[3].trim().replace(/\s+(?:&|and)\s+/g, ', ')} (${ex[2].trim()})`];
+        }
+        if (scope) return [`${label}: ${value} (${scope})`];
+        return out ? [`${label}: ${value}`] : null;
+      };
+      for (const l00 of lines) {
+        let l0 = l00;
+        if (ruleOn('S750') && HAS_CJK.test(String(l0 || ''))) l0 = keep(twoScripts(String(l0).trim()), l00);
+        if (ruleOn('S751')) {
+          const shaped = labelShapes(String(l0 || '').trim(), l00);
+          if (shaped && shaped.length > 1) {
+            shaped.forEach((x) => out.push(keep(x, l00)));
+            continue;
+          }
+          if (shaped) l0 = keep(shaped[0], l00);
+        }
         let l = l0;
         let t = String(l || '').trim();
         let m;
@@ -19776,6 +19875,20 @@
       // (the last stage returns the result itself when the text is read a second time the other way round, S058)
       const early = stageFinish(P);
       if (early) return early;
+      // [F-BILINGUAL] (3.287.0, S750) the Latin form of a name read in its own script: at its credits (searched by it too, as an artist name
+      // in brackets is – S127)
+      if (P.latinOf.size || P.scriptOf.size) {
+        [...P.credits, ...P.companies].forEach((c) => {
+          const la = c.who && P.latinOf.get(norm(c.who.name));
+          if (la) Object.assign(c, { latin: la, ...(P.companies.includes(c) ? {} : { aka: c.aka || la }) });
+        });
+      }
+      if (P.scriptOf.size) {
+        P.companies.forEach((c) => {
+          const own = c.who && P.scriptOf.get(norm(c.who.name));
+          if (own) c.who = { ...c.who, altNames: uniq([...(c.who.altNames || []), own]) };
+        });
+      }
       return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: [], stackAltUnrec: null, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based, improvAll: P.improvAll || '' };
     }
     /** [F-PARSESTAGES] (3.193.0) The state of one reading: the options, the release, and what the stages collect (lists, sets, maps). */
@@ -19844,6 +19957,8 @@
       P.lineCount = new Map();
       // [Z-WPR] (3.84.0, S127) the artist names found in brackets after a name ("Wojciech Stecko (Mindheal)"): name → artist name
       P.akaOf = new Map();
+      P.scriptOf = new Map(); // (a studio's Latin name → its name in its own script)
+      P.latinOf = new Map(); // [F-BILINGUAL] (3.287.0, S750) a name in Chinese, Japanese or Korean script → the same name in Latin letters after it
       // [Z-CAPSJP] (3.202.0, S386) a name in Japanese, Chinese or Korean script in brackets after a name, wherever it stands ("SUPER ULTRA
       // HYPER ULTIMATE-HAKO- (箱) : guitar"): the same person's name in that script (searched too, the credit stays as written)
       if (ruleOn('S386')) {
@@ -21420,6 +21535,7 @@
       // [Z-WPR] (3.84.0, S127) the artist name the text gives in brackets
       if (c.aka && !group.aka) group.aka = c.aka;
       if (c.affil && !group.affil) group.affil = c.affil; // [Z-AFFIL] (3.146.0, S262)
+      if (c.latin && !group.latin) group.latin = c.latin; // [F-BILINGUAL] (3.287.0, S750)
       // [S054] (3.37.0) a name only from the Discogs notes: searched by its name
       if (c.fromNotes && !who.id && group.fromNotes !== false) group.fromNotes = true;
       if (!c.fromNotes) group.fromNotes = false;
@@ -21508,6 +21624,7 @@
       // [3.30.9] an entry only from the Discogs notes: searched by its name (S042)
       if (c.fromNotes && !who.id) g.fromNotes = true;
       if (c.renamedOf) g.renamedOf = c.renamedOf; // [Z-NOTESPLACETRACKS] (3.218.0, S459)
+      if (c.latin && !g.latin) g.latin = c.latin; // [F-BILINGUAL] (3.287.0, S750)
       // [Z-UNA] (3.42.8, review) the kind an own rule of texts gives it
       if (c.entity && !g.entity) g.entity = c.entity;
       // [3.21.3] a name without an id: the web profiles found next to it (T032)
@@ -21758,8 +21875,10 @@
    * sourceUrl: the artist's page at the source; person: what the source adapter knows (name, urls);
    * rels: [{ mbid, linkTypeId, backward, ended }]
    */
-  function buildArtistSeed({ name, sourceUrl, sourceLinkTypeId, person, typeId, rels, editNote, dates = null }) {
+  function buildArtistSeed({ name, sourceUrl, sourceLinkTypeId, person, typeId, rels, editNote, dates = null, sortName = '' }) {
     const params = [['edit-artist.name', (person && person.name) || name]];
+    // [F-BILINGUAL] (3.287.0, S750) a name in its own script: the Latin form the source gives is the sort name (MusicBrainz's style)
+    if (sortName) params.push(['edit-artist.sort_name', sortName]);
     if (typeId) params.push(['edit-artist.type_id', String(typeId)]);
     // [Z-ARTDATES] (3.141.0, S238) begin and end (a year alone: the year), "ended" with an end
     for (const k of ['begin', 'end']) {
@@ -25133,6 +25252,7 @@
     noteDates: new Map(),
     // UI state that survives a rebuild of the dashboard (e.g. after switching the language)
     messages: [],
+    creditScript: 'orig', // [F-BILINGUAL] (3.287.0, S750) names in two scripts credited as: 'orig' | 'latin' | 'both'
     busy: null,
     launchStatus: null,
     onlyMissing: false,
@@ -33025,8 +33145,9 @@
 
   // --- Messages and progress in the dashboard ----------------------------------------
 
-  function showMessage(kind, key, params = {}, { closeButton = false, action = null, aw = false } = {}) {
-    S.messages.push({ kind, key, params, closeButton, action, aw });
+  function showMessage(kind, key, params = {}, { closeButton = false, action = null, aw = false, actions = null } = {}) {
+    // ([F-BILINGUAL] 3.287.0) `actions`: several buttons of one choice (each { act, arg, label }; `on()` says which is chosen)
+    S.messages.push({ kind, key, params, closeButton, action, aw, actions });
     renderMessages();
   }
 
@@ -33069,7 +33190,8 @@
     const x = (m) => `<button type="button" class="dci-msg-x" data-act="msg-close" data-id="${m.id}" title="${esc(tr('msgs.close'))}" aria-label="${esc(tr('msgs.close'))}">${ico('close')}</button>`;
     $('msgs').innerHTML = head + (folded ? '' : S.messages.map((m) => `
       <div class="dci-msg dci-msg-${m.kind}" data-msg="${m.id}" data-msgkey="${esc(m.key)}">${esc(tr(m.key, m.params))}${m.action
-        ? ` <button type="button" class="dci-inline-btn" data-act="${esc(m.action.act)}" data-arg="${esc(m.action.arg || '')}">${esc(tr(m.action.label, m.params))}</button>` : ''}${m.closeButton
+        ? ` <button type="button" class="dci-inline-btn" data-act="${esc(m.action.act)}" data-arg="${esc(m.action.arg || '')}">${esc(tr(m.action.label, m.params))}</button>` : ''}${(m.actions || []).length
+        ? ` <span class="dci-seg dci-seg-small" role="group">${m.actions.map((x) => `<button type="button" data-act="${esc(x.act)}" data-arg="${esc(x.arg || '')}" aria-pressed="${x.on && x.on() ? 'true' : 'false'}">${esc(tr(x.label))}</button>`).join('')}</span>` : ''}${m.closeButton
         ? ` <button type="button" class="dci-inline-btn" data-act="close">${esc(tr('msg.toEditor'))}</button>` : ''}${m.aw ? awButtonsHtml() : ''}${x(m)}</div>`).join(''));
   }
 
@@ -35506,7 +35628,7 @@
             mbid: null, mbName: '', candidates: [], editing: false, error: '', anvs: [], src: sp.source, area: g.area || '' }
           : { key: nextId('a'), dId: g.dId, links: g.links, name: g.name, rawName: g.rawName, status: 'pending', mbid: null, mbName: '',
             candidates: [], editing: false, error: '', anvs: [], src: sp.source, ...(g.caseFrom ? { caseFrom: g.caseFrom } : {}),
-            ...(g.aka ? { aka: g.aka } : {}) }; // ([Z-WPR] 3.84.0, review)
+            ...(g.aka ? { aka: g.aka } : {}), ...(g.latin ? { latin: g.latin } : {}) }; // ([Z-WPR] 3.84.0, review; [F-BILINGUAL] 3.287.0)
         S.artists.set(entry.key, entry);
         const rows = it.roles.map((info) => suppRow(entry.key, info, it.company ? entry : null)).filter(Boolean);
         if (!rows.length) {
@@ -37227,6 +37349,7 @@
       ...(g.placeholder ? { placeholder: g.placeholder, releaseMbid: g.releaseMbid } : {}),
       ...(g.pageOf ? { pageOf: g.pageOf } : {}),
       ...(g.aka ? { aka: g.aka } : {}), // [Z-WPR] (3.84.0)
+      ...(g.latin ? { latin: g.latin } : {}), // [F-BILINGUAL] (3.287.0, S750)
       ...(g.affil ? { affil: g.affil } : {}), // [Z-AFFIL] (3.146.0, S262)
       ...(g.fromNotes ? { fromNotes: true } : {}),
       ...(g.initials ? { initials: g.initials } : {}), ...(g.initialsFor ? { initialsFor: g.initialsFor } : {}), // [S063] (3.38.18)
@@ -37951,6 +38074,7 @@
       entityType: null, mbid: null, mbName: '', candidates: [], editing: false, error: '', anvs: [], area: g.area || '',
       ...(g.fromNotes ? { fromNotes: true } : {}), ...(g.altNames ? { altNames: g.altNames } : {}),
       ...(g.renamedOf ? { renamedOf: g.renamedOf } : {}), // [Z-NOTESPLACETRACKS] (3.218.0, S459)
+      ...(g.latin ? { latin: g.latin } : {}), // [F-BILINGUAL] (3.287.0, S750)
       ...(ruleOn('S199') && g.roles.some(commissioned) ? { commissionFor: true } : {}), // [Z-EXCEPTC] (3.125.0)
     };
     S.artists.set(company.key, company);
@@ -38241,6 +38365,9 @@
       // hidden track of a download): the credits without tracks are on them too – said, with the way to take them off
       S.unkTracks = ruleOn('S731') ? unknownExtraTracks(rel) : [];
       if (S.unkTracks.length && S.rows.some((r) => unkRow(r))) unknownTracksSay(false);
+      // [F-BILINGUAL] (3.287.0, S750) names in two scripts: how they are credited – asked once above the entries, the source's script first
+      S.creditScript = 'orig';
+      twoScriptsSay();
       if (S.poolsForce) log('info', 'poolsOpened');
       if (S.poolsForce && S.overlay && S.overlay.hidden) openDashboard();
       if (source === DISCOGS) log('info', 'discogsLoaded', { id, artists: S.artists.size, n: S.rows.length });
@@ -41518,6 +41645,9 @@
     let shown = String((caps && row.anvFrom) || row.anv || (caps && a.caseFrom) || a.name || '').replace(/\s*\(\d+\)$/, '').replace(/\*$/, '').trim();
     // [Z-PCR] (3.51.0; Q-gd) a place or label with its town or country after a comma ("Sound Development Studio, Zürich"): without it
     // when the rest is MusicBrainz's name or the end is the area the source gives – unless it is part of MusicBrainz's name ("Studio Zürich")
+    // [F-BILINGUAL] (3.287.0, S750) a name the source gives in its own script and in Latin letters: credited as the source's own script
+    // (the default), its Latin form or both as printed – chosen above the entries (S.creditScript)
+    if (a.latin && !a.company && ruleOn('S750') && !row.anv) shown = S.creditScript === 'latin' ? a.latin : S.creditScript === 'both' ? `${a.name} ${a.latin}` : shown;
     if (a.company && mb && ruleOn('S080') && (!a.entityType || ['place', 'label'].includes(a.entityType))) shown = withoutAreaTail(shown, mb, a.area, a.entityType === 'place' && ruleOn('S324'));
     // [S031] (3.28.2) only the case differs ("Voices Of Wonder" for Voices of Wonder, "VALFAR" for Valfar): MusicBrainz's
     // spelling, no "credited as" (typed in by hand it stays)
@@ -44526,7 +44656,7 @@
     return `
       <section class="dci-group dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${hidden}${groupFolded(a.key) ? ' dci-gcompact' : ''}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${entrySkipped(a) ? ' dci-gskipped' : ''}" data-group="${a.key}">
         <div class="dci-ghead${ruleOn('S559') ? ' dci-ghead-top' : ''}">
-          ${S.view === 'full' && !a.company ? groupFoldHtml(a) : ''}<div class="dci-gname">${mxOn(a) && rows.length && (S.view === 'compact' || S.emWide.has(a.key)) ? emWideHtml(a) : S.view === 'compact' && rows.length ? openAllHtml(a, rows) : ''}${ruleOn('S409') && rows.length ? `<span class="dci-entry-grip" data-drag="entry" data-id="${esc(a.key)}" draggable="true" role="img" title="${esc(tr('merge.gripTitle'))}" aria-label="${esc(tr('merge.gripTitle'))}"></span>` : ''}${kindTagHtml(a)}${entryNameHtml(a)}${ruleOn('S201') ? entryOriginsHtml(a) : ''}${improvMarkHtml(S.rows.filter((r) => r.artistKey === a.key && r.level === 'work'))}${a.area ? ` <span class="dci-sub">(${esc(a.area)})</span>` : ''}${renamedHtml(a)} ${sourceLink} ${creditChipHtml(a)}${membersNoteHtml(a)}${siteNoteHtml(a)}${memberOfHtml(a)}</div>
+          ${S.view === 'full' && !a.company ? groupFoldHtml(a) : ''}<div class="dci-gname">${mxOn(a) && rows.length && (S.view === 'compact' || S.emWide.has(a.key)) ? emWideHtml(a) : S.view === 'compact' && rows.length ? openAllHtml(a, rows) : ''}${ruleOn('S409') && rows.length ? `<span class="dci-entry-grip" data-drag="entry" data-id="${esc(a.key)}" draggable="true" role="img" title="${esc(tr('merge.gripTitle'))}" aria-label="${esc(tr('merge.gripTitle'))}"></span>` : ''}${kindTagHtml(a)}${entryNameHtml(a)}${a.latin && ruleOn('S750') ? ` <span class="dci-sub dci-latin" data-el="latin" title="${esc(tr('latin.title', { name: a.name, latin: a.latin }))}">${esc(a.latin)}</span>` : ''}${ruleOn('S201') ? entryOriginsHtml(a) : ''}${improvMarkHtml(S.rows.filter((r) => r.artistKey === a.key && r.level === 'work'))}${a.area ? ` <span class="dci-sub">(${esc(a.area)})</span>` : ''}${renamedHtml(a)} ${sourceLink} ${creditChipHtml(a)}${membersNoteHtml(a)}${siteNoteHtml(a)}${memberOfHtml(a)}</div>
           <div class="dci-gmatch" data-match="${a.key}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}</div>
           ${worksLink}<div class="dci-ghead-r">${compact ? emBySegHtml(a) : ''}${joinUndoHtml(a)}${entrySkipHtml(a, allRows)}</div>
         </div>
@@ -44541,7 +44671,7 @@
         ${a.other ? '' : dsupBoxHtml(a)}
         ${ruleOn('S713') ? rcHtml(a) : ''}
         ${isPlaceEntry(a) ? festPlaceHtml(a) : ''}
-        ${a.aka && a.akaOk && !a.company && !a.mbid && (ruleOn('S127') || ruleOn('S386')) ? `<p class="dci-sub dci-aka-note" data-el="aka-note">${esc(tr(CJK_RE.test(a.aka) ? 'aka.noteCjk' : 'aka.note', { name: a.rawName || a.name, aka: a.aka }))}</p>` : ''}
+        ${a.aka && a.akaOk && !a.company && !a.mbid && (ruleOn('S127') || ruleOn('S386')) ? `<p class="dci-sub dci-aka-note" data-el="aka-note">${esc(tr(a.latin && a.aka === a.latin ? 'latin.note' : CJK_RE.test(a.aka) ? 'aka.noteCjk' : 'aka.note', { name: a.rawName || a.name, aka: a.aka }))}</p>` : ''}
         ${a.affil && !a.company && ruleOn('S262') ? `<p class="dci-sub dci-affil-note" data-el="affil-note">${esc(tr('affil.note', { name: a.rawName || a.name, org: a.affil }))}</p>` : ''}
         ${coverFromEntryHtml(a, rows)}
         ${stackNoteHtml(rows)}
@@ -48111,6 +48241,15 @@
   }
   /** A row whose source named no tracks, on the recordings and on one of those tracks. */
   const unkRow = (r) => !!r.dAllTracks && !r.supp && r.level === 'recording' && (S.unkTracks || []).some((i) => r.tracks.has(i));
+  /** [F-BILINGUAL] (3.287.0, S750) The entries the source names in its own script and in Latin letters. */
+  const twoScriptEntries = () => [...S.artists.values()].filter((a) => a.latin && !a.company);
+  function twoScriptsSay() {
+    S.messages = S.messages.filter((m) => m.key !== 'msg.twoScripts');
+    const n = ruleOn('S750') ? twoScriptEntries().length : 0;
+    if (!n) return;
+    const one = (arg) => ({ act: 'credit-script', arg, label: `script.${arg}`, on: () => S.creditScript === arg });
+    showMessage('info', 'msg.twoScripts', { n }, { actions: [one('orig'), one('latin'), one('both')] });
+  }
   function unknownTracksSay(off) {
     S.messages = S.messages.filter((m) => !/^msg\.unknownTracks/.test(m.key));
     const p = { n: S.unkTracks.length, list: trackListLabel(S.unkTracks), source: S.source ? S.source.name : '' };
@@ -50820,6 +50959,7 @@
     const asked = new Map();
     const seed = () => buildArtistSeed({
       name: artist.name,
+      sortName: artist.latin && ruleOn('S750') ? artist.latin : '',
       sourceUrl: srcUrlOf(artist),
       person: person || (web.length ? { urls: web } : null),
       typeId: type === 'group' ? 2 : type === 'person' ? 1 : null,
@@ -65974,6 +66114,21 @@
         emUndoDrop(btn.dataset.arg);
         break;
       // [F-UNKNOWNTRACK] (3.279.0, S731) the credits without tracks off the "[unknown]" tracks the source does not list – or back on them
+      // [F-BILINGUAL] (3.287.0, S750) names in two scripts credited as the source's script, its Latin form or both: the rows of those
+      // entries that were not written by hand
+      case 'credit-script': {
+        const to = ['orig', 'latin', 'both'].includes(btn.dataset.arg) ? btn.dataset.arg : 'orig';
+        if (to === S.creditScript) break;
+        S.creditScript = to;
+        for (const a of twoScriptEntries()) {
+          for (const r of S.rows.filter((x) => x.artistKey === a.key && !x.creditTouched)) r.credit = a.mbid ? sourceCreditFor(r, a) : (to === 'latin' ? a.latin : to === 'both' ? `${a.name} ${a.latin}` : r.anv || '');
+        }
+        log('info', 'creditScript', { how: tr(`script.${to}`), n: twoScriptEntries().length });
+        renderMessages();
+        renderGroups();
+        refresh();
+        break;
+      }
       case 'unk-off':
       case 'unk-on': {
         const off = act === 'unk-off';
@@ -77392,6 +77547,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-mx-addcol-btn { border-style: dashed; background: #faf9fc; color: var(--purple-d); text-align: left; }
       .dci-mx-addcol-pop .dci-mx-addcol { display: flex; flex-direction: column; align-items: stretch; margin: calc(var(--u, 1px) * 6) 0 0; padding: 0; border: 0; background: none; }
       /* [Z-WPR] (3.84.0) the note of an artist name in brackets */
+      .dci-latin { font-size: calc(var(--u, 1px) * 13); margin-right: calc(var(--u, 1px) * 6); }
       .dci-aka-note { margin: calc(var(--u, 1px) * 2) 0 calc(var(--u, 1px) * 6); }
       .dci-mx-addcol-pop { position: fixed; z-index: 30; left: auto; right: 0; min-width: calc(var(--u, 1px) * 260); }
       /* [Z-MXO] (3.68.0) a head with its menu open above the sticky head of the tracks ("Track and work") */
