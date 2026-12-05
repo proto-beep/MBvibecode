@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.291.0",
+  "version": "3.292.0",
   "about": "MB x Vibecode: Credits Importer – the texts of its dashboard in German, Spanish and French (English, the base of the keys and what shows when a text or this file is missing, stays in the script). Loaded by the script (@resource languages). Placeholders {name} are filled in by the script; keys ending in .one / .other are plural forms.",
   "de": {
     "title": "Credits Importer",
@@ -4744,6 +4744,7 @@
     "yell.kind.date": "Datum aus den Notes",
     "yell.dot.must": "{n} Fragen zu beantworten in diesem Eintrag – oder den ganzen Eintrag überspringen: „Überspringen ⤼“",
     "yell.dot.can": "{n} Vorschläge zu bestätigen in diesem Eintrag – oder den ganzen Eintrag überspringen: „Überspringen ⤼“",
+    "yell.dot.done": "Alle Fragen dieses Eintrags sind beantwortet",
     "yell.doneTitle": "Bestätigt",
     "yell.undo": "Wieder öffnen",
     "yell.ok.preset": "Ja, die Liner Notes (bestätigt die Antwort)",
@@ -9572,6 +9573,7 @@
     "yell.kind.ded": "dedicatoria no segura",
     "yell.dot.must": "{n} preguntas por responder en esta entrada, o se omite la entrada entera: «Omitir ⤼»",
     "yell.dot.can": "{n} sugerencias por confirmar en esta entrada, o se omite la entrada entera: «Omitir ⤼»",
+    "yell.dot.done": "Todas las preguntas de esta entrada están respondidas",
     "yell.doneTitle": "Confirmado",
     "yell.undo": "Abrirlo de nuevo",
     "yell.ok.preset": "Sí, las notas del disco (confirma la respuesta)",
@@ -14904,6 +14906,7 @@
     "yell.kind.ded": "dédicace pas sûre",
     "yell.dot.must": "{n} questions à résoudre dans cette entrée – ou ignorer toute l’entrée : « Ignorer ⤼ »",
     "yell.dot.can": "{n} suggestions à confirmer dans cette entrée – ou ignorer toute l’entrée : « Ignorer ⤼ »",
+    "yell.dot.done": "Toutes les questions de cette entrée ont une réponse",
     "yell.doneTitle": "Confirmé",
     "yell.undo": "Le rouvrir",
     "yell.ok.preset": "Oui, les notes de pochette (confirme la réponse)",
