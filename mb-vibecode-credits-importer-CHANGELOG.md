@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-05 | 3.289.0 | – |
+| 2026-12-05 | 3.289.0 – 3.290.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
@@ -181,6 +181,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-05
+
+### Import 3.290.0
+
+- **The questions of the rows in the entry's list** (collected item Z-ENTRYHEADLOOK, step 3; rule S755): which relationship ("“Alto”: viola (Spanish, French), alto saxophone, or alto voice?"), which instrument ("The source says only “Bass”. Which instrument is it?"), an instrument MusicBrainz does not have ("MusicBrainz has no instrument “Chaims”. Did you mean one of these?").
+  - **Compact lines with chips** ("by event | by role" – the default look): the entry lists these questions below its head and its boxes – the question, below it the answers to click, wrapping in the full width. Until now they were behind the "?" chip of the line; the chip stays and follows the answer. A role that stands there twice says where it is (tracks, date).
+  - **Rows (full view), the wide matrix, compact lines without the matrix**: the question stays at its row or line and gets its number, counted with the other questions of the entry.
+- S755 switched off: the questions as in 3.289.0.
 
 ### Import 3.289.0
 
