@@ -7064,4 +7064,94 @@ def case_rowsugg3291():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_tasksquiet3292():
+    """Credits Importer 3.292.0 (collected item Z-ENTRYHEADLOOK, step 5; rule S757): the questions of an entry as one quiet list. A pasted
+    text "Bass, Alto – John Doe" / "Guitar – Alex Sample", the entries as compact lines with chips.
+    A) A question of the list has no frame of its own (the number carries the colour): the field of "Which artist is it?" is marked
+       (counted) but drawn without the orange frame.
+    B) "● n" (must) in the footer: the whole question is in view and flashes – "Which artist is it?" first, then the question of
+       "Alto" in the list (not the chip of its line).
+    C) John Doe's questions answered ("double bass", "viola") and his entry linked: no "●" at his head – a green ✓ "All questions of
+       this entry are answered"; Alex Sample (open) has none.
+    D) S757 off: the frames as before, no ✓ at the head."""
+    attrs0 = dict(H.ATTRS)
+    linked0 = H.LINKED.get('link_attribute_type')
+    main0 = H.MAIN
+    for i, n in ((9301, 'bass guitar'), (9302, 'double bass'), (9305, 'bass'), (9308, 'viola'), (9309, 'alto saxophone')):
+        H.attr(i, n, 14, 14)
+    H.attr(9311, 'alto vocals', 3, 3)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1).replace('  function sourceContext() {', '  window.__dci = { updateGroupHeader, yellSoon };\n  function sourceContext() {', 1)
+    TEXT = "Bass, Alto – John Doe\nGuitar – Alex Sample"
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name)"
+    MARKS = """(name) => { const g = (%s)(name); return [...g.querySelectorAll('.dci-task .dci-yell-must, .dci-task .dci-yell-can')].map(x => [x.className.match(/dci-yell-(must|can)/)[0], getComputedStyle(x).boxShadow]); }""" % SEC
+    DOTS = "(name) => { const g = (%s)(name); const d = g.querySelector('.dci-yell-dots'); return d ? [...d.children].map(x => [x.className.replace('dci-yell-dot ', ''), x.textContent.trim(), x.title]) : []; }" % SEC
+    results = []
+
+    def page(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False, view='compact')
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+
+    def answer(pg):
+        pg.evaluate("(name) => [...(%s)(name).querySelectorAll('[data-el=tasks] [data-act=instr-pick]')].find(b => b.dataset.instr === 'double bass').click()" % SEC, 'John Doe')
+        H.wait_for(pg, "!((%s)('John Doe').querySelector('[data-el=tasks] [data-task=i]'))" % SEC, 10)
+        pg.evaluate("(name) => [...(%s)(name).querySelectorAll('[data-el=tasks] [data-act=type-pick]')].find(b => b.textContent.trim() === 'viola').click()" % SEC, 'John Doe')
+        H.wait_for(pg, "!((%s)('John Doe').querySelector('[data-el=tasks] [data-task=q]'))" % SEC, 10)
+        pg.evaluate("(name) => { const b = (%s)(name).querySelector('[data-act=insts-no]'); if (b) b.click(); }" % SEC, 'John Doe')
+        pg.evaluate("""(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'John Doe'); Object.assign(a, { mbid: '11111111-2222-4333-8444-555555555555', status: 'manual', mbName: 'John Doe' });
+          window.__dci.updateGroupHeader(a); window.__dci.yellSoon(); })()""")
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+    try:
+        with sync_playwright() as p:
+            H.ENTRIES_VIEW = 'matrix'
+            b, pg, errs = page(p)
+            m = pg.evaluate(MARKS, 'John Doe')
+            print('A)', m, errs)
+            results.append(len(m) >= 1 and all(x[1] == 'none' for x in m) and any(x[0] == 'dci-yell-must' for x in m) and not errs)
+            # B)
+            pg.click('[data-el=yell] .dci-yell-c-must [data-act=yell-next], [data-el=yell] .dci-yell-c-must .dci-yell-n')
+            H.settle(pg, 400)
+            fl = pg.evaluate("[...document.querySelectorAll('#dci-overlay .dci-flash')].map(x => [x.classList.contains('dci-task'), x.dataset.task || '', (() => { const r = x.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })()])")
+            pg.click('[data-el=yell] .dci-yell-c-must [data-act=yell-next], [data-el=yell] .dci-yell-c-must .dci-yell-n')
+            H.settle(pg, 400)
+            fl2 = pg.evaluate("[...document.querySelectorAll('#dci-overlay .dci-flash')].map(x => [x.classList.contains('dci-task-row'), x.dataset.task || '', !!x.closest('[data-el=tasks]')])")
+            print('B)', fl, fl2)
+            results.append(len(fl) == 1 and fl[0][0] and fl[0][1] == 'link' and fl[0][2] and [True, 'q', True] in fl2)
+            # C)
+            answer(pg)
+            dj, da = pg.evaluate(DOTS, 'John Doe'), pg.evaluate(DOTS, 'Alex Sample')
+            print('C)', dj, da, errs)
+            results.append(dj == [['dci-yell-dot-done', '✓', 'All questions of this entry are answered']] and bool(da) and not any('done' in x[0] for x in da) and not errs)
+            b.close()
+            # D)
+            b, pg, errs = page(p, off=['S757'])
+            m2 = pg.evaluate(MARKS, 'John Doe')
+            answer(pg)
+            d2 = pg.evaluate(DOTS, 'John Doe')
+            print('D)', m2, d2, errs)
+            results.append(len(m2) >= 1 and all(x[1] != 'none' for x in m2) and d2 == [] and not errs)
+            b.close()
+    finally:
+        H.ENTRIES_VIEW = 'legacy'
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = linked0
+        H.MAIN = main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

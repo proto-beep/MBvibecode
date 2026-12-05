@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-05 | 3.289.0 – 3.291.0 | – |
+| 2026-12-05 | 3.289.0 – 3.292.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
@@ -181,6 +181,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-05
+
+### Import 3.292.0
+
+- **One quiet list** (collected item Z-ENTRYHEADLOOK, step 5; rule S757):
+  - A question of an entry's list has its number and its colour – the orange or yellow frame around the same place is not drawn inside a question any more. The chips of the lines keep their frame (they show where the row is).
+  - "● n" in the footer jumps to the whole question (its number and its answers in view, the question flashes); a question of a row that the entry lists is shown in the list, not at its chip.
+  - An entry whose questions you answered and that has none left shows a green ✓ beside its name ("All questions of this entry are answered") – not an entry that the searches of the import completed by themselves.
+- With this the entry head of the mock-up "Vorschlag 3" is in place: 3.288.0 the question of the MusicBrainz entry and the rows held on Skip, 3.289.0 the boxes and the quiet head of an entry on Skip, 3.290.0 the questions of the rows with answers to choose, 3.291.0 the ✓ / ✕ suggestions, 3.292.0 the quiet finish.
+- S757 switched off: the frames, the jump and the head as in 3.291.0.
 
 ### Import 3.291.0
 

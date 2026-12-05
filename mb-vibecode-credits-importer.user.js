@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.291.0
+// @version      3.292.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.291.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.291.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.292.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.292.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.291.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.292.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3144,6 +3144,7 @@
       "yell.kind.date": "date of the notes",
       "yell.dot.must": "{n} questions to answer in this entry – or skip the whole entry: “Skip ⤼”",
       "yell.dot.can": "{n} suggestions to confirm in this entry – or skip the whole entry: “Skip ⤼”",
+      "yell.dot.done": "All questions of this entry are answered",
       "yell.doneTitle": "Confirmed",
       "yell.undo": "Open it again",
       "yell.ok.preset": "Yes, the liner notes (confirms the answer)",
@@ -6900,6 +6901,7 @@
     { id: 'S754', where: 'taskBoxHtml, boxOpen, matchQuiet, skipOnPurpose, matchLook, matchHtml, match-open, groupHtml, editionHtml', note: 'Entries (3.289.0; collected item Z-ENTRYHEADLOOK, step 2): the boxes of an entry that ask something are questions of its list – numbered, the box\'s own question the head, the answers as before: the artwork of an edition and a composer a title names (one question per row), a remixer of a title, a first name that may be a person of the lineup, a supplement that differs from MusicBrainz (must), a relationship MusicBrainz writes otherwise. An answered box stays a plain line. An entry whose rows are all on Skip on purpose – held by the script (uncredited, named only by an edition, a person\'s company), left out or set to Skip by hand – needs no MusicBrainz entry: instead of the red text, the field and the buttons one quiet line "All its rows are on Skip – no MusicBrainz entry needed." with "Assign anyway"; a row taken, the question "Which … is it?" comes. The numbers follow the order of the page. Switched off: the boxes and the head as in 3.288.0' },
     { id: 'S755', where: 'tasksListed, rowAskOpen, rowTasks, tasksHtml, tasksSync, taskqCls, askParts, typeAskHtml, instrumentAskHtml, instrGuessHtml, clineAskHtml, groupHtml', note: 'Entries (3.290.0; collected item Z-ENTRYHEADLOOK, step 3): the questions of the rows that have answers to choose – which relationship ("Alto": viola, alto saxophone or alto voice?), which instrument ("Bass"), an instrument MusicBrainz does not have – are questions of the entry\'s list. An entry drawn as compact lines with chips ("by event | by role" – the default) lists them below its head: the question, below it its answers to click, wrapping in the full width (until now behind the "?" chip of the line; the chip stays and follows the answer); a role that stands there twice says where it is (tracks, date). An entry drawn as rows or as the wide matrix keeps the question at its row or line, numbered with the other questions of the entry (also in the compact lines without the matrix). Switched off: the questions as in 3.289.0' },
     { id: 'S756', where: 'rowAskOpen, rowSuggKey, rowSuggDone, rowTasks, concertNoteHtml, caseNoteHtml, typeAskHtml, dateOrderHtml, eventPlaceHtml, instsBarHtml', note: 'Entries (3.291.0; collected item Z-ENTRYHEADLOOK, step 4): the suggestions of the rows that are confirmed with ✓ or declined with ✕ – a translation taken as liner notes, words of a role credit written small, the place of a concert a text names – and the two questions of a row\'s date (a date before the recording, an event at another place) are questions of the entry\'s list: listed below the head in an entry drawn as compact lines with chips (✓ / ✕ stand at the question there), numbered at the row or line otherwise; a suggestion confirmed leaves the list (its ✓ with ↺ stays at the row). The suggestion to put the instruments of an entry on the release ("n instruments, no tracks given …") is a question of the list too (may). "Confirm all n as proposed" in the head confirms them together. Switched off: these as in 3.290.0' },
+    { id: 'S757', where: 'yellPaint, gotoYell, groupHtml, updateGroupHeader, onChangeInner', note: 'Entries (3.292.0; collected item Z-ENTRYHEADLOOK, step 5): the questions of an entry are one quiet list. A question of the list has its number and its colour (orange: must, yellow: may) – the orange or yellow frame that marked the same place before is not drawn inside a question any more. "● n" in the footer jumps to the whole question (its number and its answers in view, the question flashes). An entry whose questions were answered by hand and that has none left shows a green ✓ beside its name ("All questions of this entry are answered"). Switched off: the frames, the jump and the head as in 3.291.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -29618,10 +29620,15 @@
     ov.querySelectorAll('.dci-ocr-line').forEach((x) => { if (!ocrEls.has(x)) x.classList.remove('dci-ocr-line'); });
     ocrEls.forEach((x) => { if (!x.classList.contains('dci-ocr-line')) x.classList.add('dci-ocr-line'); });
     renderOcrFilter(ocrRows.length);
+    // [Z-ENTRYHEADLOOK] (3.292.0, S757) an entry whose questions were answered here (`asked`: a click on an answer of one of its questions)
+    // and that has none left: ✓ beside its name – not an entry the searches of the import completed by themselves
+    const quiet = ruleOn('S753') && ruleOn('S757');
     ov.querySelectorAll('section[data-group] .dci-gname').forEach((head) => {
       const key = head.closest('section[data-group]').dataset.group;
       const c = perEntry.get(key) || { must: 0, can: 0 };
+      const ofKey = S.artists.get(key);
       const html = ['must', 'can'].filter((cls) => c[cls]).map((cls) => `<span class="dci-yell-dot dci-yell-dot-${cls}" title="${esc(tr(`yell.dot.${cls}`, { n: c[cls] }))}">● ${c[cls]}</span>`).join('')
+        + (quiet && ofKey && ofKey.asked && !c.must && !c.can && !entrySkipped(ofKey) ? `<span class="dci-yell-dot dci-yell-dot-done" data-el="entry-done" title="${esc(tr('yell.dot.done'))}">✓</span>` : '')
         + (ocrEntries.has(key) ? `<span class="dci-yell-dot dci-ocr-dot" title="${esc(tr('ocrnav.entry'))}">${esc(emo('ocr'))}</span>` : '');
       let box = head.nextElementSibling && head.nextElementSibling.matches('.dci-yell-dots') ? head.nextElementSibling : null;
       if (!html) {
@@ -29736,9 +29743,13 @@
     }
     const el = yellEl(it);
     if (!el) return;
-    el.scrollIntoView({ block: 'center' });
-    el.classList.add('dci-flash');
-    setTimeout(() => el.classList.remove('dci-flash'), 2500);
+    // [Z-ENTRYHEADLOOK] (3.292.0, S757) a question of an entry's list: the whole question is brought into view and flashes
+    // (a question of a row that the entry lists: the question in the list, not the chip of the line)
+    const task = ruleOn('S753') && ruleOn('S757')
+      ? el.closest('.dci-task') || (it.rows || []).map((r) => S.overlay.querySelector(`[data-el=tasks] .dci-task-row[data-row="${r.id}"]`)).find(Boolean) || null : null;
+    (task || el).scrollIntoView({ block: 'center' });
+    (task || el).classList.add('dci-flash');
+    setTimeout(() => (task || el).classList.remove('dci-flash'), 2500);
     navShowSource(el, it.row);
   }
   /**
@@ -44907,7 +44918,7 @@
       : !S.webLinksShow ? '' : (a.links || []).filter((u) => /^https?:\/\//i.test(u)).map((u) => `<a class="dci-weblink" href="${esc(u)}" target="_blank" rel="noopener"
         title="${esc(tr('link.webTitle'))}">${esc(webShort(u))}</a>`).join(' ');
     return `
-      <section class="dci-group dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${hidden}${groupFolded(a.key) ? ' dci-gcompact' : ''}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${entrySkipped(a) ? ' dci-gskipped' : ''}" data-group="${a.key}">
+      <section class="dci-group${ruleOn('S753') && ruleOn('S757') ? ' dci-tq' : ''} dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${hidden}${groupFolded(a.key) ? ' dci-gcompact' : ''}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${entrySkipped(a) ? ' dci-gskipped' : ''}" data-group="${a.key}">
         <div class="dci-ghead${ruleOn('S559') ? ' dci-ghead-top' : ''}">
           ${S.view === 'full' && !a.company ? groupFoldHtml(a) : ''}<div class="dci-gname">${mxOn(a) && rows.length && (S.view === 'compact' || S.emWide.has(a.key)) ? emWideHtml(a) : S.view === 'compact' && rows.length ? openAllHtml(a, rows) : ''}${ruleOn('S409') && rows.length ? `<span class="dci-entry-grip" data-drag="entry" data-id="${esc(a.key)}" draggable="true" role="img" title="${esc(tr('merge.gripTitle'))}" aria-label="${esc(tr('merge.gripTitle'))}"></span>` : ''}${kindTagHtml(a)}${entryNameHtml(a)}${a.latin && ruleOn('S750') ? ` <span class="dci-sub dci-latin" data-el="latin" title="${esc(tr('latin.title', { name: a.name, latin: a.latin }))}">${esc(a.latin)}</span>` : ''}${ruleOn('S201') ? entryOriginsHtml(a) : ''}${improvMarkHtml(S.rows.filter((r) => r.artistKey === a.key && r.level === 'work'))}${a.area ? ` <span class="dci-sub">(${esc(a.area)})</span>` : ''}${renamedHtml(a)} ${sourceLink} ${creditChipHtml(a)}${membersNoteHtml(a)}${siteNoteHtml(a)}${memberOfHtml(a)}</div>
           ${taskOpenHtml(a, 'link')}<div class="dci-gmatch" data-match="${a.key}" data-look="${matchLook(a)}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}</div>${taskCloseHtml(a, 'link')}
@@ -50367,7 +50378,7 @@
       return;
     }
     // (3.40.15) the classes that do not follow the match kept (folded, text hidden, skipped)
-    const keep = ['dci-gcompact', 'dci-about-hidden', 'dci-gskipped', 'dci-has-ocr'].filter((c) => section.classList.contains(c)).map((c) => ` ${c}`).join('');
+    const keep = ['dci-gcompact', 'dci-about-hidden', 'dci-gskipped', 'dci-has-ocr', 'dci-tq'].filter((c) => section.classList.contains(c)).map((c) => ` ${c}`).join('');
     section.className = `dci-group dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${keep}`;
     const tag = section.querySelector('.dci-kind-tag');
     // [Z-ETC] (3.42.5) with its note while a search waits
@@ -65263,6 +65274,8 @@
     if ((act.startsWith('mx-') || act.startsWith('wone-') || act === 'cd-copy' || act === 'xd-copy' || act === 'wd-drop' || act === 'wd-back') && matrixAction(act, btn)) return;
     const row = rowOf(btn);
     const artist = artistOf(btn);
+    // [Z-ENTRYHEADLOOK] (3.292.0, S757) an answer of a question of this entry: remembered for the ✓ beside its name
+    if (artist && btn.closest('.dci-task, .dci-taskq, .dci-em-ask, .dci-yell-ctl')) artist.asked = true;
     // [3.26.0] an entry of the menu "Source ▾" closes it
     if (S.srcMenuOpen && btn.closest('.dci-srcmenu')) closeSrcMenu();
     // [E4] (3.34.30) a question of a line of an entry's matrix: answered for all rows of the line
@@ -68647,6 +68660,11 @@
   }
 
   function onChangeInner(e) {
+    // [Z-ENTRYHEADLOOK] (3.292.0, S757) an answer chosen from a list in a question of an entry (as the clicks)
+    if (e.target && e.target.closest && e.target.closest('.dci-task, .dci-taskq, .dci-em-ask')) {
+      const asked = artistOf(e.target);
+      if (asked) asked.asked = true;
+    }
     // [Z-ARQ] (3.86.0) an event of the question of "＋ Another role" ticked or not
     if (e.target && e.target.dataset && e.target.dataset.f === 'arq-ev' && S.arq) {
       if (e.target.checked) S.arq.evs.add(e.target.value);
@@ -79034,6 +79052,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-yell-dot { margin-left: calc(var(--u, 1px) * 6); font-size: 0.85em; font-weight: 600; white-space: nowrap; }
       .dci-yell-dot-must { color: #a8471a; }
       .dci-yell-dot-can { color: #7a5800; }
+      /* (3.292.0, S757) all answered: ✓ beside the name; a question of the list has its number and colour – no frame around it as well */
+      .dci-yell-dot-done { color: #1f7a3a; }
+      #dci-overlay .dci-tq .dci-task .dci-yell-must:not(tr), #dci-overlay .dci-tq .dci-task .dci-yell-can:not(tr), #dci-overlay .dci-tq .dci-taskq.dci-yell-must, #dci-overlay .dci-tq .dci-taskq.dci-yell-can { box-shadow: none; }
       .dci-yell { display: inline-flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u, 1px) * 4); font-size: 0.92em; }
       .dci-yell:empty { display: none; }
       .dci-yell-c { display: inline-flex; align-items: center; border: 1px solid; border-radius: 999px; padding: 0 calc(var(--u, 1px) * 2); white-space: nowrap; }
