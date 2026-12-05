@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-04 | 3.275.0 – 3.285.0 | – |
+| 2026-12-04 | 3.275.0 – 3.286.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
 | 2026-12-01 | 3.253.0 – 3.261.0 | – |
@@ -180,6 +180,21 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-04
+
+### Import 3.286.0
+
+Found on Bandcamp releases of Cruel Nature Records and Wewantsounds (Fred Laird, Lost Harbours, Some Became Hollow Tubes, Don Cherry):
+
+- **A drum is not always the drum set** (collected item F-DRUMWORD; rules R138, Q033). "djembe, wanking monkey drum, talking drum": until 3.285.0 the "wanking monkey drum" was the drum set (found by its last word). Words before "drum" or "drums" that MusicBrainz has no instrument for and that say nothing of a drum set are now MusicBrainz's "membranophone" (its word for drums of any kind), credited as written; the row asks – a suggestion, yellow – "a drum of its own (membranophone), or the drum set?". "Drum", "Drums", "dr" alone stay the drum set; so do "live drums", "acoustic drums", "electronic drums", "programmed drums" …; "talking drum", "frame drum" are MusicBrainz's instruments of those names. A name that ends in "Drum" or "Drums" stays a name ("Bob Drum - drums", "Nasheet Waits drums").
+- **"shakuhachi flute"** (F-FIRSTWORDINST; S743): the shakuhachi, credited "shakuhachi flute" – an instrument found only by its last word whose words before it are an instrument that is a kind of that one in MusicBrainz's instruments' tree. Until 3.285.0 the flute.
+- **"wasp"** (F-WASP; T065): the EDP Wasp – a synthesizer credited "Wasp".
+- **"melodica. keys"** (F-DOTCOMMA; S742): a full stop typed for a comma between two instruments – two roles.
+- **"PStan Batcow"** (F-NAMECASE; S744): two capitals before small letters written the same way twice in the texts of the source are the name's own spelling; until 3.285.0 "Pstan Batcow". Written once ("SHelley"): "Shelley" as before.
+- **"Final mix by X"** (F-FINALMIX; S745): the mix – also in "All tracks final mix by X and mastered by Y".
+- **"Artwork: Photography and Art created by X"** (F-ARTWORKCOLON; S746): photography and artwork by X.
+- **"…; titles by X"** (F-TITLESBY; S747): who named the tracks has no relationship in MusicBrainz – listed as left out, the rest of the line is read (until 3.285.0 the whole line was "not recognized").
+- **Signs nobody sees** (F-ZWSP; S748): zero-width spaces after a name made a second entry of the same name – taken out before a text is read.
+- **"Tracklist"** (F-TRACKLISTHEAD; S749): the heading and the titles with their times below it ("Sunrise 23.11"), also a title of the release with its time anywhere, are left out as lines of the track list.
 
 ### Import 3.285.0
 

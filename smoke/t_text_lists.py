@@ -1095,6 +1095,179 @@ def case_askroles3276():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_drumword3286():
+    """Credits Importer 3.286.0 (collected items F-DRUMWORD, F-FIRSTWORDINST, F-WASP; R138, Q033, S743). Discogs: Jane Roe "Wanking
+    Monkey Drum", "Talking Drum", "Tribal Drums", "Live Drums"; John Doe "Shakuhachi Flute", "Wasp". MusicBrainz has talking drum,
+    membranophone, shakuhachi (an end-blown flute, a flute in the instruments' tree), flute, synthesizer.
+    A) "Wanking Monkey Drum" and "Tribal Drums": membranophone, credited as written, with the question (membranophone | drums); "Talking
+       Drum": MusicBrainz's talking drum, no credit, no question; "Live Drums": the drum set as before; "Shakuhachi Flute": the
+       shakuhachi credited "shakuhachi flute"; "Wasp": a synthesizer credited "Wasp".
+    B) The question answered "drums (drum set)": the drum set credited "wanking monkey drum".
+    C) R138 and S743 off: the drum set for both drums, the flute for the shakuhachi (as until 3.285.0).
+    D) (review) A name that ends in "Drum" or "Drums" is a name: a pasted text "Bob Drum - drums" / "Bass – John Drums" – Bob Drum plays
+       the drums, John Drums the bass (the first draft read "Bob Drum" as a drum and "- drums" as the name)."""
+    import copy
+    attrs0 = copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy(H.LINKED.get('link_attribute_type'))
+    for i, n in [(9331, 'talking drum'), (9332, 'membranophone'), (9333, 'shakuhachi'), (9334, 'end-blown flute'), (9335, 'flute')]:
+        H.attr(i, n, 14, 14)
+    H.ITREE_EDGES[:] = [(9335, 9334), (9334, 9333)]
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    orig = H.discogs_release
+    WORDS = ['wanking monkey drum', 'talking drum', 'tribal drums', 'live drums', 'shakuhachi flute', 'wasp']
+    ROWS = """(words) => Object.fromEntries([...document.querySelectorAll('section.dci-group')].flatMap(g => [...g.querySelectorAll('tr.dci-row')].map(tr => [
+      tr.querySelector('.dci-drole').dataset.raw.trim().toLowerCase(), [((tr.querySelector('[data-f=primary]') || {}).value || ''), ((tr.querySelector('[data-f=role-credit]') || {}).value || ''),
+      [...tr.querySelectorAll('[data-act=type-pick]')].map(b => b.textContent.replace(/\\s+/g, ' ').trim().replace(/ ?[★✓].*$/, '').split(' (credited')[0].replace(' suggested', ''))]])).filter(([k]) => words.includes(k)))"""
+    PICK = """([role, n]) => { const tr = [...document.querySelectorAll('tr.dci-row')].find(t => t.querySelector('.dci-drole').dataset.raw.trim().toLowerCase() === role);
+      const b = tr && tr.querySelector(`[data-act=type-pick][data-opt="${n}"]`); if (b) b.click(); return !!b; }"""
+    results = []
+
+    def run(p, off=()):
+        def dg():
+            d = orig()
+            d['extraartists'] += [{'name': n, 'anv': '', 'role': r, 'tracks': '', 'id': 93860 + k, 'join': ''}
+                                  for k, (n, r) in enumerate([('Jane Roe', 'Wanking Monkey Drum, Talking Drum, Tribal Drums, Live Drums'), ('John Doe', 'Shakuhachi Flute, Wasp')])]
+            return d
+        H.discogs_release = dg
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        pg.evaluate("document.querySelectorAll('section.dci-group [data-act=row-open]').forEach(b => b.click())")
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return b, pg, errs
+    try:
+        H.ENTRIES_VIEW = 'legacy'
+        with sync_playwright() as p:
+            b, pg, errs = run(p)
+            a = pg.evaluate(ROWS, WORDS)
+            print('A)', a, errs)
+            Q = ['membranophone', 'drums (drum set)']
+            results.append(a.get('wanking monkey drum') == ['membranophone', 'wanking monkey drum', Q] and a.get('tribal drums') == ['membranophone', 'tribal drums', Q]
+                           and a.get('talking drum') == ['talking drum', '', []] and a.get('live drums', [''])[0] == 'drums (drum set)' and a['live drums'][2] == []
+                           and a.get('shakuhachi flute') == ['shakuhachi', 'shakuhachi flute', []] and a.get('wasp') == ['synthesizer', 'Wasp', []] and not errs)
+            ok = pg.evaluate(PICK, ['wanking monkey drum', 1])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            b1 = pg.evaluate(ROWS, WORDS)
+            print('B)', ok, b1.get('wanking monkey drum'), errs)
+            results.append(ok and b1['wanking monkey drum'][:2] == ['drums (drum set)', 'wanking monkey drum'] and not errs)
+            b.close()
+            b, pg, errs = run(p, off=('R138', 'S743'))
+            c = pg.evaluate(ROWS, WORDS)
+            print('C)', c, errs)
+            results.append(c.get('wanking monkey drum', [''])[0] == 'drums (drum set)' and c.get('tribal drums', [''])[0] == 'drums (drum set)'
+                           and c.get('shakuhachi flute', [''])[0] == 'flute' and not any(v[2] for v in c.values()) and not errs)
+            b.close()
+            # D)
+            H.discogs_release = orig
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.src_menu(pg, 'text-open')
+            pg.fill('[data-f=text-src]', "Bob Drum - drums\nBass – John Drums")
+            pg.click('[data-act=text-load]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            d = pg.evaluate("""[...document.querySelectorAll('section.dci-group')].map(g => [g.querySelector('.dci-gname strong').textContent.trim(),
+              [...g.querySelectorAll('.dci-drole')].map(x => x.dataset.raw.trim())])""")
+            unrec = pg.evaluate("[...document.querySelectorAll('.dci-unrec li')].map(l => l.textContent.trim())")
+            print('D)', d, unrec, errs)
+            results.append(sorted(x for x in d if x[1]) == [['Bob Drum', ['drums']], ['John Drums', ['Bass']]] and not unrec and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = linked0
+        H.ITREE_EDGES.clear()
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_small3286():
+    """Credits Importer 3.286.0 (collected items F-DOTCOMMA, F-NAMECASE, F-FINALMIX, F-ARTWORKCOLON, F-TITLESBY, F-ZWSP, F-TRACKLISTHEAD;
+    rules S742, S744 – S749), read by the reader inside the dashboard's page (the release has "Song One" … "Song Four").
+    A) "Fred Laird - guitar, melodica. organ, voice": melodica and organ, two roles (S742).
+    B) "PStan Batcow - organ" with "PStan Batcow plays …" below: the name as written twice stays (S744); "SHelley Smith - organ" (once):
+       "Shelley Smith" as before.
+    C) "All tracks final mix by Lost Harbours and mastered by Jane Doe.": the mix and the mastering (S745).
+    D) "Artwork: Photography and Art created by Katie O’Neill": photography and art by her (S746).
+    E) "Artwork by Eric Quach; titles by Aidan Girt": the artwork; "titles by Aidan Girt" left out as "titlesBy", nothing unrecognized (S747).
+    F) "… and producer James Quinlan" with two zero-width spaces after the name and "Concert produced by James Quinlan": one name (S748).
+    G) "Tracklist" / "1. Song One 23.11", "Side 1" / "Song Two 16.38", "Track list:" / "Something Else 6.14": all left out, nothing
+       unrecognized (S749).
+    H) The rules off: A one role "melodica. organ", B "Pstan Batcow", C no mix, D and G unrecognized lines, E the whole line
+       unrecognized, F two names."""
+    import copy
+    main0 = H.MAIN
+    attrs0 = copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy(H.LINKED.get('link_attribute_type'))
+    for i, n in enumerate(['melodica', 'organ']):
+        H.attr(9340 + i, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.MAIN = H.MAIN.replace('  function sourceContext() {', '  window.__dci = { get SOURCES() { return SOURCES; }, ctx: () => sourceContext() };\n  function sourceContext() {', 1)
+    READ = """(text) => { const r = window.__dci.SOURCES.text.toRelease({ text }, window.__dci.ctx());
+      return { c: r.credits.map(c => [c.who.name, c.role]), un: r.unrecognized.length, ign: r.ignored.map(x => [x.text, x.why]) }; }"""
+    T = {
+        'a': 'Fred Laird - guitar, melodica. organ, voice',
+        'b': 'PStan Batcow - organ\nSHelley Smith - organ\n\nPStan Batcow plays on the title track.',
+        'c': 'All tracks final mix by Lost Harbours and mastered by Jane Doe.',
+        'd': 'Artwork: Photography and Art created by Katie O’Neill',
+        'e': 'Artwork by Eric Quach; titles by Aidan Girt',
+        'f': 'Licensed by the Estate and producer James Quinlan\u200b\u200b.\nConcert produced by James Quinlan',
+        'g': 'Tracklist\n1. Song One 23.11\n\nSide 1\nSong Two 16.38\n\nTrack list:\nSomething Else 6.14',
+    }
+    results = []
+
+    def read(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            return {k: pg.evaluate(READ, v) for k, v in T.items()}, errs
+        finally:
+            b.close()
+            H.RULES_OFF = []
+    try:
+        with sync_playwright() as p:
+            r, errs = read(p)
+            for k in 'abcdefg':
+                print(k.upper() + ')', r[k])
+            names = lambda k: [x[0] for x in r[k]['c']]  # noqa: E731
+            results.append(r['a']['c'] == [['Fred Laird', 'guitar'], ['Fred Laird', 'melodica'], ['Fred Laird', 'organ'], ['Fred Laird', 'voice']])
+            results.append(names('b') == ['PStan Batcow', 'Shelley Smith'])
+            results.append(r['c']['c'] == [['Lost Harbours', 'Mixed By'], ['Jane Doe', 'Mastered By']] and not r['c']['un'])
+            results.append(r['d']['c'] == [['Katie O’Neill', 'Photography By'], ['Katie O’Neill', 'Art']] and not r['d']['un'])
+            results.append(r['e']['c'] == [['Eric Quach', 'Artwork By']] and ['titles by Aidan Girt', 'titlesBy'] in r['e']['ign'] and not r['e']['un'])
+            results.append(set(names('f')) == {'James Quinlan'})
+            results.append(not r['g']['un'] and not r['g']['c'] and sorted(w for _t, w in r['g']['ign']) == ['heading', 'heading', 'heading', 'scantrack', 'scantrack', 'scantrack'] and not errs)
+            o, errs = read(p, ['S742', 'S744', 'S745', 'S746', 'S747', 'S748', 'S749'])
+            print('H)', o['a']['c'], [x[0] for x in o['b']['c']], o['c']['c'], o['d']['un'], o['e']['un'], sorted(set(x[0] for x in o['f']['c'])), o['g']['un'], errs)
+            results.append(['Fred Laird', 'melodica. organ'] in o['a']['c'] and o['b']['c'][0][0] == 'Pstan Batcow' and o['c']['c'] == [['Jane Doe', 'Mastered By']]
+                           and o['d']['un'] == 1 and o['e']['un'] == 1 and len(set(x[0] for x in o['f']['c'])) == 2 and o['g']['un'] >= 2 and not errs)
+    finally:
+        H.MAIN = main0
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = linked0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 def case_samerole3188():
     """Credits Importer 3.188.0 (collected item Z-SAMEROLECREDIT; rule S325): "Drum Guy: Drones and loops" – both the instrument effects.
     MusicBrainz takes an instrument of a person once per target, so the two are one relationship.
