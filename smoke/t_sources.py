@@ -285,9 +285,9 @@ console.log(JSON.stringify({ rel: ser(rel), groups: ser(groups), companies: ser(
             n = re.sub(r'\s+', ' ', pg.locator('#dci-notice').inner_text()) if pg.locator('#dci-notice').count() else ''
             print('D) Update von 2.19.1 – Speicher vorher:', before, '| nachher:', after)
             print('   Nachricht:', n[:220])
-            # ([Z-QSP] 3.75.0) the profiles (made at the first start above) are kept too; ([Z-MILESTONES-SCRIPT] 3.231.0) the newest five milestones (3.239.0: 3.239.0 – 3.232.0; 3.242.0: 3.242.0 – 3.234.0; 3.244.0: 3.244.0 – 3.235.0; 3.257.0: 3.257.0 – 3.237.0; 3.260.0: 3.260.0 – 3.239.0; 3.264.0: 3.264.0 – 3.242.0)
-            ok_d = after == ['dci-notice-version', 'dci-profile', 'dci-profiles', 'dci-store-epoch', 'dci-updated-from', 'dci-view-kept'] and pg.locator('#dci-notice li').count() == 5 and 'Credits Importer 3.264.0' in n and 'Credits Importer 3.242.0' in n \
-                and 'Credits Importer 3.239.0' not in n and re.search(r'and \d+ more milestones', n) \
+            # ([Z-QSP] 3.75.0) the profiles (made at the first start above) are kept too; ([Z-MILESTONES-SCRIPT] 3.231.0) the newest five milestones (3.239.0: 3.239.0 – 3.232.0; 3.242.0: 3.242.0 – 3.234.0; 3.244.0: 3.244.0 – 3.235.0; 3.257.0: 3.257.0 – 3.237.0; 3.260.0: 3.260.0 – 3.239.0; 3.264.0: 3.264.0 – 3.242.0; 3.293.0: 3.292.0 – 3.244.0)
+            ok_d = after == ['dci-notice-version', 'dci-profile', 'dci-profiles', 'dci-store-epoch', 'dci-updated-from', 'dci-view-kept'] and pg.locator('#dci-notice li').count() == 5 and 'Credits Importer 3.292.0' in n and 'Credits Importer 3.244.0' in n \
+                and 'Credits Importer 3.242.0' not in n and re.search(r'and \d+ more milestones', n) \
                 and 'Import 2.19.0' not in n and 'reset once' in n and pg.evaluate("localStorage.getItem('dci-store-epoch')") == '4'
             # within generation 4 (as if 3.5.0 ran before): nothing is reset
             pg.evaluate("""() => { const set = (k, v) => localStorage.setItem(k, JSON.stringify(v)); localStorage.removeItem('dci-updated-from');
@@ -2432,7 +2432,7 @@ def case_supplink3241():
     H.discogs_release = dg
     LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim())"
     BADGE = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === name);
-      return g ? (g.querySelector('.dci-badge') || { textContent: '' }).textContent.replace(/\\s+/g, ' ').trim() : null; }"""
+      return g ? [g.querySelector('.dci-badge'), g.querySelector('[data-el=match-via]')].map(x => (x || { textContent: '' }).textContent.replace(/\\s+/g, ' ').trim()).filter(Boolean).join(' · ') : null; }"""  # (3.295.0: the badge "linked" and, after "change", how it was found)
     results = []
 
     def run(p, off=()):

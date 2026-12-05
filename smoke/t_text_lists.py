@@ -3352,4 +3352,182 @@ def case_broadcast3255():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_nameinst3294():
+    """Credits Importer 3.294.0 (collected items F-NAMEINSTAND, F-CPAND, F-PLACESCITY, F-SUPERVISOR; rules S758 – S761, R025, R095, T052), read
+    by the reader inside the dashboard's page, then in the dashboard (the default look: compact lines with chips).
+    A) Capitals (S758): "Eric Revis bass and Nasheet Waits drums" two persons; after a comma the same two, the second one marked (comma,
+       of Eric Revis); no mark when another line has the name, when the list ends "and Name instrument", below "Personnel:"; a make or
+       model stays the instrument of the person before ("Fender Rhodes piano", "Gretsch Duo Jet guitar"), so does "French horn"; "Ann Red
+       French horn" is a person.
+    B) Small letters (S759): two persons in a line – both marked (small); one alone – not recognized; one alone whose name another
+       line has – read, no mark; two lines below each other – both marked; "eric revis bass" above "percussion" – both lines not
+       recognized; "tibetan singing bowls and wanking monkey drum" – not recognized, no person.
+    C) ℗ / © (S760): "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders with both signs, marked as a guess; a part the text has
+       alone elsewhere – two holders, no mark; "Simon & Schuster" and "Hall & Oates Records" – one holder.
+    D) Places (S761): "Recorded at Blue Room Studio & Red Barn, Leeds" – Leeds the area of both; each place with its own town keeps it.
+    E) "various / assorted / misc. percussion" stay the role as written (the dashboard: percussion, credited so).
+    F) The rules off: A one person with "Nasheet Waits drums" as an instrument, B not recognized, C one holder, D the area at the last
+       place only.
+    G) The dashboard: Nasheet Waits asks "a person, or an instrument of Eric Revis?" – "An instrument of Eric Revis" moves the row there,
+       credited "Nasheet Waits drums"; the persons written small have ✓ / ✕ – ✕ sets the entry on Skip and puts its line back among those
+       not recognized; the two holders have ✓ / ✕ – ✕ makes one holder of the whole name with both signs; "Production Supervisor" is a
+       producer credited "production supervisor", "Taiwanese Lyrics Proofreading" miscellaneous support on the release credited
+       "Taiwanese lyrics proofreading"; the three kinds of percussion are percussion, credited as written."""
+    import copy
+    main0 = H.MAIN
+    view0 = H.ENTRIES_VIEW
+    attrs0 = copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy(H.LINKED.get('link_attribute_type'))
+    for i, n in enumerate(['violin', 'soprano saxophone', 'percussion', 'membranophone', 'singing bowl', 'French horn', 'trumpet']):
+        H.attr(9350 + i, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.MAIN = H.MAIN.replace('  function sourceContext() {', '  window.__dci = { get SOURCES() { return SOURCES; }, ctx: () => sourceContext() };\n  function sourceContext() {', 1)
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    READ = """(text) => { const r = window.__dci.SOURCES.text.toRelease({ text }, window.__dci.ctx());
+      return { c: r.credits.map(c => [c.who.name, c.role, c.nameGuess ? c.nameGuess.kind + (c.nameGuess.of ? ':' + c.nameGuess.of : '') : '']),
+        co: (r.companies || []).map(c => [c.who.name, c.role.replace(/ \\(.\\)$/, ''), c.who.area || '', c.pcGuess ? 'guess' : '']), un: r.unrecognized }; }"""
+    T = {
+        'a1': 'Eric Revis bass and Nasheet Waits drums',
+        'a2': 'Eric Revis bass, Nasheet Waits drums',
+        'a3': 'Eric Revis bass, Nasheet Waits drums\nProduced by Nasheet Waits',
+        'a4': 'Orrin Evans piano, Eric Revis bass and Nasheet Waits drums',
+        'a5': 'Personnel: Eric Revis bass, Nasheet Waits drums',
+        'a6': 'Bob Blue guitar and Fender Rhodes piano',
+        'a7': 'Bob Blue guitar and Gretsch Duo Jet guitar',
+        'a8': 'Bob Blue trumpet and French horn',
+        'a9': 'Bob Blue trumpet and Ann Red French horn',
+        'b1': 'eric revis bass and nasheet waits drums',
+        'b2': 'eric revis bass',
+        'b3': 'eric revis bass\nmixed by Eric Revis',
+        'b4': 'eric revis bass\nnasheet waits drums',
+        'b5': 'eric revis bass\npercussion',
+        'b6': 'tibetan singing bowls and wanking monkey drum',
+        'c1': '© & ℗ Cold Dew & WV Sorcerer Productions',
+        'c2': '© 2020 Cold Dew & WV Sorcerer\nProduced by Cold Dew',
+        'c3': '© 2020 Simon & Schuster',
+        'c4': '© 2021 Hall & Oates Records',
+        'd1': 'Recorded at Blue Room Studio & Red Barn, Leeds',
+        'd2': 'Recorded at Blue Room Studio, Leeds and Red Barn Studio, York',
+        'e1': 'Bob Blue - various percussion, assorted percussion, misc. percussion',
+    }
+    DASH = ('Eric Revis bass, Nasheet Waits drums\n\njean luc de ponty violin and steve lacy soprano saxophone\n\n© & ℗ Cold Dew & WV Sorcerer Productions\n'
+            'Production Supervisor: Bob Blue\nTaiwanese Lyrics Proofreading: Ann Red\nCy Green - various percussion, assorted percussion, misc. percussion')
+    BOXES = """Object.fromEntries([...document.querySelectorAll('#dci-overlay section.dci-group')].map(s => [s.querySelector('.dci-gname strong').textContent.trim(),
+      [...s.querySelectorAll('[data-el=nameguess], [data-el=holderguess]')].map(x => x.innerText.replace(/\\s+/g, ' ').trim()).join(' ¦ ')]))"""
+    ROWS = """Object.fromEntries([...window.__S.artists.values()].map(a => [a.name, window.__S.rows.filter(r => r.artistKey === a.key).map(r =>
+      [r.level, (r.types || []).join('+'), r.primaryText || '', r.roleCredit || ''].join('|'))]).filter(([, v]) => v.length))"""
+    UNREC = "(window.__S.release.unrecognized || []).map(String)"
+    CLICK = """([name, sel]) => { const s = [...document.querySelectorAll('#dci-overlay section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name);
+      const b = s && s.querySelector(sel); if (b) b.click(); return !!b; }"""
+    results = []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False, view='compact')
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        return b, pg, errs
+    try:
+        H.ENTRIES_VIEW = 'matrix'
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            r = {k: pg.evaluate(READ, v) for k, v in T.items()}
+            for k in T:
+                print(k + ')', r[k])
+            two = [['Eric Revis', 'bass', ''], ['Nasheet Waits', 'drums', '']]
+            # A
+            results.append(r['a1']['c'] == two and not r['a1']['un'])
+            results.append(r['a2']['c'] == [two[0], ['Nasheet Waits', 'drums', 'comma:Eric Revis']] and not r['a2']['un'])
+            results.append(r['a3']['c'] == two + [['Nasheet Waits', 'Produced By', '']])
+            results.append(r['a4']['c'] == [['Orrin Evans', 'piano', '']] + two and r['a5']['c'] == two)
+            results.append(r['a6']['c'] == [['Bob Blue', 'guitar', ''], ['Bob Blue', 'Fender Rhodes piano', '']] and r['a7']['c'] == [['Bob Blue', 'guitar', ''], ['Bob Blue', 'Gretsch Duo Jet guitar', '']])
+            results.append(r['a8']['c'] == [['Bob Blue', 'trumpet', ''], ['Bob Blue', 'French horn', '']] and r['a9']['c'] == [['Bob Blue', 'trumpet', ''], ['Ann Red', 'French horn', '']])
+            # B
+            small = [['Eric Revis', 'bass', 'small'], ['Nasheet Waits', 'drums', 'small']]
+            results.append(r['b1']['c'] == small and not r['b1']['un'] and r['b4']['c'] == small and not r['b4']['un'])
+            results.append(not r['b2']['c'] and r['b2']['un'] == ['eric revis bass'])
+            results.append(r['b3']['c'] == [['Eric Revis', 'bass', ''], ['Eric Revis', 'Mixed By', '']] and not r['b3']['un'])
+            results.append(not r['b5']['c'] and sorted(r['b5']['un']) == ['eric revis bass', 'percussion'])
+            results.append(not r['b6']['c'] and r['b6']['un'] == [T['b6']])
+            # C
+            results.append(sorted(r['c1']['co']) == sorted([[n, s, '', 'guess'] for n in ('Cold Dew', 'WV Sorcerer Productions') for s in ('Phonographic Copyright', 'Copyright')]))
+            results.append(r['c2']['co'] == [['Cold Dew', 'Copyright', '', ''], ['WV Sorcerer', 'Copyright', '', '']])
+            results.append(r['c3']['co'] == [['Simon & Schuster', 'Copyright', '', '']] and r['c4']['co'] == [['Hall & Oates Records', 'Copyright', '', '']])
+            # D
+            results.append(r['d1']['co'] == [['Blue Room Studio', 'Recorded At', 'Leeds', ''], ['Red Barn', 'Recorded At', 'Leeds', '']])
+            results.append(r['d2']['co'] == [['Blue Room Studio', 'Recorded At', 'Leeds', ''], ['Red Barn Studio', 'Recorded At', 'York', '']])
+            # E
+            results.append([x[1] for x in r['e1']['c']] == ['various percussion', 'assorted percussion', 'misc. percussion'])
+            print('errs', errs)
+            results.append(not errs)
+            # G) the dashboard
+            H.src_menu(pg, 'text-open')
+            pg.fill('[data-f=text-src]', DASH)
+            pg.click('[data-act=text-load]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            g0 = pg.evaluate(BOXES)
+            rows0 = pg.evaluate(ROWS)
+            print('G0)', g0, '\n   ', rows0)
+            results.append(g0.get('Eric Revis') == '' and g0.get('Nasheet Waits') == '“Nasheet Waits drums”: a person, or an instrument of Eric Revis? A person An instrument of Eric Revis')
+            results.append(g0.get('Jean Luc de Ponty', '').startswith('“jean luc de ponty violin”: read as the person Jean Luc de Ponty with an instrument') and g0['Jean Luc de Ponty'].endswith('✓ ✕')
+                           and g0.get('Steve Lacy', '').endswith('✓ ✕'))
+            PC = '“Cold Dew & WV Sorcerer Productions”: read as two holders – Cold Dew and WV Sorcerer Productions. ✓ ✕'
+            results.append(g0.get('Cold Dew') == PC and g0.get('WV Sorcerer Productions') == PC)
+            results.append(rows0.get('Bob Blue') == ['recording|producer||production supervisor'] and rows0.get('Ann Red') == ['release|misc||Taiwanese lyrics proofreading'])
+            results.append(rows0.get('Cy Green') == ['recording|instrument|percussion|various percussion', 'recording|instrument|percussion|assorted percussion', 'recording|instrument|percussion|misc. percussion'])
+            # "An instrument of Eric Revis"
+            ok1 = pg.evaluate(CLICK, ['Nasheet Waits', '[data-act=ng-inst]'])
+            H.wait_for(pg, "![...window.__S.rows].some(r => window.__S.artists.get(r.artistKey).name === 'Nasheet Waits')", 20)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            rows1 = pg.evaluate(ROWS)
+            print('G1)', ok1, rows1.get('Eric Revis'), rows1.get('Nasheet Waits'))
+            results.append(ok1 and rows1.get('Eric Revis') == ['recording|instrument|bass|', 'recording|instrument|drums (drum set)|Nasheet Waits drums'] and 'Nasheet Waits' not in rows1)
+            # ✕ at a person written small; ✓ at the other
+            ok2 = pg.evaluate(CLICK, ['Steve Lacy', '[data-el=nameguess] [data-act=yell-no]'])
+            H.wait_for(pg, "(window.__S.release.unrecognized || []).length > 0", 20)
+            ok3 = pg.evaluate(CLICK, ['Jean Luc de Ponty', '[data-el=nameguess] [data-act=yell-ok]'])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            g2 = pg.evaluate(BOXES)
+            rows2 = pg.evaluate(ROWS)
+            un2 = pg.evaluate(UNREC)
+            print('G2)', ok2, ok3, g2.get('Steve Lacy'), '|', g2.get('Jean Luc de Ponty'), rows2.get('Steve Lacy'), un2)
+            results.append(ok2 and ok3 and un2 == ['jean luc de ponty violin and steve lacy soprano saxophone'] and rows2.get('Steve Lacy', ['x'])[0].startswith('skip|')
+                           and rows2.get('Jean Luc de Ponty', [''])[0].startswith('recording|') and '✓ ↺' in g2.get('Jean Luc de Ponty', '') and not g2.get('Steve Lacy'))
+            # ✕ at the holders: one holder of the whole name
+            ok4 = pg.evaluate(CLICK, ['Cold Dew', '[data-el=holderguess] [data-act=yell-no]'])
+            H.wait_for(pg, "[...window.__S.artists.values()].some(a => a.name === 'Cold Dew & WV Sorcerer Productions')", 20)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            rows3 = pg.evaluate(ROWS)
+            g3 = pg.evaluate(BOXES)
+            print('G3)', ok4, {k: v for k, v in rows3.items() if 'Cold' in k or 'Sorcerer' in k}, [k for k in g3 if 'Cold' in k or 'Sorcerer' in k], errs)
+            results.append(ok4 and sorted(x.split('|')[1].split('+')[0] for x in rows3.get('Cold Dew & WV Sorcerer Productions', [])) == ['copyright', 'phonographic copyright']
+                           and 'Cold Dew' not in rows3 and 'WV Sorcerer Productions' not in rows3 and [k for k in g3 if 'Cold' in k or 'Sorcerer' in k] == ['Cold Dew & WV Sorcerer Productions']
+                           and not g3['Cold Dew & WV Sorcerer Productions'] and not errs)
+            b.close()
+            # F) the rules off
+            b, pg, errs = page(p, off=('S758', 'S759', 'S760', 'S761'))
+            o = {k: pg.evaluate(READ, T[k]) for k in ('a1', 'b1', 'b6', 'c1', 'd1')}
+            print('F)', o, errs)
+            results.append(o['a1']['c'] == [['Eric Revis', 'bass', ''], ['Eric Revis', 'Nasheet Waits drums', '']] and not o['b1']['c'] and o['b1']['un'] == [T['b1']]
+                           and o['b6'] == r['b6']
+                           and o['c1']['co'] == [['Cold Dew & WV Sorcerer Productions', 'Phonographic Copyright', '', ''], ['Cold Dew & WV Sorcerer Productions', 'Copyright', '', '']]
+                           and o['d1']['co'] == [['Blue Room Studio', 'Recorded At', '', ''], ['Red Barn', 'Recorded At', 'Leeds', '']] and not errs)
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.ENTRIES_VIEW = view0
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = linked0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

@@ -156,6 +156,10 @@ def case_compsettings3201():
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            # ([Z-ENTRYHEADLOOK2] 3.295.0, S762) the switch is drawn once the question of the instruments is answered
+            pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Jane Roe');
+              const no = g && g.querySelector('.dci-insts-sugg [data-act=insts-no]'); if (no) no.click(); })()""")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
             btn = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Jane Roe');
               const b = g && g.querySelector('.dci-insts-seg [data-act=insts-set][data-insts=release]'); return b ? [b.textContent.trim(), b.title] : null; })()""")
             H.open_settings(pg, 'discogs')
@@ -657,7 +661,8 @@ def case_notice():
         # [3.37.0] 3.37.0, 3.36.0, 3.35.0
         # ([Z-MILESTONES] 3.158.0) the milestones anew: the latest three are 3.157.0, 3.155.0 and 3.150.0
         # ([Z-MILESTONES-SCRIPT] 3.231.0) the milestones of 3.161.0 – 3.231.0 added; (3.232.0) the latest three are 3.232.0, 3.231.0 and 3.230.0; (3.237.0) 3.237.0, 3.235.0 and 3.234.0; (3.239.0) 3.239.0, 3.237.0 and 3.235.0; (3.242.0) 3.242.0, 3.239.0 and 3.237.0; (3.244.0) 3.244.0, 3.242.0 and 3.239.0; (3.257.0) 3.257.0, 3.244.0 and 3.242.0; (3.260.0) 3.260.0, 3.257.0 and 3.244.0; (3.264.0) 3.264.0, 3.260.0 and 3.257.0
-        ok2 = ok2 and 'what’s new' in n and 'Credits Importer 3.264.0' in n and 'Credits Importer 3.260.0' in n and 'Credits Importer 3.257.0' in n and 'Credits Importer 3.244.0' not in n and 'reset once' in n
+        # ((3.293.0) 3.292.0, 3.264.0 and 3.260.0)
+        ok2 = ok2 and 'what’s new' in n and 'Credits Importer 3.292.0' in n and 'The questions of an entry as one numbered list' in n and 'Credits Importer 3.264.0' in n and 'Credits Importer 3.260.0' in n and 'Credits Importer 3.257.0' not in n and 'reset once' in n
         # 3) closing is remembered
         pg.click('#dci-notice .dci-notice-x'); H.settle(pg, 200)
         reload()
@@ -670,7 +675,8 @@ def case_notice():
         n = notice() or ''
         # ([Z-MILESTONES] 3.158.0) the newest five of those since 2.9.0, the others counted ("und n weitere Meilensteine")
         # ((3.257.0) the newest five: 3.257.0, 3.244.0, 3.242.0, 3.239.0, 3.237.0; (3.260.0) 3.260.0 – 3.239.0; (3.264.0) 3.264.0 – 3.242.0)
-        ok4 = 'das ist neu' in n and 'Credits Importer 3.264.0' in n and 'Credits Importer 3.242.0' in n and 'Credits Importer 3.239.0' not in n and 'weitere Meilensteine' in n and 'Daten des Skripts einmal zurückgesetzt' not in n
+        # ((3.293.0) 3.292.0 – 3.244.0)
+        ok4 = 'das ist neu' in n and 'Credits Importer 3.292.0' in n and 'Die Fragen eines Eintrags als nummerierte Liste' in n and 'Credits Importer 3.244.0' in n and 'Credits Importer 3.242.0' not in n and 'weitere Meilensteine' in n and 'Daten des Skripts einmal zurückgesetzt' not in n
         # 4b) update from 2.12.0 (generation 2): reset once more, the milestone of 2.13.0 and the note about the reset
         pg.click('#dci-notice .dci-notice-x'); H.settle(pg, 100)
         pg.evaluate("""() => { const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));
@@ -678,7 +684,7 @@ def case_notice():
         reload()
         n = notice() or ''
         print('4b) Update von 2.12.0:', keys(), '|', n[:160])
-        ok4 = ok4 and 'Credits Importer 3.264.0' in n and 'more milestones' in n and 'Import 2.11.0' not in n and 'reset once' in n and 'dci-pools-keep' not in keys() \
+        ok4 = ok4 and 'Credits Importer 3.292.0' in n and 'more milestones' in n and 'Import 2.11.0' not in n and 'reset once' in n and 'dci-pools-keep' not in keys() \
             and pg.evaluate("localStorage.getItem('dci-store-epoch')") == '4'
         # 5) the companion: shared storage and the cover box settings on Discogs are cleared once
         dg, dg_errs = H.open_discogs(ctx)
