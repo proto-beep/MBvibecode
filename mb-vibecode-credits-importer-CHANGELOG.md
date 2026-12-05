@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-05 | 3.289.0 – 3.290.0 | – |
+| 2026-12-05 | 3.289.0 – 3.291.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
@@ -181,6 +181,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-05
+
+### Import 3.291.0
+
+- **The suggestions of the rows in the entry's list** (collected item Z-ENTRYHEADLOOK, step 4; rule S756):
+  - what waits for ✓ or ✕ – a translation taken as liner notes, words of a role credit written small ("Duo Jet → duo jet · keep “Duo Jet”"), the place of a concert a text names;
+  - the two questions of a row's date – a date before the recording, an event at another place (must);
+  - the suggestion "n instruments, no tracks given – perhaps not each on every track. Put the instruments on the release?" (may).
+- In an entry drawn as compact lines with chips they are listed below the head with the other questions, ✓ / ✕ at the question; a suggestion confirmed leaves the list (its ✓ with ↺ stays at the row). In rows, the wide matrix and the compact lines without the matrix they keep their place and get their number.
+- S756 switched off: these as in 3.290.0.
 
 ### Import 3.290.0
 
