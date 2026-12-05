@@ -61,7 +61,7 @@ Alto: Pierre Leroux"""
         print('A)', ok_a, '| nicht erkannt:', unrec)
         # B) bajo asks like Bass
         jose = (g.get('José') or [['', '', '', '', '']])[0]
-        ok_b = jose[:4] == ['bajo', 'instrument', 'bass', ''] and 'only says “bajo”' in jose[4] and '“bajo” is a translation, so there is no role credit' in jose[4]
+        ok_b = jose[:4] == ['bajo', 'instrument', 'bass', ''] and 'says only “bajo”' in jose[4] and '“bajo” is a translation, so there is no role credit' in jose[4]
         print('B) bajo:', jose, ok_b)
         # C) Alto asks; viola sets the instrument
         sec = "[...document.querySelectorAll('section.dci-group')].find(s => (s.querySelector('.dci-gname strong').dataset.name || s.querySelector('.dci-gname strong').textContent.trim()) === 'Pierre Leroux')"
@@ -354,7 +354,7 @@ def case_sounds():
         # A)
         a1 = pg.evaluate(ROW, 'Sound Person')
         print('A)', a1)
-        results.append(a1 and a1['type'] == 'performer' and a1['opts'] == ['performer', 'effects (credited “sounds”)'] and 'stays performer' in a1['ask']
+        results.append(a1 and a1['type'] == 'performer' and a1['opts'] == ['performer', 'effects (credited “sounds”)'] and 'Stays performer' in a1['ask']
                        and 'R104' in a1['rules'] and 'Q008' in a1['rules'])
         # B)
         pg.click(f'tr[data-row="{a1["id"]}"] [data-act=type-pick][data-opt="1"]')

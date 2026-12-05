@@ -663,7 +663,7 @@ def case_poems():
         c0 = pg.evaluate(ROW, 'Poet C')
         print('B) Poet C:', c0)
         results.append(c0 and c0['opts'] == ['lyricist (the words of the works)', 'liner notes (poems in the booklet)', 'spoken vocals (read out)']
-                       and 'R107' in c0['rules'] and 'Q009' in c0['rules'] and 'please choose' in c0['ask'] and 'Poet C' not in cols)
+                       and 'R107' in c0['rules'] and 'Q009' in c0['rules'] and 'the words of the works' in c0['ask'] and 'Poet C' not in cols)
         pg.click(f'tr[data-row="{c0["id"]}"] [data-act=type-pick][data-opt="1"]')
         H.settle(pg, 400)
         c1 = pg.evaluate(ROW, 'Poet C')

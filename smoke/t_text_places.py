@@ -336,7 +336,7 @@ Thanks Mom."""
             H.settle(pg, 500)
         after = (pg.evaluate(ROWS).get('Ana Ruiz') or [['']])[0]
         print('B) Ana Ruiz:', ana[:2], ana[3][:90], '| Wahl:', opts, '| nach „liner notes“:', after[:3], after[4])
-        ok_b = ana[1] == 'liner notes' and ana[2] == '' and ana[4] == 'Release' and 'mostly the translation of the liner notes' in ana[3] \
+        ok_b = ana[1] == 'liner notes' and ana[2] == '' and ana[4] == 'Release' and 'is taken as the translation of the liner notes' in ana[3] \
             and opts == [['liner notes (translator) suggested', True], ['translator (lyrics)', False]] and after[1] == 'liner notes' and after[2] == '' and after[4] == 'Release'
         # C)
         why = dict(ign)
@@ -1890,7 +1890,7 @@ Anna Neu – Klavier"""
         H.settle(pg, 300)
         tags = pg.evaluate("[...document.querySelectorAll('[data-el=mention] .dci-tg-tag')].map(t => t.textContent.trim())")
         print('A) Unterfahrt:', u, '| Blue Note:', blue, '| erwähnt:', tags)
-        results.append(bool(u) and u['kind'] == 'place' and u['rows'][0][0] == 'Recorded At' and u['rows'][0][1].startswith('A concert of the text: “Concert at Jazzclub')
+        results.append(bool(u) and u['kind'] == 'place' and u['rows'][0][0] == 'Recorded At' and u['rows'][0][1].startswith('The text names a concert: “Concert at Jazzclub')
                        and u['rows'][0][2] and not blue and 'Concert: Blue Note' in tags)
         pg.locator('[data-yell^="concert:"] [data-act=yell-no]').first.click()
         H.settle(pg, 500)
@@ -1954,7 +1954,7 @@ def case_personco3283():
             results.append(of('Frank Jacobsen') == [['Mastered By', 'release'], ['Mixed By', 'recording']]
                            and of('SFJ Productions') == [['Mastered At', 'skip'], ['Mixed At', 'skip']]
                            and sorted(ign) == [['SFJ Productions – Mastered At', 'personCompany'], ['SFJ Productions – Mixed At', 'personCompany']]
-                           and bool(ask) and ask[0].startswith('The company of Frank Jacobsen') and ask[1]
+                           and bool(ask) and ask[0].startswith('This is the company of Frank Jacobsen') and ask[1]
                            and [r[1] for r in rows if r[0] == 'Ann Lee'] == ['Recorded By'] and [[r[2], r[3] != 'skip'] for r in rows if r[0] == 'Blue Room Studio'] == [['recorded at', True]]
                            and not errs)
             pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'SFJ Productions');

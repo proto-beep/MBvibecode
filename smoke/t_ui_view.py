@@ -490,9 +490,9 @@ def case_suggstack():
         H.settle(pg, 500)
         h = pg.evaluate(HEAD)
         print('A) Reihenfolge:', h['order'], '| darunter:', h['below'], '| Fluss:', h['flow'], '| Zeilen:', h['lines'])
-        print('   Tooltip:', h['tip'][:90], '| sichtbarer Erklärtext:', 'Same name in MusicBrainz' in h['text'])
+        print('   Tooltip:', h['tip'][:90], '| sichtbarer Erklärtext:', 'MusicBrainz has this name' in h['text'])
         results.append(h['order'][:3] == ['mark', 'select:match-kind', 'input:artist-input'] and h['order'][-1] == 'stack' and h['below'] and h['flow'] == 'row wrap'
-                       and h['lines'] == 1 and 'Same name in MusicBrainz' in h['tip'] and 'Same name in MusicBrainz' not in h['text'])
+                       and h['lines'] == 1 and 'MusicBrainz has this name' in h['tip'] and 'MusicBrainz has this name' not in h['text'])
         # B) five, then "+ 3 more"
         style = pg.evaluate("(() => { const b = document.querySelector('[data-act=sugg-more]'); const cs = getComputedStyle(b); return [cs.fontWeight, cs.borderTopStyle, cs.borderTopWidth]; })()")
         pg.locator('[data-act=sugg-more]').first.click(); H.settle(pg, 300)
@@ -1346,7 +1346,7 @@ def case_srctexts():
         H.settle(pg, 500)
         a = pg.evaluate(TEXTS)
         print('A) Discogs:', a['ask'][:1], '|', a['ph'], '|', a['tag'][:1])
-        results.append(any(x.startswith('Discogs only says “Guitar”') for x in a['ask']) and 'a role as the source writes it' in a['ph']
+        results.append(any(x.startswith('Discogs says only “Guitar”') for x in a['ask']) and 'a role as the source writes it' in a['ph']
                        and a['tag'] and a['tag'][0] == ['from Discogs', 'Taken from Discogs'])
         H.src_menu(pg, 'text-open')
         pg.fill('[data-f=text-src]', 'Guitar – John Smith\nLayout by Jane Roe')
@@ -1355,7 +1355,7 @@ def case_srctexts():
         H.settle(pg, 500)
         t = pg.evaluate(TEXTS)
         print('B) Text:', t['ask'][:1], '|', t['ph'], '|', t['tag'][:1], '|', t['writers'][:1])
-        results.append(any(x.startswith('The source (pasted text) only says “Guitar”') for x in t['ask'])
+        results.append(any(x.startswith('The source (pasted text) says only “Guitar”') for x in t['ask'])
                        and t['tag'] and t['tag'][0] == ['from the source', 'Taken from the source (pasted text)']
                        and any(w.startswith('The source (pasted text) names no writers for this track') for w in t['writers']))
         print('Fehler:', errs)

@@ -200,7 +200,7 @@ def case_matrixcols():
         ask = re.sub(r'\s+', ' ', row().locator('.dci-type-ask').inner_text())
         planned = lambda: pg.evaluate("[...document.querySelectorAll('[data-status]')].length") and row().locator('.dci-status').inner_text()
         print('A1) Directed By:', ask[:160], '| Typ:', typ(), '| Status:', planned()[:60], '| Regeln:', row().locator('.dci-ruleid').all_inner_texts())
-        ok_a = 'please choose' in ask and typ().startswith('Choose') and 'Q003' in row().locator('.dci-ruleid').all_inner_texts()
+        ok_a = 'What is meant here?' in ask and typ().startswith('Choose') and 'Q003' in row().locator('.dci-ruleid').all_inner_texts()
         picks = []
         for label in ['chorus master', 'creative direction', 'miscellaneous support']:
             row().locator('[data-act=type-pick]', has_text=label).click(); H.settle(pg, 200)

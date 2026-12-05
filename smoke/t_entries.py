@@ -1275,7 +1275,7 @@ def case_chipinfo():
             by = lambda cs, start: next((c for c in cs if c['name'].startswith(start)), None)
             bud = by(a, 'other instruments') or by(a, 'Buddha') or by(a, 'buddha')
             ok_a = all(by(a, x) and by(a, x)['info'] is None for x in ('? bass', '? Taischigoto', '? ')) and bool(bud) and bool(bud['info']) \
-                and bud['info'] == '“Buddha Machine” is no instrument of MusicBrainz, and none is like it: other instruments “Buddha machine”' \
+                and bud['info'] == 'MusicBrainz has no instrument “Buddha Machine” and none like it. It can be: other instruments “Buddha machine”' \
                 and bud['color'] == 'rgb(109, 106, 124)' and bud['after']
             # B)
             tai = by(a, '? Taischigoto')
@@ -1287,7 +1287,7 @@ def case_chipinfo():
             b1 = pg.evaluate(CHIPS, 'Low Man')
             print('B)', b1)
             t2, b2 = by(b1, 'taishōgoto'), by(b1, 'double bass')
-            ok_b = bool(t2) and t2['info'] == ('“Taischigoto” is no instrument of MusicBrainz – chosen: taishōgoto\nA spelling of its own: credited “taischigoto”.\n'
+            ok_b = bool(t2) and t2['info'] == ('MusicBrainz has no instrument “Taischigoto”. Your choice: taishōgoto\nA spelling of its own: credited “taischigoto”.\n'
                                                'Written small – unknown to MusicBrainz: Taischigoto → taischigoto') \
                 and bool(b2) and b2['info'] is None
             # C)
@@ -2890,7 +2890,7 @@ def case_detail3102():
             H.wait_still(pg, "document.body.innerHTML", 10, 300)
             jd, bg = pg.evaluate(ENT, 'Johnny Dyani'), pg.evaluate(ENT, 'Barry Guy')
             print('A)', jd, bg)
-            results.append(bool(jd) and jd['uncr'].startswith('Not named on the release (Discogs: uncredited) – on Skip:') and 'Take anyway' in jd['btns']
+            results.append(bool(jd) and jd['uncr'].startswith('Discogs marks this as uncredited: not named on the release. It is on Skip. Take it anyway?') and 'Take anyway' in jd['btns']
                            and 'Take all uncredited' in jd['btns'] and all(r[1] in ('', 'skip') for r in jd['rows'])
                            and bool(bg) and 'Take “double bass” anyway' in bg['btns'] and 'Take anyway' not in bg['btns']
                            and any(r[0] == 'producer' and r[1] == 'recording' for r in bg['rows']) and any(r[1] == 'skip' for r in bg['rows']))
@@ -3671,7 +3671,7 @@ def case_dsup3106():
             print('A)', dg, '\n  ', sm, '\n  ', s2, '\n  ', fm)
             results.append(bool(dg) and ['mbonly', 'Only on MusicBrainz: piano (1×)'] in dg['lines'] and any(l[0] == 'conflict' for l in dg['lines'])
                            and any(r[1] == 'skip' and r[2] for r in dg['rows'])
-                           and bool(sm) and any(l[0] == 'update' and 'instead of “saxophone”' in l[1] for l in sm['lines'])
+                           and bool(sm) and any(l[0] == 'update' and 'Replace “saxophone” in MusicBrainz' in l[1] for l in sm['lines'])
                            and bool(s2) and sorted(r[0] for r in s2['rows'] if r[1] == 'release') == ['alto saxophone', 'tenor saxophone'] and sum(l[0] == 'release' for l in s2['lines']) == 2
                            and bool(fm) and any(l[0] == 'covered' for l in fm['lines']) and all(r[1] == 'skip' for r in fm['rows']))
             # (review) a role typed into is not held: Drum Guy's drums changed by hand stay on their level
@@ -3831,7 +3831,7 @@ def case_itree3107():
             H.INSTRUMENT_REQUESTS.clear()
             auto, opts, kept, errs, upd = run(H.new_context(b), 'A)')
             asked = set(H.INSTRUMENT_REQUESTS)
-            upd_ok = lambda u: any(x[0] == 'update' and '“tenor saxophone” instead of “saxophone”' in x[1] for x in u) and not any(x[0] in ('conflict', 'mbonly') for x in u)
+            upd_ok = lambda u: any(x[0] == 'update' and 'Replace “saxophone” in MusicBrainz with “tenor saxophone”' in x[1] for x in u) and not any(x[0] in ('conflict', 'mbonly') for x in u)
             results.append(auto == ['saxophone'] and {g(9131), g(9132)} <= asked and not kept[0] and kept[1] >= 2 and upd_ok(upd) and not errs)
             # B) the file of the workflow: nothing asked
             H.ITREE_OFF[0] = False
@@ -4662,7 +4662,7 @@ def case_yell3110():
             # ([Z-MAY] 3.115.0) the yellow ones are "may" (were "can")
             t0 = pg.evaluate("(() => { const c = document.querySelector('[data-el=yell] .dci-yell-c-can'); return [c.title.split(':')[0], c.querySelector('.dci-yell-n').getAttribute('aria-label')]; })()")
             print('A)', f0, d0, m0, t0)
-            results.append(f0 == [['dci-yell-c-must', '● 2'], ['dci-yell-c-can', '● 4']] and t0 == ['Suggestions, staged as suggested unless changed. Click', '4 suggestions to confirm (may) – to the next one']
+            results.append(f0 == [['dci-yell-c-must', '● 2'], ['dci-yell-c-can', '● 4']] and t0 == ['Suggestions, staged as suggested unless changed. Click', '4 suggestions you may confirm – go to the next']
                            and dict(d0).get('Dir Ed') == ['dci-yell-dot-must:● 1'] and dict(d0).get('Tr Eng') == ['dci-yell-dot-can:● 1']
                            and dict(d0).get('Bass Guy') == ['dci-yell-dot-can:● 1'] and dict(d0).get('No Link') == ['dci-yell-dot-must:● 1']
                            and any('dci-yell-must' in x for x in m0['Dir Ed']) and any('dci-type-ask' in x and 'dci-yell-can' in x and x.endswith('+ctl') for x in m0['Tr Eng']))
@@ -5251,7 +5251,7 @@ def case_mbskind3143():
             a = pg.evaluate(HEAD, 'Other Pub')
             log = [x for x in pg.locator('#dci-log li').all_inner_texts() if 'Other Pub' in x and 'share' in x]
             print('A)', a, '|', log)
-            results.append(bool(a) and 'several MB labels have this Discogs link' in a and any('Other Pub: 2 MB labels share the Discogs link' in x for x in log))
+            results.append(bool(a) and 'Several labels in MusicBrainz have this Discogs link' in a and any('Other Pub: 2 MB labels share the Discogs link' in x for x in log))
             sec = lambda n: pg.locator('section.dci-group').filter(has=pg.locator('.dci-gname strong', has_text=n))
             heads = []
             for n in ('Sony', 'Drum Guy'):
@@ -5325,7 +5325,7 @@ def case_noidname3144():
                     results.append(bool(head) and 'found in this release (miscellaneous support' in head[0] and 'as Susan Rusch' in head[0]
                                    and any('Susan Rusch: linked as in this release' in x and x.endswith('→ Susan Rusch') for x in log))
                 elif mode == 'two':
-                    results.append(bool(head) and 'not assigned yet (no link)' in head[0] and set(head[1][:2]) == {SUSAN, SUSAN2}
+                    results.append(bool(head) and 'Not assigned to a MusicBrainz entry yet' in head[0] and set(head[1][:2]) == {SUSAN, SUSAN2}
                                    and not any('linked as in this release' in x for x in log))
                 else:
                     results.append(bool(head) and 'no Discogs ID' in head[0] and not head[1] and not any('linked as in this release' in x for x in log))
@@ -6574,7 +6574,7 @@ def case_rcupdate3272():
                 print('   geändert:', changed)
                 print('A)' if mode == 'take' else 'B)', box, yell, '\\n  ', box2, '| Log:', filled, '| Notiz:', [l for l in note.split('\\n') if l.startswith('Done')], errs)
                 if mode == 'take':
-                    results.append(box == ['double bass – double bass: MusicBrainz “contrabass”, the source “upright bass” · the name: MusicBrainz “B. Guy”, the source “Bassie G.” Take Keep']
+                    results.append(box == ['double bass – double bass: MusicBrainz “contrabass”, the source “upright bass” · the name: MusicBrainz “B. Guy”, the source “Bassie G.” Take the source’s Keep MusicBrainz’s']
                                    and 'dci-yell-dot-can' in yell and bool(box2) and box2[0].endswith('✓ changed at “Stage” ↶') and filled >= 4
                                    and changed == [['Bassie G.', 'upright bass']] * 4
                                    and 'wrote the role credits or credited names of 4 existing relationships as the source does' in note and not errs)

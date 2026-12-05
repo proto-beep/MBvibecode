@@ -155,12 +155,12 @@ Thanks to the cat for keeping us company"""
         pool = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]').map(d => [JSON.stringify(d.begin), JSON.stringify(d.end)].join(' '))")
         print('   nicht erkannt:', unrec, '| ausgelassen:', ign)
         print('   Pool:', pool)
-        named = [x for x in g if x[0] == 'Jane Roe' and 'names no one' not in x[2]]
+        named = [x for x in g if x[0] == 'Jane Roe' and 'gives no name' not in x[2]]
         ok_a = bool(named) and named[0][1] == ['Played By', 'Recorded By', 'Mixed By', 'Mastered By', 'Layout'] \
             and ['Sam Lee', ['Photography By']] in [x[:2] for x in g] and ['John Doe', ['Mastering']] in [x[:2] for x in g]  # ([3.146.0] S254: a name in small letters in the usual spelling)
         ok_b = '{"year":2025,"month":3,"day":null} {"year":2025,"month":4,"day":null}' in pool and '{"year":2025,"month":5,"day":null} {"year":2025,"month":5,"day":null}' in pool
         ok_c = unrec == ['We had a great time together'] and ign == ['Thanks to the cat for keeping us company']
-        ph = [x for x in g if x[0] == 'Jane Roe' and 'names no one' in x[2]]
+        ph = [x for x in g if x[0] == 'Jane Roe' and 'gives no name' in x[2]]
         ok_d = bool(ph) and 'a human' in ph[0][2] and ph[0][3] == [JR] and ph[0][4] == 'missing' and ph[0][1] == ['Artwork']
         mark = pg.evaluate("[...document.querySelectorAll('.dci-sugg-stack [data-act=name-use] .dci-similar')].map(x => x.textContent)")
         print('   Marken an Vorschlägen:', mark)
@@ -537,9 +537,9 @@ def case_instrguess():
         bm = pg.evaluate(CH % '"Buddha machine"')
         issue = pg.evaluate("(() => { const tr = [...document.querySelectorAll('tr.dci-row')].find(t => t.querySelector('.dci-drole').dataset.raw.trim() === 'Chaims'); return tr ? tr.textContent.includes('unknown') : null; })()")
         print('B) Chaims:', ch, '| unbekannt markiert:', issue, '| Buddha machine:', r.get('Buddha machine'), bm, '| nicht erkannt:', unrec)
-        ok_b1 = bool(ch) and ch[0].startswith('“Chaims” is no instrument of MusicBrainz – did you mean:') \
+        ok_b1 = bool(ch) and ch[0].startswith('MusicBrainz has no instrument “Chaims”. Did you mean one of these?') \
             and [x[0] for x in ch[1]] == ['chimes', 'wind chimes', 'tubular bells', 'other instruments'] and all(x[1] == 'false' for x in ch[1]) \
-            and r.get('Buddha machine', [''] * 4)[1:4] == ['instrument', 'other instruments', 'Buddha machine'] and 'none is like it' in (bm or [''])[0] and not unrec
+            and r.get('Buddha machine', [''] * 4)[1:4] == ['instrument', 'other instruments', 'Buddha machine'] and 'none like it' in (bm or [''])[0] and not unrec
         # the compact line asks too
         pg.click('.dci-head [data-act=view-toggle]')
         H.settle(pg, 300)
@@ -1101,7 +1101,7 @@ With Apple Logic Pro"""
                        and sorted(r[3] for r in ab) == ['alto saxophone', 'flute'] and not any('guest' in r[4] for r in ab)
                        and [r[3] for r in kw] == ['flute'] and 'guest' not in kw[0][4] and prim.count('flute') == 1
                        and any(x.startswith('Apple Logic Pro') and 'software' in x for x in ign) and 'Apple Logic Pro' not in g)
-        ok_obj = bool(obj) and obj['text'].startswith('“objects” is no instrument of MusicBrainz – as which one?') \
+        ok_obj = bool(obj) and obj['text'].startswith('MusicBrainz has no instrument “objects”. Which instrument should it be?') \
             and obj['btns'] == ['percussion “objects”', 'other instruments “objects”', 'miscellaneous support (task “objects”)']
         if ok_obj:
             pg.evaluate("""[...document.querySelectorAll('.dci-instr-guess [data-act=instr-pick]')].find(b => b.dataset.instr === 'percussion').click()""")
@@ -1109,7 +1109,7 @@ With Apple Logic Pro"""
             rr2 = pg.evaluate(GROUPS).get('Robert Rich') or []
             after = pg.evaluate(OBJ)
             print('percussion gewählt:', [r for r in rr2 if r[0] == 'objects'], after)
-            ok_obj = ['objects', 'percussion', 'objects'] in [[r[0], r[3], r[2]] for r in rr2] and after and after['text'].startswith('“objects” is no instrument of MusicBrainz – chosen:') \
+            ok_obj = ['objects', 'percussion', 'objects'] in [[r[0], r[3], r[2]] for r in rr2] and after and after['text'].startswith('MusicBrainz has no instrument “objects”. Your choice:') \
                 and 'spelling of its own' not in after['text'] and 'typo' not in after['text']
         results.append(ok_obj)
         print('Fehler:', errs)
@@ -1784,7 +1784,7 @@ def case_hostask():
         a0 = [pg.evaluate(ROW, n) for n in ('Cheryl Waters', 'Pat Two', 'Pre Sent')]
         print('A)', a0)
         results.append(a0[0] is not None and a0[0]['type'] == 'Choose type …' and a0[0]['opts'] == ['spoken vocals (credited “host”)', 'miscellaneous support (task “host”)', 'skip the role']
-                       and a0[0]['ask'].startswith('“Host”: spoken vocals credited “host”') and a0[1] and a0[1]['opts'] == a0[0]['opts']
+                       and a0[0]['ask'].startswith('“Host”: spoken vocals (the host speaks on the recording)') and a0[1] and a0[1]['opts'] == a0[0]['opts']
                        and a0[2] and a0[2]['type'] == 'vocal' and a0[2]['primary'] == 'spoken vocals' and not a0[2]['opts'])
         for n, k in (('Cheryl Waters', 0), ('Pat Two', 1), ('Sam Three', 2)):
             pg.evaluate(PICK, [n, k])
@@ -1801,7 +1801,7 @@ def case_hostask():
         H.settle(pg, 400)
         c0 = pg.evaluate(ROW, 'Cheryl Waters')
         print('C)', c0)
-        results.append(c0 and c0['level'] == 'recording' and c0['type'] == 'Choose type …' and c0['ask'].startswith('“Host”: spoken vocals credited') and len(c0['opts']) == 3)
+        results.append(c0 and c0['level'] == 'recording' and c0['type'] == 'Choose type …' and c0['ask'].startswith('“Host”: spoken vocals (the host speaks') and len(c0['opts']) == 3)
         print('Fehler:', errs)
         results.append(not errs)
         b.close()

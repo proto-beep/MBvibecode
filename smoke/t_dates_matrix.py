@@ -1080,10 +1080,10 @@ def case_dateorder3121():
             must = mustN()
             print(f'{run}) Frage:', q, '| andere:', q2, '| muss:', must)
             if run == 'A':
-                results.append(bool(q) and '1964-08-01: before the recording' in q['ask'] and '1964-09-03' in q['ask'] and q['status'] and not (q2 or {}).get('ask'))
+                results.append(bool(q) and '1964-08-01 is before the recording' in q['ask'] and '1964-09-03' in q['ask'] and q['status'] and not (q2 or {}).get('ask'))
                 pg.locator('section.dci-group .dci-dateorder-ask [data-act=dateorder-keep]').first.click()
             else:
-                results.append(bool(q) and '1964-09-20: before the mix' in q['ask'] and '1964-10-10' in q['ask'] and not (q2 or {}).get('ask'))
+                results.append(bool(q) and '1964-09-20 is before the mix' in q['ask'] and '1964-10-10' in q['ask'] and not (q2 or {}).get('ask'))
                 pg.locator('section.dci-group .dci-dateorder-ask [data-act=dateorder-drop]').first.click()
             H.settle(pg, 600)
             q3 = pg.evaluate(f"({ASK})('{who}')")

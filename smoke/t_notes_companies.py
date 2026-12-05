@@ -2504,7 +2504,7 @@ def case_soloist3140():
             results.append(len(pt) == 3 and [x for x in pt if x[0] == 'Soloist'][0][3] == ['piano', 'guitar'] and [x for x in pt if x[0] == 'Soloist'][0][4])
             ask = pg.evaluate("[...document.querySelectorAll('[data-el=abbr-ask]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())")
             print('B) Frage:', ask)
-            results.append(any('“Soloist” without an instrument – which one of the person’s?' in a for a in ask))
+            results.append(any('“Soloist” names no instrument. Which of this person’s instruments is it?' in a for a in ask))
             pg.click("[data-el=abbr-ask] [data-act=instr-pick][data-instr=piano]")
             H.settle(pg, 600)
             rows = pg.evaluate(LJ_ROWS)
