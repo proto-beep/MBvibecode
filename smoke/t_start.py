@@ -671,6 +671,8 @@ def case_gapline():
         H.wait_for(pr, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
         d = pr.evaluate("[location.pathname, !document.getElementById('dci-overlay').hidden, [...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /links there/.test(t)).join(' | ')]")
         H.settle(pr, 800)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pr, f"!!localStorage.getItem('dci-gap-exact:{REL}')", 15)
         ex = pr.evaluate(f"[JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null'), (document.querySelector('.dci-sum-new') || {{}}).textContent || '']")
         print('D)', d, '| Zahl des Dashboards:', ex)
         # (review) the Discogs link goes with it (the dashboard does not choose the source by itself); the number once, with the Discogs release
@@ -702,6 +704,8 @@ def case_gaprefresh3131():
         H.open_dashboard(pg)
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
         H.settle(pg, 1000)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, f"!!localStorage.getItem('dci-gap-exact:{REL}')", 15)
         before = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null')")
         H.stage_click(pg, least=3000)
         # "Enter edit": the edit note in a form with its submit button (as in MusicBrainz's editor), the submission stopped here
@@ -709,6 +713,8 @@ def case_gaprefresh3131():
           const btn = document.createElement('button'); btn.type = 'submit'; btn.textContent = 'Enter edit'; f.appendChild(btn); f.addEventListener('submit', (e) => e.preventDefault()); }""")
         pg.evaluate("document.getElementById('edit-note-text').form.requestSubmit()")
         H.settle(pg, 800)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, f"!!(JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null') || {{}}).afterEdit", 15)
         after = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null')")
         log = [x for x in pg.locator('#dci-log li').all_inner_texts() if 'Enter edit' in x and 'still missing' in x]
         print('A) vorher:', before, '| nach Enter edit:', after, log)
@@ -1624,6 +1630,8 @@ def case_gaprefresh3135():
           const btn = document.createElement('button'); btn.type = 'submit'; btn.textContent = 'Enter edit'; f.appendChild(btn); f.addEventListener('submit', (e) => e.preventDefault()); }""")
         pg.evaluate("document.getElementById('edit-note-text').form.requestSubmit()")
         H.settle(pg, 800)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, f"((JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null') || {{}}).removed || 0) >= 1", 15)
         after = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null')")
         kept = pg.evaluate(f"(JSON.parse(localStorage.getItem('dci-removed-in-editor') || '{{}}')['{REL}'] || []).map(x => x.label)")
         print('A) herausgenommen:', n, '| nach Enter edit:', after, '| gemerkt:', kept)
@@ -1697,6 +1705,8 @@ def case_gaprefresh3139():
           const btn = document.createElement('button'); btn.type = 'submit'; btn.textContent = 'Enter edit'; f.appendChild(btn); f.addEventListener('submit', (e) => e.preventDefault()); }""")
         pg.evaluate("document.getElementById('edit-note-text').form.requestSubmit()")
         H.settle(pg, 800)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, f"(JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null') || {{}}).removed === 2", 15)
         after = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-gap-exact:{REL}') || 'null')")
         kept = pg.evaluate(f"(JSON.parse(localStorage.getItem('dci-removed-in-editor') || '{{}}')['{REL}'] || [])")
         print('A) vorher:', t0, '| herausgenommen:', n, '| nach Enter edit:', after, '| gemerkt:', kept)

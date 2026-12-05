@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-05 | 3.289.0 – 3.295.0 | – |
+| 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
@@ -182,6 +182,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-05
+
+### Import 3.296.0
+
+- **Tests only** (collected item F-TESTFLAKY) – the script does not change. A sweep through every place where a case reads a stored value right after `H.settle` (which waits for a quiet page, not for a value written later): where the value is written after the click – by a search, the check of the import, an answer of the companion, a timer or a size observer – the case now waits for the value itself (`H.wait_ok` with what is expected) before reading it.
+  - 22 places in 19 cases of 12 files: `t_start.py` 5 (the gap check after the import and after "Enter edit"), `t_ui_settings.py` 5 (statistics, the companion's store after an update), `t_companion_discogs.py` 2, `t_works_matrix.py` 2, and one each in `t_companion_bandcamp.py`, `t_notes_companies.py` (which also waits for the import now), `t_notes_dates.py`, `t_sources.py`, `t_text_basics.py`, `t_twosources.py`, `t_ui_view.py` (the height of the docked log, written by a timer), `t_works_live.py`.
+  - Looked at and left: about 110 reads of settings that the click itself writes, and the reads that already followed a wait for "Import complete" or for the value.
 
 ### Import 3.295.0
 

@@ -61,6 +61,9 @@ Including a 52 p. booklet.
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
+        # ([F-TESTFLAKY] 3.296.0) the import and the stored matrix are waited for – a quiet page does not say that they are written
+        H.wait_ok(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_ok(pg, f"!!localStorage.getItem('dci-date-matrix:{H.REL}')", 15)
         H.settle(pg, 1200)
         pool = {d['id']: d for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")}
         tgs = {g['id']: g for g in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-track-pool:{H.REL}') || '[]')")}

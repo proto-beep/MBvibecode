@@ -1256,6 +1256,8 @@ def case_fable3151():
         before = pg.evaluate("['dci-stats-dur', 'dci-stats-len-of', 'dci-stats-fold'].map(k => localStorage.getItem(k) !== null)")
         H.open_reset(pg)
         pg.click('[data-act=reset-do]'); H.settle(pg, 2500)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, "['dci-stats-dur', 'dci-stats-len-of', 'dci-stats-fold'].every(k => localStorage.getItem(k) === null)", 10)
         after = pg.evaluate("['dci-stats-dur', 'dci-stats-len-of', 'dci-stats-fold'].map(k => localStorage.getItem(k))")
         print('B) vorher:', before, '| nachher:', after)
         results.append(before == [True, True, True] and after == [None, None, None])

@@ -2569,6 +2569,8 @@ Personnel: Klaus Kruger (drums); recording engineer: otto"""
               f.appendChild(btn); })()""")
             pg.evaluate("document.getElementById('test-enter-edit').click()")
             H.settle(pg, 500)
+            # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+            H.wait_ok(pg, f"!!localStorage.getItem('dci-stat-job:{H.REL}')", 10)
             job = json.loads(pg.evaluate(f"localStorage.getItem('dci-stat-job:{H.REL}')") or 'null')
             note = pg.evaluate("document.getElementById('edit-note-text').value")
             print('   Auftrag:', (job or {}).get('rec', {}).get('hs'), '| Notiz nennt das Studio:', 'home studio' in note)

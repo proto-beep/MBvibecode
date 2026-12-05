@@ -1203,6 +1203,8 @@ def case_logplace():
             and g['noteW'] == '' and not g['clear'] and g['log'][3] == 180
         # the dragged height above the edit note is remembered
         pg.evaluate("document.getElementById('dci-log').style.height = '230px'"); H.settle(pg, 800)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, "localStorage.getItem('dci-log-dock-h') === '230'", 10)
         stored_h = pg.evaluate("localStorage.getItem('dci-log-dock-h')")
         print('B3) Höhe gezogen → gespeichert:', stored_h)
         ok_b = ok_b and stored_h == '230'

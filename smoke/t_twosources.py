@@ -153,6 +153,8 @@ def case_fast3234():
         H.settle(pg, 200)
         pg.evaluate("document.querySelector('#dci-overlay [data-act=fast-mode]').click()")
         H.settle(pg, 3000)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, "localStorage.getItem('dci-fast') === null", 10)
         st = pg.evaluate("localStorage.getItem('dci-fast')")
         lg = pg.evaluate(K.LOG)
         print('D) stored:', st, [x for x in lg if 'Fast import' in x][-1:])
