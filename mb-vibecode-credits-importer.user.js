@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.292.0
+// @version      3.294.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.292.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.292.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.294.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.294.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.292.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.294.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -274,6 +274,25 @@
       "fnl.join": "Join with {full}",
       "fnl.joinTitle": "The credits of “{name}” go to {full}, credited as “{name}”; ↶ at {full} undoes it",
       "fnl.no": "No",
+      "ng.small": "“{seg}”: read as the person {name} with an instrument – written small, so not sure.",
+      "ng.comma": "“{seg}”: a person, or an instrument of {of}?",
+      "ng.commaNo": "“{seg}” (after a comma): read as a person.",
+      "ng.person": "A person",
+      "ng.personTitle": "{name} stays an entry of its own",
+      "ng.inst": "An instrument of {of}",
+      "ng.instTitle": "“{seg}” goes to {of} as an instrument, credited as written; ↶ in the message undoes it",
+      "ng.instDone": "“{seg}” is now an instrument of {of}",
+      "log.nameGuessInst": "“{seg}”: an instrument of {of}",
+      "log.nameGuessPerson": "“{name}”: a person",
+      "yell.kind.nameguess": "name written small",
+      "yell.kind.nameask": "person or instrument",
+      "yell.ok.nameguess": "Confirm: a person with its instrument",
+      "yell.no.nameguess": "No person: leave the entry out, the line goes back to “not recognized”",
+      "pc.two": "“{whole}”: read as two holders – {a} and {b}.",
+      "yell.kind.holders": "two holders of ℗ / ©",
+      "yell.ok.holders": "Confirm: two holders",
+      "yell.no.holders": "One holder: the whole name as written",
+      "log.holderOne": "One holder: “{whole}”",
       "dgl.only": "tracks {list}",
       "dgl.precise3": "Keep as proposed (recommended)",
       "dgl.preciseLine3": "the list above: everyone on the tracks shown, the other credits of the tracks stay",
@@ -3384,6 +3403,7 @@
       "ms.3.257.0": "Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks",
       "ms.3.260.0": "Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help”",
       "ms.3.264.0": "Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages",
+      "ms.3.292.0": "The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose",
       "ms.3.230.0": "The times of an import in the log: which steps took how long, per source",
       "ms.3.227.0": "The companion in the dashboard’s language, Bandcamp’s artwork in high resolution",
       "ms.3.226.0": "“✨ Answer all”: a tie decided by the recordings in MusicBrainz, each work to open with ↗",
@@ -6902,6 +6922,10 @@
     { id: 'S755', where: 'tasksListed, rowAskOpen, rowTasks, tasksHtml, tasksSync, taskqCls, askParts, typeAskHtml, instrumentAskHtml, instrGuessHtml, clineAskHtml, groupHtml', note: 'Entries (3.290.0; collected item Z-ENTRYHEADLOOK, step 3): the questions of the rows that have answers to choose – which relationship ("Alto": viola, alto saxophone or alto voice?), which instrument ("Bass"), an instrument MusicBrainz does not have – are questions of the entry\'s list. An entry drawn as compact lines with chips ("by event | by role" – the default) lists them below its head: the question, below it its answers to click, wrapping in the full width (until now behind the "?" chip of the line; the chip stays and follows the answer); a role that stands there twice says where it is (tracks, date). An entry drawn as rows or as the wide matrix keeps the question at its row or line, numbered with the other questions of the entry (also in the compact lines without the matrix). Switched off: the questions as in 3.289.0' },
     { id: 'S756', where: 'rowAskOpen, rowSuggKey, rowSuggDone, rowTasks, concertNoteHtml, caseNoteHtml, typeAskHtml, dateOrderHtml, eventPlaceHtml, instsBarHtml', note: 'Entries (3.291.0; collected item Z-ENTRYHEADLOOK, step 4): the suggestions of the rows that are confirmed with ✓ or declined with ✕ – a translation taken as liner notes, words of a role credit written small, the place of a concert a text names – and the two questions of a row\'s date (a date before the recording, an event at another place) are questions of the entry\'s list: listed below the head in an entry drawn as compact lines with chips (✓ / ✕ stand at the question there), numbered at the row or line otherwise; a suggestion confirmed leaves the list (its ✓ with ↺ stays at the row). The suggestion to put the instruments of an entry on the release ("n instruments, no tracks given …") is a question of the list too (may). "Confirm all n as proposed" in the head confirms them together. Switched off: these as in 3.290.0' },
     { id: 'S757', where: 'yellPaint, gotoYell, groupHtml, updateGroupHeader, onChangeInner', note: 'Entries (3.292.0; collected item Z-ENTRYHEADLOOK, step 5): the questions of an entry are one quiet list. A question of the list has its number and its colour (orange: must, yellow: may) – the orange or yellow frame that marked the same place before is not drawn inside a question any more. "● n" in the footer jumps to the whole question (its number and its answers in view, the question flashes). An entry whose questions were answered by hand and that has none left shows a green ✓ beside its name ("All questions of this entry are answered"). Switched off: the frames, the jump and the head as in 3.291.0' },
+    { id: 'S758', where: 'TEXT.parse (nameInstParts, readNameInst, readLine0, namesGuessed, tidyParagraphs), isKnownRole (exact), nameGuessOf, nameGuessHtml, nameGuessInst (ng-person, ng-inst), yellItems', note: 'Texts (3.294.0; collected item F-NAMEINSTAND): persons with their instruments in one line, no sign between a name and its instrument – "Eric Revis bass and Nasheet Waits drums" (until 3.293.0 one person whose second instrument was "Nasheet Waits drums"). A part is a person when the part before it is a name with an instrument, it has two to four words in capitals and then an instrument or voice known by itself (not only by its last word), and the words in capitals are no instrument, make or model, people or number ("Fender Rhodes piano", "Gretsch Duo Jet guitar", "French horn" stay instruments of the person before). After "and", "&", ";" or "/", in a list that ends with "and Name instrument", and below a heading of a lineup ("Personnel: …"): a person by itself. After a comma only: by itself when the release\'s artists or another line of the text have the name; else the entry asks "a person, or an instrument of the person before?" – "An instrument of …" moves its rows there, credited as written (↶ in the message). An entry MusicBrainz finds, or one with rows of another line or source, is not asked. Switched off: read as until 3.293.0' },
+    { id: 'S759', where: 'TEXT.parse (nameInstParts, readNameInst, readLine, readLine0, namesGuessed), nameGuessOf, nameGuessHtml, nameGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-NAMEINSTAND): the same written small – "eric revis bass and nasheet waits drums" (until 3.293.0 not recognized, or the first words read as an instrument). A name is two to four words that are no instrument, make, people, number, word of roles or word that describes an instrument ("small", "wooden", "various"), then an instrument known by itself. A name the release\'s artists or another line of the text have (any case) is read by itself, written with capitals. Unknown names are read as persons when the line has two such parts at least, or such lines stand directly below each other – each a suggestion at its entry (✓ a person; ✕ the entry on Skip, its line back among those not recognized). A single unknown part stays not recognized; "tibetan singing bowls and wanking monkey drum" stays as it was. Switched off: as until 3.293.0' },
+    { id: 'S760', where: 'TEXT.parse (readUnit, holdersParted; HOLDER_COMPANY_END), holderGuessOf, holderGuessHtml, holderGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-CPAND; T033): "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders, each with every sign of the line, when one part is an artist of the release, one of its labels (MusicBrainz\'s or the source\'s) or a name the text has alone elsewhere. When none is, but one part ends as a company does ("… Productions", "… Records", "… Music", "… Ltd"): two holders as a suggestion at both entries (✓ confirms both; ✕ one holder of the whole name, searched anew). Else one holder as written ("Simon & Schuster"; one word, "&", one word and a company\'s ending: "Hall & Oates Records"), as is a whole name the release or the text knows. Switched off: one holder, as until 3.293.0' },
+    { id: 'S761', where: 'TEXT.parse (readClause: places)', note: 'Places of texts (3.294.0; collected item F-PLACESCITY; S483, S232, S435): "Recorded at Blue Room Studio & Red Barn, Leeds" – the city after the last place is the area of each place before it that names none (for the search and for "Create place"); it is no entry of its own. Until 3.293.0 only the last place had it. Switched off: as before' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -15294,6 +15318,8 @@
             || /^\s*(?:[A-Z]{1,2}\d{0,2}|\d{1,2})[.)]\s/.test(x) || /\d\s*$/.test(x);
           // (six words of letters – "synthesizers • 1, 3, 4, 6" is a list of tracks, no prose)
           if (!a || !b || a.split(/\s+/).filter((w) => /\p{L}{2}/u.test(w)).length < 6 || /•/.test(a + b) || /:/.test(a) || P.NAME_ROLES.test(a) || /[.!?:;]["”’)]?$/.test(a) || !/^\p{Ll}/u.test(b) || credit(a) || credit(b)) continue;
+          // ([F-NAMEINSTAND] 3.294.0, S758, S759) nor names with their instruments ("Eric Revis bass, Nasheet Waits drums" above "orrin evans piano")
+          if ((ruleOn('S758') || ruleOn('S759')) && [a, b].some((x) => { const nip = nameInstParts(P, x); return !!nip && ruleOn(nip.small ? 'S759' : 'S758'); })) continue;
           // (the paragraph as it is now – the lines of a scan have no place of their own to mark)
           out[i + 1] = `${a} ${b}`;
           out[i] = '';
@@ -16856,7 +16882,11 @@
         const name = ruleOn('S370') ? name0.replace(/(\b(?:Ltd|Inc|LLC|GmbH|Limited|Corp)\.?)\s+[A-Z]{2,}[\s-]?\d+[A-Z]?\.?$/u, '$1') : name0;
         const roles = [/℗|Ⓟ|\(p\)|^p|©\s*©/i.test(m[1]) && 'Phonographic Copyright (p)', /©|\(c\)/i.test(m[1]) && 'Copyright (c)'].filter(Boolean);
         if (looksLikeName(name)) {
-          roles.forEach((role) => P.companies.push({ who: who(P, name), role, catno: '', tracks: null, ...at(P) }));
+          // [F-CPAND] (3.294.0, S760) "© & ℗ Cold Dew & WV Sorcerer Productions": one holder or two – weighed at the end of the reading
+          // (holdersParted), when every name of the text is known
+          const two = ruleOn('S760') ? name.split(/\s+(?:&|and|\+)\s+/i).map(clean).filter(Boolean) : [];
+          const pcAnd = two.length === 2 && two.every((x) => looksLikeName(x) && /\p{L}{2}/u.test(x)) ? { pcAnd: two } : {};
+          roles.forEach((role) => P.companies.push({ who: who(P, name), role, catno: '', tracks: null, ...at(P), ...pcAnd }));
           found++;
         }
       }
@@ -16998,7 +17028,12 @@
               const one = text.split(/\s+(?:and|&|und|et)\s+(?:at\s+)?(?=\p{Lu})/u);
               pieces = one.length > 1 && !one.slice(1).some((w) => /\sat\s|\s\p{Ll}+ed\b/u.test(w)) ? [text] : pieces;
             }
-            (pieces.slice(1).some((w) => /\sat\s|\s\p{Ll}+ed\b/u.test(w)) ? [text] : pieces).forEach((w) => { if (place(vb, placeOf(w))) any = true; });
+            const got = (pieces.slice(1).some((w) => /\sat\s|\s\p{Ll}+ed\b/u.test(w)) ? [text] : pieces).map((w) => placeOf(w));
+            // [F-PLACESCITY] (3.294.0, S761) "Blue Room Studio & Red Barn, Leeds": the city after the last place is the area of each place
+            // before it that names none – for the search and for "Create place"; no entry of its own (until 3.293.0 only the last place had it)
+            const last = got[got.length - 1];
+            if (ruleOn('S761') && got.length > 1 && last && last.area && got.slice(0, -1).every((w) => w && !w.area)) got.slice(0, -1).forEach((w) => { w.area = last.area; });
+            got.forEach((w) => { if (place(vb, w)) any = true; });
           });
           return any;
         };
@@ -17837,6 +17872,7 @@
      * line after a definition, what it gives as not recognized – and nothing else – is left out as such (a credit among them is read).
      */
     const readLine = (P, raw) => {
+      [P.nipWas, P.nipPrev] = [!!P.nipPrev, false]; // ([F-NAMEINSTAND] 3.294.0, S759) the line before: names written small with their instruments
       const c0 = P.credits.length;
       const k0 = P.companies.length;
       const u0 = P.unrecognized.length;
@@ -17928,6 +17964,16 @@
       }
       const i0 = P.ignored.length;
       readLine0(P, raw);
+      // [F-NAMEINSTAND] (3.294.0, S759) a line nothing read, all in small letters, that is names and their instruments ("eric revis bass and
+      // nasheet waits drums"): read so – the end of the reading keeps only the names it is sure of or can ask about (namesGuessed)
+      if (ruleOn('S759') && P.unrecognized.length === u0 + 1 && P.unrecognized[u0] === P.line0 && P.credits.length === c0 && P.companies.length === k0) {
+        const nip = nameInstParts(P, clean(raw));
+        if (nip && nip.small) {
+          P.unrecognized.pop();
+          if (readNameInst(P, nip)) P.nipPrev = true;
+          else P.unrecognized.push(P.line0);
+        }
+      }
       // [Z-CIMP] (3.101.0, S165) a line not recognized that is the label's catalogue number ("CIMP #384", "ECM 1234"), its address ("Village
       // Hall, Redwood, NY 13679-0129 USA", "P.O. Box 12"), its statement on how it records ("recorded live to two-track … no compression"): left
       // out without a word ((review) only then – "Recorded at Systems Two, Brooklyn, NY 11234" is read as before)
@@ -18179,6 +18225,82 @@
         if (parts.length >= 2 && parts.some((x) => playable(P, x.toLowerCase())) && parts.every((x) => /^\p{Ll}[\p{Ll}-]*(?:\s\p{Ll}[\p{Ll}-]*)?$/u.test(x))) return `${nr[1]} - ${nr[2]}`;
       }
       return null;
+    };
+
+    /**
+     * [F-NAMEINSTAND] (3.294.0, S758, S759) Persons with their instruments in one line, no sign between a name and its instrument ("Eric Revis
+     * bass and Nasheet Waits drums", "eric revis bass, nasheet waits drums"): each part a person – two to four words of a name, then an
+     * instrument or voice known by itself (not by its last word alone) – or a further instrument of the person before. No word of a name is an
+     * instrument, a make or model ("Fender Rhodes piano", "Gretsch Duo Jet guitar"), a people ("tibetan singing bowls"), a number or a word of
+     * roles; written small, no word that describes an instrument either ("small", "wooden", "various"). → { small, groups: [{ name, roles,
+     * comma (the part after a comma, not after "and"), seg (the part as written), of (the person before) }] } or null.
+     */
+    const NAME_NOT_SMALL = /^(?:a|an|the|and|or|of|with|without|on|in|at|to|for|from|by|no|not|his|her|their|my|our|your|its|this|that|these|those|some|all|both|each|every|more|many|few|other|others|small|large|big|little|tiny|huge|long|short|old|new|vintage|antique|wooden|metal|plastic|glass|bamboo|clay|ceramic|stone|paper|tin|homemade|handmade|hand|foot|mouth|broken|detuned|tuned|struck|shaken|blown|various|assorted|misc|miscellaneous|extra|occasional|heavy|light|soft|loud|low|high|deep|triple|single|first|second|third|left|right|singing|talking|speaking|found|field|contact|ring|tape|radio|loop|feedback|white|pink|sub|micro|mini|mono|stereo)$/;
+    const nameInstParts = (P, line) => {
+      const body = clean(line).replace(/[.;,]\s*$/, '').trim();
+      if (!body || /[:–—\d"“”„«»⟦⟧]|\s-\s|\s(?:by|at|for|to|with|from|on|in|of|plays?|playing|performs?|sings?)\s/i.test(` ${body.replace(/\([^()]*\)/g, ' ')} `)) return null;
+      const small = !/\p{Lu}/u.test(body.replace(/\([^()]*\)/g, ' '));
+      // (what stands in brackets – the tracks – is no place to part the line)
+      const held = [];
+      const bits = body.replace(/\([^()]*\)/g, (x) => `⟦${held.push(x) - 1}⟧`).split(/(\s*[,;]\s*(?:(?:and|&)\s+)?|\s+\/\s+|\s+(?:&|and|\+)\s+)/i)
+        .map((x) => x.replace(/⟦(\d+)⟧/g, (_, i) => held[+i]));
+      const bare = (x) => x.replace(/\s*\([^()]*\)\s*$/, '').trim();
+      // (written small; a capital only at the first of two words and more: "French horn", "Hammond organ")
+      const exact = (x) => !!x && (!/\p{Lu}/u.test(x) || /^\p{Lu}[^\p{Lu}]*\s[^\p{Lu}]+$/u.test(x)) && playable(P, x) && (!P.isRoleExact || P.isRoleExact(x));
+      const word = (w) => w.toLowerCase();
+      const noName = (w) => GENERIC_WORDS.has(word(w)) || INSTRUMENT_MODIFIER.test(w) || NUMBER_WORDS.includes(word(w)) || PROPER_WORDS.some((p) => norm(p) === norm(w));
+      const person = (sg) => {
+        const ws = bare(sg).split(/\s+/);
+        for (let k = 2; k <= 4 && k < ws.length; k++) {
+          const nw = ws.slice(0, k);
+          const name = nw.join(' ');
+          if (!exact(ws.slice(k).join(' '))) continue;
+          const mid = (i) => i > 0 && i < k - 1 && P.PROSE_PARTICLE.test(nw[i]);
+          if (small ? !nw.every((w, i) => /^\p{Ll}[\p{L}\p{M}'’.-]+$/u.test(w) && (mid(i) || !(NAME_NOT_SMALL.test(w) || P.PROSE_NOT_NAME.test(w) || ROLE_WORDS.includes(w) || noName(w) || isRole(P, w))))
+            : !(proseName(P, nw) && !nw.some((w, i) => !mid(i) && noName(w)) && !PROPER_WORDS.some((p) => ` ${norm(name)} `.includes(` ${norm(p)} `)))) continue;
+          if (isRole(P, small ? name : cap(name)) || P.titleNames.some((x) => norm(x) === norm(name)) || exact(bare(sg).toLowerCase())) continue;
+          return { name, role: `${ws.slice(k).join(' ')}${sg.slice(bare(sg).length)}` };
+        }
+        return null;
+      };
+      const groups = [];
+      for (let i = 0; i < bits.length; i += 2) {
+        const sg = bits[i].trim();
+        const p = sg ? person(sg) : null;
+        const last = groups[groups.length - 1];
+        // (after a comma the part may be an instrument of the person before; ";" and "/" part persons)
+        if (p) groups.push({ name: p.name, roles: [p.role], seg: sg, comma: i > 0 && /^\s*,\s*$/.test(bits[i - 1]), of: last ? last.name : '' });
+        else if (last && sg && (!small || !/\p{Lu}/u.test(bare(sg))) && playable(P, bare(sg))) Object.assign(last, { roles: [...last.roles, sg], seg: `${last.seg}${bits[i - 1]}${sg}` });
+        else return null;
+      }
+      // (a list that ends "… and Name instrument": its parts after commas are persons as well)
+      // ((… and below a heading of a lineup – "Personnel: …" – too)
+      if (groups.some((g, k) => k > 0 && !g.comma) || /^(?:personnel|musicians|line-?up|band(?:\s+members)?|members|players)\s*:/i.test(String(P.line0 || ''))) groups.forEach((g) => { g.comma = false; });
+      return groups.length ? { small, groups } : null;
+    };
+    /** ([F-NAMEINSTAND] 3.294.0) … read: each person a line "Name - instruments" of the same line; `guess` marks what the end of the reading weighs (namesGuessed). → whether all were read. */
+    const readNameInst = (P, nip) => {
+      const [c0, k0, u0] = [P.credits.length, P.companies.length, P.unrecognized.length];
+      const ok = nip.groups.every((g, k) => {
+        const cg = P.credits.length;
+        const part = `${g.name} - ${g.roles.join(', ')}`;
+        readLine0(P, part, true);
+        const own = P.credits.slice(cg);
+        own.forEach((c) => Object.assign(c, { part: clean(g.seg), pi: k },
+          nip.small || g.comma ? { nameGuess: { kind: nip.small ? 'small' : 'comma', raw: P.line0, seg: clean(g.seg), of: nip.small ? '' : g.of, alone: nip.groups.length === 1 } } : {}));
+        return own.length > 0 && own.every((c) => c.who && norm(c.who.name) === norm(g.name));
+      });
+      if (ok && P.companies.length === k0 && P.unrecognized.length === u0) {
+        // (lines of one person each, one below the other, are parts as those of one line: none of them alone)
+        const own = P.credits.slice(c0).filter((c) => c.nameGuess && c.nameGuess.kind === 'small');
+        if (nip.small && P.nipWas && P.nipOwn) [...P.nipOwn, ...own].forEach((c) => { if (c.nameGuess) c.nameGuess.alone = false; });
+        P.nipOwn = nip.small ? own : null;
+        return true;
+      }
+      P.credits.length = c0;
+      P.companies.length = k0;
+      P.unrecognized.length = u0;
+      return false;
     };
 
     const lineOfItsOwn = (P, line, raw) => {
@@ -18722,6 +18844,16 @@
       }
       // [Z-TBY] (3.59.0, S085) a name and its roles without a dash: as with one ((review) before the roles of a name above, S070: a
       // name as prose reads one – "Eric Revis double bass" below "Orrin Evans piano" is his –, a make is none: "Fender Rhodes piano")
+      // [F-NAMEINSTAND] (3.294.0, S758) two persons and more in the line, each with its instruments ("Eric Revis bass and Nasheet Waits drums"):
+      // each read as its own – until 3.293.0 one person whose second instrument was "Nasheet Waits drums"
+      // ((S759) the same written small, two persons at least: "eric revis bass, nasheet waits drums")
+      if (!sub && (ruleOn('S758') || ruleOn('S759'))) {
+        // (a line of a lineup got its dash before this – "Eric Revis - bass, Nasheet Waits drums": read as it was written)
+        const said = clean(String(P.line0 || ''));
+        const nip = nameInstParts(P, line !== said && !/\s[-–—]\s|:/.test(said) && line.replace(/\s-\s/, ' ') === said ? said : line);
+        // ((a single one written small only below a line read so: "eric revis bass" / "nasheet waits drums" – not an instrument of the name above)
+        if (nip && ruleOn(nip.small ? 'S759' : 'S758') && (nip.groups.length > 1 || (nip.small && P.nipWas)) && readNameInst(P, nip)) { P.nrPrev = true; P.nipPrev = nip.small; return; }
+      }
       const asDash = !sub ? nameRoles(P, line) : null;
       // [Z-DRAGONAUT] (3.215.0, S437) the line before was such a name and its roles: a lineup – one word may be a name there ("Bingy drums")
       if (!sub) P.nrPrev = !!asDash || (P.bkLineup instanceof Map && P.bkLineup.has((line.match(/^(.+?)\s-\s/) || [])[1] || '\u0000'));
@@ -19802,6 +19934,64 @@
           c.who = { ...c.who, name: b, rawName: b, accentOf: x };
         });
       }
+      namesGuessed(P);
+      holdersParted(P);
+    }
+    /**
+     * [F-CPAND] (3.294.0, S760) "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders, each with every sign of the line, when one part is
+     * an artist of the release, one of its labels (MusicBrainz's or the source's) or a name the text has alone elsewhere; when none is,
+     * but one part ends as a company does ("… Productions", "… Records", "… Ltd"), two holders as a suggestion (✓ / ✕ at the entries;
+     * ✕: one holder of the whole name). Else one holder as written ("Simon & Schuster", "Hall & Oates Records") – so is a whole name the
+     * release or the text knows.
+     */
+    const HOLDER_COMPANY_END = /^(?:records?|recordings?|productions?|music|musik|musique|publishing|songs|editions?|éditions|verlag|entertainment|media|label|tapes|discos|disques|schallplatten|studios?)$/i;
+    function holdersParted(P) {
+      if (!P.companies.some((c) => c.pcAnd)) return;
+      const key = (c) => norm(String((c.who && c.who.name) || ''));
+      const names = new Set([...P.artistNames.map((n) => norm(n)), ...(P.labelNames || []), ...[...P.credits, ...P.companies].filter((c) => !c.pcAnd).map(key)].filter(Boolean));
+      const asCompany = (x) => { const last = String(x).split(/\s+/).pop().replace(/[.,]+$/, ''); return COMPANY_FORM.test(String(x)) || HOLDER_COMPANY_END.test(last) || COMPANY_KIND_END.test(last); };
+      P.companies = P.companies.flatMap((c) => {
+        const parts = c.pcAnd;
+        if (!parts) return [c];
+        const { pcAnd, ...one } = c;
+        const sure = parts.some((x) => names.has(norm(x)));
+        // (… and "Hall & Oates Records": one word, "&", one word and what a company ends with is the name of one company)
+        const oneCompany = parts[0].split(/\s+/).length === 1 && parts[1].split(/\s+/).length === 2 && asCompany(parts[1]);
+        if (names.has(key(c)) || (!sure && (oneCompany || !parts.some(asCompany)))) return [one];
+        return parts.map((x) => ({ ...one, who: who(P, x), ...(sure ? {} : { pcGuess: { whole: String(c.who.name), parts, raw: c.line } }) }));
+      });
+    }
+    /**
+     * [F-NAMEINSTAND] (3.294.0, S758, S759) The names read without a sign before their instrument, weighed: sure – no mark left – when the
+     * release's artists or another line of the text have the name (any case); else a person after a comma stays a question ("a person, or an
+     * instrument of the person before?"), persons written small a suggestion when their line has two of them at least – a single one goes
+     * back to the lines not recognized.
+     */
+    function namesGuessed(P) {
+      const guessed = P.credits.filter((c) => c.nameGuess);
+      if (!guessed.length) return;
+      const keyOf = (c) => norm(String((c.who && c.who.name) || ''));
+      const artists = new Set(P.artistNames.map((n) => norm(n)));
+      const linesOf = new Map();
+      // (a line that has the name: not the instruments of a line below it)
+      P.credits.forEach((c) => { const k = keyOf(c); if (k && norm(String(c.line || '')).includes(k)) (linesOf.get(k) || linesOf.set(k, new Set()).get(k)).add(String(c.line || '')); });
+      const back = new Set();
+      guessed.forEach((c) => {
+        if (artists.has(keyOf(c)) || (linesOf.get(keyOf(c)) || new Set()).size > 1) delete c.nameGuess;
+        else if (c.nameGuess.alone) back.add(c);
+      });
+      if (!back.size) return;
+      const raws = uniq([...back].map((c) => c.nameGuess.raw));
+      // (… and with it the instruments of the lines below that went to it)
+      const gone = new Set([...back].map(keyOf));
+      P.credits = P.credits.filter((c) => !back.has(c));
+      gone.forEach((k) => {
+        const rest = P.credits.filter((c) => keyOf(c) === k);
+        if (!rest.length || rest.some((c) => norm(String(c.line || '')).includes(k))) return;
+        rest.forEach((c) => { back.add(c); if (c.line) raws.push(c.line); });
+      });
+      P.credits = P.credits.filter((c) => !back.has(c));
+      uniq(raws).forEach((r) => { if (!P.unrecognized.includes(r)) P.unrecognized.push(r); });
     }
     /** [F-PARSESTAGES] (3.193.0) Stage 4, part 5: the tracks a credit holds for: bonus tracks, the text read the other way round, the medium of a distributor. */
     function finishTracks(P) {
@@ -19921,7 +20111,7 @@
       const P = { text, ctx0 };
       P.langs = sentenceLangs(text); // [Z-LANGTAGS] (3.249.0, S634) the languages of the text
       P.addLines = new Set(); // [Z-ADDHEAD] (3.250.0, S639) the lines below "Additional musicians on this album:" (as written)
-      ({ isRole: P.isRoleKnown, isCompanyRole: P.isCompanyRoleKnown, resolveTracks: P.resolveTracks, resolveTitles: P.resolveTitles, artistNames: P.artistNames0 = [], stackUp: P.stackUp = false, placeNames: P.placeNames = [], titleNames: P.titleNames = [],
+      ({ isRole: P.isRoleKnown, isRoleExact: P.isRoleExact = null, isCompanyRole: P.isCompanyRoleKnown, resolveTracks: P.resolveTracks, resolveTitles: P.resolveTitles, artistNames: P.artistNames0 = [], stackUp: P.stackUp = false, placeNames: P.placeNames = [], titleNames: P.titleNames = [],
         ownTexts: P.ownTexts = [], trackCount: P.trackCount = 0, oneTrack: P.oneTrack = false, players: P.players = [], guessedWords: P.guessedWords = [], releaseTitle: P.releaseTitle = '' } = P.ctx0);
       // [3.39.2] each name once: Bandcamp adds its album's artist to the release's, mostly the same – a line "With …" (S061) then
       // went to "one of the release's artists" and its words to ask were not recognized (collected item 187)
@@ -21574,12 +21764,14 @@
         // ([Z-LOPEZ2] 3.221.0, S476) a role from the lineups of the track titles only (S451): each title names who plays on that track
         if (group.roles.has(rKey) && !c.fromTitle) group.roles.get(rKey).fromTitle = false;
         if (group.roles.has(rKey) && !c.secLine) group.roles.get(rKey).secLine = false; // [Z-INSTSSECTION] (3.240.0, S600)
+        if (group.roles.has(rKey) && !c.nameGuess) delete group.roles.get(rKey).nameGuess; // ([F-NAMEINSTAND] 3.294.0) the same credit in a line that is sure
         if (!group.roles.has(rKey)) {
           group.roles.set(rKey, { role, anv, ...(ac.from ? { anvFrom: ac.from } : {}), allTracks: false, indexes: new Set(), unresolved: [], specs: [], positions: [], lines: [], refs: [],
             fromAbout: !!c.fromAbout, fromNotes: !!c.fromNotes, titleComposer: !!c.titleComposer, tcpSingle: !!c.tcpSingle, rmxTitle: !!c.rmxTitle, fromTitle: !!c.fromTitle,
             ...(c.thanksFor ? { thanksFor: true } : {}), ...(c.lineup ? { lineup: true } : {}), // [Z-THANKSFOR] [Z-LINEUPHEAD] (3.146.0)
             ...(c.bracketHead ? { bracketHead: c.bracketHead } : {}), // [Z-BRACKETINSTS] (3.229.0, S551)
             ...(c.fnFull ? { fnFull: c.fnFull, heading: c.heading || '' } : {}), // [Z-DRONEHEAD] (3.271.0, S709) a heading above a first name
+            ...(c.nameGuess ? { nameGuess: c.nameGuess } : {}), // [F-NAMEINSTAND] (3.294.0, S758, S759) a name read without a sign before its instrument
             ...(c.secLine ? { secLine: true } : {}), // [Z-INSTSSECTION] (3.240.0, S600)
             ...(c.abbrAlt ? { abbr: c.abbr, abbrAlt: c.abbrAlt } : {}), // ([Z-ABBR] 3.101.0, review)
             ...(c.pkgMedium ? { pkgMedium: c.pkgMedium, fromPkg: c.fromPkg } : {}), // [Z-VINYLONLY] (3.161.0, S293)
@@ -21651,6 +21843,7 @@
       if (!who.id && (who.links || []).length) g.links = uniq([...g.links, ...who.links]);
       const same = g.roles.find((r) => norm(r.role) === norm(c.role));
       if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.personCo ? { personCo: c.personCo } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
+        ...(c.pcGuess ? { pcGuess: c.pcGuess } : {}), // [F-CPAND] (3.294.0, S760) one of two holders of a line, not sure
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
         ...(c.date ? { date: c.date } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.concert ? { concert: c.concert } : {}), ...(c.eventName ? { eventName: c.eventName } : {}),
         ...(c.partScope ? { partScope: c.partScope } : {}), refs: [] }); // ([Z-EXCEPTC] 3.125.0: the year of a commission; [Z-PARTSCOPE] 3.197.0)
@@ -29467,6 +29660,18 @@
       .forEach((o) => add('can', 'rc', `rc:${o.key}`, { a: S.artists.get(o.artistKey) }));
     // [Z-DRONEHEAD] (3.271.0, S709) a first name under a heading that may be a person of the lineup: may
     if (ruleOn('S709')) [...S.artists.values()].filter((a) => a.fnLineup && !skipped.get(a.key) && fnLineupTarget(a)).forEach((a) => add('can', 'fnl', `fnl:${a.key}`, { a }));
+    // [F-NAMEINSTAND] (3.294.0, S758, S759) a name read without a sign before its instrument: written small a suggestion (✓ / ✕), after a
+    // comma a question (a person, or an instrument of the person before)
+    if (ruleOn('S758') || ruleOn('S759')) [...S.artists.values()].filter((a) => !skipped.get(a.key)).forEach((a) => {
+      const g = nameGuessOf(a);
+      if (g && g.kind === 'small') add('can', 'nameguess', `ng:${yellEntryKey(a)}`, { a, ok: true });
+      else if (g && !a.nameGuessOk) add('can', 'nameask', `nga:${yellEntryKey(a)}`, { a });
+    });
+    // [F-CPAND] (3.294.0, S760) two holders read from "© & ℗ A & B", not sure: a suggestion at each (✓ confirms both, ✕ makes them one)
+    if (ruleOn('S760')) [...S.artists.values()].filter((a) => !skipped.get(a.key)).forEach((a) => {
+      const g = holderGuessOf(a);
+      if (g) add('can', 'holders', `pc:${norm(g.whole)}|${norm(a.rawName || a.name)}`, { a, ok: true, whole: g.whole });
+    });
     // [Z-YELLDATE] (3.112.0) the dates of the notes placed in the date matrix as suggestions (they wait for "✓ Apply" there)
     try {
       (dm().cells || []).filter((c) => c.auto).forEach((c) => add('can', 'date', `date:${c.id}`, { cell: c.id }));
@@ -29500,6 +29705,8 @@
     if (it.kind === 'preset') el = inRows('.dci-type-ask') || byRows();
     else if (it.kind === 'concert') el = inRows('.dci-concert-note') || byRows();
     else if (it.kind === 'fnl') el = sec && sec.querySelector('[data-el=fnlineup]'); // ([Z-DRONEHEAD] 3.271.0, S709)
+    else if (it.kind === 'nameguess' || it.kind === 'nameask') el = sec && sec.querySelector('[data-el=nameguess]'); // ([F-NAMEINSTAND] 3.294.0, S758, S759)
+    else if (it.kind === 'holders') el = sec && sec.querySelector('[data-el=holderguess]'); // ([F-CPAND] 3.294.0, S760)
     else if (it.kind === 'rc') el = sec && sec.querySelector('[data-el=rcupd]'); // ([Z-RCUPDATE] 3.272.0, S713)
     else if (it.kind === 'case') el = inRows('.dci-case-note') || byRows();
     else if (it.kind === 'sugg') el = [...ov.querySelectorAll(`.dci-mx-cell[data-col="k:${it.a.key}"] .dci-mxchip-sugg`)].find(seen) || ov.querySelector(`th[data-colhead="k:${it.a.key}"]`);
@@ -29776,6 +29983,10 @@
     S.yellStat.ok.delete(key);
     S.yellStat.no.delete(key);
     if (what === 'ok' || what === 'no') S.yellStat[what].add(key);
+    // ([F-CPAND] 3.294.0, S760) the two holders of a line are confirmed, and opened again, together
+    const pcKeys = it.kind === 'holders' ? (S.yellList || yellItems()).filter((x) => x.kind === 'holders' && x.whole === it.whole).map((x) => x.key) : [];
+    if (what === 'undo') pcKeys.forEach((k) => S.yellDone.delete(k));
+    else if (what === 'ok') pcKeys.forEach((k) => S.yellDone.add(k));
     if (what === 'undo') {
       S.yellDone.delete(key);
       if (it.kind === 'preset') it.rows.forEach((r) => { if (r.typeAnswer === 0) r.typePreset = true; });
@@ -29791,6 +30002,12 @@
     else if (it.kind === 'case') {
       // ✕: every word written small kept as written (each row of the item)
       it.rows.forEach((r) => [...(r.creditPhrases || []), ...(r.creditLowered || [])].forEach((w) => caseKeep(r, w, true)));
+    } else if (it.kind === 'holders') {
+      // ([F-CPAND] 3.294.0, S760) ✕: one holder of the whole name
+      holderGuessNo(it.a);
+    } else if (it.kind === 'nameguess') {
+      // ([F-NAMEINSTAND] 3.294.0, S759) ✕: no person – the entry on Skip, its line back among those not recognized
+      nameGuessNo(it.a);
     } else if (it.kind === 'concert') {
       // ([Z-CONCERTHINT] 3.132.0) ✕: the place of the concert left out (its "live" with it)
       it.rows.forEach((r) => setLevel(r, 'skip'));
@@ -36295,7 +36512,7 @@
   const mbTracksAsSource = () => S.mbTracks.map((t) => ({ position: multiMedium() ? `${t.medium}.${t.number}` : String(t.number), title: t.title, aliases: [], length: t.length || null }));
 
   /** [E1] A phrase the register knows as a role ("Mixed By", "Artwork"), or an instrument MusicBrainz has ("trumpet"). */
-  function isKnownRole(phrase) {
+  function isKnownRole(phrase, exact = false) {
     const p = parseRoleNotation(phrase)[0];
     // ([Z-SYN] 3.81.0: a model with a number – "Juno 101", "TR-808" – is a role, R113)
     // ([Z-ITY] 3.92.0, S144) also a word of T001 with a number ("Rhodes Piano MK2")
@@ -36308,7 +36525,8 @@
     const m = mapRole(p.base, p.mods);
     // ([F-DRUMWORD] 3.286.0, R138, review) words before "drum" written like a name ("Bob Drum", "John Drums") are a name, as with S035
     if (m.rule === 'R138' && /^\p{Lu}\S*(?:\s+\p{Lu}\S*)+$/u.test(String(p.base).trim())) return false;
-    if (m.rule && m.rule !== 'R096' && !m.fallback) return true;
+    // ([F-NAMEINSTAND] 3.294.0, S758: `exact` – known by itself, not by its last word: "drum" of "monkey drum" (R138) does not count)
+    if (m.rule && m.rule !== 'R096' && !m.fallback && !(exact && m.rule === 'R138')) return true;
     // [121b] (3.34.21) a word a question asks about ("keys" of a question of your own: keyboard, synthesizer …)
     if (ruleOn('S005') && !p.mods.length && QUESTION_RULES.some((q) => qOn(q) && q.base === norm(p.base))) return true;
     const lt = typesFor('recording').find((l) => norm(l.name) === 'instrument');
@@ -36317,8 +36535,9 @@
     // ([Z-BCGROSSMANN] 3.219.0, S461: "Hammond B3 Organ" – the name without its model)
     const md = ruleOn('S461') ? modelInside(p.base) : null;
     const base = md ? md.rest : p.base;
-    const hit = root ? uniq([...(m.primaryCands || []), ...instrumentCandidates(base, p.mods)]).find((c) => findChildAttr(root.id, c)) : null;
+    const hit = root ? uniq([...(exact && m.rule === 'R138' ? [] : m.primaryCands || []), ...instrumentCandidates(base, p.mods)]).find((c) => findChildAttr(root.id, c)) : null;
     if (!hit) return false;
+    if (exact) return !byHeadNoun(base, hit, p.mods);
     // [S035] found only by its last word: not a phrase that looks like a name ("John Bass", "Jane Harp")
     return !(byHeadNoun(base, hit, p.mods) && /^\p{Lu}\S*(?:\s+\p{Lu}\S*)+$/u.test(String(base).trim()));
   }
@@ -36354,7 +36573,8 @@
   function sourceContext() {
     const tracks = mbTracksAsSource();
     return {
-      tracks, input: S.textInput, sig: textSig, isRole: isKnownRole, isCompanyRole: isTextCompanyRole, httpGet,
+      tracks, input: S.textInput, sig: textSig, isRole: (x) => isKnownRole(x), isCompanyRole: isTextCompanyRole, httpGet,
+      isRoleExact: (x) => isKnownRole(x, true), // ([F-NAMEINSTAND] 3.294.0, S758, S759) an instrument known by itself, not by its last word
       plResolve, // [Z-PLDECL] (3.259.0, S689, S690)
       // [Z-EXC] (3.49.0) how many tracks ("All … by X except:" – the others)
       trackCount: tracks.length,
@@ -37510,6 +37730,7 @@
         if (!artist.fnLineup) artist.fnLineup = { full: c.fnFull, heading: c.heading || '' };
       }
       if (c.bracketHead && ruleOn('S551')) row.bracketHead = c.bracketHead; // [Z-BRACKETINSTS] (3.229.0) its head offered (guessInstrument)
+      if (c.nameGuess) row.nameGuess = c.nameGuess; // [F-NAMEINSTAND] (3.294.0, S758, S759) asked at the entry while all its rows are such (nameGuessOf)
       // [Z-DIRECTORCREDIT] (3.224.0, S528) credited as written – "director" –, not "music director" (the way to the conductor only)
       if (asConductor && ruleOn('S528')) Object.assign(row, { roleCredit: String(c.role.base || 'director').trim().toLowerCase(), roleCreditTouched: true });
       // [Z-IMPROVISED] (3.228.0, S546) the performer of "composed, improvised and recorded by": said at the row
@@ -38154,6 +38375,7 @@
       }
       if (ruleOn('S711') && r.additional) row.flags.add('additional');
       if (r.headingOf) row.heading = r.headingOf; // ([Z-DRONEPLACE] 3.272.0, S712) named in the edit note
+      if (r.pcGuess) row.pcGuess = r.pcGuess; // [F-CPAND] (3.294.0, S760) asked at the entry while all its rows are such (holderGuessOf)
       // ([Z-RELDIST] 3.271.0, S707) a company of an edition's text (its distributor, its ℗ / ©): held with "Take", not dropped
       const hold = ruleOn('S707') && !!r.fromPkg && !!r.pkgBound;
       if (companyLeftOutForMedium(row, r, rel, r.line || `${g.name} – ${r.role}`, hold ? row : null)) {
@@ -44928,6 +45150,8 @@
         ${a.artl ? artlNoteHtml(a) : ''}
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
         ${ruleOn('S709') && a.fnLineup ? taskBoxHtml('fnl', false, fnLineupHtml(a)) : ''}
+        ${nameGuessOf(a) ? taskBoxHtml('ng', false, nameGuessHtml(a)) : ''}
+        ${holderGuessOf(a) ? taskBoxHtml('pc', false, holderGuessHtml(a)) : ''}
         ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? `${taskOpenHtml(a, 'uncr')}${uncrHtml(a)}${taskCloseHtml(a, 'uncr')}` : ''}
         ${S.rows.some((r) => r.artistKey === a.key && r.edAsk) ? editionHtml(a) : ''}
         ${ruleOn('S200') ? (boxOpen.rmx(a) ? taskBoxHtml('rmx', false, rmxHtml(a)) : rmxHtml(a)) : ''}
@@ -50387,6 +50611,9 @@
     section.querySelector(`[data-match="${a.key}"]`).innerHTML = `${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}`;
     section.querySelector(`[data-match="${a.key}"]`).dataset.look = matchLook(a); // (3.289.0, S754)
     taskSync(section, a); // [Z-ENTRYHEADLOOK] (3.288.0, S753)
+    // ([F-NAMEINSTAND] 3.294.0, S758, S759) the question whether the name is a person goes when MusicBrainz knows the name
+    const ng = section.querySelector('.dci-task-box[data-task="ng"]') || (section.querySelector('[data-el=nameguess]') || { closest: () => null }).closest('.dci-note');
+    if (ng && !nameGuessOf(a)) ng.remove();
     const spell = section.querySelector(`[data-spell="${a.key}"]`);
     if (spell) spell.innerHTML = spellHtml(a);
     // [Z-CP] (3.40.7) ⧉ only while no MusicBrainz entry is chosen
@@ -55609,6 +55836,96 @@
     const wr = WORDING_RULES.find((r) => ruleOn(r.id) && r.phrases.includes(k));
     const al = INSTRUMENT_ALIASES[k];
     return { text: al ? al[0] : k, credit: wr ? wr.credit : '' };
+  }
+  /**
+   * [F-NAMEINSTAND] (3.294.0, S758, S759) A name the text has without a sign before its instrument, not sure (namesGuessed): asked at the
+   * entry while nothing else says it is a person – every row of the entry is from such a line, and MusicBrainz has no artist of that name
+   * (an entry linked, found several times, still searched, or with a suggestion of exactly that name is a name). → the mark of its rows, or
+   * null.
+   */
+  function nameGuessOf(a) {
+    if (!a || a.company || a.other || a.mbid || ['pending', 'ambiguous', 'linked', 'manual', 'created'].includes(a.status)) return null;
+    if ((a.nameHits || []).some((h) => nameFit(h.name, a.name)) || entrySkipped(a)) return null;
+    const rows = S.rows.filter((r) => r.artistKey === a.key);
+    if (!rows.length || !rows.every((r) => r.nameGuess)) return null;
+    const g = rows[0].nameGuess;
+    return ruleOn(g.kind === 'small' ? 'S759' : 'S758') ? g : null;
+  }
+  /** (S758) The person before in the line, as an entry of the dashboard: whose instrument the part may be. */
+  const nameGuessMain = (a, g) => (g && g.of ? [...S.artists.values()].find((x) => x !== a && !x.company && !x.other && norm(x.rawName || x.name) === norm(g.of) && S.rows.some((r) => r.artistKey === x.key)) || null : null);
+  /**
+   * (S758, S759) At the entry – written small: "Read as a person: “nasheet waits drums” …" with ✓ / ✕ (✕: the entry on Skip, its line back
+   * among those not recognized); after a comma: "“Nasheet Waits drums”: a person, or an instrument of Eric Revis?" with both answers.
+   */
+  function nameGuessHtml(a) {
+    const g = nameGuessOf(a);
+    if (!g) return '';
+    if (g.kind === 'small') return `<div class="dci-note dci-fnlineup dci-nameguess" data-el="nameguess"><span>${esc(tr('ng.small', { seg: g.seg, name: a.name }))}</span></div>`;
+    const main = nameGuessMain(a, g);
+    return `<div class="dci-note dci-fnlineup dci-nameguess" data-el="nameguess"><span>${esc(tr(main ? 'ng.comma' : 'ng.commaNo', { seg: g.seg, of: main ? main.mbName || main.name : g.of }))}</span>
+      <button type="button" class="dci-small" data-act="ng-person" data-key="${esc(a.key)}" title="${esc(tr('ng.personTitle', { name: a.name }))}">${esc(tr('ng.person'))}</button>
+      ${main ? `<button type="button" class="dci-small" data-act="ng-inst" data-key="${esc(a.key)}" title="${esc(tr('ng.instTitle', { seg: g.seg, of: main.mbName || main.name }))}">${esc(tr('ng.inst', { of: main.mbName || main.name }))}</button>` : ''}</div>`;
+  }
+  /** (S758) "An instrument of …": the rows go to the person before, credited as the part is written ("Nasheet Waits drums"); ↶ in the message. */
+  function nameGuessInst(a) {
+    const g = nameGuessOf(a);
+    const main = nameGuessMain(a, g);
+    if (!g || !main) return false;
+    const snap = dropSnapshot();
+    const said = String(a.rawName || a.name || '').trim();
+    S.rows.filter((r) => r.artistKey === a.key).forEach((r, k) => {
+      const role = String(r.raw || '').replace(/\s*\[[^\]]*\]/g, '').trim();
+      Object.assign(r, { artistKey: main.key, nameGuess: null, anv: '', credit: '' }, k ? {} : { roleCredit: `${said} ${role}`.trim(), roleCreditTouched: true });
+    });
+    log('info', 'nameGuessInst', { seg: g.seg, of: main.mbName || main.name });
+    renderGroups();
+    refresh();
+    dropDone(snap, 'ng.instDone', { seg: g.seg, of: main.mbName || main.name });
+    return true;
+  }
+  /** (S759) ✕: no person – the entry on Skip, its line back among those not recognized. */
+  function nameGuessNo(a) {
+    const g = nameGuessOf(a);
+    if (!g) return;
+    skipEntry(a);
+    const rel = S.release;
+    if (rel && g.raw) {
+      if (!Array.isArray(rel.unrecognized)) rel.unrecognized = [];
+      if (!rel.unrecognized.includes(g.raw)) rel.unrecognized.push(g.raw);
+      renderSource();
+    }
+    renderGroups();
+  }
+  /**
+   * [F-CPAND] (3.294.0, S760) One of two holders read from "© & ℗ A & B", not sure (holdersParted): a suggestion at the entry while every
+   * row of it is from that line and MusicBrainz has no entry of exactly that name. → the mark of its rows, or null.
+   */
+  function holderGuessOf(a) {
+    if (!a || !a.company || !ruleOn('S760') || a.mbid || ['pending', 'linked', 'manual', 'created'].includes(a.status)) return null;
+    if ((a.nameHits || []).some((h) => nameFit(h.name, a.name)) || entrySkipped(a)) return null;
+    const rows = S.rows.filter((r) => r.artistKey === a.key);
+    return rows.length && rows.every((r) => r.pcGuess && r.pcGuess.whole === rows[0].pcGuess.whole) ? rows[0].pcGuess : null;
+  }
+  /** (S760) The entries of the two holders of one line (those still asked). */
+  const holderGuessPair = (g) => [...S.artists.values()].filter((x) => { const y = holderGuessOf(x); return !!y && y.whole === g.whole; });
+  function holderGuessHtml(a) {
+    const g = holderGuessOf(a);
+    return g ? `<div class="dci-note dci-fnlineup dci-holderguess" data-el="holderguess"><span>${esc(tr('pc.two', { whole: g.whole, a: g.parts[0], b: g.parts[1] }))}</span></div>` : '';
+  }
+  /** (S760) ✕: one holder of the whole name – this entry takes the name and is searched anew, the other one's rows of the line go. */
+  function holderGuessNo(a) {
+    const g = holderGuessOf(a);
+    if (!g) return;
+    const pair = holderGuessPair(g);
+    const keep = pair.find((x) => norm(x.rawName || x.name) === norm(g.parts[0])) || a;
+    const gone = new Set(pair.filter((x) => x !== keep).map((x) => x.key));
+    S.rows = S.rows.filter((r) => !gone.has(r.artistKey));
+    S.rows.filter((r) => r.artistKey === keep.key).forEach((r) => { r.pcGuess = null; });
+    Object.assign(keep, { name: g.whole, rawName: g.whole, status: 'missing', mbid: '', mbName: '', mbComment: '', candidates: [], nameHits: [], matchTouched: false });
+    log('info', 'holderOne', { whole: g.whole });
+    renderGroups();
+    refresh();
+    suggestByName([keep]).then(() => { if (S.artists.get(keep.key) === keep) { rerenderGroup(keep); refresh(); } }).catch(() => {});
   }
   /** [Z-DRONEHEAD] (3.271.0, S709) At the entry: "“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup?" */
   function fnLineupHtml(a) {
@@ -65796,6 +66113,19 @@
         }
         break;
       }
+      // [F-NAMEINSTAND] (3.294.0, S758) "A person" / "An instrument of …" at a name after a comma
+      case 'ng-person':
+      case 'ng-inst': {
+        const a = S.artists.get(btn.dataset.key);
+        if (!a || !nameGuessOf(a)) break;
+        if (act === 'ng-inst') { nameGuessInst(a); break; }
+        a.nameGuessOk = true;
+        S.rows.filter((r) => r.artistKey === a.key).forEach((r) => { r.nameGuess = null; });
+        log('info', 'nameGuessPerson', { name: a.name });
+        renderGroups();
+        refresh();
+        break;
+      }
       // [Z-ENTRYHEADLOOK] (3.289.0, S754) "Assign anyway" at an entry all on Skip: the field and its buttons
       case 'match-open': {
         const a = artistOf(btn);
@@ -75102,6 +75432,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-MILESTONES] (3.158.0) a milestone is a new ability you notice without the docs – a source, a view, a workflow, a
     // file, a changed default –, one line each (at most 120 characters); not a rule of the text recognition, a fix or a test.
     // 3.0.0 and 3.12.0 (rebuilt inside, nothing changed for the user) are none any more.
+    { v: '3.292.0', label: 'Credits Importer 3.292.0' }, // [Z-ENTRYHEADLOOK] the questions of an entry as one numbered list
     { v: '3.264.0', label: 'Credits Importer 3.264.0 · Companion 1.27.0' }, // [Z-DGAUTH] Discogs with the user's own access
     { v: '3.260.0', label: 'Credits Importer 3.260.0' }, // [Z-INFOTIP2] tooltips of their own
     { v: '3.257.0', label: 'Credits Importer 3.257.0' }, // [Z-LANGALL] texts in nine languages

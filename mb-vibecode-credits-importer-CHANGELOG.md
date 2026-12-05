@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-05 | 3.289.0 – 3.292.0 | – |
+| 2026-12-05 | 3.289.0 – 3.294.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
@@ -78,6 +78,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-05 | Import 3.292.0 | The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose |
 | 2026-12-02 | Import 3.264.0 · Companion 1.27.0 | Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages |
 | 2026-12-01 | Import 3.260.0 | Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help” |
 | 2026-12-01 | Import 3.257.0 | Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks |
@@ -181,6 +182,24 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-05
+
+### Import 3.294.0
+
+- **Names with their instruments in one line** (collected item F-NAMEINSTAND; rules S758, S759):
+  - "Eric Revis bass and Nasheet Waits drums" is two persons – until 3.293.0 one person whose second instrument was "Nasheet Waits drums". A part is a person when it has two to four words in capitals and then an instrument or voice known by itself; a make or model ("Fender Rhodes piano", "Gretsch Duo Jet guitar"), a people or a number before the instrument is no name.
+  - After "and", "&", ";" or "/", in a list that ends "and Name instrument" and below "Personnel:" the person is read by itself. After a comma only: by itself when the release's artists or another line of the text have the name; else the entry asks "“Nasheet Waits drums”: a person, or an instrument of Eric Revis?" – "A person" keeps it, "An instrument of Eric Revis" moves the row there, credited "Nasheet Waits drums" (↶ in the message).
+  - Written small ("eric revis bass and nasheet waits drums", until 3.293.0 not recognized): a name the release's artists or another line of the text have is read by itself, with capitals. Unknown names are read as persons when a line has two such parts at least, or such lines stand directly below each other – each a suggestion at its entry: ✓ a person, ✕ the entry on Skip and its line back among those not recognized. A single unknown part stays not recognized.
+  - No question for an entry MusicBrainz knows by exactly that name, nor for one that has rows of another line or source.
+  - Limit: a name written small that only another source of the same import has (not the text, not the release's artists) is not known to the reader of the text.
+- **Two holders of ℗ / ©** (collected item F-CPAND; rule S760): "© & ℗ Cold Dew & WV Sorcerer Productions" gives two holders, each with every sign of the line, when one part is an artist of the release, one of its labels or a name the text has alone elsewhere; when none is, but one part ends as a company does, two holders as a suggestion at both entries (✓ confirms both, ✕ one holder of the whole name). "Simon & Schuster" and "Hall & Oates Records" stay one holder.
+- **The city after two places** (collected item F-PLACESCITY; rule S761): "Recorded at Blue Room Studio & Red Barn, Leeds" – Leeds is the area of both places, no entry of its own.
+- **Roles** (collected item F-SUPERVISOR; rules R025, R095, T052): "Production Supervisor" is a producer credited "production supervisor"; "Proofreading" and "(Taiwanese) Lyrics Proofreading" are miscellaneous support on the release, credited as written ("Taiwanese lyrics proofreading").
+- "various / assorted / misc. percussion": percussion with the whole wording as role credit – unchanged, now held by a test.
+- S758 – S761 switched off: as until 3.293.0.
+
+### Import 3.293.0
+
+- **3.292.0 is a milestone**: "The questions of an entry as one numbered list" – entered in the table of the milestones, in "What's new" of the README and in the notice the script shows after an update. No other change.
 
 ### Import 3.292.0
 
