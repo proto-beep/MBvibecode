@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.292.0",
+  "version": "3.293.0",
   "about": "MB x Vibecode: Credits Importer – the texts of its dashboard in German, Spanish and French (English, the base of the keys and what shows when a text or this file is missing, stays in the script). Loaded by the script (@resource languages). Placeholders {name} are filled in by the script; keys ending in .one / .other are plural forms.",
   "de": {
     "title": "Credits Importer",
@@ -3182,6 +3182,7 @@
     "ms.3.257.0": "Texte in neun Sprachen: Italienisch, Portugiesisch, Niederländisch, Schwedisch, Polnisch – Instrumente, Rollen, Orte",
     "ms.3.260.0": "Eigene Tooltips im Dashboard: Verzögerung wählbar, per Tastatur und langem Drücken, „… mehr“; Hilfetexte nur mit „Hilfe“",
     "ms.3.264.0": "Discogs mit eigenem Zugang (Token oder Key und Secret); ohne ihn nur auf Wunsch von den öffentlichen Seiten",
+    "ms.3.292.0": "Die Fragen eines Eintrags als nummerierte Liste: muss und darf, Antworten darunter; ruhig bei bewusstem „Überspringen“",
     "ms.3.230.0": "Die Zeiten eines Imports im Log: welche Schritte wie lange brauchten, je Quelle",
     "ms.3.227.0": "Der Companion in der Sprache des Dashboards, Bandcamps Artwork in hoher Auflösung",
     "ms.3.226.0": "„✨ Alles beantworten“: Gleichstand nach den Aufnahmen in MusicBrainz entschieden, jedes Werk mit ↗ zu öffnen",
@@ -8407,6 +8408,7 @@
     "ms.3.257.0": "Textos en nueve idiomas: también italiano, portugués, neerlandés, sueco y polaco – instrumentos, roles, lugares, pistas",
     "ms.3.260.0": "Textos emergentes propios en el panel: espera a elegir, por teclado y pulsación larga, «… más»; ayuda solo con «Ayuda»",
     "ms.3.264.0": "Discogs con tu propio acceso (token, o clave y secreto); sin él, solo si lo permites, desde sus páginas públicas",
+    "ms.3.292.0": "Las preguntas de una entrada en una lista numerada: obligatorias y opcionales, respuestas debajo; discreta en «Omitir»",
     "ms.3.230.0": "Los tiempos de una importación en el registro: qué pasos tardaron cuánto, por fuente",
     "ms.3.227.0": "El companion en el idioma del panel, las ilustraciones de Bandcamp en alta resolución",
     "ms.3.226.0": "«✨ Responder todo»: un empate decidido por las grabaciones en MusicBrainz, cada obra se abre con ↗",
@@ -13740,6 +13742,7 @@
     "ms.3.257.0": "Textes en neuf langues : aussi italien, portugais, néerlandais, suédois et polonais – instruments, rôles, lieux, pistes",
     "ms.3.260.0": "Info-bulles propres au tableau de bord : délai au choix, au clavier et par appui long, « … plus » ; l’aide avec « Aide »",
     "ms.3.264.0": "Discogs avec votre propre accès (jeton, ou clé et secret) ; sans lui, seulement si vous l’autorisez, par ses pages",
+    "ms.3.292.0": "Les questions d’une entrée en liste numérotée : à répondre ou à confirmer, réponses dessous ; discrète sur « Ignorer »",
     "ms.3.230.0": "Les durées d’un import dans le journal – quelles étapes ont pris combien, par source",
     "ms.3.227.0": "Le companion dans la langue du tableau, les illustrations de Bandcamp en haute résolution",
     "ms.3.226.0": "« ✨ Tout répondre » – une égalité tranchée par les enregistrements de MusicBrainz, chaque œuvre à ouvrir avec ↗",

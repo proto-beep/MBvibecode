@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-05 | 3.289.0 – 3.292.0 | – |
+| 2026-12-05 | 3.289.0 – 3.293.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
@@ -78,6 +78,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-05 | Import 3.292.0 | The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose |
 | 2026-12-02 | Import 3.264.0 · Companion 1.27.0 | Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages |
 | 2026-12-01 | Import 3.260.0 | Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help” |
 | 2026-12-01 | Import 3.257.0 | Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks |
@@ -181,6 +182,10 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-05
+
+### Import 3.293.0
+
+- **3.292.0 is a milestone**: "The questions of an entry as one numbered list" – entered in the table of the milestones, in "What's new" of the README and in the notice the script shows after an update. No other change.
 
 ### Import 3.292.0
 
