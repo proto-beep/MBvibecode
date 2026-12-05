@@ -379,6 +379,8 @@ def case_bcoff():
         pg.locator('[data-act=forget-do]').click()
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
         H.settle(pg, 1500)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, f"localStorage.getItem('dci-src-off:{H.REL}') === null", 10)
         e1 = [row(pg, 'Mark Master', 'Mixed By'), pg.evaluate(f"localStorage.getItem('dci-src-off:{H.REL}')")]
         poll(bc, "document.querySelectorAll('.tralbum-credits .dci-dg-mark.dci-mark-off').length === 0")
         print('E) nach „Gespeicherten Import löschen“:', e1)

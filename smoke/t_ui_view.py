@@ -1203,6 +1203,8 @@ def case_logplace():
             and g['noteW'] == '' and not g['clear'] and g['log'][3] == 180
         # the dragged height above the edit note is remembered
         pg.evaluate("document.getElementById('dci-log').style.height = '230px'"); H.settle(pg, 800)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, "localStorage.getItem('dci-log-dock-h') === '230'", 10)
         stored_h = pg.evaluate("localStorage.getItem('dci-log-dock-h')")
         print('B3) Höhe gezogen → gespeichert:', stored_h)
         ok_b = ok_b and stored_h == '230'
@@ -1584,8 +1586,8 @@ def case_ui3231():
        the matching wraps in itself between them.
     D) (Z-SYMALIGN, S560) ⚙ Settings → Appearance: "Words | Symbols" over "Text | Emojis" – the same widths, one below the other.
     E) (Z-SCOPECOLOR, S561) "Works:" – the chosen button in the colour of the level "work" (coloured levels on).
-    F) The five rules off: a count, no box, "Skip ∼" below the matching in the narrower window, "Emojis | Text", the scope in the colours
-       of the other buttons."""
+    F) The five rules off (and S762, the head in two lines of 3.295.0, which keeps "Skip" in line 1 by itself): a count, no box,
+       "Skip ∼" below the matching in the narrower window, "Emojis | Text", the scope in the colours of the other buttons."""
     import re
     NEWROWS = """[...document.querySelectorAll('#dci-overlay tr.dci-row')].filter(t => { const s = t.querySelector('[data-status]');
       return s && !s.classList.contains('dci-bad') && /(^|, )\\d+ new\\b/.test(s.textContent); }).map(t => t.dataset.row)"""
@@ -1607,7 +1609,8 @@ def case_ui3231():
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         for off in (False, True):
-            H.RULES_OFF = ['S559', 'S560', 'S561', 'S562', 'S563'] if off else []
+            # ((3.295.0) with S762 – the head in two lines – "Skip" stands in line 1 whatever S559 says: off with the five)
+            H.RULES_OFF = ['S559', 'S560', 'S561', 'S562', 'S563', 'S762'] if off else []
             ctx = H.new_context(b)
             pg, errs = H.open_mb_edit(ctx, companion=False)
             pg.wait_for_selector('#dci-open', timeout=20000)

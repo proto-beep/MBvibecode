@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-05 | 3.289.0 – 3.292.0 | – |
+| 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
@@ -78,6 +78,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-05 | Import 3.292.0 | The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose |
 | 2026-12-02 | Import 3.264.0 · Companion 1.27.0 | Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages |
 | 2026-12-01 | Import 3.260.0 | Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help” |
 | 2026-12-01 | Import 3.257.0 | Texts in nine languages: Italian, Portuguese, Dutch, Swedish and Polish too – instruments, roles, places, tracks |
@@ -181,6 +182,46 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-05
+
+### Import 3.296.0
+
+- **Tests only** (collected item F-TESTFLAKY) – the script does not change. A sweep through every place where a case reads a stored value right after `H.settle` (which waits for a quiet page, not for a value written later): where the value is written after the click – by a search, the check of the import, an answer of the companion, a timer or a size observer – the case now waits for the value itself (`H.wait_ok` with what is expected) before reading it.
+  - 22 places in 19 cases of 12 files: `t_start.py` 5 (the gap check after the import and after "Enter edit"), `t_ui_settings.py` 5 (statistics, the companion's store after an update), `t_companion_discogs.py` 2, `t_works_matrix.py` 2, and one each in `t_companion_bandcamp.py`, `t_notes_companies.py` (which also waits for the import now), `t_notes_dates.py`, `t_sources.py`, `t_text_basics.py`, `t_twosources.py`, `t_ui_view.py` (the height of the docked log, written by a timer), `t_works_live.py`.
+  - Looked at and left: about 110 reads of settings that the click itself writes, and the reads that already followed a wait for "Import complete" or for the value.
+
+### Import 3.295.0
+
+- **The head of an entry in two lines, the questions as a card** (collected item Z-ENTRYHEADLOOK2, part 1; rule S762) – the look of the target picture; the short questions with "Why?" follow in part 2:
+  - Line 1: the name with its kind, source, icons and credit chip, the open questions in words ("2 to answer · 1 to confirm"; ✓ when all were answered here), at the right "by event | by role", "Confirm all …", "Skip".
+  - Line 2: the MusicBrainz entry – "linked", name, comment, "change", "found via …", the entry at the source, "Undo join". Nothing of the head is behind a tooltip.
+  - Not assigned: no line 2, the field is the question "Which … is it?". On Skip on purpose: the quiet line is line 2.
+  - The questions are a white card with full separators and more room.
+  - The question of the instruments: no light bulb; the switch "Instruments: as given | …" is hidden while the question is open (what "on the release" would enter stands below the question) and is the quiet line below the head once it is answered.
+  - The automatic row of "on the release" beside an instrument ticked in the same event is a question of the list (✓ / ✕).
+  - A green line names the answers given in the card ("✓ 1 answered: instruments → kept on the tracks") – "Show" lists these questions once more with the answer marked, to change it; "Hide" closes them.
+  - Full view and wide matrix: the same head and card; the questions of the rows stay at their rows.
+  - The question of the instruments is counted as the question it is – "1 to confirm" at the head and one more "may" in the footer (until 3.294.0 it had a number in the list but was not counted).
+- (review) A row that asks which relationship is meant showed the bare key "note.askType" below "Remove row" in the full view with rows: gone (the question itself stands there).
+- Found, not changed: in the full view with rows each question at a row carries the number 1 (the numbers of the head, the lines with chips and the wide matrix count through).
+- S762 switched off: the head and the list as in 3.294.0.
+
+### Import 3.294.0
+
+- **Names with their instruments in one line** (collected item F-NAMEINSTAND; rules S758, S759):
+  - "Eric Revis bass and Nasheet Waits drums" is two persons – until 3.293.0 one person whose second instrument was "Nasheet Waits drums". A part is a person when it has two to four words in capitals and then an instrument or voice known by itself; a make or model ("Fender Rhodes piano", "Gretsch Duo Jet guitar"), a people or a number before the instrument is no name.
+  - After "and", "&", ";" or "/", in a list that ends "and Name instrument" and below "Personnel:" the person is read by itself. After a comma only: by itself when the release's artists or another line of the text have the name; else the entry asks "“Nasheet Waits drums”: a person, or an instrument of Eric Revis?" – "A person" keeps it, "An instrument of Eric Revis" moves the row there, credited "Nasheet Waits drums" (↶ in the message).
+  - Written small ("eric revis bass and nasheet waits drums", until 3.293.0 not recognized): a name the release's artists or another line of the text have is read by itself, with capitals. Unknown names are read as persons when a line has two such parts at least, or such lines stand directly below each other – each a suggestion at its entry: ✓ a person, ✕ the entry on Skip and its line back among those not recognized. A single unknown part stays not recognized.
+  - No question for an entry MusicBrainz knows by exactly that name, nor for one that has rows of another line or source.
+  - Limit: a name written small that only another source of the same import has (not the text, not the release's artists) is not known to the reader of the text.
+- **Two holders of ℗ / ©** (collected item F-CPAND; rule S760): "© & ℗ Cold Dew & WV Sorcerer Productions" gives two holders, each with every sign of the line, when one part is an artist of the release, one of its labels or a name the text has alone elsewhere; when none is, but one part ends as a company does, two holders as a suggestion at both entries (✓ confirms both, ✕ one holder of the whole name). "Simon & Schuster" and "Hall & Oates Records" stay one holder.
+- **The city after two places** (collected item F-PLACESCITY; rule S761): "Recorded at Blue Room Studio & Red Barn, Leeds" – Leeds is the area of both places, no entry of its own.
+- **Roles** (collected item F-SUPERVISOR; rules R025, R095, T052): "Production Supervisor" is a producer credited "production supervisor"; "Proofreading" and "(Taiwanese) Lyrics Proofreading" are miscellaneous support on the release, credited as written ("Taiwanese lyrics proofreading").
+- "various / assorted / misc. percussion": percussion with the whole wording as role credit – unchanged, now held by a test.
+- S758 – S761 switched off: as until 3.293.0.
+
+### Import 3.293.0
+
+- **3.292.0 is a milestone**: "The questions of an entry as one numbered list" – entered in the table of the milestones, in "What's new" of the README and in the notice the script shows after an update. No other change.
 
 ### Import 3.292.0
 
