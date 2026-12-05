@@ -1546,6 +1546,8 @@ def case_awb386():
         pg.locator('[data-el=settings] [data-act=drop-mode][data-place=allworks][data-mode=add]').click()
         stored = pg.evaluate("JSON.parse(localStorage.getItem('dci-drop-modes') || 'null')")
         H.open_settings(pg)
+        # ((3.289.0) the settings window closed and the page still before the drag – it failed about every second time on a slow machine)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
         drag(pg, f'.dci-pools-body .dci-pchip-tg[data-id="{g3}"] .dci-chip-main', btn)
         H.wait_still(pg, "document.body.innerHTML", 10, 200)
         c1 = cols().get('Writer W')

@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-05 | 3.289.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
@@ -178,6 +179,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-05
+
+### Import 3.289.0
+
+- **The boxes of an entry as questions of its list** (collected item Z-ENTRYHEADLOOK, step 2; rule S754). A number before the box, the box's own question the head, the answers as before – flat, without a box of its own colour:
+  - the artwork of an edition ("Is this release (12" Vinyl) that edition?") and a composer a title names – one question per row;
+  - a remixer of a title ("Take as remixer"), a first name that may be a person of the lineup ("Join with …");
+  - a supplement that differs from MusicBrainz (must); a relationship MusicBrainz writes otherwise ("Take the source's" / "Keep MusicBrainz's").
+  - A box that is answered stays a plain line with its "ask again".
+- **An entry whose rows are all on Skip on purpose is quiet** – rows the script holds back (uncredited, named only by an edition's text, a person's company), rows left out and rows set to Skip by hand. It needs no MusicBrainz entry, so instead of the red text, the field and the buttons there is one line "All its rows are on Skip – no MusicBrainz entry needed." with "Assign anyway". A row taken – with "Take anyway" or by hand – brings the question "Which … is it?"; all rows set to Skip by hand make the head quiet again. A row that waits on Skip for its entry (the series of a release that is not chosen yet; a remixer of a title, whose row is taken when the entry is linked) keeps the field.
+- The numbers of the questions are counted by the page (always in the order shown).
+- S754 switched off: the boxes and the head as in 3.288.0.
 
 ## 2026-12-04
 

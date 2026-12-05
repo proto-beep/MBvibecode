@@ -3669,6 +3669,11 @@ def case_dsup3106():
             H.wait_still(pg, "document.body.innerHTML", 10, 300)
             dg, sm, s2, fm = [pg.evaluate(BOX, n) for n in ('Drum Guy', 'Sax Man', 'Sax Two', 'Fine Man')]
             print('A)', dg, '\n  ', sm, '\n  ', s2, '\n  ', fm)
+            # (3.289.0, S754) a supplement that differs is a question of the entry's list (must); what MusicBrainz covers is none
+            DT = "(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name); const b = g && g.querySelector('[data-el=dsup]'); const t = b && b.closest('.dci-task-box'); return t ? t.dataset.task + ' ' + t.className : ''; }"
+            dtask = [pg.evaluate(DT, n) for n in ('Drum Guy', 'Sax Man', 'Fine Man')]
+            print('A-task)', dtask)
+            results.append(dtask == ['dsup dci-task dci-task-must dci-task-box', 'dsup dci-task dci-task-must dci-task-box', ''])
             results.append(bool(dg) and ['mbonly', 'Only on MusicBrainz: piano (1×)'] in dg['lines'] and any(l[0] == 'conflict' for l in dg['lines'])
                            and any(r[1] == 'skip' and r[2] for r in dg['rows'])
                            and bool(sm) and any(l[0] == 'update' and 'Replace “saxophone” in MusicBrainz' in l[1] for l in sm['lines'])
@@ -6556,6 +6561,8 @@ def case_rcupdate3272():
                     results.append(box is None and not errs)
                     ctx.close()
                     continue
+                # (3.289.0, S754) the box is a question of the entry's list (may)
+                rc_task = pg.evaluate("(() => { const t = document.querySelector('#dci-overlay [data-el=rcupd]').closest('.dci-task-box'); return t ? t.dataset.task + ' ' + t.className : ''; })()")
                 yell = pg.evaluate("(() => { const g = document.querySelector('#dci-overlay [data-el=rcupd]'); const s = g && g.closest('section.dci-group'); const y = s && s.querySelector('.dci-yell-dot'); return y ? y.className : ''; })()")
                 # the relationships of MusicBrainz as the relationship editor has them (the test's editor: "existingRels")
                 at = {'type': {'gid': H.ATTRS[9102]['gid'], 'id': 9102, 'name': H.ATTRS[9102]['name']}, 'typeID': 9102, 'typeName': H.ATTRS[9102]['name'], 'credited_as': 'contrabass'}
@@ -6575,7 +6582,7 @@ def case_rcupdate3272():
                 print('A)' if mode == 'take' else 'B)', box, yell, '\\n  ', box2, '| Log:', filled, '| Notiz:', [l for l in note.split('\\n') if l.startswith('Done')], errs)
                 if mode == 'take':
                     results.append(box == ['double bass – double bass: MusicBrainz “contrabass”, the source “upright bass” · the name: MusicBrainz “B. Guy”, the source “Bassie G.” Take the source’s Keep MusicBrainz’s']
-                                   and 'dci-yell-dot-can' in yell and bool(box2) and box2[0].endswith('✓ changed at “Stage” ↶') and filled >= 4
+                                   and 'dci-yell-dot-can' in yell and rc_task == 'rc dci-task dci-task-can dci-task-box' and bool(box2) and box2[0].endswith('✓ changed at “Stage” ↶') and filled >= 4
                                    and changed == [['Bassie G.', 'upright bass']] * 4
                                    and 'wrote the role credits or credited names of 4 existing relationships as the source does' in note and not errs)
                 else:
@@ -6657,8 +6664,8 @@ def case_entrytasks3288():
             t_nl, t_uc, t_tr = pg.evaluate(TASKS, 'No Link'), pg.evaluate(TASKS, 'Un Cred'), pg.evaluate(TASKS, 'Tr Two')
             c_tr, c_nl, f0 = pg.evaluate(CONF, 'Tr Two'), pg.evaluate(CONF, 'No Link'), pg.evaluate(FOOT)
             print('A)', t_nl, t_uc, t_tr, c_tr, c_nl, f0, errs)
-            results.append(len(t_nl) == 1 and t_nl[0][:5] == ['link', 'dci-task-must', '1', 'Which artist is it?', True] and 'artist-set' in t_nl[0][5]
-                           and len(t_uc) == 1 and t_uc[0][:5] == ['uncr', 'dci-task-must', '1', 'Take “Producer”?', False]
+            results.append(len(t_nl) == 1 and t_nl[0][:5] == ['link', 'dci-task-must', '', 'Which artist is it?', True] and 'artist-set' in t_nl[0][5]
+                           and len(t_uc) == 1 and t_uc[0][:5] == ['uncr', 'dci-task-must', '', 'Take “Producer”?', False]
                            and t_uc[0][5] == ['uncr-take', 'uncr-leave'] and t_uc[0][6].endswith('It is on Skip.')
                            and t_tr == [] and c_tr == 'Confirm all 2 as proposed' and c_nl is None and not errs)
             # B)
@@ -6669,7 +6676,7 @@ def case_entrytasks3288():
               Object.assign(a, { mbid: was[0], status: was[1], mbName: was[2] }); window.__dci.updateGroupHeader(a);
               return [one, g.querySelectorAll('.dci-task').length, g.querySelector('.dci-gmatch') === gm, g.querySelector('.dci-task-q').textContent.trim(), g.querySelector('.dci-task-n').textContent]; })()""")
             print('B)', st)
-            results.append(st == [[0, True, True], 1, True, 'Which artist is it?', '1'])
+            results.append(st == [[0, True, True], 1, True, 'Which artist is it?', ''])
             # C)
             pg.evaluate("(name) => (%s)(name).querySelector('[data-act=uncr-leave]').click()" % SEC, 'Un Cred')
             H.wait_still(pg, "document.body.innerHTML", 10, 300)
@@ -6724,6 +6731,108 @@ def case_entrytasks3288():
             H.LINKED[k] = v
         H.ARTISTS.pop(3411, None)
         H.ARTISTS.pop(3412, None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_entryboxes3289():
+    """Credits Importer 3.289.0 (collected item Z-ENTRYHEADLOOK, step 2; rule S754): the boxes of an entry as questions of its list, the
+    quiet head of an entry on Skip. MusicBrainz's tracks "This Machine", "The Wire", "This Machine (TVAM Remix)"; the text "Mixed and
+    Mastered by Frank Jacobsen – SFJ Productions" / "Guitar – Alex Sample".
+    A) SFJ Productions (all rows held on Skip): one quiet line "All its rows are on Skip – no MusicBrainz entry needed." with "Assign
+       anyway" – no red text, no field; its question "Take these 2 roles …?". TVAM (the remixer of a title, on Skip until his entry
+       is linked): the field stays (linking him takes the row), the box of the remix is a question (may) of his list, flat, with its
+       own answers. Frank Jacobsen: "Which artist is it?". The numbers are counted by the page (CSS counter).
+    B) Frank Jacobsen's rows set to Skip by hand: his head turns quiet; one row taken again: the question is back.
+    C) "Assign anyway" at SFJ Productions: the field, with the focus in it.
+    D) "Take as remixer" at TVAM: the question of the remix is answered – his head asks "Which artist is it?".
+    E) S754 off: no box as a question, no quiet line (the red text and the field), the question of the held rows stays (S753)."""
+    rec0, titles0 = list(H.REC), list(H.TITLES)
+    lts0 = dict(H.LTS)
+    linked0 = H.LINKED.get('link_type')
+    main0 = H.MAIN
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, 4)]
+    H.TITLES[:] = ['This Machine', 'The Wire', 'This Machine (TVAM Remix)']
+    H.lt(153, '7950be4d-13a3-48e7-906b-5af562e39544', 'remixer', 'artist', 'recording', ())
+    H.lt(230, 'bfbdb55a-b857-473a-8f2e-a9c09e45c3f5', 'remix', 'recording', 'recording', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    TEXT = "Mixed and Mastered by Frank Jacobsen – SFJ Productions\nGuitar – Alex Sample"
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name)"
+    HEAD = """(name) => { const g = (%s)(name); if (!g) return null; const gm = g.querySelector('.dci-gmatch'); const q = gm.querySelector('[data-el=match-quiet]');
+      return { look: gm.dataset.look, quiet: q ? q.textContent.trim() : '', open: !!gm.querySelector('[data-act=match-open]'), field: !!gm.querySelector('[data-f=artist-input]'),
+        red: !!gm.querySelector('.dci-badge-bad'), tasks: [...g.querySelectorAll('.dci-task')].map(t => [t.dataset.task, t.className.replace('dci-task ', ''),
+          (t.querySelector('.dci-task-q, .dci-task-b span') || { textContent: '' }).textContent.trim().slice(0, 40), [...t.querySelectorAll('button')].map(b => b.dataset.act)]) }; }""" % SEC
+    results = []
+
+    def page(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            H.ENTRIES_VIEW = 'legacy'
+            b, pg, errs = page(p)
+            sfj, tv, fj = pg.evaluate(HEAD, 'SFJ Productions'), pg.evaluate(HEAD, 'TVAM'), pg.evaluate(HEAD, 'Frank Jacobsen')
+            css = pg.evaluate("""(() => { const t = document.querySelector('#dci-overlay .dci-task'); const n = t.querySelector('.dci-task-n');
+              return [getComputedStyle(t).counterIncrement, getComputedStyle(t.closest('section')).counterReset, getComputedStyle(n, '::before').content, n.textContent]; })()""")
+            flat = pg.evaluate("(name) => { const x = (%s)(name).querySelector('.dci-task-box [data-el=rmx]'); const cs = x && getComputedStyle(x); return cs ? [cs.backgroundColor, cs.borderTopWidth, cs.paddingTop] : null; }" % SEC, 'TVAM')
+            print('A)', sfj, tv, fj, css, flat, errs)
+            results.append(sfj['look'] == 'quiet' and sfj['quiet'].startswith('All its rows are on Skip') and sfj['open'] and not sfj['field'] and not sfj['red']
+                           and [t[0] for t in sfj['tasks']] == ['uncr'] and sfj['tasks'][0][2].startswith('Take these 2 roles')
+                           and tv['look'] == 'plain' and tv['field'] and [t[:2] for t in tv['tasks']] == [['rmx', 'dci-task-can dci-task-box']] and 'rmx-take' in tv['tasks'][0][3]
+                           and fj['look'] == 'task' and fj['tasks'][0][0] == 'link' and fj['field']
+                           and css[0].startswith('dci-task') and css[1].startswith('dci-task') and 'counter(dci-task)' in css[2] and css[3] == ''
+                           and flat == ['rgba(0, 0, 0, 0)', '0px', '0px'] and not errs)
+            # B)
+            pg.evaluate("(name) => (%s)(name).querySelectorAll('tr.dci-row [data-act=level][data-level=skip]').forEach(b => b.click())" % SEC, 'Frank Jacobsen')
+            H.wait_for(pg, "((%s)('Frank Jacobsen').querySelector('.dci-gmatch').dataset.look) === 'quiet'" % SEC, 10)
+            b1 = pg.evaluate(HEAD, 'Frank Jacobsen')
+            pg.evaluate("(name) => { const b = (%s)(name).querySelector('tr.dci-row [data-act=level]:not([data-level=skip])'); b.click(); }" % SEC, 'Frank Jacobsen')
+            H.wait_for(pg, "((%s)('Frank Jacobsen').querySelector('.dci-gmatch').dataset.look) === 'task'" % SEC, 10)
+            b2 = pg.evaluate(HEAD, 'Frank Jacobsen')
+            print('B)', b1, b2)
+            results.append(b1['look'] == 'quiet' and not b1['field'] and b1['tasks'] == [] and b2['look'] == 'task' and b2['field'] and b2['tasks'][0][0] == 'link')
+            # C)
+            pg.evaluate("(name) => (%s)(name).querySelector('[data-act=match-open]').click()" % SEC, 'SFJ Productions')
+            H.settle(pg, 300)
+            c1 = pg.evaluate(HEAD, 'SFJ Productions')
+            foc = pg.evaluate("(name) => document.activeElement === (%s)(name).querySelector('[data-f=artist-input]')" % SEC, 'SFJ Productions')
+            print('C)', c1, foc)
+            results.append(c1['look'] == 'plain' and c1['field'] and c1['red'] and foc and [t[0] for t in c1['tasks']] == ['uncr'])
+            # D)
+            pg.evaluate("(name) => (%s)(name).querySelector('[data-act=rmx-take]').click()" % SEC, 'TVAM')
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            d1 = pg.evaluate(HEAD, 'TVAM')
+            print('D)', d1, errs)
+            results.append(d1['look'] == 'task' and d1['tasks'][0][0] == 'link' and not any(t[0] == 'rmx' and 'rmx-take' in t[3] for t in d1['tasks']) and not errs)
+            b.close()
+            # E)
+            b, pg, errs = page(p, off=['S754'])
+            e1, e2 = pg.evaluate(HEAD, 'SFJ Productions'), pg.evaluate(HEAD, 'TVAM')
+            nbox = pg.evaluate("document.querySelectorAll('#dci-overlay .dci-task-box, #dci-overlay [data-act=match-open]').length")
+            print('E)', e1, e2, nbox, errs)
+            results.append(nbox == 0 and e1['field'] and e1['red'] and not e1['quiet'] and [t[0] for t in e1['tasks']] == ['uncr'] and e2['tasks'] == [] and e2['field'] and not errs)
+            b.close()
+    finally:
+        H.REC[:] = rec0
+        H.TITLES[:] = titles0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED['link_type'] = linked0
+        H.MAIN = main0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
