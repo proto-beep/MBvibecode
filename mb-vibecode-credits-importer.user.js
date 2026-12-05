@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.294.0
+// @version      3.295.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.294.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.294.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.295.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.295.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.294.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.295.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -800,6 +800,7 @@
       "match.viaArtl": "the label of this release (credited for the artwork)",
       "issue.kindMismatch": "a type of another kind of entity than the entry – choose the role again",
       "match.linkedShort": "✓ link",
+      "match.linkedWord": "linked",
       "match.manual": "set manually",
       "match.created": "newly created",
       "match.change": "change",
@@ -3164,6 +3165,22 @@
       "yell.dot.must": "{n} questions to answer in this entry – or skip the whole entry: “Skip ⤼”",
       "yell.dot.can": "{n} suggestions to confirm in this entry – or skip the whole entry: “Skip ⤼”",
       "yell.dot.done": "All questions of this entry are answered",
+      "head.toAnswer": "{n} to answer",
+      "head.toConfirm": "{n} to confirm",
+      "auto.ask": "Automatic row of “on the release” ({row}): {list} is ticked in the same event as well – keep the automatic row there?",
+      "head.topic.insts": "instruments",
+      "head.topic.auto": "automatic row",
+      "head.ans.instsRelease": "on the release",
+      "head.ans.instsKeep": "kept on the tracks",
+      "head.ans.ok": "confirmed",
+      "head.ans.no": "declined",
+      "head.answer": "{topic} → {ans}",
+      "head.answered.one": "{n} answered: {list}",
+      "head.answered.other": "{n} answered: {list}",
+      "head.answersShow": "Show",
+      "head.answersHide": "Hide",
+      "head.answersShowTitle": "Shows these questions once more, each with its answer, to change it",
+      "head.answersHideTitle": "Hides the questions that are answered",
       "yell.doneTitle": "Confirmed",
       "yell.undo": "Open it again",
       "yell.ok.preset": "Yes, the liner notes (confirms the answer)",
@@ -3178,6 +3195,7 @@
       "yell.kind.preset": "translation as liner notes",
       "yell.kind.case": "words written small",
       "yell.kind.auto": "automatic row of “on the release”",
+      "yell.kind.insts": "instruments on the release",
       "log.yellOk": "Confirmed: {what}",
       "log.yellNo": "Taken back: {what}",
       "log.yellUndo": "Opened again: {what}",
@@ -6926,6 +6944,7 @@
     { id: 'S759', where: 'TEXT.parse (nameInstParts, readNameInst, readLine, readLine0, namesGuessed), nameGuessOf, nameGuessHtml, nameGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-NAMEINSTAND): the same written small – "eric revis bass and nasheet waits drums" (until 3.293.0 not recognized, or the first words read as an instrument). A name is two to four words that are no instrument, make, people, number, word of roles or word that describes an instrument ("small", "wooden", "various"), then an instrument known by itself. A name the release\'s artists or another line of the text have (any case) is read by itself, written with capitals. Unknown names are read as persons when the line has two such parts at least, or such lines stand directly below each other – each a suggestion at its entry (✓ a person; ✕ the entry on Skip, its line back among those not recognized). A single unknown part stays not recognized; "tibetan singing bowls and wanking monkey drum" stays as it was. Switched off: as until 3.293.0' },
     { id: 'S760', where: 'TEXT.parse (readUnit, holdersParted; HOLDER_COMPANY_END), holderGuessOf, holderGuessHtml, holderGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-CPAND; T033): "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders, each with every sign of the line, when one part is an artist of the release, one of its labels (MusicBrainz\'s or the source\'s) or a name the text has alone elsewhere. When none is, but one part ends as a company does ("… Productions", "… Records", "… Music", "… Ltd"): two holders as a suggestion at both entries (✓ confirms both; ✕ one holder of the whole name, searched anew). Else one holder as written ("Simon & Schuster"; one word, "&", one word and a company\'s ending: "Hall & Oates Records"), as is a whole name the release or the text knows. Switched off: one holder, as until 3.293.0' },
     { id: 'S761', where: 'TEXT.parse (readClause: places)', note: 'Places of texts (3.294.0; collected item F-PLACESCITY; S483, S232, S435): "Recorded at Blue Room Studio & Red Barn, Leeds" – the city after the last place is the area of each place before it that names none (for the search and for "Create place"); it is no entry of its own. Until 3.293.0 only the last place had it. Switched off: as before' },
+    { id: 'S762', where: 'headTwo, groupHtml, updateGroupHeader, matchHtmlInner, yellPaint, yellItems, instsBarHtml, instsHintHtml, rowTasks (rowAskOpen.auto, autoNoteHtml), answerNote, answersGiven, answerAgainHtml, answeredHtml, answeredSync (answers-show), yellEl', note: 'Entries (3.295.0; collected item Z-ENTRYHEADLOOK2, part 1): the head of an entry in two lines and its questions as one card. Line 1: the name with what belongs to it (kind, source, credit chip), how many questions are open in words ("2 to answer · 1 to confirm"; a green ✓ when all were answered here) and, at the right, "by event | by role", "Confirm all …" and "Skip". Line 2: the MusicBrainz entry – "linked", its name and comment, "change", how it was found, the entry at the source, "Undo join"; everything stays visible, nothing is moved behind a tooltip. An entry not assigned has no line 2 – its field is the question "Which … is it?"; the quiet line of an entry on Skip on purpose is its line 2. The questions follow as a white card, each with a separator across the whole width and more room. The question of the instruments has no light bulb; while it is open the switch "Instruments: as given | …" is not drawn (what "on the release" would enter stands below the question), answered it is the quiet line below the head. The automatic row of "on the release" beside an instrument ticked in the same event is a question of the list (✓ it stays, ✕ it goes from that event). The answers given in the card are one green line – "✓ 2 answered: “Bass” → double bass · instruments → kept on the tracks" – with "Show": the questions once more, each with its answer marked, to change it ("Hide" closes them); answers given at a chip or by the import are not listed. The same head and card in the full view and in the wide matrix (the questions of the rows stay at their rows there). Switched off: the head and the list as in 3.294.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -29667,6 +29686,8 @@
       if (g && g.kind === 'small') add('can', 'nameguess', `ng:${yellEntryKey(a)}`, { a, ok: true });
       else if (g && !a.nameGuessOk) add('can', 'nameask', `nga:${yellEntryKey(a)}`, { a });
     });
+    // [Z-ENTRYHEADLOOK2] (3.295.0, S762) the question of the instruments ("n instruments, no tracks given …") counts as the question it is: may
+    if (headTwo() && ruleOn('S756')) [...S.artists.values()].filter((a) => !skipped.get(a.key) && !a.company && !a.other && instsSuggOpen(a)).forEach((a) => add('can', 'insts', `insts:${a.key}`, { a }));
     // [F-CPAND] (3.294.0, S760) two holders read from "© & ℗ A & B", not sure: a suggestion at each (✓ confirms both, ✕ makes them one)
     if (ruleOn('S760')) [...S.artists.values()].filter((a) => !skipped.get(a.key)).forEach((a) => {
       const g = holderGuessOf(a);
@@ -29707,10 +29728,14 @@
     else if (it.kind === 'fnl') el = sec && sec.querySelector('[data-el=fnlineup]'); // ([Z-DRONEHEAD] 3.271.0, S709)
     else if (it.kind === 'nameguess' || it.kind === 'nameask') el = sec && sec.querySelector('[data-el=nameguess]'); // ([F-NAMEINSTAND] 3.294.0, S758, S759)
     else if (it.kind === 'holders') el = sec && sec.querySelector('[data-el=holderguess]'); // ([F-CPAND] 3.294.0, S760)
+    else if (it.kind === 'insts') el = sec && sec.querySelector('[data-el=insts] .dci-insts-sugg > span'); // ([Z-ENTRYHEADLOOK2] 3.295.0, S762)
     else if (it.kind === 'rc') el = sec && sec.querySelector('[data-el=rcupd]'); // ([Z-RCUPDATE] 3.272.0, S713)
     else if (it.kind === 'case') el = inRows('.dci-case-note') || byRows();
     else if (it.kind === 'sugg') el = [...ov.querySelectorAll(`.dci-mx-cell[data-col="k:${it.a.key}"] .dci-mxchip-sugg`)].find(seen) || ov.querySelector(`th[data-colhead="k:${it.a.key}"]`);
-    else if (it.kind === 'auto') {
+    else if (it.kind === 'auto' && sec && sec.querySelector(':scope > [data-el=tasks] .dci-auto-note')) {
+      // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) a question of the entry's list
+      el = it.rows.map((r) => sec.querySelector(`:scope > [data-el=tasks] .dci-task-row[data-task=auto][data-row="${r.id}"] .dci-auto-note`)).find(seen) || byRows();
+    } else if (it.kind === 'auto') {
       // ((review) the cell of its event)
       const box = sec && [...sec.querySelectorAll('td.dci-em-c-autohl')].find((td) => seen(td) && (td.querySelector('input[data-ev]') || { dataset: {} }).dataset.ev === it.ev);
       el = box || byRows();
@@ -29764,6 +29789,7 @@
         if (gm && gm.dataset.look && gm.dataset.look !== matchLook(a) && !(document.activeElement && gm.contains(document.activeElement))) updateGroupHeader(a);
         else entryConfirmSync(sec, a, items);
         if (ruleOn('S755')) tasksSync(sec, a); // (3.290.0) the list of the rows' questions
+        if (headTwo()) answeredSync(sec, a); // (3.295.0, S762) the answers given in the card
       });
     }
     // ((review) all places found first, then written: one layout, not one per item)
@@ -29793,7 +29819,7 @@
       const state = it.done ? 'done' : 'open';
       const had = old.get(`${it.key}|${state}`);
       // ((review) a note's own text stays as it is: ✓ / ✕ right after the note of words written small, not in it)
-      const beside = it.kind === 'case' || it.kind === 'concert';
+      const beside = it.kind === 'case' || it.kind === 'concert' || (it.kind === 'auto' && el.classList.contains('dci-auto-note'));
       if (had && (beside ? had.previousElementSibling === host : had.parentElement === host)) {
         keep.add(had);
         continue;
@@ -29834,7 +29860,8 @@
       const key = head.closest('section[data-group]').dataset.group;
       const c = perEntry.get(key) || { must: 0, can: 0 };
       const ofKey = S.artists.get(key);
-      const html = ['must', 'can'].filter((cls) => c[cls]).map((cls) => `<span class="dci-yell-dot dci-yell-dot-${cls}" title="${esc(tr(`yell.dot.${cls}`, { n: c[cls] }))}">● ${c[cls]}</span>`).join('')
+      // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) in words: "2 to answer · 1 to confirm"
+      const html = ['must', 'can'].filter((cls) => c[cls]).map((cls) => `<span class="dci-yell-dot dci-yell-dot-${cls}${headTwo() ? ' dci-yell-count' : ''}" title="${esc(tr(`yell.dot.${cls}`, { n: c[cls] }))}">${headTwo() ? esc(tr(cls === 'must' ? 'head.toAnswer' : 'head.toConfirm', { n: c[cls] })) : `● ${c[cls]}`}</span>`).join('')
         + (quiet && ofKey && ofKey.asked && !c.must && !c.can && !entrySkipped(ofKey) ? `<span class="dci-yell-dot dci-yell-dot-done" data-el="entry-done" title="${esc(tr('yell.dot.done'))}">✓</span>` : '')
         + (ocrEntries.has(key) ? `<span class="dci-yell-dot dci-ocr-dot" title="${esc(tr('ocrnav.entry'))}">${esc(emo('ocr'))}</span>` : '');
       let box = head.nextElementSibling && head.nextElementSibling.matches('.dci-yell-dots') ? head.nextElementSibling : null;
@@ -42264,6 +42291,16 @@
         : a.artl && a.company && !a.matchTouched && a.artl.ev.mbid === a.mbid ? tr('match.viaArtl') // ([Z-ARTL] 3.100.0, review)
         : tr(`match.${a.status}`, { src: sourceLabel(linkSource(a)) }); // ([Z-SUPPLINK] 3.241.0: the source of its link)
       const short = a.status === 'linked' && !a.viaAlias && !viaReleaseOf(a) && S.emSide === 'lines' && mxCompact(a) && !mxEntry(a);
+      // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) line 2 of the head: "linked", the entry in MusicBrainz and its comment, "change", how it was found –
+      // all of it in words (no "✓ link" with a tooltip)
+      if (headTwo()) {
+        return `<span class="dci-badge dci-badge-ok">${esc(tr('match.linkedWord'))}</span>
+        ${a.company || a.other ? `<span class="dci-sub">${esc(tr(`entity.${a.entityType}`))}</span>` : ''}
+        <a class="dci-mblink" href="/${esc(path)}/${esc(a.mbid)}" target="_blank" rel="noopener" title="${esc(tr('link.mbTitle'))}">${mbMarkHtml()}${esc(a.mbName)}</a>
+        ${a.mbComment ? `<span class="dci-disamb">(${esc(a.mbComment)})</span>` : ''}
+        <button type="button" class="dci-textbtn" data-act="artist-edit">${esc(tr('match.change'))}</button>
+        <span class="dci-sub dci-match-via" data-el="match-via">${esc(okText)}</span>`;
+      }
       // [Z-MBAS] (3.142.0) "place as MB Regent Sound Studios": the entry is MusicBrainz's, as MusicBrainz writes it
       return `<span class="dci-badge dci-badge-ok"${short ? ` title="${esc(okText)}"` : ''}>${esc(short ? tr('match.linkedShort') : okText)}</span>
         ${a.company || a.other ? `<span class="dci-sub">${esc(tr(`entity.${a.entityType}`))}</span>` : ''}
@@ -44633,9 +44670,91 @@
    * box's own question its head, the answers as before (an edition's artwork, a composer a title names, a remixer of a title, a first name
    * of the lineup, a supplement that differs, a relationship MusicBrainz writes otherwise). A box that is answered stays a plain line.
    */
-  function taskBoxHtml(kind, must, html) {
+  /**
+   * [Z-ENTRYHEADLOOK2] (3.295.0, S762) The head of an entry in two lines and its questions as one card. Line 1: the name with what belongs to
+   * it (kind, source, credit chip), how many questions are open in words ("2 to answer · 1 to confirm"; ✓ when all were answered here) and,
+   * at the right, "by event | by role", "Confirm all …", "Skip". Line 2: the MusicBrainz entry – "linked", its name and comment, "change",
+   * how it was found, the entry at the source, "Undo join" – everything visible, nothing behind a tooltip. An entry not assigned has no
+   * line 2 (the field is the question "Which … is it?"); the quiet line of an entry on Skip on purpose is its line 2. The questions follow
+   * as a white card, each with its separator across the whole width.
+   */
+  const headTwo = () => ruleOn('S753') && ruleOn('S762');
+  /**
+   * [Z-ENTRYHEADLOOK2] (3.295.0, S762) The answers given in the card of an entry: a question of a row (which relationship, which
+   * instrument, a ✓ / ✕ suggestion, the automatic row) or the question of the instruments, answered by a click in the card – not at a
+   * chip, not by the import. `a.answers`: key → { kind, rowId, said } (`said`: "ok" / "no" of a suggestion).
+   */
+  const ANSWER_ACTS = ['type-pick', 'instr-pick', 'instr-misc', 'insts-set', 'insts-no', 'yell-ok', 'yell-no'];
+  function answerNote(a, btn, act) {
+    const task = btn.closest('.dci-task[data-task]');
+    if (!task || !ANSWER_ACTS.includes(act) || !headTwo()) return;
+    const kind = task.dataset.task;
+    const rowId = task.dataset.row || '';
+    if (kind !== 'insts' && !(rowId && rowAskOpen[kind])) return;
+    if (!a.answers) a.answers = new Map();
+    a.answers.set(`${kind}:${rowId}`, { kind, rowId, said: act === 'yell-ok' ? 'ok' : act === 'yell-no' ? 'no' : '' });
+  }
+  /** (S762) Whether the instruments' question is open: from four … instruments without tracks, not answered. */
+  const instsSuggOpen = (a) => instsAvail(a) && !a.insts && !a.instsNo && uniq(instsRows(a).map(lineKeyOf)).length >= INSTS_SUGGEST && !instsOneTrack(a);
+  /** (S762) The answers given here that stand: their question is not open now, their row is still there. → [{ kind, rowId, topic, ans }] */
+  function answersGiven(a) {
+    if (!headTwo() || !a.answers || entrySkipped(a)) return [];
+    const out = [];
+    a.answers.forEach((x, key) => {
+      if (x.kind === 'insts') {
+        if (instsAvail(a) && !instsSuggOpen(a)) out.push({ ...x, key, topic: tr('head.topic.insts'), ans: tr(a.insts === 'release' ? 'head.ans.instsRelease' : 'head.ans.instsKeep') });
+        return;
+      }
+      const r = S.rows.find((y) => String(y.id) === x.rowId && y.artistKey === a.key);
+      if (!r || !tasksListed(a) || (r.level !== 'skip' && rowAskOpen[x.kind](r))) return;
+      const q = x.kind === 'q' || x.kind === 'p' ? typeQuestionFor(r) : null;
+      const opt = q && r.typeAnswer != null ? q.options[r.typeAnswer] : null;
+      const ans = x.said ? tr(x.said === 'ok' ? 'head.ans.ok' : 'head.ans.no') : opt ? opt.label || opt.type
+        : r.instrGuess && r.instrGuess.chose === 'misc' ? rowTypeName(r) : r.primaryText || rowTypeName(r);
+      if (x.said !== 'no' && r.level === 'skip') return;
+      out.push({ ...x, key, topic: x.kind === 'auto' ? tr('head.topic.auto') : tr('common.quoted', { text: String(r.raw || r.base || '').replace(/\s*\[[^\]]*\]/g, '').trim() || rowTypeName(r) }), ans });
+    });
+    return out;
+  }
+  /** (S762) A question answered here, drawn once more ("Show"): the same question, the answer in force marked. */
+  function answerAgainHtml(kind, r) {
+    if (r.level === 'skip') return '';
+    if (kind === 'q' || kind === 'p') return typeAskHtml(r, true);
+    if (kind === 'g') return instrGuessHtml(r, true);
+    if (kind === 'case') return caseNoteHtml(r, true);
+    if (kind === 'concert') return concertNoteHtml(r, true);
+    if (kind === 'auto') return autoNoteHtml(r);
+    if (kind !== 'i') return '';
+    const q = questionRuleFor(r);
+    if (!q) return '';
+    const btn = (name) => `<button type="button" class="dci-textbtn" data-act="instr-pick" data-instr="${esc(name)}" aria-pressed="${norm(name) === norm(r.primaryText)}">${esc(name)}</button>`;
+    return `<div class="dci-bass-ask" data-question="${q.id}">${askParts(true, esc(trSrc('instrAsk.ask', { name: r.base })), questionOptions(q).map(btn).join(' · '))}</div>`;
+  }
+  /** (S762) The green line below the head: "✓ 2 answered: “Bass” → double bass · instruments → kept on the tracks" and "Show" / "Hide". */
+  function answeredHtml(a) {
+    const list = answersGiven(a);
+    if (!list.length) return '';
+    const text = list.map((x) => tr('head.answer', { topic: x.topic, ans: x.ans })).join(' · ');
+    return `<div class="dci-answered" data-el="answered" data-sig="${strHash(`${text}|${a.answersOpen ? 1 : 0}`)}"><span class="dci-answered-t"><span aria-hidden="true">✓</span> ${esc(tr(list.length === 1 ? 'head.answered.one' : 'head.answered.other', { n: list.length, list: text }))}</span>
+      <button type="button" class="dci-textbtn" data-act="answers-show" data-key="${esc(a.key)}" aria-expanded="${a.answersOpen ? 'true' : 'false'}" title="${esc(tr(a.answersOpen ? 'head.answersHideTitle' : 'head.answersShowTitle'))}">${esc(tr(a.answersOpen ? 'head.answersHide' : 'head.answersShow'))}</button></div>`;
+  }
+  function answeredSync(section, a) {
+    const old = section.querySelector(':scope > [data-el=answered]');
+    const html = answeredHtml(a);
+    if (!old && !html) return;
+    if (!html) { old.remove(); if (a.answersOpen) a.answersOpen = false; return; }
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    const fresh = tmp.firstElementChild;
+    if (old && old.dataset.sig === fresh.dataset.sig) return;
+    const had = old && document.activeElement && old.contains(document.activeElement);
+    if (old) old.replaceWith(fresh);
+    else section.querySelector(':scope > .dci-ghead').after(fresh);
+    if (had) fresh.querySelector('button').focus();
+  }
+  function taskBoxHtml(kind, must, html, again = false) {
     if (!html || !ruleOn('S753') || !ruleOn('S754')) return html;
-    return `<div class="dci-task dci-task-${must ? 'must' : 'can'} dci-task-box" data-task="${kind}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b">${html}</div></div>`;
+    return `<div class="dci-task dci-task-${must ? 'must' : 'can'} dci-task-box${again ? ' dci-task-again' : ''}" data-task="${kind}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b">${html}</div></div>`;
   }
   /**
    * [Z-ENTRYHEADLOOK] (3.290.0, S755; step 3) The questions of the rows that have answers to choose – which relationship ("Alto": viola,
@@ -44663,7 +44782,16 @@
     concert: (r) => !!r.concert && ruleOn('S221') && !rowSuggDone('concert', r),
     do: (r) => dateOrderOpen(r),
     evp: (r) => eventPlaceOpen(r),
+    // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) the automatic row of "on the release" where an instrument of the entry is ticked in the same event
+    auto: (r) => !!r.instsAuto && r.level !== 'skip' && r.level !== 'work' && headTwo() && !(S.yellDone && S.yellDone.has(autoKey(r))) && autoNoteHtml(r) !== '',
   };
+  /** (S762) The key of the automatic row's suggestion in `S.yellDone` (as `yellItems` writes it), and its note in the entry's list. */
+  const autoKey = (r) => `auto:${yellEntryKey(S.artists.get(r.artistKey) || {})}|${eventKeyOf(r)}`;
+  function autoNoteHtml(r) {
+    const a = S.artists.get(r.artistKey);
+    const list = a && r.instsAuto ? emAutoCovered(a, eventKeyOf(r)) : [];
+    return list.length ? `<div class="dci-note dci-auto-note">${esc(tr('auto.ask', { row: r.primaryText || rowTypeName(r), list: list.join(', ') }))}</div>` : '';
+  }
   /** (S756) The key of a row's suggestion in `S.yellDone` (as `yellItems` writes it), and whether it is confirmed. */
   const rowSuggKey = (kind, r) => {
     const ak = yellEntryKey(S.artists.get(r.artistKey) || {});
@@ -44688,12 +44816,21 @@
       if (rowAskOpen.g(r)) out.push({ row: r, kind: 'g', must: true, html: instrGuessHtml(r, true) });
       if (!ruleOn('S756')) continue;
       // (3.291.0, S756) ✓ / ✕ suggestions – one per entry and role as written, as they are counted – and the questions of the row's date
-      const once = (kind) => { const k = rowSuggKey(kind, r); if (seen.has(k)) return false; seen.add(k); return true; };
+      const once = (kind) => { const k = kind === 'auto' ? autoKey(r) : rowSuggKey(kind, r); if (seen.has(k)) return false; seen.add(k); return true; };
       if (rowAskOpen.p(r) && once('p')) out.push({ row: r, kind: 'p', must: false, html: typeAskHtml(r, true) });
       if (rowAskOpen.case(r) && once('case')) out.push({ row: r, kind: 'case', must: false, html: caseNoteHtml(r, true) });
       if (rowAskOpen.concert(r) && once('concert')) out.push({ row: r, kind: 'concert', must: false, html: concertNoteHtml(r, true) });
       if (rowAskOpen.do(r)) out.push({ row: r, kind: 'do', must: true, html: dateOrderHtml(r, true) });
       if (rowAskOpen.evp(r)) out.push({ row: r, kind: 'evp', must: true, html: eventPlaceHtml(r, true) });
+      if (rowAskOpen.auto(r) && once('auto')) out.push({ row: r, kind: 'auto', must: false, html: autoNoteHtml(r) }); // (3.295.0, S762)
+    }
+    // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) "Show": the questions answered here once more, each with its answer as it is now
+    if (headTwo() && a.answersOpen) {
+      answersGiven(a).filter((x) => x.rowId && !out.some((t) => t.kind === x.kind && String(t.row.id) === x.rowId)).forEach((x) => {
+        const r = rows.find((y) => String(y.id) === x.rowId);
+        const html = r ? answerAgainHtml(x.kind, r) : '';
+        if (html) out.push({ row: r, kind: x.kind, must: false, html, again: true });
+      });
     }
     return out.filter((t) => t.html);
   }
@@ -44711,7 +44848,7 @@
     const twice = (t) => tasks.filter((x) => x.kind === t.kind && norm(x.row.raw) === norm(t.row.raw)).length > 1;
     const dateOf = (r) => { const lt = currentLinkType(r); const v = lt ? rowDateInfo(r, lt).value : null; return v ? formatDateValue(v) : ''; };
     const where = (r) => [r.level === 'recording' ? tracksShort(r) : tr(`level.${r.level}`), dateOf(r)].filter(Boolean).join(' · ');
-    return tasks.map((t) => `<div class="dci-task dci-task-${t.must ? 'must' : 'can'} dci-task-row" data-task="${t.kind}" data-row="${esc(t.row.id)}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b">${t.html}${
+    return tasks.map((t) => `<div class="dci-task dci-task-${t.must ? 'must' : 'can'} dci-task-row${t.again ? ' dci-task-again' : ''}" data-task="${t.kind}" data-row="${esc(t.row.id)}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b">${t.html}${
       twice(t) ? `<span class="dci-sub dci-task-where">${esc(where(t.row))}</span>` : ''}</div></div>`).join('');
   }
   /** (S755) The list follows the rows (an answer given at a chip, a role changed): drawn anew when it differs; the focus stays in the list. */
@@ -45140,12 +45277,13 @@
       : !S.webLinksShow ? '' : (a.links || []).filter((u) => /^https?:\/\//i.test(u)).map((u) => `<a class="dci-weblink" href="${esc(u)}" target="_blank" rel="noopener"
         title="${esc(tr('link.webTitle'))}">${esc(webShort(u))}</a>`).join(' ');
     return `
-      <section class="dci-group${ruleOn('S753') && ruleOn('S757') ? ' dci-tq' : ''} dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${hidden}${groupFolded(a.key) ? ' dci-gcompact' : ''}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${entrySkipped(a) ? ' dci-gskipped' : ''}" data-group="${a.key}">
+      <section class="dci-group${ruleOn('S753') && ruleOn('S757') ? ' dci-tq' : ''}${headTwo() ? ' dci-h2' : ''} dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${hidden}${groupFolded(a.key) ? ' dci-gcompact' : ''}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${entrySkipped(a) ? ' dci-gskipped' : ''}" data-group="${a.key}">
         <div class="dci-ghead${ruleOn('S559') ? ' dci-ghead-top' : ''}">
           ${S.view === 'full' && !a.company ? groupFoldHtml(a) : ''}<div class="dci-gname">${mxOn(a) && rows.length && (S.view === 'compact' || S.emWide.has(a.key)) ? emWideHtml(a) : S.view === 'compact' && rows.length ? openAllHtml(a, rows) : ''}${ruleOn('S409') && rows.length ? `<span class="dci-entry-grip" data-drag="entry" data-id="${esc(a.key)}" draggable="true" role="img" title="${esc(tr('merge.gripTitle'))}" aria-label="${esc(tr('merge.gripTitle'))}"></span>` : ''}${kindTagHtml(a)}${entryNameHtml(a)}${a.latin && ruleOn('S750') ? ` <span class="dci-sub dci-latin" data-el="latin" title="${esc(tr('latin.title', { name: a.name, latin: a.latin }))}">${esc(a.latin)}</span>` : ''}${ruleOn('S201') ? entryOriginsHtml(a) : ''}${improvMarkHtml(S.rows.filter((r) => r.artistKey === a.key && r.level === 'work'))}${a.area ? ` <span class="dci-sub">(${esc(a.area)})</span>` : ''}${renamedHtml(a)} ${sourceLink} ${creditChipHtml(a)}${membersNoteHtml(a)}${siteNoteHtml(a)}${memberOfHtml(a)}</div>
-          ${taskOpenHtml(a, 'link')}<div class="dci-gmatch" data-match="${a.key}" data-look="${matchLook(a)}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}</div>${taskCloseHtml(a, 'link')}
-          ${worksLink}<div class="dci-ghead-r">${compact ? emBySegHtml(a) : ''}${joinUndoHtml(a)}${entryConfirmHtml(a)}${entrySkipHtml(a, allRows)}</div>
+          ${taskOpenHtml(a, 'link')}<div class="dci-gmatch" data-match="${a.key}" data-look="${matchLook(a)}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}${headTwo() ? joinUndoHtml(a) : ''}</div>${taskCloseHtml(a, 'link')}
+          ${worksLink}<div class="dci-ghead-r">${compact ? emBySegHtml(a) : ''}${headTwo() ? '' : joinUndoHtml(a)}${entryConfirmHtml(a)}${entrySkipHtml(a, allRows)}</div>
         </div>
+        ${answeredHtml(a)}
         ${a.pageOf ? pageOfHtml(a) : ''}
         ${a.artl ? artlNoteHtml(a) : ''}
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
@@ -45364,7 +45502,9 @@
   const srcOffHtml = (row) => (row.srcOff ? `<div class="dci-note dci-srcoff">${esc(tr('bc.offNote', { site: VIEW_NAMES[viewSite()] }))}</div>` : '');
 
   function roleCell(row) {
-    const notes = (row.notes || []).map((k) => `<div class="dci-note">${esc(tr(`note.${k}`, { type: k === 'bracketInsts' ? row.bracketHead || '' : row.seriesType || '' }))}</div>`).join('')
+    // ((3.295.0, review) "askType" only says that the row asks – the question itself stands below; it has no text of its own, and the row
+    // showed the bare key "note.askType")
+    const notes = (row.notes || []).filter((k) => k !== 'askType').map((k) => `<div class="dci-note">${esc(tr(`note.${k}`, { type: k === 'bracketInsts' ? row.bracketHead || '' : row.seriesType || '' }))}</div>`).join('')
       // [Z-INSTS] (3.103.0, S169) the automatic row of "on the release" (a group the source does not name: said)
       + (row.instsAuto ? `<div class="dci-note dci-insts-note">${esc(tr(row.instsHint ? 'insts.autoHint' : 'insts.auto', { group: row.instsHint || '' }))}</div>` : '')
       // [Z-ABBR] (3.101.0, S166) an abbreviation of two readings: the others named (3.102.0: asked – abbrAskHtml – while S166 is on)
@@ -50602,13 +50742,13 @@
       return;
     }
     // (3.40.15) the classes that do not follow the match kept (folded, text hidden, skipped)
-    const keep = ['dci-gcompact', 'dci-about-hidden', 'dci-gskipped', 'dci-has-ocr', 'dci-tq'].filter((c) => section.classList.contains(c)).map((c) => ` ${c}`).join('');
+    const keep = ['dci-gcompact', 'dci-about-hidden', 'dci-gskipped', 'dci-has-ocr', 'dci-tq', 'dci-h2'].filter((c) => section.classList.contains(c)).map((c) => ` ${c}`).join('');
     section.className = `dci-group dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${keep}`;
     const tag = section.querySelector('.dci-kind-tag');
     // [Z-ETC] (3.42.5) with its note while a search waits
     section.querySelectorAll('.dci-etc-wait').forEach((x) => x.remove());
     if (tag) tag.outerHTML = kindTagHtml(a);
-    section.querySelector(`[data-match="${a.key}"]`).innerHTML = `${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}`;
+    section.querySelector(`[data-match="${a.key}"]`).innerHTML = `${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}${headTwo() ? joinUndoHtml(a) : ''}`;
     section.querySelector(`[data-match="${a.key}"]`).dataset.look = matchLook(a); // (3.289.0, S754)
     taskSync(section, a); // [Z-ENTRYHEADLOOK] (3.288.0, S753)
     // ([F-NAMEINSTAND] 3.294.0, S758, S759) the question whether the name is a person goes when MusicBrainz knows the name
@@ -55753,6 +55893,14 @@
   }
 
   /** "Instruments: per track | on the release". */
+  /** ([Z-ENTRYHEADLOOK2] 3.295.0, S762) What "on the release" would enter – beside the switch, and below the question while that is open. */
+  function instsHintHtml(a) {
+    if (a.insts === 'release' || instsOneTrack(a)) return '';
+    const rows = ruleOn('S609') ? instsRowsAll(a) : instsRows(a); // ([Z-INSTSALWAYS] 3.242.0)
+    const names = uniq(rows.map((r) => r.primaryText || r.raw).filter(Boolean));
+    const group = instsGroup(rows) || tr(rows.some((r) => instsKind(r) === 'vocal') ? 'insts.commonPerformer' : 'insts.commonAll');
+    return names.length ? ` <span class="dci-insts-hint" data-el="insts-hint" title="${esc(tr('insts.hintTitle'))}">${esc(tr('insts.hint', { list: names.join(', '), group }))}</span>` : '';
+  }
   function instsSegHtml(a) {
     if (!instsAvail(a)) return instsCommonBtnHtml(a).trim() ? ` <span class="dci-insts-seg">${instsCommonBtnHtml(a)}</span>` : '';
     const on = a.insts === 'release';
@@ -55760,9 +55908,8 @@
     // [Z-INSTSCLEAR] (3.156.0) two buttons in the colours of their levels – "all tracks" and "⑃ on the release + group" (the common level
     // in it: no ⑃ of its own here) –, the one not chosen greyed; beside them, in italics, what the other one would enter
     const rows = on ? S.rows.filter((r) => r.artistKey === a.key && r.instsPrev) : ruleOn('S609') ? instsRowsAll(a) : instsRows(a); // ([Z-INSTSALWAYS] 3.242.0)
-    const names = uniq(rows.map((r) => r.primaryText || r.raw).filter(Boolean));
     const group = instsGroup(rows) || tr(rows.some((r) => instsKind(r) === 'vocal') ? 'insts.commonPerformer' : 'insts.commonAll');
-    const hint = !on && !one && names.length ? ` <span class="dci-insts-hint" data-el="insts-hint" title="${esc(tr('insts.hintTitle'))}">${esc(tr('insts.hint', { list: names.join(', '), group }))}</span>` : '';
+    const hint = instsHintHtml(a);
     return ` <span class="dci-insts-seg"><span class="dci-sub">${esc(tr('insts.label'))}</span> <span class="dci-seg dci-seg-small dci-insts-btns" role="group" aria-label="${esc(tr('insts.label'))}">${['track', 'release'].map((v) => `<button type="button"
       class="dci-insts-${v}${on === (v === 'release') ? '' : ' dci-insts-off'}" data-act="insts-set" data-insts="${v}" aria-pressed="${on === (v === 'release')}"${one && v === 'release' ? ' disabled' : ''} title="${esc(one && v === 'release' ? tr('insts.oneTrack', { track: trackListLabel([...new Set(instsRows(a).flatMap((r) => [...(r.tracks || [])]))]) }) : tr(`insts.${v === 'track' && ruleOn('S609') ? 'given' : v}Title`))}">${v === 'release' ? '⑃ ' : ''}${esc(tr(`insts.${v === 'track' && ruleOn('S609') ? 'given' : v}`))}</button>`).join('')}</span>${hint}</span>`;
   }
@@ -55770,14 +55917,20 @@
   function instsBarHtml(a) {
     if (!instsAvail(a)) return '';
     const n = uniq(instsRows(a).map(lineKeyOf)).length;
-    const sugg = !a.insts && !a.instsNo && n >= INSTS_SUGGEST && !instsOneTrack(a);
-    const seg = mxEntry(a) ? '' : instsSegHtml(a);
+    const open = !a.insts && !a.instsNo && n >= INSTS_SUGGEST && !instsOneTrack(a);
+    // ((3.295.0, S762) … and once more with "Show", when it was answered in the card: the answer in force marked)
+    const again = !open && headTwo() && a.answersOpen && !!a.answers && a.answers.has('insts:');
+    const sugg = open || again;
+    // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) while the question is open the switch "Instruments: as given | …" is not drawn (the question has
+    // both answers); answered, it is the quiet line below the head
+    const two = headTwo() && ruleOn('S756');
+    const seg = mxEntry(a) || (sugg && two) ? '' : instsSegHtml(a);
     if (!sugg && !seg) return '';
     // ([Z-ENTRYHEADLOOK] 3.291.0, S756) the suggestion is a question of the entry's list (may)
-    const suggHtml = sugg ? `<div class="dci-insts-sugg"><span>${esc(emo('tip'))} ${esc(tr('insts.sugg', { n }))}</span>
-      <button type="button" class="dci-small" data-act="insts-set" data-insts="release">${esc(tr('insts.toRelease'))}</button>
-      <button type="button" class="dci-textbtn" data-act="insts-no">${esc(tr('insts.keep'))}</button></div>` : '';
-    return `<div class="dci-insts-bar" data-el="insts">${ruleOn('S756') ? taskBoxHtml('insts', false, suggHtml) : suggHtml}${seg}</div>`;
+    const suggHtml = sugg ? `<div class="dci-insts-sugg"><span>${two ? '' : `${esc(emo('tip'))} `}${esc(tr('insts.sugg', { n }))}</span>
+      <button type="button" class="dci-small" data-act="insts-set" data-insts="release"${again ? ` aria-pressed="${a.insts === 'release'}"` : ''}>${esc(tr('insts.toRelease'))}</button>
+      <button type="button" class="dci-textbtn" data-act="insts-no"${again ? ` aria-pressed="${a.insts !== 'release'}"` : ''}>${esc(tr('insts.keep'))}</button>${two ? instsHintHtml(a) : ''}</div>` : '';
+    return `<div class="dci-insts-bar" data-el="insts">${ruleOn('S756') ? taskBoxHtml('insts', false, suggHtml, again) : suggHtml}${seg}</div>`;
   }
 
   // --- [Z-UNCR] (3.102.0, S167) credits Discogs marks [Uncredited]: on Skip until taken
@@ -65593,6 +65746,7 @@
     const artist = artistOf(btn);
     // [Z-ENTRYHEADLOOK] (3.292.0, S757) an answer of a question of this entry: remembered for the ✓ beside its name
     if (artist && btn.closest('.dci-task, .dci-taskq, .dci-em-ask, .dci-yell-ctl')) artist.asked = true;
+    if (artist) answerNote(artist, btn, act); // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) an answer given in the card
     // [3.26.0] an entry of the menu "Source ▾" closes it
     if (S.srcMenuOpen && btn.closest('.dci-srcmenu')) closeSrcMenu();
     // [E4] (3.34.30) a question of a line of an entry's matrix: answered for all rows of the line
@@ -66022,8 +66176,11 @@
       case 'insts-set':
       case 'insts-no': {
         if (!artist) break;
-        if (act === 'insts-no') artist.instsNo = true;
-        else instsSet(artist, btn.dataset.insts);
+        // ((3.295.0, S762) "Keep them on the tracks" of the question shown again: back from the release)
+        if (act === 'insts-no') {
+          if (artist.insts === 'release') instsSet(artist, 'track');
+          artist.instsNo = true;
+        } else instsSet(artist, btn.dataset.insts);
         renderGroups();
         renderWorks();
         renderDates();
@@ -66111,6 +66268,15 @@
           renderGroups();
           refresh();
         }
+        break;
+      }
+      // [Z-ENTRYHEADLOOK2] (3.295.0, S762) "Show" / "Hide" at the answers given in the card
+      case 'answers-show': {
+        const a = S.artists.get(btn.dataset.key);
+        if (!a) break;
+        a.answersOpen = !a.answersOpen;
+        rerenderGroup(a);
+        refresh();
         break;
       }
       // [F-NAMEINSTAND] (3.294.0, S758) "A person" / "An instrument of …" at a name after a comma
@@ -78968,6 +79134,38 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-taskq::before { content: counter(dci-task); display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(var(--u, 1px) * 18); height: calc(var(--u, 1px) * 18); margin-right: calc(var(--u, 1px) * 5);
         padding: 0 calc(var(--u, 1px) * 4); border-radius: calc(var(--u, 1px) * 9); font-size: calc(var(--u, 1px) * 11); font-weight: 700; border: 1px solid var(--sugg-line); background: var(--sugg-bg); color: var(--sugg-ink); }
       .dci-taskq-must::before { border-color: #eb743b; background: #fde9df; color: #8a3410; }
+      /* [Z-ENTRYHEADLOOK2] (3.295.0, S762) the head in two lines, the questions a white card with separators across the whole width */
+      .dci-h2 > .dci-ghead { align-items: center; margin-bottom: 0; row-gap: 0; padding-bottom: 0; }
+      .dci-h2 > .dci-ghead > .dci-gfold { order: 0; }
+      .dci-h2 > .dci-ghead > .dci-gname { order: 1; padding-bottom: calc(var(--u, 1px) * 8); }
+      .dci-h2 > .dci-ghead > .dci-yell-dots { order: 1; padding-bottom: calc(var(--u, 1px) * 8); }
+      .dci-h2 > .dci-ghead > .dci-works-goto { order: 2; margin-bottom: calc(var(--u, 1px) * 8); }
+      .dci-h2 > .dci-ghead > .dci-ghead-r { order: 3; margin-left: auto; align-self: center; padding-bottom: calc(var(--u, 1px) * 8); }
+      .dci-h2 > .dci-ghead.dci-ghead-top > .dci-ghead-r { align-self: center; order: 3; }
+      .dci-h2 > .dci-ghead > .dci-gmatch, .dci-h2 > .dci-ghead.dci-ghead-top > .dci-gmatch { order: 5; flex: 1 1 100%; min-width: 0; background: #fff; border-top: 1px solid var(--line);
+        margin: 0 calc(var(--u, 1px) * -12) 0 calc(var(--u, 1px) * -14); padding: calc(var(--u, 1px) * 7) calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 7) calc(var(--u, 1px) * 14); }
+      .dci-h2 > .dci-ghead > .dci-task { order: 9; margin: 0 calc(var(--u, 1px) * -12) 0 calc(var(--u, 1px) * -14); background: #fff;
+        padding: calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 14); }
+      .dci-h2 > .dci-ghead > .dci-task .dci-gmatch { background: none; border: 0; margin: 0; padding: 0; }
+      .dci-h2 > .dci-task, .dci-h2 > .dci-tasks > .dci-task, .dci-h2 > .dci-insts-bar > .dci-task { margin: 0 calc(var(--u, 1px) * -12) 0 calc(var(--u, 1px) * -14);
+        padding: calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 14); }
+      .dci-h2 > .dci-tasks { margin: 0; }
+      .dci-h2 > .dci-insts-bar { margin: 0; }
+      .dci-h2 > .dci-insts-bar > .dci-insts-seg { flex: 1 1 100%; margin: 0 calc(var(--u, 1px) * -12) 0 calc(var(--u, 1px) * -14); border-top: 1px solid var(--line);
+        padding: calc(var(--u, 1px) * 7) calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 7) calc(var(--u, 1px) * 14); }
+      .dci-h2 > .dci-ghead + * { margin-top: 0; }
+      .dci-h2 .dci-gmatch > [data-act=artist-edit]::before, .dci-h2 .dci-match-via::before, .dci-h2 .dci-gmatch > .dci-idlink::before, .dci-h2 .dci-gmatch > .dci-join-undo::before { content: "· "; color: var(--muted); text-decoration: none; display: inline-block; white-space: pre; }
+      .dci-task-box .dci-insts-sugg > .dci-insts-hint { flex: 1 1 100%; }
+      .dci-answered { display: flex; align-items: baseline; gap: calc(var(--u, 1px) * 12); margin: 0 calc(var(--u, 1px) * -12) 0 calc(var(--u, 1px) * -14); border-top: 1px solid var(--line);
+        padding: calc(var(--u, 1px) * 7) calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 7) calc(var(--u, 1px) * 14); color: #1f7a3a; font-size: calc(var(--u, 1px) * 13); }
+      .dci-answered-t { flex: 1 1 auto; min-width: 0; }
+      .dci-answered > button { flex: none; }
+      .dci-task-again > .dci-task-n { border-color: #9cc9a8; background: #edf7ef; color: #1f7a3a; }
+      .dci-task-row .dci-auto-note { margin: 0; padding: 0; border: 0; background: none; color: inherit; font-size: calc(var(--u, 1px) * 13); }
+      #dci-overlay .dci-task-again .dci-textbtn[aria-pressed="true"], #dci-overlay .dci-task-box .dci-insts-sugg [aria-pressed="true"] { font-weight: 700; }
+      #dci-overlay .dci-task-again .dci-textbtn[aria-pressed="true"]::before, #dci-overlay .dci-task-box .dci-insts-sugg [aria-pressed="true"]::before { content: "✓ "; display: inline-block; white-space: pre; text-decoration: none; }
+      .dci-yell-count { margin-left: 0; font-size: calc(var(--u, 1px) * 12.5); }
+      .dci-yell-count + .dci-yell-count::before { content: "· "; color: var(--muted); font-weight: 400; }
       .dci-task-n { flex: none; width: calc(var(--u, 1px) * 22); height: calc(var(--u, 1px) * 22); border-radius: 50%; font-size: calc(var(--u, 1px) * 12); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--sugg-line); background: var(--sugg-bg); color: var(--sugg-ink); }
       .dci-task-must > .dci-task-n { border-color: #eb743b; background: #fde9df; color: #8a3410; }
       .dci-task-b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 6); }

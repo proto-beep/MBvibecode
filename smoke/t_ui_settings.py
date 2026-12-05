@@ -156,6 +156,10 @@ def case_compsettings3201():
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            # ([Z-ENTRYHEADLOOK2] 3.295.0, S762) the switch is drawn once the question of the instruments is answered
+            pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Jane Roe');
+              const no = g && g.querySelector('.dci-insts-sugg [data-act=insts-no]'); if (no) no.click(); })()""")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
             btn = pg.evaluate("""(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Jane Roe');
               const b = g && g.querySelector('.dci-insts-seg [data-act=insts-set][data-insts=release]'); return b ? [b.textContent.trim(), b.title] : null; })()""")
             H.open_settings(pg, 'discogs')

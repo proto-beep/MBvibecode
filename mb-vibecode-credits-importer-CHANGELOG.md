@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-05 | 3.289.0 – 3.294.0 | – |
+| 2026-12-05 | 3.289.0 – 3.295.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
 | 2026-12-02 | 3.262.0 – 3.270.0 | 1.29.0 |
@@ -182,6 +182,22 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-05
+
+### Import 3.295.0
+
+- **The head of an entry in two lines, the questions as a card** (collected item Z-ENTRYHEADLOOK2, part 1; rule S762) – the look of the target picture; the short questions with "Why?" follow in part 2:
+  - Line 1: the name with its kind, source, icons and credit chip, the open questions in words ("2 to answer · 1 to confirm"; ✓ when all were answered here), at the right "by event | by role", "Confirm all …", "Skip".
+  - Line 2: the MusicBrainz entry – "linked", name, comment, "change", "found via …", the entry at the source, "Undo join". Nothing of the head is behind a tooltip.
+  - Not assigned: no line 2, the field is the question "Which … is it?". On Skip on purpose: the quiet line is line 2.
+  - The questions are a white card with full separators and more room.
+  - The question of the instruments: no light bulb; the switch "Instruments: as given | …" is hidden while the question is open (what "on the release" would enter stands below the question) and is the quiet line below the head once it is answered.
+  - The automatic row of "on the release" beside an instrument ticked in the same event is a question of the list (✓ / ✕).
+  - A green line names the answers given in the card ("✓ 1 answered: instruments → kept on the tracks") – "Show" lists these questions once more with the answer marked, to change it; "Hide" closes them.
+  - Full view and wide matrix: the same head and card; the questions of the rows stay at their rows.
+  - The question of the instruments is counted as the question it is – "1 to confirm" at the head and one more "may" in the footer (until 3.294.0 it had a number in the list but was not counted).
+- (review) A row that asks which relationship is meant showed the bare key "note.askType" below "Remove row" in the full view with rows: gone (the question itself stands there).
+- Found, not changed: in the full view with rows each question at a row carries the number 1 (the numbers of the head, the lines with chips and the wide matrix count through).
+- S762 switched off: the head and the list as in 3.294.0.
 
 ### Import 3.294.0
 

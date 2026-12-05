@@ -2432,7 +2432,7 @@ def case_supplink3241():
     H.discogs_release = dg
     LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.replace(/\\s+/g, ' ').trim())"
     BADGE = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === name);
-      return g ? (g.querySelector('.dci-badge') || { textContent: '' }).textContent.replace(/\\s+/g, ' ').trim() : null; }"""
+      return g ? [g.querySelector('.dci-badge'), g.querySelector('[data-el=match-via]')].map(x => (x || { textContent: '' }).textContent.replace(/\\s+/g, ' ').trim()).filter(Boolean).join(' · ') : null; }"""  # (3.295.0: the badge "linked" and, after "change", how it was found)
     results = []
 
     def run(p, off=()):
