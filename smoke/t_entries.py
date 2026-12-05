@@ -2890,7 +2890,7 @@ def case_detail3102():
             H.wait_still(pg, "document.body.innerHTML", 10, 300)
             jd, bg = pg.evaluate(ENT, 'Johnny Dyani'), pg.evaluate(ENT, 'Barry Guy')
             print('A)', jd, bg)
-            results.append(bool(jd) and jd['uncr'].startswith('Discogs marks this as uncredited: not named on the release. It is on Skip. Take it anyway?') and 'Take anyway' in jd['btns']
+            results.append(bool(jd) and jd['uncr'].startswith('Discogs marks this as uncredited: not named on the release. It is on Skip. Take anyway') and 'Leave it out' in jd['btns']
                            and 'Take all uncredited' in jd['btns'] and all(r[1] in ('', 'skip') for r in jd['rows'])
                            and bool(bg) and 'Take “double bass” anyway' in bg['btns'] and 'Take anyway' not in bg['btns']
                            and any(r[0] == 'producer' and r[1] == 'recording' for r in bg['rows']) and any(r[1] == 'skip' for r in bg['rows']))
@@ -6587,6 +6587,143 @@ def case_rcupdate3272():
         H.MB_EXTRA.clear()
         H.MB_EXTRA.update(extra0)
         H.ARTISTS.pop(3336, None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_entrytasks3288():
+    """Credits Importer 3.288.0 (collected item Z-ENTRYHEADLOOK, step 1; rule S753): what is open at an entry as a list of questions.
+    Discogs: "Producer" of No Link (not on MusicBrainz), "Producer [Uncredited]" of Un Cred, "English Translation" and "German
+    Translation" of Tr Two (two suggestions to confirm).
+    A) No Link: question 1 "Which artist is it?" (must), the field and "Search / Link" inside it. Un Cred: no question for the entry
+       (wholly on Skip), question 1 "Take “Producer”?" (must) – below it the reason alone ("… It is on Skip.", not "Take it anyway?"
+       a second time), "Take anyway" and "Leave it out". Tr Two: "Confirm all 2 as proposed" in its head.
+    B) The head drawn anew in its place with an entry linked: the question is gone, the field's box the same element; not linked
+       again: the question is back.
+    C) "Leave it out": the question is gone, the row stays on Skip, one must fewer in the footer, "Left out: …" in the log.
+    D) "Confirm all 2 as proposed": both suggestions confirmed (green), two may fewer, the button gone.
+    E) One suggestion opened again (↺): no button for one alone; both: the button is back. ⚙ Settings → Staging, "“Confirm all as
+       proposed” at an entry" off: no such button (kept: dci-entry-confirm = false); on again.
+    F) S753 off: no question list, no "Leave it out", no "Confirm all" (the head as until 3.287.0)."""
+    import copy
+    orig = H.discogs_release
+    main0 = H.MAIN
+    lts0, attrs0 = copy.deepcopy(H.LTS), copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    H.attr(1018, 'translator', 1018)
+    H.LTS[24]['attributes']['1018'] = {'min': 0, 'max': None}
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.ARTISTS[3411] = (H.uid('dddddddd', 3411), 'Tr Two')
+    H.ARTISTS[3412] = (H.uid('dddddddd', 3412), 'Un Cred')
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1).replace('  function sourceContext() {', '  window.__dci = { updateGroupHeader };\n  function sourceContext() {', 1)
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': 'Tr Two', 'anv': '', 'role': 'English Translation', 'tracks': '', 'id': 3411, 'join': ''},
+                             {'name': 'Tr Two', 'anv': '', 'role': 'German Translation', 'tracks': '', 'id': 3411, 'join': ''},
+                             {'name': 'Un Cred', 'anv': '', 'role': 'Producer [Uncredited]', 'tracks': '', 'id': 3412, 'join': ''},
+                             {'name': 'No Link', 'anv': '', 'role': 'Producer', 'tracks': '', 'id': 3413, 'join': ''}]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    FOOT = "[...document.querySelectorAll('[data-el=yell] .dci-yell-c')].map(c => [c.className.replace('dci-yell-c ', ''), c.querySelector('.dci-yell-n').textContent.trim()])"
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name)"
+    TASKS = """(name) => { const g = (%s)(name); return g ? [...g.querySelectorAll('.dci-task')].map(t => [t.dataset.task, t.className.replace('dci-task ', ''), t.querySelector('.dci-task-n').textContent,
+      t.querySelector('.dci-task-q').textContent.trim(), !!t.closest('.dci-ghead'), [...t.querySelectorAll('button')].map(b => b.dataset.act),
+      (t.querySelector('[data-el=uncr] > span') || { textContent: '' }).textContent.trim()]) : null; }""" % SEC
+    CONF = "(name) => { const b = (%s)(name).querySelector('[data-act=entry-confirm]'); return b ? b.textContent.trim() : null; }" % SEC
+    results = []
+
+    def page(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            H.ENTRIES_VIEW = 'legacy'
+            b, pg, errs = page(p)
+            t_nl, t_uc, t_tr = pg.evaluate(TASKS, 'No Link'), pg.evaluate(TASKS, 'Un Cred'), pg.evaluate(TASKS, 'Tr Two')
+            c_tr, c_nl, f0 = pg.evaluate(CONF, 'Tr Two'), pg.evaluate(CONF, 'No Link'), pg.evaluate(FOOT)
+            print('A)', t_nl, t_uc, t_tr, c_tr, c_nl, f0, errs)
+            results.append(len(t_nl) == 1 and t_nl[0][:5] == ['link', 'dci-task-must', '1', 'Which artist is it?', True] and 'artist-set' in t_nl[0][5]
+                           and len(t_uc) == 1 and t_uc[0][:5] == ['uncr', 'dci-task-must', '1', 'Take “Producer”?', False]
+                           and t_uc[0][5] == ['uncr-take', 'uncr-leave'] and t_uc[0][6].endswith('It is on Skip.')
+                           and t_tr == [] and c_tr == 'Confirm all 2 as proposed' and c_nl is None and not errs)
+            # B)
+            st = pg.evaluate("""(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'No Link'); const g = document.querySelector(`[data-group="${a.key}"]`);
+              const gm = g.querySelector('.dci-gmatch'); const was = [a.mbid, a.status, a.mbName];
+              Object.assign(a, { mbid: '11111111-2222-4333-8444-555555555555', status: 'manual', mbName: 'No Link' }); window.__dci.updateGroupHeader(a);
+              const one = [g.querySelectorAll('.dci-task').length, g.querySelector('.dci-gmatch') === gm, gm.parentElement.className.includes('dci-ghead')];
+              Object.assign(a, { mbid: was[0], status: was[1], mbName: was[2] }); window.__dci.updateGroupHeader(a);
+              return [one, g.querySelectorAll('.dci-task').length, g.querySelector('.dci-gmatch') === gm, g.querySelector('.dci-task-q').textContent.trim(), g.querySelector('.dci-task-n').textContent]; })()""")
+            print('B)', st)
+            results.append(st == [[0, True, True], 1, True, 'Which artist is it?', '1'])
+            # C)
+            pg.evaluate("(name) => (%s)(name).querySelector('[data-act=uncr-leave]').click()" % SEC, 'Un Cred')
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            t2, f1 = pg.evaluate(TASKS, 'Un Cred'), pg.evaluate(FOOT)
+            lv = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Un Cred').map(r => [r.level, !!r.uncrOff])")
+            lg = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(x => /Left out/.test(x)).map(x => x.replace(/^\\S+\\s+/, ''))")
+            print('C)', t2, f1, lv, lg)
+            results.append(t2 == [] and lv == [['skip', False]] and int(f1[0][1].split()[-1]) == int(f0[0][1].split()[-1]) - 1 and len(lg) == 1 and lg[0].endswith('Left out, kept on Skip: Un Cred'))
+            # D)
+            pg.evaluate("(name) => (%s)(name).querySelector('[data-act=entry-confirm]').click()" % SEC, 'Tr Two')
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            f2, c2 = pg.evaluate(FOOT), pg.evaluate(CONF, 'Tr Two')
+            okn = pg.evaluate("(name) => (%s)(name).querySelectorAll('.dci-yell-ok').length" % SEC, 'Tr Two')
+            lg2 = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(x => /confirmed as proposed/.test(x)).length")
+            print('D)', f2, c2, okn, lg2)
+            can = lambda f: int(dict(f).get('dci-yell-c-can', '● 0').split()[-1])  # noqa: E731
+            results.append(can(f2) == can(f1) - 2 and c2 is None and okn == 2 and lg2 == 1)
+            # E)
+            # (one suggestion opened again by itself: no button for one alone; both: the button is back)
+            pg.evaluate("(name) => (%s)(name).querySelector('.dci-yell-ctl [data-act=yell-undo]').click()" % SEC, 'Tr Two')
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            c3a = pg.evaluate(CONF, 'Tr Two')
+            pg.evaluate("(name) => (%s)(name).querySelector('.dci-yell-ctl [data-act=yell-undo]').click()" % SEC, 'Tr Two')
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            c3 = pg.evaluate(CONF, 'Tr Two')
+            H.open_settings(pg, 'staging')
+            pg.uncheck('[data-f=entry-confirm]')
+            H.settle(pg, 300)
+            c4, kept = pg.evaluate(CONF, 'Tr Two'), pg.evaluate("localStorage.getItem('dci-entry-confirm')")
+            pg.check('[data-f=entry-confirm]')
+            H.settle(pg, 300)
+            c5, kept2 = pg.evaluate(CONF, 'Tr Two'), pg.evaluate("localStorage.getItem('dci-entry-confirm')")
+            print('E)', c3a, c3, c4, kept, c5, kept2, errs)
+            results.append(c3a is None and c3 == 'Confirm all 2 as proposed' and c4 is None and kept == 'false' and c5 == c3 and kept2 is None and not errs)
+            b.close()
+            # F)
+            b, pg, errs = page(p, off=['S753'])
+            off = [pg.evaluate("document.querySelectorAll('#dci-overlay .dci-task, #dci-overlay [data-act=uncr-leave], #dci-overlay [data-act=entry-confirm]').length"),
+                   pg.evaluate("(name) => !!(%s)(name).querySelector('.dci-ghead > .dci-gmatch [data-act=artist-set]')" % SEC, 'No Link'),
+                   pg.evaluate("(name) => ((%s)(name).querySelector('[data-el=uncr] > span') || { textContent: '' }).textContent.trim().slice(-15)" % SEC, 'Un Cred')]
+            print('F)', off, errs)
+            results.append(off == [0, True, 'Take it anyway?'] and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        for k, v in linked0.items():
+            H.LINKED[k] = v
+        H.ARTISTS.pop(3411, None)
+        H.ARTISTS.pop(3412, None)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
