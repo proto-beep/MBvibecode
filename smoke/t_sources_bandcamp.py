@@ -3713,6 +3713,8 @@ def case_edition3252():
 
     def act_a(pg):
         out = {'note': pg.evaluate(NOTE), 'yell': pg.evaluate("(window.__S.yellList || []).filter(x => x.kind === 'edition').map(x => x.cls)"), 'ed': pg.evaluate(ED), 'tip': tip(pg)}
+        # (3.289.0, S754) the question of an edition is a question of the entry's list (may)
+        out['task'] = pg.evaluate("[...document.querySelectorAll('[data-el=edition]')].map(x => { const t = x.closest('.dci-task-box'); return t ? t.dataset.task + ' ' + t.className : ''; })")
         pg.locator('[data-el=edition] [data-act=edition-yes]').first.click()
         H.wait_still(pg, "document.body.innerHTML", 10, 200)
         out['yes'] = pg.evaluate(ED)
@@ -3751,7 +3753,7 @@ def case_edition3252():
             x = a['act']
             print('A)', x['note'], x['yell'], x['ed'], x['yes'], x['note2'], x['log'], x['again'])
             print('   tip:', x['tip'][:900])
-            results.append(not _rows(a, 'Meg Adamson') and len(x['note']) == 1 and 'Is this release (12" Vinyl) that edition?' in x['note'][0] and x['yell'] == ['can']
+            results.append(not _rows(a, 'Meg Adamson') and len(x['note']) == 1 and 'Is this release (12" Vinyl) that edition?' in x['note'][0] and x['yell'] == ['can'] and x['task'] == ['edition dci-task dci-task-can dci-task-box']
                            and x['ed'] == [['skip', 'second edition pressing', '']] and 'a0000004242_2.jpg' in x['tip'] and '0000000111_9.jpg' in x['tip'] and '0000000222_9.jpg' in x['tip']
                            and '0000000333_9.jpg' not in x['tip'] and '0000000444_9.jpg' not in x['tip'] and '7001-250.jpg' in x['tip']
                            and x['yes'] == [['release', '', 'yes']] and 'This release has the artwork' in x['note2'][0] and len(x['log']) == 1
@@ -3859,12 +3861,14 @@ def case_reldist3271():
     def act(pg):
         g0, ign0 = pg.evaluate(GROUPS), pg.evaluate(IGN)
         fnl = pg.evaluate("[...document.querySelectorAll('[data-el=fnlineup]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())")
+        # (3.289.0, S754) a question of the entry's list (may)
+        fnl_task = pg.evaluate("[...document.querySelectorAll('[data-el=fnlineup]')].map(x => { const t = x.closest('.dci-task-box'); return t ? t.dataset.task + ' ' + t.className : ''; })")
         pg.evaluate("document.querySelector('[data-el=ign-take]').click()")
         H.settle(pg, 600)
         g1, ign1 = pg.evaluate(GROUPS), pg.evaluate(IGN)
         pg.click('[data-el=fnlineup] [data-act=fnl-join]')
         H.settle(pg, 800)
-        return {'g0': g0, 'ign0': ign0, 'fnl': fnl, 'g1': g1, 'ign1': ign1, 'g2': pg.evaluate(GROUPS)}
+        return {'g0': g0, 'ign0': ign0, 'fnl': fnl, 'fnl_task': fnl_task, 'g1': g1, 'ign1': ign1, 'g2': pg.evaluate(GROUPS)}
     try:
         with sync_playwright() as p:
             o = bc3222(p, ALBUM, CREDITS, packages=PKG, titles=TITLES, act=act)
@@ -3876,7 +3880,7 @@ def case_reldist3271():
                            and a['g0'].get('RR GEMS Records') == [['Distributed By', 'skip', '', '', 'Vinyl LP']]
                            and len(a['ign0']) == 1 and a['ign0'][0].startswith(LINE) and a['ign0'][0].endswith('＋ To the dashboard')
                            and mu.get('Bowed Bass', [''] * 4)[2:4] == ['double bass', 'bowed bass'] and mu.get('Tibetian Bells', [''] * 4)[2:4] == ['bell', 'Tibetan bells']
-                           and a['fnl'] == ['“Muriel” (under “Drone Orchestra”): the same person as Muriel Grossmann in this lineup? Join with Muriel Grossmann No']
+                           and a['fnl'] == ['“Muriel” (under “Drone Orchestra”): the same person as Muriel Grossmann in this lineup? Join with Muriel Grossmann No'] and a['fnl_task'] == ['fnl dci-task dci-task-can dci-task-box']
                            and a['g1'].get('RR GEMS Records', [['', '']])[0][1] == 'release' and len(a['ign1']) == 1 and a['ign1'][0].endswith('✓ in the dashboard')
                            and 'Muriel' not in a['g2'] and len(a['g2'].get('Muriel Grossmann', [])) == 6 and not o['errs'])
             b = bc3222(p, ALBUM, CREDITS, packages=PKG, titles=TITLES, media_format='12" Vinyl', act=lambda pg: {'g': pg.evaluate(GROUPS), 'ign': pg.evaluate(IGN)})

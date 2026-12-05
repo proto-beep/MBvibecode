@@ -1217,6 +1217,8 @@ def case_ocrwindow():
         pg.mouse.move(r0[0] + r0[2] - 303, r0[1] + r0[3] - 253, steps=6)
         pg.mouse.up()
         H.settle(pg, 700)
+        # ((3.289.0) the new size is stored a moment after the page is still – on a slow machine about every third run read the old one)
+        H.wait_for(pg, "((JSON.parse(localStorage.getItem('dci-geom:ocr') || 'null') || {}).w || 9999) < 1300", 5)
         r1 = pg.evaluate(FOOT)[2]
         v1 = pg.evaluate(VIEW)
         g1 = pg.evaluate("JSON.parse(localStorage.getItem('dci-geom:ocr') || 'null')")

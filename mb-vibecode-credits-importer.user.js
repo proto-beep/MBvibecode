@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.288.0
+// @version      3.289.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.288.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.288.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.289.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.289.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.288.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.289.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -799,6 +799,9 @@
       "match.noLink": "No {kind} in MusicBrainz has this {src} link.",
       "match.noId": "no Discogs ID",
       "match.byName": "Not assigned to a MusicBrainz entry yet. Pick a suggestion, or search by name, address or MBID.",
+      "match.quiet": "All its rows are on Skip – no MusicBrainz entry needed.",
+      "match.quietOpen": "Assign anyway",
+      "match.quietOpenTitle": "Show the field and the buttons to assign a MusicBrainz entry",
       "bcPage.notOwn": "The Bandcamp page of this album belongs to {page} – not {name}'s own page; {name} is searched by name (MusicBrainz entries of this name are only suggested).",
       "bcPage.mbLabel": "in MusicBrainz: label",
       "bcPage.ofRelease": "– a label of this release ✓",
@@ -6894,6 +6897,7 @@
     { id: 'S751', where: 'lineShapes (labelShapes)', note: 'Texts (3.287.0; collected item F-BILINGUAL): labels of credits in a way the reader knows – "Beats Arrangement (Track 6): X": the tracks of the label are those of the name; "Arrangement: X (except Track 7, arranged by Y & Z)": X on the other tracks, Y and Z on that one; "Recording Studios: A, B, C", "Mixing & Mastering Studio: A", "Vocal Recording Studio: A": recorded, mixed, mastered at, each place; "Vocal Recording Engineer: X": the vocals recorded by X; a label that ends in a role the reader knows while the whole is none ("Booklet Photography", "Cover & Inner Page Illustration", "English Lyrics Translation", "Vocal Harmony Arrangement", "Beats Arrangement"): that role. Switched off: as before' },
     { id: 'S752', where: 'looksLikeName (studioNumber)', note: 'Texts (3.287.0; collected item F-BILINGUAL): a studio with a number in its name – "Recorded at 112F Recording Studio", "Studio 301" – is a name (three digits or more were none until 3.286.0); not with a year or a number of five digits. Switched off: as before' },
     { id: 'S753', where: 'entryTasks, taskOpenHtml, entryConfirmable, entryConfirmHtml, uncrLeave, uncr-leave, entry-confirm', note: 'Entries (3.288.0; collected item Z-ENTRYHEADLOOK, step 1): what is open at an entry as a list of questions with their answers below them – "Which label is it?" for an entry not assigned to MusicBrainz (the field, "Search / Link", the links and "Create …" as before), "Take “distributed by”?" for rows held on Skip, with "Take anyway" and – new – "Leave it out" (the question is answered, the rows stay on Skip). Numbered; a question that must be answered has an orange number, one that may be confirmed a yellow one (the colours of the counters in the footer). With two suggestions or more that can be confirmed, the head of the entry offers "Confirm all n as proposed" (to be switched off in ⚙ Settings → Staging). The other questions of an entry follow in later versions. Switched off: the head as until 3.287.0' },
+    { id: 'S754', where: 'taskBoxHtml, boxOpen, matchQuiet, skipOnPurpose, matchLook, matchHtml, match-open, groupHtml, editionHtml', note: 'Entries (3.289.0; collected item Z-ENTRYHEADLOOK, step 2): the boxes of an entry that ask something are questions of its list – numbered, the box\'s own question the head, the answers as before: the artwork of an edition and a composer a title names (one question per row), a remixer of a title, a first name that may be a person of the lineup, a supplement that differs from MusicBrainz (must), a relationship MusicBrainz writes otherwise. An answered box stays a plain line. An entry whose rows are all on Skip on purpose – held by the script (uncredited, named only by an edition, a person\'s company), left out or set to Skip by hand – needs no MusicBrainz entry: instead of the red text, the field and the buttons one quiet line "All its rows are on Skip – no MusicBrainz entry needed." with "Assign anyway"; a row taken, the question "Which … is it?" comes. The numbers follow the order of the page. Switched off: the boxes and the head as in 3.288.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -29540,7 +29544,16 @@
     renderYell(items);
     stageMustMark(items); // [Z-MUSTGATE] (3.252.0, S653)
     // [Z-ENTRYHEADLOOK] (3.288.0, S753) "Confirm all n as proposed" at the entries: as many as are open now
-    if (ruleOn('S753')) ov.querySelectorAll('section.dci-group[data-group]').forEach((sec) => { const a = S.artists.get(sec.dataset.group); if (a) entryConfirmSync(sec, a, items); });
+    if (ruleOn('S753')) {
+      ov.querySelectorAll('section.dci-group[data-group]').forEach((sec) => {
+        const a = S.artists.get(sec.dataset.group);
+        if (!a) return;
+        // (3.289.0, S754) a row taken or set to Skip by hand: the head follows (the question, the quiet line)
+        const gm = sec.querySelector(`[data-match="${a.key}"]`);
+        if (gm && gm.dataset.look && gm.dataset.look !== matchLook(a) && !(document.activeElement && gm.contains(document.activeElement))) updateGroupHeader(a);
+        else entryConfirmSync(sec, a, items);
+      });
+    }
     // ((review) all places found first, then written: one layout, not one per item)
     const ix = yellIndex();
     const found = items.map((it) => {
@@ -37815,7 +37828,7 @@
   const uncrPending = (r) => !!r.uncrOff && r.level === 'skip';
   /** [Z-ENTRYHEADLOOK] (3.288.0, S753) Rows held on Skip left there: no question any more (the row can still be taken by its level). */
   function uncrLeave(rows, quiet = false) {
-    rows.forEach((r) => { r.uncrOff = false; });
+    rows.forEach((r) => { r.uncrOff = false; r.leftOut = true; });
     if (rows.length && !quiet) log('info', 'uncrLeft', { list: uniq(rows.map((r) => (S.artists.get(r.artistKey) || {}).name).filter(Boolean)).join(', ') });
   }
   /**
@@ -41970,6 +41983,11 @@
   function matchHtml(a) {
     // [3.15.3] the suggestions as a block of their own below the head line (the red mark, the field, the buttons):
     // side by side first, in more lines when there are many
+    // [Z-ENTRYHEADLOOK] (3.289.0, S754) all rows on Skip: a quiet line
+    if (matchQuiet(a)) {
+      return `<span class="dci-sub dci-match-quiet" data-el="match-quiet">${esc(tr('match.quiet'))}</span>
+        <button type="button" class="dci-textbtn" data-act="match-open" title="${esc(tr('match.quietOpenTitle'))}">${esc(tr('match.quietOpen'))}</button>`;
+    }
     return matchHtmlInner(a) + suggestStackHtml(a);
   }
 
@@ -44371,9 +44389,36 @@
     const name = (r) => (r.primaryText || String(r.raw || '').replace(/\s*\[[^\]]*\]/g, '').trim() || rowTypeName(r));
     const roles = kind === 'uncr' ? uniq(t.rows.map(name)) : [];
     const q = kind === 'link' ? tr('task.linkQ', { kind: kindWord(a) }) : roles.length === 1 ? tr('task.takeQ.one', { role: roles[0] }) : tr('task.takeQ.other', { n: roles.length, list: roles.join(', ') });
-    return `<div class="dci-task dci-task-${t.must ? 'must' : 'can'}" data-task="${kind}"><span class="dci-task-n" aria-hidden="true">${k + 1}</span><div class="dci-task-b"><div class="dci-task-q"><strong>${esc(q)}</strong></div>`;
+    return `<div class="dci-task dci-task-${t.must ? 'must' : 'can'}" data-task="${kind}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b"><div class="dci-task-q"><strong>${esc(q)}</strong></div>`;
   }
   const taskCloseHtml = (a, kind) => (entryTasks(a).some((t) => t.kind === kind) ? '</div></div>' : '');
+  /**
+   * [Z-ENTRYHEADLOOK] (3.289.0, S754; step 2) A box of the entry that asks something as a question of its list: its number before it, the
+   * box's own question its head, the answers as before (an edition's artwork, a composer a title names, a remixer of a title, a first name
+   * of the lineup, a supplement that differs, a relationship MusicBrainz writes otherwise). A box that is answered stays a plain line.
+   */
+  function taskBoxHtml(kind, must, html) {
+    if (!html || !ruleOn('S753') || !ruleOn('S754')) return html;
+    return `<div class="dci-task dci-task-${must ? 'must' : 'can'} dci-task-box" data-task="${kind}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b">${html}</div></div>`;
+  }
+  /** (S754) The boxes of an entry that are open questions now (as `yellItems` counts them). */
+  const boxOpen = {
+    rmx: (a) => S.rows.some((r) => r.artistKey === a.key && rmxAsk(r)) || remixOfFor(a).some((x) => !x.taken),
+    dsup: (a) => S.rows.some((r) => r.artistKey === a.key && r.dsupHold && r.level === 'skip' && ['conflict', 'update'].includes(r.dsupHold.kind) && !dsupSameOf(r)),
+    rc: (a) => [...(S.rcOffers || new Map()).values()].some((o) => o.artistKey === a.key && !(S.rcTaken && S.rcTaken.has(o.key))),
+  };
+  /**
+   * [Z-ENTRYHEADLOOK] (3.289.0, S754) An entry whose rows are all on Skip on purpose needs no MusicBrainz entry: one quiet line instead of
+   * the red text, the field and the buttons; "Assign anyway" brings them. A row taken: the question "Which … is it?".
+   */
+  const matchQuiet = (a) => ruleOn('S753') && ruleOn('S754') && !a.mbid && !a.editing && !a.matchOpen && !a.error && !['pending', 'ambiguous', 'linked', 'manual', 'created'].includes(a.status)
+    && (() => { const rows = S.rows.filter((r) => r.artistKey === a.key); return rows.length > 0 && rows.every(skipOnPurpose); })();
+  // ((review, found by the full run) on Skip on purpose: held by the script (uncredited, an edition's text, a person's company), left out or
+  // set to Skip by hand – not a row that waits on Skip for its entry (the series of a release not chosen yet; a remixer of a title, whose
+  // row is taken when the entry is linked))
+  const skipOnPurpose = (r) => r.level === 'skip' && (uncrPending(r) || !!r.leftOut || !!r.skipByHand);
+  /** (S754) How the head of an entry is drawn now: "task" (the question), "quiet" (all on Skip) or "plain". */
+  const matchLook = (a) => (matchQuiet(a) ? 'quiet' : entryTasks(a).some((t) => t.kind === 'link') ? 'task' : 'plain');
   /**
    * [Z-ENTRYHEADLOOK] (3.288.0, S753) The head of an entry drawn anew in its place (a search answered, an entry linked or opened again): the
    * question "Which … is it?" comes and goes with it – the field itself stays the element it was (a name being typed keeps the focus) – and
@@ -44399,7 +44444,6 @@
         if (act && gm.contains(act) && document.activeElement !== act) act.focus();
       }
     }
-    [...section.querySelectorAll('.dci-task > .dci-task-n')].forEach((n, i) => { n.textContent = String(i + 1); });
     entryConfirmSync(section, a);
   }
   /** [Z-ENTRYHEADLOOK] (3.288.0, S753) "Confirm all n as proposed" follows what is open (a suggestion confirmed or opened again by itself). */
@@ -44767,19 +44811,19 @@
       <section class="dci-group dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${hidden}${groupFolded(a.key) ? ' dci-gcompact' : ''}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${entrySkipped(a) ? ' dci-gskipped' : ''}" data-group="${a.key}">
         <div class="dci-ghead${ruleOn('S559') ? ' dci-ghead-top' : ''}">
           ${S.view === 'full' && !a.company ? groupFoldHtml(a) : ''}<div class="dci-gname">${mxOn(a) && rows.length && (S.view === 'compact' || S.emWide.has(a.key)) ? emWideHtml(a) : S.view === 'compact' && rows.length ? openAllHtml(a, rows) : ''}${ruleOn('S409') && rows.length ? `<span class="dci-entry-grip" data-drag="entry" data-id="${esc(a.key)}" draggable="true" role="img" title="${esc(tr('merge.gripTitle'))}" aria-label="${esc(tr('merge.gripTitle'))}"></span>` : ''}${kindTagHtml(a)}${entryNameHtml(a)}${a.latin && ruleOn('S750') ? ` <span class="dci-sub dci-latin" data-el="latin" title="${esc(tr('latin.title', { name: a.name, latin: a.latin }))}">${esc(a.latin)}</span>` : ''}${ruleOn('S201') ? entryOriginsHtml(a) : ''}${improvMarkHtml(S.rows.filter((r) => r.artistKey === a.key && r.level === 'work'))}${a.area ? ` <span class="dci-sub">(${esc(a.area)})</span>` : ''}${renamedHtml(a)} ${sourceLink} ${creditChipHtml(a)}${membersNoteHtml(a)}${siteNoteHtml(a)}${memberOfHtml(a)}</div>
-          ${taskOpenHtml(a, 'link')}<div class="dci-gmatch" data-match="${a.key}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}</div>${taskCloseHtml(a, 'link')}
+          ${taskOpenHtml(a, 'link')}<div class="dci-gmatch" data-match="${a.key}" data-look="${matchLook(a)}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}</div>${taskCloseHtml(a, 'link')}
           ${worksLink}<div class="dci-ghead-r">${compact ? emBySegHtml(a) : ''}${joinUndoHtml(a)}${entryConfirmHtml(a)}${entrySkipHtml(a, allRows)}</div>
         </div>
         ${a.pageOf ? pageOfHtml(a) : ''}
         ${a.artl ? artlNoteHtml(a) : ''}
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
-        ${ruleOn('S709') && a.fnLineup ? fnLineupHtml(a) : ''}
+        ${ruleOn('S709') && a.fnLineup ? taskBoxHtml('fnl', false, fnLineupHtml(a)) : ''}
         ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? `${taskOpenHtml(a, 'uncr')}${uncrHtml(a)}${taskCloseHtml(a, 'uncr')}` : ''}
         ${S.rows.some((r) => r.artistKey === a.key && r.edAsk) ? editionHtml(a) : ''}
-        ${ruleOn('S200') ? rmxHtml(a) : ''}
+        ${ruleOn('S200') ? (boxOpen.rmx(a) ? taskBoxHtml('rmx', false, rmxHtml(a)) : rmxHtml(a)) : ''}
         ${a.company || a.other ? '' : instsBarHtml(a)}
-        ${a.other ? '' : dsupBoxHtml(a)}
-        ${ruleOn('S713') ? rcHtml(a) : ''}
+        ${a.other ? '' : boxOpen.dsup(a) ? taskBoxHtml('dsup', true, dsupBoxHtml(a)) : dsupBoxHtml(a)}
+        ${ruleOn('S713') ? (boxOpen.rc(a) ? taskBoxHtml('rc', false, rcHtml(a)) : rcHtml(a)) : ''}
         ${isPlaceEntry(a) ? festPlaceHtml(a) : ''}
         ${a.aka && a.akaOk && !a.company && !a.mbid && (ruleOn('S127') || ruleOn('S386')) ? `<p class="dci-sub dci-aka-note" data-el="aka-note">${esc(tr(a.latin && a.aka === a.latin ? 'latin.note' : CJK_RE.test(a.aka) ? 'aka.noteCjk' : 'aka.note', { name: a.rawName || a.name, aka: a.aka }))}</p>` : ''}
         ${a.affil && !a.company && ruleOn('S262') ? `<p class="dci-sub dci-affil-note" data-el="affil-note">${esc(tr('affil.note', { name: a.rawName || a.name, org: a.affil }))}</p>` : ''}
@@ -50226,6 +50270,7 @@
     section.querySelectorAll('.dci-etc-wait').forEach((x) => x.remove());
     if (tag) tag.outerHTML = kindTagHtml(a);
     section.querySelector(`[data-match="${a.key}"]`).innerHTML = `${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}`;
+    section.querySelector(`[data-match="${a.key}"]`).dataset.look = matchLook(a); // (3.289.0, S754)
     taskSync(section, a); // [Z-ENTRYHEADLOOK] (3.288.0, S753)
     const spell = section.querySelector(`[data-spell="${a.key}"]`);
     if (spell) spell.innerHTML = spellHtml(a);
@@ -55508,19 +55553,19 @@
           return `<div class="dci-note dci-uncr dci-edition dci-edition-done" data-el="edition" data-row="${r.id}"><span>${esc(tr(r.edAnswer === 'yes' ? 'titleBy.tookYes' : 'titleBy.tookNo', { name: nm, titles: ed }))}</span>
             <button type="button" class="dci-textbtn" data-act="edition-again" data-row="${r.id}">${esc(tr('edition.again'))}</button></div>`;
         }
-        return `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}"><span>${esc(tr('titleBy.ask', { name: nm, titles: ed }))}</span>
+        return taskBoxHtml('titleby', false, `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}"><span>${esc(tr('titleBy.ask', { name: nm, titles: ed }))}</span>
           <button type="button" class="dci-small" data-act="edition-yes" data-row="${r.id}" title="${esc(tr('titleBy.yesTitle', { name: nm }))}">${esc(tr('titleBy.yes'))}</button>
           <button type="button" class="dci-small" data-act="edition-no" data-row="${r.id}" title="${esc(tr('titleBy.noTitle'))}">${esc(tr('edition.no'))}</button>
-          <span class="dci-sub">${esc(tr('edition.unanswered'))}</span></div>`;
+          <span class="dci-sub">${esc(tr('edition.unanswered'))}</span></div>`);
       }
       if (r.edAnswer) {
         return `<div class="dci-note dci-uncr dci-edition dci-edition-done" data-el="edition" data-row="${r.id}"><span>${esc(tr(r.edAnswer === 'yes' ? 'edition.tookYes' : 'edition.tookNo', { edition: ed }))}</span> ${tip(r)}
           <button type="button" class="dci-textbtn" data-act="edition-again" data-row="${r.id}">${esc(tr('edition.again'))}</button></div>`;
       }
-      return `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}"><span title="${esc(r.edAsk.line)}">${esc(tr(digital ? 'edition.askDigital' : 'edition.ask', { edition: ed, format: fmt || tr('edition.thisFormat') }))}</span> ${tip(r)}
+      return taskBoxHtml('edition', false, `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}"><span title="${esc(r.edAsk.line)}">${esc(tr(digital ? 'edition.askDigital' : 'edition.ask', { edition: ed, format: fmt || tr('edition.thisFormat') }))}</span> ${tip(r)}
         <button type="button" class="dci-small" data-act="edition-yes" data-row="${r.id}" title="${esc(tr('edition.yesTitle', { edition: ed }))}">${esc(tr('edition.yes'))}</button>
         <button type="button" class="dci-small" data-act="edition-no" data-row="${r.id}" title="${esc(tr('edition.noTitle'))}">${esc(tr('edition.no'))}</button>
-        <span class="dci-sub">${esc(tr('edition.unanswered'))}</span></div>`;
+        <span class="dci-sub">${esc(tr('edition.unanswered'))}</span></div>`);
     }).join('');
   }
   /**
@@ -65632,6 +65677,16 @@
         }
         break;
       }
+      // [Z-ENTRYHEADLOOK] (3.289.0, S754) "Assign anyway" at an entry all on Skip: the field and its buttons
+      case 'match-open': {
+        const a = artistOf(btn);
+        if (!a) break;
+        a.matchOpen = true;
+        updateGroupHeader(a);
+        const inp = S.overlay.querySelector(`[data-match="${a.key}"] [data-f=artist-input]`);
+        if (inp) inp.focus();
+        break;
+      }
       // [Z-ENTRYHEADLOOK] (3.288.0, S753) "Leave it out": the rows stay on Skip, the question is answered
       case 'uncr-leave': {
         const ids = new Set(String(btn.dataset.rows || '').split(','));
@@ -65815,6 +65870,7 @@
           // [3.17.1] a level chosen for a credit switched off on Bandcamp switches it on again
           if (row.srcOff && btn.dataset.level !== 'skip') creditOn(row);
           setLevel(row, btn.dataset.level);
+          row.skipByHand = row.level === 'skip'; // ([Z-ENTRYHEADLOOK] 3.289.0, S754) on Skip by hand
         }
         break;
       // [3.29.2] the level in the compact line: the next one (item 81); the focus stays on it
@@ -65828,6 +65884,7 @@
           const next = nextLevel(row);
           if (row.srcOff && next !== 'skip') creditOn(row);
           setLevel(row, next);
+          row.skipByHand = row.level === 'skip'; // ([Z-ENTRYHEADLOOK] 3.289.0, S754)
           const b = S.overlay.querySelector(`tr[data-row="${row.id}"] [data-act="level-next"]`);
           if (b) b.focus({ preventScroll: true });
         }
@@ -78433,6 +78490,14 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       /* [Z-ENTRYHEADLOOK] (3.288.0, S753) the questions of an entry as a list: a number, the question, its answers below */
       .dci-task { display: flex; align-items: flex-start; gap: calc(var(--u, 1px) * 10); flex: 1 1 100%; min-width: 0; padding: calc(var(--u, 1px) * 8) 0 calc(var(--u, 1px) * 2); border-top: 1px solid var(--line); }
       .dci-ghead > .dci-task { order: 9; margin-top: calc(var(--u, 1px) * 4); }
+      /* (3.289.0) numbered in the order of the page; a box of the entry as a question: flat, its own question the head */
+      .dci-group { counter-reset: dci-task; }
+      .dci-task { counter-increment: dci-task; }
+      .dci-task-n::before { content: counter(dci-task); }
+      .dci-task-box > .dci-task-b > .dci-note { background: none; border: 0; padding: 0; margin: 0; color: inherit; }
+      .dci-task-box > .dci-task-b > .dci-note > span:first-child, .dci-task-box .dci-rmx > div > span:first-child, .dci-task-box .dci-dsup-ask > span:first-child, .dci-task-box [data-dsup=update] > span:first-child { font-weight: 600; }
+      .dci-task-box > .dci-task-b > [data-el=dsup] { background: none; border: 0; padding: 0; margin: 0; }
+      .dci-match-quiet { margin-right: calc(var(--u, 1px) * 6); }
       .dci-task-n { flex: none; width: calc(var(--u, 1px) * 22); height: calc(var(--u, 1px) * 22); border-radius: 50%; font-size: calc(var(--u, 1px) * 12); font-weight: 700; display: inline-flex; align-items: center; justify-content: center; border: 1px solid var(--sugg-line); background: var(--sugg-bg); color: var(--sugg-ink); }
       .dci-task-must > .dci-task-n { border-color: #eb743b; background: #fde9df; color: #8a3410; }
       .dci-task-b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 6); }
