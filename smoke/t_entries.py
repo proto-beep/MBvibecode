@@ -6948,4 +6948,120 @@ def case_rowtasks3290():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_rowsugg3291():
+    """Credits Importer 3.291.0 (collected item Z-ENTRYHEADLOOK, step 4; rule S756): the ✓ / ✕ suggestions of the rows and the suggestion
+    of the instruments are questions of the entry's list. Discogs: "English Translation" (Tr Eng: taken as liner notes, a suggestion),
+    "Guitar [Gretsch Duo Jet]" (Les Guy: "Duo Jet" written small in the role credit), "Soprano Saxophone, Flute" (Sax Two: two instruments
+    without tracks).
+    A) Compact lines with chips: Tr Eng's list has the question of the translation (may) with ✓ / ✕ in it; Les Guy's the words written
+       small with ✓ / ✕ beside them; Sax Two's box "2 instruments, no tracks given …" is a question (may) with its two answers. "Confirm
+       all" is not offered for one suggestion alone.
+    B) ✓ at Tr Eng's question: it leaves the list, one may fewer in the footer; "keep “Duo Jet”" in Les Guy's list: the role credit
+       is "Gretsch Duo Jet", the question leaves the list.
+    C) "Keep them on the tracks" at Sax Two: the question is gone.
+    D) Rows (full view, no matrix): no list – the translation and the words written small are numbered at their rows (may).
+    E) S756 off (compact lines with chips): none of the three in a list, no number; the question of "Bass" (S755) stays listed."""
+    import copy
+    orig = H.discogs_release
+    main0 = H.MAIN
+    lts0, attrs0 = copy.deepcopy(H.LTS), copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    for i, n in ((9131, 'soprano saxophone'), (9142, 'flute')):
+        H.attr(i, n, 14, 14)
+    H.attr(1018, 'translator', 1018)
+    H.LTS[24]['attributes']['1018'] = {'min': 0, 'max': None}
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    CR = [('Tr Eng', 'English Translation', 3392), ('Les Guy', 'Guitar [Gretsch Duo Jet]', 3396), ('Sax Two', 'Soprano Saxophone, Flute', 3394), ('Bass Guy', 'Bass', 3393)]
+    for n, _r, i in CR:
+        H.ARTISTS[i] = (H.uid('dddddddd', i), n)
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': n, 'anv': '', 'role': r, 'tracks': '', 'id': i, 'join': ''} for n, r, i in CR]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name)"
+    LIST = """(name) => { const g = (%s)(name); if (!g) return null; return [...g.querySelectorAll('.dci-task')].map(t => [t.dataset.task, t.className.replace('dci-task ', ''), !!t.closest('[data-el=tasks]'),
+      t.querySelector('.dci-task-b').textContent.replace(/\\s+/g, ' ').trim().slice(0, 70), [...t.querySelectorAll('button')].map(b => b.dataset.act)]); }""" % SEC
+    FOOT = "[...document.querySelectorAll('[data-el=yell] .dci-yell-c')].map(c => [c.className.replace('dci-yell-c ', ''), c.querySelector('.dci-yell-n').textContent.trim()])"
+    CONF = "[...document.querySelectorAll('#dci-overlay [data-act=entry-confirm]')].length"
+    num = lambda f, k: int(dict(f).get(k, '● 0').split()[-1])  # noqa: E731
+    results = []
+
+    def page(p, view, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False, view=view)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            H.ENTRIES_VIEW = 'matrix'
+            b, pg, errs = page(p, 'compact')
+            te, lg, sx, f0, cf = pg.evaluate(LIST, 'Tr Eng'), pg.evaluate(LIST, 'Les Guy'), pg.evaluate(LIST, 'Sax Two'), pg.evaluate(FOOT), pg.evaluate(CONF)
+            print('A)', te, '\n  ', lg, '\n  ', sx, f0, cf, errs)
+            results.append(len(te) == 1 and te[0][:3] == ['p', 'dci-task-can dci-task-row', True] and 'yell-ok' in te[0][4] and 'yell-no' in te[0][4]
+                           and len(lg) == 1 and lg[0][:3] == ['case', 'dci-task-can dci-task-row', True] and 'Duo Jet' in lg[0][3] and 'case-keep' in lg[0][4] and 'yell-ok' in lg[0][4]
+                           and len(sx) == 1 and sx[0][:3] == ['insts', 'dci-task-can dci-task-box', False] and '2 instruments, no tracks given' in sx[0][3] and sx[0][4] == ['insts-set', 'insts-no']
+                           and cf == 0 and not errs)
+            # B)
+            pg.evaluate("(name) => (%s)(name).querySelector('[data-el=tasks] [data-act=yell-ok]').click()" % SEC, 'Tr Eng')
+            H.wait_for(pg, "!((%s)('Tr Eng').querySelector('[data-el=tasks]'))" % SEC, 10)
+            f1 = pg.evaluate(FOOT)
+            pg.evaluate("(name) => (%s)(name).querySelector('[data-el=tasks] [data-act=case-keep]').click()" % SEC, 'Les Guy')
+            H.wait_for(pg, "!((%s)('Les Guy').querySelector('[data-el=tasks]'))" % SEC, 10)
+            rc = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Les Guy').map(r => r.roleCredit)")
+            print('B)', f1, rc, errs)
+            results.append(num(f1, 'dci-yell-c-can') == num(f0, 'dci-yell-c-can') - 1 and rc == ['Gretsch Duo Jet'] and not errs)
+            # C)
+            pg.evaluate("(name) => (%s)(name).querySelector('[data-act=insts-no]').click()" % SEC, 'Sax Two')
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            c1 = pg.evaluate(LIST, 'Sax Two')
+            print('C)', c1, errs)
+            results.append(c1 == [] and not errs)
+            b.close()
+            # D)
+            H.ENTRIES_VIEW = 'legacy'
+            b, pg, errs = page(p, 'full')
+            d = pg.evaluate("""[!!document.querySelector('#dci-overlay [data-el=tasks]'),
+              [...document.querySelectorAll('#dci-overlay tr.dci-row .dci-taskq')].map(x => [x.className.replace(/dci-(sub|bass-ask|yell-\\w+)\\s*/g, '').trim(), getComputedStyle(x, '::before').content])]""")
+            print('D)', d, errs)
+            results.append(d[0] is False and sorted(x[0] for x in d[1]) == ['dci-case-note dci-taskq dci-taskq-can', 'dci-taskq dci-taskq-can', 'dci-type-ask dci-type-preset dci-taskq dci-taskq-can']
+                           and all('counter(dci-task)' in x[1] for x in d[1]) and not errs)
+            b.close()
+            # E)
+            H.ENTRIES_VIEW = 'matrix'
+            b, pg, errs = page(p, 'compact', off=['S756'])
+            e = [pg.evaluate(LIST, n) for n in ('Tr Eng', 'Les Guy', 'Sax Two', 'Bass Guy')]
+            print('E)', e, errs)
+            results.append(e[0] == [] and e[1] == [] and e[2] == [] and [t[0] for t in e[3]] == ['i'] and not errs)
+            b.close()
+    finally:
+        H.ENTRIES_VIEW = 'legacy'
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        for k, v in linked0.items():
+            H.LINKED[k] = v
+        for _n, _r, i in CR:
+            H.ARTISTS.pop(i, None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

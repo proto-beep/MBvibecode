@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.290.0
+// @version      3.291.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.290.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.290.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.291.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.291.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.290.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.291.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -6899,6 +6899,7 @@
     { id: 'S753', where: 'entryTasks, taskOpenHtml, entryConfirmable, entryConfirmHtml, uncrLeave, uncr-leave, entry-confirm', note: 'Entries (3.288.0; collected item Z-ENTRYHEADLOOK, step 1): what is open at an entry as a list of questions with their answers below them – "Which label is it?" for an entry not assigned to MusicBrainz (the field, "Search / Link", the links and "Create …" as before), "Take “distributed by”?" for rows held on Skip, with "Take anyway" and – new – "Leave it out" (the question is answered, the rows stay on Skip). Numbered; a question that must be answered has an orange number, one that may be confirmed a yellow one (the colours of the counters in the footer). With two suggestions or more that can be confirmed, the head of the entry offers "Confirm all n as proposed" (to be switched off in ⚙ Settings → Staging). The other questions of an entry follow in later versions. Switched off: the head as until 3.287.0' },
     { id: 'S754', where: 'taskBoxHtml, boxOpen, matchQuiet, skipOnPurpose, matchLook, matchHtml, match-open, groupHtml, editionHtml', note: 'Entries (3.289.0; collected item Z-ENTRYHEADLOOK, step 2): the boxes of an entry that ask something are questions of its list – numbered, the box\'s own question the head, the answers as before: the artwork of an edition and a composer a title names (one question per row), a remixer of a title, a first name that may be a person of the lineup, a supplement that differs from MusicBrainz (must), a relationship MusicBrainz writes otherwise. An answered box stays a plain line. An entry whose rows are all on Skip on purpose – held by the script (uncredited, named only by an edition, a person\'s company), left out or set to Skip by hand – needs no MusicBrainz entry: instead of the red text, the field and the buttons one quiet line "All its rows are on Skip – no MusicBrainz entry needed." with "Assign anyway"; a row taken, the question "Which … is it?" comes. The numbers follow the order of the page. Switched off: the boxes and the head as in 3.288.0' },
     { id: 'S755', where: 'tasksListed, rowAskOpen, rowTasks, tasksHtml, tasksSync, taskqCls, askParts, typeAskHtml, instrumentAskHtml, instrGuessHtml, clineAskHtml, groupHtml', note: 'Entries (3.290.0; collected item Z-ENTRYHEADLOOK, step 3): the questions of the rows that have answers to choose – which relationship ("Alto": viola, alto saxophone or alto voice?), which instrument ("Bass"), an instrument MusicBrainz does not have – are questions of the entry\'s list. An entry drawn as compact lines with chips ("by event | by role" – the default) lists them below its head: the question, below it its answers to click, wrapping in the full width (until now behind the "?" chip of the line; the chip stays and follows the answer); a role that stands there twice says where it is (tracks, date). An entry drawn as rows or as the wide matrix keeps the question at its row or line, numbered with the other questions of the entry (also in the compact lines without the matrix). Switched off: the questions as in 3.289.0' },
+    { id: 'S756', where: 'rowAskOpen, rowSuggKey, rowSuggDone, rowTasks, concertNoteHtml, caseNoteHtml, typeAskHtml, dateOrderHtml, eventPlaceHtml, instsBarHtml', note: 'Entries (3.291.0; collected item Z-ENTRYHEADLOOK, step 4): the suggestions of the rows that are confirmed with ✓ or declined with ✕ – a translation taken as liner notes, words of a role credit written small, the place of a concert a text names – and the two questions of a row\'s date (a date before the recording, an event at another place) are questions of the entry\'s list: listed below the head in an entry drawn as compact lines with chips (✓ / ✕ stand at the question there), numbered at the row or line otherwise; a suggestion confirmed leaves the list (its ✓ with ↺ stays at the row). The suggestion to put the instruments of an entry on the release ("n instruments, no tracks given …") is a question of the list too (may). "Confirm all n as proposed" in the head confirms them together. Switched off: these as in 3.290.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -37743,10 +37744,10 @@
   };
   /** The question's text: "1964-05-01: before the recording of the same tracks (1964-09-03) – …". */
   const dateOrderText = (q) => tr(q.kind === 'rec' ? 'dateOrder.askRec' : 'dateOrder.askMix', { date: formatDateValue(q.mine), other: formatDateValue(q.other) });
-  function dateOrderHtml(row) {
+  function dateOrderHtml(row, inList = false) {
     if (!dateOrderOpen(row)) return '';
     const q = dateOrderIssue(row);
-    return `<div class="dci-bass-ask dci-dateorder-ask" data-el="dateorder-ask">${esc(dateOrderText(q))}
+    return `<div class="dci-bass-ask dci-dateorder-ask${ruleOn('S756') ? taskqCls(row, inList, 'must') : ''}" data-el="dateorder-ask">${esc(dateOrderText(q))}
       <button type="button" class="dci-textbtn" data-act="dateorder-keep" data-sig="${esc(q.sig)}">${esc(tr('dateOrder.keep', { date: formatDateValue(q.mine) }))}</button> · <button type="button" class="dci-textbtn" data-act="dateorder-drop" data-sig="${esc(q.sig)}">${esc(tr('dateOrder.drop'))}</button></div>`;
   }
   /** The answers: the date kept (the row is staged with it), or taken away. */
@@ -37790,7 +37791,7 @@
     return !!q && row.evpOk !== q.sig;
   };
   /** The question: the events with their date, link and place (or "no place in the event" and where to add it), the two answers. */
-  function eventPlaceHtml(row) {
+  function eventPlaceHtml(row, inList = false) {
     if (!eventPlaceOpen(row)) return '';
     const q = eventPlaceIssue(row);
     const a = S.artists.get(row.artistKey) || {};
@@ -37810,7 +37811,7 @@
       }
       return `<span class="dci-evp-ev" data-ev="${esc(e.id)}">${name}${span ? ` (${esc(span)})` : ''} – ${place}</span>`;
     }).join('; ');
-    return `<div class="dci-bass-ask dci-evp-ask" data-el="evp-ask">${esc(tr(q.events.length > 1 ? 'evp.head.other' : 'evp.head.one'))} ${evHtml}. ${esc(tr('evp.ask', { name: a.mbName || a.name || '' }))}
+    return `<div class="dci-bass-ask dci-evp-ask${ruleOn('S756') ? taskqCls(row, inList, 'must') : ''}" data-el="evp-ask">${esc(tr(q.events.length > 1 ? 'evp.head.other' : 'evp.head.one'))} ${evHtml}. ${esc(tr('evp.ask', { name: a.mbName || a.name || '' }))}
       <button type="button" class="dci-textbtn dci-evp-no" data-act="evp-skip" data-sig="${esc(q.sig)}" title="${esc(tr('evp.skipTitle'))}">${esc(tr('evp.skip'))}</button> · <button type="button" class="dci-textbtn" data-act="evp-keep" data-sig="${esc(q.sig)}" title="${esc(tr('evp.keepTitle'))}">${esc(tr('evp.keep'))}</button></div>`;
   }
   /** The answers: not linked (the row is left out – "↺" or its level takes it again and asks again), or linked anyway. */
@@ -44423,7 +44424,22 @@
       return !!(lt && primaryRootOf(lt) && questionAsks(iq, r) && !keptBase(r, iq) && !(iq.preset && norm(r.primaryText) !== qBase(iq)));
     },
     g: (r) => !!r.instrGuess && r.instrGuess.chose !== 'misc' && !(norm(r.primaryText) && primaryIsValid(r)),
+    // [Z-ENTRYHEADLOOK] (3.291.0, S756; step 4) the suggestions of a row with ✓ / ✕ (open until confirmed) and the two questions of its date
+    p: (r) => !!typeQuestionFor(r) && r.typeAnswer != null && !!r.typePreset && !rowSuggDone('p', r),
+    case: (r) => r.level !== 'work' && ((r.creditPhrases || []).length || (r.creditLowered || []).length) > 0 && !rowSuggDone('case', r) && !!caseNoteHtml(r, true),
+    concert: (r) => !!r.concert && ruleOn('S221') && !rowSuggDone('concert', r),
+    do: (r) => dateOrderOpen(r),
+    evp: (r) => eventPlaceOpen(r),
   };
+  /** (S756) The key of a row's suggestion in `S.yellDone` (as `yellItems` writes it), and whether it is confirmed. */
+  const rowSuggKey = (kind, r) => {
+    const ak = yellEntryKey(S.artists.get(r.artistKey) || {});
+    return kind === 'p' ? `p:${ak}|${norm(r.raw)}` : kind === 'case' ? `case:${ak}|${norm(r.raw)}|${r.level}` : `concert:${ak}|${norm(r.raw)}`;
+  };
+  const rowSuggDone = (kind, r) => !!S.yellDone && S.yellDone.has(rowSuggKey(kind, r));
+  /** (S756) The place of a concert a text names, as the note of its row. */
+  const concertNoteHtml = (row, inList = false) => (row.concert && ruleOn('S221')
+    ? `<div class="dci-note dci-concert-note${ruleOn('S756') ? taskqCls(row, inList, rowAskOpen.concert(row) ? 'can' : '') : ''}">${esc(tr('concert.note', { line: row.concert }))}</div>` : '');
   /** (S755) The class of a question at its row: numbered there unless the entry lists its questions. */
   const taskqCls = (row, inList, cls) => (!inList && cls && ruleOn('S753') && ruleOn('S755') && !tasksListed(S.artists.get(row.artistKey)) ? ` dci-taskq dci-taskq-${cls}` : '');
   /** (S755) In the list the question and its answers are parts of their own (the answers below the question, wrapping in the full width). */
@@ -44431,11 +44447,20 @@
   /** (S755) The questions of an entry's rows, in the order of the rows: { row, kind, must, html }. */
   function rowTasks(a, rows = S.rows.filter((r) => r.artistKey === a.key)) {
     const out = [];
+    const seen = new Set();
     for (const r of rows) {
       if (r.level === 'skip' || !inEntry(r) || r.s046Out) continue;
       if (rowAskOpen.q(r)) out.push({ row: r, kind: 'q', must: !(r.types || []).length, html: typeAskHtml(r, true) });
       if (rowAskOpen.i(r)) out.push({ row: r, kind: 'i', must: false, html: instrumentAskHtml(r, true) });
       if (rowAskOpen.g(r)) out.push({ row: r, kind: 'g', must: true, html: instrGuessHtml(r, true) });
+      if (!ruleOn('S756')) continue;
+      // (3.291.0, S756) ✓ / ✕ suggestions – one per entry and role as written, as they are counted – and the questions of the row's date
+      const once = (kind) => { const k = rowSuggKey(kind, r); if (seen.has(k)) return false; seen.add(k); return true; };
+      if (rowAskOpen.p(r) && once('p')) out.push({ row: r, kind: 'p', must: false, html: typeAskHtml(r, true) });
+      if (rowAskOpen.case(r) && once('case')) out.push({ row: r, kind: 'case', must: false, html: caseNoteHtml(r, true) });
+      if (rowAskOpen.concert(r) && once('concert')) out.push({ row: r, kind: 'concert', must: false, html: concertNoteHtml(r, true) });
+      if (rowAskOpen.do(r)) out.push({ row: r, kind: 'do', must: true, html: dateOrderHtml(r, true) });
+      if (rowAskOpen.evp(r)) out.push({ row: r, kind: 'evp', must: true, html: eventPlaceHtml(r, true) });
     }
     return out.filter((t) => t.html);
   }
@@ -45112,7 +45137,7 @@
       // [Z-IMPROV] (3.133.0, S222) a composer of improvisations: marked
       + improvMarkHtml([row])
       // [Z-CONCERTHINT] (3.132.0, S221) the place of a concert of the text: a suggestion, its sentence quoted
-      + (row.concert && ruleOn('S221') ? `<div class="dci-note dci-concert-note">${esc(tr('concert.note', { line: row.concert }))}</div>` : '')
+      + concertNoteHtml(row)
       // [Z-THANKSFOR] (3.146.0, S256) a thanks for what was played: additional (suggested) or guest
       + (row.thanksFor && ruleOn('S256') ? thanksPickHtml(row) : '')
       // [Z-LINEUPHEAD] (3.146.0, S257) a name of a lineup: the instruments of its membership in MusicBrainz offered
@@ -49541,7 +49566,7 @@
    * unknown to MusicBrainz: Buddha → buddha · keep “Buddha” · always write “Buddha”" (always: the proper names of the register,
    * T052); a word kept: "Kept as written: Buddha · write small again". Not once the role credit was typed by hand.
    */
-  function caseNoteHtml(row) {
+  function caseNoteHtml(row, inList = false) {
     if (!ruleOn('S052') || row.level === 'skip' || (row.roleCreditTouched && norm(row.roleCredit) !== norm(row.roleCreditSuggest))) return '';
     if (creditHasNoField(row)) return ''; // [Z-NOCREDITTYPE] (3.183.0, S318)
     const btn = (act, word, text, title = '') => `<button type="button" class="dci-textbtn" data-act="${act}" data-word="${esc(word)}"${title ? ` title="${esc(title)}"` : ''}>${esc(text)}</button>`;
@@ -49549,7 +49574,8 @@
     // [144] (3.35.2) words written small one after another first as a whole ("Les Paul → les paul · keep “Les Paul” · …")
     const low = [...(row.creditPhrases || []), ...(row.creditLowered || [])];
     if (low.length) {
-      out.push(`<div class="dci-sub dci-case-note" data-case="small">${esc(tr('caseNote.small'))} ${low.map((w) => `<span class="dci-case-word">${esc(tr('caseNote.word', { word: w, small: w.toLowerCase() }))}</span> ${btn('case-keep', w, tr('caseNote.keep', { word: w }))} · ${btn('case-always', w, tr('caseNote.always', { word: w }), tr('caseNote.alwaysTitle', { word: w }))}`).join(' · ')}</div>`);
+      // ([Z-ENTRYHEADLOOK] 3.291.0, S756) open (not confirmed with ✓): a question of the entry's list, numbered at the row
+      out.push(`<div class="dci-sub dci-case-note${ruleOn('S756') && !rowSuggDone('case', row) && row.level !== 'work' ? taskqCls(row, inList, 'can') : ''}" data-case="small">${esc(tr('caseNote.small'))} ${low.map((w) => `<span class="dci-case-word">${esc(tr('caseNote.word', { word: w, small: w.toLowerCase() }))}</span> ${btn('case-keep', w, tr('caseNote.keep', { word: w }))} · ${btn('case-always', w, tr('caseNote.always', { word: w }), tr('caseNote.alwaysTitle', { word: w }))}`).join(' · ')}</div>`);
     }
     const kept = Object.values(row.keepCase || {});
     if (kept.length) {
@@ -49732,7 +49758,7 @@
     // ([Z-ENTRYHEADLOOK] 3.290.0, S755) open: a question of the entry's list – numbered at the row, or drawn in the list (`inList`)
     const text = esc(tr(chosen && !row.typePreset ? 'typeAsk.chosen' : q.ask || 'typeAsk.ask', { role: row.raw || row.base }));
     const opts = q.options.map(pick).join(' · ');
-    return `<div class="dci-bass-ask dci-type-ask${row.typePreset ? ' dci-type-preset' : ''}${taskqCls(row, inList, chosen ? '' : (row.types || []).length ? 'can' : 'must')}" data-question="${q.id}">${askParts(inList, text, opts)}${chosen ? '' : `<span class="dci-sub">${esc(tr(q.pending || 'typeAsk.pending'))}</span>`}</div>`;
+    return `<div class="dci-bass-ask dci-type-ask${row.typePreset ? ' dci-type-preset' : ''}${taskqCls(row, inList, chosen ? (ruleOn('S756') && rowAskOpen.p(row) ? 'can' : '') : (row.types || []).length ? 'can' : 'must')}" data-question="${q.id}">${askParts(inList, text, opts)}${chosen ? '' : `<span class="dci-sub">${esc(tr(q.pending || 'typeAsk.pending'))}</span>`}</div>`;
   }
 
   function rowHtml(row) {
@@ -55509,9 +55535,11 @@
     const sugg = !a.insts && !a.instsNo && n >= INSTS_SUGGEST && !instsOneTrack(a);
     const seg = mxEntry(a) ? '' : instsSegHtml(a);
     if (!sugg && !seg) return '';
-    return `<div class="dci-insts-bar" data-el="insts">${sugg ? `<div class="dci-insts-sugg"><span>${esc(emo('tip'))} ${esc(tr('insts.sugg', { n }))}</span>
+    // ([Z-ENTRYHEADLOOK] 3.291.0, S756) the suggestion is a question of the entry's list (may)
+    const suggHtml = sugg ? `<div class="dci-insts-sugg"><span>${esc(emo('tip'))} ${esc(tr('insts.sugg', { n }))}</span>
       <button type="button" class="dci-small" data-act="insts-set" data-insts="release">${esc(tr('insts.toRelease'))}</button>
-      <button type="button" class="dci-textbtn" data-act="insts-no">${esc(tr('insts.keep'))}</button></div>` : ''}${seg}</div>`;
+      <button type="button" class="dci-textbtn" data-act="insts-no">${esc(tr('insts.keep'))}</button></div>` : '';
+    return `<div class="dci-insts-bar" data-el="insts">${ruleOn('S756') ? taskBoxHtml('insts', false, suggHtml) : suggHtml}${seg}</div>`;
   }
 
   // --- [Z-UNCR] (3.102.0, S167) credits Discogs marks [Uncredited]: on Skip until taken
@@ -78582,6 +78610,11 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-ask-q { font-weight: 600; }
       .dci-ask-a { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 6); }
       .dci-task-where { margin-left: calc(var(--u, 1px) * 2); }
+      /* (3.291.0, S756) ✓ / ✕ suggestions of the rows in the list; the suggestion of the instruments as a question */
+      .dci-task-row .dci-case-note, .dci-task-row .dci-concert-note { margin: 0; padding: 0; border: 0; background: none; color: inherit; font-size: calc(var(--u, 1px) * 13); }
+      .dci-task-box .dci-insts-sugg { padding: 0; border: 0; background: none; color: inherit; }
+      .dci-task-box .dci-insts-sugg > span:first-child { font-weight: 600; }
+      .dci-insts-bar > .dci-task { flex: 1 1 100%; }
       .dci-taskq { counter-increment: dci-task; }
       .dci-taskq::before { content: counter(dci-task); display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: calc(var(--u, 1px) * 18); height: calc(var(--u, 1px) * 18); margin-right: calc(var(--u, 1px) * 5);
         padding: 0 calc(var(--u, 1px) * 4); border-radius: calc(var(--u, 1px) * 9); font-size: calc(var(--u, 1px) * 11); font-weight: 700; border: 1px solid var(--sugg-line); background: var(--sugg-bg); color: var(--sugg-ink); }
