@@ -6836,4 +6836,116 @@ def case_entryboxes3289():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_rowtasks3290():
+    """Credits Importer 3.290.0 (collected item Z-ENTRYHEADLOOK, step 3; rule S755): the questions of the rows with answers to choose are
+    questions of the entry's list. A pasted text "Bass, Alto – John Doe" / "Jane Roe: Chaims, Guitar" / "Guitar – Alex Sample".
+    A) The entries as lines with chips (the matrix of the entries, compact – the default): John Doe's list below his head – after
+       "Which artist is it?" the question of "Bass" (may: which instrument, its answers to click) and of "Alto" (must: viola, alto
+       saxophone or alto vocals); Jane Roe's "Chaims" (must: an instrument MusicBrainz does not have). Question and answers are parts
+       of their own (the answers below, in the full width); the questions are counted by the page.
+    B) "double bass" clicked in the list: the row is double bass, the question leaves the list, the chip of the line follows; "viola"
+       for "Alto": the list is gone, two questions fewer in the footer.
+    C) "chimes" for "Chaims": the row is chimes, credited "chaims"; the question of her guitar stays in the list.
+    D) The entries as rows (full view, no matrix): no list – the question stands at its row, numbered there (must: "Alto", may:
+       "Bass"); the compact lines without the matrix number theirs too.
+    E) S755 off (lines with chips): no list, no number at a question."""
+    attrs0 = dict(H.ATTRS)
+    linked0 = H.LINKED.get('link_attribute_type')
+    main0 = H.MAIN
+    for i, n in ((9301, 'bass guitar'), (9302, 'double bass'), (9303, 'acoustic bass guitar'), (9304, 'electric bass guitar'), (9305, 'bass'), (9306, 'chimes'), (9307, 'wind chimes'),
+                 (9308, 'viola'), (9309, 'alto saxophone'), (9310, 'other instruments')):
+        H.attr(i, n, 14, 14)
+    H.attr(9311, 'alto vocals', 3, 3)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    TEXT = "Bass, Alto – John Doe\nJane Roe: Chaims, Guitar\nGuitar – Alex Sample"
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name)"
+    LIST = """(name) => { const g = (%s)(name); if (!g) return null; return [...g.querySelectorAll('.dci-task')].map(t => [t.dataset.task, t.className.replace('dci-task ', ''), !!t.closest('[data-el=tasks]'),
+      (t.querySelector('.dci-ask-q, .dci-task-q') || { textContent: '' }).textContent.trim(), [...t.querySelectorAll('.dci-ask-a button')].map(b => b.textContent.trim())]); }""" % SEC
+    ROWS = "(name) => window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === name).map(r => [r.raw, r.primaryText || '', r.roleCredit || '', r.typeAnswer == null ? null : r.typeAnswer])"
+    FOOT = "[...document.querySelectorAll('[data-el=yell] .dci-yell-c')].map(c => [c.className.replace('dci-yell-c ', ''), c.querySelector('.dci-yell-n').textContent.trim()])"
+    num = lambda f, k: int(dict(f).get(k, '● 0').split()[-1])  # noqa: E731
+    results = []
+
+    def page(p, view, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False, view=view)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            H.ENTRIES_VIEW = 'matrix'
+            b, pg, errs = page(p, 'compact')
+            jd, jr, al, f0 = pg.evaluate(LIST, 'John Doe'), pg.evaluate(LIST, 'Jane Roe'), pg.evaluate(LIST, 'Alex Sample'), pg.evaluate(FOOT)
+            lay = pg.evaluate("""(name) => { const g = (%s)(name); const t = g.querySelector('[data-el=tasks] .dci-task'); const q = t.querySelector('.dci-ask-q'); const a = t.querySelector('.dci-ask-a');
+              return [a.getBoundingClientRect().top >= q.getBoundingClientRect().bottom - 1, getComputedStyle(t).counterIncrement, t.dataset.row === window.__S.rows.find(r => r.raw === 'Bass').id,
+                g.querySelectorAll('.dci-taskq').length]; }""" % SEC, 'John Doe')
+            print('A)', jd, '\n  ', jr, '\n  ', al, f0, lay, errs)
+            jl = [t for t in jr if t[2]]  # (the tasks of the list; from 3.291.0 her two instruments are a question of a box too)
+            results.append(len(jd) == 3 and jd[0][0] == 'link' and jd[1][:3] == ['i', 'dci-task-can dci-task-row', True] and 'Which instrument is it?' in jd[1][3]
+                           and jd[1][4][:1] == ['bass'] and 'double bass' in jd[1][4]
+                           and jd[2][:3] == ['q', 'dci-task-must dci-task-row', True] and jd[2][3].startswith('“Alto”: viola') and jd[2][4] == ['viola', 'alto saxophone', 'alto vocals']
+                           and [t[0] for t in jr if t[2]] == ['g', 'i'] and jl[0][1] == 'dci-task-must dci-task-row' and 'Chaims' in jl[0][3] and 'chimes' in jl[0][4]
+                           and [t[0] for t in al] == ['link', 'i'] and lay[0] and lay[1].startswith('dci-task') and lay[2] and lay[3] == 0 and not errs)
+            # B)
+            pg.evaluate("(name) => [...(%s)(name).querySelectorAll('[data-el=tasks] [data-act=instr-pick]')].find(b => b.dataset.instr === 'double bass').click()" % SEC, 'John Doe')
+            H.wait_for(pg, "((%s)('John Doe').querySelectorAll('[data-el=tasks] .dci-task').length) === 1" % SEC, 10)
+            b1, r1 = pg.evaluate(LIST, 'John Doe'), pg.evaluate(ROWS, 'John Doe')
+            chip1 = pg.evaluate("(name) => [...(%s)(name).querySelectorAll('.dci-em-chip')].map(c => c.textContent.replace(/\\s+/g, ' ').trim())" % SEC, 'John Doe')
+            pg.evaluate("(name) => [...(%s)(name).querySelectorAll('[data-el=tasks] [data-act=type-pick]')].find(b => b.textContent.trim() === 'viola').click()" % SEC, 'John Doe')
+            H.wait_for(pg, "!((%s)('John Doe').querySelector('[data-el=tasks]'))" % SEC, 10)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            b2, r2, f1 = pg.evaluate(LIST, 'John Doe'), pg.evaluate(ROWS, 'John Doe'), pg.evaluate(FOOT)
+            print('B)', b1, r1, chip1, '\n  ', b2, r2, f1, errs)
+            results.append([t[0] for t in b1] == ['link', 'q'] and ['Bass', 'double bass', 'bass', None] in [x[:4] for x in r1] and not any(c.startswith('? bass') for c in chip1)
+                           and not any(t[2] for t in b2) and any(x[0] == 'Alto' and x[3] == 0 for x in r2)
+                           and num(f1, 'dci-yell-c-must') == num(f0, 'dci-yell-c-must') - 1 and num(f1, 'dci-yell-c-can') == num(f0, 'dci-yell-c-can') - 1 and not errs)
+            # C)
+            pg.evaluate("(name) => [...(%s)(name).querySelectorAll('[data-el=tasks] [data-act=instr-pick]')].find(b => b.dataset.instr === 'chimes').click()" % SEC, 'Jane Roe')
+            H.wait_for(pg, "!((%s)('Jane Roe').querySelector('[data-el=tasks] [data-task=g]'))" % SEC, 10)
+            c1, rc = pg.evaluate(LIST, 'Jane Roe'), pg.evaluate(ROWS, 'Jane Roe')
+            print('C)', c1, rc, errs)
+            # (from 3.291.0 the words written small – "Chaims → chaims" – are a question of the list too)
+            results.append('g' not in [t[0] for t in c1] and 'i' in [t[0] for t in c1] and ['Chaims', 'chimes', 'chaims', None] in rc and not errs)
+            b.close()
+            # D)
+            H.ENTRIES_VIEW = 'legacy'
+            b, pg, errs = page(p, 'full')
+            d = pg.evaluate("""(name) => { const g = (%s)(name); return [!!document.querySelector('#dci-overlay [data-el=tasks]'),
+              [...g.querySelectorAll('tr.dci-row .dci-bass-ask')].map(x => [x.className.replace('dci-bass-ask', '').trim(), getComputedStyle(x, '::before').content, getComputedStyle(x).counterIncrement])]; }""" % SEC, 'John Doe')
+            b.close()
+            b, pg, errs2 = page(p, 'compact')
+            d2 = pg.evaluate("(name) => [...(%s)(name).querySelectorAll('.dci-cl-askq')].map(x => [x.classList.contains('dci-taskq'), getComputedStyle(x, '::before').content])" % SEC, 'John Doe')
+            print('D)', d, d2, errs, errs2)
+            results.append(d[0] is False and sorted(x[0] for x in d[1]) == ['dci-taskq dci-taskq-can', 'dci-type-ask dci-taskq dci-taskq-must'] and all('counter(dci-task)' in x[1] and x[2].startswith('dci-task') for x in d[1])
+                           and len(d2) == 2 and all(x[0] and 'counter(dci-task)' in x[1] for x in d2) and not errs and not errs2)
+            b.close()
+            # E)
+            H.ENTRIES_VIEW = 'matrix'
+            b, pg, errs = page(p, 'compact', off=['S755'])
+            e = pg.evaluate("[document.querySelectorAll('#dci-overlay [data-el=tasks], #dci-overlay .dci-taskq, #dci-overlay .dci-ask-q').length, [...document.querySelectorAll('#dci-overlay .dci-em-chip')].filter(c => /^\\?/.test(c.textContent.trim())).length]")
+            print('E)', e, errs)
+            results.append(e[0] == 0 and e[1] >= 3 and not errs)
+            b.close()
+    finally:
+        H.ENTRIES_VIEW = 'legacy'
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = linked0
+        H.MAIN = main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
