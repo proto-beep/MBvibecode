@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.296.0
+// @version      3.297.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.296.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.296.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.297.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.297.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.296.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.297.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3167,6 +3167,79 @@
       "yell.dot.done": "All questions of this entry are answered",
       "head.toAnswer": "{n} to answer",
       "head.toConfirm": "{n} to confirm",
+      "sq.link.stay": "Without an answer: its rows are not staged.",
+      "sq.insts.q": "Put the instruments on the release level?",
+      "sq.insts.why": "{n} instruments, no tracks given – perhaps not each on every track.",
+      "sq.insts.stay": "It would be: release level – {list} · recordings – {group}. Without an answer: they stay on the tracks.",
+      "sq.insts.a1": "Put them on the release level",
+      "sq.insts.a2": "Keep them on the tracks",
+      "sq.instr.q": "Which “{name}”?",
+      "sq.instr.stay": "Without an answer: it stays “{credit}”, without a role credit.",
+      "sq.guess.q": "Which instrument is “{word}”?",
+      "sq.guess.why": "MusicBrainz has no instrument “{word}”.",
+      "sq.abbr.q": "Which instrument is “{abbr}”?",
+      "sq.abbr.why": "“{abbr}” is an abbreviation.",
+      "sq.fnl.q": "Is “{name}” {full}?",
+      "sq.fnl.why": "“{name}” stands under the heading “{heading}”, and {full} is in this lineup.",
+      "sq.fnl.stay": "Without an answer: “{name}” stays an entry of its own.",
+      "sq.ngc.q": "Is “{name}” a person?",
+      "sq.ngc.why": "“{seg}” follows {of} after a comma – a person, or an instrument of {of}.",
+      "sq.ngc.stay": "Without an answer: a person.",
+      "sq.ngs.q": "Is “{name}” a person?",
+      "sq.ngs.why": "“{seg}” is written small – read as a name with its instrument, so not sure.",
+      "sq.ngs.stay": "Without an answer: a person.",
+      "sq.ngs.a1": "A person",
+      "sq.ngs.a2": "Not a person",
+      "sq.pc.q": "Two holders?",
+      "sq.pc.why": "“{whole}” may be one name or two – {a} and {b}.",
+      "sq.pc.stay": "Without an answer: two holders.",
+      "sq.pc.a1": "Two holders",
+      "sq.pc.a2": "One holder",
+      "sq.concert.q": "Recorded live at this place?",
+      "sq.concert.why": "The text names a concert: “{line}”.",
+      "sq.concert.stay": "Without an answer: recorded (live) at this place.",
+      "sq.concert.a1": "Yes, live here",
+      "sq.concert.a2": "Leave the place out",
+      "sq.case.q": "Write these words small?",
+      "sq.case.why": "MusicBrainz does not know them as names: {words}.",
+      "sq.case.stay": "It would be: “{credit}”. Without an answer: written small.",
+      "sq.transl.q": "Translation of the liner notes?",
+      "sq.transl.why": "“{role}” is mostly the translation of the liner notes; sometimes it is the lyrics.",
+      "sq.transl.stay": "Without an answer: the liner notes.",
+      "sq.dateorder.q": "Keep the date {date}?",
+      "sq.evp.why": "These recordings have an event already, and the event is held at this place.",
+      "sq.rmx.q": "Take as remixer?",
+      "sq.rmx.why": "Only the track title in MusicBrainz names this remixer ({titles}).",
+      "sq.dsup.q": "Is “{role}” one of these?",
+      "sq.dsup.why": "The source says “{role}”; MusicBrainz has {list} for this person.",
+      "sq.edition.q": "Is this release that edition?",
+      "sq.edition.why": "Bandcamp credits an artwork for the edition “{edition}” but shows one front artwork for all editions.",
+      "sq.rc.q": "Take the source’s wording?",
+      "sq.rc.why": "MusicBrainz writes this relationship differently than the source.",
+      "sq.rc.stay": "Without an answer: MusicBrainz’s wording stays.",
+      "sq.auto.q": "Keep the automatic row?",
+      "sq.auto.why": "The automatic row of “on the release level” ({row}) and {list} are ticked in the same event.",
+      "sq.auto.stay": "Without an answer: it stays.",
+      "sq.auto.a1": "Keep it",
+      "sq.auto.a2": "Remove it from this event",
+      "sq.case.a1": "Write small",
+      "sq.case.a2": "Keep as written",
+      "sq.why": "Why?",
+      "sq.theSource": "The source",
+      "log.sqForAll": "The same answer for all “{word}” of this import: {instrument} ({n} rows)",
+      "sq.whyTitle": "Why the dashboard asks this",
+      "sq.forAll": "for all “{word}” of this import",
+      "sq.forAllTitle": "The answer you click is set for every row of this import that asks the same about “{word}” ({n} rows)",
+      "sq.noans": "Without an answer: left out.",
+      "sq.notStaged": "Without an answer: the row is not staged.",
+      "sq.instr.why": "{src} says only “{name}”.",
+      "sq.instr.whySugg": "Proposed from the genres of the release ({genres}): {sugg}.",
+      "sq.type.why": "“{role}” can mean several relationships.",
+      "sq.guess.qNone": "What is “{word}”?",
+      "sq.guess.whyNone": "MusicBrainz has no instrument “{word}” and none like it.",
+      "sq.abbr.whySolo": "“{abbr}” names no instrument – it is one of this person’s instruments.",
+      "sq.fnl.whyNoHead": "{full} is in this lineup.",
+      "head.qa": "{q} → {ans}",
       "auto.ask": "Automatic row of “on the release” ({row}): {list} is ticked in the same event as well – keep the automatic row there?",
       "head.topic.insts": "instruments",
       "head.topic.auto": "automatic row",
@@ -6945,6 +7018,7 @@
     { id: 'S760', where: 'TEXT.parse (readUnit, holdersParted; HOLDER_COMPANY_END), holderGuessOf, holderGuessHtml, holderGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-CPAND; T033): "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders, each with every sign of the line, when one part is an artist of the release, one of its labels (MusicBrainz\'s or the source\'s) or a name the text has alone elsewhere. When none is, but one part ends as a company does ("… Productions", "… Records", "… Music", "… Ltd"): two holders as a suggestion at both entries (✓ confirms both; ✕ one holder of the whole name, searched anew). Else one holder as written ("Simon & Schuster"; one word, "&", one word and a company\'s ending: "Hall & Oates Records"), as is a whole name the release or the text knows. Switched off: one holder, as until 3.293.0' },
     { id: 'S761', where: 'TEXT.parse (readClause: places)', note: 'Places of texts (3.294.0; collected item F-PLACESCITY; S483, S232, S435): "Recorded at Blue Room Studio & Red Barn, Leeds" – the city after the last place is the area of each place before it that names none (for the search and for "Create place"); it is no entry of its own. Until 3.293.0 only the last place had it. Switched off: as before' },
     { id: 'S762', where: 'headTwo, groupHtml, updateGroupHeader, matchHtmlInner, yellPaint, yellItems, instsBarHtml, instsHintHtml, rowTasks (rowAskOpen.auto, autoNoteHtml), answerNote, answersGiven, answerAgainHtml, answeredHtml, answeredSync (answers-show), yellEl', note: 'Entries (3.295.0; collected item Z-ENTRYHEADLOOK2, part 1): the head of an entry in two lines and its questions as one card. Line 1: the name with what belongs to it (kind, source, credit chip), how many questions are open in words ("2 to answer · 1 to confirm"; a green ✓ when all were answered here) and, at the right, "by event | by role", "Confirm all …" and "Skip". Line 2: the MusicBrainz entry – "linked", its name and comment, "change", how it was found, the entry at the source, "Undo join"; everything stays visible, nothing is moved behind a tooltip. An entry not assigned has no line 2 – its field is the question "Which … is it?"; the quiet line of an entry on Skip on purpose is its line 2. The questions follow as a white card, each with a separator across the whole width and more room. The question of the instruments has no light bulb; while it is open the switch "Instruments: as given | …" is not drawn (what "on the release" would enter stands below the question), answered it is the quiet line below the head. The automatic row of "on the release" beside an instrument ticked in the same event is a question of the list (✓ it stays, ✕ it goes from that event). The answers given in the card are one green line – "✓ 2 answered: “Bass” → double bass · instruments → kept on the tracks" – with "Show": the questions once more, each with its answer marked, to change it ("Hide" closes them); answers given at a chip or by the import are not listed. The same head and card in the full view and in the wide matrix (the questions of the rows stay at their rows there). Switched off: the head and the list as in 3.294.0' },
+    { id: 'S763', where: 'shortOn, whyHtml (why), sqQ, sqStay, instrumentAskHtml (forAllHtml, sameAskRows), typeAskHtml, instrGuessHtml, abbrAskHtml, caseNoteHtml, concertNoteHtml, dateOrderHtml, eventPlaceHtml, autoNoteHtml, taskOpenHtml (linkWhy), matchHtmlInner, uncrHtml, fnLineupHtml, nameGuessHtml, holderGuessHtml, rmxHtml, dsupBoxHtml, editionHtml, rcHtml, instsBarHtml, yellPaint, yellItems, entryConfirmable (proposalOf), answerNote (BOX_ACTS, boxStands, boxFold), answersGiven', note: 'Entries (3.297.0; collected item Z-ENTRYHEADLOOK2, part 2; F-ANSWEREDBOXES): the questions of an entry in their short form. Each question is short and bold ("Which “Bass”?", "Put the instruments on the release level?", "Is “emil test” a person?", "Two holders?", "Keep the date 1964-05-01?"); its reason is behind "Why?" – the script\'s tooltip (mouse, keyboard, long press), and a click shows it below the question. Below the answers stays visible what the answer does and what happens without one ("Without an answer: left out.", "It would be: release level – guitar, bass · recordings – string instruments."). The answers are buttons, the one proposed filled; ✓ / ✕ of a suggestion are its two answers in words ("A person" / "Not a person", "Two holders" / "One holder", "Yes, live here" / "Leave the place out", "Write small" / "Keep as written", "Keep it" / "Remove it from this event"); a translation taken as the liner notes is confirmed by its answer. The questions which relationship a role means keep their words ("“Alto”: viola, alto saxophone, or alto voice?"). An entry not assigned shows its field alone below "Which … is it?" – "Not assigned to a MusicBrainz entry yet. Pick a suggestion, or search by name, address or MBID." is not said any more (the field says it), a reason that says more ("No artist in MusicBrainz has this Discogs link.") is behind "Why?". "for all “Bass” of this import" at the question of an instrument (when two or more rows of the import ask the same about the same word): ticked, the answer clicked is set for all of them. "Confirm all n as proposed" counts every question that may be answered and has a filled proposal – the suggestions with two answers, rows held on Skip, an instrument the genres suggest, a relationship suggested. The question of the instruments ("Put the instruments on the release level?") is an offer: shown in the card without a number, not counted in the head or the footer. Every question answered in the card goes into the green line – also those of the boxes ("Take the source’s wording? → Take the source’s"); what a box says after its answer ("✓ changed at “Stage” ↶", "Ask again") is drawn again with "Show". Off: the long questions of 3.296.0, the instruments\' question counted. Needs S762' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -29687,7 +29761,8 @@
       else if (g && !a.nameGuessOk) add('can', 'nameask', `nga:${yellEntryKey(a)}`, { a });
     });
     // [Z-ENTRYHEADLOOK2] (3.295.0, S762) the question of the instruments ("n instruments, no tracks given …") counts as the question it is: may
-    if (headTwo() && ruleOn('S756')) [...S.artists.values()].filter((a) => !skipped.get(a.key) && !a.company && !a.other && instsSuggOpen(a)).forEach((a) => add('can', 'insts', `insts:${a.key}`, { a }));
+    // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) … not counted any more: it is an offer (without an answer nothing is missing) – shown in the card, without a number
+    if (headTwo() && ruleOn('S756') && !shortOn()) [...S.artists.values()].filter((a) => !skipped.get(a.key) && !a.company && !a.other && instsSuggOpen(a)).forEach((a) => add('can', 'insts', `insts:${a.key}`, { a }));
     // [F-CPAND] (3.294.0, S760) two holders read from "© & ℗ A & B", not sure: a suggestion at each (✓ confirms both, ✕ makes them one)
     if (ruleOn('S760')) [...S.artists.values()].filter((a) => !skipped.get(a.key)).forEach((a) => {
       const g = holderGuessOf(a);
@@ -29812,6 +29887,7 @@
     const keep = new Set();
     for (const { it, el } of found) {
       if (!el || !it.ok) continue;
+      if (shortOn() && it.kind === 'preset' && !it.done) continue; // ((S763) the answers of the question say it: the one set, clicked, confirms it)
       let host = it.kind === 'auto' ? (el.closest('tr.dci-em-line') || el).querySelector('.dci-em-c-role') || el : el;
       // ((review) never right into a row of a table)
       if (host.tagName === 'TR') host = host.querySelector('.dci-em-c-role, .dci-c-role') || host.firstElementChild;
@@ -29820,18 +29896,25 @@
       const had = old.get(`${it.key}|${state}`);
       // ((review) a note's own text stays as it is: ✓ / ✕ right after the note of words written small, not in it)
       const beside = it.kind === 'case' || it.kind === 'concert' || (it.kind === 'auto' && el.classList.contains('dci-auto-note'));
-      if (had && (beside ? had.previousElementSibling === host : had.parentElement === host)) {
+      // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) short: the two answers in words ("A person" / "Not a person"), the one proposed filled – before the
+      // line "Without an answer: …" of their question
+      const lab = shortOn() && !it.done ? { nameguess: 'ngs', holders: 'pc', concert: 'concert', case: 'case', auto: 'auto' }[it.kind] : '';
+      const stayEl = lab ? host.querySelector('.dci-sq-stay') : null;
+      if (had && (beside && !stayEl ? had.previousElementSibling === host : had.parentElement === (stayEl ? stayEl.parentElement : host))) {
         keep.add(had);
         continue;
       }
       const ctl = document.createElement('span');
-      ctl.className = 'dci-yell-ctl';
+      ctl.className = `dci-yell-ctl${lab ? ' dci-yell-words' : ''}`;
       ctl.dataset.yell = it.key;
       ctl.dataset.state = state;
-      ctl.innerHTML = it.done
+      ctl.innerHTML = lab
+        ? `<button type="button" class="dci-small dci-yell-yes dci-ans-main" data-act="yell-ok" title="${esc(tr(`yell.ok.${it.kind}`))}">${esc(tr(`sq.${lab}.a1`))}</button> <button type="button" class="dci-small dci-yell-no" data-act="yell-no" title="${esc(tr(`yell.no.${it.kind}`))}">${esc(tr(`sq.${lab}.a2`))}</button>`
+        : it.done
         ? `<span class="dci-yell-tick" title="${esc(tr('yell.doneTitle'))}">✓</span><button type="button" class="dci-iconbtn" data-act="yell-undo" title="${esc(tr('yell.undo'))}" aria-label="${esc(tr('yell.undo'))}">↺</button>`
         : `<button type="button" class="dci-iconbtn dci-yell-yes" data-act="yell-ok" title="${esc(tr(`yell.ok.${it.kind}`))}" aria-label="${esc(tr(`yell.ok.${it.kind}`))}">✓</button><button type="button" class="dci-iconbtn dci-yell-no" data-act="yell-no" title="${esc(tr(`yell.no.${it.kind}`))}" aria-label="${esc(tr(`yell.no.${it.kind}`))}">✕</button>`;
-      if (beside) host.after(ctl);
+      if (stayEl) stayEl.before(ctl);
+      else if (beside) host.after(ctl);
       else host.appendChild(ctl);
       keep.add(ctl);
     }
@@ -38006,8 +38089,8 @@
   function dateOrderHtml(row, inList = false) {
     if (!dateOrderOpen(row)) return '';
     const q = dateOrderIssue(row);
-    return `<div class="dci-bass-ask dci-dateorder-ask${ruleOn('S756') ? taskqCls(row, inList, 'must') : ''}" data-el="dateorder-ask">${esc(dateOrderText(q))}
-      <button type="button" class="dci-textbtn" data-act="dateorder-keep" data-sig="${esc(q.sig)}">${esc(tr('dateOrder.keep', { date: formatDateValue(q.mine) }))}</button> · <button type="button" class="dci-textbtn" data-act="dateorder-drop" data-sig="${esc(q.sig)}">${esc(tr('dateOrder.drop'))}</button></div>`;
+    return `<div class="dci-bass-ask dci-dateorder-ask${ruleOn('S756') ? taskqCls(row, inList, 'must') : ''}" data-el="dateorder-ask">${shortOn() ? sqQ(esc(tr('sq.dateorder.q', { date: formatDateValue(q.mine) })), noQ(dateOrderText(q))) : esc(dateOrderText(q))}
+      <button type="button" class="dci-textbtn" data-act="dateorder-keep" data-sig="${esc(q.sig)}">${esc(tr('dateOrder.keep', { date: formatDateValue(q.mine) }))}</button>${shortOn() ? ' ' : ' · '}<button type="button" class="dci-textbtn" data-act="dateorder-drop" data-sig="${esc(q.sig)}">${esc(tr('dateOrder.drop'))}</button>${shortOn() ? sqStay(tr('sq.notStaged')) : ''}</div>`;
   }
   /** The answers: the date kept (the row is staged with it), or taken away. */
   function dateOrderAnswer(row, keep, sig = null) {
@@ -38070,8 +38153,12 @@
       }
       return `<span class="dci-evp-ev" data-ev="${esc(e.id)}">${name}${span ? ` (${esc(span)})` : ''} – ${place}</span>`;
     }).join('; ');
+    const btns = (sep) => `<button type="button" class="dci-textbtn dci-evp-no" data-act="evp-skip" data-sig="${esc(q.sig)}" title="${esc(tr('evp.skipTitle'))}">${esc(tr('evp.skip'))}</button>${sep}<button type="button" class="dci-textbtn" data-act="evp-keep" data-sig="${esc(q.sig)}" title="${esc(tr('evp.keepTitle'))}">${esc(tr('evp.keep'))}</button>`;
+    // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) short: the question first, the events (they stay visible) below the answers
+    if (shortOn()) return `<div class="dci-bass-ask dci-evp-ask${ruleOn('S756') ? taskqCls(row, inList, 'must') : ''}" data-el="evp-ask">${sqQ(esc(tr('evp.ask', { name: a.mbName || a.name || '' })), tr('sq.evp.why'))}
+      ${btns(' ')}<span class="dci-sub dci-sq-stay">${esc(tr(q.events.length > 1 ? 'evp.head.other' : 'evp.head.one'))} ${evHtml}. ${esc(tr('sq.notStaged'))}</span></div>`;
     return `<div class="dci-bass-ask dci-evp-ask${ruleOn('S756') ? taskqCls(row, inList, 'must') : ''}" data-el="evp-ask">${esc(tr(q.events.length > 1 ? 'evp.head.other' : 'evp.head.one'))} ${evHtml}. ${esc(tr('evp.ask', { name: a.mbName || a.name || '' }))}
-      <button type="button" class="dci-textbtn dci-evp-no" data-act="evp-skip" data-sig="${esc(q.sig)}" title="${esc(tr('evp.skipTitle'))}">${esc(tr('evp.skip'))}</button> · <button type="button" class="dci-textbtn" data-act="evp-keep" data-sig="${esc(q.sig)}" title="${esc(tr('evp.keepTitle'))}">${esc(tr('evp.keep'))}</button></div>`;
+      ${btns(' · ')}</div>`;
   }
   /** The answers: not linked (the row is left out – "↺" or its level takes it again and asks again), or linked anyway. */
   function eventPlaceAnswer(row, keep) {
@@ -38281,8 +38368,9 @@
   function rmxHtml(a) {
     const off = S.rows.filter((r) => r.artistKey === a.key && rmxAsk(r));
     const tracks = uniq(off.flatMap((r) => [...r.tracks])).sort((x, y) => x - y);
-    const ask = off.length ? `<div><span>${esc(tr('rmx.ask', { titles: tracks.map((i) => `“${(S.mbTracks[i] || {}).title || ''}”`).join(', ') }))}</span>
-      <button type="button" class="dci-small" data-act="rmx-take" data-key="${esc(a.key)}" title="${esc(tr('rmx.takeTitle'))}">${esc(tr('rmx.take'))}</button></div>` : '';
+    const titles = tracks.map((i) => `“${(S.mbTracks[i] || {}).title || ''}”`).join(', ');
+    const ask = off.length ? `<div><span>${shortOn() ? sqQ(esc(tr('sq.rmx.q')), tr('sq.rmx.why', { titles })) : esc(tr('rmx.ask', { titles }))}</span>
+      <button type="button" class="dci-small" data-act="rmx-take" data-key="${esc(a.key)}" title="${esc(tr('rmx.takeTitle'))}">${esc(tr('rmx.take'))}</button>${shortOn() ? sqStay(tr('sq.noans')) : ''}</div>` : '';
     const lines = remixOfFor(a).map((x) => `<div class="dci-rmxof" data-el="rmxof"><span>${esc(tr('rmx.of', { remix: rmxTrackLabel(x.i), orig: rmxTrackLabel(x.j) }))}</span>
       <button type="button" class="dci-small" data-act="rmxof-toggle" data-n="${S.remixOf.indexOf(x)}" aria-pressed="${x.taken}" title="${esc(tr('rmx.ofTitle'))}">${esc(x.taken ? tr('rmx.ofTaken') : tr('rmx.ofTake'))}</button></div>`).join('');
     return ask || lines ? `<div class="dci-note dci-rmx" data-el="rmx">${ask}${lines}</div>` : '';
@@ -42269,8 +42357,9 @@
         + (personPublisher(a) && a.personHit ? '' : companyTypes(a).filter((et) => et !== 'area').map((et) => `<button type="button"${miss} data-act="company-create" data-et="${et}">${esc(tr(et === 'place' ? 'match.createPlace' : 'match.createLabel'))}</button>`).join(' '))
         + (companyTypes(a).includes('area') ? `<span class="dci-sub">${esc(tr('match.areaNoCreate'))}</span>` : '')
       : `<button type="button"${miss} data-act="artist-create">${esc(tr('match.create'))}</button>`;
+    // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) below the question "Which … is it?" the field alone: its reason is behind "Why?", "not assigned yet" not said twice
     const editor = (labelKey) => `
-      <span class="dci-badge dci-badge-bad">${esc(tr(labelKey, { src: sourceLabel(linkSource(a)), kind: kindWord(a), kinds: kindWord(a, true) }))}</span>
+      ${shortOn() && labelKey !== 'match.changeLabel' && entryTasks(a).some((t) => t.kind === 'link') ? '' : `<span class="dci-badge dci-badge-bad">${esc(tr(labelKey, { src: sourceLabel(linkSource(a)), kind: kindWord(a), kinds: kindWord(a, true) }))}</span>`}
       ${mbsKindHtml(a)}<input type="text" data-f="artist-input" placeholder="${esc(a.other ? tr('match.placeholderOther', { type: tr(`entity.${a.entityType}`) }) : tr(a.company ? 'match.placeholderCompany' : 'match.placeholder'))}" aria-label="${esc(tr('match.inputAria', { name: a.name, kind: kindWord(a) }))}">
       <button type="button" data-act="artist-set" title="${esc(tr('match.applyTitle'))}">${esc(tr(ruleOn('S193') ? 'match.searchLink' : 'match.apply'))}</button>
       <a href="${esc(searchUrl)}" target="_blank" rel="noopener">${esc(tr('match.search'))}</a>
@@ -42317,7 +42406,7 @@
           ${a.candidates.map((c) => `<option value="${esc(c.mbid)}">${esc(c.name)}${c.disambiguation ? ` (${esc(c.disambiguation)})` : ''}${a.company ? ` – ${esc(tr(`entity.${c.entityType}`))}` : ''}</option>`).join('')}
         </select>`;
     }
-    return editor(!a.dId && ((a.src || S.source).nameSearch || a.fromNotes || ruleOn('S242')) ? 'match.byName' : !a.dId ? 'match.noId' : a.srcSeries ? 'match.noLinkSeries' : a.company ? 'match.noLinkCompany' : 'match.noLink');
+    return editor(linkWhyKey(a));
   }
 
   function artistVariants(a) {
@@ -44662,9 +44751,24 @@
     const name = (r) => (r.primaryText || String(r.raw || '').replace(/\s*\[[^\]]*\]/g, '').trim() || rowTypeName(r));
     const roles = kind === 'uncr' ? uniq(t.rows.map(name)) : [];
     const q = kind === 'link' ? tr('task.linkQ', { kind: kindWord(a) }) : roles.length === 1 ? tr('task.takeQ.one', { role: roles[0] }) : tr('task.takeQ.other', { n: roles.length, list: roles.join(', ') });
-    return `<div class="dci-task dci-task-${t.must ? 'must' : 'can'}" data-task="${kind}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b"><div class="dci-task-q"><strong>${esc(q)}</strong></div>`;
+    // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) short: "Why?" beside "Which … is it?" where there is more to say than "not assigned yet"; the question of
+    // rows held on Skip is drawn with its reason (uncrHtml)
+    if (shortOn() && kind === 'uncr') {
+      a.uncrQ = q;
+      return `<div class="dci-task dci-task-${t.must ? 'must' : 'can'}" data-task="${kind}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b">`;
+    }
+    return `<div class="dci-task dci-task-${t.must ? 'must' : 'can'}" data-task="${kind}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b"><div class="dci-task-q"><strong${shortOn() ? ' class="dci-sq-q"' : ''}>${esc(q)}</strong>${shortOn() && kind === 'link' ? whyHtml(linkWhy(a)) : ''}</div>`;
   }
-  const taskCloseHtml = (a, kind) => (entryTasks(a).some((t) => t.kind === kind) ? '</div></div>' : '');
+  const taskCloseHtml = (a, kind) => (entryTasks(a).some((t) => t.kind === kind) ? `${shortOn() && kind === 'link' ? sqStay(tr('sq.link.stay')) : ''}</div></div>` : '');
+  /** (S763) Why an entry is not assigned: the text of its field – said only where it says more than "not assigned yet" (the field says that itself). */
+  function linkWhyKey(a) {
+    return !a.dId && ((a.src || S.source).nameSearch || a.fromNotes || ruleOn('S242')) ? 'match.byName' : !a.dId ? 'match.noId' : a.srcSeries ? 'match.noLinkSeries' : a.company ? 'match.noLinkCompany' : 'match.noLink';
+  }
+  function linkWhy(a) {
+    if (a.editing || a.status === 'ambiguous' || a.mbid) return '';
+    const k = linkWhyKey(a);
+    return k === 'match.byName' ? '' : tr(k, { src: sourceLabel(linkSource(a)), kind: kindWord(a), kinds: kindWord(a, true) });
+  }
   /**
    * [Z-ENTRYHEADLOOK] (3.289.0, S754; step 2) A box of the entry that asks something as a question of its list: its number before it, the
    * box's own question its head, the answers as before (an edition's artwork, a composer a title names, a remixer of a title, a first name
@@ -44685,8 +44789,46 @@
    * chip, not by the import. `a.answers`: key → { kind, rowId, said } (`said`: "ok" / "no" of a suggestion).
    */
   const ANSWER_ACTS = ['type-pick', 'instr-pick', 'instr-misc', 'insts-set', 'insts-no', 'yell-ok', 'yell-no'];
+  /**
+   * [Z-ENTRYHEADLOOK3] (3.297.0, S763; F-ANSWEREDBOXES) … and the answers of the other questions of the card – rows held on Skip, a first
+   * name of the lineup, a name without a sign before its instrument, two holders, an edition's artwork, a remixer, a supplement that
+   * differs, a relationship MusicBrainz writes otherwise, a date before the recording, a place the event has: kept as the question and
+   * the answer clicked, as they were written ("Take the source’s wording? → Take the source’s"). `box:kind:id` → { kind, box, id, q, ans }
+   */
+  const BOX_ACTS = { 'rc-take': 'rc', 'rc-keep': 'rc', 'edition-yes': 'edition', 'edition-no': 'edition', 'uncr-take': 'uncr', 'uncr-leave': 'uncr', 'rmx-take': 'rmx', 'dsup-same': 'dsup', 'dsup-take': 'dsup',
+    'fnl-no': 'fnl', 'ng-person': 'ng', 'dateorder-keep': 'do', 'dateorder-drop': 'do', 'evp-skip': 'evp', 'evp-keep': 'evp' };
+  /** (S763) Whether the answer of a box stands: its question is not open now. */
+  function boxStands(a, x) {
+    const ids = String(x.id || '').split(',').filter(Boolean);
+    const rows = ids.map((id) => S.rows.find((r) => String(r.id) === id && r.artistKey === a.key)).filter(Boolean);
+    const done = (k) => !!S.yellDone && S.yellDone.has(k);
+    switch (x.kind) {
+      case 'rc': { let keys = []; try { keys = JSON.parse(x.id || '[]'); } catch (e) { keys = []; } return keys.some((k) => (S.rcTaken && S.rcTaken.has(k)) || (S.rcKept && S.rcKept.has(k))) && !keys.some((k) => (S.rcOffers || new Map()).has(k) && !(S.rcTaken && S.rcTaken.has(k)) && !(S.rcKept && S.rcKept.has(k))); }
+      case 'edition': return rows.length > 0 && rows.every((r) => !!r.edAnswer);
+      case 'uncr': return rows.length > 0 && !rows.some(uncrPending);
+      case 'rmx': return !S.rows.some((r) => r.artistKey === a.key && rmxAsk(r));
+      case 'dsup': return rows.length > 0 && !rows.some((r) => r.dsupHold && r.level === 'skip' && ['conflict', 'update'].includes(r.dsupHold.kind) && !dsupSameOf(r));
+      case 'fnl': return !(a.fnLineup && fnLineupTarget(a));
+      case 'ng': return !nameGuessOf(a) || done(`ng:${yellEntryKey(a)}`);
+      case 'pc': { const g = holderGuessOf(a); return !!g && done(`pc:${norm(g.whole)}|${norm(a.rawName || a.name)}`); }
+      case 'do': return rows.length > 0 && !rows.some(dateOrderOpen);
+      case 'evp': return rows.length > 0 && !rows.some(eventPlaceOpen);
+      default: return false;
+    }
+  }
+  /** (S763) A box answered here whose line of what was done folds into the green line: drawn again with "Show". */
+  const boxFolded = (a, kind, id = null) => shortOn() && !!a.answers && [...a.answers.values()].some((x) => x.box && x.kind === kind && (id == null || String(x.id) === String(id)) && boxStands(a, x));
+  const boxFold = (a, kind, html, wrapped = false, id = null) => (html && boxFolded(a, kind, id) ? (a.answersOpen ? (wrapped ? html : taskBoxHtml(kind, false, html, true)) : '') : html);
   function answerNote(a, btn, act) {
     const task = btn.closest('.dci-task[data-task]');
+    if (task && shortOn() && (BOX_ACTS[act] || ((act === 'yell-ok' || act === 'yell-no') && ['ng', 'pc'].includes(task.dataset.task)))) {
+      const kind = BOX_ACTS[act] || task.dataset.task;
+      const qEl = task.querySelector('.dci-sq-q') || task.querySelector('strong');
+      const id = btn.dataset.keys || btn.dataset.row || btn.dataset.rows || task.dataset.row || '';
+      if (!a.answers) a.answers = new Map();
+      a.answers.set(`box:${kind}:${id}`, { kind, box: true, id, q: (qEl ? qEl.textContent : '').trim(), ans: (btn.textContent || '').trim() });
+      return;
+    }
     if (!task || !ANSWER_ACTS.includes(act) || !headTwo()) return;
     const kind = task.dataset.task;
     const rowId = task.dataset.row || '';
@@ -44701,6 +44843,10 @@
     if (!headTwo() || !a.answers || entrySkipped(a)) return [];
     const out = [];
     a.answers.forEach((x, key) => {
+      if (x.box) {
+        if (boxStands(a, x)) out.push({ ...x, key, qa: true });
+        return;
+      }
       if (x.kind === 'insts') {
         if (instsAvail(a) && !instsSuggOpen(a)) out.push({ ...x, key, topic: tr('head.topic.insts'), ans: tr(a.insts === 'release' ? 'head.ans.instsRelease' : 'head.ans.instsKeep') });
         return;
@@ -44734,7 +44880,7 @@
   function answeredHtml(a) {
     const list = answersGiven(a);
     if (!list.length) return '';
-    const text = list.map((x) => tr('head.answer', { topic: x.topic, ans: x.ans })).join(' · ');
+    const text = list.map((x) => (x.qa ? tr('head.qa', { q: x.q, ans: x.ans }) : tr('head.answer', { topic: x.topic, ans: x.ans }))).join(' · ');
     return `<div class="dci-answered" data-el="answered" data-sig="${strHash(`${text}|${a.answersOpen ? 1 : 0}`)}"><span class="dci-answered-t"><span aria-hidden="true">✓</span> ${esc(tr(list.length === 1 ? 'head.answered.one' : 'head.answered.other', { n: list.length, list: text }))}</span>
       <button type="button" class="dci-textbtn" data-act="answers-show" data-key="${esc(a.key)}" aria-expanded="${a.answersOpen ? 'true' : 'false'}" title="${esc(tr(a.answersOpen ? 'head.answersHideTitle' : 'head.answersShowTitle'))}">${esc(tr(a.answersOpen ? 'head.answersHide' : 'head.answersShow'))}</button></div>`;
   }
@@ -44752,9 +44898,32 @@
     else section.querySelector(':scope > .dci-ghead').after(fresh);
     if (had) fresh.querySelector('button').focus();
   }
+  /**
+   * [Z-ENTRYHEADLOOK3] (3.297.0, S763) The questions of an entry in their short form: the question itself short and bold, its reason behind
+   * "Why?" (the script's tooltip; a click shows it below the question), below it what stays visible – what the answer does, what happens
+   * without one – and the answers as buttons, the one proposed filled. Off: the long questions of before.
+   */
+  const shortOn = () => headTwo() && ruleOn('S763');
+  const whyHtml = (text) => (text ? ` <button type="button" class="dci-textbtn dci-why" data-act="why" data-tip-kind="content" data-why="${esc(text)}" aria-expanded="false" title="${esc(text)}">${esc(tr('sq.why'))}</button>` : '');
+  /** (S763) The head of a short question (`q`: HTML), and the line that stays visible below its answers. */
+  const sqQ = (q, why) => `<strong class="dci-sq-q">${q}</strong>${whyHtml(why)}`;
+  const sqStay = (text) => (text ? `<span class="dci-sub dci-sq-stay">${esc(text)}</span>` : '');
+  /** (S763) The answers of a question side by side: buttons (links with " · " between them before). */
+  const optJoin = () => (shortOn() ? ' ' : ' · ');
+  /** (S763) A reason without the question at its end ("… comes after the recording. Keep the date?"). */
+  const noQ = (x) => String(x || '').replace(/([.!»”“")])\s+[^.!]*\?\s*$/, '$1');
+  /** (S763) The source as the reason names it: "Discogs", "The source (pasted text)". */
+  const sqSrc = () => (S.release && S.source === DISCOGS ? sourceLabel(DISCOGS) : `${tr('sq.theSource')} (${srcLabel()})`);
+  /** (S763) "for all “Bass” of this import": the rows of the import that ask the same about the same word – offered from two. */
+  const sameAskRows = (row, q) => S.rows.filter((r) => r.level !== 'skip' && norm(r.base) === norm(row.base) && rowAskOpen.i(r) && (questionRuleFor(r) || {}).id === q.id && !entrySkipped(S.artists.get(r.artistKey) || {}));
+  const sqAllKey = (row, q) => `${q.id}|${norm(row.base)}`;
+  function forAllHtml(row, q) {
+    const n = sameAskRows(row, q).length;
+    return n > 1 ? ` <label class="dci-sq-all" title="${esc(tr('sq.forAllTitle', { word: row.base, n }))}"><input type="checkbox" data-f="sq-all" data-all="${esc(sqAllKey(row, q))}"${S.sqAll && S.sqAll.has(sqAllKey(row, q)) ? ' checked' : ''}> ${esc(tr('sq.forAll', { word: row.base }))}</label>` : '';
+  }
   function taskBoxHtml(kind, must, html, again = false) {
     if (!html || !ruleOn('S753') || !ruleOn('S754')) return html;
-    return `<div class="dci-task dci-task-${must ? 'must' : 'can'} dci-task-box${again ? ' dci-task-again' : ''}" data-task="${kind}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b">${html}</div></div>`;
+    return `<div class="dci-task dci-task-${must ? 'must' : 'can'} dci-task-box${again ? ' dci-task-again' : ''}${kind === 'insts' && shortOn() ? ' dci-task-opt' : ''}" data-task="${kind}"><span class="dci-task-n" aria-hidden="true"></span><div class="dci-task-b">${html}</div></div>`;
   }
   /**
    * [Z-ENTRYHEADLOOK] (3.290.0, S755; step 3) The questions of the rows that have answers to choose – which relationship ("Alto": viola,
@@ -44790,6 +44959,7 @@
   function autoNoteHtml(r) {
     const a = S.artists.get(r.artistKey);
     const list = a && r.instsAuto ? emAutoCovered(a, eventKeyOf(r)) : [];
+    if (list.length && shortOn()) return `<div class="dci-note dci-auto-note">${sqQ(esc(tr('sq.auto.q')), tr('sq.auto.why', { row: r.primaryText || rowTypeName(r), list: list.join(', ') }))}${sqStay(tr('sq.auto.stay'))}</div>`; // (S763)
     return list.length ? `<div class="dci-note dci-auto-note">${esc(tr('auto.ask', { row: r.primaryText || rowTypeName(r), list: list.join(', ') }))}</div>` : '';
   }
   /** (S756) The key of a row's suggestion in `S.yellDone` (as `yellItems` writes it), and whether it is confirmed. */
@@ -44800,7 +44970,8 @@
   const rowSuggDone = (kind, r) => !!S.yellDone && S.yellDone.has(rowSuggKey(kind, r));
   /** (S756) The place of a concert a text names, as the note of its row. */
   const concertNoteHtml = (row, inList = false) => (row.concert && ruleOn('S221')
-    ? `<div class="dci-note dci-concert-note${ruleOn('S756') ? taskqCls(row, inList, rowAskOpen.concert(row) ? 'can' : '') : ''}">${esc(tr('concert.note', { line: row.concert }))}</div>` : '');
+    ? `<div class="dci-note dci-concert-note${ruleOn('S756') ? taskqCls(row, inList, rowAskOpen.concert(row) ? 'can' : '') : ''}">${shortOn() && rowAskOpen.concert(row)
+      ? `${sqQ(esc(tr('sq.concert.q')), tr('sq.concert.why', { line: row.concert }))}${sqStay(tr('sq.concert.stay'))}` : esc(tr('concert.note', { line: row.concert }))}</div>` : '');
   /** (S755) The class of a question at its row: numbered there unless the entry lists its questions. */
   const taskqCls = (row, inList, cls) => (!inList && cls && ruleOn('S753') && ruleOn('S755') && !tasksListed(S.artists.get(row.artistKey)) ? ` dci-taskq dci-taskq-${cls}` : '');
   /** (S755) In the list the question and its answers are parts of their own (the answers below the question, wrapping in the full width). */
@@ -44826,7 +44997,7 @@
     }
     // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) "Show": the questions answered here once more, each with its answer as it is now
     if (headTwo() && a.answersOpen) {
-      answersGiven(a).filter((x) => x.rowId && !out.some((t) => t.kind === x.kind && String(t.row.id) === x.rowId)).forEach((x) => {
+      answersGiven(a).filter((x) => !x.box && x.rowId && !out.some((t) => t.kind === x.kind && String(t.row.id) === x.rowId)).forEach((x) => {
         const r = rows.find((y) => String(y.id) === x.rowId);
         const html = r ? answerAgainHtml(x.kind, r) : '';
         if (html) out.push({ row: r, kind: x.kind, must: false, html, again: true });
@@ -44936,8 +45107,16 @@
   const entryConfirmable = (a, items) => {
     if (!ruleOn('S753') || !S.entryConfirm) return [];
     const ak = a.key;
-    return (items || entryYell()).filter((it) => it.a && it.a.key === ak && it.cls === 'can' && !it.done && (it.ok || it.kind === 'uncr'));
+    return (items || entryYell()).filter((it) => it.a && it.a.key === ak && it.cls === 'can' && !it.done && (it.ok || it.kind === 'uncr' || !!proposalOf(it)));
   };
+  /** ([Z-ENTRYHEADLOOK3] 3.297.0, S763) The filled proposal of a question that may be answered: the instrument the genres suggest, the relationship suggested. */
+  function proposalOf(it) {
+    if (!shortOn() || it.kind !== 'question' || !it.rows || !it.rows[0]) return null;
+    const r = it.rows[0];
+    if (it.key.startsWith('i:')) { const q = questionRuleFor(r); const s = q && questionSuggestion(q); return s ? { instr: s } : null; }
+    if (it.key.startsWith('q:')) { const q = typeQuestionFor(r); const i = q ? q.options.findIndex((o) => o.suggested) : -1; return i >= 0 ? { opt: i } : null; }
+    return null;
+  }
   // (the open questions once for all entries drawn in one go, not once per entry)
   let entryYellMemo = null;
   function entryYell() {
@@ -45277,7 +45456,7 @@
       : !S.webLinksShow ? '' : (a.links || []).filter((u) => /^https?:\/\//i.test(u)).map((u) => `<a class="dci-weblink" href="${esc(u)}" target="_blank" rel="noopener"
         title="${esc(tr('link.webTitle'))}">${esc(webShort(u))}</a>`).join(' ');
     return `
-      <section class="dci-group${ruleOn('S753') && ruleOn('S757') ? ' dci-tq' : ''}${headTwo() ? ' dci-h2' : ''} dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${hidden}${groupFolded(a.key) ? ' dci-gcompact' : ''}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${entrySkipped(a) ? ' dci-gskipped' : ''}" data-group="${a.key}">
+      <section class="dci-group${ruleOn('S753') && ruleOn('S757') ? ' dci-tq' : ''}${headTwo() ? ' dci-h2' : ''}${shortOn() ? ' dci-sq' : ''} dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${hidden}${groupFolded(a.key) ? ' dci-gcompact' : ''}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${entrySkipped(a) ? ' dci-gskipped' : ''}" data-group="${a.key}">
         <div class="dci-ghead${ruleOn('S559') ? ' dci-ghead-top' : ''}">
           ${S.view === 'full' && !a.company ? groupFoldHtml(a) : ''}<div class="dci-gname">${mxOn(a) && rows.length && (S.view === 'compact' || S.emWide.has(a.key)) ? emWideHtml(a) : S.view === 'compact' && rows.length ? openAllHtml(a, rows) : ''}${ruleOn('S409') && rows.length ? `<span class="dci-entry-grip" data-drag="entry" data-id="${esc(a.key)}" draggable="true" role="img" title="${esc(tr('merge.gripTitle'))}" aria-label="${esc(tr('merge.gripTitle'))}"></span>` : ''}${kindTagHtml(a)}${entryNameHtml(a)}${a.latin && ruleOn('S750') ? ` <span class="dci-sub dci-latin" data-el="latin" title="${esc(tr('latin.title', { name: a.name, latin: a.latin }))}">${esc(a.latin)}</span>` : ''}${ruleOn('S201') ? entryOriginsHtml(a) : ''}${improvMarkHtml(S.rows.filter((r) => r.artistKey === a.key && r.level === 'work'))}${a.area ? ` <span class="dci-sub">(${esc(a.area)})</span>` : ''}${renamedHtml(a)} ${sourceLink} ${creditChipHtml(a)}${membersNoteHtml(a)}${siteNoteHtml(a)}${memberOfHtml(a)}</div>
           ${taskOpenHtml(a, 'link')}<div class="dci-gmatch" data-match="${a.key}" data-look="${matchLook(a)}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}${headTwo() ? joinUndoHtml(a) : ''}</div>${taskCloseHtml(a, 'link')}
@@ -45288,14 +45467,14 @@
         ${a.artl ? artlNoteHtml(a) : ''}
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
         ${ruleOn('S709') && a.fnLineup ? taskBoxHtml('fnl', false, fnLineupHtml(a)) : ''}
-        ${nameGuessOf(a) ? taskBoxHtml('ng', false, nameGuessHtml(a)) : ''}
-        ${holderGuessOf(a) ? taskBoxHtml('pc', false, holderGuessHtml(a)) : ''}
+        ${nameGuessOf(a) ? boxFold(a, 'ng', taskBoxHtml('ng', false, nameGuessHtml(a), boxFolded(a, 'ng')), true) : ''}
+        ${holderGuessOf(a) ? boxFold(a, 'pc', taskBoxHtml('pc', false, holderGuessHtml(a), boxFolded(a, 'pc')), true) : ''}
         ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? `${taskOpenHtml(a, 'uncr')}${uncrHtml(a)}${taskCloseHtml(a, 'uncr')}` : ''}
         ${S.rows.some((r) => r.artistKey === a.key && r.edAsk) ? editionHtml(a) : ''}
         ${ruleOn('S200') ? (boxOpen.rmx(a) ? taskBoxHtml('rmx', false, rmxHtml(a)) : rmxHtml(a)) : ''}
         ${a.company || a.other ? '' : instsBarHtml(a)}
         ${a.other ? '' : boxOpen.dsup(a) ? taskBoxHtml('dsup', true, dsupBoxHtml(a)) : dsupBoxHtml(a)}
-        ${ruleOn('S713') ? (boxOpen.rc(a) ? taskBoxHtml('rc', false, rcHtml(a)) : rcHtml(a)) : ''}
+        ${ruleOn('S713') ? (boxOpen.rc(a) ? taskBoxHtml('rc', false, rcHtml(a)) : boxFold(a, 'rc', rcHtml(a))) : ''}
         ${isPlaceEntry(a) ? festPlaceHtml(a) : ''}
         ${tasksHtml(a, allRows)}
         ${a.aka && a.akaOk && !a.company && !a.mbid && (ruleOn('S127') || ruleOn('S386')) ? `<p class="dci-sub dci-aka-note" data-el="aka-note">${esc(tr(a.latin && a.aka === a.latin ? 'latin.note' : CJK_RE.test(a.aka) ? 'aka.noteCjk' : 'aka.note', { name: a.rawName || a.name, aka: a.aka }))}</p>` : ''}
@@ -49882,6 +50061,13 @@
       : pick(name));
     const otherwise = q.default ? tr('instrAsk.otherwiseDef', { inst: q.default, credit: q.credit })
       : row.translated ? tr('instrAsk.otherwiseTr', { credit: q.credit, word: row.translated }) : tr('instrAsk.otherwise', { credit: q.credit });
+    if (shortOn()) {
+      // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) short: "Which “Bass”?", the reason (and where the proposal comes from) behind "Why?"
+      const why = `${tr('sq.instr.why', { src: sqSrc(), name: row.base })}${sug ? ` ${tr('sq.instr.whySugg', { genres: questionGenres(q), sugg: sug })}` : ''}`;
+      const stay = q.default || row.translated ? otherwise.replace(/^\(|\)$/g, '') : tr('sq.instr.stay', { credit: q.credit });
+      return `<div class="dci-bass-ask${taskqCls(row, inList, 'can')}" data-question="${q.id}"${sug ? ` data-sugg="${esc(sug)}"` : ''}>${askParts(inList, sqQ(esc(tr('sq.instr.q', { name: row.base })), why), `${questionOptions(q).map(btn).join(' ')}${forAllHtml(row, q)}`)}
+      ${sqStay(stay)}</div>`;
+    }
     return `<div class="dci-bass-ask${taskqCls(row, inList, 'can')}" data-question="${q.id}"${sug ? ` data-sugg="${esc(sug)}"` : ''}>${askParts(inList, esc(trSrc('instrAsk.ask', { name: row.base })), questionOptions(q).map(btn).join(' · '))}
       <span class="dci-sub">${esc(otherwise)}</span></div>`;
   }
@@ -49897,6 +50083,7 @@
     const q = row.abbrAsk;
     if (!q || row.level === 'skip') return '';
     const btns = q.options.map((n) => `<button type="button" class="dci-textbtn" data-act="instr-pick" data-instr="${esc(n)}" aria-pressed="${norm(row.primaryText) === norm(n)}">${esc(n)}</button>`).join(' · ');
+    if (shortOn() && abbrOpen(row)) return `<div class="dci-bass-ask dci-abbr-ask" data-el="abbr-ask">${sqQ(esc(tr('sq.abbr.q', { abbr: q.abbr })), tr(q.solo ? 'sq.abbr.whySolo' : 'sq.abbr.why', { abbr: q.abbr }))} <span class="dci-ask-a">${btns.split(' · ').join(' ')}</span>${sqStay(tr('sq.noans'))}</div>`; // (S763)
     return `<div class="dci-bass-ask dci-abbr-ask" data-el="abbr-ask">${esc(abbrAskText(row, !abbrOpen(row)))} ${btns}</div>`;
   }
 
@@ -49912,13 +50099,14 @@
     const otherBtn = g.other ? [pick(g.other, tr('instrGuess.other', { other: g.other, word: guessCredit(g) }))] : [];
     if (!g.options.length) {
       if (!g.misc) return `<div class="dci-bass-ask dci-instr-guess${tq}" data-guess="none">${esc(tr('instrGuess.none', { word: g.word, other: g.other, credit: guessCredit(g) }))}</div>`;
-      return `<div class="dci-bass-ask dci-instr-guess${tq}" data-guess="none">${askParts(inList, esc(tr('instrGuess.noneOr', { word: g.word })), [...otherBtn, miscBtn].join(' · '))}</div>`;
+      return `<div class="dci-bass-ask dci-instr-guess${tq}" data-guess="none">${askParts(inList, shortOn() && !misc ? sqQ(esc(tr('sq.guess.qNone', { word: g.word })), tr('sq.guess.whyNone', { word: g.word })) : esc(tr('instrGuess.noneOr', { word: g.word })), [...otherBtn, miscBtn].join(optJoin()))}${shortOn() && !misc ? sqStay(tr('sq.noans')) : ''}</div>`;
     }
     const chosen = misc || (primaryIsValid(row) && !!norm(row.primaryText));
     const opts = [...g.options.map((n) => pick(n, guessOptLabel(g, n))), ...otherBtn, ...(miscBtn ? [miscBtn] : [])];
     // [T058] (3.39.2) with instruments offered for the word: "as which instrument?" (not "did you mean")
     const ask = chosen && g.auto && norm(row.primaryText) === norm(g.auto) ? 'instrGuess.auto' : chosen ? 'instrGuess.chosen' : g.offered ? 'instrGuess.askAs' : 'instrGuess.ask';
-    return `<div class="dci-bass-ask dci-instr-guess${tq}" data-guess="ask">${askParts(inList, esc(tr(ask, { word: g.word })), opts.join(' · '))}${chosen && !misc ? guessNoteHtml(row) : ''}</div>`;
+    const short = shortOn() && !chosen; // (S763) open: "Which instrument is “…”?"
+    return `<div class="dci-bass-ask dci-instr-guess${tq}" data-guess="ask">${askParts(inList, short ? sqQ(esc(tr('sq.guess.q', { word: g.word })), tr('sq.guess.why', { word: g.word })) : esc(tr(ask, { word: g.word })), opts.join(optJoin()))}${chosen && !misc ? guessNoteHtml(row) : ''}${short ? sqStay(tr('sq.noans')) : ''}</div>`;
   }
 
   /**
@@ -49950,7 +50138,8 @@
     const low = [...(row.creditPhrases || []), ...(row.creditLowered || [])];
     if (low.length) {
       // ([Z-ENTRYHEADLOOK] 3.291.0, S756) open (not confirmed with ✓): a question of the entry's list, numbered at the row
-      out.push(`<div class="dci-sub dci-case-note${ruleOn('S756') && !rowSuggDone('case', row) && row.level !== 'work' ? taskqCls(row, inList, 'can') : ''}" data-case="small">${esc(tr('caseNote.small'))} ${low.map((w) => `<span class="dci-case-word">${esc(tr('caseNote.word', { word: w, small: w.toLowerCase() }))}</span> ${btn('case-keep', w, tr('caseNote.keep', { word: w }))} · ${btn('case-always', w, tr('caseNote.always', { word: w }), tr('caseNote.alwaysTitle', { word: w }))}`).join(' · ')}</div>`);
+      const openQ = shortOn() && ruleOn('S756') && !rowSuggDone('case', row) && row.level !== 'work'; // (S763) "Write these words small?"
+      out.push(`<div class="dci-sub dci-case-note${ruleOn('S756') && !rowSuggDone('case', row) && row.level !== 'work' ? taskqCls(row, inList, 'can') : ''}" data-case="small">${openQ ? `${sqQ(esc(tr('sq.case.q')), tr('sq.case.why', { words: low.join(', ') }))}${sqStay(tr('sq.case.stay', { credit: row.roleCredit || row.roleCreditSuggest || low.join(' ').toLowerCase() }))}` : esc(tr('caseNote.small'))} ${low.map((w) => `<span class="dci-case-word">${esc(tr('caseNote.word', { word: w, small: w.toLowerCase() }))}</span> ${btn('case-keep', w, tr('caseNote.keep', { word: w }))} · ${btn('case-always', w, tr('caseNote.always', { word: w }), tr('caseNote.alwaysTitle', { word: w }))}`).join(' · ')}</div>`);
     }
     const kept = Object.values(row.keepCase || {});
     if (kept.length) {
@@ -50127,12 +50316,21 @@
   function typeAskHtml(row, inList = false) {
     const q = typeQuestionFor(row);
     if (!q || row.level === 'skip') return '';
-    const pick = (o, i) => `<button type="button" class="dci-textbtn${o.suggested ? ' dci-type-sugg' : ''}" data-act="type-pick" data-opt="${i}" aria-pressed="${row.typeAnswer === i}"${o.suggested ? ` title="${esc(tr('typeAsk.suggestedTitle'))}"` : ''}>${esc(o.label || o.type)}${o.suggested ? ` <span class="dci-similar">${esc(tr('typeAsk.suggested'))}</span>` : ''}</button>`;
+    const pick = (o, i) => `<button type="button" class="dci-textbtn${o.suggested ? ' dci-type-sugg' : ''}" data-act="type-pick" data-opt="${i}" aria-pressed="${row.typeAnswer === i}"${o.suggested ? ` title="${esc(tr('typeAsk.suggestedTitle'))}"` : ''}>${esc(o.label || o.type)}${o.suggested && !shortOn() ? ` <span class="dci-similar">${esc(tr('typeAsk.suggested'))}</span>` : ''}</button>`; // ((S763) short: the filled button says it)
     const chosen = row.typeAnswer != null;
     // [Z-ENGTR] (3.109.0) a first answer taken at once (`presetAnswer`) is a suggestion: the question stays as it was
     // ([Z-ENTRYHEADLOOK] 3.290.0, S755) open: a question of the entry's list – numbered at the row, or drawn in the list (`inList`)
     const text = esc(tr(chosen && !row.typePreset ? 'typeAsk.chosen' : q.ask || 'typeAsk.ask', { role: row.raw || row.base }));
-    const opts = q.options.map(pick).join(' · ');
+    const opts = q.options.map(pick).join(optJoin());
+    if (shortOn() && !(chosen && !row.typePreset)) {
+      // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) short: the question as it is ("“Alto”: viola, alto saxophone, or alto voice?"; a translation: "Translation
+      // of the liner notes?"), "Not added until you choose." behind "Why?"
+      const tl = q.ask === 'typeAsk.askTranslation';
+      const role = row.raw || row.base;
+      const why = tl ? tr('sq.transl.why', { role }) : `${tr('sq.type.why', { role })}${chosen ? '' : ` ${tr(q.pending || 'typeAsk.pending')}`}`;
+      const stay = tl ? tr('sq.transl.stay') : chosen || (row.types || []).length ? '' : tr('sq.noans');
+      return `<div class="dci-bass-ask dci-type-ask${row.typePreset ? ' dci-type-preset' : ''}${taskqCls(row, inList, chosen ? (ruleOn('S756') && rowAskOpen.p(row) ? 'can' : '') : (row.types || []).length ? 'can' : 'must')}" data-question="${q.id}">${askParts(inList, sqQ(tl ? esc(tr('sq.transl.q')) : text, why), opts)}${sqStay(stay)}</div>`;
+    }
     return `<div class="dci-bass-ask dci-type-ask${row.typePreset ? ' dci-type-preset' : ''}${taskqCls(row, inList, chosen ? (ruleOn('S756') && rowAskOpen.p(row) ? 'can' : '') : (row.types || []).length ? 'can' : 'must')}" data-question="${q.id}">${askParts(inList, text, opts)}${chosen ? '' : `<span class="dci-sub">${esc(tr(q.pending || 'typeAsk.pending'))}</span>`}</div>`;
   }
 
@@ -50742,7 +50940,7 @@
       return;
     }
     // (3.40.15) the classes that do not follow the match kept (folded, text hidden, skipped)
-    const keep = ['dci-gcompact', 'dci-about-hidden', 'dci-gskipped', 'dci-has-ocr', 'dci-tq', 'dci-h2'].filter((c) => section.classList.contains(c)).map((c) => ` ${c}`).join('');
+    const keep = ['dci-gcompact', 'dci-about-hidden', 'dci-gskipped', 'dci-has-ocr', 'dci-tq', 'dci-h2', 'dci-sq'].filter((c) => section.classList.contains(c)).map((c) => ` ${c}`).join('');
     section.className = `dci-group dci-st-${a.status} dci-kind-${groupKindOf(a).kind}${mxEntry(a) ? ' dci-em-entry' : mxCompact(a) ? ' dci-em-centry' : ''}${keep}`;
     const tag = section.querySelector('.dci-kind-tag');
     // [Z-ETC] (3.42.5) with its note while a search waits
@@ -55493,7 +55691,7 @@
           continue;
         }
         const only = e.mbOnly.slice(0, 4);
-        parts.push(`<div class="dci-dsup-l dci-dsup-ask" data-dsup="conflict" data-row="${esc(r.id)}"><span>${esc(tr('dsup.ask', { role, list: e.mbOnly.map((m) => m.name).join(', ') }))}</span>
+        parts.push(`<div class="dci-dsup-l dci-dsup-ask" data-dsup="conflict" data-row="${esc(r.id)}"><span>${shortOn() ? sqQ(esc(tr('sq.dsup.q', { role })), tr('sq.dsup.why', { role, list: e.mbOnly.map((m) => m.name).join(', ') })) : esc(tr('dsup.ask', { role, list: e.mbOnly.map((m) => m.name).join(', ') }))}</span>
           ${only.map((m) => `<button type="button" class="dci-small" data-act="dsup-same" data-rows="${esc(r.id)}" data-mb="${esc(m.name)}">${esc(tr(clear ? 'dsup.sameAsRole' : 'dsup.sameAs', { mb: m.name, role }))}</button>`).join(' ')}
           <button type="button" class="dci-small" data-act="dsup-take" data-rows="${esc(r.id)}">${esc(tr(clear ? 'dsup.addNew' : 'dsup.takeAnyway', { role }))}</button></div>`);
         continue;
@@ -55927,9 +56125,13 @@
     const seg = mxEntry(a) || (sugg && two) ? '' : instsSegHtml(a);
     if (!sugg && !seg) return '';
     // ([Z-ENTRYHEADLOOK] 3.291.0, S756) the suggestion is a question of the entry's list (may)
-    const suggHtml = sugg ? `<div class="dci-insts-sugg"><span>${two ? '' : `${esc(emo('tip'))} `}${esc(tr('insts.sugg', { n }))}</span>
-      <button type="button" class="dci-small" data-act="insts-set" data-insts="release"${again ? ` aria-pressed="${a.insts === 'release'}"` : ''}>${esc(tr('insts.toRelease'))}</button>
-      <button type="button" class="dci-textbtn" data-act="insts-no"${again ? ` aria-pressed="${a.insts !== 'release'}"` : ''}>${esc(tr('insts.keep'))}</button>${two ? instsHintHtml(a) : ''}</div>` : '';
+    // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) short: "Put the instruments on the release level?", the reason behind "Why?", what it would be below
+    const sq = two && shortOn();
+    const hintRows = ruleOn('S609') ? instsRowsAll(a) : instsRows(a);
+    const stay = sq && open ? tr('sq.insts.stay', { list: uniq(hintRows.map((r) => r.primaryText || r.raw).filter(Boolean)).join(', '), group: instsGroup(hintRows) || tr(hintRows.some((r) => instsKind(r) === 'vocal') ? 'insts.commonPerformer' : 'insts.commonAll') }) : '';
+    const suggHtml = sugg ? `<div class="dci-insts-sugg"><span>${two ? '' : `${esc(emo('tip'))} `}${sq ? sqQ(esc(tr('sq.insts.q')), tr('sq.insts.why', { n })) : esc(tr('insts.sugg', { n }))}</span>
+      <button type="button" class="dci-small" data-act="insts-set" data-insts="release"${again ? ` aria-pressed="${a.insts === 'release'}"` : ''}>${esc(tr(sq ? 'sq.insts.a1' : 'insts.toRelease'))}</button>
+      <button type="button" class="dci-textbtn" data-act="insts-no"${again ? ` aria-pressed="${a.insts !== 'release'}"` : ''}>${esc(tr(sq ? 'sq.insts.a2' : 'insts.keep'))}</button>${stay ? sqStay(stay) : two ? instsHintHtml(a) : ''}</div>` : '';
     return `<div class="dci-insts-bar" data-el="insts">${ruleOn('S756') ? taskBoxHtml('insts', false, suggHtml, again) : suggHtml}${seg}</div>`;
   }
 
@@ -55980,7 +56182,8 @@
         ? `<span class="dci-sub" data-el="rc-taken">${esc(tr('rc.taken'))}</span> <button type="button" class="dci-textbtn" data-act="rc-untake" data-keys="${keys}" title="${esc(tr('rc.untakeTitle'))}">↶</button>`
         : `<button type="button" class="dci-small" data-act="rc-take" data-keys="${keys}" title="${esc(tr('rc.takeTitle'))}">${esc(tr('rc.take'))}</button> <button type="button" class="dci-textbtn" data-act="rc-keep" data-keys="${keys}" title="${esc(tr('rc.keepTitle'))}">${esc(tr('rc.keep'))}</button>`}</li>`;
     };
-    return `<div class="dci-note dci-rcupd" data-el="rcupd"><strong>${esc(tr('rc.title'))}</strong><ul>${[...groups.values()].map(li).join('')}</ul></div>`;
+    const openQ = shortOn() && [...groups.values()].some((o) => !taken(o)); // (S763) "Take the source’s wording?"
+    return `<div class="dci-note dci-rcupd" data-el="rcupd">${openQ ? sqQ(esc(tr('sq.rc.q')), tr('sq.rc.why')) : `<strong>${esc(tr('rc.title'))}</strong>`}<ul>${[...groups.values()].map(li).join('')}</ul>${openQ ? sqStay(tr('sq.rc.stay')) : ''}</div>`;
   }
 
   /** [Z-PLACEINST] (3.272.0, S711) An instrument word as MusicBrainz names it, with its credit: "Bowed Bass" → double bass "bowed bass" (W010). */
@@ -56013,11 +56216,12 @@
   function nameGuessHtml(a) {
     const g = nameGuessOf(a);
     if (!g) return '';
-    if (g.kind === 'small') return `<div class="dci-note dci-fnlineup dci-nameguess" data-el="nameguess"><span>${esc(tr('ng.small', { seg: g.seg, name: a.name }))}</span></div>`;
+    // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) short: "Is “…” a person?", how the line reads behind "Why?"
+    if (g.kind === 'small') return `<div class="dci-note dci-fnlineup dci-nameguess" data-el="nameguess"><span>${shortOn() ? sqQ(esc(tr('sq.ngs.q', { name: a.name })), tr('sq.ngs.why', { seg: g.seg })) : esc(tr('ng.small', { seg: g.seg, name: a.name }))}</span>${shortOn() ? sqStay(tr('sq.ngs.stay')) : ''}</div>`;
     const main = nameGuessMain(a, g);
-    return `<div class="dci-note dci-fnlineup dci-nameguess" data-el="nameguess"><span>${esc(tr(main ? 'ng.comma' : 'ng.commaNo', { seg: g.seg, of: main ? main.mbName || main.name : g.of }))}</span>
+    return `<div class="dci-note dci-fnlineup dci-nameguess" data-el="nameguess"><span>${shortOn() ? sqQ(esc(tr('sq.ngc.q', { name: a.name })), tr('sq.ngc.why', { seg: g.seg, of: main ? main.mbName || main.name : g.of })) : esc(tr(main ? 'ng.comma' : 'ng.commaNo', { seg: g.seg, of: main ? main.mbName || main.name : g.of }))}</span>
       <button type="button" class="dci-small" data-act="ng-person" data-key="${esc(a.key)}" title="${esc(tr('ng.personTitle', { name: a.name }))}">${esc(tr('ng.person'))}</button>
-      ${main ? `<button type="button" class="dci-small" data-act="ng-inst" data-key="${esc(a.key)}" title="${esc(tr('ng.instTitle', { seg: g.seg, of: main.mbName || main.name }))}">${esc(tr('ng.inst', { of: main.mbName || main.name }))}</button>` : ''}</div>`;
+      ${main ? `<button type="button" class="dci-small" data-act="ng-inst" data-key="${esc(a.key)}" title="${esc(tr('ng.instTitle', { seg: g.seg, of: main.mbName || main.name }))}">${esc(tr('ng.inst', { of: main.mbName || main.name }))}</button>` : ''}${shortOn() ? sqStay(tr('sq.ngc.stay')) : ''}</div>`;
   }
   /** (S758) "An instrument of …": the rows go to the person before, credited as the part is written ("Nasheet Waits drums"); ↶ in the message. */
   function nameGuessInst(a) {
@@ -56063,7 +56267,7 @@
   const holderGuessPair = (g) => [...S.artists.values()].filter((x) => { const y = holderGuessOf(x); return !!y && y.whole === g.whole; });
   function holderGuessHtml(a) {
     const g = holderGuessOf(a);
-    return g ? `<div class="dci-note dci-fnlineup dci-holderguess" data-el="holderguess"><span>${esc(tr('pc.two', { whole: g.whole, a: g.parts[0], b: g.parts[1] }))}</span></div>` : '';
+    return g ? `<div class="dci-note dci-fnlineup dci-holderguess" data-el="holderguess"><span>${shortOn() ? sqQ(esc(tr('sq.pc.q')), tr('sq.pc.why', { whole: g.whole, a: g.parts[0], b: g.parts[1] })) : esc(tr('pc.two', { whole: g.whole, a: g.parts[0], b: g.parts[1] }))}</span>${shortOn() ? sqStay(tr('sq.pc.stay')) : ''}</div>` : '';
   }
   /** (S760) ✕: one holder of the whole name – this entry takes the name and is searched anew, the other one's rows of the line go. */
   function holderGuessNo(a) {
@@ -56085,9 +56289,10 @@
     const t = fnLineupTarget(a);
     if (!t) return '';
     const f = a.fnLineup;
-    return `<div class="dci-note dci-fnlineup" data-el="fnlineup"><span>${esc(tr(f.heading ? 'fnl.askHead' : 'fnl.ask', { name: a.name, heading: f.heading, full: t.mbName || t.name }))}</span>
+    return `<div class="dci-note dci-fnlineup" data-el="fnlineup"><span>${shortOn() ? sqQ(esc(tr('sq.fnl.q', { name: a.name, full: t.mbName || t.name })), tr(f.heading ? 'sq.fnl.why' : 'sq.fnl.whyNoHead', { name: a.name, heading: f.heading, full: t.mbName || t.name }))
+      : esc(tr(f.heading ? 'fnl.askHead' : 'fnl.ask', { name: a.name, heading: f.heading, full: t.mbName || t.name }))}</span>
       <button type="button" class="dci-small" data-act="fnl-join" data-key="${esc(a.key)}" title="${esc(tr('fnl.joinTitle', { name: a.name, full: t.mbName || t.name }))}">${esc(tr('fnl.join', { full: t.mbName || t.name }))}</button>
-      <button type="button" class="dci-textbtn" data-act="fnl-no" data-key="${esc(a.key)}">${esc(tr('fnl.no'))}</button></div>`;
+      <button type="button" class="dci-textbtn" data-act="fnl-no" data-key="${esc(a.key)}">${esc(tr('fnl.no'))}</button>${shortOn() ? sqStay(tr('sq.fnl.stay', { name: a.name })) : ''}</div>`;
   }
 
   function uncrHtml(a) {
@@ -56114,11 +56319,13 @@
     const short = (x) => (x.length > 90 ? `${x.slice(0, 88)}…` : x);
     // ([Z-ENTRYHEADLOOK] 3.288.0, S753) below its question "Take “role”?": the reason alone, not the question a second time
     const why = (x) => (!scope && entryTasks(a).some((t) => t.kind === 'uncr') ? x.replace(/([.!»”“"])\s+[^.!]*\?\s*$/, '$1') : x);
-    return `<div class="dci-note dci-uncr${pkg ? ' dci-uncr-pkg' : ''}" data-el="uncr"${pkg ? ' data-pkg="1"' : ''}${promo ? ' data-promo="1"' : ''}><span${promo ? ` title="${esc(promo)}"` : ''}>${esc(why(promo ? tr('promo.ask', { line: short(promo.replace(/^[-–•*]\s+/, '')) }) : confl ? tr('conflict.ask', { list: confl }) : scope ? tr('partScope.ask', { text: scope }) : co ? tr('personCo.ask', { name: co }) : pkg ? tr('pkg.ask', { name: pkg }) : tr(all ? 'uncr.all' : 'uncr.some', { src: sourceLabel(entrySource(a)) })))}</span>${promoAll
+    const reason = why(promo ? tr('promo.ask', { line: short(promo.replace(/^[-–•*]\s+/, '')) }) : confl ? tr('conflict.ask', { list: confl }) : scope ? tr('partScope.ask', { text: scope }) : co ? tr('personCo.ask', { name: co }) : pkg ? tr('pkg.ask', { name: pkg }) : tr(all ? 'uncr.all' : 'uncr.some', { src: sourceLabel(entrySource(a)) }));
+    const shortU = shortOn() && !scope && entryTasks(a).some((t) => t.kind === 'uncr'); // (S763) the question with its reason behind "Why?"
+    return `<div class="dci-note dci-uncr${pkg ? ' dci-uncr-pkg' : ''}" data-el="uncr"${pkg ? ' data-pkg="1"' : ''}${promo ? ' data-promo="1"' : ''}><span${promo ? ` title="${esc(promo)}"` : ''}${shortU ? ' class="dci-task-q"' : ''}>${shortU ? sqQ(esc(a.uncrQ || ''), reason) : esc(reason)}</span>${promoAll
       ? ` <button type="button" class="dci-textbtn" data-act="promo-all" title="${esc(tr('promo.takeAllTitle'))}">${esc(tr('promo.takeAll'))}</button>` : ''}${all
       ? ` <button type="button" class="dci-small" data-act="uncr-take" data-rows="${esc(off.map((r) => r.id).join(','))}">${esc(tr('uncr.take'))}</button>` : per}${ruleOn('S753')
       ? ` <button type="button" class="dci-textbtn" data-act="uncr-leave" data-rows="${esc(off.map((r) => r.id).join(','))}" title="${esc(tr('uncr.leaveTitle'))}">${esc(tr('uncr.leave'))}</button>` : ''}${many
-      ? ` <button type="button" class="dci-textbtn" data-act="uncr-all" title="${esc(tr('uncr.allTitle'))}">${esc(tr('uncr.takeAll'))}</button>` : ''}</div>`;
+      ? ` <button type="button" class="dci-textbtn" data-act="uncr-all" title="${esc(tr('uncr.allTitle'))}">${esc(tr('uncr.takeAll'))}</button>` : ''}${shortU ? sqStay(tr('sq.noans')) : ''}</div>`;
   }
   /**
    * [Z-EDITIONART] (3.252.0, S652) At the entry: per credit of an edition the question (worded by the release's format), 🖼 to compare the
@@ -56146,10 +56353,10 @@
           <span class="dci-sub">${esc(tr('edition.unanswered'))}</span></div>`);
       }
       if (r.edAnswer) {
-        return `<div class="dci-note dci-uncr dci-edition dci-edition-done" data-el="edition" data-row="${r.id}"><span>${esc(tr(r.edAnswer === 'yes' ? 'edition.tookYes' : 'edition.tookNo', { edition: ed }))}</span> ${tip(r)}
-          <button type="button" class="dci-textbtn" data-act="edition-again" data-row="${r.id}">${esc(tr('edition.again'))}</button></div>`;
+        return boxFold(a, 'edition', `<div class="dci-note dci-uncr dci-edition dci-edition-done" data-el="edition" data-row="${r.id}"><span>${esc(tr(r.edAnswer === 'yes' ? 'edition.tookYes' : 'edition.tookNo', { edition: ed }))}</span> ${tip(r)}
+          <button type="button" class="dci-textbtn" data-act="edition-again" data-row="${r.id}">${esc(tr('edition.again'))}</button></div>`, false, r.id); // ((S763) answered here: in the green line)
       }
-      return taskBoxHtml('edition', false, `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}"><span title="${esc(r.edAsk.line)}">${esc(tr(digital ? 'edition.askDigital' : 'edition.ask', { edition: ed, format: fmt || tr('edition.thisFormat') }))}</span> ${tip(r)}
+      return taskBoxHtml('edition', false, `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}"><span title="${esc(r.edAsk.line)}">${shortOn() && !digital ? sqQ(esc(tr('sq.edition.q')), tr('sq.edition.why', { edition: ed })) : esc(tr(digital ? 'edition.askDigital' : 'edition.ask', { edition: ed, format: fmt || tr('edition.thisFormat') }))}</span> ${tip(r)}
         <button type="button" class="dci-small" data-act="edition-yes" data-row="${r.id}" title="${esc(tr('edition.yesTitle', { edition: ed }))}">${esc(tr('edition.yes'))}</button>
         <button type="button" class="dci-small" data-act="edition-no" data-row="${r.id}" title="${esc(tr('edition.noTitle'))}">${esc(tr('edition.no'))}</button>
         <span class="dci-sub">${esc(tr('edition.unanswered'))}</span></div>`);
@@ -65745,7 +65952,7 @@
     const row = rowOf(btn);
     const artist = artistOf(btn);
     // [Z-ENTRYHEADLOOK] (3.292.0, S757) an answer of a question of this entry: remembered for the ✓ beside its name
-    if (artist && btn.closest('.dci-task, .dci-taskq, .dci-em-ask, .dci-yell-ctl')) artist.asked = true;
+    if (artist && act !== 'why' && btn.closest('.dci-task, .dci-taskq, .dci-em-ask, .dci-yell-ctl')) artist.asked = true; // ((S763) "Why?" is no answer)
     if (artist) answerNote(artist, btn, act); // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) an answer given in the card
     // [3.26.0] an entry of the menu "Source ▾" closes it
     if (S.srcMenuOpen && btn.closest('.dci-srcmenu')) closeSrcMenu();
@@ -66271,6 +66478,16 @@
         break;
       }
       // [Z-ENTRYHEADLOOK2] (3.295.0, S762) "Show" / "Hide" at the answers given in the card
+      case 'why': {
+        // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) "Why?": the reason below the question, and away again
+        const open = btn.getAttribute('aria-expanded') === 'true';
+        const next = btn.nextElementSibling;
+        if (open && next && next.classList.contains('dci-why-t')) next.remove();
+        if (!open) btn.insertAdjacentHTML('afterend', `<span class="dci-why-t" role="note">${esc(btn.dataset.why || '')}</span>`);
+        btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+        tipHide(true);
+        break;
+      }
       case 'answers-show': {
         const a = S.artists.get(btn.dataset.key);
         if (!a) break;
@@ -66319,6 +66536,8 @@
         items.filter((it) => it.kind === 'uncr').forEach(() => uncrLeave(S.rows.filter((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk), true));
         S.yellList = null;
         items.filter((it) => it.ok).forEach((it) => yellAnswer(it.key, 'ok'));
+        // ((S763) the proposals of the open questions: the instrument, the relationship)
+        items.forEach((it) => { const p = proposalOf(it); if (p && p.instr) it.rows.forEach((r) => pickInstrument(r, p.instr)); else if (p) it.rows.forEach((r) => pickType(r, p.opt)); });
         entryYellMemo = null;
         if (items.length) log('info', 'entryConfirm', { name: a.mbName || a.name, n: items.length });
         renderGroups();
@@ -67274,7 +67493,9 @@
       case 'yell-no':
       case 'yell-undo': {
         const ctl = btn.closest('[data-yell]');
+        const inBox = shortOn() && artist && !!btn.closest('.dci-task-box');
         if (ctl) yellAnswer(ctl.dataset.yell, act.slice(5));
+        if (inBox && S.artists.get(artist.key) === artist) { rerenderGroup(artist); refresh(); } // ((S763) the box of a name / of two holders folds into the green line)
         break;
       }
       case 'rule-info':
@@ -67437,7 +67658,14 @@
       case 'instr-pick':
         // [137d] (3.34.26) "miscellaneous support" from the compact line comes as a value of its own
         if (btn.dataset.instr === '\u0000misc') guessMisc(row);
-        else pickInstrument(row, btn.dataset.instr);
+        else {
+          // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) "for all “Bass” of this import" ticked at the question: the answer for every row that asks the same
+          const q0 = row && shortOn() && btn.closest('.dci-task, .dci-taskq') ? questionRuleFor(row) : null;
+          const all = q0 && S.sqAll && S.sqAll.has(sqAllKey(row, q0)) ? sameAskRows(row, q0).filter((r) => r !== row) : [];
+          pickInstrument(row, btn.dataset.instr);
+          all.forEach((r) => pickInstrument(r, btn.dataset.instr));
+          if (all.length) { log('info', 'sqForAll', { word: row.base, instrument: btn.dataset.instr, n: all.length + 1 }); renderGroups(); refresh(); }
+        }
         break;
       case 'instr-misc':
         guessMisc(row); // [137d] (3.34.26)
@@ -69459,6 +69687,12 @@
         updateVoiceCredit(row);
         updateCaseNote(row);
         refresh();
+        break;
+      case 'sq-all':
+        // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) "for all “Bass” of this import": kept for the question of that word until the import ends
+        if (!S.sqAll) S.sqAll = new Set();
+        if (el.checked) S.sqAll.add(el.dataset.all); else S.sqAll.delete(el.dataset.all);
+        S.overlay.querySelectorAll('[data-f="sq-all"]').forEach((x) => { if (x.dataset.all === el.dataset.all) x.checked = el.checked; });
         break;
       case 'artist-pick': {
         const artist = artistOf(el);
@@ -79160,6 +79394,27 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         padding: calc(var(--u, 1px) * 7) calc(var(--u, 1px) * 12) calc(var(--u, 1px) * 7) calc(var(--u, 1px) * 14); color: #1f7a3a; font-size: calc(var(--u, 1px) * 13); }
       .dci-answered-t { flex: 1 1 auto; min-width: 0; }
       .dci-answered > button { flex: none; }
+      /* [Z-ENTRYHEADLOOK3] (3.297.0, S763) the short questions: the question bold, "Why?" beside it, the answers as buttons (the one proposed
+         filled), below them what stays visible */
+      .dci-sq-q { font-weight: 700; }
+      #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) .dci-sq-q { font-size: calc(var(--u, 1px) * 13.5); color: #262430; }
+      .dci-sq .dci-task-box > .dci-task-b > .dci-note > span:first-child, .dci-sq .dci-task-box .dci-rmx > div > span:first-child, .dci-sq .dci-task-box .dci-dsup-ask > span:first-child, .dci-sq .dci-task > .dci-task-b > .dci-note > span.dci-task-q { display: block; margin-bottom: calc(var(--u, 1px) * 3); }
+      #dci-overlay .dci-why { margin-left: calc(var(--u, 1px) * 6); font-weight: 400; text-decoration: underline dotted; text-underline-offset: 3px; }
+      .dci-why-t { display: block; margin: calc(var(--u, 1px) * 4) 0; padding: calc(var(--u, 1px) * 6) calc(var(--u, 1px) * 10); border: 1px solid #dddae8; border-radius: calc(var(--u, 1px) * 6);
+        background: #f7f6fb; color: #262430; font-weight: 400; max-width: 76ch; }
+      .dci-sq-stay { display: block; flex: 1 1 100%; margin-top: calc(var(--u, 1px) * 3); }
+      .dci-sq .dci-task .dci-ask-a { display: block; margin-top: calc(var(--u, 1px) * 4); }
+      #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) :is(.dci-textbtn, .dci-small):is([data-act="instr-pick"], [data-act="type-pick"], [data-act="instr-misc"], [data-act="dateorder-keep"], [data-act="dateorder-drop"], [data-act="evp-skip"], [data-act="evp-keep"], [data-act="insts-set"], [data-act="insts-no"], [data-act="uncr-take"], [data-act="uncr-leave"], [data-act="fnl-join"], [data-act="fnl-no"], [data-act="rc-take"], [data-act="rc-keep"], [data-act="ng-person"], [data-act="ng-inst"], [data-act="rmx-take"], [data-act="edition-yes"], [data-act="edition-no"], [data-act="dsup-same"], [data-act="dsup-take"], [data-act="yell-ok"], [data-act="yell-no"]) { display: inline-block; border: 1px solid #c8c5d6; border-radius: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 9); margin: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) 0;
+        background: #fff; color: #262430; text-decoration: none; font-weight: 600; box-shadow: none; }
+      #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) :is(.dci-textbtn, .dci-small):is(.dci-q-sugg, .dci-type-sugg, .dci-ans-main, [data-act="ng-person"]), #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) .dci-type-preset .dci-textbtn[data-act="type-pick"][aria-pressed="true"] {
+        background: var(--purple); border-color: var(--purple); color: #fff; }
+      #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) .dci-type-sugg .dci-similar { color: inherit; }
+      .dci-sq .dci-task-box .dci-insts-sugg > span:first-child { flex: 1 1 100%; }
+      .dci-sq-all { margin-left: calc(var(--u, 1px) * 8); font-weight: 400; white-space: nowrap; }
+      .dci-task.dci-task-opt { counter-increment: none; }
+      .dci-task-opt > .dci-task-n { border-color: #c8c5d6; background: #f7f6fb; color: #6d6a7c; }
+      .dci-task-opt > .dci-task-n::before { content: "+"; }
+      .dci-yell-ctl.dci-yell-words { display: flex; flex-wrap: wrap; gap: calc(var(--u, 1px) * 4); margin: calc(var(--u, 1px) * 4) 0 0; }
       .dci-task-again > .dci-task-n { border-color: #9cc9a8; background: #edf7ef; color: #1f7a3a; }
       .dci-task-row .dci-auto-note { margin: 0; padding: 0; border: 0; background: none; color: inherit; font-size: calc(var(--u, 1px) * 13); }
       #dci-overlay .dci-task-again .dci-textbtn[aria-pressed="true"], #dci-overlay .dci-task-box .dci-insts-sugg [aria-pressed="true"] { font-weight: 700; }
