@@ -649,7 +649,7 @@ def case_tarrec3200():
 def case_onetrack3200():
     """Credits Importer 3.200.0 (collected item Z-INSTSONETRACK, S382): "Song Two ( w Makigami )"; the credits
     "Makigami Koichi -harmonic overtone singing, jaw harp" and "Experimental highland bagpipes (David Watson), with guests Makigami Koichi
-    vocal and jaw harp."; the quick switch S339 ("Instruments → release") on.
+    vocal and jaw harp."; the quick switch S339 ("Instruments → release level") on.
     A) Makigami Koichi on track 2 only, all his instruments there – nothing on the release; "⑃ on the release …" greyed, its tooltip says why.
     B) One jaw harp, one voice (harmonic overtone singing) – no second jaw harp, no bare "vocal".
     C) S382 off: on the release by the quick switch (as until 3.199.0). (Two rows of one instrument: case guestdup3200 of t_entries.)"""

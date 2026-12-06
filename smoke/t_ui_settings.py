@@ -128,7 +128,7 @@ def case_compsettings3201():
     A) No companion seen in this browser: ⚙ → "Source pages" shows only the line "The Script Companion has not been seen …" with the
        link to install it – none of its switches.
     B) The companion reports itself: its switches; "Artwork" among them (the import from Discogs or not), with the hint "Only on Discogs".
-    C) The button of an entry with two instruments without tracks: "⑃ on the release + instrument family on the tracks", its tooltip
+    C) The button of an entry with two instruments without tracks: "⑃ on the release level + instrument family on the tracks", its tooltip
        with the example."""
     orig = H.discogs_release
     H.ENTRIES_VIEW = 'legacy'
@@ -173,7 +173,7 @@ def case_compsettings3201():
             print('B)', bb)
             results.append(bb[0] == '' and bb[2] >= 3 and bb[3] and bb[4])
             print('C)', btn, '| Fehler:', errs)
-            results.append(bool(btn) and btn[0] == '⑃ on the release + instrument family on the tracks' and 'string instruments on the tracks' in btn[1] and not errs)
+            results.append(bool(btn) and btn[0] == '⑃ on the release level + instrument family on the tracks' and 'string instruments on the tracks' in btn[1] and not errs)
             b.close()
     finally:
         H.discogs_release = orig
@@ -1170,7 +1170,7 @@ def case_stats3192():
     C) "✨ Answer all": 5 answers, 1 changed by hand (20 %); by kind work 3, suite 2 – one import counted once (its second submission
        not again).
     D) "Helpers used": promotional suggestions offered 4 / taken 3; Compared with MusicBrainz the same 2, a typo only 1, taken anyway 1;
-       label pages 2 / links 3 / headquarters 1; "Instruments → release" 5.
+       label pages 2 / links 3 / headquarters 1; "Instruments → release level" 5.
     E) Suites and medleys: parts per suite 2.5."""
     results = []
     with sync_playwright() as p:
@@ -1215,7 +1215,7 @@ def case_stats3192():
         results.append(bd == ['dedicated – on the release group 1', 'dedicated – on works 2', 'tribute 1'])
         results.append(c == ['5 answers – 1 of them (20 %) changed by hand before “Enter edit”', 'Works 3', 'Suites 2'])
         results.append(d == ['Promotional texts', 'suggestions offered 4', 'taken 3', 'Compared with MusicBrainz', 'the same 2', 'a typo only 1', 'taken anyway 1',
-                             'Label pages prefilled', 'pages 2', 'links 3', 'headquarters 1', 'Instruments → release', 'entries placed by the switch 5'])
+                             'Label pages prefilled', 'pages 2', 'links 3', 'headquarters 1', 'Instruments → release level', 'entries placed by the switch 5'])
         results.append(bool(e) and 'parts per suite 2.5' in e and not errs)
         b.close()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)

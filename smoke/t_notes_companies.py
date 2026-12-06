@@ -4286,4 +4286,77 @@ def case_dedtrack3255():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_recbyplace3298():
+    """Credits Importer 3.298.0 (collected item F-RECBYPLACE; rule S764; C021, S571): Discogs's "Recorded By" of an entry that is a place.
+    A) "Recorded By – Deep Tone Studio" and "Mixed At – Deep Tone Studio" (a place in MusicBrainz), no "Recorded At" in the release: the
+       row of "Recorded By" has the relationship "recorded at" on the recordings and says so – no "choose a relationship type".
+    B) With "Recorded At – Abbey Road Studios" beside it: the studio's "Recorded By" is left out as before (S571, the engineer's studio).
+    C) S764 off: no relationship (as until 3.297.0)."""
+    orig = H.discogs_release
+    main0 = H.MAIN
+    companies0 = dict(H.COMPANIES)
+    H.COMPANIES[1021] = ('place', H.uid('eeeeeeee', 21), 'Deep Tone Studio')
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    state = {'at': False}
+
+    def rel():
+        d = orig()
+        d['notes'] = ''
+        d['companies'] = [c for c in d['companies'] if c['entity_type_name'] != 'Recorded At' or state['at']]
+        d['companies'] += [{'name': 'Deep Tone Studio', 'entity_type_name': 'Recorded By', 'id': 1021, 'catno': ''}, {'name': 'Deep Tone Studio', 'entity_type_name': 'Mixed At', 'id': 1021, 'catno': ''}]
+        return d
+    H.discogs_release = rel
+    ROWS = """(() => { const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Deep Tone Studio'); if (!a) return null;
+      const g = [...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong') || {}).textContent.trim() === 'Deep Tone Studio');
+      return { type: a.entityType, mbid: !!a.mbid, rows: S.rows.filter(r => r.artistKey === a.key).map(r => [r.raw, r.level, (r.types || []).join('|'), (r.notes || []).join('|')]),
+        text: g ? g.innerText.replace(/\\s+/g, ' ') : '', unmapped: g ? g.querySelectorAll('.dci-unmapped').length : -1 }; })()"""
+    results = []
+
+    def page(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_ok(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_ok(pg, "(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Deep Tone Studio'); return !!a && !!a.mbid; })()", 20)
+        H.settle(pg, 800)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            a = pg.evaluate(ROWS)
+            print('A)', a and {k: a[k] for k in ('type', 'mbid', 'rows', 'unmapped')}, errs)
+            by = [r for r in (a or {}).get('rows', []) if r[0] == 'Recorded By']
+            results.append(bool(a) and a['type'] == 'place' and len(by) == 1 and by[0][1] == 'recording' and by[0][2] == 'recorded at' and 'recByPlace' in by[0][3] and a['unmapped'] == 0
+                           and 'taken as “recorded at”' in a['text'] and not errs)
+            b.close()
+            state['at'] = True
+            b, pg, errs = page(p)
+            x = pg.evaluate(ROWS)
+            by = [r for r in (x or {}).get('rows', []) if r[0] == 'Recorded By']
+            print('B)', by, errs)
+            results.append(len(by) == 1 and by[0][1] == 'skip' and 'engStudio' in by[0][3] and 'recByPlace' not in by[0][3] and not errs)
+            b.close()
+            state['at'] = False
+            b, pg, errs = page(p, off=['S764'])
+            y = pg.evaluate(ROWS)
+            by = [r for r in (y or {}).get('rows', []) if r[0] == 'Recorded By']
+            print('C)', by, y and y['unmapped'], errs)
+            results.append(len(by) == 1 and by[0][2] == '' and 'recByPlace' not in by[0][3] and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.COMPANIES.clear()
+        H.COMPANIES.update(companies0)
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

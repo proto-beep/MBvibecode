@@ -3199,11 +3199,11 @@ def case_guestdup3200():
 def case_insts3103():
     """Credits Importer 3.103.0 (collected item Z-INSTS, rules S169, S170): Discogs names Jane Roe with five instruments without tracks
     (soprano and tenor saxophone, flute, bass clarinet, little instruments), Sax Two with soprano saxophone and flute, both as guest.
-    A) Jane Roe: "5 instruments without tracks …" with "Put them on the release"; Sax Two (two): ([Z-INSTS2] 3.156.0) the suggestion
+    A) Jane Roe: "5 instruments without tracks …" with "Put them on the release level"; Sax Two (two): ([Z-INSTS2] 3.156.0) the suggestion
        too (from two, before from four); from 3.295.0 the switch is not drawn while the question is open (the hint in italics – what
        "on the release + group" would enter, Sax Two: "woodwind" – stands below the question). Sax Two "Keep them on the tracks": the
        switch "Instruments: all tracks | ⑃ on the release + group" ("all tracks" pressed, the other greyed; [Z-INSTSCLEAR] 3.156.0).
-    B) "Put them on the release": Jane Roe's five rows on the release (no release-level date in the matrix: the date they had); one automatic
+    B) "Put them on the release level": Jane Roe's five rows on the release (no release-level date in the matrix: the date they had); one automatic
        row on the recordings – instrument without an instrument (a little instrument has no group with the others: "instruments"),
        all 4 tracks, its note; the suggestion gone, "on the release" pressed.
     C) Sax Two "on the release": the automatic row "woodwind" (their group in MusicBrainz's tree; not named by Discogs: said), with
@@ -3273,7 +3273,7 @@ def case_insts3103():
             H.wait_still(pg, "document.body.innerHTML", 10, 200)
             st = pg.evaluate(ENT, 'Sax Two')
             print('A2)', st)
-            results.append(not st['sugg'] and st['seg'] == ['track'] and st['off'] == ['release'] and st['relText'].startswith('⑃ ') and 'on the release + instrument family on the tracks' in st['relText']
+            results.append(not st['sugg'] and st['seg'] == ['track'] and st['off'] == ['release'] and st['relText'].startswith('⑃ ') and 'on the release level + instrument family on the tracks' in st['relText']
                            and st['hint'].startswith('would be: release') and 'woodwind' in st['hint'])
             pg.click(f"{sec_sel(pg, 'Jane Roe')} .dci-insts-sugg [data-act=insts-set][data-insts=release]")
             H.wait_still(pg, "document.body.innerHTML", 10, 200)
@@ -3343,7 +3343,7 @@ def case_insts3103():
             quick = pg3.evaluate("!!document.querySelector('[data-rule-on=\"S339\"], [data-quick=\"S339\"], [data-rule=\"S339\"]')")
             print('G)', g1 and [g1['sugg'], g1['seg'], len([r for r in g1['rows'] if r[1] == 'release'])], g2 and [g2['sugg'], g2['seg']], glog, quick)
             results.append(bool(g1) and not g1['sugg'] and g1['seg'] == ['release'] and len([r for r in g1['rows'] if r[1] == 'release']) == 5
-                           and bool(g2) and g2['seg'] == ['release'] and glog == ['Instruments on the release + instrument family on the tracks by themselves: 2 entries (quick switch “Instruments → release”)'] and not errs3)
+                           and bool(g2) and g2['seg'] == ['release'] and glog == ['Instruments on the release level + instrument family on the tracks by themselves: 2 entries (quick switch “Instruments → release level”)'] and not errs3)
             b.close()
     finally:
         H.discogs_release = orig
@@ -6322,9 +6322,9 @@ def case_instfam3283():
 def case_insts3242():
     """Credits Importer 3.242.0 (collected item Z-INSTSALWAYS, rule S609): Discogs "Guitar – Drum Guy (tracks: 1)", "Bass – Drum Guy
     (tracks: 3)" – two instruments, each with its tracks.
-    A) The switch is offered (the import unchanged: per track, no suggestion): "as given" pressed, "⑃ on the release + instrument family on the
+    A) The switch is offered (the import unchanged: per track, no suggestion): "as given" pressed, "⑃ on the release level + instrument family on the
        tracks" beside it.
-    B) "⑃ on the release": both instruments on the release, one row on the recordings – tracks 1 and 3 (2 of 4).
+    B) "⑃ on the release": both instruments on the release level, one row on the recordings – tracks 1 and 3 (2 of 4).
     C) S609 off: no switch (as 3.241.0)."""
     import copy
     orig = H.discogs_release
@@ -7177,7 +7177,7 @@ def case_headtwo3295():
     C) Bass Guy answers "double bass" in the card: a green line "✓ 1 answered: “Bass” → double bass" with "Show"; a ✓ at the head.
        "Show": the question once more, "double bass" marked; "bass guitar" chosen there: the line says so; "Hide": the question is gone.
     D) Sax Two "Keep them on the tracks": "instruments → kept on the tracks" and the switch "Instruments: …" below. "Show" – "Put them
-       on the release": "instruments → on the release".
+       on the release": "instruments → on the release level".
     E) The automatic row: with the instruments on the release and the soprano saxophone ticked on the recordings too (wide matrix), the
        compact entry lists the question of the automatic row with ✓ / ✕; ✓: it leaves the list, "automatic row → confirmed".
     F) The full view: the same head (line 2 below the name).
@@ -7247,7 +7247,7 @@ def case_headtwo3295():
             a = pg.evaluate(HEAD, 'Sax Two')
             print('A)', a, errs)
             results.append(a['h2'] and a['direct'] and a['below'] and a['wide'] and a['rLine1'] and a['change'] and 'Sax Two' in a['text'] and 'Discogs' in a['text']
-                           and a['dots'] == ['1 to confirm'] and a['box'].startswith('2 instruments, no tracks given') and 'would be: release – soprano saxophone, flute' in a['box']
+                           and a['dots'] == ['1 to confirm'] and a['box'].startswith('2 instruments, no tracks given') and 'would be: release level – soprano saxophone, flute' in a['box']
                            and not a['seg'] and not a['green'] and not errs)
             nl = pg.evaluate(HEAD, 'No Link')
             print('B)', nl)
@@ -7289,7 +7289,7 @@ def case_headtwo3295():
             d3 = pg.evaluate(HEAD, 'Sax Two')
             print('D)', d1['green'], d1['seg'], d1['box'], '|', d2['box'], d2['seg'], '|', d3['green'], errs)
             results.append(d1['green'] == '✓ 1 answered: instruments → kept on the tracks Show' and d1['seg'] and not d1['box'] and d2['box'].startswith('2 instruments') and not d2['seg']
-                           and d3['green'].startswith('✓ 1 answered: instruments → on the release') and not errs)
+                           and d3['green'].startswith('✓ 1 answered: instruments → on the release level') and not errs)
             # E) the automatic row beside an instrument ticked in the same event
             if pg.evaluate("(name) => !!(%s)(name).querySelector('[data-act=answers-show][aria-expanded=true]')" % SEC, 'Sax Two'):
                 pg.evaluate(CLICK, ['Sax Two', '[data-act=answers-show]', ''])
