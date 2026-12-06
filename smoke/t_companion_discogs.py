@@ -1290,6 +1290,8 @@ def case_asleep129():
         pg.evaluate("""(rid) => document.dispatchEvent(new CustomEvent('dci:to-discogs', { detail: JSON.stringify({ type: 'show', site: 'discogs', releaseId: rid,
           artistName: 'Bass Man', role: 'Bass', id: 'zz:test1' }) }))""", str(H.DISCOGS_ID))
         H.settle(pg, 1500)
+        # ([F-TESTFLAKY] 3.296.0) the answer itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, "(window.__res || []).length > 0", 10)
         cmd = H.STORE.data.get('cmd') or {}
         res = pg.evaluate("window.__res")
         print('B) Antwort:', res, '| Befehl an den schlafenden Tab:', cmd.get('target') == tid)
@@ -1312,6 +1314,9 @@ def case_asleep129():
                                               'releaseId': str(H.DISCOGS_ID), 'releaseIds': [str(H.DISCOGS_ID)]})
                 H.open_dashboard(pg)
                 H.settle(pg, 9000)
+                txt = pg.evaluate(SYNC)
+                # ([F-TESTFLAKY] 3.296.0) what the head says is waited for – a quiet page does not say that it was written
+                H.wait_ok(pg, "/%s/.test(%s)" % ('no Discogs tab' if off else 'asleep', SYNC), 15)
                 txt = pg.evaluate(SYNC)
                 kept = 'tab:zzsleep01' in H.STORE.data
             finally:

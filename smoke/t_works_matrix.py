@@ -395,6 +395,11 @@ def case_fill():
     H.settle(dg, 9000)
     pr, _ = H.open_mb_release(dg.context)
     H.settle(dg, 6000)
+    # ([F-TESTFLAKY] 3.296.0) the stored status itself is waited for – a quiet page does not say that it was written
+    for _ in range(40):
+        if z() == [('mb', '')]:
+            break
+        dg.wait_for_timeout(250)
     done = z()
     items = [(i['role'], i['status'], i.get('note'), i.get('mb')) for i in H.STORE.data[f'statusMap:{H.REL}']['items'] if i['artistId'] == 3009]
     print('D3) Werk angelegt – Writer Z:', done, '| Einträge:', items)
@@ -775,6 +780,8 @@ def case_review43():
         H.open_dashboard(pg)
         H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
         H.settle(pg, 1500)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, f"JSON.parse(localStorage.getItem('dci-created-works:{H.REL}') || '[]').length === 2", 15)
         stored = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-created-works:{H.REL}') || '[]').map(x => [x.i, x.gid])")
         planned = pg.evaluate("document.querySelector('tr[data-work=\"3\"]').textContent.replace(/\\s+/g, ' ').trim().slice(0, 120)")
         pend = [x for x in pg.evaluate(LOGS) if 'created work' in x or 'created works' in x]

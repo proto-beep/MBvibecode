@@ -718,6 +718,8 @@ def case_reldate():
         pg.reload(); pg.add_script_tag(content=H.MAIN); pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
         H.settle(pg, 500)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, f"((JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}').cells) || []).filter(c => c.rel).length === 1", 15)
         stored = pg.evaluate(f"(JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}')).cells || []).filter(c => c.rel).map(c => c.date)")
         june_id = pg.evaluate(f"(JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}')) || []).filter(d => d.begin && d.begin.month === 6).map(d => d.id)")
         print('D) nach Neuladen als Release-Ebene markiert:', stored, '| Juni-Datum:', june_id)

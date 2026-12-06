@@ -67,6 +67,8 @@ def case_livecom():
         off0 = sw.is_checked()
         sw.check()
         H.settle(pg, 2500)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, "localStorage.getItem('dci-live-comments') === 'true'", 10)
         stored = pg.evaluate("localStorage.getItem('dci-live-comments')")
         b0 = pg.evaluate(GROUPS), pg.evaluate(ALONE), pg.evaluate(HEAD)
         pg.evaluate(EXPAND); H.settle(pg, 200)

@@ -693,6 +693,8 @@ def case_notice():
       localStorage.setItem('dci-art-pos', '{"x":5,"y":5}'); localStorage.removeItem('dci-store-epoch'); }""")
         H.settle(dg, 300)
         dg.reload(); H.with_companion(dg); H.settle(dg, 1200)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(dg, "GM_getValue('storeEpoch') === 4", 15)
         gm = dg.evaluate("[GM_getValue('statusMapIndex'), GM_getValue('statusMap:x'), GM_getValue('storeEpoch'), localStorage.getItem('dci-art-pos'), localStorage.getItem('dci-store-epoch')]")
         print('5) Companion nach Update:', gm)
         ok5 = gm[0] is None and gm[1] is None and gm[2] == 4 and gm[3] is None and gm[4] == '4'
@@ -1842,6 +1844,8 @@ def case_statsart():
             and len(looked) == len(set(looked)) and bm in looked and wz not in looked and kept.get(wz, [])[:6] == ['Person', '', 1960, None, 'FR', '']
         H.open_settings(pg2, 'cache')
         pg2.click('[data-el=settings] [data-act=stats-delete]'); H.settle(pg2, 800)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg2, "localStorage.getItem('dci-stats-artists') === null", 10)
         gone = pg2.evaluate("localStorage.getItem('dci-stats-artists')")
         print('   gelöscht:', gone)
         results.append(c0 and gone is None)
@@ -2076,6 +2080,8 @@ console.log(JSON.stringify([m.SOURCES.bandcamp.pageTags(links), m.SOURCES.bandca
         pg.click('[data-el=stats-genres] [data-act=stats-genres-view][data-view=separate]')
         H.settle(pg, 500)
         b2 = pg.evaluate(CARD)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, "localStorage.getItem('dci-stats-genres') === '\"separate\"'", 10)
         stored = pg.evaluate("localStorage.getItem('dci-stats-genres')")
         # the statistics closed and shown again
         pg.locator('.dci-head [data-act=stats-open]').evaluate('b => b.click()')
@@ -2089,6 +2095,8 @@ console.log(JSON.stringify([m.SOURCES.bandcamp.pageTags(links), m.SOURCES.bandca
         pg.click('[data-el=stats-genres] [data-act=stats-genres-view][data-view=combined]')
         H.settle(pg, 500)
         b4 = pg.evaluate(CARD)
+        # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+        H.wait_ok(pg, "localStorage.getItem('dci-stats-genres') === null", 10)
         stored2 = pg.evaluate("localStorage.getItem('dci-stats-genres')")
         print('   Combined wieder:', b4['seg'], stored2)
         results.append(b4['seg'] == ['Combined ✓', 'Separate'] and stored2 is None)
@@ -2553,6 +2561,8 @@ def case_statsdur():
             pg.click('[data-act=stats-dur][data-view=with]')
             H.settle(pg, 400)
             b2 = pg.evaluate(TILES)
+            # ([F-TESTFLAKY] 3.296.0) the stored value itself is waited for – a quiet page does not say that it was written
+            H.wait_ok(pg, "localStorage.getItem('dci-stats-dur') === '\"with\"'", 10)
             stored = pg.evaluate("localStorage.getItem('dci-stats-dur')")
             print('B) ohne:', b1, '| mit:', b2, '| gespeichert:', stored)
             # (per release: (40 s + 120 s) / 2 = 1 min 20 s; per relationship: 160 s / 6 = 27 s – with: 180 s / 2, 180 s / 6)
