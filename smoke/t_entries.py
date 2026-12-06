@@ -1455,11 +1455,11 @@ def case_compactlines():
     notes beside the lines | in the lines".
     A) "notes beside the lines" chosen by default.
     B) "in the lines" (stored): no column; the end of the last line "5 to stage" and "＋ role" (its tooltip "+ Another role for Barry
-       Guy"); in the head "✓ link" (its tooltip "found via Discogs link") and "✎ works ↓" (its tooltip the whole sentence).
+       Guy"); in the head (line 2, from 3.295.0) "linked" and "found via Discogs link" in words, and "✎ works ↓" (its tooltip the whole sentence).
     C) by role: the same at the end of the last line.
     D) "✎ works ↓": the works matrix in view, lit up.
     E) "＋ role": the full matrix with a new line.
-    F) The full view: "found via Discogs link" as before, no "✎ works ↓".
+    F) The full view: "linked" and "found via Discogs link", no "✎ works ↓".
     G) ↺ of Appearance: "notes beside the lines" again (the column back).
     H) (3.40.11, review) "Joey Bada$$" (piano, vocals): "＋ role" and its tooltip with the name as it is; vocal taken out (✕): the line "Taken out"
        gets no tail – it stays at the end of the line of the event."""
@@ -1482,7 +1482,7 @@ def case_compactlines():
       const tail = last && last.querySelector('.dci-em-tail'); const btn = tail && tail.querySelector('[data-act=add-role]');
       const badge = g.querySelector('.dci-gmatch .dci-badge-ok'); const works = g.querySelector('.dci-ghead [data-act=works-goto]');
       return { side: !!g.querySelector('.dci-em-side'), tails: g.querySelectorAll('.dci-em-tail').length, tail: tail ? tail.textContent.replace(/\\s+/g, ' ').trim() : null,
-        btn: btn ? [btn.textContent.trim(), btn.title] : null, badge: badge ? [badge.textContent.trim(), badge.title] : null,
+        btn: btn ? [btn.textContent.trim(), btn.title] : null, badge: badge ? [badge.textContent.trim(), badge.title] : null, via: ((g.querySelector('[data-el=match-via]') || {}).textContent || '').trim(),
         works: works ? [works.textContent.trim(), works.title] : null, headBy: !!g.querySelector('.dci-ghead [data-act=em-by]'), roleLines: g.querySelectorAll('.dci-em-clrole').length,
         lastIsRole: !!(last && last.classList.contains('dci-em-clrole')) }; }"""
     SEG = "[...document.querySelectorAll('[data-el=settings] [data-act=em-side]')].map(b => [b.dataset.side, b.textContent.trim(), b.getAttribute('aria-pressed')])"
@@ -1514,7 +1514,7 @@ def case_compactlines():
             stored = pg.evaluate("localStorage.getItem('dci-em-side')")
             print('B) Barry Guy:', bg, '\n   Evan Parker:', ep, '| gespeichert:', stored)
             results.append(stored == '"lines"' and not bg['side'] and bg['tails'] == 1 and bg['tail'] == '5 to stage ＋ role' and bg['btn'] == ['＋ role', '+ Another role for Barry Guy']
-                           and bg['badge'] == ['✓ link', 'found via Discogs link'] and bg['works'] == ['✎ works ↓', 'The writing credits of this entry are in the works matrix.']
+                           and bg['badge'] == ['linked', ''] and bg['via'] == 'found via Discogs link' and bg['works'] == ['✎ works ↓', 'The writing credits of this entry are in the works matrix.']
                            and bg['headBy'] and ep['works'] is None and ep['tail'] == '4 to stage ＋ role')
             sec = sec_sel(pg, 'Barry Guy')
             pg.click(f'{sec} [data-act=em-by][data-by=role]')
@@ -1542,7 +1542,7 @@ def case_compactlines():
             H.settle(pg, 600)
             f = pg.evaluate(INFO, 'Evan Parker')
             print('F) volle Ansicht:', f['badge'], f['works'], f['tails'])
-            results.append(f['badge'] == ['found via Discogs link', ''] and f['works'] is None and f['tails'] == 0)
+            results.append(f['badge'] == ['linked', ''] and f['via'] == 'found via Discogs link' and f['works'] is None and f['tails'] == 0)
             pg.click('.dci-head [data-act=view-toggle]')
             H.settle(pg, 600)
             H.open_settings(pg, 'appearance')
@@ -1557,7 +1557,7 @@ def case_compactlines():
                 H.settle(pg, 600)
             g2 = pg.evaluate(INFO, 'Evan Parker')
             print('G) ↺:', g, '| Evan Parker:', g2['side'], g2['tails'], g2['badge'])
-            results.append(g[0] is None and g[1][0][2] == 'true' and g2['side'] and g2['tails'] == 0 and g2['badge'] == ['found via Discogs link', ''])
+            results.append(g[0] is None and g[1][0][2] == 'true' and g2['side'] and g2['tails'] == 0 and g2['badge'] == ['linked', ''] and g2['via'] == 'found via Discogs link')
             # H) a name with "$", a line "Taken out"
             H.open_settings(pg, 'appearance')
             pg.click('[data-el=settings] [data-act=em-side][data-side=lines]')
@@ -3199,9 +3199,10 @@ def case_guestdup3200():
 def case_insts3103():
     """Credits Importer 3.103.0 (collected item Z-INSTS, rules S169, S170): Discogs names Jane Roe with five instruments without tracks
     (soprano and tenor saxophone, flute, bass clarinet, little instruments), Sax Two with soprano saxophone and flute, both as guest.
-    A) Jane Roe: "💡 5 instruments without tracks …" with "Put them on the release"; Sax Two (two): ([Z-INSTS2] 3.156.0) the suggestion
-       too (from two, before from four); the switch "Instruments: all tracks | ⑃ on the release + group" ("all tracks" pressed, the other
-       greyed; [Z-INSTSCLEAR] 3.156.0 the hint in italics: what "on the release + group" would enter – Sax Two: "woodwind").
+    A) Jane Roe: "5 instruments without tracks …" with "Put them on the release"; Sax Two (two): ([Z-INSTS2] 3.156.0) the suggestion
+       too (from two, before from four); from 3.295.0 the switch is not drawn while the question is open (the hint in italics – what
+       "on the release + group" would enter, Sax Two: "woodwind" – stands below the question). Sax Two "Keep them on the tracks": the
+       switch "Instruments: all tracks | ⑃ on the release + group" ("all tracks" pressed, the other greyed; [Z-INSTSCLEAR] 3.156.0).
     B) "Put them on the release": Jane Roe's five rows on the release (no release-level date in the matrix: the date they had); one automatic
        row on the recordings – instrument without an instrument (a little instrument has no group with the others: "instruments"),
        all 4 tracks, its note; the suggestion gone, "on the release" pressed.
@@ -3264,8 +3265,15 @@ def case_insts3103():
             H.wait_still(pg, "document.body.innerHTML", 10, 300)
             jr, st = pg.evaluate(ENT, 'Jane Roe'), pg.evaluate(ENT, 'Sax Two')
             print('A)', jr, st)
-            results.append(bool(jr) and jr['sugg'] and jr['seg'] == ['track'] and len(jr['rows']) == 5 and bool(st) and st['sugg'] and st['seg'] == ['track'])
-            results.append(st['off'] == ['release'] and st['relText'].startswith('⑃ ') and 'on the release + instrument family on the tracks' in st['relText']
+            # ([Z-ENTRYHEADLOOK2] 3.295.0, S762) while the question is open the switch is not drawn (what "on the release" would enter stands
+            # below the question); Sax Two answers "Keep them on the tracks": the switch
+            results.append(bool(jr) and jr['sugg'] and jr['seg'] == [] and len(jr['rows']) == 5 and bool(st) and st['sugg'] and st['seg'] == []
+                           and st['hint'].startswith('would be: release') and 'woodwind' in st['hint'])
+            pg.click(f"{sec_sel(pg, 'Sax Two')} .dci-insts-sugg [data-act=insts-no]")
+            H.wait_still(pg, "document.body.innerHTML", 10, 200)
+            st = pg.evaluate(ENT, 'Sax Two')
+            print('A2)', st)
+            results.append(not st['sugg'] and st['seg'] == ['track'] and st['off'] == ['release'] and st['relText'].startswith('⑃ ') and 'on the release + instrument family on the tracks' in st['relText']
                            and st['hint'].startswith('would be: release') and 'woodwind' in st['hint'])
             pg.click(f"{sec_sel(pg, 'Jane Roe')} .dci-insts-sugg [data-act=insts-set][data-insts=release]")
             H.wait_still(pg, "document.body.innerHTML", 10, 200)
@@ -4606,11 +4614,12 @@ def case_yell3110():
     and can (yellow: staged as suggested; [Z-MAY] 3.115.0: "may" in its tooltip and label). Discogs: "Directed By" (Dir Ed; Q003, no type), "English Translation" (Tr Eng; liner notes
     taken as a suggestion), "Bass" (Bass Guy; Q001, bass until chosen), "Producer" of No Link (not on MusicBrainz), Sax Two's soprano
     saxophone and flute (Z-INSTS).
-    A) The footer: "● 2 must" (Dir Ed, No Link) and "● 4 can" (Tr Eng, Bass Guy, the two dates of the notes – Z-YELLDATE 3.112.0;
-       since 3.112.0 "● 2" and "● 4", the words in the tooltip – Z-YELLSHORT); the entries' heads a dot each; Dir Ed's row orange,
-       Tr Eng's question yellow with ✓ / ✕.
+    A) The footer: "● 2 must" (Dir Ed, No Link) and "● 5 can" (Tr Eng, Bass Guy, the two dates of the notes – Z-YELLDATE 3.112.0 –
+       and, from 3.295.0, Sax Two's question of the instruments; since 3.112.0 "● 2" and "● 5", the words in the tooltip –
+       Z-YELLSHORT); the entries' heads say how many in words ("1 to answer", "1 to confirm"; until 3.294.0 a dot each); Dir Ed's row
+       orange, Tr Eng's question yellow with ✓ / ✕.
     B) "● 2 must" clicked: to the first one (flashing).
-    C) Tr Eng ✓: the answer taken (no suggestion any more), "● 1 can"; Dir Ed answered "creative direction": "● 1 must".
+    C) Tr Eng ✓: the answer taken (no suggestion any more), a can fewer; Dir Ed answered "creative direction": "● 1 must".
     D) Sax Two "on the release", the soprano saxophone ticked on the recordings: a can more (the automatic row); ✓ – green with ↺,
        not counted, kept for the release (with "Remember"); ↺ – open again.
     E) ⚙ Settings → Staging "One counter": "● n open" alone.
@@ -4667,9 +4676,9 @@ def case_yell3110():
             # ([Z-MAY] 3.115.0) the yellow ones are "may" (were "can")
             t0 = pg.evaluate("(() => { const c = document.querySelector('[data-el=yell] .dci-yell-c-can'); return [c.title.split(':')[0], c.querySelector('.dci-yell-n').getAttribute('aria-label')]; })()")
             print('A)', f0, d0, m0, t0)
-            results.append(f0 == [['dci-yell-c-must', '● 2'], ['dci-yell-c-can', '● 4']] and t0 == ['Suggestions, staged as suggested unless changed. Click', '4 suggestions you may confirm – go to the next']
-                           and dict(d0).get('Dir Ed') == ['dci-yell-dot-must:● 1'] and dict(d0).get('Tr Eng') == ['dci-yell-dot-can:● 1']
-                           and dict(d0).get('Bass Guy') == ['dci-yell-dot-can:● 1'] and dict(d0).get('No Link') == ['dci-yell-dot-must:● 1']
+            results.append(f0 == [['dci-yell-c-must', '● 2'], ['dci-yell-c-can', '● 5']] and t0 == ['Suggestions, staged as suggested unless changed. Click', '5 suggestions you may confirm – go to the next']
+                           and dict(d0).get('Dir Ed') == ['dci-yell-dot-must dci-yell-count:1 to answer'] and dict(d0).get('Tr Eng') == ['dci-yell-dot-can dci-yell-count:1 to confirm']
+                           and dict(d0).get('Bass Guy') == ['dci-yell-dot-can dci-yell-count:1 to confirm'] and dict(d0).get('No Link') == ['dci-yell-dot-must dci-yell-count:1 to answer']
                            and any('dci-yell-must' in x for x in m0['Dir Ed']) and any('dci-type-ask' in x and 'dci-yell-can' in x and x.endswith('+ctl') for x in m0['Tr Eng']))
             # B)
             pg.click('[data-el=yell] .dci-yell-c-must .dci-yell-n')
@@ -4688,8 +4697,8 @@ def case_yell3110():
             print('C)', f1, pre, f2)
             green = pg.evaluate("(name) => { const q = (%s)(name).querySelector('.dci-type-ask'); return !!q && q.classList.contains('dci-yell-ok') && !!q.querySelector('[data-act=yell-undo]'); }" % SEC, 'Tr Eng')
             print('   grün:', green)
-            results.append(f1 == [['dci-yell-c-must', '● 2'], ['dci-yell-c-can', '● 3']] and not pre and green
-                           and f2 == [['dci-yell-c-must', '● 1'], ['dci-yell-c-can', '● 3']])
+            results.append(f1 == [['dci-yell-c-must', '● 2'], ['dci-yell-c-can', '● 4']] and not pre and green
+                           and f2 == [['dci-yell-c-must', '● 1'], ['dci-yell-c-can', '● 4']])
             # D)
             pg.click(f"{sec_sel(pg, 'Sax Two')} [data-act=insts-set][data-insts=release]")
             H.wait_still(pg, "document.body.innerHTML", 10, 200)
@@ -4730,7 +4739,7 @@ def case_yell3110():
             d7 = pg.evaluate(DOTS)
             chip = pg.evaluate("(name) => { const g = (%s)(name); const c = g && g.querySelector('.dci-em-chip, tr.dci-row'); return c ? c.className : null; }" % SEC, 'Bass Guy')
             print('F)', d7, chip)
-            results.append(dict(d7).get('Bass Guy') == ['dci-yell-dot-can:● 1'] and bool(chip) and 'dci-yell-can' in chip)
+            results.append(dict(d7).get('Bass Guy') == ['dci-yell-dot-can dci-yell-count:1 to confirm'] and bool(chip) and 'dci-yell-can' in chip)
             # G)
             H.open_settings(pg, 'appearance')
             mx = pg.evaluate("(() => { const b = document.querySelector('[data-el=settings] [data-act=entries-view][data-view=matrix]'); if (b) b.click(); return !!b; })()")
@@ -5159,7 +5168,8 @@ def case_dglineup3130r():
 def case_headas3142():
     """Credits Importer 3.142.0 (collected items Z-MBAS, Z-INSTTOP; answers of 2026-11-13 09:14, 09:19): the head of a linked entry and the
     question of a plain instrument.
-    A) A linked entry says how MusicBrainz has it: "… as MB Drum Guy", the place "place as MB Abbey Road Studios".
+    A) A linked entry says how MusicBrainz has it: "… as MB Drum Guy", the place "place as MB Abbey Road Studios" – from 3.295.0
+       (line 2 of the head) "linked MB Drum Guy" and "linked place MB Abbey Road Studios", how it was found after "change".
     B) "Bass" (Q001): "bass" is the first answer (MusicBrainz has it as an instrument), then electric bass guitar, double bass …; picked: bass.
     C) Rule S240 off: the answers as before (no "bass" first).
     D) (review) The compact line of Bass Man: the five answers as buttons (no list)."""
@@ -5196,7 +5206,7 @@ def case_headas3142():
                 heads = [pg.evaluate(HEAD, n) for n in ('Drum Guy', 'Abbey Road Studios')]
                 print('A)', heads)
                 # (the badge "MB" right before the name – [3.265.0] S701: the MusicBrainz logo, a picture: no text)
-                results.append(bool(heads[0]) and ' as Drum Guy' in heads[0] and bool(heads[1]) and 'place as Abbey Road Studios' in heads[1])
+                results.append(bool(heads[0]) and heads[0].startswith('linked Drum Guy') and bool(heads[1]) and heads[1].startswith('linked place Abbey Road Studios'))
                 print('B)', opts)
                 results.append(bool(opts) and opts[0] == 'bass' and 'double bass' in opts and opts.count('bass') == 1)
                 pg.click('.dci-bass-ask[data-question=Q001] [data-act=instr-pick][data-instr="bass"]')
@@ -5327,7 +5337,7 @@ def case_noidname3144():
                 log = [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'Susan Rusch' in x]
                 print(f'{mode})', head, '|', log[-3:])
                 if mode == 'one':
-                    results.append(bool(head) and 'found in this release (miscellaneous support' in head[0] and 'as Susan Rusch' in head[0]
+                    results.append(bool(head) and 'found in this release (miscellaneous support' in head[0] and 'linked Susan Rusch' in head[0]
                                    and any('Susan Rusch: linked as in this release' in x and x.endswith('→ Susan Rusch') for x in log))
                 elif mode == 'two':
                     results.append(bool(head) and 'Not assigned to a MusicBrainz entry yet' in head[0] and set(head[1][:2]) == {SUSAN, SUSAN2}
@@ -6844,7 +6854,8 @@ def case_rowtasks3290():
        saxophone or alto vocals); Jane Roe's "Chaims" (must: an instrument MusicBrainz does not have). Question and answers are parts
        of their own (the answers below, in the full width); the questions are counted by the page.
     B) "double bass" clicked in the list: the row is double bass, the question leaves the list, the chip of the line follows; "viola"
-       for "Alto": the list is gone, two questions fewer in the footer.
+       for "Alto": the list is gone, a must fewer in the footer – and as many may as before (from 3.295.0 the question of the
+       instruments, which comes with his second instrument, is counted).
     C) "chimes" for "Chaims": the row is chimes, credited "chaims"; the question of her guitar stays in the list.
     D) The entries as rows (full view, no matrix): no list – the question stands at its row, numbered there (must: "Alto", may:
        "Bass"); the compact lines without the matrix number theirs too.
@@ -6911,7 +6922,7 @@ def case_rowtasks3290():
             print('B)', b1, r1, chip1, '\n  ', b2, r2, f1, errs)
             results.append([t[0] for t in b1] == ['link', 'q'] and ['Bass', 'double bass', 'bass', None] in [x[:4] for x in r1] and not any(c.startswith('? bass') for c in chip1)
                            and not any(t[2] for t in b2) and any(x[0] == 'Alto' and x[3] == 0 for x in r2)
-                           and num(f1, 'dci-yell-c-must') == num(f0, 'dci-yell-c-must') - 1 and num(f1, 'dci-yell-c-can') == num(f0, 'dci-yell-c-can') - 1 and not errs)
+                           and num(f1, 'dci-yell-c-must') == num(f0, 'dci-yell-c-must') - 1 and num(f1, 'dci-yell-c-can') == num(f0, 'dci-yell-c-can') and not errs)
             # C)
             pg.evaluate("(name) => [...(%s)(name).querySelectorAll('[data-el=tasks] [data-act=instr-pick]')].find(b => b.dataset.instr === 'chimes').click()" % SEC, 'Jane Roe')
             H.wait_for(pg, "!((%s)('Jane Roe').querySelector('[data-el=tasks] [data-task=g]'))" % SEC, 10)
@@ -7151,6 +7162,187 @@ def case_tasksquiet3292():
         H.ATTRS.update(attrs0)
         H.LINKED['link_attribute_type'] = linked0
         H.MAIN = main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_headtwo3295():
+    """Credits Importer 3.295.0 (collected item Z-ENTRYHEADLOOK2, part 1; rule S762): the head of an entry in two lines, its questions a
+    card. Discogs: Sax Two "Soprano Saxophone, Flute" (linked; two instruments without tracks), Bass Guy "Bass" (linked), No Link
+    "Guitar" (not in MusicBrainz). The entries as compact lines with chips.
+    A) Sax Two: the MusicBrainz entry is line 2 – below the name, across the whole width, with "linked …", the name and "change"; "by
+       event | by role" and "Skip" stand in line 1; the head says "1 to confirm"; the question of the instruments has no light bulb and
+       the switch "Instruments: …" is not drawn while it is open – what "on the release" would enter stands below the question.
+    B) No Link: no line 2 – the field is inside the question "Which artist is it?"; the head says "1 to answer · 1 to confirm" (its
+       guitar may be asked about).
+    C) Bass Guy answers "double bass" in the card: a green line "✓ 1 answered: “Bass” → double bass" with "Show"; a ✓ at the head.
+       "Show": the question once more, "double bass" marked; "bass guitar" chosen there: the line says so; "Hide": the question is gone.
+    D) Sax Two "Keep them on the tracks": "instruments → kept on the tracks" and the switch "Instruments: …" below. "Show" – "Put them
+       on the release": "instruments → on the release".
+    E) The automatic row: with the instruments on the release and the soprano saxophone ticked on the recordings too (wide matrix), the
+       compact entry lists the question of the automatic row with ✓ / ✕; ✓: it leaves the list, "automatic row → confirmed".
+    F) The full view: the same head (line 2 below the name).
+    G) S762 off: no second line, nothing counted at the head (the instruments' question is not counted), the light bulb, no green line."""
+    import copy
+    orig = H.discogs_release
+    main0 = H.MAIN
+    view0 = H.ENTRIES_VIEW
+    lts0, attrs0 = copy.deepcopy(H.LTS), copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    artists0 = dict(H.ARTISTS)
+    for i, n in ((9131, 'soprano saxophone'), (9142, 'flute'), (9301, 'bass guitar')):
+        H.attr(i, n, 14, 14)
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    CR = [('Sax Two', 'Soprano Saxophone, Flute', 3394), ('Bass Guy', 'Bass', 3393), ('No Link', 'Guitar', 3398)]
+    for n, _r, i in CR[:2]:
+        H.ARTISTS[i] = (H.uid('dddddddd', i), n)
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': n, 'anv': '', 'role': r, 'tracks': '', 'id': i, 'join': ''} for n, r, i in CR]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong') || {}).textContent.trim() === name)"
+    HEAD = """(name) => { const g = (%s)(name); const h = g.querySelector('.dci-ghead'); const gm = g.querySelector('.dci-gmatch'); const nm = h.querySelector('.dci-gname').getBoundingClientRect();
+      const r = gm.getBoundingClientRect(); const hr = h.querySelector('.dci-ghead-r').getBoundingClientRect(); const hb = h.getBoundingClientRect();
+      return { h2: g.classList.contains('dci-h2'), direct: gm.parentElement === h, inTask: !!gm.closest('.dci-task[data-task=link]'), below: r.top >= nm.bottom - 1, wide: Math.round(r.width) >= Math.round(hb.width) - 2,
+        rLine1: hr.top < nm.bottom && hr.bottom > nm.top, text: gm.innerText.replace(/\\s+/g, ' ').trim(), change: !!gm.querySelector('[data-act=artist-edit]'),
+        dots: [...g.querySelectorAll('.dci-yell-dots > *')].map(x => x.textContent.trim()), box: (g.querySelector('.dci-insts-sugg') || { innerText: '' }).innerText.replace(/\\s+/g, ' ').trim(),
+        seg: !!g.querySelector('.dci-insts-seg'), green: (g.querySelector('[data-el=answered]') || { innerText: '' }).innerText.replace(/\\s+/g, ' ').trim(),
+        again: [...g.querySelectorAll('.dci-task-again')].map(t => [t.dataset.task, [...t.querySelectorAll('[aria-pressed=true]')].map(b => b.textContent.trim())]),
+        list: [...g.querySelectorAll('[data-el=tasks] .dci-task')].map(t => t.dataset.task) }; }""" % SEC
+    CLICK = "([name, sel, text]) => { const b = [...(%s)(name).querySelectorAll(sel)].find(x => !text || x.textContent.trim() === text); if (b) b.click(); return !!b; }" % SEC
+    TICK = """([name, line]) => { const g = (%s)(name); const nm = (tr) => { const p = tr.querySelector('[data-f=em-primary]'); if (p && p.value) return p.value;
+      const r = tr.querySelector('.dci-em-role'); return !r ? '' : r.tagName === 'SELECT' ? (r.selectedOptions[0] || {}).text || '' : r.textContent; };
+      const tr = [...g.querySelectorAll('tr.dci-em-line')].find(tr => nm(tr) === line); if (!tr) return null;
+      const c = [...tr.querySelectorAll('td.dci-em-c-ev input')].find(x => !x.checked && !x.disabled); if (c) c.click(); return !!c; }""" % SEC
+    results = []
+
+    def page(p, view='compact', off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False, view=view)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+
+    def still(pg):
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+    try:
+        H.ENTRIES_VIEW = 'matrix'
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            a = pg.evaluate(HEAD, 'Sax Two')
+            print('A)', a, errs)
+            results.append(a['h2'] and a['direct'] and a['below'] and a['wide'] and a['rLine1'] and a['change'] and 'Sax Two' in a['text'] and 'Discogs' in a['text']
+                           and a['dots'] == ['1 to confirm'] and a['box'].startswith('2 instruments, no tracks given') and 'would be: release – soprano saxophone, flute' in a['box']
+                           and not a['seg'] and not a['green'] and not errs)
+            nl = pg.evaluate(HEAD, 'No Link')
+            print('B)', nl)
+            results.append(nl['h2'] and nl['inTask'] and not nl['direct'] and nl['dots'] == ['1 to answer', '1 to confirm'])
+            # C)
+            ok = pg.evaluate(CLICK, ['Bass Guy', '[data-el=tasks] [data-act=instr-pick]', 'double bass'])
+            H.wait_for(pg, "!!((%s)('Bass Guy').querySelector('[data-el=answered]'))" % SEC, 15)
+            still(pg)
+            c1 = pg.evaluate(HEAD, 'Bass Guy')
+            print('C1)', ok, c1['green'], c1['dots'], c1['list'])
+            results.append(ok and c1['green'] == '✓ 1 answered: “Bass” → double bass Show' and c1['dots'] == ['✓'] and not c1['list'])
+            pg.evaluate(CLICK, ['Bass Guy', '[data-act=answers-show]', ''])
+            H.wait_for(pg, "!!((%s)('Bass Guy').querySelector('.dci-task-again'))" % SEC, 15)
+            still(pg)
+            c2 = pg.evaluate(HEAD, 'Bass Guy')
+            ok2 = pg.evaluate(CLICK, ['Bass Guy', '.dci-task-again [data-act=instr-pick]', 'bass guitar'])
+            H.wait_for(pg, "/bass guitar/.test(((%s)('Bass Guy').querySelector('[data-el=answered]') || {}).innerText || '')" % SEC, 15)
+            still(pg)
+            c3 = pg.evaluate(HEAD, 'Bass Guy')
+            pg.evaluate(CLICK, ['Bass Guy', '[data-act=answers-show]', ''])
+            H.wait_for(pg, "!((%s)('Bass Guy').querySelector('.dci-task-again'))" % SEC, 15)
+            still(pg)
+            c4 = pg.evaluate(HEAD, 'Bass Guy')
+            print('C2)', c2['again'], c2['green'], '|', ok2, c3['green'], c3['again'], '|', c4['green'], c4['again'], c4['dots'])
+            results.append(c2['again'] == [['i', ['double bass']]] and c2['green'].endswith('Hide') and ok2 and c3['green'] == '✓ 1 answered: “Bass” → bass guitar Hide'
+                           and c3['again'] == [['i', ['bass guitar']]] and c4['green'] == '✓ 1 answered: “Bass” → bass guitar Show' and not c4['again'] and c4['dots'] == ['✓'])
+            # D)
+            pg.evaluate(CLICK, ['Sax Two', '[data-act=insts-no]', ''])
+            H.wait_for(pg, "!!((%s)('Sax Two').querySelector('[data-el=answered]'))" % SEC, 15)
+            still(pg)
+            d1 = pg.evaluate(HEAD, 'Sax Two')
+            pg.evaluate(CLICK, ['Sax Two', '[data-act=answers-show]', ''])
+            H.wait_for(pg, "!!((%s)('Sax Two').querySelector('.dci-insts-sugg'))" % SEC, 15)
+            still(pg)
+            d2 = pg.evaluate(HEAD, 'Sax Two')
+            pg.evaluate(CLICK, ['Sax Two', '.dci-insts-sugg [data-act=insts-set]', ''])
+            H.wait_for(pg, "/on the release/.test(((%s)('Sax Two').querySelector('[data-el=answered]') || {}).innerText || '')" % SEC, 15)
+            still(pg)
+            d3 = pg.evaluate(HEAD, 'Sax Two')
+            print('D)', d1['green'], d1['seg'], d1['box'], '|', d2['box'], d2['seg'], '|', d3['green'], errs)
+            results.append(d1['green'] == '✓ 1 answered: instruments → kept on the tracks Show' and d1['seg'] and not d1['box'] and d2['box'].startswith('2 instruments') and not d2['seg']
+                           and d3['green'].startswith('✓ 1 answered: instruments → on the release') and not errs)
+            # E) the automatic row beside an instrument ticked in the same event
+            if pg.evaluate("(name) => !!(%s)(name).querySelector('[data-act=answers-show][aria-expanded=true]')" % SEC, 'Sax Two'):
+                pg.evaluate(CLICK, ['Sax Two', '[data-act=answers-show]', ''])
+                still(pg)
+            pg.evaluate(CLICK, ['Sax Two', '[data-act=em-wide]', ''])
+            H.wait_for(pg, "!!((%s)('Sax Two').querySelector('table.dci-em-one'))" % SEC, 15)
+            still(pg)
+            ticked = pg.evaluate(TICK, ['Sax Two', 'soprano saxophone'])
+            if ticked is None:
+                print('   lines:', pg.evaluate("(name) => [...(%s)(name).querySelectorAll('tr.dci-em-line')].map(tr => tr.innerText.replace(/\\s+/g, ' ').slice(0, 60))" % SEC, 'Sax Two'))
+            still(pg)
+            pg.evaluate(CLICK, ['Sax Two', '[data-act=em-wide]', ''])
+            H.wait_for(pg, "!((%s)('Sax Two').querySelector('table.dci-em-one'))" % SEC, 15)
+            still(pg)
+            e1 = pg.evaluate(HEAD, 'Sax Two')
+            q = pg.evaluate("(name) => { const t = (%s)(name).querySelector('[data-el=tasks] .dci-task[data-task=auto]'); return t ? [t.innerText.replace(/\\s+/g, ' ').trim(), [...t.querySelectorAll('.dci-yell-ctl button')].map(b => b.dataset.act)] : null; }" % SEC, 'Sax Two')
+            print('E1)', ticked, e1['list'], e1['dots'], q)
+            results.append(ticked is True and e1['list'] == ['auto'] and e1['dots'] == ['1 to confirm'] and bool(q) and 'soprano saxophone' in q[0] and q[1] == ['yell-ok', 'yell-no'])
+            pg.evaluate(CLICK, ['Sax Two', '[data-el=tasks] .dci-task[data-task=auto] [data-act=yell-ok]', ''])
+            H.wait_for(pg, "!((%s)('Sax Two').querySelector('[data-el=tasks] .dci-task[data-task=auto]'))" % SEC, 15)
+            still(pg)
+            e2 = pg.evaluate(HEAD, 'Sax Two')
+            print('E2)', e2['green'], e2['list'], e2['dots'], errs)
+            results.append('automatic row → confirmed' in e2['green'] and not e2['list'] and e2['dots'] == ['✓'] and not errs)
+            b.close()
+            # F) the full view
+            b, pg, errs = page(p, view='full')
+            f = pg.evaluate(HEAD, 'Sax Two')
+            fn = pg.evaluate(HEAD, 'No Link')
+            print('F)', {k: f[k] for k in ('h2', 'direct', 'below', 'wide', 'rLine1', 'dots')}, {k: fn[k] for k in ('h2', 'inTask', 'dots')}, errs)
+            results.append(f['h2'] and f['direct'] and f['below'] and f['wide'] and f['rLine1'] and fn['inTask'] and not errs)
+            b.close()
+            # G) the rule off
+            b, pg, errs = page(p, off=['S762'])
+            g = pg.evaluate(HEAD, 'Sax Two')
+            pg.evaluate(CLICK, ['Bass Guy', '[data-el=tasks] [data-act=instr-pick]', 'double bass'])
+            still(pg)
+            g2 = pg.evaluate(HEAD, 'Bass Guy')
+            print('G)', {k: g[k] for k in ('h2', 'below', 'dots', 'box', 'seg')}, g2['green'], errs)
+            results.append(not g['h2'] and g['dots'] == [] and '2 instruments' in g['box'] and not g['box'].startswith('2 instruments') and g['seg'] and not g2['green'] and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.ENTRIES_VIEW = view0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED.update(linked0)
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.294.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.295.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,18 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.295.0 · 2026-12-05
+
+- `headTwo()` (S753 and S762); `groupHtml` / `updateGroupHeader`: the class `dci-h2` at the section. CSS: `.dci-h2 > .dci-ghead` (line 1: `.dci-gname`, `.dci-yell-dots`, `.dci-ghead-r`; line 2: `.dci-gmatch` across the width; the question of the link, the boxes and `.dci-tasks` as a card).
+- `yellPaint`: the head's counters in words (`.dci-yell-count`; texts `head.toAnswer`, `head.toConfirm`).
+- `instsBarHtml`: no light bulb; no `instsSegHtml` while the question is open – `instsHintHtml(a)` (the preview "would be: …", until now a part of `instsSegHtml`) below the question; the question once more with "Show" (`aria-pressed` at the answer in force). Act `insts-no` takes the instruments back from the release when they were there.
+- `rowAskOpen.auto`, `autoKey(r)`, `autoNoteHtml(r)` (text `auto.ask`); `rowTasks` lists it (kind `auto`); `yellEl` finds it in the list; ✓ / ✕ stand beside the note.
+- `answerNote(a, btn, act)` (at the click: `a.answers`, key "kind:rowId" → { kind, rowId, said }), `instsSuggOpen(a)`, `answersGiven(a)`, `answerAgainHtml(kind, r)`, `answeredHtml(a)` (`.dci-answered[data-el=answered]`), `answeredSync(section, a)` (from `yellPaint`), act `answers-show` (`a.answersOpen`); `rowTasks` adds the answered questions (`again`, class `dci-task-again`).
+- `yellItems`: kind `insts` (may) while `instsSuggOpen(a)`; `yellEl` finds its question. `matchHtmlInner`: line 2 in words (`match.linkedWord`, `.dci-match-via`); `joinUndoHtml` moves into `.dci-gmatch`.
+- `rowHtml`: the note `askType` is not drawn (it has no text of its own).
+- Texts: `head.*`, `auto.ask`, `match.linkedWord`, `yell.kind.insts`.
+- Tests: `t_entries.py` `headtwo3295`; `yell3110` reads the counters in words.
 
 ## Import 3.294.0 · 2026-12-05
 
