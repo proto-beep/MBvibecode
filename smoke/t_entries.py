@@ -5327,7 +5327,7 @@ def case_noidname3144():
                 pg, errs = H.open_mb_edit(ctx, companion=False, view='full')
                 pg.on('dialog', lambda d: d.accept())
                 if mode == 'off':
-                    pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['D023', 'S046', 'D026', 'S114', 'S155', 'S160', 'S242']))")
+                    pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['D023', 'S046', 'D026', 'S114', 'S155', 'S160', 'S242', 'S763']))")  # ([3.297.0] S763 off too: the red text of the field as before)
                 pg.wait_for_selector('#dci-open', timeout=20000)
                 H.open_dashboard(pg)
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
@@ -7343,6 +7343,196 @@ def case_headtwo3295():
         H.ARTISTS.clear()
         H.ARTISTS.update(artists0)
         H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_shortq3297():
+    """Credits Importer 3.297.0 (collected item Z-ENTRYHEADLOOK2, part 2; F-ANSWEREDBOXES; rule S763): the questions of an entry in their
+    short form. Discogs: Sax Two "Soprano Saxophone, Flute" (linked), Bass Guy and Bass Two "Bass" (linked), No Link "Guitar" (not in
+    MusicBrainz), Unc One "Producer [Uncredited]" (linked). The entries as compact lines with chips, the rule on (H.SHORT_Q = None).
+    A) Bass Guy: "Which “Bass”?" with "Why?" (its reason: "Discogs says only “Bass”."), the answers as buttons, below them "Without an
+       answer: it stays “bass”, without a role credit."; "for all “Bass” of this import" (two rows ask).
+    B) "Why?" clicked: the reason below the question, the button expanded; no ✓ at the head (it is no answer); clicked again: gone.
+    C) No Link: below "Which artist is it?" the field alone – no sentence "Not assigned to a MusicBrainz entry yet …", no red text; "Why?"
+       has "No artist in MusicBrainz has this Discogs link."; "Without an answer: its rows are not staged."
+    D) Sax Two: "Put the instruments on the release level?" is an offer – in the card without a number, not counted at the head; "It
+       would be: release level – soprano saxophone, flute · recordings – …" below its two answers.
+    E) Unc One: "Take “Producer”?" with its reason behind "Why?" and "Without an answer: left out."; "Take anyway": the green line says
+       "Take “Producer”? → Take anyway".
+    F) "for all “Bass” of this import" ticked, "double bass" at Bass Guy: Bass Two has it too.
+    G) A pasted text – "emil test bass" / "frieda demo drums" and "℗ & © 2024 Nordlicht Records & Suedwind Music": "Is “Emil Test” a
+       person?" with the answers "A person" (filled) / "Not a person", "Two holders?" with "Two holders" / "One holder". "A person": the
+       box folds into the green line ("Is “Emil Test” a person? → A person"); "Show" draws it again.
+    H) The rule off: the long question ("Discogs says only “Bass”. Which instrument is it?"), the red text at No Link, the instruments'
+       question counted ("1 to confirm").
+    I) "Confirm all 2 as proposed": Jazz Cat "Acoustic Bass, Translated By" on a release of the genre Jazz – the double bass the genre
+       suggests is the filled answer (its origin behind "Why?"), the translation is taken as the liner notes; the button sets both."""
+    import copy
+    orig = H.discogs_release
+    main0 = H.MAIN
+    view0 = H.ENTRIES_VIEW
+    short0 = H.SHORT_Q
+    lts0, attrs0 = copy.deepcopy(H.LTS), copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    artists0 = dict(H.ARTISTS)
+    for i, n in ((9131, 'soprano saxophone'), (9142, 'flute'), (9301, 'bass guitar'), (9302, 'double bass'), (9303, 'drums (drum set)'), (9304, 'acoustic bass guitar')):
+        H.attr(i, n, 14, 14)
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    CR = [('Sax Two', 'Soprano Saxophone, Flute', 3394), ('Bass Guy', 'Bass', 3393), ('Bass Two', 'Bass', 3395), ('Unc One', 'Producer [Uncredited]', 3396), ('No Link', 'Guitar', 3398)]
+    for n, _r, i in CR[:4]:
+        H.ARTISTS[i] = (H.uid('dddddddd', i), n)
+    H.ARTISTS[3397] = (H.uid('dddddddd', 3397), 'Jazz Cat')
+    state = {'cr': CR, 'genres': []}
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': n, 'anv': '', 'role': r, 'tracks': '', 'id': i, 'join': ''} for n, r, i in state['cr']]
+        d['companies'] = []
+        if state['genres']:
+            d['genres'] = state['genres']
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong') || {}).textContent.trim() === name)"
+    TX = "(x) => (x ? x.innerText.replace(/\\s+/g, ' ').trim() : '')"
+    Q = """([name, kind]) => { const g = (%s)(name); const tx = %s; if (!g) return null; const t = g.querySelector('.dci-task[data-task="' + kind + '"]');
+      return { sq: g.classList.contains('dci-sq'), dots: [...g.querySelectorAll('.dci-yell-dots > *')].map(x => x.textContent.trim()), has: !!t,
+        q: tx(t && t.querySelector('.dci-sq-q')), why: t && t.querySelector('.dci-why') ? t.querySelector('.dci-why').dataset.why : null,
+        open: t && t.querySelector('.dci-why') ? t.querySelector('.dci-why').getAttribute('aria-expanded') : null, note: tx(t && t.querySelector('.dci-why-t')),
+        stay: [...(t ? t.querySelectorAll('.dci-sq-stay') : [])].map(tx), btns: [...(t ? t.querySelectorAll('button:not(.dci-why)') : [])].map(b => b.textContent.trim()),
+        filled: [...(t ? t.querySelectorAll('button') : [])].filter(b => getComputedStyle(b).backgroundColor === 'rgb(115, 109, 171)').map(b => b.textContent.trim()),
+        boxed: [...(t ? t.querySelectorAll('button:not(.dci-why)') : [])].every(b => getComputedStyle(b).borderTopStyle === 'solid' && getComputedStyle(b).textDecorationLine === 'none'),
+        all: tx(t && t.querySelector('.dci-sq-all')), opt: !!t && t.classList.contains('dci-task-opt'), text: tx(t), again: !!t && t.classList.contains('dci-task-again'),
+        green: tx(g.querySelector('[data-el=answered]')), match: tx(g.querySelector('.dci-gmatch')), bad: !!g.querySelector('.dci-gmatch .dci-badge-bad') }; }""" % (SEC, TX)
+    CLICK = "([name, sel, text]) => { const b = [...(%s)(name).querySelectorAll(sel)].find(x => !text || x.textContent.trim() === text); if (b) b.click(); return !!b; }" % SEC
+    INSTR = "(name) => window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === name).map(r => r.primaryText)"
+    results = []
+
+    def page(p, text=''):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False, view='compact')
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        if text:
+            H.src_menu(pg, 'text-open')
+            pg.fill('[data-f=text-src]', text)
+            pg.click('[data-act=text-load]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+        else:
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+
+    def still(pg):
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+    try:
+        H.ENTRIES_VIEW = 'matrix'
+        H.SHORT_Q = None
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            a = pg.evaluate(Q, ['Bass Guy', 'i'])
+            print('A)', a, errs)
+            results.append(a['sq'] and a['q'] == 'Which “Bass”?' and a['why'] == 'Discogs says only “Bass”.' and a['stay'] == ['Without an answer: it stays “bass”, without a role credit.']
+                           and 'double bass' in a['btns'] and a['boxed'] and a['all'] == 'for all “Bass” of this import' and a['dots'] == ['1 to confirm'] and not errs)
+            # B)
+            pg.evaluate(CLICK, ['Bass Guy', '.dci-why', ''])
+            still(pg)
+            b1 = pg.evaluate(Q, ['Bass Guy', 'i'])
+            pg.evaluate(CLICK, ['Bass Guy', '.dci-why', ''])
+            still(pg)
+            b2 = pg.evaluate(Q, ['Bass Guy', 'i'])
+            print('B)', b1['open'], b1['note'], b1['dots'], '|', b2['open'], b2['note'])
+            results.append(b1['open'] == 'true' and b1['note'] == 'Discogs says only “Bass”.' and b1['dots'] == ['1 to confirm'] and b2['open'] == 'false' and not b2['note'])
+            # C)
+            c = pg.evaluate(Q, ['No Link', 'link'])
+            print('C)', {k: c[k] for k in ('q', 'why', 'stay', 'match', 'bad')})
+            results.append(c['q'] == 'Which artist is it?' and c['why'] == 'No artist in MusicBrainz has this Discogs link.' and c['stay'] == ['Without an answer: its rows are not staged.']
+                           and 'Not assigned' not in c['match'] and 'No artist' not in c['match'] and not c['bad'])
+            # D)
+            d = pg.evaluate(Q, ['Sax Two', 'insts'])
+            print('D)', {k: d[k] for k in ('q', 'why', 'stay', 'btns', 'opt', 'dots', 'filled')})
+            results.append(d['q'] == 'Put the instruments on the release level?' and d['why'].startswith('2 instruments, no tracks given') and d['btns'] == ['Put them on the release level', 'Keep them on the tracks']
+                           and len(d['stay']) == 1 and d['stay'][0].startswith('It would be: release level – soprano saxophone, flute · recordings – ') and d['stay'][0].endswith('Without an answer: they stay on the tracks.')
+                           and d['opt'] and d['dots'] == [] and d['filled'] == [])
+            # E)
+            e = pg.evaluate(Q, ['Unc One', 'uncr'])
+            pg.evaluate(CLICK, ['Unc One', '[data-act=uncr-take]', ''])
+            H.wait_for(pg, "!!((%s)('Unc One').querySelector('[data-el=answered]'))" % SEC, 15)
+            still(pg)
+            e2 = pg.evaluate(Q, ['Unc One', 'uncr'])
+            print('E)', {k: e[k] for k in ('q', 'why', 'stay', 'btns')}, '|', e2['has'], e2['green'])
+            results.append(e['q'] == 'Take “Producer”?' and e['why'] == 'Discogs marks this as uncredited: not named on the release. It is on Skip.' and e['stay'] == ['Without an answer: left out.']
+                           and e['btns'][:2] == ['Take anyway', 'Leave it out'] and not e2['has'] and e2['green'] == '✓ 1 answered: Take “Producer”? → Take anyway Show')
+            # F)
+            pg.evaluate("(name) => { const c = (%s)(name).querySelector('[data-f=sq-all]'); c.click(); return c.checked; }" % SEC, 'Bass Guy')
+            pg.evaluate(CLICK, ['Bass Guy', '[data-el=tasks] [data-act=instr-pick]', 'double bass'])
+            H.wait_ok(pg, "(%s)('Bass Two').join() === 'double bass'" % INSTR, 15)
+            still(pg)
+            f = [pg.evaluate(INSTR, n) for n in ('Bass Guy', 'Bass Two')]
+            fg = pg.evaluate(Q, ['Bass Guy', 'i'])
+            print('F)', f, fg['green'], fg['has'], errs)
+            results.append(f == [['double bass'], ['double bass']] and fg['green'] == '✓ 1 answered: “Bass” → double bass Show' and not fg['has'] and not errs)
+            b.close()
+            # G) a pasted text
+            b, pg, errs = page(p, 'emil test bass\nfrieda demo drums\n℗ & © 2024 Nordlicht Records & Suedwind Music\n')
+            g = pg.evaluate(Q, ['Emil Test', 'ng'])
+            h = pg.evaluate(Q, ['Nordlicht Records', 'pc'])
+            print('G)', g and {k: g[k] for k in ('q', 'why', 'stay', 'btns', 'filled')}, '|', h and {k: h[k] for k in ('q', 'stay', 'btns', 'filled')})
+            results.append(bool(g and h) and g['q'] == 'Is “Emil Test” a person?' and 'written small' in g['why'] and g['stay'] == ['Without an answer: a person.'] and g['btns'] == ['A person', 'Not a person']
+                           and g['filled'] == ['A person'] and h['q'] == 'Two holders?' and h['btns'] == ['Two holders', 'One holder'] and h['filled'] == ['Two holders'])
+            pg.evaluate(CLICK, ['Emil Test', '.dci-task[data-task=ng] [data-act=yell-ok]', ''])
+            H.wait_for(pg, "!!((%s)('Emil Test').querySelector('[data-el=answered]'))" % SEC, 15)
+            still(pg)
+            g1 = pg.evaluate(Q, ['Emil Test', 'ng'])
+            pg.evaluate(CLICK, ['Emil Test', '[data-act=answers-show]', ''])
+            still(pg)
+            g2 = pg.evaluate(Q, ['Emil Test', 'ng'])
+            print('G2)', g1['has'], g1['green'], '|', g2['has'], g2['again'], errs)
+            results.append(not g1['has'] and g1['green'] == '✓ 1 answered: Is “Emil Test” a person? → A person Show' and g2['has'] and g2['again'] and not errs)
+            b.close()
+            # H) the rule off
+            H.SHORT_Q = False
+            b, pg, errs = page(p)
+            x = pg.evaluate("""(name) => { const g = (%s)(name); const tx = %s; return { sq: g.classList.contains('dci-sq'), why: !!g.querySelector('.dci-why'), list: tx(g.querySelector('[data-el=tasks]')),
+              match: tx(g.querySelector('.dci-gmatch')), dots: [...g.querySelectorAll('.dci-yell-dots > *')].map(y => y.textContent.trim()) }; }""" % (SEC, TX), 'Bass Guy')
+            y = pg.evaluate(Q, ['No Link', 'link'])
+            z = pg.evaluate(Q, ['Sax Two', 'insts'])
+            print('H)', x, y['bad'], z['dots'], z['opt'], errs)
+            results.append(not x['sq'] and not x['why'] and 'Discogs says only “Bass”. Which instrument is it?' in x['list'] and y['bad'] and z['dots'] == ['1 to confirm'] and not z['opt'] and not errs)
+            b.close()
+            # I) "Confirm all"
+            H.SHORT_Q = None
+            state.update(cr=[('Jazz Cat', 'Acoustic Bass, Translated By', 3397)], genres=['Jazz'])
+            b, pg, errs = page(p)
+            i1 = pg.evaluate(Q, ['Jazz Cat', 'i'])
+            i2 = pg.evaluate(Q, ['Jazz Cat', 'p'])
+            conf = pg.evaluate("(name) => { const x = (%s)(name).querySelector('[data-act=entry-confirm]'); return x ? x.textContent.trim() : ''; }" % SEC, 'Jazz Cat')
+            pg.evaluate(CLICK, ['Jazz Cat', '[data-act=entry-confirm]', ''])
+            H.wait_ok(pg, "(%s)('Jazz Cat').includes('double bass')" % INSTR, 15)
+            still(pg)
+            i3 = pg.evaluate(INSTR, 'Jazz Cat')
+            i4 = pg.evaluate(Q, ['Jazz Cat', 'i'])
+            print('I)', i1 and {k: i1[k] for k in ('q', 'why', 'filled', 'dots')}, '|', i2 and {k: i2[k] for k in ('q', 'why', 'btns', 'filled', 'stay')}, '|', conf, i3, i4['dots'], i4['has'], errs)
+            results.append(bool(i1 and i2) and i1['filled'] == ['double bass'] and i1['why'].endswith('Proposed from the genres of the release (Jazz): double bass.') and i2['q'] == 'Translation of the liner notes?'
+                           and i2['filled'] == ['liner notes (translator)'] and i2['stay'] == ['Without an answer: the liner notes.'] and conf == 'Confirm all 2 as proposed' and 'double bass' in i3 and not i4['has'] and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.ENTRIES_VIEW = view0
+        H.SHORT_Q = short0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED.update(linked0)
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

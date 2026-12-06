@@ -1684,7 +1684,11 @@ try:
     RULES_OFF_CASES = {} if os.environ.get('DCI_RULES_SURVEY') else json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'rules_off_cases.json'), encoding='utf-8'))
 except OSError:
     RULES_OFF_CASES = {}
-RULES_PRESET = "(ids) => { if (localStorage.getItem('dci-rules-off') === null) localStorage.setItem('dci-rules-off', JSON.stringify(ids)); }"
+# ([3.297.0] the list the harness wrote for SHORT_Q alone – ["S763"] – counts as "not set": a later page of the same context with RULES_OFF gets its list)
+RULES_PRESET = "(ids) => { const cur = localStorage.getItem('dci-rules-off'); if (cur === null || cur === '[\"S763\"]') localStorage.setItem('dci-rules-off', JSON.stringify(ids)); }"
+# [3.297.0] (S763) the questions of the entries in their short form ("Which “Bass”?" · Why?): older cases keep the long questions they read
+# (the rule off, as before 3.297.0); a case of the short questions sets SHORT_Q = None (the default of the script: on)
+SHORT_Q = False
 
 
 # [3.77.0] (collected item Z-FLK) set True by the files that test reading and mapping (no UI): transitions and animations off
@@ -1719,8 +1723,8 @@ def open_mb_edit(ctx, companion=True, gm_xhr=False, view='full'):
         pg.evaluate(TIP_DELAY_PRESET, TIP_DELAY)
     if IGN_ORDER:
         pg.evaluate(IGN_ORDER_PRESET, IGN_ORDER)
-    if RULES_OFF:
-        pg.evaluate(RULES_PRESET, RULES_OFF)
+    if RULES_OFF or SHORT_Q is False:
+        pg.evaluate(RULES_PRESET, list(RULES_OFF) + (['S763'] if SHORT_Q is False and 'S763' not in RULES_OFF else []))
     if companion:
         with_companion(pg)
         # [3.264.0] (Z-DGAUTH) the (fake) Discogs access of the user, in the manager's storage

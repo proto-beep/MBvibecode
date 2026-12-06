@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-06 | 3.297.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
@@ -180,6 +181,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-06
+
+### Import 3.297.0
+
+- **The questions of an entry in their short form** (collected item Z-ENTRYHEADLOOK2, part 2; F-ANSWEREDBOXES; rule S763) – after the list of the 21 questions old → new in four languages was confirmed.
+  - Each question short and bold; its reason behind **Why?** (tooltip, and a click shows it below the question); below the answers what stays visible – what the answer does, what happens without one; the answers as buttons, the one proposed filled; ✓ / ✕ as the two answers in words.
+  - "release level" where the level is meant: "Put the instruments on the release level?", "It would be: release level – …", the automatic row of "on the release level".
+  - An entry not assigned: the field alone below "Which … is it?" – "Not assigned to a MusicBrainz entry yet. Pick a suggestion, or search by name, address or MBID." is gone (the field says it); a reason that says more is behind "Why?".
+  - New: "for all “Bass” of this import" at the question of an instrument. "Confirm all n as proposed" counts every question that may be answered and has a filled proposal.
+  - The question of the instruments is an offer: not counted at the head or in the footer, in the card without a number.
+  - Every question answered in the card goes into the green line – also those of the boxes ("Take the source’s wording? → Take the source’s"); what a box says after its answer is drawn again with "Show".
+  - Tests: the harness keeps the long questions for the older cases (`H.SHORT_Q = False` turns S763 off, as `H.HEAD_SHRINK` does for the slim head); the new case `shortq3297` (t_entries, parts A–H) and the accessibility audit run with the rule on.
 
 ## 2026-12-05
 

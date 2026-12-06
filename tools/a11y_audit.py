@@ -7,6 +7,9 @@ sys.path.insert(0, sys.argv[1])
 from playwright.sync_api import sync_playwright  # noqa: E402
 import harness as H  # noqa: E402
 
+# [3.297.0] (S763) the audit looks at the dashboard as it is by default: the questions in their short form (the harness keeps the long ones for older cases)
+H.SHORT_Q = None
+
 DARK = len(sys.argv) > 2 and sys.argv[2] == 'dark'
 AUDIT = r"""() => {
   const root = document.querySelector('#dci-overlay') || document.body;

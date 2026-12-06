@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.296.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.297.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,16 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.297.0 · 2026-12-06
+
+- New rule S763 (`shortOn` = `headTwo()` and the rule): `whyHtml` (button `.dci-why`, act `why`: `span.dci-why-t[role=note]` after it), `sqQ`, `sqStay`, `optJoin`, `noQ`, `sqSrc`; texts `sq.<question>.q / .why / .stay / .a1 / .a2` (71 + 2 keys, four languages).
+- Short form in `instrumentAskHtml` (+ `forAllHtml`, `sameAskRows`, `S.sqAll`, change `sq-all`, `instr-pick`), `typeAskHtml` (translation: `sq.transl.*`), `instrGuessHtml`, `abbrAskHtml`, `caseNoteHtml`, `concertNoteHtml`, `dateOrderHtml`, `eventPlaceHtml`, `autoNoteHtml`, `taskOpenHtml` / `taskCloseHtml` (`linkWhyKey`, `linkWhy`; `a.uncrQ`), `matchHtmlInner` (`editor` without the badge below the question), `uncrHtml`, `fnLineupHtml`, `nameGuessHtml`, `holderGuessHtml`, `rmxHtml`, `dsupBoxHtml`, `editionHtml`, `rcHtml`, `instsBarHtml`.
+- `yellPaint`: the controls of a suggestion as two buttons in words (`.dci-yell-words`, before `.dci-sq-stay`); none for a preset (its answers confirm it). `yellItems`: the instruments' question not added with the rule on; `taskBoxHtml`: `.dci-task-opt` for it.
+- `entryConfirmable` / `proposalOf`, act `entry-confirm`: the instrument suggested by the genres, the relationship suggested.
+- `answerNote`: `BOX_ACTS`, records `box:kind:id` → { q, ans }; `boxStands`, `boxFolded`, `boxFold` (ng, pc, rc, edition); `answersGiven` / `answeredHtml` (`head.qa`); act `yell-ok` / `yell-no` in a box draws the entry anew.
+- CSS: `.dci-sq …` (section class), `.dci-sq-q`, `.dci-why`, `.dci-why-t`, `.dci-sq-stay`, `.dci-sq-all`, `.dci-task-opt`, `.dci-yell-words`, the answers as buttons.
+- Harness: `SHORT_Q` (False: S763 off for older cases; None: the script's default). `tools/a11y_audit.py` sets it to None. New case `shortq3297` (t_entries).
 
 ## Import 3.296.0 · 2026-12-05
 
