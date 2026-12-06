@@ -1128,7 +1128,7 @@ def case_filter3161():
                        and a['count'] == f"1 of {len(all0['rows'])} rules")
         bq = filt('drums')
         print('B)', bq['quick'], bq['groups'], len(bq['rows']))
-        # ((3.222.0, S490) "Instruments → release" names drums in its tooltip too)
+        # ((3.222.0, S490) "Instruments → release level" names drums in its tooltip too)
         results.append(bq['quick'] == ['S339', 'S245'] and bq['groups'] == 2 and 'S245' in bq['rows'] and 0 < len(bq['rows']) < len(all0['rows']))
         c = filt('vinyl mastering')
         c0 = filt('')

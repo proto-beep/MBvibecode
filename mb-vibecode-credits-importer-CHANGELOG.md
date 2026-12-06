@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-06 | 3.297.0 | – |
+| 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
 | 2026-12-03 | 3.271.0 – 3.274.0 | – |
@@ -183,6 +183,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-06
+
+### Import 3.298.0
+
+- **“release level” where the level is meant** (collected item Z-LEVELWORD) – texts only: 33 texts in four languages say "release level" instead of "release" (the switch "on the release level + instrument family on the tracks" and its hints, answers, counters, the quick switches "Instruments → release level" and "℗ on the release level", the log); the reference and the notes of the rules follow. Texts that mean the release itself are unchanged.
+- **Spanish**: "publicación" for the release everywhere – 60 texts said "lanzamiento".
+- **“Recorded By” of a place is “recorded at”** (collected item F-RECBYPLACE; rule S764): "Recorded By – DTS Studio, Kraków" of a place had no relationship; now "recorded at", said at the row – unless the release names other places it was recorded at (S571, unchanged).
+  - Test: `recbyplace3298` (t_notes_companies, parts A–C).
 
 ### Import 3.297.0
 

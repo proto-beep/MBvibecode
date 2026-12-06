@@ -3061,7 +3061,7 @@ def case_iz3222():
 
 
 def case_percdrums3222():
-    """Credits Importer 3.222.0 (collected item Z-PERCDRUMS; rule S490): the quick switch "Instruments → release" (S339) on; "Anna Bell – drums,
+    """Credits Importer 3.222.0 (collected item Z-PERCDRUMS; rule S490): the quick switch "Instruments → release level" (S339) on; "Anna Bell – drums,
     percussion" (only such a pair), "Carl Dee – drums, percussion, vocals" (another role too), "Dora Eck – percussion, conga".
     A) Anna Bell and Dora Eck keep their instruments on the tracks (not put on the release); Carl Dee is put on the release as before.
     B) S490 off (as 3.221.0): all three on the release."""
