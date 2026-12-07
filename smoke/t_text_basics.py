@@ -1171,7 +1171,7 @@ def case_cloudpond():
     B) "Recorded Mixed and Mastered by RR at Soundscape, Carmel CA": Robert Rich (RR) recording engineer, mixer, mastering; the place
        Soundscape ((3.128.0, Z-MIXMASTERAT) recorded, mixed and mastered at); the entry says "RR = Robert Rich (initials)" – 3.39.7 with "Layout by R.R." too: "RR, R.R. = Robert Rich (initials)".
     C) "Cover © Maksimillian Novak-Zemplinski, detail used with permission.": artwork credited "cover" (no ℗/© of a label), "detail
-       used with permission" left out; "Photos © Ann Blow": photography credited "photo"; "©2026 Robert Rich" as before.
+       used with permission" left out; "Photos © Ann Blow": photography credited "photo"; "©2026 Robert Rich" a credit of the artist (3.302.0, S777; before a label).
     D) Initials of two names ("JR" for Jane Roe and Jim Rye): not set by themselves – the entry "JR" names both; 3.39.7 (collected item
        K-8) to click: "Jane Roe" – the liner notes go to Jane Roe, credited "JR", the entry "JR" is gone. (K-11) "Design by R.R."
        credited "R.R." with its last dot (until 3.39.6 "R.R").
@@ -1238,7 +1238,8 @@ Layout by R.R."""
                        and (g.get('Soundscape') or {'rows': [[0, '']]})['rows'][0][1] == 'recorded at')
         mk, ab, lab = g.get('Maksimillian Novak-Zemplinski') or {'rows': []}, g.get('Ann Blow') or {'rows': []}, g.get('Robert Rich (label)') or {'rows': []}
         results.append([r[1:3] for r in mk['rows']] == [['artwork', 'cover']] and [r[1:3] for r in ab['rows']] == [['photography', 'photo']]
-                       and [r[1] for r in lab['rows']] == ['copyright'] and any(x.startswith('detail used with permission') for x in ign))
+                       # ((3.302.0, S777) "©2026 Robert Rich" names the release's artist: a credit of the artist, no label entry of that name)
+                       and not lab['rows'] and 'Copyright (c)' in [r[0] for r in (g.get('Robert Rich') or {'rows': []})['rows']] and any(x.startswith('detail used with permission') for x in ign))
         jr = g.get('JR') or {'hint': '', 'rows': []}
         # (3.39.7, K-8) the names to click; Jane Roe clicked: the liner notes are hers, credited "JR"
         btns = pg.evaluate("[...document.querySelectorAll('[data-act=initials-use]')].map(b => b.textContent.trim())")

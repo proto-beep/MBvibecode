@@ -7684,4 +7684,96 @@ def case_wsugg3301():
         H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+
+def case_dup3302():
+    """Credits Importer 3.302.0 (collected item F-DUPQUESTIONS; rule S775; S755, S763): one question per entry and word. Discogs: Bass Guy
+    "Bass" (linked); its row split in two (tracks 1–2 and 3–4, as rows of an entry split by date, medium or event are).
+    A) The entry asks "Which “Bass”?" once, with "(2 rows)"; the head counts one question ("1 to confirm").
+    B) "double bass" in the entry's list: both rows take it.
+    C) S775 off: the question twice ("2 to confirm"), as until 3.301.0."""
+    import copy
+    orig = H.discogs_release
+    main0 = H.MAIN
+    view0 = H.ENTRIES_VIEW
+    short0 = H.SHORT_Q
+    lts0, attrs0 = copy.deepcopy(H.LTS), copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    artists0 = dict(H.ARTISTS)
+    for i, n in ((9301, 'bass guitar'), (9302, 'double bass'), (9304, 'acoustic bass guitar')):
+        H.attr(i, n, 14, 14)
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.ARTISTS[3393] = (H.uid('dddddddd', 3393), 'Bass Guy')
+    H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+              .replace('  function renderGroups() {', '  window.__renderGroups = () => renderGroups();\n  function renderGroups() {', 1))
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': 'Bass Guy', 'anv': '', 'role': 'Bass', 'tracks': '', 'id': 3393, 'join': ''}]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong') || {}).textContent.trim() === 'Bass Guy')"
+    Q = """() => { const g = %s; const tx = (x) => (x ? x.innerText.replace(/\\s+/g, ' ').trim() : ''); if (!g) return null;
+      const ts = [...g.querySelectorAll('.dci-task[data-task="i"]')];
+      return { n: ts.length, q: ts.map(t => tx(t.querySelector('.dci-sq-q'))), text: ts.map(t => tx(t).slice(0, 60)), dup: ts.map(t => tx(t.querySelector('.dci-dup-n'))),
+        dots: [...g.querySelectorAll('.dci-yell-dots > *')].map(x => x.textContent.trim()),
+        prim: window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Bass Guy' && r.level !== 'skip').map(r => r.primaryText || '') }; }""" % SEC
+    SPLIT = """() => { const S = window.__S; const r = S.rows.find(x => (S.artists.get(x.artistKey) || {}).name === 'Bass Guy' && x.level !== 'skip');
+      const c = {}; for (const [k, v] of Object.entries(r)) c[k] = v instanceof Set ? new Set(v) : v instanceof Map ? new Map(v) : Array.isArray(v) ? v.slice() : v;
+      c.id = r.id + 'b'; r.tracks = new Set([0, 1]); c.tracks = new Set([2, 3]); S.rows.splice(S.rows.indexOf(r) + 1, 0, c); window.__renderGroups(); return [r.id, c.id]; }"""
+    results = []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False, view='compact')
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        ids = pg.evaluate(SPLIT)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return b, pg, errs, ids
+    try:
+        H.ENTRIES_VIEW = 'matrix'
+        H.SHORT_Q = None
+        with sync_playwright() as p:
+            b, pg, errs, ids = page(p)
+            a = pg.evaluate(Q)
+            print('A)', ids, a, errs)
+            results.append(bool(a) and a['n'] == 1 and a['q'] == ['Which “Bass”?'] and a['dup'] == ['(2 rows)'] and a['dots'] == ['1 to confirm'] and not errs)
+            pg.evaluate("() => { const b = [...(%s).querySelectorAll('.dci-task[data-task=\"i\"] [data-act=instr-pick]')].find(x => x.textContent.trim() === 'double bass'); b.click(); }" % SEC)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            bb = pg.evaluate(Q)
+            print('B)', bb, errs)
+            results.append(bool(bb) and bb['prim'] == ['double bass', 'double bass'] and bb['n'] == 0 and not errs)
+            b.close()
+            b, pg, errs, ids = page(p, off=['S775'])
+            c = pg.evaluate(Q)
+            print('C)', c, errs)
+            results.append(bool(c) and c['n'] == 2 and c['dup'] == ['', ''] and c['dots'] == ['2 to confirm'] and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.ENTRIES_VIEW = view0
+        H.SHORT_Q = short0
+        H.RULES_OFF = []
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED.update(linked0)
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 run_cases(globals())

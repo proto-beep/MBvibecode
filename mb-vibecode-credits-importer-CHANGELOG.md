@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-07 | 3.299.0 – 3.301.0 | – |
+| 2026-12-07 | 3.299.0 – 3.302.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -185,6 +185,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-07
+
+### Import 3.302.0
+
+- **One question per entry and word** (collected item F-DUPQUESTIONS; rule S775): rows of an entry split by date, medium or tracks ask once, with "(2 rows)", and take one answer; "Is this release that edition?" once for all entries that name it.
+- **A voice recorded at a place** (collected item F-PLACEVOCALS; rule S776): "Vocals recorded at …" the voice of "recorded at" – lead / background / choir vocals; "vocals" alone asked, lead vocals proposed.
+- **℗ and © of an artist of the release** (collected item F-HOLDERARTIST; rule S777): "℗ 2026 James Quinlan" a credit of the artist James Quinlan, not a label.
+  - Tests: `dup3302` (t_entries), `edition3302`, `placevoice3302` (t_sources_bandcamp), `holder3302` (t_text_lists).
 
 ### Import 3.301.0
 

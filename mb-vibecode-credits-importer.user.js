@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.301.0
+// @version      3.302.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.301.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.301.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.302.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.302.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.301.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.302.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2248,6 +2248,12 @@
       "sq.recby.q2": "“Recorded By – {name}”: label or place?",
       "sq.recby.why2": "“Recorded By” is a relationship of a label, “recorded at” one of a place – and MusicBrainz has {name} as a place. Label: this entry is searched as a label of that name (the place is kept to go back to). Place: “recorded at” the place.",
       "sq.recby.stayLabel": "Without an answer: not entered – a place has no “Recorded By” (“Label” searches the label of this name).",
+      "sq.dupRows": "({n} rows)",
+      "sq.edition.elsewhere": "The question about this edition is asked at “{name}” – its answer counts here too.",
+      "sq.pv.q": "Which vocals were recorded at {place}?",
+      "sq.pv.why": "The source says “{word} recorded at”: MusicBrainz takes a voice on “recorded at” – lead vocals proposed; background, choir or other vocals instead.",
+      "sq.pv.stay": "Without an answer: lead vocals.",
+      "pv.ask": "“{word} recorded at {place}”: which vocals – lead vocals proposed?",
       "recBy.ansLabel": "label",
       "log.recByLabel": "“Recorded By – {name}”: taken as the label of that name (MusicBrainz has a place of that name) – searched as a label",
       "settings.dgTokenShape": "This is not a token of Discogs (40 letters and digits) – nothing saved. Did the browser fill in a password?",
@@ -7075,6 +7081,9 @@
     { id: 'S772', where: 'TEXT.parse (tidyLines)', note: 'Texts (3.301.0; collected item F-PRESSEDAT; S495): "Pressed at Pallas in Germany" – the pressing plant (Pressed By), the country after it its country (as "Pressed by Les Disques Garcia, France"); also as the last sentence of a line ("140g Limited Edition … innersleeve. Pressed at Pallas in Germany"). Off: not recognized' },
     { id: 'S773', where: 'TEXT.parse (shopLines; SHOP_EDITION_EX, EDITION_FORMAT, EDITION_PKG_WORDS)', note: 'Texts (3.301.0; collected item F-EDITIONEX; S475, S485, S320, S519): an edition named with its copies as "ex.", "pcs", "Stück" ("LP Edition of 1000 ex., 12” 140 gram black vinyl in a classic old style tip-on record jacket") and a line that begins with the size or weight of a record (12”, 12″, 12\'\', 140 gram, 140g – "140g Limited Edition "Crystal Clear" color vinyl inside a heavyweight jacket …"): left out as "edition" (not "not recognized", not "promo"); with the words of a package (tip-on, gatefold, jacket, sleeve …) S519\'s hint where MusicBrainz has no packaging. A line with "by <Name>" keeps its credit. Off: as until 3.300.0' },
     { id: 'S774', where: 'buildOverlay (noFill, NOFILL_SEL), settingsHtml (dgAccessRows), dgAccessAct', note: 'Privacy (3.301.0; collected item F-AUTOFILLNAME; S695): no field of the script is filled in by the browser or a password manager – Firefox put the page\'s user name into the field of "Source". Each text field of the dashboard and of the script\'s windows gets autocomplete="off" (and the words of 1Password and LastPass) as it appears; the fields of the Discogs access "new-password" (a saved password is not filled in). "Save" takes a token only as Discogs makes them – 40 letters and digits –, anything else is not saved (and so never sent): "This is not a token of Discogs (40 letters and digits) – nothing saved. Did the browser fill in a password?". Off: as until 3.300.0' },
+    { id: 'S775', where: 'dupKey, dupRows, dupNote, dupSame, rowTasks, yellItems, edSame, edFirstOpen, editionAnswer, editionHtml (type-pick, instr-pick, instr-misc, recby-*)', note: 'Entries (3.302.0; collected item F-DUPQUESTIONS; S762, S763): one question per entry and word – rows of an entry split by date, medium, event or tracks asked the same ("Which “Bass”?" twice for Nick Dunston); now the first row asks, with "(2 rows)", and its answer is taken by every row of the group (another answer for one row stays possible at its chip, "? bass ▾"): the instrument, the relationship, an instrument MusicBrainz does not have, "Recorded By" of a place. "Is this release that edition?" asks about the release: once for every entry that names that edition – at the first, the others say where it is asked, its answer counts for all. The head\'s counters count questions, not rows. Off: a question per row as until 3.301.0' },
+    { id: 'S776', where: 'TEXT.parse (lineOfItsOwn: S446; PLACE_VOICE_WORDS), placeVoiceOf, addCompanyEntry, pvOpen, pvHtml (pv-pick), rowTasks, yellItems, answersGiven', note: 'Places (3.302.0; collected item F-PLACEVOCALS; S711, S751, R018): a voice before "recorded at" ("Vocals recorded at MoodSun Music Studio" – Cold Dew\'s "Vocal Recording Studio: …", S751) is the voice of the place\'s relationship, not an instrument (until 3.301.0: "instrument “vocals” unknown"): "lead vocals", "backing / background / harmony vocals" (background vocals), "choir" (choir vocals) as R018 names them; "vocals" alone asks "Which vocals were recorded at …?" – lead vocals proposed (filled), background, choir, other vocals; without an answer lead vocals. Off: as until 3.301.0' },
+    { id: 'S777', where: 'TEXT.parse (holdersAsArtists)', note: 'Texts (3.302.0; collected item F-HOLDERARTIST; S760, S512, C001, C003, R090, R091, R093): a holder a ℗ / © line names who is an artist of the release ("© & ℗ Cold Dew & WV Sorcerer Productions", Cold Dew the release\'s artist) or a person the text credits otherwise ("Concert produced by James Quinlan" – "℗ 2026 James Quinlan"): an artist with the sign the line names (℗ phonographic copyright, © copyright) – the same entry as that person, not a label asking "Which label is it?"; "licensed from" such a name too. Only names a ℗ / © line or "licensed" names; nobody gets ℗ / © for another role. Off: a company, as until 3.301.0 A name the text gives only roles of art ("Design: Cyclical Dreams" with "℗ 2024 Cyclical Dreams") stays the label' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -9136,6 +9145,10 @@
   const COUNTRY_NAMES = /^(?:England|Scotland|Wales|Ireland|Germany|France|Spain|Italy|Greece|Switzerland|Austria|Norway|Sweden|Denmark|Finland|Iceland|Poland|Portugal|Netherlands|Belgium|Japan|Canada|Brazil|Argentina|Mexico|Cuba|Australia|Israel|Turkey|Russia|Ukraine|Hungary|Czechia|Lithuania|Latvia|Estonia|Slovenia|Croatia|Serbia|Romania|Bulgaria|Luxembourg)$/;
   /** [F-WITHCLAUSE] (3.301.0, S771) The words of a role between "with" and "by" a role test may not know ("with lacquers cut by …"). */
   const WITH_ROLE_WORDS = /^(?:(?:additional|original|new|extra|further)\s+)?(?:lyrics|words|music|words\s+and\s+music|music\s+and\s+(?:lyrics|words)|lyrics\s+and\s+music|arrangements?|orchestrations?|mixing|mastering|engineering|recording|production|programming|editing|artwork|art|design|layout|photography|photos|pictures|illustrations?|liner\s+notes|notes|lacquers?\s+cut|cutting|translations?)$/i;
+  /** [F-PLACEVOCALS] (3.302.0, S776) The words of a voice before "recorded at" ("Vocals recorded at …"). */
+  const PLACE_VOICE_WORDS = /^(?:vocals?|voices?|lead\s+vocals?|backing\s+vocals?|background\s+vocals?|harmony\s+vocals?|choir|choir\s+vocals?|chorus)$/i;
+  /** (S776) MusicBrainz's voice for such a word ("" – "vocals" alone: asked, lead vocals proposed). */
+  const placeVoiceOf = (w) => { const x = norm(w); return /^lead\b/.test(x) ? 'lead vocals' : /^(?:backing|background|harmony)\b/.test(x) ? 'background vocals' : /^(?:choir|chorus)\b/.test(x) ? 'choir vocals' : ''; };
   function countryTailCut(t) {
     const m = t.match(COUNTRY_TAIL);
     if (!m || !(COUNTRY_CODES.has(m[2].toLowerCase()) && /^[A-Z]+$/.test(m[2]) || COUNTRY_NAMES.test(m[2]))) return t;
@@ -18547,8 +18560,11 @@
           readLine0(P, `${verb} at ${od[4]}`, true);
           // ([Z-PLACEINST] 3.272.0, S711) an instrument before the verb ("Harmonium recorded at X"): the instrument of the place's relationship (MusicBrainz
           // has instruments on "recorded at"), no longer its credit (which went into the edit note)
-          const asInst = ruleOn('S711') && playable(P, word) && /^recorded$/i.test(od[2]);
-          P.companies.slice(k0).forEach((c) => { if (asInst) c.placeInsts = uniq([...(c.placeInsts || []), od[1]]); else if (!c.roleCredit) c.roleCredit = word; });
+          // ([F-PLACEVOCALS] 3.302.0, S776) a voice before the verb ("Vocals recorded at MoodSun Music Studio", "Lead vocals recorded at …"): the
+          // voice of the place's relationship (MusicBrainz's "vocal" of "recorded at"), not an instrument
+          const asVoice = ruleOn('S776') && /^recorded$/i.test(od[2]) && PLACE_VOICE_WORDS.test(word);
+          const asInst = !asVoice && ruleOn('S711') && playable(P, word) && /^recorded$/i.test(od[2]);
+          P.companies.slice(k0).forEach((c) => { if (asVoice) c.placeVoice = od[1].trim(); else if (asInst) c.placeInsts = uniq([...(c.placeInsts || []), od[1]]); else if (!c.roleCredit) c.roleCredit = word; });
           return true;
         }
       }
@@ -20138,6 +20154,29 @@
       }
       namesGuessed(P);
       holdersParted(P);
+      holdersAsArtists(P);
+    }
+    /**
+     * [F-HOLDERARTIST] (3.302.0, S777) A holder a ℗ / © line names who is an artist of the release ("© & ℗ Cold Dew & …", Cold Dew the
+     * release's artist) or a person the text credits otherwise ("Concert produced by James Quinlan" – "℗ 2026 James Quinlan"): an artist,
+     * not a label – the same entry as that person, with the sign the line names (℗ phonographic copyright, © copyright); "licensed from"
+     * of such a name too. Only names a ℗ / © line or "licensed" names – no ℗ for anyone because of another role.
+     */
+    function holdersAsArtists(P) {
+      if (!ruleOn('S777') || !P.companies.length) return;
+      const key = (c) => norm(String((c.who && c.who.name) || c.name || ''));
+      // ((3.302.0, review) a name the text gives only roles of art is no person for this – "Design: Cyclical Dreams" with "℗ 2024 Cyclical
+      // Dreams" stays the label of 3.134.0)
+      const ART_ROLE = /^(?:design|designed by|artwork|art direction|graphic design|illustration|photography|photos?|layout|cover(?: art)?)(?:\s+by)?$/i;
+      const persons = new Set([...P.artistNames.map((n) => norm(n)), ...P.credits.filter((c) => !ART_ROLE.test(String(c.base || c.role || '').trim())).map(key)].filter(Boolean));
+      const sign = (c) => /^(?:phonographic copyright|copyright|licensed (?:from|through))\b/i.test(String(c.role || ''));
+      P.companies = P.companies.filter((c) => {
+        if (!sign(c) || !persons.has(key(c)) || c.pcGuess) return true;
+        const { who, role, ...rest } = c;
+        const p = parseRoleNotation(String(role))[0] || { base: role, mods: [] };
+        P.credits.push({ who, role, base: p.base, details: p.mods || [], credited: '', tracks: tracksOf(P, null), ...rest, holderArtist: true });
+        return false;
+      });
     }
     /**
      * [F-CPAND] (3.294.0, S760) "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders, each with every sign of the line, when one part is
@@ -22044,7 +22083,7 @@
       // [3.21.3] a name without an id: the web profiles found next to it (T032)
       if (!who.id && (who.links || []).length) g.links = uniq([...g.links, ...who.links]);
       const same = g.roles.find((r) => norm(r.role) === norm(c.role));
-      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.personCo ? { personCo: c.personCo } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
+      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.personCo ? { personCo: c.personCo } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.placeVoice ? { placeVoice: c.placeVoice } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
         ...(c.pcGuess ? { pcGuess: c.pcGuess } : {}), // [F-CPAND] (3.294.0, S760) one of two holders of a line, not sure
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
         ...(c.date ? { date: c.date } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.concert ? { concert: c.concert } : {}), ...(c.eventName ? { eventName: c.eventName } : {}),
@@ -29823,15 +29862,18 @@
       const ak = yellEntryKey(a);
       const tq = typeQuestionFor(r);
       const pk = `p:${ak}|${norm(r.raw)}`;
-      if (tq && r.typeAnswer == null) add((r.types || []).length ? 'can' : 'must', 'question', `q:${r.id}`, { row: r, a });
+      // ([F-DUPQUESTIONS] 3.302.0, S775) the same question of an entry's rows counted once
+      const qk = (kind) => (dupKey(r, kind) ? `${a.key}|${dupKey(r, kind)}` : r.id);
+      if (tq && r.typeAnswer == null) add((r.types || []).length ? 'can' : 'must', 'question', `q:${qk('q')}`, { row: r, a });
       // a translation taken as liner notes: open until ✓ / ✕ (or answered); confirmed: green, ↺ opens it again
       else if (tq && (r.typePreset || (r.askTranslation && done.has(pk)))) add('can', 'preset', pk, { row: r, a, ok: true });
       const iq = !tq && questionRuleFor(r);
       const lt = iq && currentLinkType(r);
       // ((review) an instrument question answered with its own word or one of its answers set at once is no open question)
-      if (lt && primaryRootOf(lt) && questionAsks(iq, r) && !keptBase(r, iq) && !(iq.preset && norm(r.primaryText) !== qBase(iq))) add('can', 'question', `i:${r.id}`, { row: r, a });
-      if (r.instrGuess && r.instrGuess.chose !== 'misc' && !(norm(r.primaryText) && primaryIsValid(r))) add('must', 'question', `g:${r.id}`, { row: r, a });
-      if (recByOpen(r)) add('must', 'question', `recby:${r.id}`, { row: r, a }); // [F-RECBYPLACE] (3.299.0, S764)
+      if (lt && primaryRootOf(lt) && questionAsks(iq, r) && !keptBase(r, iq) && !(iq.preset && norm(r.primaryText) !== qBase(iq))) add('can', 'question', `i:${qk('i')}`, { row: r, a });
+      if (r.instrGuess && r.instrGuess.chose !== 'misc' && !(norm(r.primaryText) && primaryIsValid(r))) add('must', 'question', `g:${qk('g')}`, { row: r, a });
+      if (recByOpen(r)) add('must', 'question', `recby:${qk('recby')}`, { row: r, a }); // [F-RECBYPLACE] (3.299.0, S764)
+      if (pvOpen(r)) add('can', 'question', `pv:${r.id}`, { row: r, a }); // [F-PLACEVOCALS] (3.302.0, S776)
       if (dateOrderOpen(r)) add('must', 'question', `do:${r.id}`, { row: r, a }); // [Z-DATEORDER] (3.121.0, S190)
       if (eventPlaceOpen(r)) add('must', 'question', `evp:${r.id}`, { row: r, a }); // [Z-EVENTPLACE] (3.190.0, S334)
       // ((review) only while words are written small – "kept as written" is no suggestion any more)
@@ -29851,7 +29893,9 @@
       const held = rows.filter((r) => uncrPending(r) && !r.edAsk);
       if (held.length) add(held.every((r) => r.pkgAsk) ? 'can' : 'must', 'uncr', `uncr:${a.key}`, { a });
       // [Z-EDITIONART] (3.252.0, S652) the artwork of an edition: may (without an answer left out)
-      rows.filter((r) => r.edAsk && uncrPending(r) && !r.edAnswer).forEach((r) => add('can', r.edAsk.kind === 'titleby' ? 'titleby' : 'edition', `edition:${r.id}`, { a, er: r })); // ([Z-TITLEBY] 3.253.0)
+      // ((S775) the edition of the release counted once – at the entry that asks it)
+      rows.filter((r) => r.edAsk && uncrPending(r) && !r.edAnswer && (r.edAsk.kind === 'titleby' || edFirstOpen(r) === r))
+        .forEach((r) => add('can', r.edAsk.kind === 'titleby' ? 'titleby' : 'edition', `edition:${r.id}`, { a, er: r })); // ([Z-TITLEBY] 3.253.0)
       // [Z-RMXTITLE] (3.126.0, S200) a remixer of a title, a "remix of" not taken: may be answered
       if (ruleOn('S200') && (rows.some(rmxAsk) || remixOfFor(a).some((x) => !x.taken))) add('can', 'rmx', `rmx:${a.key}`, { a });
       if (rows.some((r) => r.dsupHold && r.level === 'skip' && ['conflict', 'update'].includes(r.dsupHold.kind) && !dsupSameOf(r))) add('must', 'dsup', `dsup:${a.key}`, { a }); // ([Z-DSUPASK] 3.188.0: answered "the same": no question)
@@ -38376,8 +38420,19 @@
     return kinds.length > 0 && kinds.every((k) => k === 'digital');
   };
   /** [Z-EDITIONART] (3.252.0) An answer: 'yes', 'no' or '' (asked again); kept for this release (and remembered with "Remember changes"). */
-  function editionAnswer(row, ans) {
+  /**
+   * [F-DUPQUESTIONS] (3.302.0, S775) "Is this release that edition?" asks something about the release: once for every entry that names
+   * that edition – at the first of them; the others say where it is asked. The rows of the edition that ask it now (the row's own first).
+   */
+  // (the same edition however a line words it: "Second edition pressing artwork by …" / "Second edition pressing design by …" read "Second edition")
+  const edKey = (e) => norm(e).replace(/\b(?:pressing|press)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const edSame = (row) => (ruleOn('S775') && row && row.edAsk && row.edAsk.kind !== 'titleby'
+    ? S.rows.filter((x) => x.edAsk && x.edAsk.kind !== 'titleby' && edKey(x.edAsk.edition) === edKey(row.edAsk.edition) && !entrySkipped(S.artists.get(x.artistKey) || {})) : row ? [row] : []);
+  const edFirstOpen = (row) => edSame(row).find((x) => uncrPending(x) && !x.edAnswer) || null;
+  function editionAnswer(row, ans, alone = false) {
     if (!row || !row.edAsk) return;
+    // ((S775) the answer of the release: for every entry that names the same edition)
+    if (!alone) edSame(row).filter((x) => x !== row && (ans ? uncrPending(x) && !x.edAnswer : !!x.edAnswer)).forEach((x) => editionAnswer(x, ans, true));
     const a = S.artists.get(row.artistKey) || {};
     const what = { name: a.mbName || a.name || row.edAsk.name, edition: row.edAsk.edition };
     const tb = row.edAsk.kind === 'titleby'; // [Z-TITLEBY] (3.253.0, S656)
@@ -38614,6 +38669,11 @@
         row.moreInsts = items.slice(1);
       }
       if (ruleOn('S711') && r.additional) row.flags.add('additional');
+      // ([F-PLACEVOCALS] 3.302.0, S776) the voice of the place's relationship; "vocals" alone: lead vocals, asked (pvAsk)
+      if (ruleOn('S776') && r.placeVoice) {
+        const v = placeVoiceOf(r.placeVoice);
+        Object.assign(row, { vocalText: v || 'lead vocals', pvAsk: !v, pvWord: r.placeVoice });
+      }
       if (r.headingOf) row.heading = r.headingOf; // ([Z-DRONEPLACE] 3.272.0, S712) named in the edit note
       if (r.pcGuess) row.pcGuess = r.pcGuess; // [F-CPAND] (3.294.0, S760) asked at the entry while all its rows are such (holderGuessOf)
       // ([Z-RELDIST] 3.271.0, S707) a company of an edition's text (its distributor, its ℗ / ©): held with "Take", not dropped
@@ -44914,7 +44974,7 @@
    * instrument, a ✓ / ✕ suggestion, the automatic row) or the question of the instruments, answered by a click in the card – not at a
    * chip, not by the import. `a.answers`: key → { kind, rowId, said } (`said`: "ok" / "no" of a suggestion).
    */
-  const ANSWER_ACTS = ['type-pick', 'instr-pick', 'instr-misc', 'insts-set', 'insts-no', 'yell-ok', 'yell-no', 'recby-at', 'recby-out', 'recby-label'];
+  const ANSWER_ACTS = ['type-pick', 'instr-pick', 'instr-misc', 'insts-set', 'insts-no', 'yell-ok', 'yell-no', 'recby-at', 'recby-out', 'recby-label', 'pv-pick'];
   /**
    * [Z-ENTRYHEADLOOK3] (3.297.0, S763; F-ANSWEREDBOXES) … and the answers of the other questions of the card – rows held on Skip, a first
    * name of the lineup, a name without a sign before its instrument, two holders, an edition's artwork, a remixer, a supplement that
@@ -44980,6 +45040,11 @@
       }
       const r = S.rows.find((y) => String(y.id) === x.rowId && y.artistKey === a.key);
       if (!r || !tasksListed(a) || (r.level !== 'skip' && rowAskOpen[x.kind](r))) return;
+      if (x.kind === 'pv') {
+        // ([F-PLACEVOCALS] 3.302.0, S776) “Vocals” recorded at → the voice chosen
+        if (r.pvWord && !r.pvAsk) out.push({ ...x, key, topic: tr('common.quoted', { text: r.pvWord }), ans: r.vocalText });
+        return;
+      }
       if (x.kind === 'recby') {
         // ([F-RECBYPLACE] 3.299.0, S764) “Recorded By” → recorded at / left out
         if (['at', 'out'].includes(r.recBy) || (r.recBy === 'label' && r.recByHand)) out.push({ ...x, key, topic: tr('common.quoted', { text: r.raw }), ans: tr(r.recBy === 'at' ? 'recBy.ansAt' : r.recBy === 'label' ? 'recBy.ansLabel' : 'recBy.ansOut') });
@@ -44997,6 +45062,7 @@
   /** (S762) A question answered here, drawn once more ("Show"): the same question, the answer in force marked. */
   function answerAgainHtml(kind, r) {
     if (kind === 'recby') return recByHtml(r, true, true); // ((S764) also when left out: the way back)
+    if (kind === 'pv') return pvHtml(r, true, true); // ((S776))
     if (r.level === 'skip') return '';
     if (kind === 'q' || kind === 'p') return typeAskHtml(r, true);
     if (kind === 'g') return instrGuessHtml(r, true);
@@ -45083,10 +45149,40 @@
     case: (r) => r.level !== 'work' && ((r.creditPhrases || []).length || (r.creditLowered || []).length) > 0 && !rowSuggDone('case', r) && !!caseNoteHtml(r, true),
     concert: (r) => !!r.concert && ruleOn('S221') && !rowSuggDone('concert', r),
     recby: (r) => recByOpen(r), // ([F-RECBYPLACE] 3.299.0, S764)
+    pv: (r) => pvOpen(r), // ([F-PLACEVOCALS] 3.302.0, S776)
     do: (r) => dateOrderOpen(r),
     evp: (r) => eventPlaceOpen(r),
     // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) the automatic row of "on the release" where an instrument of the entry is ticked in the same event
     auto: (r) => !!r.instsAuto && r.level !== 'skip' && r.level !== 'work' && headTwo() && !(S.yellDone && S.yellDone.has(autoKey(r))) && autoNoteHtml(r) !== '',
+  };
+  /**
+   * [F-DUPQUESTIONS] (3.302.0, S775) One question per entry and word: rows of an entry split by date, medium, event or tracks ask the same
+   * ("Which “Bass”?" twice for Nick Dunston) – the first asks, with "(2 rows)", its answer is taken by every row of the group; another answer
+   * for one row stays possible at its chip. The key of a row's question (empty: not grouped).
+   */
+  const dupKey = (r, kind) => {
+    if (!ruleOn('S775')) return '';
+    const w = norm(String(r.raw || r.base || '').replace(/\s*\[[^\]]*\]/g, ''));
+    if (kind === 'i') { const q = questionRuleFor(r); return q ? `i|${q.id}|${norm(r.base)}` : ''; }
+    if (kind === 'q') { const q = typeQuestionFor(r); return q ? `q|${q.id}|${w}` : ''; }
+    if (kind === 'g') return r.instrGuess ? `g|${norm(r.instrGuess.word || r.base)}` : '';
+    if (kind === 'recby') return `recby|${w}`;
+    return '';
+  };
+  /** (S775) The rows of the entry that ask the same now (the row itself first). */
+  const dupRows = (row, kind) => {
+    const k = row && dupKey(row, kind);
+    if (!k) return row ? [row] : [];
+    return [row, ...S.rows.filter((r) => r !== row && r.artistKey === row.artistKey && r.level !== 'skip' && rowAskOpen[kind](r) && dupKey(r, kind) === k)];
+  };
+  /** (S775) The other rows a question answered in the list stands for (a click at a row's chip answers that row only). */
+  const dupSame = (btn, row, kind) => (row && ruleOn('S775') && btn && btn.closest('.dci-task, .dci-taskq') ? dupRows(row, kind).slice(1) : []);
+  /** (S775) "(2 rows)" after the head of a question asked once for several rows. */
+  const dupNote = (html, n) => {
+    if (n < 2) return html;
+    const note = ` <span class="dci-sub dci-dup-n" data-el="dup-n">${esc(tr('sq.dupRows', { n }))}</span>`;
+    const k = html.indexOf('</strong>');
+    return k >= 0 ? html.slice(0, k + 9) + note + html.slice(k + 9) : html;
   };
   /** (S762) The key of the automatic row's suggestion in `S.yellDone` (as `yellItems` writes it), and its note in the entry's list. */
   const autoKey = (r) => `auto:${yellEntryKey(S.artists.get(r.artistKey) || {})}|${eventKeyOf(r)}`;
@@ -45150,6 +45246,20 @@
     // ((S770) taken as the label: said at the row, with the way back to the place)
     : row.recBy === 'label' && ruleOn('S770') && (S.artists.get(row.artistKey) || {}).recByPlaceLink
       ? `<div class="dci-note dci-recby-note">${esc(tr('note.recByLabel', { name: (S.artists.get(row.artistKey).recByPlaceLink.mbName || '') }))} <button type="button" class="dci-textbtn" data-act="recby-at">${esc(tr('recBy.backPlace'))}</button></div>` : '');
+  /**
+   * [F-PLACEVOCALS] (3.302.0, S776) "Vocals recorded at MoodSun Music Studio": which vocals – lead vocals proposed (filled), background, choir,
+   * other vocals; without an answer lead vocals. `again`: drawn once more with the answer in force marked.
+   */
+  const PV_OPTIONS = ['lead vocals', 'background vocals', 'choir vocals', 'other vocals'];
+  const pvOpen = (row) => ruleOn('S776') && !!row.pvAsk && row.level !== 'skip';
+  function pvHtml(row, inList = false, again = false) {
+    if (!(again ? !!row.pvWord && !row.pvAsk : pvOpen(row))) return '';
+    const a = S.artists.get(row.artistKey) || {};
+    const place = a.mbName || a.name || '';
+    const btns = PV_OPTIONS.map((v) => `<button type="button" class="${!again && v === 'lead vocals' ? 'dci-small dci-ans-main' : 'dci-textbtn'}" data-act="pv-pick" data-voice="${esc(v)}" data-row="${esc(row.id)}"${again ? ` aria-pressed="${norm(row.vocalText) === v}"` : ''}>${esc(v)}</button>`).join(shortOn() ? ' ' : ' · ');
+    const head = shortOn() ? sqQ(esc(tr('sq.pv.q', { place })), tr('sq.pv.why', { word: row.pvWord, place })) : esc(tr('pv.ask', { word: row.pvWord, place }));
+    return `<div class="dci-bass-ask dci-pv-ask${again ? '' : taskqCls(row, inList, 'can')}" data-el="pv-ask">${askParts(inList, head, btns)}${shortOn() && !again ? sqStay(tr('sq.pv.stay')) : ''}</div>`;
+  }
   function recByAnswer(row, to) {
     const a = S.artists.get(row.artistKey);
     // (S770) "Label": the entry searched as a label; "Place" and "Leave it out" bring a place taken as the label back first
@@ -45215,10 +45325,14 @@
     const seen = new Set();
     for (const r of rows) {
       if (r.level === 'skip' || !inEntry(r) || r.s046Out) continue;
-      if (rowAskOpen.q(r)) out.push({ row: r, kind: 'q', must: !(r.types || []).length, html: typeAskHtml(r, true) });
-      if (rowAskOpen.i(r)) out.push({ row: r, kind: 'i', must: false, html: instrumentAskHtml(r, true) });
-      if (rowAskOpen.g(r)) out.push({ row: r, kind: 'g', must: true, html: instrGuessHtml(r, true) });
-      if (rowAskOpen.recby(r)) out.push({ row: r, kind: 'recby', must: true, html: recByHtml(r, true) }); // ([F-RECBYPLACE] 3.299.0, S764)
+      // ((S775) a question the entry asks for another row already: once, with "(n rows)")
+      const first = (kind) => { const k = dupKey(r, kind); if (!k) return true; if (seen.has(`dup:${k}`)) return false; seen.add(`dup:${k}`); return true; };
+      const dupN = (kind, html) => dupNote(html, dupKey(r, kind) ? dupRows(r, kind).length : 1);
+      if (rowAskOpen.q(r) && first('q')) out.push({ row: r, kind: 'q', must: !(r.types || []).length, html: dupN('q', typeAskHtml(r, true)) });
+      if (rowAskOpen.i(r) && first('i')) out.push({ row: r, kind: 'i', must: false, html: dupN('i', instrumentAskHtml(r, true)) });
+      if (rowAskOpen.g(r) && first('g')) out.push({ row: r, kind: 'g', must: true, html: dupN('g', instrGuessHtml(r, true)) });
+      if (rowAskOpen.recby(r) && first('recby')) out.push({ row: r, kind: 'recby', must: true, html: dupN('recby', recByHtml(r, true)) }); // ([F-RECBYPLACE] 3.299.0, S764)
+      if (rowAskOpen.pv(r)) out.push({ row: r, kind: 'pv', must: false, html: pvHtml(r, true) }); // ([F-PLACEVOCALS] 3.302.0, S776)
       if (!ruleOn('S756')) continue;
       // (3.291.0, S756) ✓ / ✕ suggestions – one per entry and role as written, as they are counted – and the questions of the row's date
       const once = (kind) => { const k = kind === 'auto' ? autoKey(r) : rowSuggKey(kind, r); if (seen.has(k)) return false; seen.add(k); return true; };
@@ -45928,7 +46042,7 @@
       // [Z-CONCERTHINT] (3.132.0, S221) the place of a concert of the text: a suggestion, its sentence quoted
       + concertNoteHtml(row)
       // [F-RECBYPLACE] (3.299.0, S764) "Recorded By" of a place: asked; taken as "recorded at": said, with the way back
-      + (tasksListed(S.artists.get(row.artistKey) || {}) ? '' : recByHtml(row)) + recByNoteHtml(row)
+      + (tasksListed(S.artists.get(row.artistKey) || {}) ? '' : recByHtml(row) + pvHtml(row)) + recByNoteHtml(row)
       // [Z-THANKSFOR] (3.146.0, S256) a thanks for what was played: additional (suggested) or guest
       + (row.thanksFor && ruleOn('S256') ? thanksPickHtml(row) : '')
       // [Z-LINEUPHEAD] (3.146.0, S257) a name of a lineup: the instruments of its membership in MusicBrainz offered
@@ -56607,6 +56721,12 @@
       if (r.edAnswer) {
         return boxFold(a, 'edition', `<div class="dci-note dci-uncr dci-edition dci-edition-done" data-el="edition" data-row="${r.id}"><span>${esc(tr(r.edAnswer === 'yes' ? 'edition.tookYes' : 'edition.tookNo', { edition: ed }))}</span> ${tip(r)}
           <button type="button" class="dci-textbtn" data-act="edition-again" data-row="${r.id}">${esc(tr('edition.again'))}</button></div>`, false, r.id); // ((S763) answered here: in the green line)
+      }
+      // ((S775) asked once, at the first entry that names this edition)
+      const first = edFirstOpen(r);
+      if (first && first !== r) {
+        const at = S.artists.get(first.artistKey) || {};
+        return `<div class="dci-note dci-sub dci-edition dci-edition-elsewhere" data-el="edition-elsewhere" data-row="${r.id}">${esc(tr('sq.edition.elsewhere', { name: at.mbName || at.name || '' }))}</div>`;
       }
       return taskBoxHtml('edition', false, `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}"><span title="${esc(r.edAsk.line)}">${shortOn() && !digital ? sqQ(esc(tr('sq.edition.q')), tr('sq.edition.why', { edition: ed })) : esc(tr(digital ? 'edition.askDigital' : 'edition.ask', { edition: ed, format: fmt || tr('edition.thisFormat') }))}</span> ${tip(r)}
         <button type="button" class="dci-small" data-act="edition-yes" data-row="${r.id}" title="${esc(tr('edition.yesTitle', { edition: ed }))}">${esc(tr('edition.yes'))}</button>
@@ -67916,24 +68036,37 @@
       case 'artist-create':
         if (artist) startArtistCreate(artist);
         break;
-      case 'type-pick':
+      case 'type-pick': {
+        // ([F-DUPQUESTIONS] 3.302.0, S775) the question asked once for the entry's rows of that word: the answer for all of them
+        const same = dupSame(btn, row, 'q');
         pickType(row, Number(btn.dataset.opt));
+        same.forEach((r) => pickType(r, Number(btn.dataset.opt)));
+        if (same.length) { renderGroups(); refresh(); }
         break;
+      }
       case 'instr-pick':
         // [137d] (3.34.26) "miscellaneous support" from the compact line comes as a value of its own
-        if (btn.dataset.instr === '\u0000misc') guessMisc(row);
-        else {
+        if (btn.dataset.instr === '\u0000misc') {
+          const same = dupSame(btn, row, 'g'); // ((S775))
+          guessMisc(row);
+          same.forEach((r) => guessMisc(r));
+        } else {
           // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) "for all “Bass” of this import" ticked at the question: the answer for every row that asks the same
           const q0 = row && shortOn() && btn.closest('.dci-task, .dci-taskq') ? questionRuleFor(row) : null;
-          const all = q0 && S.sqAll && S.sqAll.has(sqAllKey(row, q0)) ? sameAskRows(row, q0).filter((r) => r !== row) : [];
+          const all0 = q0 && S.sqAll && S.sqAll.has(sqAllKey(row, q0)) ? sameAskRows(row, q0).filter((r) => r !== row) : [];
+          // ((S775) the rows of the entry the question was asked for once; an instrument MusicBrainz does not have: its rows too)
+          const all = uniq([...all0, ...dupSame(btn, row, 'i'), ...dupSame(btn, row, 'g')]);
           pickInstrument(row, btn.dataset.instr);
           all.forEach((r) => pickInstrument(r, btn.dataset.instr));
           if (all.length) { log('info', 'sqForAll', { word: row.base, instrument: btn.dataset.instr, n: all.length + 1 }); renderGroups(); refresh(); }
         }
         break;
-      case 'instr-misc':
+      case 'instr-misc': {
+        const same = dupSame(btn, row, 'g'); // ((S775))
         guessMisc(row); // [137d] (3.34.26)
+        same.forEach((r) => guessMisc(r));
         break;
+      }
       case 'instr-typo':
         // [164] (3.37.13) a typo, or a spelling of its own credited as written
         guessTypoSet(row, btn.dataset.typo === '1');
@@ -68154,12 +68287,22 @@
         renderDates();
         refresh();
         break;
+      case 'pv-pick':
+        // [F-PLACEVOCALS] (3.302.0, S776) the voice recorded at the place
+        if (!row) break;
+        Object.assign(row, { vocalText: btn.dataset.voice || 'lead vocals', pvAsk: false });
+        S.yellList = null;
+        if (artist) rerenderGroup(artist);
+        else rerenderRow(row);
+        refresh();
+        break;
       case 'recby-at':
       case 'recby-out':
       case 'recby-ask':
       case 'recby-label':
         // [F-RECBYPLACE] (3.299.0, S764) "Recorded By" of a place: "recorded at", left out, or asked again; ((S770) or the label)
         if (!row) break;
+        dupSame(btn, row, 'recby').forEach((r) => recByAnswer(r, act === 'recby-at' ? 'at' : act === 'recby-out' ? 'out' : act === 'recby-label' ? 'label' : 'ask')); // ((S775))
         recByAnswer(row, act === 'recby-at' ? 'at' : act === 'recby-out' ? 'out' : act === 'recby-label' ? 'label' : 'ask');
         if (artist) rerenderGroup(artist);
         else rerenderRow(row);
@@ -79713,7 +79856,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         background: #f7f6fb; color: #262430; font-weight: 400; max-width: 76ch; }
       .dci-sq-stay { display: block; flex: 1 1 100%; margin-top: calc(var(--u, 1px) * 3); }
       .dci-sq .dci-task .dci-ask-a { display: block; margin-top: calc(var(--u, 1px) * 4); }
-      #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) :is(.dci-textbtn, .dci-small):is([data-act="instr-pick"], [data-act="type-pick"], [data-act="instr-misc"], [data-act="dateorder-keep"], [data-act="dateorder-drop"], [data-act="evp-skip"], [data-act="evp-keep"], [data-act="insts-set"], [data-act="insts-no"], [data-act="uncr-take"], [data-act="uncr-leave"], [data-act="fnl-join"], [data-act="fnl-no"], [data-act="rc-take"], [data-act="rc-keep"], [data-act="ng-person"], [data-act="ng-inst"], [data-act="rmx-take"], [data-act="edition-yes"], [data-act="edition-no"], [data-act="dsup-same"], [data-act="dsup-take"], [data-act="yell-ok"], [data-act="yell-no"], [data-act="recby-at"], [data-act="recby-out"], [data-act="recby-label"], [data-act="wsugg-ok"], [data-act="wsugg-goto"]) { display: inline-block; border: 1px solid #c8c5d6; border-radius: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 9); margin: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) 0;
+      #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) :is(.dci-textbtn, .dci-small):is([data-act="instr-pick"], [data-act="type-pick"], [data-act="instr-misc"], [data-act="dateorder-keep"], [data-act="dateorder-drop"], [data-act="evp-skip"], [data-act="evp-keep"], [data-act="insts-set"], [data-act="insts-no"], [data-act="uncr-take"], [data-act="uncr-leave"], [data-act="fnl-join"], [data-act="fnl-no"], [data-act="rc-take"], [data-act="rc-keep"], [data-act="ng-person"], [data-act="ng-inst"], [data-act="rmx-take"], [data-act="edition-yes"], [data-act="edition-no"], [data-act="dsup-same"], [data-act="dsup-take"], [data-act="yell-ok"], [data-act="yell-no"], [data-act="recby-at"], [data-act="recby-out"], [data-act="recby-label"], [data-act="pv-pick"], [data-act="wsugg-ok"], [data-act="wsugg-goto"]) { display: inline-block; border: 1px solid #c8c5d6; border-radius: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 9); margin: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) 0;
         background: #fff; color: #262430; text-decoration: none; font-weight: 600; box-shadow: none; }
       #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) :is(.dci-textbtn, .dci-small):is(.dci-q-sugg, .dci-type-sugg, .dci-ans-main, [data-act="ng-person"]), #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) .dci-type-preset .dci-textbtn[data-act="type-pick"][aria-pressed="true"] {
         background: var(--purple); border-color: var(--purple); color: #fff; }

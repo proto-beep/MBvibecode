@@ -3457,7 +3457,8 @@ def case_nameinst3294():
             results.append(not r['b6']['c'] and r['b6']['un'] == [T['b6']])
             # C
             results.append(sorted(r['c1']['co']) == sorted([[n, s, '', 'guess'] for n in ('Cold Dew', 'WV Sorcerer Productions') for s in ('Phonographic Copyright', 'Copyright')]))
-            results.append(r['c2']['co'] == [['Cold Dew', 'Copyright', '', ''], ['WV Sorcerer', 'Copyright', '', '']])
+            # ((3.302.0, S777) Cold Dew is named as the producer too: its © a credit of the artist, WV Sorcerer the company)
+            results.append(r['c2']['co'] == [['WV Sorcerer', 'Copyright', '', '']] and ['Cold Dew', 'Copyright (c)', ''] in r['c2']['c'])
             results.append(r['c3']['co'] == [['Simon & Schuster', 'Copyright', '', '']] and r['c4']['co'] == [['Hall & Oates Records', 'Copyright', '', '']])
             # D
             results.append(r['d1']['co'] == [['Blue Room Studio', 'Recorded At', 'Leeds', ''], ['Red Barn', 'Recorded At', 'Leeds', '']])
@@ -3657,6 +3658,77 @@ def case_texts3301():
             e = {k: pg.evaluate(READ, T[k]) for k in ('a1', 'b1', 'c1')}
             print('E)', e)
             results.append(bool(e['a1']['un']) and [n for n, _x in e['b1']['co']] == ['Daniel K'] and bool(e['c1']['un']))
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_holder3302():
+    """Credits Importer 3.302.0 (collected item F-HOLDERARTIST; rule S777): an explicit ℗ / © / licence line that names an artist of the
+    release is a credit of that artist (artist – release: phonographic copyright, copyright, licensor), not a company.
+    A) "Concert produced by James Quinlan" / "℗ 2026 James Quinlan © 2026 WEWANTSOUNDS. Licensed Courtesy of James Quinlan and the Don Cherry
+       Estate.": James Quinlan producer, ℗ and licensor as credits; WEWANTSOUNDS © and Don Cherry Estate licensor stay companies.
+    B) "Guitar – Tom Test" / "© & ℗ Tom Test & WV Sorcerer Productions 2026": Tom Test ℗ and © as credits, WV Sorcerer Productions a company.
+    C) "Produced by Anna Beispiel" / "℗ 2026 Some Label Records": a company as before (no artist of that name).
+    D) The pasted text A): James Quinlan's entry has the rows phonographic copyright and licensor (artist – release); no label entry of that name.
+    E) S777 off: as until 3.301.0 (companies)."""
+    main0 = H.MAIN
+    H.MAIN = (H.MAIN.replace('  function sourceContext() {', '  window.__dci = { get SOURCES() { return SOURCES; }, ctx: () => sourceContext() };\n  function sourceContext() {', 1)
+              .replace('  const S = {', '  const S = window.__S = {', 1))
+    READ = """(text) => { const r = window.__dci.SOURCES.text.toRelease({ text }, window.__dci.ctx());
+      return { c: (r.credits || []).map(c => c.who.name + '|' + c.role).sort(), co: (r.companies || []).map(c => (c.who ? c.who.name : c.name) + '|' + c.role).sort(), un: (r.unrecognized || []).map(String) }; }"""
+    T = {
+        'a': 'Concert produced by James Quinlan\n℗ 2026 James Quinlan © 2026 WEWANTSOUNDS. Licensed Courtesy of James Quinlan and the Don Cherry Estate.',
+        'b': 'Guitar – Tom Test\n© & ℗ Tom Test & WV Sorcerer Productions 2026',
+        'c': 'Produced by Anna Beispiel\n℗ 2026 Some Label Records',
+    }
+    ROWS = """window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, !!r.company, (r.types || []).join('/'), r.level])"""
+    results = []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.settle(pg, 600)
+        return b, pg, errs
+
+    def paste(pg, text):
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', text)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return pg.evaluate(ROWS)
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            r = {k: pg.evaluate(READ, v) for k, v in T.items()}
+            for k in T:
+                print(k + ')', r[k])
+            results.append(r['a']['c'] == ['James Quinlan|Licensed From', 'James Quinlan|Phonographic Copyright (p)', 'James Quinlan|Produced By [Concert]']
+                           and r['a']['co'] == ['Don Cherry Estate|Licensed From', 'WEWANTSOUNDS|Copyright (c)'] and not r['a']['un'])
+            results.append(r['b']['c'] == ['Tom Test|Copyright (c)', 'Tom Test|Guitar', 'Tom Test|Phonographic Copyright (p)']
+                           and r['b']['co'] == ['WV Sorcerer Productions|Copyright (c)', 'WV Sorcerer Productions|Phonographic Copyright (p)'] and not r['b']['un'])
+            results.append(r['c']['c'] == ['Anna Beispiel|Produced By'] and r['c']['co'] == ['Some Label Records|Phonographic Copyright (p)'])
+            d = paste(pg, T['a'])
+            jq = sorted(x[2] for x in d if x[0] == 'James Quinlan')
+            print('D)', d, errs)
+            results.append(all(not x[1] for x in d if x[0] == 'James Quinlan') and 'phonographic copyright' in jq and 'licensor' in jq and 'producer' in jq and not errs)
+            b.close()
+            b, pg, errs = page(p, off=['S777'])
+            e = {k: pg.evaluate(READ, T[k]) for k in ('a', 'b')}
+            print('E)', e)
+            results.append(e['a']['c'] == ['James Quinlan|Produced By [Concert]'] and 'James Quinlan|Phonographic Copyright (p)' in e['a']['co']
+                           and e['b']['c'] == ['Tom Test|Guitar'] and 'Tom Test|Copyright (c)' in e['b']['co'] and not errs)
             b.close()
     finally:
         H.MAIN = main0
