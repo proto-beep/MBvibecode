@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.304.0",
+  "version": "3.305.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343","S779","S780"]},
   "CHECKBOX_DETAILS": [
@@ -236,7 +236,7 @@
     {"id":"R065","kind":"simple","note":"","re":{"$re":"^(lithography|lithography by|litho|litho by|lithographer)$","$flags":""},"types":["design","design/illustration","graphic design"],"level":"release"},
     {"id":"R066","kind":"simple","note":"","re":{"$re":"^cover concept$","$flags":""},"types":["design","design/illustration","graphic design"],"level":"release","credit":"cover concept"},
     {"id":"R067","kind":"simple","note":"","re":{"$re":"^cover design$","$flags":""},"types":["design","design/illustration","graphic design"],"level":"release","credit":"cover design"},
-    {"id":"R068","kind":"simple","note":"","re":{"$re":"^cover photo(s|graphy)?$","$flags":""},"types":["photography"],"level":"release","credit":"cover photo"},
+    {"id":"R068","kind":"simple","note":"Cover photo (3.305.0; collected item F-COVERFOTO: also written together or the German way – \"Coverfoto\", \"cover foto\")","re":{"$re":"^cover ?(?:photo|foto)(s|graphy|grafie)?$","$flags":""},"types":["photography"],"level":"release","credit":"cover photo"},
     {"id":"R069","kind":"simple","note":"","re":{"$re":"^cover (painting|illustration|drawing)$","$flags":""},"types":["illustration","design/illustration"],"level":"release"},
     {"id":"R070","kind":"simple","note":"","re":{"$re":"^cover art$","$flags":""},"types":["artwork","design/illustration"],"level":"release","credit":"cover art"},
     {"id":"R103","kind":"simple","note":"\"Cover Artwork\" (3.29.0)","re":{"$re":"^cover artwork( by)?$","$flags":""},"types":["artwork","design/illustration"],"level":"release","credit":"cover artwork"},
@@ -287,6 +287,10 @@
     {"id":"R138","kind":"special","note":"A drum that is not the drum set (3.286.0; collected item F-DRUMWORD): words before \"drum\" or \"drums\" that MusicBrainz has no instrument for and that say nothing of a drum set (not live, acoustic, electronic, programmed …) – \"wanking monkey drum\", \"tribal drums\" – MusicBrainz's \"membranophone\" (its word for drums of any kind), credited as written; the dashboard asks whether it is the drum set after all (Q033). \"Drum\", \"Drums\", \"dr\" alone stay the drum set (S245); \"talking drum\", \"frame drum\" are MusicBrainz's instruments of those names","re":{"$re":"^$","$flags":""},"types":["instrument"],"level":"recording"},
     {"id":"R139","kind":"simple","note":"Doussn’gouni (3.304.0; collected item F-DOUSSN): Don Cherry's hunter's harp of Mali, written \"doussn’gouni\", \"doussn’ gouni\", \"doussn gouni\" – MusicBrainz has it as \"donso ngɔni\": taken at once, credited as written","re":{"$re":"^(doussn[’'`]?\\s?gouni|donso\\s?n(?:g|ŋ)(?:ɔ|o)ni)$","$flags":""},"types":["instrument"],"level":"recording","primaryCands":["donso ngɔni"]},
     {"id":"R140","kind":"simple","note":"N'dehou (3.304.0; collected item F-NDEHOU): an end-blown single-note flute of bamboo – MusicBrainz has no instrument of this name but \"end-blown flute\": taken at once, credited as written","re":{"$re":"^(n[’'`]?\\s?dehou)$","$flags":""},"types":["instrument"],"level":"recording","primaryCands":["end-blown flute"]},
+    {"id":"R141","kind":"simple","note":"PA (3.305.0; collected item F-PALIVEMIX): \"PA\" of a concert – its sound engineer, credited \"PA\"","re":{"$re":"^(pa|p\\.a\\.)$","$flags":""},"types":["sound"],"level":"recording","credit":"PA"},
+    {"id":"R142","kind":"simple","note":"Multitrack recording (3.305.0; collected item F-PALIVEMIX): \"multitrack recording\" – the recording engineer, credited as written","re":{"$re":"^(multi-?track recording|multi-?tracking)$","$flags":""},"types":["recording"],"level":"recording","credit":true},
+    {"id":"R143","kind":"simple","note":"Audio mastering written together (3.305.0; collected item F-AUDIOMASTERING): \"Audiomastering\", \"audio mastering\" – mastering","re":{"$re":"^(audio ?mastering)$","$flags":""},"types":["mastering"],"level":"release"},
+    {"id":"R144","kind":"simple","note":"Live mix (3.305.0; collected item F-PALIVEMIX): \"livemix\", \"live mix\", \"front of house\" – the sound engineer of the concert, credited as written","re":{"$re":"^(live ?mix(?:ing)?|front of house|foh)$","$flags":""},"types":["sound"],"level":"recording","credit":true},
     {"id":"R096","note":"Everything else is treated as an instrument; if MB has no such instrument, the row becomes \"misc\" (see makeRow)","types":["instrument"],"level":"recording"}
   ],
   "INSTRUMENT_ALIASES": {
@@ -1538,7 +1542,7 @@
     {"words":["cinematographer","cinematography","director of photography","dop","d.o.p.","dp","d.p.","camera director"],"type":"cinematographer"},
     {"words":["animation","animations","animator","animated by","motion graphics"],"type":"animation"},
     {"words":["choreographer","choreography","choreographed by"],"type":"choreographer"},
-    {"words":["vj","vjs","v.j.","visual jockey","live visuals"],"type":"misc","credit":true,"note":"MusicBrainz has VJ only for events"},
+    {"words":["vj","vjs","v.j.","visual jockey","live visuals","visuals"],"type":"misc","credit":true,"note":"MusicBrainz has VJ only for events"},
     {"words":["video appearance","appears in video","appears in the video","in the video"],"type":"video appearance"},
     {"words":["live production"],"type":"producer","credit":"live production"},
     {"words":["pa","p.a.","pa engineer","foh","foh engineer","front of house","live sound","live sound engineer"],"type":"sound","credit":true},

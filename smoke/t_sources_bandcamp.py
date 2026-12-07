@@ -4312,4 +4312,62 @@ def case_sunrise3304():
         BC3222_ATTRS[:] = attrs0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+
+def case_sula3305():
+    """Credits Importer 3.305.0 (collected items F-AKANAME, F-FIRSTOFLINEUP, F-SETWORKS, F-VISUALS, F-PALIVEMIX, F-LIVEHEAD2, F-COVERFOTO, F-BANDHEAD,
+    F-ROLESDATEBY, F-AUDIOMASTERING, F-SHOPHEADS; rules S786 – S789, R068, R141 – R143): two Bandcamp albums of Sula Bassana (the release's
+    artist), their texts as the pages had them on 2026-12-07 (the shop's e-mail address replaced), read as the credits of the page.
+    A) "Live at Planetarium Bochum 2026": "Dave Schmidt aka Sula Bassana: Guitars, …" – Sula Bassana (the release's artist), credited "Dave
+       Schmidt"; "Mix by Dave" – Sula Bassana credited "Dave"; René Hofmann sound engineer "PA" and "livemix", recording engineer "multitrack
+       recording"; Gernot Mangold photography "cover photo"; Sven Giersch and Tobias Wiethoff miscellaneous support "visuals"; the Planetarium
+       Bochum recorded at, 2026-04-02 in the date pool; nothing not recognized; "Band:" a heading, the technical crew left out.
+    B) The sets: track 1 "… set 1" Empty Bag, Krachgarten; track 2 "… set 2" Come With Me, Dark Days, Bright Nights; Intro, Jam 1, Interlude,
+       Intro 2, Jam 2 left out as no works.
+    C) "Casio Royale": "Composed, recorded, mixed and produced in 2025 & 2026 by Dave", "Cover design by Dave" – Sula Bassana credited "Dave";
+       "Audiomastering by EROC" mastering; "This is a new album by Dave Schmidt aka Sula Bassana!", "WATCH THE VIDEO …", "More Sula LPs/CDs:"
+       left out; no entry "Dave".
+    D) S786 – S789, R141 – R143 off: as until 3.304.0 ("Dave Schmidt aka Sula Bassana", "Dave", the sets not recognized)."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sula3305.json'), encoding='utf-8'))
+    ac0 = list(H.RELEASE_AC)
+    artists0 = dict(H.ARTISTS)
+    H.ARTISTS[3850] = (H.uid('dddddddd', 3850), 'Sula Bassana')
+    H.RELEASE_AC[:] = [(H.ARTISTS[3850][0], 'Sula Bassana', 'Sula Bassana', '')]
+    ROWS = "window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), r.credit || '', r.roleCredit || '', r.level])"
+    ACT = lambda pg: {'rows': pg.evaluate(ROWS), 'sets': pg.evaluate("window.__S.srcSetSongs || {}"), 'pool': pg.evaluate("window.__S.datePool.map(x => [x.begin.year, x.begin.month, x.begin.day].join('-'))")}  # noqa: E731
+    results = []
+    try:
+        with sync_playwright() as p:
+            pl = d['planetarium']
+            a = bc3222(p, 'https://sulabassana.bandcamp.com/album/live-at-planetarium-bochum-2026', pl['about'], '', titles=pl['titles'], band='Sula Bassana', page='Sula Bassana', act=ACT)
+            rows = a['act']['rows']
+            who = lambda n: sorted((r[1], r[2], r[3]) for r in rows if r[0] == n)  # noqa: E731
+            print('A)', rows, a['act']['pool'], a['unrec'], [x for x in a['ign'] if x[1] in ('heading', 'crew')])
+            results.append(any(r[1] == 'instrument' and r[2] == 'Dave Schmidt' for r in rows if r[0] == 'Sula Bassana')
+                           and any(r[1].startswith('mix') and r[2] == 'Dave' for r in rows if r[0] == 'Sula Bassana') and not any(r[0] in ('Dave', 'Dave Schmidt aka Sula Bassana') for r in rows)
+                           and ('sound', '', 'pa') in [(t, c, rc.lower()) for t, c, rc in who('René Hofmann')] and ('sound', '', 'livemix') in who('René Hofmann') and ('recording', '', 'multitrack recording') in [(t.split('/')[0], c, rc) for t, c, rc in who('René Hofmann')]
+                           and [x[0] for x in who('Gernot Mangold')] == ['photography'] and who('Gernot Mangold')[0][2] == 'cover photo'
+                           and [(x[0], x[2]) for x in who('Sven Giersch')] == [('misc', 'visuals')] and [(x[0], x[2]) for x in who('Tobias Wiethoff')] == [('misc', 'visuals')]
+                           and [x[0] for x in who('Planetarium Bochum')] == ['recorded at'] and '2026-4-2' in a['act']['pool'] and not a['unrec']
+                           and ['Band:', 'heading'] in a['ign'] and any(x[1] == 'crew' for x in a['ign']) and not a['errs'])
+            print('B)', a['act']['sets'], [x for x in a['ign'] if x[1] == 'setPart'])
+            results.append(a['act']['sets'] == {'0': ['Empty Bag', 'Krachgarten'], '1': ['Come With Me', 'Dark Days', 'Bright Nights']}
+                           and sorted(x[0] for x in a['ign'] if x[1] == 'setPart') == sorted(['Intro (ca. 5 min.)', 'Jam 1 (ca. 11 min.)', 'Interlude (ca. 5 min.)', 'Intro 2 (ca. 10 min.)', 'Jam 2 (ca. 13 min.)']))
+            c = bc3222(p, 'https://sulabassana.bandcamp.com/album/casio-royale', d['casio']['about'], '', band='Sula Bassana', page='Sula Bassana', act=ACT)
+            crow = c['act']['rows']
+            print('C)', crow, c['unrec'], [x for x in c['ign'] if x[1] in ('akaLine', 'shop')])
+            results.append(sorted(r[1] for r in crow if r[0] == 'Sula Bassana' and r[2] == 'Dave') == sorted(['composer', 'design', 'engineer/recording', 'mix', 'producer'])
+                           or (len([r for r in crow if r[0] == 'Sula Bassana' and r[2] == 'Dave']) >= 5 and not any(r[0] == 'Dave' for r in crow)))
+            results.append([r[1] for r in crow if r[0].upper() == 'EROC'] == ['mastering'] and any(x[1] == 'akaLine' for x in c['ign']) and sum(1 for x in c['ign'] if x[1] == 'shop' and ('WATCH' in x[0] or 'More Sula' in x[0])) == 2
+                           and not any(r[0] == 'Dave' for r in crow) and not c['errs'])
+            e = bc3222(p, 'https://sulabassana.bandcamp.com/album/live-at-planetarium-bochum-2026', pl['about'], '', titles=pl['titles'], band='Sula Bassana', page='Sula Bassana', act=ACT,
+                       off=['S786', 'S787', 'S788', 'S789', 'R141', 'R142', 'R143'])
+            print('D)', sorted({r[0] for r in e['act']['rows']}), e['unrec'][:3])
+            results.append(any(r[0] == 'Dave Schmidt aka Sula Bassana' for r in e['act']['rows']) and any(r[0] == 'Dave' for r in e['act']['rows']) and 'Set 1:' in e['unrec'] and not e['errs'])
+    finally:
+        H.RELEASE_AC[:] = ac0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 run_cases(globals())

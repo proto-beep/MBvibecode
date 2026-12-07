@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.304.0
+// @version      3.305.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.304.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.304.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.305.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.305.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.304.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.305.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -595,6 +595,9 @@
       "ignored.why.groupHeading": "the heading of a group above its members – no credit",
       "ignored.why.separator": "a separator between parts of the credits",
       "ignored.why.songList": "a list of songs – offered as the works of the track in the works matrix",
+      "ignored.why.setPart": "part of a set that is no work (intro, jam, interlude)",
+      "ignored.why.crew": "technical crew (no relationship)",
+      "ignored.why.akaLine": "says who the artist is (“… aka …”) – read for the names",
       "ignored.why.cover": "the original performers of a cover – no credit of this release (“cover” on the link of its work)",
       "ignored.why.quote": "a quote of another work – its work “quotes lyrics from” it (works matrix)",
       "wnote.cover": "Cover – originally performed by {by}: “cover” on the link of its work (the original)",
@@ -7102,6 +7105,10 @@
     { id: 'S783', where: 'renderSource (ignState), remasterRows, ign-re', note: 'Texts (3.304.0; collected item F-REMASTERED; S782, S320): "Remastered from the original Masters by Colorsound Studio, Paris" – the mastering of that studio ("Mastered by David Hachour Colorsound Studio, Paris") is a remastering: "＋ To the dashboard" at the line gives it "re" (the column Remastering of the date matrix). A suggestion, as everything a description says' },
     { id: 'S784', where: 'renderSource (ignState), TEXT.promoLineFacts, ign-tech', note: 'Texts (3.304.0; collected item F-TAPESTRY; S486, S782): the technique of an artwork a description names – "Cover artwork featuring Moki Cherry\'s 1975 Mandala tapestry" (also painting, collage, drawing, woodcut, linocut, etching, lithograph, embroidery, quilt, mural, sculpture) –: "＋ To the dashboard" credits the artwork of that person as written ("tapestry"), as S486 does with "Woodblock printing album artwork by …"' },
     { id: 'S785', where: 'partOnlyInfo (PART_ONLY_SENT), partOnlyApply', note: 'Texts (3.304.0; collected item F-OREGON; S455): who plays only on a part of a release whose tracks the source does not name – "the performance featured the three musicians …, joined for part of the evening by the rest of Oregon" (also "for part of the concert", "on some tracks") – goes on the release level without tracks: the group (performer, also when the title names it: "Sunrise - with Collin Walcott & Leon Thomas + Oregon - …") and, for "the rest of", its members the text lists apart below "with" (Glen Moore, Paul McCandless, Ralph Towner – not the main lineup). Until 3.303.0 the members on every track and the group not at all. Rows with tracks of their own stay as they are' },
+    { id: 'S786', where: 'TEXT.parse (akaNames)', note: 'Texts (3.305.0; collected item F-AKANAME; S127): "Dave Schmidt aka Sula Bassana: Guitars, Synthesizers, …" (also "a.k.a.", "alias", "also known as"; also in a sentence – "This is a new album by Dave Schmidt aka Sula Bassana!", left out as saying who the artist is): one person. Is one of the two names an artist of the release (X or Y), the entry is that artist – linked without a question –, credited as written before "aka" ("Dave Schmidt"); else the name before "aka", searched by the other too (as S127). Until 3.304.0 one name "Dave Schmidt aka Sula Bassana" with "Which artist is it?"' },
+    { id: 'S787', where: 'TEXT.parse (akaNames)', note: 'Texts (3.305.0; collected item F-FIRSTOFLINEUP; S709, S308, S786): a first name alone – "Mix by Dave", "Cover design by Dave", "Composed, recorded, mixed and produced … by Dave" – that is the first name of exactly one person of the same text (its lineup, or a pair of S786), or the first word of an artist of the release ("Sula"): that person (Dave Schmidt aka Sula Bassana: the artist Sula Bassana), credited as written ("Dave"); until 3.304.0 an entry "Dave" of its own' },
+    { id: 'S788', where: 'TEXT.parse (tidyLines), R068, R141 – R143, VIDEO_CREDITS', note: 'Texts (3.305.0; collected items F-BANDHEAD, F-VISUALS, F-LIVEHEAD2, F-ROLESDATEBY, F-SHOPHEADS, F-COVERFOTO, F-PALIVEMIX, F-AUDIOMASTERING): "Band:" a heading; "Technical crew of the Planetarium and visuals by Sven Giersch and Tobias Wiethoff" – miscellaneous support credited "visuals" (VJ words), the technical crew left out; "Sula Bassana with his band live at the Planetarium Bochum, 2nd of April 2026." – recorded at the Planetarium Bochum on that day; "Composed, recorded, mixed and produced in 2025 & 2026 by Dave" – the roles by Dave (the years the date finder\'s); "WATCH THE VIDEO for … here:", "More Sula LPs/CDs:" – the shop\'s; "Coverfoto by …" – the cover photo (R068); "PA", "livemix" – the sound engineer, "multitrack recording" – the recording engineer, each credited as written (R141, R142); "Audiomastering" – mastering (R143)' },
+    { id: 'S789', where: 'TEXT.parse (setLists; SET_HEAD, SET_SKIP), songParts, BANDCAMP.toRelease, loadRelease (S.srcSetSongs)', note: 'Works (3.305.0; collected item F-SETWORKS; S118): "Set 1:" / "Set 2:" and the songs below them ("Empty Bag (ca. 14 min.)") – the works of the track whose title ends with "set 1" (else the n-th track, as many sets as tracks), offered in the works matrix as for a release of one track ("Split into n works (songs)", no medley); "(ca. 14 min.)" taken off; an intro, a jam, an interlude no work (left out with that reason). Until 3.304.0 every line not recognized' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -15348,6 +15355,51 @@
           return [keep(t, raw), ...parts.map((x) => keep(x, raw))];
         });
       }
+      // [F-BANDHEAD] [F-VISUALS] [F-LIVEHEAD2] [F-ROLESDATEBY] [F-SHOPHEADS] (3.305.0, S788) lines written their own way (Sula Bassana's pages):
+      // "Band:" a heading; "Technical crew of the Planetarium and visuals by X and Y" – the visuals (the crew left out); "Sula Bassana with his
+      // band live at the Planetarium Bochum, 2nd of April 2026." – the place and the day; "Composed, recorded, mixed and produced in 2025 & 2026
+      // by Dave" – the roles by Dave (the years stay the date finder's); "WATCH THE VIDEO for … here:", "More Sula LPs/CDs:" – the shop's
+      if (ruleOn('S788')) {
+        const VERBS = /^(?:composed|written|recorded|mixed|produced|mastered|arranged|engineered|performed|played|edited)$/i;
+        out = out.flatMap((l) => {
+          const raw = P.rawOf.get(l) || l;
+          const pieces = String(l).split(/(?<=[.!?])\s+(?=\p{Lu})/u);
+          let changed = false;
+          const res = pieces.flatMap((t0) => {
+            const t = t0.trim();
+            let m;
+            if (/^(?:the\s+)?(?:band|line-?up|members|musicians)\s*:$/i.test(t)) { P.ignored.push({ text: t, why: 'heading' }); changed = true; return []; }
+            // ("This is a new album by Dave Schmidt aka Sula Bassana!": who the artist is – read by F-AKANAME, no credit)
+            if (/^(?:this\s+is\s+)?(?:a|the|our|my|his|her|their)\s+(?:new\s+|first\s+|latest\s+|debut\s+)?(?:album|record|LP|EP|release|single|tape)\s+(?:by|from)\s+\p{Lu}.*\s(?:aka|a\.k\.a\.?|alias|also\s+known\s+as)\s+\p{Lu}.*$/iu.test(t)) {
+              P.ignored.push({ text: t, why: 'akaLine' });
+              changed = true;
+              return [];
+            }
+            if (/^(?:watch|see|listen\s+to)\s+the\s+(?:video|clip|trailer|film)\b.*\bhere\s*:?$/i.test(t) || /^more\s+(?:\p{L}+\s+){0,3}(?:LPs?|CDs?|records|releases|albums|music)(?:\s*\/\s*(?:LPs?|CDs?))?\s*:$/iu.test(t)) {
+              P.ignored.push({ text: t, why: 'shop' });
+              changed = true;
+              return [];
+            }
+            if ((m = t.match(/^technical\s+crew\b(.*?)\s+and\s+((?:live\s+)?visuals?\s+by\s+.+)$/i))) {
+              P.ignored.push({ text: `Technical crew${m[1]}`, why: 'crew' });
+              changed = true;
+              return [cap(m[2])];
+            }
+            if ((m = t.match(/^(.+?)\s+(?:with\s+(?:his|her|their|the)\s+band\s+)?live\s+at\s+(?:the\s+)?(\p{Lu}[^,]+?),\s*(.*?\b(?:19|20)\d{2})\.?$/u)) && !/\bby\b/i.test(m[1])) {
+              changed = true;
+              return [`Recorded live at ${m[2]}, ${m[3]}.`];
+            }
+            if ((m = t.match(/^((?:\p{L}+,\s*)*\p{L}+(?:,?\s+and\s+\p{L}+)?)\s+in\s+(?:(?:19|20)\d{2})(?:\s*(?:&|and|-|–)\s*(?:19|20)\d{2})?\s+by\s+(\p{Lu}.+?)\.?$/u))
+              && m[1].split(/\s*,\s*|\s+and\s+/).every((w) => VERBS.test(w.trim()))) {
+              changed = true;
+              return [`${m[1]} by ${m[2]}.`];
+            }
+            return [t0];
+          });
+          if (!changed) return [l];
+          return res.length ? [keep(res.join(' '), raw)] : [''];
+        });
+      }
       // [3.222.0] lines of Bandcamp's and booklets' credits written their own way (S481 – S487)
       out = out.flatMap((l) => {
         const t = String(l);
@@ -15729,6 +15781,42 @@
      * ("00:00 Intro", "4:12 - Nuska", "Nuska (4:12)"). Numbers and times taken off; Intro, Interview, Outro … no song. The lines are
      * left out of the credits ("songList"). → { lines (those taken empty), songs }
      */
+    /**
+     * [F-SETWORKS] (3.305.0, S789; S118) The songs of each set of a concert – "Set 1:" / "Set 2:" and the lines below them up to an empty line
+     * ("Empty Bag (ca. 14 min.)"): the works of the track whose title ends with "set 1" (else the n-th track, as many sets as tracks), in their
+     * order; an intro, a jam, an interlude no work (left out). → { lines (those taken empty), sets: { track index: [titles] } }
+     */
+    const SET_HEAD = /^\s*set\s*(\d{1,2})\s*:?\s*$/i;
+    const SET_SKIP = /^(?:intro|outro|interlude|jam|improvisation|impro|soundcheck|break|pause|tuning)(?:\s*\d{1,2})?$/i;
+    const setLists = (P, lines) => {
+      const out = [...lines];
+      const sets = {};
+      const tracks = (P.ctx0 && P.ctx0.tracks) || [];
+      const heads = out.map((l, k) => [k, (String(l).match(SET_HEAD) || [])[1]]).filter(([, n]) => n);
+      if (!heads.length || !tracks.length) return { lines: out, sets };
+      for (const [k, n] of heads) {
+        let idx = tracks.findIndex((t) => new RegExp(`\\bset\\s*${n}\\s*$`, 'i').test(String(t.title || '')));
+        if (idx < 0 && heads.length === tracks.length) idx = Number(n) - 1;
+        if (idx < 0 || idx >= tracks.length) continue;
+        const titles = [];
+        const took = [];
+        for (let j = k + 1; j < out.length && String(out[j]).trim() && !SET_HEAD.test(out[j]); j++) {
+          const t = clean(String(out[j]).replace(/\s*\((?:ca\.?|approx\.?|about|c\.)?\s*\d+(?:[.,:]\d+)?\s*(?:min\.?|minutes?|mins?)?\s*\)\s*$/i, '').replace(/\s+\d{1,2}[:.]\d{2}\s*$/, ''));
+          if (!t || isRole(P, cap(t)) || /\bby\b|:\s/.test(t)) break;
+          took.push([j, t]);
+        }
+        if (!took.length) continue;
+        P.ignored.push({ text: clean(out[k]), why: 'songList' });
+        out[k] = '';
+        for (const [j, t] of took) {
+          P.ignored.push({ text: clean(out[j]), why: SET_SKIP.test(t) ? 'setPart' : 'songList' });
+          if (!SET_SKIP.test(t)) titles.push(t);
+          out[j] = '';
+        }
+        if (titles.length) sets[idx] = titles;
+      }
+      return { lines: out, sets };
+    };
     const songLists = (P, lines, strict = false) => {
       const out = [...lines];
       const songs = [];
@@ -16404,7 +16492,10 @@
       // ((review) only where a release of one track can take them: `songsOk` of the pasted text and the Bandcamp album – not the Discogs
       // notes, a track page, an album of many tracks)
       // ([Z-QSNAMES] 3.133.0: S122 removed – S118 reads them in every free text of a release of one track)
-      P.songRead = P.ctx0 && (P.ctx0.songs || P.ctx0.songsOk) && ruleOn('S118') ? songLists(P, allLines1, !P.ctx0.songs) : { lines: allLines1, songs: [] };
+      // [F-SETWORKS] (3.305.0, S789) "Set 1:" / "Set 2:" and the songs below them: the works of the track of that set
+      const setRead = ruleOn('S789') ? setLists(P, allLines1) : { lines: allLines1, sets: {} };
+      P.songRead = P.ctx0 && (P.ctx0.songs || P.ctx0.songsOk) && ruleOn('S118') ? songLists(P, setRead.lines, !P.ctx0.songs) : { lines: setRead.lines, songs: [] };
+      P.songRead.sets = setRead.sets;
       P.allLines = lineShapes(P, trackListLines(P, ruleOn('S161') ? joinWriterLines(P.songRead.lines.map(listLine)) : P.songRead.lines)); // ([3.285.0] S737 – S741)
       // ([Z-TBL] the positions of the text in their order: "A1", "A2" … "B4" – the tracks 1 … 8)
       for (const l of P.allLines) {
@@ -20195,6 +20286,7 @@
       namesGuessed(P);
       holdersParted(P);
       holdersAsArtists(P);
+      akaNames(P); // [F-AKANAME] [F-FIRSTOFLINEUP] (3.305.0, S786, S787)
     }
     /**
      * [F-HOLDERARTIST] (3.302.0, S777) A holder a ℗ / © line names who is an artist of the release ("© & ℗ Cold Dew & …", Cold Dew the
@@ -20202,6 +20294,51 @@
      * not a label – the same entry as that person, with the sign the line names (℗ phonographic copyright, © copyright); "licensed from"
      * of such a name too. Only names a ℗ / © line or "licensed" names – no ℗ for anyone because of another role.
      */
+    /**
+     * [F-AKANAME] (3.305.0, S786; S127) "Dave Schmidt aka Sula Bassana: Guitars, …" (also "a.k.a.", "alias", "also known as"; also in a sentence –
+     * "This is a new album by Dave Schmidt aka Sula Bassana!"): one person. Is one of the two names an artist of the release, the entry is that
+     * artist, credited as written before "aka" ("Dave Schmidt"); else the name before "aka", searched by the other too (as S127).
+     * [F-FIRSTOFLINEUP] (3.305.0, S787; S709, S308) a first name alone ("Mix by Dave", "Cover design by Dave") that is the first name of exactly
+     * one person of the same text – of its lineup or of such a pair – or the first word of an artist of the release ("Sula"): that person,
+     * credited as written ("Dave").
+     */
+    function akaNames(P) {
+      const NM = String.raw`\p{Lu}[\p{L}'’-]+(?:\s+\p{Lu}[\p{L}'’-]+){0,3}`;
+      const pairs = [];
+      if (ruleOn('S786')) {
+        for (const m of String(P.text || '').matchAll(new RegExp(String.raw`(${NM})\s+(?:aka|a\.k\.a\.?|alias|also\s+known\s+as)\s+(${NM})`, 'gu'))) pairs.push({ x: m[1].trim(), y: m[2].trim() });
+      }
+      const rel = (n) => (P.artistNames || []).find((a) => norm(a) === norm(n));
+      const pairOf = (n) => pairs.find((p) => [`${p.x} aka ${p.y}`, p.x, p.y].some((k) => norm(k) === norm(n)) || new RegExp(`^${escRe(p.x)}\\s+(?:aka|a\\.k\\.a\\.?|alias|also\\s+known\\s+as)\\s+${escRe(p.y)}$`, 'iu').test(String(n).trim()));
+      const target = (p) => rel(p.y) || rel(p.x) || p.x;
+      for (const c of P.credits) {
+        const n = String((c.who && c.who.name) || '');
+        const p = n && pairOf(n);
+        if (!p) continue;
+        const t = target(p);
+        if (norm(n) === norm(t)) continue;
+        c.who = { ...c.who, name: t, rawName: t };
+        if (!c.credited) c.credited = norm(n) === norm(p.y) ? p.y : p.x;
+        if (t === p.x && !rel(p.x)) c.aka = c.aka || p.y; // (no artist of the release: searched by both, as S127)
+      }
+      if (!ruleOn('S787')) return;
+      // (the people of the text: its credits' names of two words and more, the pairs; the release's artists by their first word)
+      const people = uniq([...P.credits.map((c) => c.credited && /\s/.test(c.credited) ? `${c.credited}\u0000${c.who.name}` : `${c.who.name}\u0000${c.who.name}`), ...pairs.map((p) => `${p.x}\u0000${target(p)}`)])
+        .map((x) => x.split('\u0000')).filter(([w]) => /\s/.test(w));
+      for (const c of P.credits) {
+        const n = String((c.who && c.who.name) || '').trim();
+        if (!/^\p{Lu}[\p{L}'’-]+$/u.test(n) || rel(n)) continue;
+        // (a first name below a heading is S709's – asked there: "“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup?")
+        const fh = P.fnHeads && P.fnHeads.get(String(c.line || ''));
+        if (c.fnFull || (fh && norm(fh.name) === norm(n))) continue;
+        const of = uniq(people.filter(([w]) => norm(w.split(/\s+/)[0]) === norm(n)).map(([, t]) => t));
+        const relOf = (P.artistNames || []).filter((a) => /\s/.test(a) && norm(a.split(/\s+/)[0]) === norm(n));
+        const to = of.length === 1 ? of[0] : !of.length && relOf.length === 1 ? relOf[0] : '';
+        if (!to) continue;
+        c.who = { ...c.who, name: to, rawName: to };
+        c.credited = c.credited || n;
+      }
+    }
     function holdersAsArtists(P) {
       if (!ruleOn('S777') || !P.companies.length) return;
       const key = (c) => norm(String((c.who && c.who.name) || c.name || ''));
@@ -20341,7 +20478,7 @@
       }
       if (!P.ctx0.noAlt && P.credits.some((c) => c.stackAmbig)) {
         const alt = parse(P.text, { ...P.ctx0, stackUp: !P.stackUp, noAlt: true });
-        return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: alt.credits.filter((c) => c.stackAmbig), stackAltUnrec: alt.unrecognized, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based, improvAll: P.improvAll || '' };
+        return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: alt.credits.filter((c) => c.stackAmbig), stackAltUnrec: alt.unrecognized, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, setSongs: P.songRead.sets || {}, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based, improvAll: P.improvAll || '' };
       }
       // [Z-VINYLONLY] (3.161.0, S293) "Vinyl distribution: X", "Digital distribution by X": the distributor of that medium only
       if (P.distMedium.size) {
@@ -20398,7 +20535,7 @@
           if (own) c.who = { ...c.who, altNames: uniq([...(c.who.altNames || []), own]) };
         });
       }
-      return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: [], stackAltUnrec: null, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based, improvAll: P.improvAll || '' };
+      return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: [], stackAltUnrec: null, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, setSongs: P.songRead.sets || {}, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based, improvAll: P.improvAll || '' };
     }
     /** [F-PARSESTAGES] (3.193.0) The state of one reading: the options, the release, and what the stages collect (lists, sets, maps). */
     function parseState(text, ctx0) {
@@ -20701,6 +20838,7 @@
         quotes: res.quotes || [],
         groups: res.groups || [], // [Z-TBY] (3.59.0, S087)
         songs: res.songs || [], // [Z-YTW] (3.80.0, S118)
+        setSongs: res.setSongs || {}, // [F-SETWORKS] (3.305.0, S789)
         headings: res.headings || [], // [Z-CLASSICALLIST] (3.177.0, S307) the works of a classical track list: suites to offer
         based: res.based || [], // [Z-BASEDON] (3.180.0, S315)
       };
@@ -21312,6 +21450,7 @@
         groups,
         // [Z-YTW2] (3.82.0) the songs its texts list
         songs: [...(album.songs || []), ...(aboutRes.songs || [])],
+        setSongs: { ...((aboutRes && aboutRes.setSongs) || {}), ...(album.setSongs || {}) }, // [F-SETWORKS] (3.305.0, S789)
         band,
         released: cur.release_date || '',
       };
@@ -38908,6 +39047,7 @@
       refreshRulesWindow();
       S.srcTracks = rel.tracks;
       S.srcSongs = rel.songs || []; // [Z-YTW] (3.80.0, S118)
+      S.srcSetSongs = ruleOn('S789') ? rel.setSongs || {} : {}; // [F-SETWORKS] (3.305.0, S789)
       // [Z-SUB] (3.41.12) index tracks whose sub-tracks are tracks of their own in MusicBrainz
       if (rel.subTracksSplit) log('info', 'subTracksSplit', { n: rel.subTracksSplit, source: source.name });
       // (this one is remembered once it is complete; an import started while another one still runs: only the last one counts)
@@ -61700,7 +61840,8 @@
    * [Z-YTW] (3.80.0, S118) The songs a video's description lists, as the parts of the release's one track ([] if the release has more
    * tracks or the list fewer than two songs).
    */
-  const songParts = (i) => (ruleOn('S118') && S.mbTracks.length === 1 && S.mbTracks[0].idx === i && (S.srcSongs || []).length > 1 ? S.srcSongs.slice() : []);
+  const songParts = (i) => (ruleOn('S789') && ((S.srcSetSongs || {})[i] || []).length > 1 ? S.srcSetSongs[i].slice() // [F-SETWORKS] (3.305.0, S789) the songs of its set
+    : ruleOn('S118') && S.mbTracks.length === 1 && S.mbTracks[0].idx === i && (S.srcSongs || []).length > 1 ? S.srcSongs.slice() : []);
 
   /** [Z-SU] (3.41.3) The parts of a track that is in no suite accepted: its sub-tracks or the parts of its title ([] without). */
   function medleyParts(i) {
