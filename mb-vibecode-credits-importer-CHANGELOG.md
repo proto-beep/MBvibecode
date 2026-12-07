@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-07 | 3.299.0 – 3.303.0 | – |
+| 2026-12-07 | 3.299.0 – 3.304.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -185,6 +185,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-07
+
+### Import 3.304.0
+
+- **Instruments MusicBrainz names otherwise** (collected items F-DOUSSN, F-NDEHOU; rules R139, R140): "Doussn’Gouni" → donso ngɔni, "N'dehou" → end-blown flute, each credited as written.
+- **Lines left out that name credits** (collected items F-PROMOLINES, F-PKGREASON, F-REMASTERED, F-TAPESTRY; rules S781 – S784): "✓ in the dashboard" or "＋ To the dashboard" at each such line; package lines left out as the package; "＋" for a remastering ("re") and the technique of an artwork ("tapestry").
+- **Who plays only on a part** (collected item F-OREGON; rule S785): "joined for part of the evening by the rest of Oregon" – Oregon and the members below "with" on the release level.
+  - Tests: `sunrise3304` (t_sources_bandcamp; the Bandcamp album "Sunrise" as the page had it on 2026-12-07, smoke/data/sunrise3304.json).
 
 ### Import 3.303.0
 
