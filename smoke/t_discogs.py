@@ -943,4 +943,52 @@ def case_dgstore3277():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_autofill3301():
+    """Credits Importer 3.301.0 (collected item F-AUTOFILLNAME; rule S774): no field of the script is filled in by a browser or a password manager.
+    A) the dashboard with ⚙ → Source pages open: every text field has autocomplete ("off"; the fields of the access "new-password") and the words
+       of 1Password and LastPass; the field of "Source" too.
+    B) a token that is not 40 letters and digits (what a browser may fill in) is not saved and never sent: "This is not a token of Discogs …";
+       a token of 40 letters and digits is.
+    C) S774 off: the access fields "off" as until 3.300.0, a short token saved."""
+    results = []
+    FIELDS = """(() => [...document.querySelectorAll('#dci-overlay input, #dci-overlay textarea')].filter(x => !['checkbox', 'radio', 'range', 'file', 'color', 'button', 'submit', 'hidden'].includes(x.type))
+      .map(x => [x.dataset.dgacc || x.dataset.f || x.name || x.type, x.getAttribute('autocomplete'), x.hasAttribute('data-1p-ignore'), x.getAttribute('data-lpignore')]))()"""
+    SHORT = 'TESTONLYshortToken12345'
+    with sync_playwright() as p:
+        for off in ((), ('S774',)):
+            H.RULES_OFF = list(off)
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            try:
+                ctx = H.new_context(b)
+                pg, errs = dg_open(ctx, access=False)
+            finally:
+                H.RULES_OFF = []
+            start(pg)
+            H.src_menu(pg, 'text-open')
+            H.settle(pg, 300)
+            H.open_settings(pg, 'discogs')
+            H.settle(pg, 400)
+            f = pg.evaluate(FIELDS)
+            dg = [x for x in f if x[0] in ('token', 'key', 'secret')]
+            H.DG_API_CALLS.clear()
+            pg.fill('[data-dgacc=token]', SHORT)
+            pg.press('[data-dgacc=token]', 'Enter')
+            H.settle(pg, 600)
+            short = [pg.evaluate(MSG), pg.evaluate(GMACC), list(H.DG_API_CALLS)]
+            print('off' if off else 'A/B', len(f), [x for x in f if x[1] not in ('off', 'new-password')], dg, short, errs)
+            if not off:
+                results.append(len(f) >= 4 and all(x[1] in ('off', 'new-password') and x[2] and x[3] == 'true' for x in f) and [x[1] for x in dg] == ['new-password'] * 3
+                               and any(x[0] == 'text-src' for x in f) and not errs)
+                pg.fill('[data-dgacc=token]', FAKE)
+                pg.press('[data-dgacc=token]', 'Enter')
+                H.wait_for(pg, f"/accepts|rejected|answer/.test({MSG} || '')", 20)
+                ok = [pg.evaluate(MSG), pg.evaluate(GMACC)]
+                print('B)', ok)
+                results.append(short[0] == 'This is not a token of Discogs (40 letters and digits) – nothing saved. Did the browser fill in a password?' and not short[1] and not short[2]
+                               and ok[0] == 'Discogs accepts it.' and json.loads(ok[1]) == {'token': FAKE})
+            else:
+                results.append([x[1] for x in dg] == ['off'] * 3 and json.loads(short[1] or 'null') == {'token': SHORT})
+            b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 run_cases(globals())

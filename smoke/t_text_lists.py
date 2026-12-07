@@ -3539,7 +3539,7 @@ def case_leftout3299():
     C) a credit stays a credit: "X: Bass" is read (no address of a network), "Lyrics by Ann Red" too.
     D) makers: "Anna Beispiel guitar, Nord Stage piano" and "Ben Muster bass, Epiphone Casino guitar" – the second part is an instrument
        of the person, no person "Nord Stage" / "Epiphone Casino".
-    E) S765 off: the lines of A are not recognized again ("- 12\" 千草藍 herbarium blue LP", "- w* obi & lyrics")."""
+    E) S765 (and S773, 3.301.0) off: the lines of A are not recognized again ("- 12\" 千草藍 herbarium blue LP", "- w* obi & lyrics")."""
     main0 = H.MAIN
     attrs0 = dict(H.ATTRS)
     linked0 = H.LINKED.get('link_attribute_type')
@@ -3581,7 +3581,7 @@ def case_leftout3299():
             results.append(['X', 'Bass'] in r['c']['c'] and any(c[0] == 'Ann Red' for c in r['c']['c']) and not r['c']['ig'])
             results.append(sorted(n for n, _r in r['d']['c']) == ['Anna Beispiel', 'Anna Beispiel', 'Ben Muster', 'Ben Muster'] and ['Anna Beispiel', 'Nord Stage piano'] in r['d']['c'] and ['Ben Muster', 'Epiphone Casino guitar'] in r['d']['c'])
             b.close()
-            b, pg, errs = page(p, off=['S765'])
+            b, pg, errs = page(p, off=['S765', 'S773'])  # ((3.301.0) S773 leaves "- 12\" … LP" out as an edition too)
             e = pg.evaluate(READ, T['a'])
             print('E)', e, errs)
             results.append(sorted(e['un']) == ['- 12" 千草藍 herbarium blue LP', '- w* obi & lyrics'] and not errs)
@@ -3593,5 +3593,74 @@ def case_leftout3299():
         H.LINKED['link_attribute_type'] = linked0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+
+def case_texts3301():
+    """Credits Importer 3.301.0 (collected items F-WITHLYRICS, F-WITHCLAUSE, F-PRESSEDAT, F-EDITIONEX; rules S771 – S773):
+    A) "with <role> by <names>" a credit of its own: "with lyrics by Anna Beispiel" (lyrics by), "Music by Tom Test, with lyrics by Anna
+       Beispiel." (both), "with words and music by …", "with arrangements by …", "Mixed by Tom Test with additional mixing by Anna Beispiel."
+    B) "Pressed at Pallas in Germany with lacquers cut by Daniel K at SST." – Pallas pressed by, Daniel K the lacquer cut, SST lacquer cut at
+       (until 3.300.0 "Daniel K – Pressed By"); "Pressed at Pallas in Germany." alone; the line of an edition before it in the same line.
+    C) editions: "LP Edition of 1000 ex., 12” 140 gram black vinyl in a classic old style tip-on record jacket.", "140g Limited Edition
+       "Crystal Clear" color vinyl …", "Edition of 300 pcs, 12″ 180g vinyl …" – left out as "edition" (with the package), not "not
+       recognized" nor "promo".
+    D) what stays: "Recorded with love by Tom Test." not recognized as before, "with Anna Beispiel" (S657), "Produced by Tom Test with Anna
+       Beispiel." both producers.
+    E) S771 – S773 off: as until 3.300.0."""
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  function sourceContext() {', '  window.__dci = { get SOURCES() { return SOURCES; }, ctx: () => sourceContext() };\n  function sourceContext() {', 1)
+    READ = """(text) => { const r = window.__dci.SOURCES.text.toRelease({ text }, window.__dci.ctx());
+      return { c: (r.credits || []).map(c => [c.who.name, c.role]), co: (r.companies || []).map(c => [c.who ? c.who.name : c.name, c.role]),
+        un: (r.unrecognized || []).map(String), ig: (r.ignored || []).map(x => [String(x.line || x.text || x), x.why || '', x.pkgWhy || '']) }; }"""
+    T = {
+        'a1': 'with lyrics by Anna Beispiel', 'a2': 'Music by Tom Test, with lyrics by Anna Beispiel.', 'a3': 'with words and music by Tom Test',
+        'a4': 'with arrangements by Tom Test', 'a5': 'Mixed by Tom Test with additional mixing by Anna Beispiel.',
+        'b1': 'Pressed at Pallas in Germany with lacquers cut by Daniel K at SST.', 'b2': 'Pressed at Pallas in Germany.',
+        'b3': '140g Limited Edition "Crystal Clear" color vinyl inside a heavyweight jacket, with IARC OBI strip and poly-lined innersleeve. Pressed at Pallas in Germany with lacquers cut by Daniel K at SST.',
+        'c1': 'LP Edition of 1000 ex., 12” 140 gram black vinyl in a classic old style tip-on record jacket.',
+        'c2': '140g Limited Edition "Crystal Clear" color vinyl inside a heavyweight jacket, with IARC OBI strip and poly-lined innersleeve.',
+        'c3': 'Edition of 300 pcs, 12″ 180g vinyl in a tip-on jacket.',
+        'd1': 'Recorded with love by Tom Test.', 'd2': 'with Anna Beispiel', 'd3': 'Produced by Tom Test with Anna Beispiel.',
+    }
+    results = []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            r = {k: pg.evaluate(READ, v) for k, v in T.items()}
+            for k in T:
+                print(k + ')', r[k])
+            names = lambda k: sorted(f'{n}|{x}' for n, x in r[k]['c'])  # noqa: E731
+            cos = lambda k: sorted(f'{n}|{x}' for n, x in r[k]['co'])  # noqa: E731
+            results.append(names('a1') == ['Anna Beispiel|Lyrics By'] and names('a2') == ['Anna Beispiel|Lyrics By', 'Tom Test|Music By']
+                           and names('a3') == ['Tom Test|Music By', 'Tom Test|Words By'] and names('a4') == ['Tom Test|Arrangements By']
+                           and names('a5') == ['Anna Beispiel|Additional mixing', 'Tom Test|Mixed By'] and not any(r[k]['un'] for k in ('a1', 'a2', 'a3', 'a4', 'a5')))
+            results.append(names('b1') == ['Daniel K|Cut By [Lacquers]'] and cos('b1') == ['Pallas|Pressed By', 'SST|Lacquer cut At'] and cos('b2') == ['Pallas|Pressed By']
+                           and cos('b3') == ['Pallas|Pressed By', 'SST|Lacquer cut At'] and [w for _l, w, _p in r['b3']['ig']] == ['edition'] and not r['b2']['un'] and not r['b3']['un'])
+            results.append(all(not r[k]['un'] and [w for _l, w, _p in r[k]['ig']] == ['edition'] for k in ('c1', 'c2', 'c3'))
+                           and all([x for _l, _w, x in r[k]['ig']] == ['package'] for k in ('c1', 'c2')))
+            results.append(r['d1']['un'] == ['Recorded with love by Tom Test.'] and [w for _l, w, _p in r['d2']['ig']] == ['withOnly']
+                           and names('d3') == ['Anna Beispiel|Produced By', 'Tom Test|Produced By'] and not errs)
+            b.close()
+            b, pg, errs = page(p, off=['S771', 'S772', 'S773'])
+            e = {k: pg.evaluate(READ, T[k]) for k in ('a1', 'b1', 'c1')}
+            print('E)', e)
+            results.append(bool(e['a1']['un']) and [n for n, _x in e['b1']['co']] == ['Daniel K'] and bool(e['c1']['un']))
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 run_cases(globals())

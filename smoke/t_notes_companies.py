@@ -4322,7 +4322,7 @@ def case_recbyplace3298():
     def page(p, off=()):
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
-        H.RULES_OFF = list(off)
+        H.RULES_OFF = list(off) + ['S770']  # ([3.301.0] S764 as reworked in 3.299.0: the label's reading of S770 off)
         try:
             pg, errs = H.open_mb_edit(ctx, companion=False)
         finally:
@@ -4377,5 +4377,113 @@ def case_recbyplace3298():
         H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+
+def case_recbylabel3301():
+    """Credits Importer 3.301.0 (collected item F-RECBYLABEL; rule S770; S764, C021): "by" is a label's word first.
+    A) "Recorded By – Deep Tone Studio" beside "Mixed At – Deep Tone Studio" (a place in MusicBrainz; a label of that name too): the row asks
+       "“Recorded By – Deep Tone Studio”: label or place?" (must) with "Label" (first, filled), "Place", "Leave it out" and "Without an
+       answer: not entered – …".
+    B) "Label": the entry searched as a label (the label offered, no link yet), the place kept; the row "Recorded By" a label's ("recording"),
+       said at the row with "Back to the place".
+    C) "Back to the place": the place again (linked as before), the row "recorded at" (said at the row).
+    D) "Recorded By – Deep Tone Studio" alone: searched as a label from the start – no question.
+    E) S770 off: "Take “Recorded By” as “recorded at”?" with two answers, as in 3.299.0."""
+    orig = H.discogs_release
+    main0 = H.MAIN
+    short0 = H.SHORT_Q
+    H.SHORT_Q = None
+    companies0 = dict(H.COMPANIES)
+    search0 = {k: list(v) for k, v in H.MB_SEARCH.items()}
+    H.COMPANIES[1021] = ('place', H.uid('eeeeeeee', 21), 'Deep Tone Studio')
+    H.MB_SEARCH.setdefault('label', []).append({'id': H.uid('eeeeeeee', 22), 'name': 'Deep Tone Studio', 'disambiguation': '', 'aliases': []})
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    state = {'mixed': True}
+
+    def rel():
+        d = orig()
+        d['notes'] = ''
+        d['companies'] = [c for c in d['companies'] if c['entity_type_name'] != 'Recorded At']
+        d['companies'] += [{'name': 'Deep Tone Studio', 'entity_type_name': 'Recorded By', 'id': 1021, 'catno': ''}]
+        if state['mixed']:
+            d['companies'] += [{'name': 'Deep Tone Studio', 'entity_type_name': 'Mixed At', 'id': 1021, 'catno': ''}]
+        return d
+    H.discogs_release = rel
+    ENTRY = """(() => { const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Deep Tone Studio'); if (!a) return null;
+      const g = [...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong') || {}).textContent.trim() === 'Deep Tone Studio');
+      const ask = g && g.querySelector('.dci-recby-ask'); const tx = (x) => (x ? x.innerText.replace(/\\s+/g, ' ').trim() : '');
+      return { type: a.entityType || '', mbid: a.mbid || '', kept: !!a.recByPlaceLink, hits: (a.nameHits || []).map(h => h.name + ':' + h.entityType),
+        rows: S.rows.filter(r => r.artistKey === a.key).map(r => [r.raw, r.level, (r.types || []).join('|'), r.recBy || '']),
+        q: tx(ask && ask.querySelector('.dci-sq-q')), cls: ask ? ask.className : '', stay: tx(ask && ask.querySelector('.dci-sq-stay')),
+        btns: ask ? [...ask.querySelectorAll('button:not(.dci-why)')].map(b => b.textContent.trim().replace(/^✓\\s*/, '')) : [],
+        main: ask ? [...ask.querySelectorAll('button.dci-ans-main')].map(b => b.textContent.trim()) : [],
+        green: tx(g && g.querySelector('[data-el=answered]')), note: tx(g && g.querySelector('.dci-recby-note')) }; })()"""
+    CL = """(act) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong') || {}).textContent.trim() === 'Deep Tone Studio');
+      const b = g && g.querySelector('[data-act="' + act + '"]'); if (b) b.click(); return !!b; }"""
+    LINKED = "(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Deep Tone Studio'); return !!a && !!a.mbid; })()"
+    results = []
+
+    def page(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_ok(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.settle(pg, 800)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            H.wait_ok(pg, LINKED, 20)
+            H.settle(pg, 600)
+            a = pg.evaluate(ENTRY)
+            print('A)', a, errs)
+            results.append(bool(a) and a['type'] == 'place' and a['rows'][0][3] == 'ask' and a['q'] == '“Recorded By – Deep Tone Studio”: label or place?' and 'dci-taskq-must' in a['cls']
+                           and a['btns'] == ['Label', 'Place', 'Leave it out'] and a['main'] == ['Label'] and a['stay'].startswith('Without an answer: not entered') and not errs)
+            pg.evaluate(CL, 'recby-label')
+            H.wait_ok(pg, "(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Deep Tone Studio'); return !!a && a.entityType === 'label' && !!(a.nameHits || []).length; })()", 20)
+            H.settle(pg, 600)
+            bb = pg.evaluate(ENTRY)
+            print('B)', bb, errs)
+            results.append(bool(bb) and bb['type'] == 'label' and bb['mbid'] == '' and bb['kept'] and 'Deep Tone Studio:label' in bb['hits'] and bb['rows'][0][2] == 'recording'
+                           and bb['rows'][0][3] == 'label' and bb['q'] == '' and bb['note'].startswith('“Recorded By” is a relationship of a label: this entry is searched as the label of its name')
+                           and bb['note'].endswith('Back to the place') and not errs)
+            pg.evaluate(CL, 'recby-at')
+            H.settle(pg, 800)
+            c = pg.evaluate(ENTRY)
+            print('C)', c, errs)
+            results.append(bool(c) and c['type'] == 'place' and c['mbid'] == H.uid('eeeeeeee', 21) and not c['kept'] and c['rows'][0][2] == 'recorded at' and c['rows'][0][3] == 'at'
+                           and c['note'].startswith('“Recorded By” is a relationship of a label: taken as “recorded at” for this place.') and not errs)
+            b.close()
+            state['mixed'] = False
+            b, pg, errs = page(p)
+            H.settle(pg, 1200)
+            d = pg.evaluate(ENTRY)
+            print('D)', d, errs)
+            results.append(bool(d) and d['type'] in ('', 'label') and d['rows'] == [['Recorded By', 'recording', 'recording', '']] and d['q'] == '' and not errs)
+            b.close()
+            state['mixed'] = True
+            b, pg, errs = page(p, off=['S770'])
+            H.wait_ok(pg, LINKED, 20)
+            H.settle(pg, 600)
+            e = pg.evaluate(ENTRY)
+            print('E)', e and {k: e[k] for k in ('type', 'rows', 'q', 'btns')}, errs)
+            results.append(bool(e) and e['type'] == 'place' and e['rows'][0][3] == 'ask' and e['q'] == 'Take “Recorded By” as “recorded at”?' and e['btns'] == ['Take as “recorded at”', 'Leave it out'] and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.SHORT_Q = short0
+        H.COMPANIES.clear()
+        H.COMPANIES.update(companies0)
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(search0)
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 run_cases(globals())

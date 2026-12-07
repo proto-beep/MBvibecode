@@ -149,6 +149,19 @@
       "adapter": [
         "S591"
       ]
+    },
+    "t_start.py": {
+      "gapmore": [
+        "S767"
+      ],
+      "gapcenter3120": [
+        "S767"
+      ]
+    },
+    "t_static.py": {
+      "gapbtn3112": [
+        "S767"
+      ]
     }
   }
 }

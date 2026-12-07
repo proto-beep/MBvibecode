@@ -7545,7 +7545,8 @@ def case_wsugg3300():
     B) "Show": the answered question again – the answer in force ("translator (lyrics)", pressed) is the filled one, the suggestion
        ("liner notes (translator)") not.
     C) "Keep on all 4": nothing to confirm any more, the question gone, the green line has both answers.
-    D) S766 off: no such question in the card (as until 3.299.0), "1 to confirm" at the head."""
+    D) S766 off: no such question in the card (as until 3.299.0), "1 to confirm" at the head.
+    ([3.301.0] S769: "on the works of all 4 tracks?")"""
     main0 = H.MAIN
     view0 = H.ENTRIES_VIEW
     short0 = H.SHORT_Q
@@ -7592,7 +7593,7 @@ def case_wsugg3300():
             answer(pg, '[data-act=type-pick]', 'translator (lyrics)')
             a = pg.evaluate(Q, 'wsugg')
             print('A)', a, errs)
-            results.append(bool(a) and a['n'] == 1 and a['q'] == '“Translation” on the works of 4 tracks?' and a['why'].startswith('The source names no tracks for “Translation”')
+            results.append(bool(a) and a['n'] == 1 and a['q'] == '“Translation” on the works of all 4 tracks?' and a['why'].startswith('The source names no tracks for “Translation”')
                            and a['btns'] == ['Keep on all 4', 'Choose in the works matrix'] and a['filled'] == ['Keep on all 4'] and a['stay'] == ['Without an answer: staged on all 4 works as suggested.']
                            and '1 to confirm' in a['dots'] and not errs)
             answer(pg, '[data-act=answers-show]')
@@ -7602,7 +7603,7 @@ def case_wsugg3300():
             answer(pg, '[data-act=wsugg-ok]')
             c = pg.evaluate(Q, 'wsugg')
             print('C)', c, errs)
-            results.append(bool(c) and c['n'] == 0 and '1 to confirm' not in c['dots'] and c['green'] == '✓ 2 answered: “Translation” → translator (lyrics) · “Translation” on the works of 4 tracks? → Keep on all 4 Hide' and not errs)
+            results.append(bool(c) and c['n'] == 0 and '1 to confirm' not in c['dots'] and c['green'] == '✓ 2 answered: “Translation” → translator (lyrics) · “Translation” on the works of all 4 tracks? → Keep on all 4 Hide' and not errs)
             b.close()
             b, pg, errs = page(p, off=['S766'])
             answer(pg, '[data-act=type-pick]', 'translator (lyrics)')
@@ -7617,5 +7618,70 @@ def case_wsugg3300():
         H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+
+def case_wsugg3301():
+    """Credits Importer 3.301.0 (collected item F-WSUGGTEXT; rule S769; S766): the question about the suggested works says which tracks.
+    A) "Translation – Hu Wei-Sin", "translator (lyrics)" chosen (no tracks named: every track of the release suggested): "“Translation” on the
+       works of all 4 tracks?" with "Keep on all 4".
+    B) one of the four kept already (the works matrix): "“Translation” on the works of 3 tracks (2–4)?" with "Keep on these 3" and "Without
+       an answer: staged on these 3 works as suggested."
+    C) S769 off: "on the works of 4 tracks?" as in 3.300.0."""
+    main0 = H.MAIN
+    view0 = H.ENTRIES_VIEW
+    short0 = H.SHORT_Q
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1).replace('  function renderGroups() {', '  window.__renderGroups = () => renderGroups();\n  function renderGroups() {', 1)
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong') || {}).textContent.trim() === 'Hu Wei-Sin')"
+    Q = """() => { const g = %s; const tx = (x) => (x ? x.innerText.replace(/\\s+/g, ' ').trim() : ''); if (!g) return null; const t = g.querySelector('.dci-task[data-task="wsugg"]');
+      return { q: tx(t && t.querySelector('.dci-sq-q')), stay: [...(t ? t.querySelectorAll('.dci-sq-stay') : [])].map(tx),
+        btns: [...(t ? t.querySelectorAll('button:not(.dci-why)') : [])].map(b => b.textContent.trim().replace(/^✓\\s*/, '')) }; }""" % SEC
+    results = []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False, view='compact')
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.settle(pg, 800)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', 'Lyrics By – Anna Beispiel\nTranslation – Hu Wei-Sin\nBass – Ben Muster\n')
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "!!(%s) && [...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))" % SEC, 60)
+        H.settle(pg, 800)
+        pg.evaluate("([sel, text]) => { const b = [...(%s).querySelectorAll(sel)].find(x => x.textContent.trim().replace(/^✓\\s*/, '') === text); if (b) b.click(); }" % SEC,
+                    ['[data-act=type-pick]', 'translator (lyrics)'])
+        H.settle(pg, 800)
+        return b, pg, errs
+    try:
+        H.ENTRIES_VIEW = 'matrix'
+        H.SHORT_Q = None
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            a = pg.evaluate(Q)
+            print('A)', a, errs)
+            results.append(bool(a) and a['q'] == '“Translation” on the works of all 4 tracks?' and a['btns'][:1] == ['Keep on all 4'] and not errs)
+            pg.evaluate("(() => { const r = window.__S.rows.find(x => x.level === 'work' && x.suggest && x.suggest.tracks && x.suggest.tracks.size === 4); r.confirmed = new Set([0]); window.__renderGroups(); })()")
+            H.settle(pg, 600)
+            bb = pg.evaluate(Q)
+            print('B)', bb, errs)
+            results.append(bool(bb) and bb['q'] == '“Translation” on the works of 3 tracks (2–4)?' and bb['btns'][:1] == ['Keep on these 3']
+                           and bb['stay'] == ['Without an answer: staged on these 3 works as suggested.'] and not errs)
+            b.close()
+            b, pg, errs = page(p, off=['S769'])
+            c = pg.evaluate(Q)
+            print('C)', c, errs)
+            results.append(bool(c) and c['q'] == '“Translation” on the works of 4 tracks?' and not errs)
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.ENTRIES_VIEW = view0
+        H.SHORT_Q = short0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 run_cases(globals())

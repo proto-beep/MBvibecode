@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-07 | 3.299.0 – 3.300.0 | – |
+| 2026-12-07 | 3.299.0 – 3.301.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -185,6 +185,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-07
+
+### Import 3.301.0
+
+- **"Count exactly" no more** (collected item F-GAPCOUNT; rule S767): the line on the release page keeps the estimate, the last count and "Import credits …".
+- **One message about a hidden track** (collected item F-ONETRACKMSG; rule S768): "Bandcamp lists 14 tracks, MusicBrainz 15: track 15 is “[unknown]” … (a hidden track?); the other tracks are matched in order …" instead of two messages.
+- **Which tracks the suggested works are** (collected item F-WSUGGTEXT; rule S769): "… on the works of all 4 tracks?", "… of 3 tracks (2–4)?" with "Keep on these 3".
+- **"Recorded By": the label first** (collected item F-RECBYLABEL; rule S770): "“Recorded By – Deep Tone Studio”: label or place?" – "Label" (filled; the entry searched as a label, "Back to the place"), "Place", "Leave it out".
+- **"with <role> by …"** (collected items F-WITHLYRICS, F-WITHCLAUSE; rule S771), **"Pressed at"** (F-PRESSEDAT; S772), **editions with "ex." and the size first** (F-EDITIONEX; S773): "with lyrics by …", "Pressed at Pallas in Germany with lacquers cut by Daniel K at SST" (Pallas, Daniel K, SST – until 3.300.0 "Daniel K – Pressed By"), "LP Edition of 1000 ex., 12” 140 gram …" left out as an edition.
+- **No field filled in by the browser** (collected item F-AUTOFILLNAME; rule S774): autocomplete off on every field of the script, "new-password" on the Discogs access, a token saved only as 40 letters and digits.
+  - Tests: `gapnocount3301` (t_start), `wsugg3301` (t_entries), `recbylabel3301` (t_notes_companies), `texts3301` (t_text_lists), `autofill3301` (t_discogs); `megiapa3279` reads the one message; `wsugg3300` the words "all 4 tracks"; `recbyplace3298` runs with S770 off; the gap-line cases of 3.40.0 / 3.120.0 / 3.112.0 with S767 off (rules_off_cases.json); the harness: the fake Discogs token 40 letters and digits, a case's rules also on every MusicBrainz page (`open_mb_any`).
 
 ### Import 3.300.0
 
