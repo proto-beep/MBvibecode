@@ -2859,7 +2859,7 @@ def case_freetext3161():
        "Distributed By"; "Vinyl distribution: Cargo Records" bound to vinyl, "Digital distribution by The Orchard" to digital;
        "Distribution of the songs was slow." is none.
     C) what a shop writes: "Orange / Black Splatter Vinyl LP", "Estimated shipping: February 2027", "In stock and shipping now.",
-       "180g Black Vinyl 2LP", "Limited Edition Cassette" – left out as "shop"; not "Cover by Red Vinyl", "Music by The LP",
+       "Limited Edition Cassette" – left out as "shop" ("180g Black Vinyl 2LP" as an edition, S773); not "Cover by Red Vinyl", "Music by The LP",
        "Jane Roe – tape", "John Smith Vinyl"."""
     import json
     import subprocess
@@ -2896,7 +2896,8 @@ console.log(JSON.stringify(out));
             and co('Distribution - !K7') == [('!K7', 'Distributed By', '')] and co('Vertrieb: Indigo') == [('Indigo', 'Distributed By', '')]
             and co('Vinyl distribution: Cargo Records') == [('Cargo Records', 'Distributed By', 'vinyl')] and co('Digital distribution by The Orchard') == [('The Orchard', 'Distributed By', 'digital')]
             and not co('Distribution of the songs was slow.'))
-    ok_c = (all(why(t) == ['shop'] for t in ('Orange / Black Splatter Vinyl LP', '⊛ Estimated shipping: February 2027', 'In stock and shipping now.', '180g Black Vinyl 2LP', 'Limited Edition Cassette'))
+    ok_c = (all(why(t) == ['shop'] for t in ('Orange / Black Splatter Vinyl LP', '⊛ Estimated shipping: February 2027', 'In stock and shipping now.', 'Limited Edition Cassette'))
+            and why('180g Black Vinyl 2LP') == ['edition']  # ((3.301.0) S773: an edition with its weight first – left out as the edition)
             and cr('Cover by Red Vinyl') == [('Red Vinyl', 'Cover By')] and cr('Music by The LP') == [('The LP', 'Music By')] and cr('Jane Roe – tape') == [('Jane Roe', 'tape')]
             and 'shop' not in why('John Smith Vinyl'))
     results = [bool(got), ok_a, ok_b, ok_c]

@@ -4056,7 +4056,8 @@ def case_megiapa3279():
        tracks 2–14 only (track 1: "Produced by 10.4 ROG"); the credit without tracks listed as left out. Recorded by: all tracks.
     B) "All compositions and lyrics by megiapa except:" – "( ( on the spaceway ) )" has only a quote below it: megiapa composed track 4 too
        (not 3 and 5, written by others; track 1 "Written by megiapa").
-    C) Track 15 "[unknown]" is not in Bandcamp's list: a message; "Take them off": recorded by on 1–14; "Put them back": 1–15.
+    C) Track 15 "[unknown]" is not in Bandcamp's list: a message; "Take them off": recorded by on 1–14; "Put them back": 1–15. ([3.301.0] S768: one
+       message with the count – "Bandcamp lists 14 tracks, MusicBrainz 15: track 15 is “[unknown]” …" – no "differs from the MusicBrainz release".)
     D) "＋ Source" Discogs: "Allakoi Peete" credited as "Allakoi "Mic Holden" Peete" and "Black Spade" as "Blvck Spvde" are the entries
        of Bandcamp (no "new entry"); "Bass [Additional]" (track 11) is the additional bass, the bass stays on 3, 7–9; the notes'
        "Originally performed by The Blackbyrds." is a cover, no performer.
@@ -4119,14 +4120,16 @@ def case_megiapa3279():
         of = lambda name, typ, rr=None: sorted(r[3] for r in (rr or rows) if r[0] == name and r[2] == typ)  # noqa: E731
         ign = pg.evaluate("((window.__S.release || {}).ignored || []).map(x => [x.text, x.why])")
         msg = pg.evaluate(MSG)
+        differs = pg.evaluate("[...document.querySelectorAll('#dci-overlay .dci-msg')].map(m => m.textContent).filter(t => /differs from the MusicBrainz release/.test(t))")
         unk = None
         if msg and not off:
             pg.evaluate("document.querySelector('#dci-overlay [data-act=unk-off]').click()")
             H.wait_for(pg, "!!document.querySelector('#dci-overlay [data-act=unk-on]')", 10)
             r1 = of('megiapa', 'recording', pg.evaluate(ROWS))
+            m1 = pg.evaluate(MSG)
             pg.evaluate("document.querySelector('#dci-overlay [data-act=unk-on]').click()")
             H.wait_for(pg, "!!document.querySelector('#dci-overlay [data-act=unk-off]')", 10)
-            unk = [r1, of('megiapa', 'recording', pg.evaluate(ROWS)), pg.evaluate(MSG)]
+            unk = [r1, of('megiapa', 'recording', pg.evaluate(ROWS)), pg.evaluate(MSG), m1]
         H.open_supp(pg)
         pg.fill('[data-f=supp-url]', f'https://www.discogs.com/release/{H.DISCOGS_ID}')
         pg.click('[data-act=supp-url]')
@@ -4138,7 +4141,7 @@ def case_megiapa3279():
         rows2 = pg.evaluate(ROWS)
         b.close()
         return {'prod': of('megiapa', 'producer'), 'rec': of('megiapa', 'recording'), 'rog': of('10.4 Rog', 'producer'), 'comp': of('megiapa', 'composer'),
-                'left': [x for x in ign if x[1] == 'generalBesideTracks'], 'msg': msg, 'unk': unk, 'table': table,
+                'left': [x for x in ign if x[1] == 'generalBesideTracks'], 'msg': msg, 'differs': differs, 'unk': unk, 'table': table,
                 'bass': sorted([r[1], r[3]] for r in rows2 if r[0] == 'ghalani of Greenwood'), 'new': sorted({r[0] for r in rows2 if r[4] == 'S'}), 'errs': errs}
 
     try:
@@ -4149,8 +4152,11 @@ def case_megiapa3279():
             print('B)', a['comp'])
             results.append(a['comp'] == ['2,4,6,7,8,9,10,11,12,13,14'])
             print('C)', a['msg'], a['unk'])
-            results.append(len(a['msg']) == 1 and a['msg'][0].startswith('Track 15 is “[unknown]” in MusicBrainz and not in the track list of Bandcamp') and bool(a['unk'])
-                           and a['unk'][0] == [T14] and a['unk'][1] == [T15] and len(a['unk'][2]) == 1)
+            # ([3.301.0] S768: one message – the count of S030 in the message of S731, "differs …" no more)
+            results.append(len(a['msg']) == 1 and a['msg'][0].startswith('Bandcamp lists 14 tracks, MusicBrainz 15: track 15 is “[unknown]” in MusicBrainz (a hidden track?); the other tracks are matched in order.')
+                           and not a['differs'] and bool(a['unk']) and a['unk'][0] == [T14] and a['unk'][1] == [T15] and len(a['unk'][2]) == 1
+                           and a['unk'][2][0].startswith('Bandcamp lists 14 tracks, MusicBrainz 15: track 15 is “[unknown]” in MusicBrainz (a hidden track?); the other')
+                           and len(a['unk'][3]) == 1 and a['unk'][3][0].startswith('Bandcamp lists 14 tracks, MusicBrainz 15: track 15 is “[unknown]” in MusicBrainz (a hidden track?). The credits without tracks are off it.'))
             print('D)', a['table'], a['bass'], a['new'], a['errs'])
             results.append(not any(t.startswith('new entry') for t in a['table']) and a['bass'] == [['additional bass', '11'], ['bass', '3,7,8,9']] and a['new'] == [] and not a['errs'])
             e = run(p, off=['S726', 'S727', 'S728', 'S729', 'S730', 'S731'])

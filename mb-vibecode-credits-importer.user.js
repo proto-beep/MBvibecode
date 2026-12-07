@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.300.0
+// @version      3.301.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.300.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.300.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.301.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.301.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.300.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.301.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2218,6 +2218,8 @@
       "log.coverLayout": "The layout of the text (the back of a box): {n} credits on their tracks – {media} media headings, groups: {groups}",
       "note.engStudio": "Left out: the studio of the engineer (“Recorded By”) – the release names the places it was recorded at, and MusicBrainz has no “recorded by” of a place.",
       "note.recByPlace": "“Recorded By” is a relationship of a label: taken as “recorded at” for this place.",
+      "note.recByLabel": "“Recorded By” is a relationship of a label: this entry is searched as the label of its name (MusicBrainz's place: {name}).",
+      "recBy.backPlace": "Back to the place",
       "sq.recby.q": "Take “Recorded By” as “recorded at”?",
       "sq.wsugg.q.one": "“{role}” on the work of {n} track?",
       "sq.wsugg.q.other": "“{role}” on the works of {n} tracks?",
@@ -2227,6 +2229,29 @@
       "sq.wsugg.goto": "Choose in the works matrix",
       "sq.wsugg.stay.one": "Without an answer: staged on its work as suggested.",
       "sq.wsugg.stay.other": "Without an answer: staged on all {n} works as suggested.",
+      "msg.unknownTracksFit.one": "{source} lists {d} tracks, MusicBrainz {m}: track {list} is “[unknown]” in MusicBrainz (a hidden track?); the other tracks are matched in order. The credits without tracks are on it too.",
+      "msg.unknownTracksFit.other": "{source} lists {d} tracks, MusicBrainz {m}: tracks {list} are “[unknown]” in MusicBrainz (hidden tracks?); the other tracks are matched in order. The credits without tracks are on them too.",
+      "msg.unknownTracksFitOff.one": "{source} lists {d} tracks, MusicBrainz {m}: track {list} is “[unknown]” in MusicBrainz (a hidden track?). The credits without tracks are off it.",
+      "msg.unknownTracksFitOff.other": "{source} lists {d} tracks, MusicBrainz {m}: tracks {list} are “[unknown]” in MusicBrainz (hidden tracks?). The credits without tracks are off them.",
+      "msg.unknownTracksFitTitles.one": "{source} lists {d} tracks, MusicBrainz {m}: track {list} is “[unknown]” in MusicBrainz (a hidden track?); the other tracks are matched in order, and {what} ({titles}) – check the track selection of recording and work relationships. The credits without tracks are on it too.",
+      "msg.unknownTracksFitTitles.other": "{source} lists {d} tracks, MusicBrainz {m}: tracks {list} are “[unknown]” in MusicBrainz (hidden tracks?); the other tracks are matched in order, and {what} ({titles}) – check the track selection of recording and work relationships. The credits without tracks are on them too.",
+      "msg.unknownTracksFitOffTitles.one": "{source} lists {d} tracks, MusicBrainz {m}: track {list} is “[unknown]” in MusicBrainz (a hidden track?), and {what} ({titles}) – check the track selection of recording and work relationships. The credits without tracks are off it.",
+      "msg.unknownTracksFitOffTitles.other": "{source} lists {d} tracks, MusicBrainz {m}: tracks {list} are “[unknown]” in MusicBrainz (hidden tracks?), and {what} ({titles}) – check the track selection of recording and work relationships. The credits without tracks are off them.",
+      "sq.wsugg.q.all": "“{role}” on the works of all {n} tracks?",
+      "sq.wsugg.q.some.one": "“{role}” on the work of track {list}?",
+      "sq.wsugg.q.some.other": "“{role}” on the works of {n} tracks ({list})?",
+      "sq.wsugg.keep.some": "Keep on these {n}",
+      "sq.wsugg.stay.some": "Without an answer: staged on these {n} works as suggested.",
+      "recBy.label": "Label",
+      "recBy.place": "Place",
+      "recBy.ask2": "“Recorded By – {name}”: “Recorded By” is a relationship of a label; MusicBrainz has {name} as a place. Label or place?",
+      "sq.recby.q2": "“Recorded By – {name}”: label or place?",
+      "sq.recby.why2": "“Recorded By” is a relationship of a label, “recorded at” one of a place – and MusicBrainz has {name} as a place. Label: this entry is searched as a label of that name (the place is kept to go back to). Place: “recorded at” the place.",
+      "sq.recby.stayLabel": "Without an answer: not entered – a place has no “Recorded By” (“Label” searches the label of this name).",
+      "recBy.ansLabel": "label",
+      "log.recByLabel": "“Recorded By – {name}”: taken as the label of that name (MusicBrainz has a place of that name) – searched as a label",
+      "settings.dgTokenShape": "This is not a token of Discogs (40 letters and digits) – nothing saved. Did the browser fill in a password?",
+      "log.dgTokenShape": "Discogs access: what was typed is not a token of Discogs (40 letters and digits) – not saved",
       "log.wsuggKept": "“{role}”: the suggested works of {n} track(s) kept",
       "sq.recby.why": "“Recorded By” is a relationship of a label, “recorded at” one of a place. {name} is a place in MusicBrainz – “Recorded By” cannot be entered for it. (If the company is meant, set this entry to “label”.)",
       "recBy.ask": "“Recorded By” is a relationship of a label; {name} is a place in MusicBrainz. Take it as “recorded at”?",
@@ -7042,6 +7067,14 @@
     { id: 'S764', where: 'setCompanyEntityType, recByOpen, recByHtml, recByNoteHtml, recByAnswer (recby-at, recby-out, recby-ask), rowTasks, yellItems, computePlan, answersGiven', note: 'Places (3.298.0, reworked in 3.299.0; collected item F-RECBYPLACE; C021, C023, S571): Discogs\'s "Recorded By – DTS Studio, Kraków" of an entry that is a place in MusicBrainz. "Recorded By" is a relationship of a label, "recorded at" one of a place – so the row is not converted in silence (as 3.298.0 did) and not left with "choose a relationship type" (as before): it asks "Take “Recorded By” as “recorded at”?" with the reason behind "Why?" and two answers, "Take as “recorded at”" and "Leave it out". Without an answer the row is not staged. Taken, the row says so ("“Recorded By” is a relationship of a label: taken as “recorded at” for this place.") with "Back to “Recorded By”"; the answer is in the green line of the entry, "Show" offers both answers again. Not asked where the release names other places it was recorded at ("Recorded At – Alchemia"): there the studio is the engineer\'s and its "Recorded By" stays left out (S571). An entry that is a label or an artist keeps "recording" (C021) – set the entry to "label" in its field to enter the label\'s relationship. Off: no relationship and no question, as until 3.297.0' },
     { id: 'S765', where: 'LEFTOUT_TABLE (r3299), readLine (SOCIAL_LINE)', note: 'Texts (3.299.0; collected item F-OBILINES; S517, S548): three kinds of lines left out on purpose instead of "not recognized" – the format of an edition with its colour ("12\" 千草藍 herbarium blue LP", "7\" clear vinyl", also with words in other scripts) as an edition; what comes with it, written short ("w/ obi & lyrics", "w* obi & lyrics", "with insert and download code", "obi strip") as packaging; the address of a social network ("Instagram: @wv_sorcerer_productions", "IG: @band", "Facebook: bandname", a line that is only "@handle") as a web address – below a name such a line stays a link of that name\'s entry (S140). A line with "<role> by <Name>" stays a credit ("with lyrics by …"). The same in the text of a Bandcamp edition and in any text. Off: these lines are not recognized, as until 3.298.0' },
     { id: 'S766', where: 'wsuggOpenTracks, wsuggRows, wsuggHtml, wsuggKeep (wsugg-ok, wsugg-goto), yellEl, entryConfirmable, boxStands', note: 'Entries (3.300.0; collected item F-WSUGGCARD; S763): a row of the entry on the works whose tracks are a suggestion – "translator (lyrics)" with no tracks named, "Commissioned By" without a track list, a publisher found on MusicBrainz – is counted at the head as "to confirm", but was asked only by the dashed chips of the works matrix: the card showed nothing to confirm. It is a question of the card now: "“Translation” on the works of 9 tracks?" (why: the source names no tracks; dashed in the works matrix) with "Keep on all 9" (filled: the proposal) and "Choose in the works matrix"; below: "Without an answer: staged on all 9 works as suggested." Kept: in the green line; "Confirm all n as proposed" keeps them too; the head\'s counter jumps to the question. Off: the works matrix alone, as until 3.299.0. Needs S762' },
+    { id: 'S767', where: 'showReleaseGap', note: 'Release page (3.301.0; collected item F-GAPCOUNT; 3.40.0 [AY], Z-GAPBTN): the line at the top of the release page ("Bandcamp: about 218 relationships of its credits are not on MusicBrainz yet (a rough estimate). The dashboard counted 61 new ones on … 32 of its rows still need …") has no "Count exactly" any more – the estimate, the dashboard\'s last count and "Import credits …" (with ↗) are enough. Off: "Count exactly" counts in a tab in the background, as until 3.300.0' },
+    { id: 'S768', where: 'unknownTracksSay, loadRelease', note: 'Tracks (3.301.0; collected item F-ONETRACKMSG; S030, S731): one message, not two – when the tracks MusicBrainz has more are just the "[unknown]" ones at the end ("Bandcamp differs from the MusicBrainz release: 14 tracks instead of 15 …" and "Track 15 is “[unknown]” in MusicBrainz …"): "Bandcamp lists 14 tracks, MusicBrainz 15: track 15 is “[unknown]” in MusicBrainz (a hidden track?); the other tracks are matched in order. The credits without tracks are on it too." with "Take them off" and "To the editor"; titles that differ too are said in it with their list. Off: the two messages' },
+    { id: 'S769', where: 'wsuggHtml', note: 'Entries (3.301.0; collected item F-WSUGGTEXT; S766): the question about the suggested works says which tracks – "“Translation” on the works of all 4 tracks?" when the suggestion is every track of the release (the source named none), "“Publisher” on the works of 3 tracks (1, 4, 7)?" with "Keep on these 3" when it is a few (the works of the person, "Commissioned By", a part\'s scope). A row whose tracks the source names is no suggestion and not asked. Off: "on the works of 4 tracks?"' },
+    { id: 'S770', where: 'recByHtml, recByToLabel, recByToPlace, recByAnswer (recby-label), setCompanyEntityType, answersGiven', note: 'Places and labels (3.301.0; collected item F-RECBYLABEL; S764, C021, S571): "by" is a label\'s word first. An entry with nothing but "Recorded By" is searched as a label from the start (a place is no type of it); where MusicBrainz\'s place is the entry ("Recorded By – Deep Tone Studio" beside "Mixed At – Deep Tone Studio", or linked by hand) the row asks "“Recorded By – Deep Tone Studio”: label or place?" with "Label" first and filled (the proposal) – the entry searched as a label of its name, the place kept to go back to –, "Place" ("recorded at" the place) and "Leave it out". Without an answer the row is not entered (a place has no "Recorded By"). Off: "Take “Recorded By” as “recorded at”?" with two answers, as in 3.299.0' },
+    { id: 'S771', where: 'TEXT.parse (tidyLines; WITH_ROLE_WORDS)', note: 'Texts (3.301.0; collected items F-WITHLYRICS, F-WITHCLAUSE; S657, S462): "with <role> by <names>" is a credit of its own – at the start of a line ("with lyrics by Anna Beispiel": lyricist; "with words and music by …", "with arrangements by …") and after another credit ("Music by Tom Test, with lyrics by …", "Mixed by … with additional mixing by …", "Pressed at Pallas in Germany with lacquers cut by Daniel K at SST": the lacquer cut by Daniel K at SST – until 3.300.0 "Daniel K – Pressed By"). Only with the words of a role between "with" and "by" ("Recorded with love by …" stays); "with" before names alone stays S657\'s. Off: such lines read as until 3.300.0' },
+    { id: 'S772', where: 'TEXT.parse (tidyLines)', note: 'Texts (3.301.0; collected item F-PRESSEDAT; S495): "Pressed at Pallas in Germany" – the pressing plant (Pressed By), the country after it its country (as "Pressed by Les Disques Garcia, France"); also as the last sentence of a line ("140g Limited Edition … innersleeve. Pressed at Pallas in Germany"). Off: not recognized' },
+    { id: 'S773', where: 'TEXT.parse (shopLines; SHOP_EDITION_EX, EDITION_FORMAT, EDITION_PKG_WORDS)', note: 'Texts (3.301.0; collected item F-EDITIONEX; S475, S485, S320, S519): an edition named with its copies as "ex.", "pcs", "Stück" ("LP Edition of 1000 ex., 12” 140 gram black vinyl in a classic old style tip-on record jacket") and a line that begins with the size or weight of a record (12”, 12″, 12\'\', 140 gram, 140g – "140g Limited Edition "Crystal Clear" color vinyl inside a heavyweight jacket …"): left out as "edition" (not "not recognized", not "promo"); with the words of a package (tip-on, gatefold, jacket, sleeve …) S519\'s hint where MusicBrainz has no packaging. A line with "by <Name>" keeps its credit. Off: as until 3.300.0' },
+    { id: 'S774', where: 'buildOverlay (noFill, NOFILL_SEL), settingsHtml (dgAccessRows), dgAccessAct', note: 'Privacy (3.301.0; collected item F-AUTOFILLNAME; S695): no field of the script is filled in by the browser or a password manager – Firefox put the page\'s user name into the field of "Source". Each text field of the dashboard and of the script\'s windows gets autocomplete="off" (and the words of 1Password and LastPass) as it appears; the fields of the Discogs access "new-password" (a saved password is not filled in). "Save" takes a token only as Discogs makes them – 40 letters and digits –, anything else is not saved (and so never sent): "This is not a token of Discogs (40 letters and digits) – nothing saved. Did the browser fill in a password?". Off: as until 3.300.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -8940,6 +8973,13 @@
   // [Z-EDITIONSIZES] (3.221.0, S475) a variant of an edition with its number of copies – "100x Kallisto Edition (Half/Half Colored) + A3
   // Poster + 6x6cm Patch", "250x Solid Black Edition", "20x Testpress w/ Signed Cover", "300 copies on clear vinyl": left out as "edition"
   const SHOP_EDITION_VARIANT = /^(?:ltd\.?\s+|limited\s+)?\d{1,5}\s*(?:x|×|copies|pcs\.?|pieces)\s+(?:(?:[\p{L}\d'’/&.-]+\s+){0,5}(?:edition|editions|testpress(?:ings?)?|test\s+press(?:ings?)?|pressing|vinyl|lp|cd|cassettes?|tapes?|copies)\b|testpress|test\s+press|on\s+[\p{L}\s/-]{2,40}vinyl\b)/iu;
+  // [F-EDITIONEX] (3.301.0, S773) "LP Edition of 1000 ex.", "Edition of 300 pcs", "Auflage von 500 Stück" (copies as "ex.", "pcs", "Stück"), and a
+  // line that begins with the size or weight of a record ("12” 140 gram black vinyl in a classic old style tip-on record jacket", "140g
+  // Limited Edition "Crystal Clear" color vinyl inside a heavyweight jacket …"): an edition, left out
+  const SHOP_EDITION_EX = /^(?:this\s+is\s+)?(?:an?\s+)?(?:(?:exclusive|limited|special|numbered|hand-?numbered|first|second|1st|2nd)\s+)*(?:[\p{L}\d-]+\s+){0,2}(?:edition|run|pressing|auflage)\s+(?:of|von)\s+(?:only\s+|nur\s+)?\d[\d.,]*\s*(?:ex\.?|exemplars?|exemplare|pcs\.?|pieces|stück|stk\.?|copies|units)(?=[\s,.;:)]|$)/iu;
+  const EDITION_FORMAT = /^(?:(?:ltd\.?|limited)\s+)?(?:\d{2,3}\s*(?:g|gr|gram|grams)\b|\d{1,2}\s*(?:["”″]|''|-?\s?inch\b)).*\b(?:vinyl|lp|records?|pressing|edition)\b/iu;
+  /** (S773) The words of a package in an edition's line: the line is about the package too (S519's hint). */
+  const EDITION_PKG_WORDS = /\b(?:tip-?on|gatefold|jacket|sleeve|inner-?sleeve|digi-?pak|digi-?sleeve|obi|box)\b/i;
   // ((S345) how an edition was made – its words without a name: "recycled", "dubbing", "hand-made", "D.I.Y.")
   const SHOP_MADE = /\b(?:recycled|dubb(?:ed|ing)|hand-?(?:made|numbered|stamped|painted|assembled|cut)|d\.?\s?i\.?\s?y\.?|screen-?printed\s+covers?|home-?made)\b/i;
   // [Z-DT-HANDMADE] (3.223.0, S513) "Sam Giles Gatefold Handmade CD sleeve and vinyl replica CDr.": the name before it made the package
@@ -9094,6 +9134,8 @@
     'za', 'rsa', 'cz', 'cze', 'sk', 'svk', 'hu', 'hun', 'h', 'ro', 'rou', 'bg', 'bgr', 'hr', 'cro', 'hrv', 'si', 'slo', 'svn', 'rs', 'srb', 'ua', 'ukr', 'lt', 'ltu', 'lv', 'lat', 'lva',
     'ee', 'est', 'is', 'isl', 'lu', 'lux', 'l', 'cu', 'cub', 'eng', 'sco', 'wal']);
   const COUNTRY_NAMES = /^(?:England|Scotland|Wales|Ireland|Germany|France|Spain|Italy|Greece|Switzerland|Austria|Norway|Sweden|Denmark|Finland|Iceland|Poland|Portugal|Netherlands|Belgium|Japan|Canada|Brazil|Argentina|Mexico|Cuba|Australia|Israel|Turkey|Russia|Ukraine|Hungary|Czechia|Lithuania|Latvia|Estonia|Slovenia|Croatia|Serbia|Romania|Bulgaria|Luxembourg)$/;
+  /** [F-WITHCLAUSE] (3.301.0, S771) The words of a role between "with" and "by" a role test may not know ("with lacquers cut by …"). */
+  const WITH_ROLE_WORDS = /^(?:(?:additional|original|new|extra|further)\s+)?(?:lyrics|words|music|words\s+and\s+music|music\s+and\s+(?:lyrics|words)|lyrics\s+and\s+music|arrangements?|orchestrations?|mixing|mastering|engineering|recording|production|programming|editing|artwork|art|design|layout|photography|photos|pictures|illustrations?|liner\s+notes|notes|lacquers?\s+cut|cutting|translations?)$/i;
   function countryTailCut(t) {
     const m = t.match(COUNTRY_TAIL);
     if (!m || !(COUNTRY_CODES.has(m[2].toLowerCase()) && /^[A-Z]+$/.test(m[2]) || COUNTRY_NAMES.test(m[2]))) return t;
@@ -12681,8 +12723,9 @@
             prevShop = true;
             return '';
           }
-          if ((SHOP_EDITION_SIZE.test(b) || (ruleOn('S475') && SHOP_EDITION_VARIANT.test(b))) && !/\bby\s+\p{Lu}/u.test(b) && !(ruleOn('S530') && HANDMADE_ED_BY.test(b))) {
-            P.ignored.push({ text: t, why: 'edition' });
+          const exEd = ruleOn('S773') && (SHOP_EDITION_EX.test(b) || EDITION_FORMAT.test(b)); // [F-EDITIONEX] (3.301.0, S773)
+          if ((SHOP_EDITION_SIZE.test(b) || (ruleOn('S475') && SHOP_EDITION_VARIANT.test(b)) || exEd) && !/\bby\s+\p{Lu}/u.test(b) && !(ruleOn('S530') && HANDMADE_ED_BY.test(b))) {
+            P.ignored.push({ text: t, why: 'edition', ...(exEd && EDITION_PKG_WORDS.test(b) ? { pkgWhy: 'package' } : {}) });
             prevShop = true;
             return '';
           }
@@ -15231,6 +15274,27 @@
           });
         }
       }
+      // [F-WITHLYRICS] [F-WITHCLAUSE] (3.301.0, S771) "with <role> by <names>" is a credit of its own – at the start of a line ("with lyrics
+      // by Anna Beispiel") and after another one ("Music by Tom Test, with lyrics by …", "Pressed at Pallas in Germany with lacquers cut by
+      // Daniel K at SST"): the line split there. Only with the words of a role between "with" and "by" ("with love by" stays); "with" before
+      // names alone stays S657's
+      if (ruleOn('S771')) {
+        const WITH_RE = /^(.*?\S)\s*,?\s+with\s+((?:\p{Ll}[\p{L}'’-]*\s+){1,4}?)by\s+(\p{Lu}.*)$/u;
+        const roleWords = (w) => WITH_ROLE_WORDS.test(clean(w)) || isRole(P, cap(clean(w)));
+        out = out.flatMap((l) => {
+          const raw = P.rawOf.get(l) || l;
+          let t = String(l);
+          let m = t.match(/^\s*with\s+((?:\p{Ll}[\p{L}'’-]*\s+){1,4}?)by\s+(\p{Lu}.*)$/u);
+          if (m && roleWords(m[1])) t = `${cap(clean(m[1]))} by ${m[2]}`;
+          const parts = [];
+          while ((m = t.match(WITH_RE)) && roleWords(m[2]) && !/\bby\s*$/i.test(m[1])) {
+            parts.unshift(`${cap(clean(m[2]))} by ${m[3]}`);
+            t = m[1];
+          }
+          if (t === String(l) && !parts.length) return [l];
+          return [keep(t, raw), ...parts.map((x) => keep(x, raw))];
+        });
+      }
       // [3.222.0] lines of Bandcamp's and booklets' credits written their own way (S481 – S487)
       out = out.flatMap((l) => {
         const t = String(l);
@@ -15294,6 +15358,13 @@
         }
         // [Z-IZ-LACQUERED] (S487) "Lacquered for vinyl by X at Y": the lacquer cut (as S462's "Lacquer Cut by X at Y")
         if (ruleOn('S487') && (m = t.match(/^\s*lacquered\s+(?:for\s+(?:the\s+)?vinyl\s+)?by\s+(.+)$/i))) return [keep(`Lacquer Cut by ${m[1]}`, P.rawOf.get(l) || l)];
+        // [F-PRESSEDAT] (3.301.0, S772) "Pressed at Pallas in Germany": the pressing plant ("Pressed By"), the country after it its country (as
+        // S495's "Pressed by Les Disques Garcia, France")
+        // (also the last sentence of a line: "140g Limited Edition … innersleeve. Pressed at Pallas in Germany")
+        if (ruleOn('S772') && (m = t.match(/^(\s*|.*?[.!?]\s+)[Pp]ressed\s+at\s+(\p{Lu}.+?)(?:\s+in\s+(\p{Lu}[\p{L} .'’-]+?))?\.?\s*$/u))) {
+          const where = m[3] && (COUNTRY_NAMES.test(m[3]) || /^(?:USA|UK|EU|the (?:UK|USA|EU|Netherlands))$/i.test(m[3])) ? `, ${m[3].replace(/^the\s+/i, '')}` : m[3] ? ` in ${m[3]}` : '';
+          return [keep(`${m[1]}Pressed by ${m[2]}${where}`, P.rawOf.get(l) || l)];
+        }
         return [l];
       });
       // [Z-PUBLINE] (3.154.0, S278) "Published by … ℗ 1976 … © 1995 …" in one line: the publisher and each ℗ / © a line of its own (each with its year)
@@ -19896,6 +19967,12 @@
         for (let i = P.unrecognized.length - 1; i >= 0; i--) {
           const t = String(P.unrecognized[i]).trim();
           if (/\s+→\s+\?/u.test(t) || t.split(/\s+/).length < 12 || !MARKETING.test(t) || /^[^:]{1,30}:\s/.test(t) || P.credits.some((c) => String(c.line || '').trim() === t)) continue;
+          // ([F-EDITIONEX] 3.301.0, S773) "140g Limited Edition "Crystal Clear" color vinyl inside a heavyweight jacket …": an edition, not a sale
+          if (ruleOn('S773') && EDITION_FORMAT.test(t) && !/\bby\s+\p{Lu}/u.test(t)) {
+            P.ignored.push({ text: t, why: 'edition', ...(EDITION_PKG_WORDS.test(t) ? { pkgWhy: 'package' } : {}) });
+            P.unrecognized.splice(i, 1);
+            continue;
+          }
           P.ignored.push({ text: t, why: 'promo' });
           P.promoTexts.push(t);
           P.unrecognized.splice(i, 1);
@@ -23415,7 +23492,9 @@
     const pill = 'border:1px solid #736dab;border-radius:999px;padding:1px 10px;margin-left:6px;cursor:pointer;font:inherit;font-size:0.92em;line-height:1.5;vertical-align:baseline;';
     box.innerHTML = `<button type="button" data-gap="parts" aria-expanded="false" aria-controls="dci-gap-parts" aria-label="${esc(tr('gap.partsLabel'))}" style="${btn}justify-self:start;">▸</button>
       <span data-gap-text style="min-width:0;text-align:center;">${ruleOnPeek('S704') ? logoSvg('importer', 16, 'margin:-2px 6px 0 0;') : ''}${esc(text)}${esc(exactText)}</span>
-      <span data-gap-btns style="justify-self:end;display:inline-flex;align-items:center;white-space:nowrap;"><button type="button" data-gap="count" title="${esc(tr('gap.countTitle'))}" style="${pill}background:#fff;color:#4a2f99;">${esc(tr('gap.count'))}</button>
+      <span data-gap-btns style="justify-self:end;display:inline-flex;align-items:center;white-space:nowrap;">${
+  // [F-GAPCOUNT] (3.301.0, S767) no "Count exactly" any more: the estimate, the dashboard's last count and "Import credits …" are enough
+  ruleOnPeek('S767') ? '' : `<button type="button" data-gap="count" title="${esc(tr('gap.countTitle'))}" style="${pill}background:#fff;color:#4a2f99;">${esc(tr('gap.count'))}</button>`}
       <button type="button" data-gap="import" style="${pill}background:#736dab;color:#fff;border-color:#736dab;${src.url ? 'border-top-right-radius:0;border-bottom-right-radius:0;padding-right:8px;' : ''}">${esc(tr('gap.import'))}</button>${
   // [Z-GAPBG] (3.139.0) ↗ at its right: the import, and the page of the source in a tab in the background
   src.url ? `<button type="button" data-gap="import-bg" title="${esc(tr('gap.importBgTitle', { source: srcName }))}" aria-label="${esc(tr('gap.importBgTitle', { source: srcName }))}"
@@ -23428,7 +23507,8 @@
       e.currentTarget.textContent = ul.hidden ? '▸' : '▾';
       e.currentTarget.setAttribute('aria-expanded', String(!ul.hidden));
     });
-    box.querySelector('[data-gap=count]').addEventListener('click', () => gapCount(opts, box));
+    const countBtn = box.querySelector('[data-gap=count]');
+    if (countBtn) countBtn.addEventListener('click', () => gapCount(opts, box));
     const importNow = () => {
       // (3.40.3, review) the source of the line (force) – also when the release has others (the Discogs release without credits,
       // several Bandcamp pages)
@@ -26173,7 +26253,8 @@
           row.notes = [...(row.notes || []), 'recByPlace'];
         } else if (row.recBy !== 'out') row.recBy = 'ask';
       }
-      if (!recBy && row.recBy && !(entityType === 'place' && /^recorded by$/i.test(String(row.raw || '').trim()))) row.recBy = null; // no place any more: nothing to ask
+      // no place any more: nothing to ask ((S770) a place taken as the label keeps its answer)
+      if (!recBy && row.recBy && !(entityType === 'place' && /^recorded by$/i.test(String(row.raw || '').trim())) && !(ruleOn('S770') && company.recByPlaceLink)) row.recBy = null;
       videoCopyTypes(row); // [Z-VIDEOCOPY] (3.241.0, S605)
       resolveRowType(row);
       videoCopyFor(row);
@@ -38791,6 +38872,7 @@
       // [F-UNKNOWNTRACK] (3.279.0, S731) tracks at the end MusicBrainz calls "[unknown]" that the source's track list does not have (a
       // hidden track of a download): the credits without tracks are on them too – said, with the way to take them off
       S.unkTracks = ruleOn('S731') ? unknownExtraTracks(rel) : [];
+      S.unkJoined = false;
       if (S.unkTracks.length && S.rows.some((r) => unkRow(r))) unknownTracksSay(false);
       // [F-BILINGUAL] (3.287.0, S750) names in two scripts: how they are credited – asked once above the entries, the source's script first
       S.creditScript = 'orig';
@@ -44832,7 +44914,7 @@
    * instrument, a ✓ / ✕ suggestion, the automatic row) or the question of the instruments, answered by a click in the card – not at a
    * chip, not by the import. `a.answers`: key → { kind, rowId, said } (`said`: "ok" / "no" of a suggestion).
    */
-  const ANSWER_ACTS = ['type-pick', 'instr-pick', 'instr-misc', 'insts-set', 'insts-no', 'yell-ok', 'yell-no', 'recby-at', 'recby-out'];
+  const ANSWER_ACTS = ['type-pick', 'instr-pick', 'instr-misc', 'insts-set', 'insts-no', 'yell-ok', 'yell-no', 'recby-at', 'recby-out', 'recby-label'];
   /**
    * [Z-ENTRYHEADLOOK3] (3.297.0, S763; F-ANSWEREDBOXES) … and the answers of the other questions of the card – rows held on Skip, a first
    * name of the lineup, a name without a sign before its instrument, two holders, an edition's artwork, a remixer, a supplement that
@@ -44900,7 +44982,7 @@
       if (!r || !tasksListed(a) || (r.level !== 'skip' && rowAskOpen[x.kind](r))) return;
       if (x.kind === 'recby') {
         // ([F-RECBYPLACE] 3.299.0, S764) “Recorded By” → recorded at / left out
-        if (['at', 'out'].includes(r.recBy)) out.push({ ...x, key, topic: tr('common.quoted', { text: r.raw }), ans: tr(r.recBy === 'at' ? 'recBy.ansAt' : 'recBy.ansOut') });
+        if (['at', 'out'].includes(r.recBy) || (r.recBy === 'label' && r.recByHand)) out.push({ ...x, key, topic: tr('common.quoted', { text: r.raw }), ans: tr(r.recBy === 'at' ? 'recBy.ansAt' : r.recBy === 'label' ? 'recBy.ansLabel' : 'recBy.ansOut') });
         return;
       }
       const q = x.kind === 'q' || x.kind === 'p' ? typeQuestionFor(r) : null;
@@ -45027,19 +45109,61 @@
    */
   const recByOpen = (row) => row.recBy === 'ask' && row.level !== 'skip' && ruleOn('S764') && !!row.company && (S.artists.get(row.artistKey) || {}).entityType === 'place';
   function recByHtml(row, inList = false, again = false) {
-    if (!(again ? ['at', 'out'].includes(row.recBy) : recByOpen(row))) return '';
+    // [F-RECBYLABEL] (3.301.0, S770) "by" is a label's word first: "Label" the first answer, filled (the proposal) – it searches this entry
+    // as a label of its name (the place kept to go back to); "Place": "recorded at" the place; "Leave it out"
+    const s770 = ruleOn('S770');
+    if (!(again ? ['at', 'out', ...(s770 ? ['label'] : [])].includes(row.recBy) : recByOpen(row))) return '';
     const a = S.artists.get(row.artistKey) || {};
-    const name = a.mbName || a.name || '';
-    const btn = (act, key, on) => `<button type="button" class="dci-textbtn" data-act="${act}"${again ? ` aria-pressed="${on}"` : ''}>${esc(tr(key))}</button>`;
-    const btns = `${btn('recby-at', 'recBy.at', row.recBy === 'at')}${shortOn() ? ' ' : ' · '}${btn('recby-out', 'recBy.out', row.recBy === 'out')}`;
-    const head = shortOn() ? sqQ(esc(tr('sq.recby.q')), tr('sq.recby.why', { name })) : esc(tr('recBy.ask', { name }));
-    return `<div class="dci-bass-ask dci-recby-ask${again ? '' : taskqCls(row, inList, 'must')}" data-el="recby-ask">${askParts(inList, head, btns)}${shortOn() && !again ? sqStay(tr('sq.noans')) : ''}</div>`;
+    const name = (a.recByPlaceLink && a.recByPlaceLink.mbName) || a.mbName || a.name || '';
+    const btn = (act, key, on, main = false) => `<button type="button" class="${main && !again ? 'dci-small dci-ans-main' : 'dci-textbtn'}" data-act="${act}"${again ? ` aria-pressed="${on}"` : ''}>${esc(tr(key))}</button>`;
+    const sep = shortOn() ? ' ' : ' · ';
+    const btns = s770 ? [btn('recby-label', 'recBy.label', row.recBy === 'label', true), btn('recby-at', 'recBy.place', row.recBy === 'at'), btn('recby-out', 'recBy.out', row.recBy === 'out')].join(sep)
+      : `${btn('recby-at', 'recBy.at', row.recBy === 'at')}${sep}${btn('recby-out', 'recBy.out', row.recBy === 'out')}`;
+    const head = s770 ? (shortOn() ? sqQ(esc(tr('sq.recby.q2', { name })), tr('sq.recby.why2', { name })) : esc(tr('recBy.ask2', { name })))
+      : shortOn() ? sqQ(esc(tr('sq.recby.q')), tr('sq.recby.why', { name })) : esc(tr('recBy.ask', { name }));
+    return `<div class="dci-bass-ask dci-recby-ask${again ? '' : taskqCls(row, inList, 'must')}" data-el="recby-ask">${askParts(inList, head, btns)}${shortOn() && !again ? sqStay(tr(s770 ? 'sq.recby.stayLabel' : 'sq.noans')) : ''}</div>`;
+  }
+  /** (S770) The entry taken as the label of its name: the place it was linked to kept (to go back), the label searched by name. */
+  function recByToLabel(a) {
+    if (!a || a.entityType === 'label') return;
+    if (a.entityType === 'place' && a.mbid) a.recByPlaceLink = { mbid: a.mbid, mbName: a.mbName, mbComment: a.mbComment, status: a.status, candidates: a.candidates };
+    Object.assign(a, { mbid: null, mbName: '', mbComment: '', status: 'missing', candidates: [], nameHits: null, matchTouched: false });
+    setCompanyEntityType(a, 'label');
+    log('info', 'recByLabel', { name: a.name });
+    rerenderGroup(a);
+    refresh();
+    suggestByName([a]).catch((e) => console.warn('[Discogs-Credits]', e)).then(() => {
+      rerenderGroup(a);
+      refresh();
+    });
+  }
+  /** (S770) Back to the place it was linked to. */
+  function recByToPlace(a) {
+    if (!a || !a.recByPlaceLink) return;
+    Object.assign(a, a.recByPlaceLink, { nameHits: null, matchTouched: true });
+    a.recByPlaceLink = null;
+    setCompanyEntityType(a, 'place');
   }
   /** (S764) The note of a row taken as "recorded at", with the way back. */
   const recByNoteHtml = (row) => (row.recBy === 'at' && (row.notes || []).includes('recByPlace')
-    ? `<div class="dci-note dci-recby-note">${esc(tr('note.recByPlace'))} <button type="button" class="dci-textbtn" data-act="recby-ask">${esc(tr('recBy.back'))}</button></div>` : '');
+    ? `<div class="dci-note dci-recby-note">${esc(tr('note.recByPlace'))} <button type="button" class="dci-textbtn" data-act="recby-ask">${esc(tr('recBy.back'))}</button></div>`
+    // ((S770) taken as the label: said at the row, with the way back to the place)
+    : row.recBy === 'label' && ruleOn('S770') && (S.artists.get(row.artistKey) || {}).recByPlaceLink
+      ? `<div class="dci-note dci-recby-note">${esc(tr('note.recByLabel', { name: (S.artists.get(row.artistKey).recByPlaceLink.mbName || '') }))} <button type="button" class="dci-textbtn" data-act="recby-at">${esc(tr('recBy.backPlace'))}</button></div>` : '');
   function recByAnswer(row, to) {
     const a = S.artists.get(row.artistKey);
+    // (S770) "Label": the entry searched as a label; "Place" and "Leave it out" bring a place taken as the label back first
+    if (ruleOn('S770') && a) {
+      row.recByHand = to !== 'ask';
+      if (to === 'label') {
+        row.recBy = 'label';
+        if (row.level === 'skip') { row.levelTouched = false; row.level = row.defaultLevel || 'recording'; }
+        recByToLabel(a);
+        S.yellList = null;
+        return;
+      }
+      if (a.recByPlaceLink) recByToPlace(a);
+    }
     row.recBy = to;
     if (to === 'out') setLevel(row, 'skip');
     else if (row.level === 'skip') { row.levelTouched = false; row.level = row.defaultLevel || 'recording'; }
@@ -45056,12 +45180,17 @@
   const wsuggRows = (a) => (ruleOn('S766') && headTwo() ? S.rows.filter((r) => r.artistKey === a.key && wsuggOpenTracks(r).length) : []);
   function wsuggHtml(a) {
     return wsuggRows(a).map((r) => {
-      const n = wsuggOpenTracks(r).length;
+      const open = wsuggOpenTracks(r);
+      const n = open.length;
       const role = r.raw || r.base || rowTypeName(r);
+      // [F-WSUGGTEXT] (3.301.0, S769) which tracks: "all 4" when the suggestion is every track of the release (the source named none),
+      // else the positions of the few ("3 tracks (1, 4, 7)" – the works of the person, "Commissioned By", a part's scope)
+      const some = ruleOn('S769') && n < S.mbTracks.length ? trackListLabel(open) : '';
       const k = n === 1 ? 'one' : 'other';
-      const q = tr(`sq.wsugg.q.${k}`, { role, n });
-      const btns = `<button type="button" class="dci-small dci-ans-main" data-act="wsugg-ok" data-row="${esc(r.id)}">${esc(tr(`sq.wsugg.keep.${k}`, { n }))}</button>${optJoin()}<button type="button" class="dci-textbtn" data-act="wsugg-goto">${esc(tr('sq.wsugg.goto'))}</button>`;
-      const html = `<div class="dci-note dci-fnlineup dci-wsugg" data-el="wsugg" data-row="${esc(r.id)}"><span>${shortOn() ? sqQ(esc(q), tr('sq.wsugg.why', { role })) : esc(`${q} ${tr('sq.wsugg.why', { role })}`)}</span> ${btns}${shortOn() ? sqStay(tr(`sq.wsugg.stay.${k}`, { n })) : ''}</div>`;
+      const q = some ? tr(`sq.wsugg.q.some.${k}`, { role, n, list: some }) : tr(ruleOn('S769') && n > 1 ? 'sq.wsugg.q.all' : `sq.wsugg.q.${k}`, { role, n });
+      const keepKey = some && n > 1 ? 'sq.wsugg.keep.some' : `sq.wsugg.keep.${k}`;
+      const btns = `<button type="button" class="dci-small dci-ans-main" data-act="wsugg-ok" data-row="${esc(r.id)}">${esc(tr(keepKey, { n }))}</button>${optJoin()}<button type="button" class="dci-textbtn" data-act="wsugg-goto">${esc(tr('sq.wsugg.goto'))}</button>`;
+      const html = `<div class="dci-note dci-fnlineup dci-wsugg" data-el="wsugg" data-row="${esc(r.id)}"><span>${shortOn() ? sqQ(esc(q), tr('sq.wsugg.why', { role })) : esc(`${q} ${tr('sq.wsugg.why', { role })}`)}</span> ${btns}${shortOn() ? sqStay(tr(some && n > 1 ? 'sq.wsugg.stay.some' : `sq.wsugg.stay.${k}`, { n })) : ''}</div>`;
       return taskBoxHtml('wsugg', false, html);
     }).join('');
   }
@@ -49167,9 +49296,21 @@
     showMessage('info', 'msg.twoScripts', { n }, { actions: [one('orig'), one('latin'), one('both')] });
   }
   function unknownTracksSay(off) {
-    S.messages = S.messages.filter((m) => !/^msg\.unknownTracks/.test(m.key));
-    const p = { n: S.unkTracks.length, list: trackListLabel(S.unkTracks), source: S.source ? S.source.name : '' };
-    showMessage('info', off ? 'msg.unknownTracksOff' : 'msg.unknownTracks', p, { closeButton: true, action: { act: off ? 'unk-on' : 'unk-off', label: off ? 'unk.on' : 'unk.off' } });
+    // [F-ONETRACKMSG] (3.301.0, S768) one message, not two: "Bandcamp differs … 14 tracks instead of 15" (S030) and "Track 15 is
+    // “[unknown]” …" (S731) say the same – when the tracks MusicBrainz has more are just those "[unknown]" ones, the count goes into this one
+    const fit = ruleOn('S768') && S.srcTracks && !(S.source && S.source.usesMbTracks) ? trackFit(S.srcTracks, S.mbTracks) : null;
+    const joined = !!fit && fit.d + S.unkTracks.length === fit.m && (S.messages.some((m) => m.key === 'msg.tracksDiffer') || S.unkJoined);
+    S.messages = S.messages.filter((m) => !/^msg\.unknownTracks/.test(m.key) && !(joined && m.key === 'msg.tracksDiffer'));
+    S.unkJoined = joined;
+    const p = { n: S.unkTracks.length, list: trackListLabel(S.unkTracks), source: S.source ? S.source.name : '', d: fit ? fit.d : 0, m: fit ? fit.m : 0 };
+    const act = { closeButton: true, action: { act: off ? 'unk-on' : 'unk-off', label: off ? 'unk.on' : 'unk.off' } };
+    if (!joined) {
+      showMessage('info', off ? 'msg.unknownTracksOff' : 'msg.unknownTracks', p, act);
+      return;
+    }
+    // titles that differ too: said in the same message, with their list (as S030 does)
+    const titles = fit.differ.length ? { what: tr('trackFit.titles', { n: fit.differ.length, all: fit.compared }), titles: trackFitList(fit) } : {};
+    showMessage('tracks', `msg.unknownTracksFit${off ? 'Off' : ''}${fit.differ.length ? 'Titles' : ''}`, { ...p, ...titles }, act);
   }
 
   /** Rows per date group, shown in the column heads of the matrix. */
@@ -68016,9 +68157,10 @@
       case 'recby-at':
       case 'recby-out':
       case 'recby-ask':
-        // [F-RECBYPLACE] (3.299.0, S764) "Recorded By" of a place: "recorded at", left out, or asked again
+      case 'recby-label':
+        // [F-RECBYPLACE] (3.299.0, S764) "Recorded By" of a place: "recorded at", left out, or asked again; ((S770) or the label)
         if (!row) break;
-        recByAnswer(row, act === 'recby-at' ? 'at' : act === 'recby-out' ? 'out' : 'ask');
+        recByAnswer(row, act === 'recby-at' ? 'at' : act === 'recby-out' ? 'out' : act === 'recby-label' ? 'label' : 'ask');
         if (artist) rerenderGroup(artist);
         else rerenderRow(row);
         renderDates();
@@ -70773,6 +70915,18 @@
   let docDropOn = false;
   let docHelpOn = false;
 
+  /** [F-AUTOFILLNAME] (3.301.0, S774) Text fields under `root` without autocomplete: "off" ("new-password" for a password), not for a password manager. */
+  const NOFILL_SEL = 'input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=button]):not([type=submit]):not([type=hidden]):not([autocomplete]), textarea:not([autocomplete])';
+  let noFillOn = false;
+  function noFill(root) {
+    const fix = (x) => {
+      x.setAttribute('autocomplete', x.type === 'password' ? 'new-password' : 'off');
+      x.setAttribute('data-1p-ignore', '');
+      x.setAttribute('data-lpignore', 'true');
+    };
+    if (root.matches && root.matches(NOFILL_SEL)) fix(root);
+    if (root.querySelectorAll) root.querySelectorAll(NOFILL_SEL).forEach(fix);
+  }
   function buildOverlay() {
     const overlay = document.createElement('div');
     overlay.id = 'dci-overlay';
@@ -70939,6 +71093,16 @@
       document.addEventListener('dragend', () => { if (S.dmDrag) setTimeout(() => { if (S.dmDrag) dmDragEnd(); }, 0); }, true);
     }
     S.overlay = overlay;
+    // [F-AUTOFILLNAME] (3.301.0, S774) no field of the script is filled by the browser or a password manager (Firefox put the page's user
+    // name into the field of "Source"): each text field gets autocomplete="off" and the words of 1Password and LastPass as it appears – in
+    // the dashboard and in the script's windows on the page, not in MusicBrainz's own fields
+    if (ruleOn('S774') && !noFillOn) {
+      noFillOn = true;
+      noFill(overlay);
+      new MutationObserver((ms) => {
+        for (const m of ms) for (const n of m.addedNodes) if (n.nodeType === 1 && (n === overlay || overlay.contains(n) || (n.closest && n.closest('[class*="dci-"], [id^="dci-"]')))) noFill(n);
+      }).observe(document.body, { childList: true, subtree: true });
+    }
     // [Z-FOCUS] (3.244.0, S612) the entries alone, as this tab had it
     try { S.focus = ruleOn('S612') && sessionStorage.getItem(FOCUS_KEY) === '1'; } catch (err) { S.focus = false; }
     overlay.classList.toggle('dci-focus', !!S.focus);
@@ -73882,7 +74046,9 @@
       const time = (t) => new Date(t || Date.now()).toLocaleTimeString();
       const state = `${tr(`settings.dgState.${kind || 'none'}`)}${DGACCESS.rejected() && !(chk && chk.ok) ? ` ${tr('settings.dgState.rejected')}` : ''}${chk ? ` ${tr(chk.ok ? 'settings.dgCheck.ok'
         : chk.status === 401 || chk.status === 403 ? 'settings.dgCheck.no' : 'settings.dgCheck.err', { time: time(chk.at), status: chk.status || '–' })}` : ''}`;
-      const pw = (k, label, hint, ph) => field(label, `<input type="password" data-lb data-dgacc="${k}" autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true"
+      // ([F-AUTOFILLNAME] 3.301.0, S774) "new-password": a browser's password manager does not fill a saved password in (Firefox passes
+      // "off" over for password fields) – nor the user name of the page into the text field before them
+      const pw = (k, label, hint, ph) => field(label, `<input type="password" data-lb data-dgacc="${k}" autocomplete="${ruleOn('S774') ? 'new-password' : 'off'}" autocapitalize="off" spellcheck="false" data-lpignore="true"
         data-1p-ignore placeholder="${esc(ph)}">`, { hint });
       const dots = '••••••••';
       const guide = tr('conn.dgGuideTitle');
@@ -76398,6 +76564,14 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       const v = token ? { token } : { key, secret };
       if (!DGACCESS.valid(v)) {
         S.dgAccMsg = tr(token || key || secret ? 'settings.dgBad' : 'settings.dgEmpty');
+        renderSettings();
+        return;
+      }
+      // [F-AUTOFILLNAME] (3.301.0, S774) a token of Discogs is 40 letters and digits: anything else (a password a browser filled in) is not
+      // saved – and so never sent to Discogs
+      if (ruleOn('S774') && token && !/^[A-Za-z0-9]{40}$/.test(token)) {
+        S.dgAccMsg = tr('settings.dgTokenShape');
+        log('warn', 'dgTokenShape');
         renderSettings();
         return;
       }
@@ -79539,7 +79713,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         background: #f7f6fb; color: #262430; font-weight: 400; max-width: 76ch; }
       .dci-sq-stay { display: block; flex: 1 1 100%; margin-top: calc(var(--u, 1px) * 3); }
       .dci-sq .dci-task .dci-ask-a { display: block; margin-top: calc(var(--u, 1px) * 4); }
-      #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) :is(.dci-textbtn, .dci-small):is([data-act="instr-pick"], [data-act="type-pick"], [data-act="instr-misc"], [data-act="dateorder-keep"], [data-act="dateorder-drop"], [data-act="evp-skip"], [data-act="evp-keep"], [data-act="insts-set"], [data-act="insts-no"], [data-act="uncr-take"], [data-act="uncr-leave"], [data-act="fnl-join"], [data-act="fnl-no"], [data-act="rc-take"], [data-act="rc-keep"], [data-act="ng-person"], [data-act="ng-inst"], [data-act="rmx-take"], [data-act="edition-yes"], [data-act="edition-no"], [data-act="dsup-same"], [data-act="dsup-take"], [data-act="yell-ok"], [data-act="yell-no"], [data-act="recby-at"], [data-act="recby-out"], [data-act="wsugg-ok"], [data-act="wsugg-goto"]) { display: inline-block; border: 1px solid #c8c5d6; border-radius: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 9); margin: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) 0;
+      #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) :is(.dci-textbtn, .dci-small):is([data-act="instr-pick"], [data-act="type-pick"], [data-act="instr-misc"], [data-act="dateorder-keep"], [data-act="dateorder-drop"], [data-act="evp-skip"], [data-act="evp-keep"], [data-act="insts-set"], [data-act="insts-no"], [data-act="uncr-take"], [data-act="uncr-leave"], [data-act="fnl-join"], [data-act="fnl-no"], [data-act="rc-take"], [data-act="rc-keep"], [data-act="ng-person"], [data-act="ng-inst"], [data-act="rmx-take"], [data-act="edition-yes"], [data-act="edition-no"], [data-act="dsup-same"], [data-act="dsup-take"], [data-act="yell-ok"], [data-act="yell-no"], [data-act="recby-at"], [data-act="recby-out"], [data-act="recby-label"], [data-act="wsugg-ok"], [data-act="wsugg-goto"]) { display: inline-block; border: 1px solid #c8c5d6; border-radius: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 9); margin: calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) calc(var(--u, 1px) * 2) 0;
         background: #fff; color: #262430; text-decoration: none; font-weight: 600; box-shadow: none; }
       #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) :is(.dci-textbtn, .dci-small):is(.dci-q-sugg, .dci-type-sugg, .dci-ans-main, [data-act="ng-person"]), #dci-overlay .dci-sq :is(.dci-task, .dci-taskq) .dci-type-preset .dci-textbtn[data-act="type-pick"][aria-pressed="true"] {
         background: var(--purple); border-color: var(--purple); color: #fff; }

@@ -1947,4 +1947,29 @@ def case_globalset3273():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_gapnocount3301():
+    """Credits Importer 3.301.0 (collected item F-GAPCOUNT; rule S767): the line at the top of the release page has no "Count exactly" any more –
+    the estimate, "Import credits …" (with ↗) and ✕ stay. S767 off: "Count exactly" as until 3.300.0."""
+    REL = H.REL
+    results = []
+    LINE = """(() => { const box = document.querySelector('.dci-gapline'); if (!box) return null;
+      return { count: !!box.querySelector('[data-gap=count]'), imp: !!box.querySelector('[data-gap=import]'), close: !!box.querySelector('[data-gap=close]'),
+        text: box.querySelector('[data-gap-text]').textContent.trim() }; })()"""
+    with sync_playwright() as p:
+        for off in ((), ('S767',)):
+            H.RULES_OFF = list(off)
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            try:
+                ctx = H.new_context(b)
+                pr, errs = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}')
+            finally:
+                H.RULES_OFF = []
+            H.wait_for(pr, "!!document.querySelector('.dci-gapline [data-gap-text]')", 30)
+            g = pr.evaluate(LINE)
+            print('off' if off else 'on', g, errs)
+            results.append(bool(g) and g['imp'] and g['close'] and g['count'] == bool(off) and bool(g['text']) and not errs)
+            b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
