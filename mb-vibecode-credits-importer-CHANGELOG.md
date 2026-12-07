@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-07 | 3.299.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -79,6 +80,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-06 | Import 3.297.0 | Short questions with “Why?”, answers as buttons, “for all … of this import”; what is answered folds into one green line |
 | 2026-12-05 | Import 3.292.0 | The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose |
 | 2026-12-02 | Import 3.264.0 · Companion 1.27.0 | Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages |
 | 2026-12-01 | Import 3.260.0 | Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help” |
@@ -181,6 +183,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-07
+
+### Import 3.299.0
+
+- **“Recorded By” of a place: asked, not converted** (rework of S764 of 3.298.0): "Recorded By" is a relationship of a label, "recorded at" one of a place. The row asks "Take “Recorded By” as “recorded at”?" with "Take as “recorded at”" and "Leave it out"; taken, it says so with "Back to “Recorded By”". Without an answer the row is not staged.
+- **More lines left out on purpose** (collected item F-OBILINES; rule S765) – from the Bandcamp page of "臺北人文地景 Taipei, A Landscape": "12\" 千草藍 herbarium blue LP" (edition), "w* obi & lyrics" (packaging), "Instagram: @wv_sorcerer_productions" (web address).
+- **More makers of instruments** (collected item F-MAKERS): 25 names added to `PROPER_WORDS` (Epiphone, Nord, Kurzweil, … Music Man).
+- **3.297.0 is a milestone**: "Short questions with “Why?”, answers as buttons, “for all … of this import”; what is answered folds into one green line" – entered in the table of the milestones, in "What's new" of the README and in the notice the script shows after an update.
+  - Tests: `recbyplace3298` reworked (parts A, A2, B, C); new `leftout3299` (t_text_lists, parts A–E); the cases of the update notice name 3.297.0 first.
 
 ## 2026-12-06
 
