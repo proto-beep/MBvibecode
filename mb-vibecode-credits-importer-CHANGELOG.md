@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-07 | 3.299.0 – 3.305.0 | – |
+| 2026-12-07 | 3.299.0 – 3.306.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -185,6 +185,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-07
+
+### Import 3.306.0
+
+- **Instruments named in the prose** (collected item F-PROSEINSTS; rule S792): "Casios used: MT 400V …", "a Roland Vocoder VP 330", "a Yamaha VSS 200 sampling keyboard", "… echo, phasing, tremolo and fuzz pedals" – keyboards, vocoder, sampler, effects of the release's artist, the models as credits.
+- **More lines of a release's page** (collected items F-NAMESLASHAREA, F-RECYEAR, F-SHOPLINES2, F-WEBREASON, F-LABELINFO; rule S790): no persons "UK", "Tyldesley"; the year of the recordings; price, edition and web lines; label lines. ("Artwork: Cyclical Dreams" on the label's own page: the label already – S159, when MusicBrainz knows the page.)
+- **The images' addresses in the edit note** (collected item F-OCRSRCLINK; rule S791).
+  - Tests: `glass3306`, `casio3306` (t_sources_bandcamp; smoke/data/glass3306.json, sula3305.json), `ocrlink3306` (t_coverart).
 
 ### Import 3.305.0
 
