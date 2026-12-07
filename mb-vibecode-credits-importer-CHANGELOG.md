@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-07 | 3.299.0 – 3.306.0 | – |
+| 2026-12-07 | 3.299.0 – 3.307.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -185,6 +185,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-07
+
+### Import 3.307.0
+
+- **The person of "X aka Y"** (collected item F-AKAPERSON; rule S793): "Dave Schmidt aka Sula Bassana" is Dave Schmidt – linked through MusicBrainz's performance name of the release's artist; "Mix by Dave" credited "Dave" there; no more Sula Bassana credited "Dave Schmidt".
+- **Instruments on the release level: the date groups of the matrix** (collected item F-INSTSGROUPDAYS; rule S794): before or after "Apply" the same; the days as the pool has them (2019-03-31, 2019-12-18, 2019-12-19), none joined, none twice.
+- **"Recorded By" without an answer: the label** (collected item F-RECBYLABEL; rule S795): a place with other rows keeps them, "Recorded By" goes into an entry of its own; "Recorded by <studio>" of a text is the label.
+- **No liner notes from credit lines** (collected item F-LINERSIGCREDITS; rule S796), **a list of places with commas** (collected item F-THREEPLACES; rule S797), **"Second edition pressing"** (rule S798), **"PA" in capitals** (rule S799), **the questions numbered in the full view** (collected item F-ROWQNUM; rule S800).
+- Tests: `akaperson3307`, `linersig3307`, `pacaps3307`, `edpress3307` (t_sources_bandcamp; smoke/data/ararat3307.json), `instsgroupdays3307` (t_notes_dates), `recbysplit3307` (t_notes_companies), `recbystudio3307`, `threeplaces3307` (t_text_lists), `rowqnum3307` (t_entries); `relgroups3186` expects the dates as the pool has them, `recbylabel3301` and `sula3305` run with S795 / S793 off; `cover3218` waits for the search of track 1.2 (F-TESTFLAKY2); `entryboxes3289`, `rowtasks3290`, `rowsugg3291` take the number of the page as well as the counter; `parse_golden.json` written anew – it had not followed the meant changes of 3.302.0 (℗/© holders who are artists of the text) and 3.305.0 (the sets' songs, the heading "Musicians:").
 
 ### Import 3.306.0
 

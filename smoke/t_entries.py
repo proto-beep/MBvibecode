@@ -2,6 +2,7 @@
 
 Cases: join (3.34.29), matrix (3.34.30), dates (3.34.31), compact (3.35.0), restage (3.35.0), order (3.35.3), evhead (3.35.4), companies (3.35.5), remember (3.36.0), flagcols (3.36.6), chipask (3.37.14), chipinfo (3.38.6), barroom (3.40.8), compactside (3.40.10), compactlines (3.40.11) – `python3 t_entries.py <case> …` runs only those. The other test files keep the entries as before
 ("legacy", harness.ENTRIES_VIEW); the cases here set the matrix (the script's default)."""
+import re
 import harness as H  # noqa: F401 – used by the cases
 from caserun import launch_own, run_cases, sync_playwright  # noqa: F401 – the shared browser
 
@@ -2949,8 +2950,9 @@ def case_relgroups3186():
     two media (3 + 1 tracks); the notes "CD 1 / Recorded: November 27-29, 2016 … / CD 2 / Recorded November 30, 2016 …" (applied: two
     date groups – November 2016 on tracks 1–3, November 30 on track 4).
     A) "⑃ on the release + group": two rows on the recordings – tracks 1–3 with November 2016, track 4 with November 30 (until 3.185.0
-       one row, all tracks, November 2016); staged: the three saxophones on the release with 2016-11-27 – 2016-11-30 (days in a row:
-       one period), the recordings with their own dates.
+       one row, all tracks, November 2016); staged: the three saxophones on the release with 2016-11-27 – 2016-11-29 and 2016-11-30 –
+       the dates as the pool has them (3.307.0, S794; until 3.306.0 days in a row were one period, 2016-11-27 – 2016-11-30), the
+       recordings with their own dates.
     B) "all tracks" and "on the release" again: the same rows.
     C) Groups with a gap ("May 3-5, 2016" and "November 30, 2016"): each saxophone twice on the release, once with each date.
     D) S319 off: as until 3.185.0 – the release with 2016-11-27 – 2016-11-29, one row on the recordings with all tracks.
@@ -3034,7 +3036,7 @@ def case_relgroups3186():
             print('A) Zeilen auf den Aufnahmen:', rec)
             print('   eingetragen:', added)
             results.append(sorted(r[2] for r in rec) == ['1 of 4 tracks', '3 of 4 tracks'])
-            results.append([a for a in added if a[0] == 'release'] == [['release', 'Testalbum', s, '2016-11-27..2016-11-30'] for s in SAX]
+            results.append(sorted(a for a in added if a[0] == 'release') == sorted(['release', 'Testalbum', s, d] for s in SAX for d in ('2016-11-27..2016-11-29', '2016-11-30..2016-11-30'))
                            and sorted(a[3] for a in added if a[0] == 'recording') == ['2016-11-30..2016-11-30'] + ['2016-11..2016-11'] * 3)
             print('B) nach hin und her gleich:', again == rows)
             results.append(again == rows)
@@ -6744,6 +6746,11 @@ def case_entrytasks3288():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def qn_css(v):
+    """The number of a question as the stylesheet draws it: its counter, or (3.307.0, S800) the number of the page ("2")."""
+    return 'counter(dci-task)' in str(v) or bool(re.fullmatch(r'"\d+"', str(v)))
+
+
 def case_entryboxes3289():
     """Credits Importer 3.289.0 (collected item Z-ENTRYHEADLOOK, step 2; rule S754): the boxes of an entry as questions of its list, the
     quiet head of an entry on Skip. MusicBrainz's tracks "This Machine", "The Wire", "This Machine (TVAM Remix)"; the text "Mixed and
@@ -6804,7 +6811,7 @@ def case_entryboxes3289():
                            and [t[0] for t in sfj['tasks']] == ['uncr'] and sfj['tasks'][0][2].startswith('Take these 2 roles')
                            and tv['look'] == 'plain' and tv['field'] and [t[:2] for t in tv['tasks']] == [['rmx', 'dci-task-can dci-task-box']] and 'rmx-take' in tv['tasks'][0][3]
                            and fj['look'] == 'task' and fj['tasks'][0][0] == 'link' and fj['field']
-                           and css[0].startswith('dci-task') and css[1].startswith('dci-task') and 'counter(dci-task)' in css[2] and css[3] == ''
+                           and css[0].startswith('dci-task') and css[1].startswith('dci-task') and qn_css(css[2]) and css[3] == ''
                            and flat == ['rgba(0, 0, 0, 0)', '0px', '0px'] and not errs)
             # B)
             pg.evaluate("(name) => (%s)(name).querySelectorAll('tr.dci-row [data-act=level][data-level=skip]').forEach(b => b.click())" % SEC, 'Frank Jacobsen')
@@ -6940,8 +6947,8 @@ def case_rowtasks3290():
             b, pg, errs2 = page(p, 'compact')
             d2 = pg.evaluate("(name) => [...(%s)(name).querySelectorAll('.dci-cl-askq')].map(x => [x.classList.contains('dci-taskq'), getComputedStyle(x, '::before').content])" % SEC, 'John Doe')
             print('D)', d, d2, errs, errs2)
-            results.append(d[0] is False and sorted(x[0] for x in d[1]) == ['dci-taskq dci-taskq-can', 'dci-type-ask dci-taskq dci-taskq-must'] and all('counter(dci-task)' in x[1] and x[2].startswith('dci-task') for x in d[1])
-                           and len(d2) == 2 and all(x[0] and 'counter(dci-task)' in x[1] for x in d2) and not errs and not errs2)
+            results.append(d[0] is False and sorted(x[0] for x in d[1]) == ['dci-taskq dci-taskq-can', 'dci-type-ask dci-taskq dci-taskq-must'] and all(qn_css(x[1]) and x[2].startswith('dci-task') for x in d[1]) and len({x[1] for x in d[1]}) == len(d[1])
+                           and len(d2) == 2 and all(x[0] and qn_css(x[1]) for x in d2) and not errs and not errs2)
             b.close()
             # E)
             H.ENTRIES_VIEW = 'matrix'
@@ -7051,7 +7058,7 @@ def case_rowsugg3291():
               [...document.querySelectorAll('#dci-overlay tr.dci-row .dci-taskq')].map(x => [x.className.replace(/dci-(sub|bass-ask|yell-\\w+)\\s*/g, '').trim(), getComputedStyle(x, '::before').content])]""")
             print('D)', d, errs)
             results.append(d[0] is False and sorted(x[0] for x in d[1]) == ['dci-case-note dci-taskq dci-taskq-can', 'dci-taskq dci-taskq-can', 'dci-type-ask dci-type-preset dci-taskq dci-taskq-can']
-                           and all('counter(dci-task)' in x[1] for x in d[1]) and not errs)
+                           and all(qn_css(x[1]) for x in d[1]) and not errs)
             b.close()
             # E)
             H.ENTRIES_VIEW = 'matrix'
@@ -7775,5 +7782,55 @@ def case_dup3302():
         H.ARTISTS.clear()
         H.ARTISTS.update(artists0)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_rowqnum3307():
+    """Credits Importer 3.307.0 (collected item F-ROWQNUM; rule S800; S755, S757): the full view with rows – Jane Roe "Alto" (track 1), "Bass"
+    (track 2), "Tenor" (track 3): the three questions at the rows are numbered 1, 2, 3 (until 3.306.0 each "1": the counter of the stylesheet
+    starts again in each cell). S800 off: no numbers of the page (data-qn)."""
+    orig = H.discogs_release
+    artists0 = dict(H.ARTISTS)
+    view0, short0 = H.ENTRIES_VIEW, H.SHORT_Q
+    H.ARTISTS[3990] = (H.uid('dddddddd', 3990), 'Jane Roe')
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': 'Jane Roe', 'anv': '', 'role': r, 'tracks': t, 'id': 3990, 'join': ''} for r, t in (('Alto', '1'), ('Bass', '2'), ('Tenor', '3'))]
+        return d
+    H.discogs_release = rel
+    H.ENTRIES_VIEW = 'legacy'
+    H.SHORT_Q = None
+    QN = """(() => { const s = [...document.querySelectorAll('section.dci-group')].find(x => /Jane Roe/.test(x.textContent)); return s ? [...s.querySelectorAll('.dci-taskq')].map(x => x.dataset.qn || '') : null; })()"""
+    results = []
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = pg.evaluate(QN)
+        b.close()
+        return out, errs
+    try:
+        with sync_playwright() as p:
+            a, errs = run(p)
+            print('A)', a, errs)
+            results.append(a == ['1', '2', '3'] and not errs)
+            b, errs = run(p, off=['S800'])
+            print('B)', b)
+            results.append(b == ['', '', ''] and not errs)
+    finally:
+        H.discogs_release = orig
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        H.ENTRIES_VIEW, H.SHORT_Q = view0, short0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 
 run_cases(globals())

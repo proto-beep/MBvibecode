@@ -4339,7 +4339,8 @@ def case_sula3305():
     try:
         with sync_playwright() as p:
             pl = d['planetarium']
-            a = bc3222(p, 'https://sulabassana.bandcamp.com/album/live-at-planetarium-bochum-2026', pl['about'], '', titles=pl['titles'], band='Sula Bassana', page='Sula Bassana', act=ACT)
+            # ((3.307.0) "Dave Schmidt aka …" as 3.305.0 – 3.306.0 read it: S793 off – akaperson3307 has the person)
+            a = bc3222(p, 'https://sulabassana.bandcamp.com/album/live-at-planetarium-bochum-2026', pl['about'], '', titles=pl['titles'], band='Sula Bassana', page='Sula Bassana', act=ACT, off=['S793'])
             rows = a['act']['rows']
             who = lambda n: sorted((r[1], r[2], r[3]) for r in rows if r[0] == n)  # noqa: E731
             print('A)', rows, a['act']['pool'], a['unrec'], [x for x in a['ign'] if x[1] in ('heading', 'crew')])
@@ -4353,7 +4354,7 @@ def case_sula3305():
             print('B)', a['act']['sets'], [x for x in a['ign'] if x[1] == 'setPart'])
             results.append(a['act']['sets'] == {'0': ['Empty Bag', 'Krachgarten'], '1': ['Come With Me', 'Dark Days', 'Bright Nights']}
                            and sorted(x[0] for x in a['ign'] if x[1] == 'setPart') == sorted(['Intro (ca. 5 min.)', 'Jam 1 (ca. 11 min.)', 'Interlude (ca. 5 min.)', 'Intro 2 (ca. 10 min.)', 'Jam 2 (ca. 13 min.)']))
-            c = bc3222(p, 'https://sulabassana.bandcamp.com/album/casio-royale', d['casio']['about'], '', band='Sula Bassana', page='Sula Bassana', act=ACT)
+            c = bc3222(p, 'https://sulabassana.bandcamp.com/album/casio-royale', d['casio']['about'], '', band='Sula Bassana', page='Sula Bassana', act=ACT, off=['S793'])
             crow = c['act']['rows']
             print('C)', crow, c['unrec'], [x for x in c['ign'] if x[1] in ('akaLine', 'shop')])
             results.append(sorted(r[1] for r in crow if r[0] == 'Sula Bassana' and r[2] == 'Dave') == sorted(['composer', 'design', 'engineer/recording', 'mix', 'producer'])
@@ -4368,6 +4369,148 @@ def case_sula3305():
         H.RELEASE_AC[:] = ac0
         H.ARTISTS.clear()
         H.ARTISTS.update(artists0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_akaperson3307():
+    """Credits Importer 3.307.0 (collected item F-AKAPERSON; rule S793; S786, S787): the Bandcamp albums of sula3305, the release's artist Sula
+    Bassana – in MusicBrainz the performance name of Dave Schmidt ("is person").
+    A) "Dave Schmidt aka Sula Bassana: Guitars, …": the entry Dave Schmidt, linked without a question (the relationship of the release's
+       artist), its instruments not credited otherwise; "Mix by Dave" – Dave Schmidt credited "Dave"; no row of Sula Bassana credited "Dave
+       Schmidt" or "Dave".
+    B) Without the relationship in MusicBrainz: the entry Dave Schmidt is asked ("Which artist is it?", searched by both names) – still no row of
+       Sula Bassana with the other name.
+    C) "Casio Royale": "Composed, recorded, mixed and produced … by Dave", "Cover design by Dave" (the pair in a sentence) – Dave Schmidt
+       credited "Dave".
+    D) S793 off: as 3.305.0 – 3.306.0 (Sula Bassana credited "Dave Schmidt")."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sula3305.json'), encoding='utf-8'))
+    ac0 = list(H.RELEASE_AC)
+    artists0 = dict(H.ARTISTS)
+    rels0 = dict(H.ARTIST_RELS)
+    H.ARTISTS[3850] = (H.uid('dddddddd', 3850), 'Sula Bassana')
+    H.ARTISTS[3851] = (H.uid('dddddddd', 3851), 'Dave Schmidt')
+    H.RELEASE_AC[:] = [(H.ARTISTS[3850][0], 'Sula Bassana', 'Sula Bassana', '')]
+    ROWS = "window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), r.credit || '', r.roleCredit || '', r.level])"
+    ENT = "[...window.__S.artists.values()].filter(a => /Dave|Sula/.test(a.name)).map(a => [a.name, a.status, a.mbid || '', a.aka || ''])"
+    results = []
+    try:
+        with sync_playwright() as p:
+            pl = d['planetarium']
+            url = 'https://sulabassana.bandcamp.com/album/live-at-planetarium-bochum-2026'
+
+            def run(off=(), rel=True, page=url, about=None, titles=None):
+                H.ARTIST_RELS.clear()
+                H.ARTIST_RELS.update(rels0)
+                if rel:
+                    H.ARTIST_RELS[H.ARTISTS[3850][0]] = [('is person', 'backward', H.ARTISTS[3851][0], 'Dave Schmidt')]
+                act = lambda pg: {'rows': pg.evaluate(ROWS), 'ent': pg.evaluate(ENT)}  # noqa: E731
+                return bc3222(p, page, about if about is not None else pl['about'], '', titles=titles if titles is not None else pl['titles'], band='Sula Bassana', page='Sula Bassana', act=act, off=list(off))
+            dave = H.ARTISTS[3851][0]
+            a = run()
+            rows, ent = a['act']['rows'], a['act']['ent']
+            print('A)', [r for r in rows if r[0] in ('Sula Bassana', 'Dave Schmidt', 'Dave')], ent, a['errs'])
+            results.append(['Dave Schmidt', 'linked', dave, 'Sula Bassana'] in ent
+                           and sorted(r[1] for r in rows if r[0] == 'Dave Schmidt' and r[2] == '' and r[1] not in ('mix',))[:1] != []
+                           and any(r[0] == 'Dave Schmidt' and r[1].startswith('mix') and r[2] == 'Dave' for r in rows)
+                           and not any(r[0] == 'Sula Bassana' and r[2] in ('Dave Schmidt', 'Dave') for r in rows) and not any(r[0] == 'Dave' for r in rows) and not a['errs'])
+            b = run(rel=False)
+            rows, ent = b['act']['rows'], b['act']['ent']
+            print('B)', ent, b['errs'])
+            results.append(any(e[0] == 'Dave Schmidt' and e[1] != 'linked' and e[3] == 'Sula Bassana' for e in ent)
+                           and not any(r[0] == 'Sula Bassana' and r[2] in ('Dave Schmidt', 'Dave') for r in rows) and not b['errs'])
+            c = run(page='https://sulabassana.bandcamp.com/album/casio-royale', about=d['casio']['about'], titles=[])
+            crow = c['act']['rows']
+            print('C)', [r for r in crow if 'Dave' in r[0] or r[0] == 'Sula Bassana'], c['act']['ent'])
+            results.append(len([r for r in crow if r[0] == 'Dave Schmidt' and r[2] == 'Dave']) >= 5 and ['Dave Schmidt', 'linked', dave, 'Sula Bassana'] in c['act']['ent'] and not any(r[0] == 'Sula Bassana' and r[2] == 'Dave' for r in crow) and not c['errs'])
+            e = run(off=['S793'])
+            print('D)', [r for r in e['act']['rows'] if r[0] == 'Sula Bassana'][:3])
+            results.append(any(r[0] == 'Sula Bassana' and r[2] == 'Dave Schmidt' for r in e['act']['rows']) and not any(r[0] == 'Dave Schmidt' for r in e['act']['rows']) and not e['errs'])
+    finally:
+        H.RELEASE_AC[:] = ac0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        H.ARTIST_RELS.clear()
+        H.ARTIST_RELS.update(rels0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_linersig3307():
+    """Credits Importer 3.307.0 (collected item F-LINERSIGCREDITS; rule S796): Ararat "Volumen 4 (2026 Remaster)" on the Bandcamp page of
+    South American Sludge Records (smoke/data/ararat3307.json – the credits field only "released May 13, 2026", the credits in the about text,
+    ending with "INTERSTELLAR SMOKE RECORDS" / "SOUTH AMERICAN SLUDGE RECORDS").
+    A) No "Liner Notes" of South American Sludge Records – the credit lines are no prose, a label's name signs none.
+    B) S796 off: as until 3.306.0 – "Liner Notes" of South American Sludge Records."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'ararat3307.json'), encoding='utf-8'))
+    ac0 = list(H.RELEASE_AC)
+    artists0 = dict(H.ARTISTS)
+    H.ARTISTS[3900] = (H.uid('dddddddd', 3900), 'Ararat')
+    H.RELEASE_AC[:] = [(H.ARTISTS[3900][0], 'Ararat', 'Ararat', '')]
+    ROWS = "window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.raw || '', (r.types || []).join('/'), r.level])"
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, d['url'], 'released May 13, 2026', d['about'], titles=d['titles'], band='Ararat', page='South American Sludge Records', act=lambda pg: pg.evaluate(ROWS))
+            liner = lambda o: [r for r in o['act'] if 'liner' in (r[1] + r[2]).lower()]  # noqa: E731
+            print('A)', liner(a), a['errs'])
+            results.append(not liner(a) and not a['errs'])
+            b = bc3222(p, d['url'], 'released May 13, 2026', d['about'], titles=d['titles'], band='Ararat', page='South American Sludge Records', act=lambda pg: pg.evaluate(ROWS), off=['S796'])
+            print('B)', liner(b))
+            results.append(any(r[0].lower() == 'south american sludge records' for r in liner(b)) and not b['errs'])
+    finally:
+        H.RELEASE_AC[:] = ac0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_pacaps3307():
+    """Credits Importer 3.307.0 (rule S799; R141): "PA, livemix and multitrack recording by René Hofmann" (sula3305) – the sound engineer
+    credited "PA" in capitals (until 3.306.0 "pa"); "livemix" as written. S799 off: "pa"."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sula3305.json'), encoding='utf-8'))
+    ac0 = list(H.RELEASE_AC)
+    artists0 = dict(H.ARTISTS)
+    H.ARTISTS[3850] = (H.uid('dddddddd', 3850), 'Sula Bassana')
+    H.RELEASE_AC[:] = [(H.ARTISTS[3850][0], 'Sula Bassana', 'Sula Bassana', '')]
+    ROWS = "window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'René Hofmann').map(r => [(r.types || []).join('/'), r.roleCredit || ''])"
+    results = []
+    try:
+        with sync_playwright() as p:
+            pl = d['planetarium']
+            url = 'https://sulabassana.bandcamp.com/album/live-at-planetarium-bochum-2026'
+            a = bc3222(p, url, pl['about'], '', titles=pl['titles'], band='Sula Bassana', page='Sula Bassana', act=lambda pg: pg.evaluate(ROWS))
+            print('A)', a['act'], a['errs'])
+            results.append(['sound', 'PA'] in a['act'] and ['sound', 'livemix'] in a['act'] and not a['errs'])
+            b = bc3222(p, url, pl['about'], '', titles=pl['titles'], band='Sula Bassana', page='Sula Bassana', act=lambda pg: pg.evaluate(ROWS), off=['S799'])
+            print('B)', b['act'])
+            results.append(['sound', 'pa'] in b['act'] and not b['errs'])
+    finally:
+        H.RELEASE_AC[:] = ac0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_edpress3307():
+    """Credits Importer 3.307.0 (rule S798; S652, S775): "Second edition pressing artwork by Meg Adamson" and "Second edition pressing design by
+    Ann Test" (the album "Sun", as edition3302) – both name the edition "Second edition pressing" (until 3.306.0 Ann Test's "Second edition").
+    S798 off: "Second edition"."""
+    import json as _json
+    sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sun3250.json'), encoding='utf-8'))
+    for k, n in enumerate(['sitar', 'whistle', 'organ']):
+        H.attr(9650 + k, n, 14, 14)
+    credits = sun['credits'].replace('Second edition pressing artwork by Meg Adamson', 'Second edition pressing artwork by Meg Adamson\nSecond edition pressing design by Ann Test')
+    ED = "window.__S.rows.filter(r => r.edAsk).map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.edAsk.edition])"
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, sun['url'], credits, sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime', act=lambda pg: pg.evaluate(ED))
+        print('A)', a['act'], a['errs'])
+        results.append(sorted(a['act']) == [['Ann Test', 'Second edition pressing'], ['Meg Adamson', 'Second edition pressing']] and not a['errs'])
+        b = bc3222(p, sun['url'], credits, sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime', act=lambda pg: pg.evaluate(ED), off=['S798'])
+        print('B)', b['act'])
+        results.append(['Ann Test', 'Second edition'] in b['act'] and not b['errs'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
