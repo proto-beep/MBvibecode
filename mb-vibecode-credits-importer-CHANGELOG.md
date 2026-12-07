@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-07 | 3.299.0 – 3.302.0 | – |
+| 2026-12-07 | 3.299.0 – 3.303.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -185,6 +185,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-07
+
+### Import 3.303.0
+
+- **Dates and places of a group of tracks** (collected item F-GROUPDATES; rule S778): "Simple Trio recorded March 31, 2019 at Firehouse 12 …" / "Large Ensemble recorded December 18 and 19, 2019 at The Bunker Studio …" – the date and the place of that track artist's tracks only (also a title, the start of titles of parts, a heading as the subject); until 3.302.0 on every track.
+- **The days on the release level too** (collected item F-RECDAYS; rules S779, S780): two ticks under "Days → release level", off by default – "only place" / "performance": rows whose recordings get only the month of several days go on the release level too, a row for each day.
+  - Tests: `groupdates3303`, `recdays3303` (t_notes_dates; the Discogs release "Idiom" rebuilt: its track list with track artists and a heading, its notes, its credits).
 
 ### Import 3.302.0
 

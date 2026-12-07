@@ -1889,4 +1889,249 @@ Live at Club Montmartre, Copenhagen, Denmark
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+IDIOM_TITLES = ['Idiom I', 'Idiom II', 'Idiom III', 'Idiom IV', 'Idiom V', 'Idiom VI – Part 1', 'Idiom VI – Part 2', 'Idiom VI – Part 3', 'Idiom VI – Part 4',
+                'Idiom VI – Part 5', 'Idiom VI – Part 6', 'Idiom VI – Part 7']
+IDIOM_NOTES = ('Simple Trio recorded March 31, 2019 at Firehouse 12, New Haven, CT\n'
+               'Large Ensemble recorded December 18 and 19, 2019 at The Bunker Studio, Brooklyn, NY')
+
+
+def idiom_release(orig, notes=IDIOM_NOTES, track_artists=True):
+    """The Discogs release "Idiom" of Anna Webber (2 CDs, 5 + 7 tracks) as the test needs it: the track artists "Simple Trio*" (1-1 – 1-5) and
+    "Large Ensemble*" (2-1 – 2-7, below the heading "Idiom VI"), the dates and places in the notes, the credits with and without tracks."""
+    ex = lambda name, role, i, tracks='': {'name': name, 'anv': '', 'role': role, 'tracks': tracks, 'id': i, 'join': ''}  # noqa: E731
+
+    def rel():
+        d = orig()
+        d['notes'] = notes
+        d['artists'] = [{'name': 'Anna Webber', 'id': 3800, 'anv': '', 'role': '', 'join': ''}]
+        d['companies'] = [{'name': 'Firehouse 12', 'entity_type_name': 'Recorded At', 'id': 1810, 'catno': ''},
+                          {'name': 'The Bunker Studio', 'entity_type_name': 'Recorded At', 'id': 1811, 'catno': ''}]
+        d['extraartists'] = [ex('Anna Webber', 'Tenor Saxophone, Flute, Bass Flute', 3800), ex('Matt Mitchell', 'Piano', 3801, '1-1 to 1-5'),
+                             ex('John Hollenbeck', 'Drums', 3802, '1-1 to 1-5'), ex('Eric Wubbels', 'Conductor', 3803, '2-1 to 2-7'),
+                             ex('Satoshi Takeishi', 'Drums', 3804, '2-1 to 2-7'), ex('Nick Dunston', 'Bass', 3805, '2-1 to 2-7'),
+                             ex('Aaron Nevezie', 'Recorded By', 3806, '2-1 to 2-7')]
+        tl = []
+        for i, t in enumerate(IDIOM_TITLES):
+            if i == 5:
+                tl.append({'position': '', 'title': 'Idiom VI', 'type_': 'heading', 'duration': ''})
+            grp = ("Anna Webber's Simple Trio", 'Simple Trio', 3810) if i < 5 else ("Anna Webber's Large Ensemble", 'Large Ensemble', 3811)
+            tl.append({'position': f'1-{i + 1}' if i < 5 else f'2-{i - 4}', 'title': t, 'type_': 'track', 'duration': '6:00', 'extraartists': [],
+                       **({'artists': [{'name': grp[0], 'anv': grp[1], 'id': grp[2], 'role': '', 'join': '', 'tracks': ''}]} if track_artists else {})})
+        d['tracklist'] = tl
+        return d
+    return rel
+
+
+def case_groupdates3303():
+    """Credits Importer 3.303.0 (collected item F-GROUPDATES; rule S778; S053, S459, D035, D036): the subject of a sentence of dates and places
+    resolved against what the release knows of its tracks. Discogs "Idiom" (Anna Webber, 2 CDs): 1-1 – 1-5 by "Simple Trio*", 2-1 – 2-7 by
+    "Large Ensemble*" below the heading "Idiom VI"; the notes "Simple Trio recorded March 31, 2019 at Firehouse 12, New Haven, CT" / "Large
+    Ensemble recorded December 18 and 19, 2019 at The Bunker Studio, Brooklyn, NY".
+    A) The column Performance of the date matrix: 2019-03-31 on the tracks of medium 1, 2019-12 on those of medium 2, the days 18 and 19 with
+       "Release level" (D035, D036) – until 3.302.0 both dates on every track.
+    B) Firehouse 12 recorded at on 1-1 – 1-5, The Bunker Studio on 2-1 – 2-7 (until 3.302.0 both on all 12); the people on their tracks as before.
+    C) Without Discogs's track artists, MusicBrainz's artist credits of the tracks ("Simple Trio", "Large Ensemble"): the same.
+    D) Titles as the subject: "“Idiom II” recorded March 31, 2019 at Firehouse 12 …" (a title in quotes) and "Idiom VI recorded December 18 and
+       19, 2019 at The Bunker Studio …" (the heading above 2-1 – 2-7, the start of their titles): Firehouse 12 on 1-2, The Bunker Studio on 2-1 – 2-7.
+    E) A pasted text (every free text alike): "Simple Trio recorded March 31, 2019 at Firehouse 12, New Haven, CT" – Firehouse 12 on 1-1 – 1-5.
+    F) S778 off: as until 3.302.0."""
+    orig = H.discogs_release
+    media0, rec0, titles0 = H.MEDIA, list(H.REC), list(H.TITLES)
+    artists0 = dict(H.ARTISTS)
+    tac0 = dict(H.TRACK_AC)
+    for i, n in ((3800, 'Anna Webber'), (3801, 'Matt Mitchell'), (3802, 'John Hollenbeck'), (3803, 'Eric Wubbels'), (3804, 'Satoshi Takeishi'), (3805, 'Nick Dunston'), (3806, 'Aaron Nevezie')):
+        H.ARTISTS[i] = (H.uid('dddddddd', i), n)
+    H.MEDIA = [5, 7]
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, 13)]
+    H.TITLES[:] = IDIOM_TITLES
+    PLACES = """Object.fromEntries([...window.__S.artists.values()].filter(a => /Firehouse|Bunker/.test(a.name)).map(a => [a.name, window.__S.rows.filter(r => r.artistKey === a.key && r.level !== 'skip').map(r => [...r.tracks].sort((x, y) => x - y).map(i => i + 1).join(','))]))"""
+    PEOPLE = """Object.fromEntries(['John Hollenbeck', 'Eric Wubbels'].map(n => [n, window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === n && r.level !== 'skip').map(r => [...r.tracks].sort((x, y) => x - y).map(i => i + 1).join(','))]))"""
+
+    def run(p, off=(), notes=IDIOM_NOTES, track_artists=True, text=''):
+        H.discogs_release = idiom_release(orig, notes=notes, track_artists=track_artists)
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        if text:
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            H.src_menu(pg, 'text-open')
+            pg.fill('[data-f=text-src]', text)
+            pg.click('[data-act=text-load]')
+            H.answer_media(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+        H.settle(pg, 1500)
+        pool = {d['id']: d for d in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]')")}
+        tgs = {g['id']: g for g in pg.evaluate(f"JSON.parse(localStorage.getItem('dci-track-pool:{H.REL}') || '[]')")}
+        mx = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-matrix:{H.REL}') || '{{}}')")
+        day = lambda d: '-'.join(str(d[k]) for k in ('year', 'month', 'day') if d.get(k))  # noqa: E731
+        cells = sorted(((day(pool[c['date']]['begin']) + ('..' + day(pool[c['date']]['end']) if day(pool[c['date']]['end']) != day(pool[c['date']]['begin']) else ''),
+                        bool(c.get('rel')), [tgs[t]['tracks'] for t in c['tgs']]) for c in mx.get('cells', []) if c['col'] == 'performance'), key=str)
+        out = {'cells': cells, 'places': pg.evaluate(PLACES), 'people': pg.evaluate(PEOPLE), 'errs': errs}
+        b.close()
+        return out
+
+    results = []
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    M1, M2 = '1,2,3,4,5', '6,7,8,9,10,11,12'
+    ALL = f'{M1},{M2}'
+    try:
+        with sync_playwright() as p:
+            a = run(p)
+            print('A)', a['cells'])
+            print('B)', a['places'], a['people'], a['errs'])
+            results.append(a['cells'] == sorted([('2019-3-31', False, [[0, 1, 2, 3, 4]]), ('2019-12', False, [[5, 6, 7, 8, 9, 10, 11]]), ('2019-12-18', True, []), ('2019-12-19', True, [])], key=str))
+            results.append(a['places'] == {'Firehouse 12': [M1], 'The Bunker Studio': [M2]} and a['people'] == {'John Hollenbeck': [M1], 'Eric Wubbels': [M2]} and not a['errs'])
+            for i in range(12):
+                H.TRACK_AC[i] = [(H.uid('eeeeeeee', 1 if i < 5 else 2), 'Simple Trio' if i < 5 else 'Large Ensemble')]
+            c = run(p, track_artists=False)
+            H.TRACK_AC.clear()
+            H.TRACK_AC.update(tac0)
+            print('C)', c['cells'], c['places'], c['errs'])
+            results.append(c['cells'] == a['cells'] and c['places'] == a['places'] and not c['errs'])
+            d = run(p, track_artists=False, notes='“Idiom II” recorded March 31, 2019 at Firehouse 12, New Haven, CT\nIdiom VI recorded December 18 and 19, 2019 at The Bunker Studio, Brooklyn, NY')
+            print('D)', d['cells'], d['places'], d['errs'])
+            results.append(d['places'] == {'Firehouse 12': ['2'], 'The Bunker Studio': [M2]} and ('2019-3-31', False, [[1]]) in d['cells'] and not d['errs'])
+            for i in range(12):
+                H.TRACK_AC[i] = [(H.uid('eeeeeeee', 1 if i < 5 else 2), 'Simple Trio' if i < 5 else 'Large Ensemble')]
+            e = run(p, track_artists=False, notes='', text='Simple Trio recorded March 31, 2019 at Firehouse 12, New Haven, CT')
+            H.TRACK_AC.clear()
+            H.TRACK_AC.update(tac0)
+            print('E)', e['places'], e['errs'])
+            results.append(e['places'].get('Firehouse 12') in ([M1], [M1, M1]) and not e['errs'])
+            f = run(p, off=['S778'])
+            print('F)', f['cells'], f['places'], f['errs'])
+            results.append(f['places'] == {'Firehouse 12': [ALL], 'The Bunker Studio': [ALL]} and not any(x[2] for x in f['cells']) and not f['errs'])
+    finally:
+        H.discogs_release = orig
+        H.MEDIA = media0
+        H.REC[:] = rec0
+        H.TITLES[:] = titles0
+        H.MAIN = main0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        H.TRACK_AC.clear()
+        H.TRACK_AC.update(tac0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_recdays3303():
+    """Credits Importer 3.303.0 (collected item F-RECDAYS; rules S779, S780 – ticks of the quick switch D035, off by default; S778): Discogs
+    "Idiom" (as groupdates3303) – the recordings of 2-1 – 2-7 get 2019-12 of "December 18 and 19, 2019"; the date matrix applied.
+    A) Off (the default): nothing more on the release level, as until 3.302.0.
+    B) "only place" (S779): The Bunker Studio on the release level too, 2019-12-18 and 2019-12-19 (its recordings keep 2019-12); Firehouse 12
+       (a single day) not; the people not.
+    C) "performance" (S780): also Eric Wubbels (conductor), Satoshi Takeishi, Nick Dunston, Aaron Nevezie and Anna Webber's instruments of
+       2-1 – 2-7, each day a row; John Hollenbeck (only 2019-03-31) not. Applied again: no row twice.
+    D) The quick switch "Days → release level": the ticks "only place" and "performance" below it, both off; "performance" ticked unticks "only
+       place".
+    E) D035 off: nothing on the release level even with "performance"."""
+    orig = H.discogs_release
+    media0, rec0, titles0 = H.MEDIA, list(H.REC), list(H.TITLES)
+    artists0 = dict(H.ARTISTS)
+    for i, n in ((3800, 'Anna Webber'), (3801, 'Matt Mitchell'), (3802, 'John Hollenbeck'), (3803, 'Eric Wubbels'), (3804, 'Satoshi Takeishi'), (3805, 'Nick Dunston'), (3806, 'Aaron Nevezie')):
+        H.ARTISTS[i] = (H.uid('dddddddd', i), n)
+    H.MEDIA = [5, 7]
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, 13)]
+    H.TITLES[:] = IDIOM_TITLES
+    H.discogs_release = idiom_release(orig)
+    # (the release level as MusicBrainz has it: place – release "recorded at", artist – release conductor, instrument, recording)
+    import copy
+    lts0, linked0 = copy.deepcopy(H.LTS), copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    H.lt(151, H.uid('1aaa0000', 151), 'conductor', 'artist', 'recording', (1,))
+    H.lt(46, H.uid('1aaa0000', 46), 'conductor', 'artist', 'release', (1,))
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.lt(36, H.uid('1aaa0000', 36), 'recording', 'artist', 'release', (1, 526))
+    H.lt(695, H.uid('1aaa0000', 695), 'recorded at', 'place', 'release', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    main0 = H.MAIN
+    H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+              .replace('  function applyMatrix() {', '  window.__applyMatrix = () => applyMatrix();\n  function applyMatrix() {', 1))
+    REL = """(() => { const S = window.__S; const d = (r) => r.date ? [r.date.by, r.date.bm, r.date.bd].filter(Boolean).join('-') : '';
+      return S.rows.filter(r => r.level === 'release').map(r => [(S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), d(r)]).sort(); })()"""
+    BUNKER = """window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'The Bunker Studio' && r.level !== 'skip').map(r => [r.level, r.date ? [r.date.by, r.date.bm, r.date.bd].filter(Boolean).join('-') : ''])"""
+
+    def run(p, off=(), act=None):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'errs': errs}
+        if act:
+            out['act'] = act(pg)
+        else:
+            pg.evaluate("window.__applyMatrix()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['rel'] = pg.evaluate(REL)
+            out['bunker'] = pg.evaluate(BUNKER)
+            pg.evaluate("window.__applyMatrix()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['rel2'] = pg.evaluate(REL)
+        b.close()
+        return out
+
+    def ticks(pg):
+        pg.evaluate("document.querySelector('.dci-head [data-act=rules]').click()")
+        H.settle(pg, 400)
+        T = """(() => { const w = document.querySelector('[data-qs-toggle=D035]').closest('.dci-qbtn-wrap');
+          return [...w.querySelectorAll('[data-rule-on]')].map(x => [x.dataset.ruleOn, x.nextElementSibling.textContent.trim(), x.checked]); })()"""
+        t0 = pg.evaluate(T)
+        pg.evaluate("document.querySelector('.dci-qbtn-wrap [data-rule-on=S779]').click()")
+        H.settle(pg, 300)
+        t1 = pg.evaluate(T)
+        pg.evaluate("document.querySelector('.dci-qbtn-wrap [data-rule-on=S780]').click()")
+        H.settle(pg, 300)
+        t2 = pg.evaluate(T)
+        return [t0, t1, t2]
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p)
+            print('A)', a['rel'], a['bunker'], a['errs'])
+            results.append(not any(x[0] == 'The Bunker Studio' for x in a['rel']) and a['bunker'] == [['recording', '2019-12']] and not a['errs'])
+            b = run(p, off=['+S779'])
+            print('B)', b['rel'], b['bunker'], b['errs'])
+            results.append(sorted(b['bunker']) == [['recording', '2019-12'], ['release', '2019-12-18'], ['release', '2019-12-19']]
+                           and [x for x in b['rel'] if x[0] in ('Firehouse 12', 'Eric Wubbels', 'John Hollenbeck')] == [] and b['rel2'] == b['rel'] and not b['errs'])
+            c = run(p, off=['+S780'])
+            names = lambda o: sorted({x[0] for x in o['rel'] if x[2] in ('2019-12-18', '2019-12-19')})  # noqa: E731
+            print('C)', c['rel'], c['errs'])
+            results.append(names(c) == ['Aaron Nevezie', 'Anna Webber', 'Eric Wubbels', 'Nick Dunston', 'Satoshi Takeishi', 'The Bunker Studio']
+                           and [x[2] for x in c['rel'] if x[0] == 'Eric Wubbels'] == ['2019-12-18', '2019-12-19'] and sorted({x[2] for x in c['rel'] if x[0] == 'Anna Webber'}) == ['2019-12-18', '2019-12-19']
+                           and not any(x[0] in ('John Hollenbeck', 'Firehouse 12') for x in c['rel']) and c['rel2'] == c['rel'] and not c['errs'])
+            d = run(p, act=ticks)
+            print('D)', d['act'], d['errs'])
+            t0, t1, t2 = d['act']
+            results.append(t0 == [['S319', 'date groups', True], ['S779', 'only place', False], ['S780', 'performance', False]]
+                           and t1[1][2] and not t1[2][2] and not t2[1][2] and t2[2][2] and not d['errs'])
+            e = run(p, off=['+S780', 'D035'])
+            print('E)', e['rel'], e['errs'])
+            results.append(not any(x[2] in ('2019-12-18', '2019-12-19') for x in e['rel']) and not e['errs'])
+    finally:
+        H.discogs_release = orig
+        H.MEDIA = media0
+        H.REC[:] = rec0
+        H.TITLES[:] = titles0
+        H.MAIN = main0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED.update(linked0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 run_cases(globals())

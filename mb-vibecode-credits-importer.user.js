@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.302.0
+// @version      3.303.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.302.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.302.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.303.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.303.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.302.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.303.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -4904,6 +4904,8 @@
       "ignored.why.areaCovered": "an area – a place or a company of the same activity is named, which is more precise",
       "quick.name.D035": "Days → release level",
       "quick.sub.S319": "date groups",
+      "quick.sub.S779": "only place",
+      "quick.sub.S780": "performance",
       "quick.name.S450": "Read from titles",
       "quick.S450": "Credits and dates from the titles of the tracks and of the release",
       "quick.sub.D023": "dates",
@@ -4923,6 +4925,8 @@
       "log.titleLineupMissing": "Names in the titles of the tracks without an entry of the release (only said): {list}",
       "msg.titleLineupMissing": "The titles of the tracks name {list} – no entry of the release has that name; nothing was added for them.",
       "quick.sub.S319Title": "Instruments put on the release level keep their date groups: a row for each group on the recordings, the days of all groups on the release level (days in a row as one period)",
+      "quick.sub.S779Title": "Where the recordings get only what several days have in common (2019-12 of December 18 and 19): the place (recorded at / in) on the release level too, a row for each day",
+      "quick.sub.S780Title": "Where the recordings get only what several days have in common (2019-12 of December 18 and 19): every row of the performance – performers, conductor, recording engineer, the place – on the release level too, a row for each day",
       "quick.S021": "“live” preselected for live releases",
       "quick.S031": "Only the case differs → no “credited as”",
       "quick.S245": "Drums, Drum, dr, ds … → drums (drum set), credited “drums”",
@@ -7084,6 +7088,9 @@
     { id: 'S775', where: 'dupKey, dupRows, dupNote, dupSame, rowTasks, yellItems, edSame, edFirstOpen, editionAnswer, editionHtml (type-pick, instr-pick, instr-misc, recby-*)', note: 'Entries (3.302.0; collected item F-DUPQUESTIONS; S762, S763): one question per entry and word – rows of an entry split by date, medium, event or tracks asked the same ("Which “Bass”?" twice for Nick Dunston); now the first row asks, with "(2 rows)", and its answer is taken by every row of the group (another answer for one row stays possible at its chip, "? bass ▾"): the instrument, the relationship, an instrument MusicBrainz does not have, "Recorded By" of a place. "Is this release that edition?" asks about the release: once for every entry that names that edition – at the first, the others say where it is asked, its answer counts for all. The head\'s counters count questions, not rows. Off: a question per row as until 3.301.0' },
     { id: 'S776', where: 'TEXT.parse (lineOfItsOwn: S446; PLACE_VOICE_WORDS), placeVoiceOf, addCompanyEntry, pvOpen, pvHtml (pv-pick), rowTasks, yellItems, answersGiven', note: 'Places (3.302.0; collected item F-PLACEVOCALS; S711, S751, R018): a voice before "recorded at" ("Vocals recorded at MoodSun Music Studio" – Cold Dew\'s "Vocal Recording Studio: …", S751) is the voice of the place\'s relationship, not an instrument (until 3.301.0: "instrument “vocals” unknown"): "lead vocals", "backing / background / harmony vocals" (background vocals), "choir" (choir vocals) as R018 names them; "vocals" alone asks "Which vocals were recorded at …?" – lead vocals proposed (filled), background, choir, other vocals; without an answer lead vocals. Off: as until 3.301.0' },
     { id: 'S777', where: 'TEXT.parse (holdersAsArtists)', note: 'Texts (3.302.0; collected item F-HOLDERARTIST; S760, S512, C001, C003, R090, R091, R093): a holder a ℗ / © line names who is an artist of the release ("© & ℗ Cold Dew & WV Sorcerer Productions", Cold Dew the release\'s artist) or a person the text credits otherwise ("Concert produced by James Quinlan" – "℗ 2026 James Quinlan"): an artist with the sign the line names (℗ phonographic copyright, © copyright) – the same entry as that person, not a label asking "Which label is it?"; "licensed from" such a name too. Only names a ℗ / © line or "licensed" names; nobody gets ℗ / © for another role. Off: a company, as until 3.301.0 A name the text gives only roles of art ("Design: Cyclical Dreams" with "℗ 2024 Cyclical Dreams") stays the label' },
+    { id: 'S778', where: 'trackGroups, TEXT.parse (groupSubjectLines), addNotesCompanies, notesForDates, sourceContext, DISCOGS.toRelease (the artists of a track)', note: 'Every free text (3.303.0; collected item F-GROUPDATES; S053, S459, S015, S027, S078, S381): the subject of a sentence of dates and places resolved against what the release knows of its tracks – a track artist of some of the tracks (Discogs\'s, also with its name variation "Simple Trio*"; MusicBrainz\'s of the tracks and recordings), a title of a track (in quotes or not), the start of titles of parts ("Idiom VI" of "Idiom VI – Part 1") or a heading of the source above some tracks: "Simple Trio recorded March 31, 2019 at Firehouse 12" / "Large Ensemble recorded December 18 and 19, 2019 at The Bunker Studio" (Anna Webber "Idiom": 1-1 – 1-5 by "Simple Trio*", 2-1 – 2-7 by "Large Ensemble*") – the dates and the places of those tracks only (until 3.302.0 both dates and both places on all 12, so every person got both dates). The release\'s own artists and title are the album, not a part. Off: as until 3.302.0' },
+    { id: 'S779', where: 'recDaysMode, recDaysRow, recDaysOf, applyMatrixColumn (a tick of the quick switch D035; off by default)', note: 'Dates (3.303.0; collected item F-RECDAYS; D022, D035, D036): "only place" – a place (recorded at / in) whose recordings get only what several days have in common ("Large Ensemble recorded December 18 and 19, 2019 at The Bunker Studio": 2019-12) goes on the release level too, a row for each day (2019-12-18, 2019-12-19; four or more days the period, D036). Not a single day (exact on its recordings), not an entry with such a row on the release already. One of the two ticks: "performance" includes the place' },
+    { id: 'S780', where: 'recDaysMode, recDaysRow, recDaysOf, applyMatrixColumn (a tick of the quick switch D035; off by default)', note: 'Dates (3.303.0; collected item F-RECDAYS; S779): "performance" – every row of the column Performance whose recordings get only what several days have in common goes on the release level too, a row for each day: performers, instruments, voices, orchestra, conductor, chorus master, concertmaster, recording engineer and the place (Idiom: The Bunker Studio, Eric Wubbels, Satoshi Takeishi, Nick Dunston, Aaron Nevezie on 2019-12-18 and 2019-12-19). One of the two ticks (S779 the place only)' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -11373,6 +11380,9 @@
         }
         // [145] (3.35.1) an index of the parts of one track without a position of its own: that track's ("C1" for C1a, C1b)
         const entry = { position: t.position || (bases.length === 1 ? bases[0] : ''), title: t.title || '', aliases: [] };
+        // [F-GROUPDATES] (3.303.0, S778) the track's own artists – their names and the names they are credited with ("Simple Trio*")
+        const tArtists = uniq((t.artists || []).flatMap((x) => [String(x.name || '').replace(/\s+\(\d+\)$/, ''), String(x.anv || '')]).map((x) => x.replace(/\*+$/, '').trim()).filter(Boolean));
+        if (tArtists.length) entry.artists = tArtists;
         const people = [...(t.extraartists || [])];
         if (t.type_ === 'index') {
           for (const sub of t.sub_tracks || []) {
@@ -20312,11 +20322,29 @@
       }
     }
 
+    /**
+     * [F-GROUPDATES] (3.303.0, S778) A sentence of dates and places whose subject is a track artist of some of the tracks – "Simple Trio recorded
+     * March 31, 2019 at Firehouse 12", "Large Ensemble recorded December 18 and 19, 2019 at The Bunker Studio" (Discogs: 1-1 – 1-5 by "Simple
+     * Trio*", 2-1 – 2-7 by "Large Ensemble*") – is about those tracks: written "Tracks 1-1, …: Recorded …", as the readers of tracks know it.
+     * `groups`: { key (the name key of a track artist), positions (of its tracks) } – artists of some of the tracks only.
+     */
+    function groupSubjectLines(text, groups) {
+      if (!ruleOn('S778') || !(groups || []).length) return String(text || '');
+      const by = new Map(groups.map((g) => [g.key, g]));
+      return String(text || '').split('\n').map((l) => {
+        const m = l.match(/^(\s*)(?:the\s+)?(\S.{0,80}?)(?:\s+(?:was|were|is|are))?\s*[:,–—-]?\s+((?:recorded|mixed|produced|engineered|mastered|performed|tracked|captured|cut|edited|live)\b.*)$/i);
+        const g = m && by.get(nameKey(m[2]));
+        // (a title live at a place – "“Song Two” live at Café Oto, 12 May 2019" – is S264's live recording of that song)
+        if (g && g.title && /^live\b/i.test(m[3])) return l;
+        return g ? `${m[1]}Tracks ${g.positions.join(', ')}: ${m[3].charAt(0).toUpperCase()}${m[3].slice(1)}` : l;
+      }).join('\n');
+    }
     function parse(text, ctx0) {
       // [F-PARSESTAGES] (3.175.0) everything the reading of one text shares – its options, what it collects, its tables – is a field of P;
       // the helpers and the four stages are functions of the module that get P (above parse, in sections by stage: none is defined inside it)
       // [F-PARSESTAGES] (3.193.0) the state of one reading: what it collects, then its patterns
-      const P = parseState(text, ctx0);
+      // [F-GROUPDATES] (3.303.0, S778) the sentences of a group of tracks named by its subject ("Simple Trio recorded …")
+      const P = parseState(ctx0 && (ctx0.trackGroups || []).length ? groupSubjectLines(text, ctx0.trackGroups) : text, ctx0);
       parsePatterns(P);
       // [F-PARSESTAGES] (3.172.0) The text is read in four stages, one after another – each a function of its own (3.175.0: of the module);
       // what a later stage needs of an earlier one is a field of P (lines0, pre, songRead, allLines, heads, playersOut, playing, lineup, ensOut, at0)
@@ -20668,6 +20696,7 @@
       parse,
       toRelease,
       lineTracks,
+      groupSubjectLines, // [F-GROUPDATES] (3.303.0, S778)
       async release(id, ctx) {
         // [Z-PLDECL] (3.259.0, S689, S690) a Polish text: the names and towns MusicBrainz has, looked up before the text is read
         const plMap = ctx.plResolve && ruleOn('S688') ? await ctx.plResolve(String((ctx.input && ctx.input.text) || ''), ctx).catch(() => null) : null;
@@ -26640,6 +26669,8 @@
         instsToRelease(a);
       }
     }
+    // [F-RECDAYS] (3.303.0, S779, S780) the days on the release level: the date matrix applied again, if it was
+    if ((what === 'S779' || what === 'S780') && S.rows.some((r) => r.date && r.date.mx)) applyMatrix();
     // [S046] (3.31.8) performers on tracks: at once, both ways
     if (what === 'S046') applyPerformerTracks();
     // [S078] (3.50.0) the tracks of the track artists: at once, both ways ([Z-TITLEGUEST] 3.187.0: S322 too)
@@ -29313,7 +29344,7 @@
   // release's rights societies, which are taken only with S160
   const QS_NEEDS = { S045: 'S160' };
   // ticks inside a switch: (3.161.0) date groups of D035; [Z-TITLEINFO] (3.217.0, S450) what "Read from titles" reads
-  const QS_TICKS = { D035: ['S319'], S450: ['D023', 'S451', 'S088', 'S455', 'S452'] };
+  const QS_TICKS = { D035: ['S319', 'S779', 'S780'], S450: ['D023', 'S451', 'S088', 'S455', 'S452'] };
 
   function quickSwitchesHtml() {
     const notes = ruleNotes();
@@ -29732,6 +29763,12 @@
       el.addEventListener('change', (e) => {
         const t = e.target;
         if (t.dataset.ruleOn) {
+          // ([F-RECDAYS] 3.303.0) "only place" and "performance" of D035: one of the two
+          const other = { S779: 'S780', S780: 'S779' }[t.dataset.ruleOn];
+          if (t.checked && other && ruleOn(other)) {
+            setRuleOn(other, false);
+            el.querySelectorAll(`[data-rule-on="${other}"]`).forEach((x) => { x.checked = false; });
+          }
           setRuleOn(t.dataset.ruleOn, t.checked);
           applyRulesChange(t.dataset.ruleOn);
         } else if (t.dataset.qsPerm) {
@@ -36789,6 +36826,41 @@
 
   /** MusicBrainz's tracks as source tracks (for sources without a track list of their own, e.g. a text). */
   const mbTracksAsSource = () => S.mbTracks.map((t) => ({ position: multiMedium() ? `${t.medium}.${t.number}` : String(t.number), title: t.title, aliases: [], length: t.length || null }));
+  /**
+   * [F-GROUPDATES] (3.303.0, S778) What a sentence may name as its subject, for some of the tracks: their track artists – the source's (Discogs:
+   * "Simple Trio*" on 1-1 – 1-5) and MusicBrainz's of the tracks and recordings (S078, S381) –, the titles of tracks (MusicBrainz's and the
+   * source's, in quotes or not), the part before " – " of titles of parts ("Idiom VI – Part 1") and the headings of the source (a suite: "Idiom
+   * VI" above 2-1 – 2-7); each with the positions of its tracks in `srcTracks`. The release's own artists and title not: they are the album.
+   */
+  function trackGroups(srcTracks, headings = (S.release && S.release.headings) || []) {
+    const n = S.mbTracks.length;
+    if (!ruleOn('S778') || n < 2) return [];
+    const src = srcTracks || [];
+    const mbPos = mbTracksAsSource();
+    const relKeys = new Set([...(S.releaseCredit || []).flatMap((p) => [p.name, p.artistName]), S.releaseTitleMb, S.release && S.release.title].filter(Boolean).map(nameKey));
+    const by = new Map();
+    const titleOnly = new Set();
+    const add = (k, i, title = false) => {
+      if (!k || relKeys.has(k) || (title && k.replace(/\s/g, '').length < 3)) return;
+      if (!by.has(k)) {
+        by.set(k, []);
+        if (title) titleOnly.add(k);
+      }
+      if (!title) titleOnly.delete(k);
+      if (!by.get(k).includes(i)) by.get(k).push(i);
+    };
+    for (let i = 0; i < n; i++) {
+      uniq([...((src[i] || {}).artists || []).map(nameKey), ...tarNames(S.mbTracks[i])]).forEach((k) => add(k, i));
+      [S.mbTracks[i].title, (src[i] || {}).title].filter(Boolean).forEach((t) => {
+        add(nameKey(t), i, true);
+        const pre = String(t).split(/\s+[–—-]\s+|:\s+/)[0];
+        if (pre !== t) add(nameKey(pre), i, true);
+      });
+    }
+    const heads = (headings || []).filter((h) => h && h.title && Number.isInteger(h.at)).sort((a, b) => a.at - b.at);
+    heads.forEach((h, k) => { for (let i = h.at; i < Math.min(n, k + 1 < heads.length ? heads[k + 1].at : n); i++) add(nameKey(h.title), i, true); });
+    return [...by].filter(([, idx]) => idx.length < n).map(([key, idx]) => ({ key, title: titleOnly.has(key), positions: idx.map((i) => String((src[i] || {}).position || (mbPos[i] || {}).position || i + 1)) }));
+  }
 
   /** [E1] A phrase the register knows as a role ("Mixed By", "Artwork"), or an instrument MusicBrainz has ("trumpet"). */
   function isKnownRole(phrase, exact = false) {
@@ -36859,6 +36931,7 @@
       trackCount: tracks.length,
       settings: { bandcampTracks: S.bcTracks },
       resolveTracks: (spec, srcTracks = tracks) => tracksInText(`tracks ${spec}`, srcTracks),
+      trackGroups: trackGroups(tracks), // [F-GROUPDATES] (3.303.0, S778) the track artists of some of the tracks
       // [3.22.0] tracks named by their titles (S027)
       // ((3.92.0) the options in place of the tracks too: `resolveTitles(titles, { prefix: false })` of TEXT.parse)
       resolveTitles: (titles, srcTracks = tracks, o = {}) => (Array.isArray(srcTracks) ? tracksByTitles(titles, srcTracks, o) : tracksByTitles(titles, tracks, srcTracks || {})),
@@ -37011,7 +37084,7 @@
       const own = rel.tracks || [];
       // [Z-AP] (3.40.12) the places Discogs lists ("Recorded At – …"): "in Tokyo, Meguro Fukushi Center" is that place in Tokyo
       const placeNames = (rel.companies || []).filter((c) => /\b(?:at)$/i.test(String(c.role || '').trim())).map((c) => c.who && c.who.name).filter(Boolean);
-      res = TEXT.parse(notesNamed(rel), { ...sourceContext(), resolveTracks: (spec) => tracksInText(`tracks ${spec}`, own), resolveTitles: (titles, o = {}) => tracksByTitles(titles, own, o), placeNames, trackTitles: own.map((t) => t.title || ''),
+      res = TEXT.parse(notesNamed(rel), { ...sourceContext(), resolveTracks: (spec) => tracksInText(`tracks ${spec}`, own), resolveTitles: (titles, o = {}) => tracksByTitles(titles, own, o), placeNames, trackTitles: own.map((t) => t.title || ''), trackGroups: trackGroups(own, rel.headings || []),
         knownNames: (rel.credits || []).map((c) => c.who && String(c.who.name || '').replace(/\s+\(\d+\)$/, '')).filter(Boolean) }); // ([Z-DT-COLLAGE] 3.223.0, S510) // ((Z-EXCEPTC 3.125.0, review) the titles resolveTitles knows
       rel.firstPerson = (res.firstPerson || []).map((x) => ({ ...x, from: 'notes' })); // [Z-PLAYS] (3.102.0, S168) the Discogs notes
       // [Z-BONUSLINE] (3.216.0, S447) the bonus tracks the notes name: compared with the release's tracks after the import (bonusCheck)
@@ -46702,6 +46775,8 @@
   function notesForDates(text0) {
     // [Z-DT-MADEIN] (3.223.0, S511) "Made in Brisbane, Australia 2016": the year of the making (on its row), no date of the recordings
     let text = ruleOn('S511') ? String(text0 || '').split('\n').map((l) => (MADE_IN_YEAR.test(l.trim()) ? '' : l)).join('\n') : String(text0 || '');
+    // [F-GROUPDATES] (3.303.0, S778) "Large Ensemble recorded December 18 and 19, 2019 at …": the dates of that track artist's tracks
+    if (ruleOn('S778')) text = TEXT.groupSubjectLines(text, trackGroups(S.srcTracks));
     // [3.253.0] the date of the page (D043) and the lines of the page around the credits (S659: "Roma 1980 [no label, 1CD]") are no dates of
     // the recordings; "Live at …; April 14, 1980." the date of the recording (S654)
     if (ruleOn('D043') || ruleOn('S659') || ruleOn('S654')) {
@@ -48242,7 +48317,10 @@
         delete r.mxLimited;
       }
     }
+    // ([F-RECDAYS] 3.303.0, S779, S780) the rows of the days on the release level made by the run before (not one given a date of its own)
+    S.rows = S.rows.filter((r) => !(r.mxRelOf && inGroup(r) && (!r.date || r.date.mx) && S.rows.some((o) => o.id === r.mxRelOf)));
     const uniqEntries = (list) => list.filter((e, k) => e && list.findIndex((x) => x && x.id === e.id) === k);
+    const recDays = recDaysMode(group);
     // 2. The rows of the group
     for (const r of S.rows.filter(inGroup)) {
       const lt = currentLinkType(r);
@@ -48297,6 +48375,8 @@
         }
         parts = byKey.size ? [...byKey.values()] : [{ dates: [], tracks: new Set() }];
       }
+      // [F-RECDAYS] (3.303.0, S779, S780) the days of a date its recordings get only in part ("2019-12" of December 18 and 19, D022 / D035)
+      const days = recDays && r.level === 'recording' && recDaysRow(r, recDays) ? recDaysOf(r, mine) : [];
       // 3. The first part stays in the row, every further part and further date gets a copy right after it
       const outs = parts.flatMap((p) => (p.dates.length ? p.dates.map((d) => ({ tracks: p.tracks, date: d, keyed: p.dates.length > 1 }))
         : [{ tracks: p.tracks, date: null, keyed: false }]));
@@ -48320,8 +48400,37 @@
         }
         row.dateKeyed = o.keyed;
       });
+      // ((S779, S780) on the release level too, a row each – the recordings keep what the days have in common)
+      days.forEach((d) => {
+        const c = copyRowForEvent(r);
+        levelOf(c, 'release');
+        Object.assign(c, { levelTouched: true, mxRelOf: r.id, date: { ...fieldsFromDate(d), poolId: d.id, mx: true }, dateOpen: true, dateKeyed: days.length > 1 });
+        if (!currentLinkType(c)) return;
+        S.rows.splice(++at, 0, c);
+        report.filled.add(c.id);
+      });
       if (parts.length > 1) report.split.push(r);
     }
+  }
+  /**
+   * [F-RECDAYS] (3.303.0, S779, S780; ticks of the quick switch D035) Rows whose recordings get only what the days of their performance have
+   * in common – "Large Ensemble recorded December 18 and 19, 2019": 2019-12 on the recordings (D022, D035) – are put on the release level too,
+   * a row for each day (four or more days: the period, D036): "only place" the place (recorded at / in), "performance" every row of the
+   * column Performance (performers, instruments, voices, orchestra, conductor, chorus master, concertmaster, recording engineer, the place).
+   * Not an entry with such a row on the release already, not a single day (exact on its recordings, Z-DATEDUP). '' off, 'place', 'all'.
+   */
+  const recDaysMode = (group) => (group.key !== 'performance' || !dateLevelOn() ? '' : ruleOn('S780') ? 'all' : ruleOn('S779') ? 'place' : '');
+  const recDaysRow = (r, mode) => {
+    if (mode === 'place' && !(r.types || []).some((t) => /^recorded (?:at|in)$/.test(norm(t)))) return false;
+    return !S.rows.some((x) => x !== r && x.artistKey === r.artistKey && x.level === 'release' && !x.mxRelOf && (x.types || []).join('/') === (r.types || []).join('/'));
+  };
+  function recDaysOf(r, cells) {
+    const pool = (id) => S.datePool.find((d) => d.id === id) || {};
+    const touches = (c) => { const t = cellTracks(c); return !t || [...t].some((i) => r.tracks.has(i)); };
+    const lcds = cells.filter((c) => c.lcdOf && !c.rel && touches(c));
+    const dayOf = (x, c) => x.date === c.lcdOf || (!!pool(x.date).found && String(pool(c.lcdOf).found || '').replace(/:range$/, '') === pool(x.date).found);
+    const out = lcds.flatMap((c) => cells.filter((x) => x.rel && dayOf(x, c))).flatMap(cellEntriesOf);
+    return out.filter((e, k) => e && out.findIndex((x) => x && x.id === e.id) === k);
   }
 
   /** A cheap fingerprint of a text (to read the Discogs notes once per release and version of the notes). */
