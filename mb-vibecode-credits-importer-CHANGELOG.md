@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-07 | 3.299.0 | – |
+| 2026-12-07 | 3.299.0 – 3.300.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -185,6 +185,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-07
+
+### Import 3.300.0
+
+- **The suggested works of a row, asked in the card** (collected item F-WSUGGCARD; rule S766): "translator (lyrics)" chosen for a "Translation" with no tracks named puts the row on the works as a suggestion – counted at the head as "1 to confirm", but the card showed nothing. Now: "“Translation” on the works of 4 tracks?" with "Keep on all 4" and "Choose in the works matrix", "Why?" and "Without an answer: staged on all 4 works as suggested." In the green line when kept; "Confirm all n as proposed" keeps them too.
+- **The answer in force is the filled one** (collected item F-ANSWERFILL; S763): shown again with "Show", an answered question filled the suggestion, not the answer chosen – the chosen one looked unchosen and clicking it seemed to do nothing.
+  - Test: `wsugg3300` (t_entries, parts A–D).
 
 ### Import 3.299.0
 
