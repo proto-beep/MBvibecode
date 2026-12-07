@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-07 | 3.299.0 – 3.304.0 | – |
+| 2026-12-07 | 3.299.0 – 3.305.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -185,6 +185,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-07
+
+### Import 3.305.0
+
+- **"X aka Y" and a first name alone** (collected items F-AKANAME, F-FIRSTOFLINEUP; rules S786, S787): "Dave Schmidt aka Sula Bassana" – the release's artist, credited "Dave Schmidt"; "Mix by Dave" – the same, credited "Dave".
+- **Lines of a concert's page** (collected items F-BANDHEAD, F-VISUALS, F-LIVEHEAD2, F-ROLESDATEBY, F-SHOPHEADS, F-COVERFOTO, F-PALIVEMIX, F-AUDIOMASTERING; rules S788, R068, R141 – R144): headings, visuals, "… live at <place>, <day>", roles with a date before "by", shop lines, Coverfoto, PA / livemix / multitrack recording, Audiomastering.
+- **The songs of each set** (collected item F-SETWORKS; rule S789): "Set 1:" / "Set 2:" – the works of their tracks in the works matrix.
+  - Tests: `sula3305` (t_sources_bandcamp; smoke/data/sula3305.json – two Bandcamp pages of Sula Bassana as they were on 2026-12-07, the shop's e-mail address replaced).
 
 ### Import 3.304.0
 
