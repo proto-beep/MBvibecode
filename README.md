@@ -43,6 +43,7 @@ The footer counts what is still open: **must** (orange) before staging, **may** 
 
 | Version | |
 |---|---|
+| 3.297 | Short questions with “Why?”, answers as buttons, “for all … of this import”; what is answered folds into one green line |
 | 3.292 | The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose |
 | 3.264 | Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages (companion 1.27) |
 | 3.260 | Own tooltips in the dashboard: a delay to choose, by keyboard and long press, “… more”; help texts only with “Help” |
@@ -65,7 +66,7 @@ All milestones and every version: [changelog](mb-vibecode-credits-importer-CHANG
 
 ## More
 
-- [Full reference](mb-vibecode-credits-importer-v3.298.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
+- [Full reference](mb-vibecode-credits-importer-v3.299.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
 - [Companion](mb-vibecode-credits-importer-companion-v1.29.0-README.md)
 - [Changelog](mb-vibecode-credits-importer-CHANGELOG.md) · [Code changes](mb-vibecode-credits-importer-CODE-CHANGES.md)
 - Problems and ideas: [issues](https://github.com/proto-beep/MBvibecode/issues)

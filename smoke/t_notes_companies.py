@@ -4287,13 +4287,18 @@ def case_dedtrack3255():
 
 
 def case_recbyplace3298():
-    """Credits Importer 3.298.0 (collected item F-RECBYPLACE; rule S764; C021, S571): Discogs's "Recorded By" of an entry that is a place.
+    """Credits Importer 3.298.0, reworked in 3.299.0 (collected item F-RECBYPLACE; rule S764; C021, S571): Discogs's "Recorded By" of an
+    entry that is a place – a relationship of a label, so it is asked, not converted in silence.
     A) "Recorded By – Deep Tone Studio" and "Mixed At – Deep Tone Studio" (a place in MusicBrainz), no "Recorded At" in the release: the
-       row of "Recorded By" has the relationship "recorded at" on the recordings and says so – no "choose a relationship type".
+       row of "Recorded By" has no relationship and asks "Take “Recorded By” as “recorded at”?" (its reason behind "Why?") with "Take as
+       “recorded at”" and "Leave it out" – no "choose a relationship type". "Take as “recorded at”": the relationship "recorded at" on the
+       recordings, said at the row with "Back to “Recorded By”"; back: asked again; "Leave it out": the row on Skip.
     B) With "Recorded At – Abbey Road Studios" beside it: the studio's "Recorded By" is left out as before (S571, the engineer's studio).
     C) S764 off: no relationship (as until 3.297.0)."""
     orig = H.discogs_release
     main0 = H.MAIN
+    short0 = H.SHORT_Q
+    H.SHORT_Q = None
     companies0 = dict(H.COMPANIES)
     H.COMPANIES[1021] = ('place', H.uid('eeeeeeee', 21), 'Deep Tone Studio')
     H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
@@ -4308,7 +4313,9 @@ def case_recbyplace3298():
     H.discogs_release = rel
     ROWS = """(() => { const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Deep Tone Studio'); if (!a) return null;
       const g = [...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong') || {}).textContent.trim() === 'Deep Tone Studio');
-      return { type: a.entityType, mbid: !!a.mbid, rows: S.rows.filter(r => r.artistKey === a.key).map(r => [r.raw, r.level, (r.types || []).join('|'), (r.notes || []).join('|')]),
+      return { type: a.entityType, mbid: !!a.mbid, rows: S.rows.filter(r => r.artistKey === a.key).map(r => [r.raw, r.level, (r.types || []).join('|'), (r.notes || []).join('|'), r.recBy || '']),
+        q: g && g.querySelector('.dci-recby-ask .dci-sq-q') ? g.querySelector('.dci-recby-ask .dci-sq-q').textContent.trim() : '', why: g && g.querySelector('.dci-recby-ask .dci-why') ? g.querySelector('.dci-recby-ask .dci-why').dataset.why : '',
+        btns: g ? [...g.querySelectorAll('.dci-recby-ask button:not(.dci-why), .dci-recby-note button')].map(b => b.textContent.trim()) : [],
         text: g ? g.innerText.replace(/\\s+/g, ' ') : '', unmapped: g ? g.querySelectorAll('.dci-unmapped').length : -1 }; })()"""
     results = []
 
@@ -4333,8 +4340,19 @@ def case_recbyplace3298():
             a = pg.evaluate(ROWS)
             print('A)', a and {k: a[k] for k in ('type', 'mbid', 'rows', 'unmapped')}, errs)
             by = [r for r in (a or {}).get('rows', []) if r[0] == 'Recorded By']
-            results.append(bool(a) and a['type'] == 'place' and len(by) == 1 and by[0][1] == 'recording' and by[0][2] == 'recorded at' and 'recByPlace' in by[0][3] and a['unmapped'] == 0
-                           and 'taken as “recorded at”' in a['text'] and not errs)
+            results.append(bool(a) and a['type'] == 'place' and len(by) == 1 and by[0][1] == 'recording' and by[0][2] == '' and by[0][4] == 'ask' and a['q'] == 'Take “Recorded By” as “recorded at”?'
+                           and a['why'].startswith('“Recorded By” is a relationship of a label, “recorded at” one of a place. Deep Tone Studio is a place in MusicBrainz')
+                           and a['btns'] == ['Take as “recorded at”', 'Leave it out'] and 'choose a relationship type' not in a['text'] and not errs)
+            CL = "(act) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => (x.querySelector('.dci-gname strong') || {}).textContent.trim() === 'Deep Tone Studio'); const b = g.querySelector('[data-act=' + act + ']'); if (b) b.click(); return !!b; }"
+            steps = []
+            for act in ('recby-at', 'recby-ask', 'recby-out'):
+                pg.evaluate(CL, act)
+                H.settle(pg, 800)
+                x = pg.evaluate(ROWS)
+                steps.append([[r[1], r[2], r[4]] for r in x['rows'] if r[0] == 'Recorded By'][0] + [x['btns'], 'taken as “recorded at” for this place' in x['text']])
+            print('A2)', steps, errs)
+            results.append(steps[0] == ['recording', 'recorded at', 'at', ['Back to “Recorded By”'], True] and steps[1] == ['recording', '', 'ask', ['Take as “recorded at”', 'Leave it out'], False]
+                           and steps[2][:3] == ['skip', '', 'out'] and not errs)
             b.close()
             state['at'] = True
             b, pg, errs = page(p)
@@ -4348,11 +4366,12 @@ def case_recbyplace3298():
             y = pg.evaluate(ROWS)
             by = [r for r in (y or {}).get('rows', []) if r[0] == 'Recorded By']
             print('C)', by, y and y['unmapped'], errs)
-            results.append(len(by) == 1 and by[0][2] == '' and 'recByPlace' not in by[0][3] and not errs)
+            results.append(len(by) == 1 and by[0][2] == '' and by[0][4] == '' and not y['q'] and not errs)
             b.close()
     finally:
         H.discogs_release = orig
         H.MAIN = main0
+        H.SHORT_Q = short0
         H.COMPANIES.clear()
         H.COMPANIES.update(companies0)
         H.RULES_OFF = []

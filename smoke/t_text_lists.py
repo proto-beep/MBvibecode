@@ -3530,4 +3530,68 @@ def case_nameinst3294():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_leftout3299():
+    """Credits Importer 3.299.0 (collected item F-OBILINES; rule S765; S517, S548) and the makers added to PROPER_WORDS (F-MAKERS):
+    A) the text of an edition – "- 12\" 千草藍 herbarium blue LP", "- 6-panel trifold cover, …", "- w* obi & lyrics", "- limited edition of
+       200 (…)": all four left out on purpose (edition, package, package, edition), nothing "not recognized".
+    B) "Instagram: @wv_sorcerer_productions", "IG: @someband", "@someband_official", "w/ obi & lyrics", "obi strip": left out (web,
+       web, web, package, package).
+    C) a credit stays a credit: "X: Bass" is read (no address of a network), "Lyrics by Ann Red" too.
+    D) makers: "Anna Beispiel guitar, Nord Stage piano" and "Ben Muster bass, Epiphone Casino guitar" – the second part is an instrument
+       of the person, no person "Nord Stage" / "Epiphone Casino".
+    E) S765 off: the lines of A are not recognized again ("- 12\" 千草藍 herbarium blue LP", "- w* obi & lyrics")."""
+    main0 = H.MAIN
+    attrs0 = dict(H.ATTRS)
+    linked0 = H.LINKED.get('link_attribute_type')
+    for i, n in enumerate(['piano', 'guitar', 'bass', 'drums (drum set)']):
+        H.attr(9370 + i, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.MAIN = H.MAIN.replace('  function sourceContext() {', '  window.__dci = { get SOURCES() { return SOURCES; }, ctx: () => sourceContext() };\n  function sourceContext() {', 1)
+    READ = """(text) => { const r = window.__dci.SOURCES.text.toRelease({ text }, window.__dci.ctx());
+      return { c: (r.credits || []).map(c => [c.who.name, c.role]), un: (r.unrecognized || []).map(String), ig: (r.ignored || []).map(x => [String(x.line || x.text || x), x.why || '']) }; }"""
+    T = {
+        'a': '- 12" 千草藍 herbarium blue LP\n- 6-panel trifold cover, printed on 350 gsm heavy stock\n- w* obi & lyrics\n- limited edition of 200 (from WV Sorcerer)',
+        'b': 'Instagram: @wv_sorcerer_productions\nIG: @someband\n@someband_official\nw/ obi & lyrics\nobi strip',
+        'c': 'X: Bass\nLyrics by Ann Red',
+        'd': 'Anna Beispiel guitar, Nord Stage piano\nBen Muster bass, Epiphone Casino guitar',
+    }
+    results = []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            r = {k: pg.evaluate(READ, v) for k, v in T.items()}
+            for k in T:
+                print(k + ')', r[k])
+            why = lambda k: [w for _l, w in r[k]['ig']]
+            results.append(not r['a']['un'] and not r['a']['c'] and sorted(why('a')) == ['edition', 'edition', 'package', 'package'])
+            results.append(not r['b']['un'] and not r['b']['c'] and sorted(why('b')) == ['package', 'package', 'web', 'web', 'web'])
+            results.append(['X', 'Bass'] in r['c']['c'] and any(c[0] == 'Ann Red' for c in r['c']['c']) and not r['c']['ig'])
+            results.append(sorted(n for n, _r in r['d']['c']) == ['Anna Beispiel', 'Anna Beispiel', 'Ben Muster', 'Ben Muster'] and ['Anna Beispiel', 'Nord Stage piano'] in r['d']['c'] and ['Ben Muster', 'Epiphone Casino guitar'] in r['d']['c'])
+            b.close()
+            b, pg, errs = page(p, off=['S765'])
+            e = pg.evaluate(READ, T['a'])
+            print('E)', e, errs)
+            results.append(sorted(e['un']) == ['- 12" 千草藍 herbarium blue LP', '- w* obi & lyrics'] and not errs)
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = linked0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
