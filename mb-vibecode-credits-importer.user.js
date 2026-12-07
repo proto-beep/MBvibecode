@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.305.0
+// @version      3.306.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.305.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.305.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.306.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.306.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.305.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.306.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -596,6 +596,8 @@
       "ignored.why.separator": "a separator between parts of the credits",
       "ignored.why.songList": "a list of songs – offered as the works of the track in the works matrix",
       "ignored.why.setPart": "part of a set that is no work (intro, jam, interlude)",
+      "ignored.why.origin": "where the name comes from (no person) – the place of the relationships only with knowledge of its own",
+      "ignored.why.recDate": "the date of the recordings – in the date pool",
       "ignored.why.crew": "technical crew (no relationship)",
       "ignored.why.akaLine": "says who the artist is (“… aka …”) – read for the names",
       "ignored.why.cover": "the original performers of a cover – no credit of this release (“cover” on the link of its work)",
@@ -7109,6 +7111,9 @@
     { id: 'S787', where: 'TEXT.parse (akaNames)', note: 'Texts (3.305.0; collected item F-FIRSTOFLINEUP; S709, S308, S786): a first name alone – "Mix by Dave", "Cover design by Dave", "Composed, recorded, mixed and produced … by Dave" – that is the first name of exactly one person of the same text (its lineup, or a pair of S786), or the first word of an artist of the release ("Sula"): that person (Dave Schmidt aka Sula Bassana: the artist Sula Bassana), credited as written ("Dave"); until 3.304.0 an entry "Dave" of its own' },
     { id: 'S788', where: 'TEXT.parse (tidyLines), R068, R141 – R143, VIDEO_CREDITS', note: 'Texts (3.305.0; collected items F-BANDHEAD, F-VISUALS, F-LIVEHEAD2, F-ROLESDATEBY, F-SHOPHEADS, F-COVERFOTO, F-PALIVEMIX, F-AUDIOMASTERING): "Band:" a heading; "Technical crew of the Planetarium and visuals by Sven Giersch and Tobias Wiethoff" – miscellaneous support credited "visuals" (VJ words), the technical crew left out; "Sula Bassana with his band live at the Planetarium Bochum, 2nd of April 2026." – recorded at the Planetarium Bochum on that day; "Composed, recorded, mixed and produced in 2025 & 2026 by Dave" – the roles by Dave (the years the date finder\'s); "WATCH THE VIDEO for … here:", "More Sula LPs/CDs:" – the shop\'s; "Coverfoto by …" – the cover photo (R068); "PA", "livemix" – the sound engineer, "multitrack recording" – the recording engineer, each credited as written (R141, R142); "Audiomastering" – mastering (R143)' },
     { id: 'S789', where: 'TEXT.parse (setLists; SET_HEAD, SET_SKIP), songParts, BANDCAMP.toRelease, loadRelease (S.srcSetSongs)', note: 'Works (3.305.0; collected item F-SETWORKS; S118): "Set 1:" / "Set 2:" and the songs below them ("Empty Bag (ca. 14 min.)") – the works of the track whose title ends with "set 1" (else the n-th track, as many sets as tracks), offered in the works matrix as for a release of one track ("Split into n works (songs)", no medley); "(ca. 14 min.)" taken off; an intro, a jam, an interlude no work (left out with that reason). Until 3.304.0 every line not recognized' },
+    { id: 'S790', where: 'TEXT.parse (tidyLines; freeTextMarks: promoUrlLine)', note: 'Texts (3.306.0; collected items F-NAMESLASHAREA, F-RECYEAR, F-SHOPLINES2, F-WEBREASON, F-LABELINFO; S485, S520): "Music composed, produced & mastered by Dask / UK, Tyldesley, Greater Manchester." – after the slash where the name comes from: no persons, left out (the place of the relationships only with knowledge of its own); "The album was recorded in 2026." – the date of the recordings (the date finder\'s), left out; "Digital special price until December 8th" – advertising; "CD Edition: Kunaki.com/…", "Dask Bandcamp page: …", "Website: …" – web addresses (until 3.305.0 "promo" or not recognized); "Out on LP by SULATRON RECORDS for the EU and FERAL CHILD RECORDS for the UK." – about the labels (they are on the release, no relationships). Off: as until 3.305.0' },
+    { id: 'S791', where: 'ocrText, ocrImport, TEXT.toRelease (noteSource)', note: 'Text from cover art (3.306.0; collected item F-OCRSRCLINK): the edit note\'s source of credits read from the Cover Art Archive\'s images names where each image can be looked at – "Cover Art Archive images (Back), read with text recognition (https://coverartarchive.org/release/…/….jpg)"; the images of Discogs and Bandcamp were named with their pages already. The head of the dashboard names the source without the addresses' },
+    { id: 'S792', where: 'TEXT.parse (tidyLines: proseInstruments; PI_BRANDS, PI_KIND)', note: 'Texts (3.306.0; collected item F-PROSEINSTS; S146, S155, S170, S787): the instruments a text names in its prose for the release\'s artist (by name or its first word: "Sula only played a bunch of Casio keyboards") – "Casios used: MT 400V (from 1984), SK 1 …" keyboards credited "Casio MT-400V" …, "a Roland Vocoder VP 330" vocoder "Roland VP-330", "a Roland 19" Flanger SBF 325" effects "Roland SBF-325 flanger", "a Yamaha VSS 200 sampling keyboard" sampler "Yamaha VSS-200", "Plus tons of echo, phasing, tremolo and fuzz pedals." effects "echo pedals" … – the models of one instrument one relationship with their credits joined (S155), many instruments grouped by their family as always. Until 3.305.0 not recognized or left out as prose' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -13084,7 +13089,8 @@
           if (gone.has(i)) continue;
           const t = L[i].trim();
           if (!t) continue;
-          if ((promoBuy(t) && PROMO_URL.test(t)) || promoUrlLine(t, ((...a) => isRole(P, ...a))) === 'label') drop(i, 'promo');
+          // ([F-WEBREASON] 3.306.0, S790) "Dask Bandcamp page: …", "Website: …" – a web address of someone, not advertising
+          if ((promoBuy(t) && PROMO_URL.test(t)) || promoUrlLine(t, ((...a) => isRole(P, ...a))) === 'label') drop(i, ruleOn('S790') && !promoBuy(t) && /^[^:：]*\b(?:bandcamp|website|homepage|web\s*site|web|site|page|soundcloud|instagram|facebook|youtube|twitter|blog)\b[^:：]*[:：]/i.test(t) ? 'web' : 'promo');
           else if (PROMO_BRACKET.test(t)) {
             const j = nextFull(i);
             drop(i, j < L.length && urlLine(j) ? 'promo' : 'heading');
@@ -14745,6 +14751,57 @@
       return out;
     }
 
+    /**
+     * [F-PROSEINSTS] (3.306.0, S792; S146, S155, S170) The instruments a text names in its prose for the release's artist – "Casios used: MT 400V
+     * (from 1984), SK 1 (from 1985) …" (below "Sula only played a bunch of Casio keyboards"), "with a bit of help by a Roland Vocoder VP 330 and a
+     * Roland 19" Flanger SBF 325", "a Yamaha VSS 200 sampling keyboard", "Plus tons of echo, phasing, tremolo and fuzz pedals." – credit lines of
+     * their own: the kind the instrument ("Keyboards [Casio MT-400V]", "Vocoder [Roland VP-330]", "Effects [Roland SBF-325 flanger]", "Sampler
+     * [Yamaha VSS-200]", "Effects [echo, phasing, tremolo and fuzz pedals]"), the maker and model its credit; the models of one instrument are one
+     * relationship with their credits joined (S155), many instruments grouped by their family as always. Only where the prose names who plays
+     * (the release's artist, by name or by its first word) – or the release has one artist and the text a line of models.
+     */
+    const PI_BRANDS = 'Casio|Roland|Yamaha|Korg|Moog|Akai|Boss|Ensoniq|Oberheim|Sequential|Arp|ARP|EMS|Elka|Farfisa|Hammond|Wurlitzer|Fender|Rhodes|Kawai|Kurzweil|Novation|Nord|Teenage Engineering|Electro-Harmonix|Mellotron|Crumar|Siel|Hohner|Bontempi';
+    const PI_KIND = { vocoder: 'Vocoder', flanger: 'Effects', phaser: 'Effects', delay: 'Effects', echo: 'Effects', 'sampling keyboard': 'Sampler', sampler: 'Sampler', synthesizer: 'Synthesizer', synth: 'Synthesizer',
+      keyboard: 'Keyboards', keyboards: 'Keyboards', organ: 'Organ', 'drum machine': 'Drum Machine', 'rhythm machine': 'Drum Machine', piano: 'Piano' };
+    const piModel = (x) => clean(x).replace(/^([A-Z]{1,4})\s+(\d{1,4}[A-Z]{0,2})$/, '$1-$2');
+    function proseInstruments(P, lines, keep) {
+      const text = String(P.text || '');
+      const arts = (P.artistNames || []).filter(Boolean);
+      const who = arts.find((a) => new RegExp(`(?<![\\p{L}])(?:${escRe(a)}|${escRe(a.split(/\s+/)[0])})\\s+(?:only\\s+|also\\s+|then\\s+)?(?:played|plays|used|uses)\\b`, 'u').test(text)) || (uniq(arts.map(norm)).length === 1 ? arts[0] : '');
+      if (!who) return lines;
+      const add = [];
+      let out = lines.flatMap((l) => {
+        const t = String(l).trim();
+        // "Casios used: MT 400V (from 1984), SK 1 (from 1985) … and MT 70 (from 1982)."
+        const m = t.match(new RegExp(`^(${PI_BRANDS})s?\\s+used\\s*:\\s*(.+?)\\.?$`, 'u'));
+        if (!m) return [l];
+        const kindW = (text.match(new RegExp(`\\b${escRe(m[1])}\\s+(keyboards?|synthesizers?|synths?|organs?|drum machines?|pianos?)\\b`, 'i')) || [])[1] || 'keyboards';
+        const kind = PI_KIND[kindW.toLowerCase().replace(/s$/, '')] || PI_KIND[kindW.toLowerCase()] || 'Keyboards';
+        const models = m[2].split(/\s*,\s*|\s+and\s+/).map((x) => piModel(x.replace(/\s*\([^)]*\)\s*$/, ''))).filter((x) => /\d/.test(x) && x.length <= 12);
+        if (!models.length) return [l];
+        return models.map((x) => keep(`${kind} [${m[1]} ${x}] – ${who}`, P.rawOf.get(l) || l));
+      });
+      // in the prose: "a Roland Vocoder VP 330", "a Roland 19" Flanger SBF 325", "a Yamaha VSS 200 sampling keyboard"
+      for (const sent of text.split(/(?<=[.!?])\s+|\n/)) {
+        if (!/\b(?:played|plays|playing|used|uses|using|help)\b/i.test(sent) && !/^\s*(?:and|plus)\b/i.test(sent)) continue;
+        const re = new RegExp(`\\b(${PI_BRANDS})\\s+(?:\\d{1,2}["”]\\s+)?(?:(vocoder|flanger|phaser|delay|sampler|synthesizer|synth|organ|drum machine|rhythm machine)\\s+)?([A-Z]{1,4}[ -]?\\d{1,4}[A-Z]{0,2})(?:\\s+(sampling keyboard|sampler|synthesizer|synth|vocoder|flanger|organ|keyboard))?`, 'giu');
+        for (const m of sent.matchAll(re)) {
+          const w = (m[2] || m[4] || '').toLowerCase();
+          const kind = PI_KIND[w];
+          if (!kind) continue;
+          add.push(`${kind} [${m[1]} ${piModel(m[3])}${kind === 'Effects' ? ` ${w}` : ''}] – ${who}`);
+        }
+        // "Plus tons of echo, phasing, tremolo and fuzz pedals."
+        const fx = sent.match(/^\s*(?:plus|and|also)\s+(?:tons|lots|loads|a\s+bunch|plenty|a\s+lot)\s+of\s+(.+?\bpedals?)\.?\s*$/i);
+        // (one line each – "echo pedals", "phasing pedals" …: a list in the brackets is no credit the reader takes)
+        if (fx && (add.length || out.some((l) => / – /.test(String(l)) && String(l).endsWith(who)))) {
+          const noun = (fx[1].match(/\bpedals?$/i) || ['pedals'])[0];
+          fx[1].replace(/\s+pedals?$/i, '').split(/\s*,\s*|\s+and\s+|\s*&\s*/).map(clean).filter(Boolean).forEach((x) => add.push(`Effects [${x} ${noun}] – ${who}`));
+        }
+      }
+      if (add.length) out = [...out, '', ...uniq(add)];
+      return out;
+    }
     function tidyLines(P, lines0) {
       P.shaped = new Set();
       const keep = (t, raw0) => {
@@ -15393,6 +15450,54 @@
               && m[1].split(/\s*,\s*|\s+and\s+/).every((w) => VERBS.test(w.trim()))) {
               changed = true;
               return [`${m[1]} by ${m[2]}.`];
+            }
+            return [t0];
+          });
+          if (!changed) return [l];
+          return res.length ? [keep(res.join(' '), raw)] : [''];
+        });
+      }
+      // [F-PROSEINSTS] (3.306.0, S792) the instruments a text names in its prose, with their makers and models
+      if (ruleOn('S792')) out = proseInstruments(P, out, keep);
+      // [F-NAMESLASHAREA] [F-RECYEAR] [F-SHOPLINES2] [F-WEBREASON] [F-LABELINFO] (3.306.0, S790) lines of a release's page written their own way (Dask
+      // "Glass Heights", Sula Bassana "Casio Royale"): "… by Dask / UK, Tyldesley, Greater Manchester." – where the name comes from, no persons
+      // (left out); "The album was recorded in 2026." – the date of the recordings (the date finder's); "Digital special price until December 8th",
+      // "CD Edition: Kunaki.com/…" – the shop's; "Dask Bandcamp page: …", "Website: …" – web addresses; "Out on LP by SULATRON RECORDS for the EU
+      // and FERAL CHILD RECORDS for the UK." – about the labels (on the release, no relationships)
+      if (ruleOn('S790')) {
+        const areaPart = (x) => { const t = clean(x); return !!t && (!!regionOf(t) || COUNTRY_NAMES.test(t) || /^(?:UK|U\.K\.|USA|U\.S\.A\.|US|EU)$/.test(t)); };
+        out = out.flatMap((l) => {
+          const raw = P.rawOf.get(l) || l;
+          const pieces = String(l).split(/(?<=[.!?])\s+(?=\p{Lu})/u);
+          let changed = false;
+          const res = pieces.flatMap((t0) => {
+            const t = t0.trim();
+            let m;
+            if ((m = t.match(/^(.*\bby\s+\p{Lu}[^/]*?)\s+\/\s+([^/]+?)\.?$/u)) && m[2].split(/\s*,\s*/).some(areaPart) && m[2].split(/\s*,\s*/).every((x) => /^\p{Lu}/u.test(x.trim()))) {
+              P.ignored.push({ text: `/ ${m[2].trim()}`, why: 'origin' });
+              changed = true;
+              return [`${m[1]}.`];
+            }
+            if (/^(?:the\s+(?:album|record|music|ep|lp)\s+was\s+)?recorded\s+in\s+(?:(?:early|late|mid|the\s+(?:spring|summer|autumn|fall|winter)\s+of)\s+)?(?:19|20)\d{2}\.?$/i.test(t)) {
+              P.ignored.push({ text: t, why: 'recDate' });
+              changed = true;
+              return [];
+            }
+            if (/\b(?:special\s+price|price\s+until|sale\s+until|discount\s+until|pre-?order\s+price)\b/i.test(t) && !/\bby\s+\p{Lu}/u.test(t)) {
+              P.ignored.push({ text: t, why: 'sale' });
+              changed = true;
+              return [];
+            }
+            if (/^(?:all\s+)?(?:CD|LP|vinyl|cassette|tape|digital)\s+editions?\s*:\s*\S+\.[a-z]{2,}\/?\S*$/i.test(t)
+              || /^(?:\p{L}[\p{L}'’ -]{0,40}\s)?(?:bandcamp|website|homepage|web\s*site|soundcloud|instagram|facebook|youtube|twitter)(?:\s+page)?\s*:\s*(?:https?:\/\/)?\S+\.[a-z]{2,}\S*$/iu.test(t)) {
+              P.ignored.push({ text: t, why: 'web' });
+              changed = true;
+              return [];
+            }
+            if (/^(?:(?:out|released|available)\s+(?:now\s+)?on\s+(?:LP|CD|vinyl|cassette|tape|double\s+LP|2LP)|(?:LP|CD|vinyl)\s+out)\s+(?:by|via|on|through)\s+\p{Lu}.*$/iu.test(t)) {
+              P.ignored.push({ text: t, why: 'labelInfo' });
+              changed = true;
+              return [];
             }
             return [t0];
           });
@@ -20817,7 +20922,8 @@
         id: ctx.sig(text),
         url: /^https?:\/\//i.test(origin) ? origin : '',
         title: origin,
-        noteSource: origin || 'credits text pasted into the dashboard',
+        // ([F-OCRSRCLINK] 3.306.0, S791) the images read with their addresses: "… read with text recognition (https://coverartarchive.org/…)"
+        noteSource: origin ? ((input && input.links) || []).length ? `${origin} (${input.links.join(', ')})` : origin : 'credits text pasted into the dashboard',
         country: '',
         notes: text,
         tags: [],
@@ -32485,7 +32591,9 @@
       }),
       ...[...pdfs].map(([key, pages]) => `PDF ${key} (p. ${uniq(pages).join(', ')})`)].filter(Boolean);
     const origin = `${parts.join('; ')}, read with text recognition`;
-    return { text, origin, issue };
+    // [F-OCRSRCLINK] (3.306.0, S791) where each image of the Cover Art Archive read can be looked at (archive.org): its address, for the edit note
+    const links = ruleOn('S791') ? uniq(done.filter((r) => ocrIsCaa(r.img) && r.img.orig).map((r) => r.img.orig)) : [];
+    return { text, origin, issue, links };
   }
 
   // [130c] (3.34.22) the crop of a line at most this large (px)
@@ -32541,7 +32649,7 @@
   }
 
   async function ocrImport(supp) {
-    const { text, origin, issue } = ocrText();
+    const { text, origin, issue, links } = ocrText();
     if (!text.trim()) {
       showMessage('error', 'msg.textEmpty');
       return;
@@ -32581,13 +32689,13 @@
     }
     // [3.34.8] opened with "… from cover art" (nothing imported yet): the release is loaded now, with this text as its source
     if (!S.initialized) {
-      S.startText = { text, origin };
+      S.startText = { text, origin, links };
       initOnce();
       return;
     }
-    if (supp) loadSupplement(TEXT, textSig(text), { text, origin, ocr: true, ocrLines: ocrLineOrigins(text), ...(issue ? { issue } : {}) });
+    if (supp) loadSupplement(TEXT, textSig(text), { text, origin, links, ocr: true, ocrLines: ocrLineOrigins(text), ...(issue ? { issue } : {}) });
     else {
-      S.textInput = { text, origin, ocr: true }; // ([Z-SRCTRUST] 3.148.0) trusted as text read from images
+      S.textInput = { text, origin, links, ocr: true }; // ([Z-SRCTRUST] 3.148.0) trusted as text read from images
       // ([Z-OCRSUPP] 3.115.0) asked above already: not a second time
       loadRelease(textSig(text), { source: TEXT, confirmed: true });
     }
@@ -34941,9 +35049,9 @@
     // [3.34.8] started with "… from cover art": the text read from the images is the source (Discogs or Bandcamp only through
     // "＋ Supplement")
     if (S.startText) {
-      const { text, origin } = S.startText;
+      const { text, origin, links } = S.startText;
       S.startText = null;
-      S.textInput = { text, origin, ocr: true }; // ([Z-SRCTRUST] 3.148.0, review) trusted as text read from images
+      S.textInput = { text, origin, links, ocr: true }; // ([Z-SRCTRUST] 3.148.0, review) trusted as text read from images
       srcTabFor(null);
       await loadRelease(textSig(text), { source: TEXT });
       return;

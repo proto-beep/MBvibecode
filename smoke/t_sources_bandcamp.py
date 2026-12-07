@@ -4370,4 +4370,70 @@ def case_sula3305():
         H.ARTISTS.update(artists0)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+
+def case_glass3306():
+    """Credits Importer 3.306.0 (collected items F-NAMESLASHAREA, F-RECYEAR, F-SHOPLINES2, F-WEBREASON, F-LABELINFO; rule S790): the
+    Bandcamp album "Glass Heights" of Dask on the label page of Cyclical Dreams, its texts as the page had them on 2026-12-07 (read as its credits).
+    A) "Music composed, produced & mastered by Dask / UK, Tyldesley, Greater Manchester." – Dask composer, producer, mastering; no entries "UK",
+       "Tyldesley", "Greater Manchester" ("/ UK, …" left out as where the name comes from); "Artwork: Cyclical Dreams" – artwork (the label
+       when MusicBrainz knows its Bandcamp page: S159 of 3.100.0); "The album was recorded in 2026." left out as the date of the recordings, 2026 in the date pool;
+       "Digital special price …" advertising; "CD Edition: …", "Dask Bandcamp page: …", "Website: …" web addresses; nothing not recognized.
+    B) "Out on LP by SULATRON RECORDS for the EU and FERAL CHILD RECORDS for the UK." (Casio Royale) – about the labels, no credit.
+    C) S790 off: as until 3.305.0."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'glass3306.json'), encoding='utf-8'))
+    ROWS = "window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), !!(window.__S.artists.get(r.artistKey) || {}).company, r.entityType])"
+    ACT = lambda pg: {'rows': pg.evaluate(ROWS), 'pool': pg.evaluate("window.__S.datePool.map(x => [x.begin.year, x.begin.month, x.begin.day].filter(Boolean).join('-'))")}  # noqa: E731
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://cyclicaldreams.bandcamp.com/album/glass-heights', d['about'] + '\n' + d['credits'], '', band='Dask', page='Cyclical Dreams', act=ACT)
+        rows = a['act']['rows']
+        print('A)', rows, a['act']['pool'], a['unrec'], [x for x in a['ign'] if x[1] in ('origin', 'recDate', 'sale', 'web')])
+        results.append(sorted(r[1] for r in rows if r[0] == 'Dask') == ['composer/writer', 'mastering', 'producer'] and not any(r[0] in ('UK', 'Tyldesley', 'Greater Manchester') for r in rows)
+                       and [r[1].split('/')[0] for r in rows if r[0] == 'Cyclical Dreams'] == ['artwork'] and '2026' in a['act']['pool']
+                       and any(x[1] == 'origin' for x in a['ign']) and any(x[1] == 'recDate' for x in a['ign']) and sum(1 for x in a['ign'] if x[1] == 'web') >= 3
+                       and any(x[1] == 'sale' for x in a['ign']) and not a['unrec'] and not a['errs'])
+        b = bc3222(p, 'https://sulabassana.bandcamp.com/album/casio-royale', 'Out on LP by SULATRON RECORDS for the EU and FERAL CHILD RECORDS for the UK.\nCover design by Dave Test', '',
+                   band='Sula Bassana', page='Sula Bassana')
+        print('B)', b['rows'], b['unrec'], [x for x in b['ign'] if x[1] == 'labelInfo'])
+        results.append(len([x for x in b['ign'] if x[1] == 'labelInfo']) == 1 and not b['unrec'] and not any('SULATRON' in str(r[0]).upper() for r in b['rows']) and not b['errs'])
+        c = bc3222(p, 'https://cyclicaldreams.bandcamp.com/album/glass-heights', d['about'] + '\n' + d['credits'], '', band='Dask', page='Cyclical Dreams', act=ACT, off=['S790'])
+        print('C)', sorted({r[0] for r in c['act']['rows']}), c['unrec'])
+        results.append(any(r[0] == 'Tyldesley' for r in c['act']['rows']) and any(r[0] == 'Cyclical Dreams' and not r[2] for r in c['act']['rows']) and not c['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_casio3306():
+    """Credits Importer 3.306.0 (collected item F-PROSEINSTS; rule S792): the Bandcamp album "Casio Royale" of Sula Bassana (the release's artist; its
+    text as the page had it, the shop's e-mail address replaced).
+    A) "Sula only played a bunch of Casio keyboards …", "Casios used: MT 400V (from 1984), SK 1 …": Sula Bassana keyboard credited "Casio MT-400V",
+       "Casio SK-1", "Casio SK-60", "Casio CT-403", "Casio MT-70"; vocoder "Roland VP-330"; sampler "Yamaha VSS-200"; effects "Roland SBF-325 flanger",
+       "echo pedals", "phasing pedals", "tremolo pedals", "fuzz pedals"; nothing not recognized.
+    B) S792 off: "Casios used: …" not recognized, no keyboard."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sula3305.json'), encoding='utf-8'))
+    ac0, artists0, attrs0 = list(H.RELEASE_AC), dict(H.ARTISTS), list(BC3222_ATTRS)
+    H.ARTISTS[3850] = (H.uid('dddddddd', 3850), 'Sula Bassana')
+    H.RELEASE_AC[:] = [(H.ARTISTS[3850][0], 'Sula Bassana', 'Sula Bassana', '')]
+    BC3222_ATTRS.extend(x for x in ['keyboard', 'vocoder', 'sampler', 'effects'] if x not in BC3222_ATTRS)
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://sulabassana.bandcamp.com/album/casio-royale', d['casio']['about'], '', band='Sula Bassana', page='Sula Bassana')
+            inst = sorted((r[2], r[5], r[6]) for r in _rows(a, 'Sula Bassana') if r[2] == 'instrument')
+            print('A)', inst, a['unrec'])
+            want = [('instrument', 'effects', 'Roland SBF-325 flanger'), ('instrument', 'effects', 'echo pedals'), ('instrument', 'effects', 'fuzz pedals'), ('instrument', 'effects', 'phasing pedals'),
+                    ('instrument', 'effects', 'tremolo pedals'), ('instrument', 'keyboard', 'Casio CT-403'), ('instrument', 'keyboard', 'Casio MT-400V'), ('instrument', 'keyboard', 'Casio MT-70'),
+                    ('instrument', 'keyboard', 'Casio SK-1'), ('instrument', 'keyboard', 'Casio SK-60'), ('instrument', 'sampler', 'Yamaha VSS-200'), ('instrument', 'vocoder', 'Roland VP-330')]
+            results.append(sorted((t, pr.lower(), c) for t, pr, c in inst) == sorted(want) and not a['unrec'] and not a['errs'])
+            b = bc3222(p, 'https://sulabassana.bandcamp.com/album/casio-royale', d['casio']['about'], '', band='Sula Bassana', page='Sula Bassana', off=['S792'])
+            print('B)', [r for r in _rows(b, 'Sula Bassana') if r[2] == 'instrument'], b['unrec'])
+            results.append(not any(r[2] == 'instrument' for r in _rows(b, 'Sula Bassana')) and any(u.startswith('Casios used') for u in b['unrec']) and not b['errs'])
+    finally:
+        H.RELEASE_AC[:] = ac0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        BC3222_ATTRS[:] = attrs0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 run_cases(globals())

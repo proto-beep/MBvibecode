@@ -2582,4 +2582,53 @@ def case_winask3273():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_ocrlink3306():
+    """Credits Importer 3.306.0 (collected item F-OCRSRCLINK; rule S791): the source of an import read from the Cover Art Archive's images names
+    where each image can be looked at. Back, Booklet and Tray read and imported as in ocrrun.
+    A) The edit note's source: "Cover Art Archive images (Back, Booklet, Tray), read with text recognition (https://coverartarchive.org/release/
+       …/12.jpg, …/13.jpg, …/14.jpg)" – the addresses of the three images read; the head of the dashboard names the source without them.
+    B) S791 off: without the addresses, as until 3.305.0."""
+    results = []
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        H.COVER_ART = list(ART)
+        ctx = H.new_context(b)
+        beta_on(ctx)
+        ctx.add_init_script('window.__ocrTexts = %s;' % json.dumps(TEXTS))
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.src_menu(pg, 'ocr-open')
+        pg.wait_for_selector('#dci-ocr .dci-ocr-card', timeout=10000)
+        pg.uncheck('#dci-ocr [data-ocr-framefirst]')
+        pg.click('#dci-ocr [data-ocr=run]')
+        pg.wait_for_selector('#dci-ocr [data-ocr-text]', timeout=20000)
+        pg.click('#dci-ocr [data-ocr=import]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
+        H.settle(pg, 800)
+        out = pg.evaluate("[window.__S.release.noteSource, document.querySelector('[data-el=source]').innerText.replace(/\\s+/g, ' ').trim()]")
+        b.close()
+        return out, errs
+    try:
+        with sync_playwright() as p:
+            (note, head), errs = run(p)
+            print('A)', note, '|', head[:160], errs)
+            m = re.match(r'^Cover Art Archive images \(Back, Booklet, Tray\), read with text recognition \((.+)\)$', note)
+            links = m.group(1).split(', ') if m else []
+            results.append(len(links) == 3 and all(re.match(r'^https://coverartarchive\.org/release/[0-9a-f-]+/1[234]\.\w+$', u) for u in links) and 'https://' not in head and not errs)
+            (note2, _h), errs2 = run(p, off=['S791'])
+            print('B)', note2, errs2)
+            results.append(note2 == 'Cover Art Archive images (Back, Booklet, Tray), read with text recognition' and not errs2)
+    finally:
+        H.MAIN = main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 run_cases(globals())
