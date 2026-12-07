@@ -1034,7 +1034,7 @@ def case_cloudpondbc():
     """Credits Importer 3.40.4 (collected item Z-LU): Robert Rich's "Cloud Pond Sky River" from his own Bandcamp page (its credits
     as on the page): two entries "Robert Rich" with the same link – the person (RR, "With …") and "©2026 Robert Rich" (Copyright (c),
     as an artist): both found through the link (until 3.40.3 the second took the place of the first, which stayed "Looking up MB
-    artist …"); no entry left waiting.
+    artist …"); no entry left waiting. (3.302.0, S777: "©2026 Robert Rich" names the release's artist – one entry, the © its credit.)
     B) (3.40.5, collected item Z-RG) "Pacific coast" (T059): the area Pacific Coast, MusicBrainz's area United States its first
        suggestion ("the area the region “Pacific Coast” lies in (T059) …"), not set by itself; chosen: the row credited "Pacific Coast"
        (as in the list). (3.40.8, review) The explanation is the tooltip of the suggestion, not its disambiguation (chosen: no
@@ -1084,7 +1084,8 @@ def case_cloudpondbc():
         rr = [x for x in e if x[0] == 'Robert Rich']
         logs = [x for x in pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))") if x.startswith('Robert Rich: found via Bandcamp link')]
         print('A) Einträge:', e, '\n   Protokoll:', logs)
-        results.append(len(rr) == 2 and all(x[1] == 'linked' for x in rr) and not [x for x in e if x[1] == 'pending'] and len(logs) == 2)
+        # ((3.302.0, S777) "©2026 Robert Rich" names the artist of the release: a credit of the one entry Robert Rich, no second entry)
+        results.append(len(rr) == 1 and all(x[1] == 'linked' for x in rr) and not [x for x in e if x[1] == 'pending'] and len(logs) == 1)
         sec = "section.dci-group:has(.dci-gname strong:text-is('Pacific Coast'))"
         G = "[...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === 'Pacific Coast')"
         sugg = pg.evaluate(f"[...({G}).querySelectorAll('.dci-suggbtn[data-act=name-use]')].map(b => [b.dataset.mbid, b.closest('.dci-suggitem').textContent.replace(/\\s+/g, ' ').trim(), b.title])")
@@ -4173,5 +4174,82 @@ def case_megiapa3279():
         H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+
+def case_edition3302():
+    """Credits Importer 3.302.0 (collected item F-DUPQUESTIONS; rule S775; S652): "Is this release that edition?" asks about the release – once.
+    The Bandcamp album "Sun" with "Second edition pressing artwork by Meg Adamson" and "Second edition pressing design by Ann Test".
+    A) As a 12" vinyl: asked at Meg Adamson; Ann Test says "The question about this edition is asked at “Meg Adamson” – its answer counts here
+       too."; the list of questions counts it once.
+    B) "Yes" at Meg Adamson: both rows answered "yes" (on the release, without the credit "second edition pressing").
+    C) S775 off: asked at both entries, as until 3.301.0."""
+    import json as _json
+    sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sun3250.json'), encoding='utf-8'))
+    for k, n in enumerate(['sitar', 'whistle', 'organ']):
+        H.attr(9650 + k, n, 14, 14)
+    credits = sun['credits'].replace('Second edition pressing artwork by Meg Adamson', 'Second edition pressing artwork by Meg Adamson\nSecond edition pressing design by Ann Test')
+    NOTE = "[...document.querySelectorAll('[data-el=edition], [data-el=edition-elsewhere]')].map(x => [x.dataset.el, (window.__S.artists.get((window.__S.rows.find(r => String(r.id) === x.dataset.row) || {}).artistKey) || {}).name, x.textContent.replace(/\\s+/g, ' ').trim()])"
+    ED = "window.__S.rows.filter(r => r.edAsk).map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.level, r.roleCredit || '', r.edAnswer || ''])"
+    YELL = "(window.__S.yellList || []).filter(x => x.kind === 'edition').map(x => x.cls)"
+
+    def act(pg):
+        out = {'note': pg.evaluate(NOTE), 'ed': pg.evaluate(ED), 'yell': pg.evaluate(YELL)}
+        pg.locator('[data-el=edition] [data-act=edition-yes]').first.click()
+        H.wait_still(pg, "document.body.innerHTML", 10, 200)
+        out['yes'] = pg.evaluate(ED)
+        return out
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, sun['url'], credits, sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime', act=act)
+        x = a['act']
+        print('A)', x['note'], x['ed'], x['yell'])
+        results.append([n[:2] for n in x['note']] == [['edition', 'Meg Adamson'], ['edition-elsewhere', 'Ann Test']]
+                       and x['note'][1][2] == 'The question about this edition is asked at “Meg Adamson” – its answer counts here too.'
+                       and x['ed'] == [['Meg Adamson', 'skip', 'second edition pressing', ''], ['Ann Test', 'skip', 'second edition pressing', '']] and x['yell'] == ['can'] and not a['errs'])
+        print('B)', x['yes'])
+        results.append([r[0] for r in x['yes']] == ['Meg Adamson', 'Ann Test'] and all(r[1] == 'release' and r[2] == '' and r[3] == 'yes' for r in x['yes']))
+        c = bc3222(p, sun['url'], credits, sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime',
+                   act=lambda pg: [pg.evaluate(NOTE), pg.evaluate(YELL)], off=['S775'])
+        print('C)', c['act'])
+        results.append([n[:2] for n in c['act'][0]] == [['edition', 'Meg Adamson'], ['edition', 'Ann Test']] and c['act'][1] == ['can', 'can'] and not c['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_placevoice3302():
+    """Credits Importer 3.302.0 (collected item F-PLACEVOCALS; rule S776; S446, S711): a voice before "recorded at" is the voice of the place's
+    relationship. Bandcamp credits "Vocals recorded at MoodSun Music Studio", "Lead vocals recorded at Studio Eins", "Backing vocals recorded at
+    Studio Zwei", "Guitar recorded at Studio Drei".
+    A) MoodSun Music Studio recorded at with lead vocals, asked "“Vocals recorded at MoodSun Music Studio”: which vocals – lead vocals proposed?"
+       (lead vocals filled); Studio Eins lead vocals, Studio Zwei background vocals – not asked; Studio Drei the instrument guitar (S711) as
+       before; nothing not recognized, no instrument "vocals".
+    B) "choir vocals" at MoodSun Music Studio: taken, the question gone.
+    C) S776 off: no voice on the places – "vocals" the instrument of MoodSun Music Studio, as until 3.301.0."""
+    CR = ('Vocals recorded at MoodSun Music Studio\nLead vocals recorded at Studio Eins\nBacking vocals recorded at Studio Zwei\nGuitar recorded at Studio Drei\n'
+          'Guitar – Tom Test')
+    PV = """window.__S.rows.filter(r => r.level !== 'skip' && /^Studio|^MoodSun/.test((window.__S.artists.get(r.artistKey) || {}).name || ''))
+      .map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), r.vocalText || '', !!r.pvAsk, r.primaryText || ''])"""
+    ASK = "[...document.querySelectorAll('[data-el=pv-ask]')].map(x => [x.textContent.replace(/\\s+/g, ' ').trim(), [...x.querySelectorAll('.dci-ans-main')].map(b => b.textContent.trim())])"
+
+    def act(pg):
+        out = {'pv': pg.evaluate(PV), 'ask': pg.evaluate(ASK)}
+        pg.locator('[data-el=pv-ask] [data-act=pv-pick][data-voice="choir vocals"]').first.click()
+        H.wait_still(pg, "document.body.innerHTML", 10, 200)
+        out['pv2'] = pg.evaluate(PV)
+        out['ask2'] = pg.evaluate(ASK)
+        return out
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://testband.bandcamp.com/album/pv', CR, act=act)
+        x = a['act']
+        print('A)', x['pv'], x['ask'], a['unrec'], [r for r in a['rows'] if 'vocals' in r[1].lower() or 'vocals' in r[5]])
+        results.append(sorted(x['pv']) == sorted([['MoodSun Music Studio', 'recorded at', 'lead vocals', True, ''], ['Studio Eins', 'recorded at', 'lead vocals', False, ''],
+                                                   ['Studio Zwei', 'recorded at', 'background vocals', False, ''], ['Studio Drei', 'recorded at', '', False, 'guitar']])
+                       and len(x['ask']) == 1 and x['ask'][0][0].startswith('“Vocals recorded at MoodSun Music Studio”: which vocals – lead vocals proposed?')
+                       and x['ask'][0][1] == ['lead vocals'] and not a['unrec'] and not a['errs'])
+        print('B)', x['pv2'], x['ask2'])
+        results.append(['MoodSun Music Studio', 'recorded at', 'choir vocals', False, ''] in x['pv2'] and not x['ask2'] and not a['errs'])
+        c = bc3222(p, 'https://testband.bandcamp.com/album/pv', CR, act=lambda pg: [pg.evaluate(PV), pg.evaluate(ASK)], off=['S776'])
+        print('C)', c['act'], c['unrec'])
+        results.append(all(r[2] == '' and not r[3] for r in c['act'][0]) and ['MoodSun Music Studio', 'recorded at', '', False, 'vocals'] in c['act'][0] and not c['act'][1] and not c['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 run_cases(globals())
