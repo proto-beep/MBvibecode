@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.303.0
+// @version      3.304.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.303.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.303.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.304.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.304.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.303.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.304.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -269,6 +269,9 @@
       "ignored.take": "＋ To the dashboard",
       "ignored.takeTitle": "Takes the credits of this line into the dashboard – until then they are held on Skip at their entry (“named only in the text of the edition …”)",
       "ignored.taken": "✓ in the dashboard",
+      "ignored.knownTitle": "In the dashboard from a credit line already: {names}",
+      "ignored.techTitle": "Credits the artwork of {name} as “{value}” – the technique this line names",
+      "ignored.reTitle": "Marks the mastering of {name} as a remastering (“re”, the column Remastering of the date matrix)",
       "fnl.ask": "Is “{name}” the same person as {full} in this lineup?",
       "fnl.askHead": "“{name}” (under “{heading}”): the same person as {full} in this lineup?",
       "fnl.join": "Join with {full}",
@@ -5634,6 +5637,9 @@
       "reset.do": "Reset",
       "reset.done": "All settings are back to their defaults.",
       "log.dmApplied": "Matrix applied: {n} rows with a date, {cells} dates, {split} rows split",
+      "log.ignTech": "Artwork credited as the technique of a description: {value} ({n} rows)",
+      "log.ignRe": "Mastering marked as a remastering from a description ({n} rows)",
+      "log.partOnly": "Played on a part only (the source names no tracks): on the release level – {names} ({n} rows)",
       "log.dmAuto": "{n} dates from the notes placed in the matrix as suggestions",
       "log.dmAutoSwitch": "Apply matrix automatically: {state}",
       "log.dmFoldSwitch": "Fold bar after Apply: {state}",
@@ -7091,6 +7097,11 @@
     { id: 'S778', where: 'trackGroups, TEXT.parse (groupSubjectLines), addNotesCompanies, notesForDates, sourceContext, DISCOGS.toRelease (the artists of a track)', note: 'Every free text (3.303.0; collected item F-GROUPDATES; S053, S459, S015, S027, S078, S381): the subject of a sentence of dates and places resolved against what the release knows of its tracks – a track artist of some of the tracks (Discogs\'s, also with its name variation "Simple Trio*"; MusicBrainz\'s of the tracks and recordings), a title of a track (in quotes or not), the start of titles of parts ("Idiom VI" of "Idiom VI – Part 1") or a heading of the source above some tracks: "Simple Trio recorded March 31, 2019 at Firehouse 12" / "Large Ensemble recorded December 18 and 19, 2019 at The Bunker Studio" (Anna Webber "Idiom": 1-1 – 1-5 by "Simple Trio*", 2-1 – 2-7 by "Large Ensemble*") – the dates and the places of those tracks only (until 3.302.0 both dates and both places on all 12, so every person got both dates). The release\'s own artists and title are the album, not a part. Off: as until 3.302.0' },
     { id: 'S779', where: 'recDaysMode, recDaysRow, recDaysOf, applyMatrixColumn (a tick of the quick switch D035; off by default)', note: 'Dates (3.303.0; collected item F-RECDAYS; D022, D035, D036): "only place" – a place (recorded at / in) whose recordings get only what several days have in common ("Large Ensemble recorded December 18 and 19, 2019 at The Bunker Studio": 2019-12) goes on the release level too, a row for each day (2019-12-18, 2019-12-19; four or more days the period, D036). Not a single day (exact on its recordings), not an entry with such a row on the release already. One of the two ticks: "performance" includes the place' },
     { id: 'S780', where: 'recDaysMode, recDaysRow, recDaysOf, applyMatrixColumn (a tick of the quick switch D035; off by default)', note: 'Dates (3.303.0; collected item F-RECDAYS; S779): "performance" – every row of the column Performance whose recordings get only what several days have in common goes on the release level too, a row for each day: performers, instruments, voices, orchestra, conductor, chorus master, concertmaster, recording engineer and the place (Idiom: The Bunker Studio, Eric Wubbels, Satoshi Takeishi, Nick Dunston, Aaron Nevezie on 2019-12-18 and 2019-12-19). One of the two ticks (S779 the place only)' },
+    { id: 'S781', where: 'TEXT.parse (promoLines; PKG_POINT)', note: 'Texts (3.304.0; collected item F-PKGREASON; S320, S485, S519): a selling point about the package or the edition – "Deluxe 2-LP set with gatefold Sleeve", "8-page booklet with cover artwork featuring …" – is left out as the package (with S519\'s hint where MusicBrainz has no packaging), not as advertising; the credits it names are read as before. Off: "promo" as until 3.303.0' },
+    { id: 'S782', where: 'renderSource (ignState), TEXT.promoLineFacts, promoFamilyOf', note: 'Texts (3.304.0; collected item F-PROMOLINES; S320, S707): a line of a description left out (advertising, the package, the shop\'s) that names credits says where they are – "✓ in the dashboard" when a credit line has them already (its entries in the tooltip: "- unseen concert pictures by Keith Hodkinson"), "＋ To the dashboard" when its credit is a suggestion on Skip (S320: "… new liner notes by Jason Weiss …", at every line that names it). Until 3.303.0 only the lines of an edition (S707) had the button. Off: no state' },
+    { id: 'S783', where: 'renderSource (ignState), remasterRows, ign-re', note: 'Texts (3.304.0; collected item F-REMASTERED; S782, S320): "Remastered from the original Masters by Colorsound Studio, Paris" – the mastering of that studio ("Mastered by David Hachour Colorsound Studio, Paris") is a remastering: "＋ To the dashboard" at the line gives it "re" (the column Remastering of the date matrix). A suggestion, as everything a description says' },
+    { id: 'S784', where: 'renderSource (ignState), TEXT.promoLineFacts, ign-tech', note: 'Texts (3.304.0; collected item F-TAPESTRY; S486, S782): the technique of an artwork a description names – "Cover artwork featuring Moki Cherry\'s 1975 Mandala tapestry" (also painting, collage, drawing, woodcut, linocut, etching, lithograph, embroidery, quilt, mural, sculpture) –: "＋ To the dashboard" credits the artwork of that person as written ("tapestry"), as S486 does with "Woodblock printing album artwork by …"' },
+    { id: 'S785', where: 'partOnlyInfo (PART_ONLY_SENT), partOnlyApply', note: 'Texts (3.304.0; collected item F-OREGON; S455): who plays only on a part of a release whose tracks the source does not name – "the performance featured the three musicians …, joined for part of the evening by the rest of Oregon" (also "for part of the concert", "on some tracks") – goes on the release level without tracks: the group (performer, also when the title names it: "Sunrise - with Collin Walcott & Leon Thomas + Oregon - …") and, for "the rest of", its members the text lists apart below "with" (Glen Moore, Paul McCandless, Ralph Towner – not the main lineup). Until 3.303.0 the members on every track and the group not at all. Rows with tracks of their own stay as they are' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -12839,6 +12850,21 @@
       [new RegExp(String.raw`\b[Rr]emastered\b[^.]{0,40}?\bby\s+${PROMO_NAME}`, 'u'), 'Remastered By', 'master'],
       [new RegExp(String.raw`(?<![Rr]e)\b[Mm]astered\s+by\s+${PROMO_NAME}`, 'u'), 'Mastered By', 'master'],
     ];
+    /**
+     * [F-PROMOLINES] [F-TAPESTRY] [F-REMASTERED] (3.304.0, S782 – S784) What a line of a description left out says: its credits (as promoFacts reads
+     * them), the technique of an artwork ("Cover artwork featuring Moki Cherry's 1975 Mandala tapestry" – Moki Cherry, tapestry) and a remastering
+     * ("Remastered from the original Masters by Colorsound Studio, Paris" – Colorsound Studio).
+     */
+    function promoLineFacts(text0) {
+      const text = String(text0 || '');
+      const facts = [];
+      for (const [re, role, fam] of PROMO_FACTS) {
+        const m = re.exec(text);
+        if (m) facts.push({ name: m[1].replace(/\.$/, ''), role, fam });
+      }
+      const tm = text.match(new RegExp(String.raw`\b(?:[Cc]over\s+)?[Aa]rt(?:work)?\s+featuring\s+${PROMO_NAME}['’]s\s+(?:(?:19|20)\d{2}\s+)?(?:\p{Lu}[\p{L}'’-]*\s+){0,4}(tapestr(?:y|ies)|painting|collage|drawing|woodcut|woodblock\s+print|linocut|etching|lithograph|embroidery|quilt|mural|sculpture)\b`, 'u'));
+      return { facts, tech: tm ? [{ name: tm[1], value: tm[2].toLowerCase() }] : [], re: facts.filter((f) => f.role === 'Remastered By').map((f) => ({ name: f.name })) };
+    }
     const promoFamily = (role) => (/liner/i.test(role) ? 'liner' : /photo|picture/i.test(role) ? 'photo' : /art|cover|paint|illustr/i.test(role) ? 'art' : /master/i.test(role) ? 'master' : '');
     /**
      * [Z-BCPROMO] [Z-BCCONDITION] [Z-BCEDITION] (3.187.0, S320) What a shop writes to sell an edition, left out with its reason: a call to
@@ -12847,6 +12873,8 @@
      * Deluxe 2-LP set with Gatefold sleeve"), a headline all in capitals, a list of selling points ("- Legendary … for the 1st time").
      * P.promoTexts keeps the descriptions: the credits they name ("liner notes by Jason Weiss") become suggestions (promoFacts).
      */
+    /** [F-PKGREASON] (3.304.0, S781) A selling point about the package or the edition (its words). */
+    const PKG_POINT = /\b(?:gatefold|(?:inner-?)?sleeve|jacket|digi-?pak|digi-?sleeve|slip-?case|booklet|insert|poster|obi|box(?:\s*set)?|\d+\s*-?\s*(?:LP|CD|disc)s?\s+set|tip-?on)\b/i;
     function promoLines(P, lines) {
       const out = lines.map((l) => String(l == null ? '' : l));
       const bare = (l) => l.trim().replace(LEAD_MARK, '').replace(/^[-–•*]\s+/, '').trim();
@@ -12881,7 +12909,9 @@
         const block = [];
         for (let k = i; k < j; k++) block.push(k);
         const selling = block.filter((k) => { const t = bare(out[k]); return !/\bby\s+\p{Lu}/u.test(t) || MARKETING.test(t); });
-        if (block.length >= 3 && selling.length * 2 > block.length && block.some((k) => MARKETING.test(bare(out[k])))) block.forEach((k) => drop(k, 'promo', true));
+        // ([F-PKGREASON] 3.304.0, S781) a selling point about the package or the edition – "Deluxe 2-LP set with gatefold Sleeve", "8-page booklet with
+        // cover artwork featuring …" – left out as the package (S519's hint), not as advertising; the credits it names are read as before
+        if (block.length >= 3 && selling.length * 2 > block.length && block.some((k) => MARKETING.test(bare(out[k])))) block.forEach((k) => drop(k, ruleOn('S781') && PKG_POINT.test(bare(out[k])) ? 'package' : 'promo', true));
         i = j - 1;
       }
       return out;
@@ -20697,6 +20727,7 @@
       toRelease,
       lineTracks,
       groupSubjectLines, // [F-GROUPDATES] (3.303.0, S778)
+      promoLineFacts, // [F-PROMOLINES] (3.304.0, S782)
       async release(id, ctx) {
         // [Z-PLDECL] (3.259.0, S689, S690) a Polish text: the names and towns MusicBrainz has, looked up before the text is read
         const plMap = ctx.plResolve && ruleOn('S688') ? await ctx.plResolve(String((ctx.input && ctx.input.text) || ''), ctx).catch(() => null) : null;
@@ -38850,6 +38881,7 @@
       // [3.30.8] places named in the Discogs notes, unless Discogs lists them already (S042)
       if (source === DISCOGS) addNotesCompanies(rel);
       releaseTitleInfo(rel); // [Z-RELTITLEINFO] (3.218.0, S455)
+      partOnlyInfo(rel); // [F-OREGON] (3.304.0, S785)
       applyMediaChoice(choice);
       if (S.mediaSel) log('info', 'mediaChosen', { text: mediaChoiceText() });
       // [3.20.0] the choices of the dialog: the works decided
@@ -38971,6 +39003,7 @@
       cjkCaseStart(rel); // [Z-CAPSJP] (3.202.0, S385)
       runoutDates(rel); // [Z-RUNOUTDATE] (3.205.0, S398)
       soloistResolve(); // [Z-SOLOIST] (3.140.0, S226)
+      partOnlyApply(rel); // [F-OREGON] (3.304.0, S785)
       // Media choice: entries whose credits all belong to media not chosen are not shown
       if (S.mediaSel) [...S.artists.keys()].filter((k) => !S.rows.some((r) => r.artistKey === k)).forEach((k) => S.artists.delete(k));
       // [S026] nor entries whose credits were all left out for a medium
@@ -41961,6 +41994,17 @@
 
   const IGN_ORDER_KEY = 'dci-ign-order'; // [Z-IGNGROUP] (3.217.0)
 
+  /**
+   * [F-REMASTERED] (3.304.0, S783) The mastering a remastering of a studio stands for: the rows "mastering" of the studio's line ("Mastered by David
+   * Hachour Colorsound Studio, Paris") and of the studio itself.
+   */
+  /** (S782) The kind of a row a description may name: liner notes, photography, artwork, mastering (as promoFamily). */
+  const promoFamilyOf = (r) => { const t = norm((r.types || []).join(' ')); return /liner/.test(t) ? 'liner' : /photo/.test(t) ? 'photo' : /art|design|illustr/.test(t) ? 'art' : /master/.test(t) ? 'master' : ''; };
+  function remasterRows(name) {
+    const k = nameKey(name);
+    return S.rows.filter((r) => r.level !== 'skip' && (r.types || []).includes('mastering')
+      && (nameKey((S.artists.get(r.artistKey) || {}).name) === k || (r.srcRefs || []).some((s) => ` ${nameKey(`${s.part || ''} ${s.line || ''}`)} `.includes(` ${k} `))));
+  }
   /** A linked source in words: "Discogs 1234", "Bandcamp band.bandcamp.com/album/name". */
   const sourceLinkLabel = (l) => `${SOURCES[l.source].name} ${l.source === 'discogs' ? l.id : String(l.url || l.id).replace(/^https?:\/\//, '')}`;
 
@@ -42003,8 +42047,39 @@
       return open.length ? ` <button type="button" class="dci-small" data-act="uncr-take" data-el="ign-take" data-rows="${esc(open.map((r) => r.id).join(','))}" title="${esc(tr('ignored.takeTitle'))}">${esc(tr('ignored.take'))}</button>`
         : ` <span class="dci-sub" data-el="ign-taken">${esc(tr('ignored.taken'))}</span>`;
     };
+    // [F-PROMOLINES] (3.304.0, S782 – S784) a line of a description left out that names credits says where they are: "✓ in the dashboard" (from a
+    // credit line already – its entries in the tooltip) or "＋ To the dashboard" (its suggestion on Skip, S320; the technique of an artwork, S784;
+    // a remastering, S783)
+    const ignState = (l) => {
+      if (!ruleOn('S782') || (l.rows || []).length || !['promo', 'package', 'shop', 'edition'].includes(l.pkgWhy || l.why)) return '';
+      const t = bcSrcOf(ignText(l)) ? bcSrcOf(ignText(l)).rest : String(ignText(l));
+      const taken = (names) => ` <span class="dci-sub" data-el="ign-taken"${names.length ? ` title="${esc(tr('ignored.knownTitle', { names: names.join(', ') }))}"` : ''}>${esc(tr('ignored.taken'))}</span>`;
+      const btn = (act, rows, title, extra = '') => ` <button type="button" class="dci-small" data-act="${act}" data-el="ign-take" data-rows="${esc(rows.map((r) => r.id).join(','))}"${extra} title="${esc(title)}">${esc(tr('ignored.take'))}</button>`;
+      const asked = S.rows.filter((r) => r.promoAsk && norm(r.promoAsk) === norm(t));
+      if (asked.length) {
+        const open = asked.filter(uncrPending);
+        return open.length ? btn('uncr-take', open, tr('ignored.takeTitle')) : taken([]);
+      }
+      const f = TEXT.promoLineFacts(t);
+      const ent = (n) => [...S.artists.values()].find((a) => [a.name, a.mbName].some((x) => x && nameKey(x) === nameKey(n)));
+      const nameOf = (a) => a.mbName || a.name;
+      for (const x of ruleOn('S784') ? f.tech : []) {
+        const a = ent(x.name);
+        const rows = a ? S.rows.filter((r) => r.artistKey === a.key && r.level !== 'skip' && (r.types || []).some((tp) => /^(?:artwork|illustration|design\/illustration|design|graphic design)$/.test(norm(tp)))) : [];
+        if (rows.length) return rows.every((r) => norm(r.roleCredit) === x.value) ? taken([nameOf(a)]) : btn('ign-tech', rows, tr('ignored.techTitle', { name: nameOf(a), value: x.value }), ` data-value="${esc(x.value)}"`);
+      }
+      for (const x of ruleOn('S783') ? f.re : []) {
+        const rows = remasterRows(x.name);
+        if (rows.length) return rows.every((r) => r.flags.has('re')) ? taken(uniq(rows.map((r) => nameOf(S.artists.get(r.artistKey) || {})))) : btn('ign-re', rows, tr('ignored.reTitle', { name: x.name }));
+      }
+      // (a credit of the line suggested from another line of the descriptions: taken here too)
+      const pend = S.rows.filter((r) => r.promoAsk && uncrPending(r) && f.facts.some((x) => { const a = ent(x.name); return a && a.key === r.artistKey && promoFamilyOf(r) === x.fam; }));
+      if (pend.length) return btn('uncr-take', pend, tr('ignored.takeTitle'));
+      const known = uniq(f.facts.map((x) => ent(x.name)).filter((a) => a && S.rows.some((r) => r.artistKey === a.key && r.level !== 'skip')).map(nameOf));
+      return known.length ? taken(known) : '';
+    };
     const ignLi = (l) => `<li${linePeekAttrs(ignText(l))}>${l.why === 'prose' || l.why === 'review' ? ignProseHtml(l.text)
-        : bcSrcOf(ignText(l)) ? `${bcSrcOf(ignText(l)).html} <span class="dci-ign-text">${esc(bcSrcOf(ignText(l)).rest)}</span>` : `<span class="dci-ign-text">${esc(ignText(l))}</span>`}${l.why ? ` <span class="dci-sub dci-ign-why">– ${esc(tr(`ignored.why.${l.why}`, l))}</span>` : ''}${pkgHint(l)}${takeBtn(l)}</li>`;
+        : bcSrcOf(ignText(l)) ? `${bcSrcOf(ignText(l)).html} <span class="dci-ign-text">${esc(bcSrcOf(ignText(l)).rest)}</span>` : `<span class="dci-ign-text">${esc(ignText(l))}</span>`}${l.why ? ` <span class="dci-sub dci-ign-why">– ${esc(tr(`ignored.why.${l.why}`, l))}</span>` : ''}${pkgHint(l)}${takeBtn(l)}${ignState(l)}</li>`;
     // [Z-IGNGROUP] (3.217.0, S449) by reason (each reason a group with its number; the default) or in the order of the page
     const byWhy = ruleOn('S449') && S.ignOrder !== 'page';
     const whys = byWhy ? uniq(ign.map((l) => l.why || '')) : [];
@@ -48697,6 +48772,48 @@
    * recorded at (only when the source names no place or area recorded); the year after it the date of the recordings (only when the
    * notes have no date). A place is never part of a name. The source's title, else MusicBrainz's; said where it comes from.
    */
+  /**
+   * [F-OREGON] (3.304.0, S785) Who plays only on a part of a release whose tracks the source does not name – "the performance featured the three
+   * musicians …, joined for part of the evening by the rest of Oregon" (also "for part of the concert", "on some tracks"): the group (performer;
+   * named so in the release's title or not) and, for "the rest of", its members the text lists apart below "with" (not those of the main lineup)
+   * go on the release level without tracks – until 3.303.0 on every track. The names in `rel.partOnly`; rows named: `partOnlyApply`.
+   */
+  const PART_ONLY_SENT = /\bjoined\s+(?:(?:for|during|on)\s+(?:a\s+)?(?:part|some)\s+of\s+(?:the\s+)?(?:evening|night|concert|show|set|performance|program(?:me)?|tracks?|recordings?|songs?|pieces?))\s+by\s+(the\s+rest\s+of\s+|(?:other\s+)?members\s+of\s+)?((?:the\s+)?\p{Lu}[\p{L}'’&-]*(?:\s+\p{Lu}[\p{L}'’&-]*){0,3})/u;
+  function partOnlyInfo(rel) {
+    if (!ruleOn('S785') || !rel) return;
+    const text = String(rel.notes || '');
+    const m = text.match(PART_ONLY_SENT);
+    if (!m) return;
+    const name = m[2].replace(/^the\s+/i, '').trim();
+    // (the members: the lines below a heading "with" – up to an empty line)
+    const lines = text.split('\n');
+    const at = lines.findIndex((l) => /^\s*with\s*:?\s*$/i.test(l));
+    const block = [];
+    for (let i = at < 0 ? lines.length : at + 1; i < lines.length && lines[i].trim() && !/^\s*(?:recorded|mastered|mixed|produced|concert|engineered|℗|©|\(p\)|\(c\))/i.test(lines[i]); i++) block.push(lines[i]);
+    const inBlock = (n) => block.some((l) => ` ${nameKey(l)} `.includes(` ${nameKey(n)} `));
+    const members = m[1] ? uniq((rel.credits || []).map((c) => c.who && c.who.name).filter((n) => n && inBlock(n))) : [];
+    rel.partOnly = { name, members, line: sentenceAround(text, m.index, m.index + m[0].length).trim() };
+    rel.credits = rel.credits || [];
+    if (!rel.credits.some((c) => c.who && looseName(c.who.name) === looseName(name)) && !(rel.companies || []).some((c) => c.who && looseName(c.who.name) === looseName(name))) {
+      rel.credits.push({ who: { id: 0, name, rawName: name, links: [] }, role: 'Performer', base: 'Performer', details: [], credited: '', tracks: { all: true }, line: rel.partOnly.line });
+    }
+  }
+  /** (S785) The rows of who plays only on a part: on the release level, without tracks, the sentence at the row. */
+  function partOnlyApply(rel) {
+    const po = ruleOn('S785') && rel && rel.partOnly;
+    if (!po) return;
+    const keys = new Set([po.name, ...po.members].map(looseName));
+    let n = 0;
+    for (const r of S.rows) {
+      const a = S.artists.get(r.artistKey);
+      if (!a || r.level !== 'recording' || !keys.has(looseName(a.name))) continue;
+      if (r.tracks && r.tracks.size && r.tracks.size < S.mbTracks.length) continue; // (tracks the source names: its own)
+      levelOf(r, 'release');
+      Object.assign(r, { levelTouched: true, partOnly: po.line });
+      n++;
+    }
+    if (n) log('info', 'partOnly', { names: [po.name, ...po.members].join(', '), n });
+  }
   function releaseTitleParts(title) {
     const out = { names: [], live: null };
     for (const seg0 of String(title || '').split(/\s+[-–—:]\s+|\s*[([]\s*|\s*[)\]]\s*/)) {
@@ -69317,6 +69434,27 @@
         break;
       }
       // [Z-IGNGROUP] (3.217.0, S449) the lines left out: by reason or in the order of the page (remembered in this browser)
+      // [F-TAPESTRY] [F-REMASTERED] (3.304.0, S784, S783) "＋ To the dashboard" at a line of a description: the technique as the artwork's credit,
+      // or "re" on the mastering
+      case 'ign-tech':
+      case 'ign-re': {
+        const ids = new Set(String(btn.dataset.rows || '').split(','));
+        const rows = S.rows.filter((r) => ids.has(String(r.id)));
+        rows.forEach((r) => {
+          if (act === 'ign-tech') Object.assign(r, { roleCredit: btn.dataset.value || '', roleCreditTouched: true });
+          else {
+            r.flags.add('re');
+            resolveRowType(r);
+          }
+        });
+        log('info', act === 'ign-tech' ? 'ignTech' : 'ignRe', { n: rows.length, value: btn.dataset.value || '' });
+        renderGroups();
+        renderSource();
+        refresh();
+        const d = S.overlay.querySelector('.dci-ignored');
+        if (d) d.open = true;
+        break;
+      }
       case 'ign-order': {
         S.ignOrder = btn.dataset.order === 'page' ? 'page' : 'why';
         writeJson('localStorage', IGN_ORDER_KEY, S.ignOrder);

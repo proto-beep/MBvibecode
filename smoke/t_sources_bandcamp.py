@@ -4252,4 +4252,64 @@ def case_placevoice3302():
         results.append(all(r[2] == '' and not r[3] for r in c['act'][0]) and ['MoodSun Music Studio', 'recorded at', '', False, 'vocals'] in c['act'][0] and not c['act'][1] and not c['errs'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+
+def case_sunrise3304():
+    """Credits Importer 3.304.0 (collected items F-DOUSSN, F-NDEHOU, F-PKGREASON, F-PROMOLINES, F-REMASTERED, F-TAPESTRY, F-OREGON; rules R139, R140,
+    S781 – S785): the Bandcamp album "Sunrise" (Don Cherry, wewantsounds; its about text and its two editions as the page had them on 2026-12-07).
+    A) As a 12" vinyl: "Doussn’Gouni" the donso ngɔni, credited "doussn’gouni"; "N'dehou" the end-blown flute, credited "n’dehou"; "joined for part of
+       the evening by the rest of Oregon": Oregon (performer) and the members below "with" – Glen Moore, Paul McCandless, Ralph Towner – on the
+       release level, the main lineup on the recordings; "- Deluxe 2-LP set with gatefold Sleeve" left out as the package; nothing not recognized.
+    B) The lines left out that name credits: "- unseen concert pictures by Keith Hodkinson" ✓ in the dashboard (Keith Hodkinson in its tooltip);
+       "… Moki Cherry's 1975 Mandala tapestry", "- Remastered from the original Masters by Colorsound Studio, Paris" and "… liner notes by Jason
+       Weiss …" with "＋ To the dashboard".
+    C) "＋" at the tapestry: Moki Cherry's artwork credited "tapestry"; at the remastering: David Hachour's mastering with "re"; both lines ✓.
+    D) R139, R140, S781 – S785 off: as until 3.303.0."""
+    import json as _json
+    sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sunrise3304.json'), encoding='utf-8'))
+    extra = ['tabla', 'sitar', 'hammered dulcimer', 'pocket trumpet', 'soprano saxophone', 'guitar', 'piano', 'donso ngɔni', 'end-blown flute', 'bass clarinet', 'conga']
+    attrs0 = list(BC3222_ATTRS)
+    BC3222_ATTRS.extend(x for x in extra if x not in BC3222_ATTRS)
+    STATE = """[...document.querySelectorAll('.dci-ignored li:not(.dci-ign-group)')].map(li => [(li.querySelector('.dci-ign-text') || li).textContent.trim(),
+      (li.querySelector('[data-el=ign-take], [data-el=ign-taken]') || {}).textContent || '', (li.querySelector('[data-el=ign-take], [data-el=ign-taken]') || {}).title || '',
+      (li.querySelector('[data-el=ign-take]') || { dataset: {} }).dataset.act || '']).filter(x => x[1])"""
+    ROWS = "window.__S.rows.filter(r => /Moki|Hachour/.test((window.__S.artists.get(r.artistKey) || {}).name)).map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.roleCredit || '', r.flags.has('re')])"
+
+    def act(pg):
+        out = {'state': pg.evaluate(STATE)}
+        for a in ('ign-tech', 'ign-re'):
+            pg.evaluate("(a) => document.querySelector('.dci-ignored [data-act=' + a + ']').click()", a)
+            H.wait_still(pg, "document.body.innerHTML", 10, 200)
+        out['rows'] = pg.evaluate(ROWS)
+        out['state2'] = pg.evaluate(STATE)
+        return out
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, sun['url'], '', sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Don Cherry', page='WEWANTSOUNDS', act=act)
+            row = lambda n, raw: [(r[2], r[3], r[5], r[6]) for r in _rows(a, n) if r[1] == raw]  # noqa: E731
+            print('A)', row('Don Cherry', 'Doussn’Gouni'), row('Leon Thomas', "N'dehou"), [(r[0], r[3]) for r in a['rows'] if r[0] in ('Oregon', 'Glen Moore', 'Ralph Towner', 'Don Cherry')], a['unrec'],
+                  [x for x in a['ign'] if 'Deluxe 2-LP set' in x[0]])
+            results.append(row('Don Cherry', 'Doussn’Gouni') == [('instrument', 'recording', 'donso ngɔni', 'doussn’gouni')] and row('Leon Thomas', "N'dehou") == [('instrument', 'recording', 'end-blown flute', 'n’dehou')]
+                           and [r[3] for r in _rows(a, 'Oregon')] == ['release'] and {r[3] for r in _rows(a, 'Glen Moore') + _rows(a, 'Paul McCandless') + _rows(a, 'Ralph Towner')} == {'release'}
+                           and {r[3] for r in _rows(a, 'Don Cherry') + _rows(a, 'Collin Walcott')} == {'recording'} and not a['unrec']
+                           and [x[1] for x in a['ign'] if 'Deluxe 2-LP set with gatefold' in x[0]] == ['package'] and not a['errs'])
+            st = a['act']['state']
+            get = lambda lst, pre: next((x for x in lst if x[0].startswith(pre)), ['', '', '', ''])  # noqa: E731
+            print('B)', st)
+            results.append(get(st, '- unseen concert pictures by Keith')[1] == '✓ in the dashboard' and 'Keith Hodkinson' in get(st, '- unseen concert pictures by Keith')[2]
+                           and get(st, "- Cover artwork featuring Moki Cherry")[3] == 'ign-tech' and get(st, '- Remastered from the original Masters')[3] == 'ign-re'
+                           and get(st, '- Original artwork featuring new liner notes by Jason Weiss')[3] == 'uncr-take')
+            st2 = a['act']['state2']
+            print('C)', a['act']['rows'], [x[:2] for x in st2])
+            results.append(['Moki Cherry', 'tapestry', False] in a['act']['rows'] and ['David Hachour', '', True] in a['act']['rows']
+                           and get(st2, "- Cover artwork featuring Moki Cherry")[1] == '✓ in the dashboard' and get(st2, '- Remastered from the original Masters')[1] == '✓ in the dashboard')
+            d = bc3222(p, sun['url'], '', sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Don Cherry', page='WEWANTSOUNDS',
+                       act=lambda pg: pg.evaluate(STATE), off=['R139', 'R140', 'S781', 'S782', 'S783', 'S784', 'S785'])
+            print('D)', [(r[0], r[1], r[2], r[3]) for r in d['rows'] if r[0] in ('Oregon', 'Glen Moore') or r[1] in ('Doussn’Gouni', "N'dehou")], d['act'])
+            results.append(not _rows(d, 'Oregon') and {r[3] for r in _rows(d, 'Glen Moore')} == {'recording'} and [r[2] for r in d['rows'] if r[1] == 'Doussn’Gouni'] == ['misc']
+                           and [x[1] for x in d['ign'] if 'Deluxe 2-LP set with gatefold' in x[0]] == ['promo'] and not d['act'] and not d['errs'])
+    finally:
+        BC3222_ATTRS[:] = attrs0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 run_cases(globals())
