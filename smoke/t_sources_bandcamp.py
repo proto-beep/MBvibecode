@@ -829,7 +829,9 @@ def case_aboutcredits():
     j4vaman – "Ephemeral": the credits field empty, all in the "about" text).
     A) In Node: the "about" text gives j4vaman with "Music By" (written "Muisc", S050) and "Cover art", both from the "about"
        text, and "Liner Notes" for "j4vavaman" – the signature "-j4vavaman" (one word, small letters, a digit; two letters off
-       the album's artist) above the credit line; nothing listed as not recognized from it. With S049 off: only the liner notes.
+       the album's artist) above the credit line. Not recognized from it (3.308.0, S807: the credits field is empty, the "about"
+       text is the credits): the catalog number "VR_266" and "j4vaman - Ephemeral" only – its prose, the signature and
+       "Runtime: 28:31" stay quiet; with S807 off nothing (as until 3.307.0). With S049 off: only the liner notes.
        linerNotes without the credit lines and the artist's name gives nothing (as before).
     B) The dashboard: j4vaman (the album is on the label's page) with "Cover art" from the "about" text; the works matrix has
        his column (composer, S050); j4vavaman with "Liner Notes", the release's artist j4vaman as the first suggestion
@@ -862,9 +864,10 @@ console.log(JSON.stringify({ credits: r.credits.map((c) => [c.who.name, c.role, 
     run = lambda off: json.loads(subprocess.run(['node', '-e', NODE, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), ABOUT, off], capture_output=True, text=True, check=True).stdout)
     a = run('')
     a_off = run('["S049"]')
-    print('A)', a, '\n   S049 aus:', a_off)
+    a_807 = run('["S807"]')
+    print('A)', a, '\n   S049 aus:', a_off, '\n   S807 aus:', a_807['unrec'])
     ok_a = sorted(a['credits']) == sorted([['j4vaman', 'Music By', True, 'Muisc'], ['j4vaman', 'Cover art', True, ''], ['j4vavaman', 'Liner Notes', True, '']]) \
-        and not a['unrec'] and a['plain'] is None and a_off['credits'] == [['j4vavaman', 'Liner Notes', True, '']]
+        and a['unrec'] == ['VR_266', 'j4vaman - Ephemeral'] and not a_807['unrec'] and a['plain'] is None and a_off['credits'] == [['j4vavaman', 'Liner Notes', True, '']]
     results.append(ok_a)
 
     PAGE = 'https://vivariumrecordings.bandcamp.com/'
@@ -4511,6 +4514,151 @@ def case_edpress3307():
         b = bc3222(p, sun['url'], credits, sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime', act=lambda pg: pg.evaluate(ED), off=['S798'])
         print('B)', b['act'])
         results.append(['Ann Test', 'Second edition'] in b['act'] and not b['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_avh3308():
+    """Credits Importer 3.308.0 (collected items F-TOURLIVE, F-TITLECITY, F-COWRITTENWITH, F-TYPOADDL, F-BASEDONART; rules S801 – S806): Anna von
+    Hausswolff "In The Crumbled Chest Of Kindness" (smoke/data/avh3308.json – the page's credits as on 2026-12-07; the titles name the city of
+    each concert: "Facing Atlas (Berlin)" …); MusicBrainz has two events of the artist in 2026 (Berlin, London).
+    A) Nothing not recognized: the tour sentence left out ("tour"); Otis Sandsjö, Filip Leyman, David Sabel writers of tracks 2 and 6, Abul Mogard
+       of track 5; David Karlsson recording engineer of track 3 ("Additiional"); Lotta Antonsson artwork ("based on original artwork by").
+    B) The box of the cities: Berlin (1, 6), London (2, 7, 8), Stockholm (3), Paris (4), Vienna (5); each city "recorded in" its tracks; the works
+       searched without the city ("Facing Atlas"); events offered for Berlin and London, none for Stockholm, Paris, Vienna.
+    C) "+ Berlin": the event and its place "recorded at" tracks 1 and 6 with 2026-11-19; Berlin no longer "recorded in".
+    D) S805 off: no box, no city; S806 off: the box without events.
+    E) S801 – S804 off: the four lines not recognized, as until 3.307.0."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'avh3308.json'), encoding='utf-8'))
+    ac0, artists0 = list(H.RELEASE_AC), dict(H.ARTISTS)
+    attrs0 = list(BC3222_ATTRS)
+    BC3222_ATTRS.extend(['organ', 'organetto', 'synthesizer', 'saxophone', 'percussion', 'guitar', 'drums (drum set)'])
+    import copy
+    keep = {k: copy.deepcopy(getattr(H, k)) for k in ('MB_SEARCH', 'EVENT_INFO', 'PLACE_AREAS', 'AREA_INFO', 'COMPANIES', 'LTS', 'LINKED')}
+    AVH = H.uid('dddddddd', 3950)
+    H.ARTISTS[3950] = (AVH, 'Anna von Hausswolff')
+    H.RELEASE_AC[:] = [(AVH, 'Anna von Hausswolff', 'Anna von Hausswolff', '')]
+    EB, EL, EO = H.uid('fefefefe', 51), H.uid('fefefefe', 52), H.uid('fefefefe', 53)
+    PB, PL, AB, AL = H.uid('cacacaca', 51), H.uid('cacacaca', 52), H.uid('abababab', 51), H.uid('abababab', 52)
+    H.MB_SEARCH['event'] = [{'id': EB, 'name': 'Anna von Hausswolff at Astra', 'arids': [AVH], 'life-span': {'begin': '2026-11-19', 'end': '2026-11-19'}, 'type': 'Concert'},
+                            {'id': EL, 'name': 'Anna von Hausswolff at Shepherd’s Bush Empire', 'arids': [AVH], 'life-span': {'begin': '2026-11-16', 'end': '2026-11-16'}, 'type': 'Concert'},
+                            {'id': EO, 'name': 'Anna von Hausswolff at Astra', 'arids': [AVH], 'life-span': {'begin': '2019-03-02', 'end': '2019-03-02'}, 'type': 'Concert'}]
+    H.EVENT_INFO[EB] = {'name': 'Anna von Hausswolff at Astra', 'begin': '2026-11-19', 'end': '2026-11-19', 'places': [(PB, 'Astra Kulturhaus')]}
+    H.EVENT_INFO[EL] = {'name': 'Anna von Hausswolff at Shepherd’s Bush Empire', 'begin': '2026-11-16', 'end': '2026-11-16', 'places': [(PL, 'Shepherd’s Bush Empire')]}
+    H.EVENT_INFO[EO] = {'name': 'Anna von Hausswolff at Astra', 'begin': '2019-03-02', 'end': '2019-03-02', 'places': [(PB, 'Astra Kulturhaus')]}
+    H.PLACE_AREAS[PB], H.PLACE_AREAS[PL] = AB, AL
+    H.AREA_INFO[AB], H.AREA_INFO[AL] = {'name': 'Berlin', 'type': 'City'}, {'name': 'London', 'type': 'City'}
+    H.COMPANIES[3951], H.COMPANIES[3952] = ('event', EB, 'Anna von Hausswolff at Astra'), ('event', EL, 'Anna von Hausswolff at Shepherd’s Bush Empire')
+    H.COMPANIES[3953], H.COMPANIES[3954] = ('place', PB, 'Astra Kulturhaus'), ('place', PL, 'Shepherd’s Bush Empire')
+    H.lt(9001, H.uid('9e9e9e9e', 1), 'recorded at', 'event', 'recording', ())
+    H.lt(9002, H.uid('9e9e9e9e', 2), 'recorded in', 'area', 'recording', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    ROWS = """window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), r.level,
+      [...(r.tracks || [])].sort((a, b) => a - b).map(i => i + 1).join(','), r.date ? [r.date.by, r.date.bm, r.date.bd].filter(Boolean).join('-') : '', (window.__S.artists.get(r.artistKey) || {}).entityType || ''])"""
+    BOX = "(() => { const b = document.querySelector('[data-el=titlecity]'); return b ? b.textContent.replace(/\\s+/g, ' ').trim() : null; })()"
+
+    def act(pg, take=True):
+        out = {'rows0': pg.evaluate(ROWS)}
+        H.wait_ok(pg, "!document.querySelector('[data-el=titlecity]') || !/Looking for/.test(document.querySelector('[data-el=titlecity]').textContent)", 30)
+        out['box'] = pg.evaluate(BOX)
+        out['base'] = pg.evaluate("window.__S.titleCityBase ? window.__S.titleCityBase.get('facing atlas (berlin)') || '' : null")
+        out['offers'] = pg.evaluate("[...document.querySelectorAll('[data-act=titlecity-add]')].map(b => b.dataset.city)")
+        b = pg.locator('[data-act=titlecity-add][data-city=Berlin]')
+        if take and b.count():
+            b.first.evaluate('x => x.click()')
+            H.wait_ok(pg, "window.__S.rows.some(r => (window.__S.artists.get(r.artistKey) || {}).entityType === 'event')", 20)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['rows1'] = pg.evaluate(ROWS)
+        return out
+    run = lambda p, off=(): bc3222(p, d['url'], d['credits'], d['about'], titles=d['titles'], band='Anna von Hausswolff', page='Anna von Hausswolff', act=act, off=list(off))  # noqa: E731
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p)
+            x = a['act']
+            r0 = x['rows0']
+            who = lambda n, rows=r0: sorted((r[1], r[2], r[3]) for r in rows if r[0] == n)  # noqa: E731
+            print('A)', a['unrec'], a['ign'], [r for r in r0 if r[0] in ('Otis Sandsjö', 'Abul Mogard', 'David Karlsson', 'Lotta Antonsson')], a['errs'])
+            results.append(a['unrec'] == [] and [i[1] for i in a['ign']] == ['tour'] and ('writer/composer', 'work', '2,6') in who('Otis Sandsjö') and ('writer/composer', 'work', '2,6') in who('David Sabel')
+                           and ('writer/composer', 'work', '5') in who('Abul Mogard') and who('David Karlsson') == [('recording/engineer', 'recording', '3')]
+                           and [w[0] for w in who('Lotta Antonsson')] == ['artwork'] and not a['errs'])
+            cities = {r[0]: r[3] for r in r0 if r[1] == 'recorded in' and r[5] == 'area'}
+            print('B)', x['box'], x['base'], x['offers'], cities)
+            results.append(cities == {'Berlin': '1,6', 'London': '2,7,8', 'Stockholm': '3', 'Paris': '4', 'Vienna': '5'} and x['base'] == 'Facing Atlas'
+                           and 'Berlin (1, 6) · London (2, 7, 8) · Stockholm (3) · Paris (4) · Vienna (5)' in (x['box'] or '') and sorted(x['offers']) == ['Berlin', 'London']
+                           and 'No event in MusicBrainz for Stockholm (3), Paris (4), Vienna (5)' in (x['box'] or ''))
+            r1 = x['rows1']
+            print('C)', [r for r in r1 if r[5] in ('event', 'place', 'area')])
+            results.append(['Anna von Hausswolff at Astra', 'recorded at', 'recording', '1,6', '2026-11-19', 'event'] in r1 and ['Astra Kulturhaus', 'recorded at', 'recording', '1,6', '2026-11-19', 'place'] in r1
+                           and not any(r[0] == 'Berlin' for r in r1) and any(r[0] == 'London' and r[1] == 'recorded in' for r in r1))
+            b = run(p, off=['S805'])
+            c = run(p, off=['S806'])
+            print('D)', b['act']['box'], [r[0] for r in b['act']['rows0'] if r[5] == 'area'], c['act']['box'], c['act']['offers'])
+            results.append(b['act']['box'] is None and not any(r[5] == 'area' for r in b['act']['rows0']) and b['act']['base'] is None
+                           and c['act']['box'] and 'MusicBrainz has' not in c['act']['box'] and c['act']['offers'] == [] and not b['errs'] and not c['errs'])
+            e = run(p, off=['S801', 'S802', 'S803', 'S804'])
+            print('E)', e['unrec'])
+            results.append(len(e['unrec']) == 5 and not e['errs'])
+    finally:
+        H.RELEASE_AC[:] = ac0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        BC3222_ATTRS[:] = attrs0
+        for k, v in keep.items():
+            getattr(H, k).clear()
+            getattr(H, k).update(v)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_ararat3308():
+    """Credits Importer 3.308.0 (collected items F-ABOUTASCREDITS, F-CAPSPOR, F-NAMEDOT, F-LABELLINES, F-TITLELINE; rules S807 – S811): Ararat
+    "Volumen 4 (2026 Remaster)" on the page of South American Sludge Records (smoke/data/ararat3307.json: the credits field only "released May 13,
+    2026", the credits in the about text); MusicBrainz's title "Volumen 4".
+    A) Sergio Ch. (one entry: bass, vocals, artwork – "ARTWORK POR SERGIO CH."), Jorge Araujo drums, Gonzalo Rainoldi mix and mastering (as written:
+       no remastering) and producer; no entry "Por Sergio CH"; the two "… RECORDS" lines left out about the labels; "ARARAT - VOLUMEN 4 (2026
+       Remaster)" left out as the release's title; nothing not recognized.
+    B) A line the about text does not explain ("EL SONIDO DEL DESIERTO ES PESADO") is listed as not recognized – the about text holds the credits (S807); S807
+       off: not listed.
+    C) S808 – S811 off: as until 3.307.0 ("Por Sergio CH", "Sergio CH", the mix line and the title line not recognized)."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'ararat3307.json'), encoding='utf-8'))
+    ac0, artists0, ws0 = list(H.RELEASE_AC), dict(H.ARTISTS), H.ws_release
+    attrs0 = list(BC3222_ATTRS)
+    BC3222_ATTRS.extend(['bass guitar', 'drums (drum set)'])
+    H.ARTISTS[3900] = (H.uid('dddddddd', 3900), 'Ararat')
+    H.RELEASE_AC[:] = [(H.ARTISTS[3900][0], 'Ararat', 'Ararat', '')]
+
+    def ws(full=False):
+        r = ws0(full)
+        r['title'] = 'Volumen 4'
+        return r
+    H.ws_release = ws
+    ROWS = "window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), r.level, r.raw || ''])"
+    run = lambda p, about, off=(): bc3222(p, d['url'], 'released May 13, 2026', about, titles=d['titles'], band='Ararat', page='South American Sludge Records', act=lambda pg: pg.evaluate(ROWS), off=list(off))  # noqa: E731
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p, d['about'])
+            rows = a['act']
+            who = lambda n, rs=rows: sorted(r[1] for r in rs if r[0] == n)  # noqa: E731
+            print('A)', rows, a['unrec'], a['ign'], a['errs'])
+            results.append(who('Sergio Ch.') == sorted(['instrument', 'vocal', 'artwork/design/illustration']) and who('Gonzalo Rainoldi') == sorted(['mix', 'mastering', 'producer'])
+                           and who('Jorge Araujo') == ['instrument'] and not any(r[0].lower().startswith('por ') or r[0] == 'Sergio CH' for r in rows)
+                           and sorted(i[0] for i in a['ign'] if i[1] == 'labelInfo') == ['INTERSTELLAR SMOKE RECORDS', 'SOUTH AMERICAN SLUDGE RECORDS']
+                           and ['ARARAT - VOLUMEN 4 (2026 Remaster)', 'releaseTitle'] in a['ign'] and a['unrec'] == [] and not a['errs'])
+            b1 = run(p, d['about'] + '\nEL SONIDO DEL DESIERTO ES PESADO')
+            b2 = run(p, d['about'] + '\nEL SONIDO DEL DESIERTO ES PESADO', off=['S807'])
+            print('B)', b1['unrec'], b2['unrec'], b1['ign'])
+            results.append(b1['unrec'] == ['EL SONIDO DEL DESIERTO ES PESADO'] and b2['unrec'] == [] and not b1['errs'] and not b2['errs'])
+            c = run(p, d['about'], off=['S808', 'S809', 'S810', 'S811'])
+            print('C)', sorted({r[0] for r in c['act']}), c['ign'])
+            results.append(any(r[0] == 'Por Sergio CH' for r in c['act']) and any(r[0] == 'Sergio CH' for r in c['act']) and not c['errs'])
+    finally:
+        H.RELEASE_AC[:] = ac0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        H.ws_release = ws0
+        BC3222_ATTRS[:] = attrs0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

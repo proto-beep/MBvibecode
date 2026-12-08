@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-07 | 3.299.0 – 3.307.0 | – |
+| 2026-12-07 | 3.299.0 – 3.308.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
 | 2026-12-04 | 3.275.0 – 3.288.0 | – |
@@ -185,6 +185,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-07
+
+### Import 3.308.0
+
+- **Live recordings of several concerts: the cities of the titles** (collected item F-TITLECITY; rules S805, S806): "Facing Atlas (Berlin)" – the city "recorded in" its tracks, the work "Facing Atlas"; MusicBrainz's events of the artist in those cities offered ("+ Berlin: … – tracks 1, 6": the event and its place "recorded at" with the day); the cities without an event named.
+- **The tour of a live album** (collected item F-TOURLIVE; rule S804), **"co-written with"** (F-COWRITTENWITH; S802), **a role after a track** (F-TYPOADDL; S803), **"based on original artwork by"** (F-BASEDONART; S801).
+- **Credits in the "about" text** (F-ABOUTASCREDITS; S807): with nothing but "released …" in the credits field its lines not recognized are listed – its prose and the signature of liner notes stay quiet; "Runtime: 28:31" left out like "Total Time".
+- **Credits in capitals of another language** (F-CAPSPOR, F-NAMEDOT, F-LABELLINES, F-TITLELINE; S808 – S811): "ARTWORK POR SERGIO CH." – Sergio Ch.; "MIX & MASTER POR …" mix and mastering; label lines left out; "ARTIST - TITLE (2026 Remaster)" the title.
+- Tests: `avh3308`, `ararat3308` (t_sources_bandcamp; smoke/data/avh3308.json); the harness answers a search of events by an artist's MBID (`arids` in MB_SEARCH['event']); `parse_golden.json`: "Warp Recordings" alone in its line is about the labels (S810). Adjusted: `aboutcredits` (the about text of j4vaman is its credits – the catalog number and "j4vaman - Ephemeral" are listed now, with S807 off nothing as before); `text_corpus.json`: "Warp Recordings" under a credit is about the labels (S810).
 
 ### Import 3.307.0
 

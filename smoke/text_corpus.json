@@ -2329,10 +2329,13 @@
           ]
         ],
         "companies": [],
-        "unrecognized": [
-          "Warp Recordings"
-        ],
-        "ignored": []
+        "unrecognized": [],
+        "ignored": [
+          {
+            "text": "Warp Recordings",
+            "why": "labelInfo"
+          }
+        ]
       }
     },
     {

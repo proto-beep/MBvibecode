@@ -633,6 +633,11 @@ def ws_search(kind, query):
     """MB search over the known artists and companies, and MB_SEARCH: a phrase ("artist:"Name"") finds that name,
     words ("artist:(a AND b) OR alias:(a AND b)") every name or alias with all of them (accents do not count)."""
     q = urllib.parse.parse_qs(query).get('query', [''])[0]
+    # [3.308.0] (F-TITLECITY) the events of an artist ("arid:<mbid>"): those of MB_SEARCH['event'] with that MBID in 'arids'
+    if kind == 'event' and 'arid:' in q:
+        ids = set(re.findall(r'arid:([0-9a-f-]{36})', q))
+        hits = [x for x in MB_SEARCH.get('event', []) if ids & set(x.get('arids', []))]
+        return {'events': hits, 'count': len(hits)}
     words = re.search(r':\(([^)]*)\)', q)
     if words:
         need = [fold(w) for w in words.group(1).split(' AND ') if w.strip()]
