@@ -383,7 +383,8 @@ def case_dates():
             results.append(e0 == ['2001-05'] and sorted(ev1) == ['2001-03-02', '2001-05'] and len(msg1) == 1 and 'their date stays' in msg1[0]
                            and [(l['role'], l['ticks'], l['n']) for l in e1[0]['lines']] == [('lead vocals', [True, True], 2), ('background vocals', [True, True], 2)]
                            and ev2 == ['2001-05'] and ev3 == ['2001-03-02'])
-            # E2) (3.35.0) onto the head of a block whose lines are partly behind "▸ n more": all its lines
+            # E2) (3.35.0) onto the head of a block whose lines are partly behind "▸ n more": all its lines ([3.312.0] the case with S833 off –
+            # rules_off_cases.json: an unfolded entry shows all its lines with it)
             H.open_settings(pg, 'appearance')  # ([Z-SETTABS] 3.136.0) the matrix of an entry there
             pg.fill('[data-set=em-show]', '1')
             pg.press('[data-set=em-show]', 'Tab')

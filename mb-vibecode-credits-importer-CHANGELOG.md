@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-08 | 3.309.0 – 3.311.0 | – |
+| 2026-12-08 | 3.309.0 – 3.312.0 | – |
 | 2026-12-07 | 3.299.0 – 3.308.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
@@ -81,6 +81,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-08 | Import 3.312.0 | Lines left out: each once with marks of its origin, what “＋ Add” takes marked – pieces to leave out; review links |
 | 2026-12-06 | Import 3.297.0 | Short questions with “Why?”, answers as buttons, “for all … of this import”; what is answered folds into one green line |
 | 2026-12-05 | Import 3.292.0 | The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose |
 | 2026-12-02 | Import 3.264.0 · Companion 1.27.0 | Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages |
@@ -186,6 +187,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-08
+
+### Import 3.312.0
+
+- **The lines left out, anew** (milestone; collected item F-LEFTOUTLOOK; rule S835; after the draft on the design canvas): each line once, of the page and of the editions alike, with marks of where it is from in fixed columns (Page · 2×LP · CD · Tr 3) and a legend; long lines in one line ("…", a click shows them whole); what "＋ Add n relationships" takes marked in the line – each piece to leave out or take again, a line below says each piece's role and level; added: "✓ added" and a button to go to the entry; headings as chips ("Side 1 – 4").
+- **Review links for the release group** (F-REVIEWLINKS; S834): "REVIEWS:" with the names and addresses below it – left out as "review (link)"; "＋ Add n review links to the release group ↗" opens its edit page with every address as "review" and the edit note.
+- **An unfolded entry shows all its lines** (F-UNFOLDALL; S833): no "+ n more" any more.
+- Tests: `leftout3312` (t_sources_bandcamp), `unfoldall3312` (t_ui_head). Harness: `LEFTOUT_LOOK = False` (the older cases read the list as before; a case of the new list sets None). Adjusted: `search3137` and `dates` (t_entries, E2) with S833 off (a hit or a block behind "+ n more"), `notice` (t_ui_settings) and `adapter` (t_sources): 3.312.0 the newest milestone.
 
 ### Import 3.311.0
 
