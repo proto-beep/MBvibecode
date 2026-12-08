@@ -2134,4 +2134,110 @@ def case_recdays3303():
         H.LINKED.update(linked0)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_instsgroupdays3307():
+    """Credits Importer 3.307.0 (collected item F-INSTSGROUPDAYS; rule S794; S319, S339, D035): Discogs "Idiom" (as groupdates3303) – Anna
+    Webber "Tenor Saxophone, Flute, Bass Flute" without tracks, "⑃ on the release level + instrument family on the tracks".
+    A) The switch at the import (S339), "Apply" after it: on the release each instrument on 2019-03-31, 2019-12-18 and 2019-12-19 (not a
+       period); on the recordings the family twice – tracks 1-1 – 1-5 2019-03-31, 2-1 – 2-7 2019-12.
+    B) "Apply" first, the switch clicked after it: the same; "Apply" again: the same, nothing twice.
+    C) "Days → release level" (D035) off: on the release 2019-03-31 and 2019-12 – in both orders.
+    D) "date groups" (S319) off, "Apply" first: on the release 2019-12-18 and 2019-12-19 only, each instrument once a day (no rows twice).
+    E) "performance" (S780) ticked: Anna Webber as in A.
+    F) S794 off: as until 3.306.0 – the switch first: no 2019-03-31."""
+    orig = H.discogs_release
+    media0, rec0, titles0 = H.MEDIA, list(H.REC), list(H.TITLES)
+    artists0 = dict(H.ARTISTS)
+    for i, n in ((3800, 'Anna Webber'), (3801, 'Matt Mitchell'), (3802, 'John Hollenbeck'), (3803, 'Eric Wubbels'), (3804, 'Satoshi Takeishi'), (3805, 'Nick Dunston'), (3806, 'Aaron Nevezie')):
+        H.ARTISTS[i] = (H.uid('dddddddd', i), n)
+    H.MEDIA = [5, 7]
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, 13)]
+    H.TITLES[:] = IDIOM_TITLES
+    H.discogs_release = idiom_release(orig)
+    import copy
+    lts0, linked0 = copy.deepcopy(H.LTS), copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    H.lt(151, H.uid('1aaa0000', 151), 'conductor', 'artist', 'recording', (1,))
+    H.lt(46, H.uid('1aaa0000', 46), 'conductor', 'artist', 'release', (1,))
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.lt(36, H.uid('1aaa0000', 36), 'recording', 'artist', 'release', (1, 526))
+    H.lt(695, H.uid('1aaa0000', 695), 'recorded at', 'place', 'release', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    for k, n in enumerate(['tenor saxophone', 'flute', 'bass flute', 'woodwind']):
+        H.attr(9750 + k, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    main0 = H.MAIN
+    H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+              .replace('  function applyMatrix() {', '  window.__applyMatrix = () => applyMatrix();\n  function applyMatrix() {', 1)
+              .replace('  function instsSet(a, mode) {', '  window.__instsSet = (n, m) => instsSet([...window.__S.artists.values()].find((a) => a.name === n), m);\n  function instsSet(a, mode) {', 1))
+    AW = """(() => { const S = window.__S; const f = (p) => p && p.year ? [p.year, p.month, p.day].filter(Boolean).join('-') : '';
+      const d = (r) => !r.date ? '' : f({ year: r.date.by, month: r.date.bm, day: r.date.bd }) + (r.date.ey && (r.date.ey !== r.date.by || r.date.em !== r.date.bm || r.date.ed !== r.date.bd) ? '/' + f({ year: r.date.ey, month: r.date.em, day: r.date.ed }) : '');
+      return S.rows.filter(r => (S.artists.get(r.artistKey) || {}).name === 'Anna Webber' && r.level !== 'skip' && (r.instsPrev || r.instsCopy || r.instsAuto || r.level === 'release'))
+        .map(r => [r.level, r.instsAuto ? 'family' : String(r.base || '').toLowerCase(), d(r), r.level === 'recording' ? (r.tracks || new Set()).size : 0]).sort(); })()"""
+
+    def run(p, off=(), click=False, again=False):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        pg.evaluate("window.__applyMatrix()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        if click:
+            pg.evaluate("window.__instsSet('Anna Webber', 'release')")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            pg.evaluate("window.__applyMatrix()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        out = {'rows': pg.evaluate(AW), 'errs': errs}
+        if again:
+            pg.evaluate("window.__applyMatrix()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['rows2'] = pg.evaluate(AW)
+        b.close()
+        return out
+    INSTS = ['bass flute', 'flute', 'tenor saxophone']
+    rel = lambda o: sorted((r[1], r[2]) for r in o['rows'] if r[0] == 'release')  # noqa: E731
+    want = lambda days: sorted((i, d) for i in INSTS for d in days)  # noqa: E731
+    fam = lambda o: sorted((r[2], r[3]) for r in o['rows'] if r[0] == 'recording' and r[1] == 'family')  # noqa: E731
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p, off=['+S339'])
+            print('A)', a['rows'], a['errs'])
+            results.append(rel(a) == want(['2019-03-31', '2019-12-18', '2019-12-19']) and fam(a) == [('2019-03-31', 5), ('2019-12', 7)]
+                           and not any(r[0] == 'recording' and r[1] != 'family' for r in a['rows']) and not a['errs'])
+            b = run(p, click=True, again=True)
+            print('B)', b['rows'], b['rows2'] == b['rows'], b['errs'])
+            results.append(rel(b) == want(['2019-03-31', '2019-12-18', '2019-12-19']) and fam(b) == [('2019-03-31', 5), ('2019-12', 7)] and b['rows2'] == b['rows'] and not b['errs'])
+            c1 = run(p, off=['+S339', 'D035'])
+            c2 = run(p, off=['D035'], click=True)
+            print('C)', rel(c1), rel(c2))
+            results.append(rel(c1) == want(['2019-03-31', '2019-12']) and rel(c2) == want(['2019-03-31', '2019-12']) and not c1['errs'] and not c2['errs'])
+            d = run(p, off=['S319'], click=True)
+            print('D)', rel(d), d['errs'])
+            results.append(rel(d) == want(['2019-12-18', '2019-12-19']) and not d['errs'])
+            e = run(p, off=['+S339', '+S780'])
+            print('E)', rel(e), fam(e))
+            results.append(rel(e) == want(['2019-03-31', '2019-12-18', '2019-12-19']) and fam(e) == [('2019-03-31', 5), ('2019-12', 7)] and not e['errs'])
+            f = run(p, off=['+S339', 'S794'])
+            print('F)', rel(f))
+            results.append(not any(x[1] == '2019-03-31' for x in rel(f)) and any(x[1] == '2019-12-18' for x in rel(f)) and not f['errs'])
+    finally:
+        H.discogs_release = orig
+        H.MEDIA = media0
+        H.REC[:] = rec0
+        H.TITLES[:] = titles0
+        H.MAIN = main0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED.update(linked0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

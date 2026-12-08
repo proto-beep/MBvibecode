@@ -3735,4 +3735,47 @@ def case_holder3302():
         H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_recbystudio3307():
+    """Credits Importer 3.307.0 (collected item F-RECBYLABEL; rule S795): "Recorded By" is a label's relationship – by the wording.
+    A) "Recorded by Deep Tone Studio", "Recorded By – Deep Tone Studio", "Recorded live by Sonic Recordings": the label of that name ("Recorded By",
+       entity label), no person.
+    B) "Recorded by Deep Tone Studio at Abbey Road Studios, London": the label Deep Tone Studio, the place Abbey Road Studios recorded at.
+    C) "Recorded by John Smith at Deep Tone Studio": John Smith (a person, "Recorded By"), Deep Tone Studio recorded at; "Recorded at Deep Tone
+       Studio": the place.
+    D) S795 off: "Recorded by Deep Tone Studio" a person's credit, as until 3.306.0."""
+    texts = ['Recorded by Deep Tone Studio', 'Recorded By – Deep Tone Studio', 'Recorded live by Sonic Recordings', 'Recorded by Deep Tone Studio at Abbey Road Studios, London',
+             'Recorded by John Smith at Deep Tone Studio', 'Recorded at Deep Tone Studio']
+    got = read([{'text': t} for t in texts])
+    node_off = NODE.replace("getItem: () => null", "getItem: (k) => (k === 'dci-rules-off' ? '[\"S795\"]' : null)", 1)
+    js = subprocess.run(['node', '-e', node_off, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps([{'text': texts[0]}])], capture_output=True, text=True)
+    got += json.loads(js.stdout) if not js.returncode else [{'credits': None, 'companies': None}]
+    for t, g in zip(texts + ['(S795 off) ' + texts[0]], got):
+        print('  ', t, '→', g and g['credits'], g and g['companies'])
+    lab = lambda n: [n, 'Recorded By', 'label']  # noqa: E731
+    results = [got[0]['companies'] == [lab('Deep Tone Studio')] and not got[0]['credits'],
+               got[1]['companies'] == [lab('Deep Tone Studio')] and not got[1]['credits'],
+               got[2]['companies'] == [lab('Sonic Recordings')] and not got[2]['credits'],
+               lab('Deep Tone Studio') in got[3]['companies'] and any(c[0] == 'Abbey Road Studios' and c[1] == 'Recorded At' for c in got[3]['companies']) and not got[3]['credits'],
+               got[4]['credits'] == [['John Smith', 'Recorded By']] and [c[:2] for c in got[4]['companies']] == [['Deep Tone Studio', 'Recorded At']],
+               [c[:2] for c in got[5]['companies']] == [['Deep Tone Studio', 'Recorded At']] and not got[5]['credits'],
+               got[6]['credits'] == [['Deep Tone Studio', 'Recorded By']] and not got[6]['companies']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_threeplaces3307():
+    """Credits Importer 3.307.0 (collected item F-THREEPLACES; rule S797; S761): "Recorded at Blue Room Studio, Red Barn Studio and Green Door
+    Studio, Leeds" – three places, each with the area Leeds (until 3.306.0 Red Barn Studio was the area of Blue Room Studio and lost); "Blue
+    Room Studio, Leeds and Green Door Studio, York" each its city; "Friends and Neighbors, Brooklyn" one place."""
+    node = NODE.replace("companies: r.companies.map((x) => [x.who.name, x.role, ...(x.entity ? [x.entity] : [])])", "companies: r.companies.map((x) => [x.who.name, x.role, x.who.area || ''])", 1)
+    texts = ['Recorded at Blue Room Studio, Red Barn Studio and Green Door Studio, Leeds', 'Recorded at Blue Room Studio, Leeds and Green Door Studio, York', 'Recorded at Friends and Neighbors, Brooklyn']
+    js = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps([{'text': t} for t in texts])], capture_output=True, text=True)
+    got = json.loads(js.stdout) if not js.returncode else [{'companies': None}] * 3
+    for t, g in zip(texts, got):
+        print('  ', t, '→', g['companies'])
+    results = [got[0]['companies'] == [['Blue Room Studio', 'Recorded At', 'Leeds'], ['Red Barn Studio', 'Recorded At', 'Leeds'], ['Green Door Studio', 'Recorded At', 'Leeds']],
+               got[1]['companies'] == [['Blue Room Studio', 'Recorded At', 'Leeds'], ['Green Door Studio', 'Recorded At', 'York']],
+               got[2]['companies'] == [['Friends and Neighbors', 'Recorded At', 'Brooklyn']]]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

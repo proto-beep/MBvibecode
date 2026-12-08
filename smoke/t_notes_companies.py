@@ -2947,11 +2947,24 @@ def case_cover3218():
             H.wait_ok(pg, "!!document.querySelector('tr[data-work=\"1\"] .dci-wpill[data-attr=cover]')", 45)
         return b, pg, errs
 
+    PREVIEW = "(document.querySelector('[data-el=magic-preview]') || {textContent: 'keine'}).textContent.replace(/\\s+/g, ' ')"
+
     def magic(pg):
-        pg.locator('[data-el=works] [data-act=magic-open]').first.evaluate('b => b.click()')
-        H.settle(pg, 800)
+        # ((3.307.0, F-TESTFLAKY2) a preview read while the search of track 1.2 is still running leaves its cover open – the preview waited for,
+        # closed and read again until that search is done; tracks 1.3 and 1.4 search on in this harness)
+        import re as _re
+        for _ in range(8):
+            pg.locator('[data-el=works] [data-act=magic-open]').first.evaluate('b => b.click()')
+            H.wait_ok(pg, "!!document.querySelector('[data-el=magic-preview]')", 10)
+            H.settle(pg, 500)
+            if not _re.search(r'1\.2 – “[^”]*”: its search is still running', pg.evaluate(PREVIEW)):
+                break
+            c = pg.locator('[data-act=magic-cancel]')
+            if c.count():
+                c.first.evaluate('b => b.click()')
+            H.settle(pg, 1500)
         got = pg.evaluate(COVERS)
-        print('   Vorschau:', pg.evaluate("(document.querySelector('[data-el=magic-preview]') || {textContent: 'keine'}).textContent.replace(/\\s+/g, ' ').slice(0, 400)"))
+        print('   Vorschau:', pg.evaluate(PREVIEW)[:400])
         c = pg.locator('[data-act=magic-cancel]')
         if c.count():
             c.first.evaluate('b => b.click()')
@@ -4425,7 +4438,7 @@ def case_recbylabel3301():
     def page(p, off=()):
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
-        H.RULES_OFF = list(off)
+        H.RULES_OFF = list(off) + ['S795']  # ((3.307.0) the row asked as in 3.301.0 – recbysplit3307 has the default)
         try:
             pg, errs = H.open_mb_edit(ctx, companion=False)
         finally:
@@ -4485,5 +4498,107 @@ def case_recbylabel3301():
         H.MB_SEARCH.update(search0)
         H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+def case_recbysplit3307():
+    """Credits Importer 3.307.0 (collected item F-RECBYLABEL, decided 2026-12-07; rule S795; S770): without an answer "Recorded By" is the label.
+    A) "Recorded By – Deep Tone Studio" beside "Mixed At – Deep Tone Studio" (a place in MusicBrainz; a label of that name too): two entries –
+       the place (linked, "Mixed At") and "Deep Tone Studio" with the row "Recorded By", searched as the label (offered, no link yet); said at
+       the row ("… in an entry of its own …", "Back to the place"); no question that must be answered.
+    B) "Back to the place": one entry again – the place, the row "recorded at".
+    C) "Recorded By – Deep Tone Studio" alone: the label from the start (as 3.301.0).
+    D) S795 off: the row asks (must), as in 3.301.0."""
+    orig = H.discogs_release
+    main0 = H.MAIN
+    short0 = H.SHORT_Q
+    H.SHORT_Q = None
+    companies0 = dict(H.COMPANIES)
+    search0 = {k: list(v) for k, v in H.MB_SEARCH.items()}
+    H.COMPANIES[1021] = ('place', H.uid('eeeeeeee', 21), 'Deep Tone Studio')
+    H.MB_SEARCH.setdefault('label', []).append({'id': H.uid('eeeeeeee', 22), 'name': 'Deep Tone Studio', 'disambiguation': '', 'aliases': []})
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    state = {'mixed': True}
+
+    def rel():
+        d = orig()
+        d['notes'] = ''
+        d['companies'] = [c for c in d['companies'] if c['entity_type_name'] != 'Recorded At']
+        d['companies'] += [{'name': 'Deep Tone Studio', 'entity_type_name': 'Recorded By', 'id': 1021, 'catno': ''}]
+        if state['mixed']:
+            d['companies'] += [{'name': 'Deep Tone Studio', 'entity_type_name': 'Mixed At', 'id': 1021, 'catno': ''}]
+        return d
+    H.discogs_release = rel
+    ENTRIES = """(() => { const S = window.__S; const tx = (x) => (x ? x.innerText.replace(/\\s+/g, ' ').trim() : '');
+      return [...S.artists.values()].filter(x => x.name === 'Deep Tone Studio').map(a => {
+        const g = document.querySelector('section.dci-group[data-group="' + a.key + '"]');
+        return { key: a.key, type: a.entityType || '', mbid: a.mbid || '', hits: (a.nameHits || []).map(h => h.name + ':' + h.entityType),
+          rows: S.rows.filter(r => r.artistKey === a.key).map(r => [r.raw, r.level, (r.types || []).join('|'), r.recBy || '']),
+          note: tx(g && g.querySelector('.dci-recby-note')), ask: !!(g && g.querySelector('.dci-recby-ask')) }; }); })()"""
+    MUST = "(() => { const S = window.__S; return S.rows.filter(r => r.recBy === 'ask' && r.level !== 'skip').length; })()"
+    CL = """(key) => { const g = document.querySelector('section.dci-group[data-group="' + key + '"]');
+      const b = g && g.querySelector('[data-act="recby-at"]'); if (b) b.click(); return !!b; }"""
+    LINKED = "(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Deep Tone Studio' && x.entityType === 'place'); return !!a && !!a.mbid; })()"
+    HITS = "(() => [...window.__S.artists.values()].some(x => x.name === 'Deep Tone Studio' && x.entityType === 'label' && (x.nameHits || []).length))()"
+    results = []
+
+    def page(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_ok(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.settle(pg, 800)
+        return b, pg, errs
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            H.wait_ok(pg, LINKED, 20)
+            H.wait_ok(pg, HITS, 20)
+            H.settle(pg, 600)
+            a = pg.evaluate(ENTRIES)
+            print('A)', a, pg.evaluate(MUST), errs)
+            pl = [x for x in a if x['type'] == 'place']
+            lb = [x for x in a if x['type'] == 'label']
+            results.append(len(a) == 2 and len(pl) == 1 and len(lb) == 1 and pl[0]['mbid'] == H.uid('eeeeeeee', 21) and [r[0] for r in pl[0]['rows']] == ['Mixed At']
+                           and lb[0]['rows'] == [['Recorded By', 'recording', 'recording', 'label']] and lb[0]['mbid'] == '' and 'Deep Tone Studio:label' in lb[0]['hits']
+                           and 'in an entry of its own' in lb[0]['note'] and lb[0]['note'].endswith('Back to the place') and pg.evaluate(MUST) == 0 and not errs)
+            pg.evaluate(CL, lb[0]['key'] if lb else '')
+            H.settle(pg, 800)
+            bb = pg.evaluate(ENTRIES)
+            print('B)', bb, errs)
+            results.append(len(bb) == 1 and bb[0]['type'] == 'place' and sorted(r[0] for r in bb[0]['rows']) == ['Mixed At', 'Recorded By']
+                           and [r for r in bb[0]['rows'] if r[0] == 'Recorded By'][0][2:] == ['recorded at', 'at'] and bb[0]['note'].startswith('“Recorded By” is a relationship of a label: taken as “recorded at”') and not errs)
+            b.close()
+            state['mixed'] = False
+            b, pg, errs = page(p)
+            H.settle(pg, 1200)
+            c = pg.evaluate(ENTRIES)
+            print('C)', c, errs)
+            results.append(len(c) == 1 and c[0]['type'] in ('', 'label') and c[0]['rows'] == [['Recorded By', 'recording', 'recording', '']] and not errs)
+            b.close()
+            state['mixed'] = True
+            b, pg, errs = page(p, off=['S795'])
+            H.wait_ok(pg, LINKED, 20)
+            H.settle(pg, 600)
+            d = pg.evaluate(ENTRIES)
+            print('D)', d, errs)
+            results.append(len(d) == 1 and d[0]['type'] == 'place' and [r[3] for r in d[0]['rows'] if r[0] == 'Recorded By'] == ['ask'] and d[0]['ask'] and not errs)
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.SHORT_Q = short0
+        H.COMPANIES.clear()
+        H.COMPANIES.update(companies0)
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(search0)
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
 
 run_cases(globals())
