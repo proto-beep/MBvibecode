@@ -4601,4 +4601,78 @@ def case_recbysplit3307():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_euphorium3309():
+    """Credits Importer 3.309.0 – Discogs (collected items F-CREDITBY, F-WHEREPRINTED, F-HOLDERSIGNYEAR, F-PLACESLASHCITY; rules S820, S822 – S824;
+    names made up after a release of 2026-12):
+    A) S820 the role credits from the details: "Photography By [Cover Photo By]" → "cover photo", "[Cover Photographed By]" → "cover
+       photography", "[Documentarily Photographed By]" → "documentary photography", "Artwork [Cover Art By]" → "cover art", "Liner Notes [Liner
+       Notes Written By]" none; "[Cover Photo]" "cover photo" as before (until 3.308.0 "cover photo by", "documentarily photographed by" …).
+    B) S822, S823 the notes "Euphorium Records © 2024 [on back cover; on booklet back]", "© 2024 Euphorium Records [on disc]", "℗ 2024 Euphorium
+       Records [on disc]": one © and one ℗ of Euphorium Records; nothing not recognized.
+    C) S824 "Recorded at naTo/Leipzig": the place naTo in Leipzig (MusicBrainz's city Leipzig) – its hit; "Abbey Road/Olympic" (no city) whole.
+    D) The rules off: the credits with "by", an entry "[on back cover; on booklet back]", one place "naTo/Leipzig"."""
+    H.lt(930, H.uid('93093093', 1), 'liner notes', 'artist', 'release', (1,))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    orig = H.discogs_release
+
+    def rel():
+        d = orig()
+        d['notes'] = ('Euphorium Records © 2024 [on back cover; on booklet back]\n© 2024 Euphorium Records [on disc]\n℗ 2024 Euphorium Records [on disc]\n'
+                      'Recorded at naTo/Leipzig\nMixed at Abbey Road/Olympic')
+        d['extraartists'] = [e for e in d['extraartists'] if e['name'] != 'Photo Guy'] + [
+            {'name': 'Jan Osterhage', 'anv': '', 'role': 'Photography By [Cover Photo By]', 'tracks': '', 'id': 4001, 'join': ''},
+            {'name': 'Norman Tiertrimmer', 'anv': '', 'role': 'Photography By [Cover Photographed By]', 'tracks': '', 'id': 4002, 'join': ''},
+            {'name': 'Christian Hueller', 'anv': '', 'role': 'Photography By [Documentarily Photographed By]', 'tracks': '', 'id': 4003, 'join': ''},
+            {'name': 'Liner Writer', 'anv': '', 'role': 'Liner Notes [Liner Notes Written By]', 'tracks': '', 'id': 4004, 'join': ''},
+            {'name': 'Cover Painter', 'anv': '', 'role': 'Artwork [Cover Art By]', 'tracks': '', 'id': 4005, 'join': ''},
+            {'name': 'Photo Two', 'anv': '', 'role': 'Photography By [Cover Photo]', 'tracks': '', 'id': 4006, 'join': ''}]
+        return d
+    H.discogs_release = rel
+    H.MB_SEARCH['area'] = [{'id': H.uid('a1a1a1a1', 1), 'name': 'Leipzig', 'type': 'City', 'score': 100}]
+    H.MB_SEARCH['place'] = [{'id': H.uid('b1b1b1b1', 1), 'name': 'naTo', 'disambiguation': '', 'score': 100, 'area': {'name': 'Leipzig'}}]
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ROWS = """window.__S.rows.filter(r => r.level !== 'skip').map(r => { const a = window.__S.artists.get(r.artistKey) || {};
+      return [a.name, r.raw, (r.types || []).join('/'), r.roleCredit || '', a.area || '', (a.nameHits || []).map(h => h.name).join('|')]; })"""
+
+    def run(off=()):
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            if off:
+                ctx.add_init_script(f"localStorage.setItem('dci-rules-off', JSON.stringify({json.dumps(list(off))}));")
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.settle(pg, 1500)
+            out = {'rows': pg.evaluate(ROWS), 'unrec': pg.evaluate("(window.__S.release || {}).unrecognized || []"), 'errs': errs}
+            b.close()
+        return out
+    try:
+        a = run()
+        z = run(['S820', 'S822', 'S823', 'S824'])
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.MB_SEARCH.pop('area', None)
+        H.MB_SEARCH.pop('place', None)
+    for r in a['rows']:
+        print('  ', r)
+    print('   unrec:', a['unrec'], 'errs:', a['errs'])
+    print('   aus:', [r for r in z['rows'] if r[1] != 'Bass' and r[0] not in ('Guitar Guy', 'Keys Guy', 'Drum Guy', 'Bob Producer')], z['unrec'])
+    cr = {r[0]: r[3] for r in a['rows']}
+    ok_a = (cr.get('Jan Osterhage') == 'cover photo' and cr.get('Norman Tiertrimmer') == 'cover photography' and cr.get('Christian Hueller') == 'documentary photography'
+            and cr.get('Cover Painter') == 'cover art' and cr.get('Liner Writer') == '' and cr.get('Photo Two') == 'cover photo')
+    eu = [r[1] for r in a['rows'] if r[0] == 'Euphorium Records']
+    ok_b = sorted(eu) == ['Copyright (c)', 'Phonographic Copyright (p)'] and not a['unrec']
+    ok_c = (['naTo', 'Recorded At', 'recorded at', '', 'Leipzig', 'naTo'] in a['rows'] and any(r[0] == 'Abbey Road/Olympic' for r in a['rows']))
+    zc = {r[0]: r[3] for r in z['rows']}
+    ok_d = (zc.get('Jan Osterhage') == 'cover photo by' and zc.get('Norman Tiertrimmer') == 'cover photographed by' and any(r[0] == '[on Back Cover; on Booklet Back]' or r[0] == '[on back cover; on booklet back]' for r in z['rows'])
+            and any(r[0] == 'naTo/Leipzig' for r in z['rows']))
+    results = [ok_a, ok_b, ok_c, ok_d, not a['errs'], not z['errs']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
