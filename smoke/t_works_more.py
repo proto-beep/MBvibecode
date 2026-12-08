@@ -3455,4 +3455,81 @@ def case_arrboth3256():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_indexsuite3311():
+    """Credits Importer 3.311.0 (collected item F-INDEXSUITE; rule S832; decided 2026-12-08: the recording with the suite alone): Discogs index tracks
+    "Fucking Ballads" (1.1 – 1.4: "I. Prologue" … "IV. Epilogue") and "In The Vein Of Beauty" (2.1 – 2.4) – in MusicBrainz two tracks, each a
+    whole suite.
+    A) The source has two tracks (each the index with its four parts) – until 3.310.0 eight tracks against MusicBrainz's two, a suite over both
+       tracks and "Medleys: split".
+    B) No medley offered; track 2 asked as a suite of its own: "In The Vein Of Beauty" with its four parts.
+    C) "✓ Yes": the suite and four parts "In The Vein Of Beauty: I. Vein" …; nothing linked with the recording while the suite is no work of
+       MusicBrainz; the suite made (its MBID): the recording linked with the suite alone – not with its parts.
+    D) S832 off: eight tracks, as until 3.310.0."""
+    orig = H.discogs_release
+    titles0, rec0, main0 = list(H.TITLES), list(H.REC), H.MAIN
+    H.TITLES[:] = ['Fucking Ballads', 'In The Vein Of Beauty']
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in (1, 2)]
+
+    def sub(pos, t):
+        return {'position': pos, 'title': t, 'type_': 'track', 'duration': '', 'extraartists': []}
+
+    def rel():
+        d = orig()
+        d['tracklist'] = [
+            {'position': '', 'title': 'Fucking Ballads', 'type_': 'index', 'duration': '', 'sub_tracks': [sub('1.1', 'I. Prologue'), sub('1.2', 'II. Ballad'), sub('1.3', 'III. Rage'), sub('1.4', 'IV. Epilogue')]},
+            {'position': '', 'title': 'In The Vein Of Beauty', 'type_': 'index', 'duration': '', 'sub_tracks': [sub('2.1', 'I. Vein'), sub('2.2', 'II. Beauty'), sub('2.3', 'III. Blood'), sub('2.4', 'IV. End')]}]
+        d['notes'] = ''
+        return d
+    H.discogs_release = rel
+    H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+              .replace('  function computePlan() {', '  window.__plan = () => computePlan();\n  function computePlan() {', 1))
+    results = []
+
+    def run(p, off=(), yes=False):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'src': pg.evaluate("(window.__S.srcTracks || []).map(t => [t.title, (t.parts || []).length])"),
+               'medley': pg.locator('[data-act=medley-split-all]').count(),
+               'ask': pg.evaluate("[...document.querySelectorAll('[data-act=suite-yes], [data-act=suite-add-yes]')].map(b => (b.closest('[data-el], div') || b).textContent.replace(/\\s+/g, ' ').trim().slice(0, 120))")}
+        if yes:
+            pg.evaluate("document.querySelector('[data-act=suite-yes]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['parts'] = pg.evaluate("(window.__S.workParts.get(1) || []).map(x => x.title)")
+            out['suite'] = pg.evaluate("[...window.__S.suiteWorks.values()].map(x => [x.title, !!x.wholeTrack])")
+            LINKS = "(window.__plan().items || window.__plan() || []).filter(x => x.kind === 'work-link').map(x => [x.target.track.idx, x.workTitle])"
+            out['links0'] = pg.evaluate(LINKS)
+            pg.evaluate("window.__S.suiteWorks.forEach(x => { x.gid = 'aaaaaaaa-0000-4000-8000-000000003311'; x.origin = 'mb'; })")
+            out['links1'] = pg.evaluate(LINKS)
+        out['errs'] = errs
+        b.close()
+        return out
+    try:
+        with sync_playwright() as p:
+            a = run(p, yes=True)
+            print('A–C)', a)
+            results.append(a['src'] == [['Fucking Ballads', 4], ['In The Vein Of Beauty', 4]])
+            results.append(a['medley'] == 0 and any('In The Vein Of Beauty' in x for x in a['ask']))
+            results.append(a['parts'] == ['In The Vein Of Beauty: I. Vein', 'In The Vein Of Beauty: II. Beauty', 'In The Vein Of Beauty: III. Blood', 'In The Vein Of Beauty: IV. End']
+                           and a['suite'] == [['In The Vein Of Beauty', True]] and not any(l[0] == 1 for l in a['links0']) and [l for l in a['links1'] if l[0] == 1] == [[1, 'In The Vein Of Beauty']]
+                           and not a['errs'])
+            d = run(p, off=['S832'])
+            print('D)', d['src'])
+            results.append(len(d['src']) == 8)
+    finally:
+        H.discogs_release = orig
+        H.TITLES[:] = titles0
+        H.REC[:] = rec0
+        H.MAIN = main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

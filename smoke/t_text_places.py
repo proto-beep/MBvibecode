@@ -267,7 +267,7 @@ def case_medium():
        Lacquer", "Vinyl master: Vic Master". "Vinyl LP mastering and digital mastering by Dana Digital at Sound House": Dana
        Digital keeps the digital mastering (without "digital" as role credit), Sound House stays.
     B) "Translated by Ana Ruiz" (Bandcamp): (Z-ENGTR 3.109.0) liner notes on the release at once, no role credit (until 3.108.0 no
-       type until chosen, the task "translation"); the question offers liner notes (translator; suggested) and translator (lyrics) and
+       type until chosen, the task "translation"); the question offers liner notes (translator; suggested), translator (release) (3.311.0) and translator (works) and
        stays; liner notes clicked keeps it.
     C) The reasons: "Thanks Mom." – thanks; the vinyl lines – "for Vinyl LP – this release: Digital Media"."""
     H.attr(9120, 'trumpet', 14, 14)
@@ -337,7 +337,7 @@ Thanks Mom."""
         after = (pg.evaluate(ROWS).get('Ana Ruiz') or [['']])[0]
         print('B) Ana Ruiz:', ana[:2], ana[3][:90], '| Wahl:', opts, '| nach „liner notes“:', after[:3], after[4])
         ok_b = ana[1] == 'liner notes' and ana[2] == '' and ana[4] == 'Release' and 'is taken as the translation of the liner notes' in ana[3] \
-            and opts == [['liner notes (translator) suggested', True], ['translator (lyrics)', False]] and after[1] == 'liner notes' and after[2] == '' and after[4] == 'Release'
+            and opts == [['liner notes (translator) suggested', True], ['translator (release)', False], ['translator (works)', False]] and after[1] == 'liner notes' and after[2] == '' and after[4] == 'Release'
         # C)
         why = dict(ign)
         ok_c = why.get('Thanks Mom.') == '– thanks' \

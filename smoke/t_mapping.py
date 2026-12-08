@@ -1758,9 +1758,9 @@ def case_engtr3109():
     attribute translator taken at once (a suggestion), the lyrics on the works. Discogs: "English Translation" (Tr Eng), "Translated By
     [German]" (Tr De), "Übersetzung" for track 2 (Tr Ue), "Translation (French)" (Tr Fr).
     A) All four: liner notes on the release, "translator" ticked, no role credit (no language anywhere); the question stays with
-       "liner notes (translator)" and "translator (lyrics)" (until 3.108.0 only Bandcamp asked: translator on the works, "English
+       "liner notes (translator)", "translator (release)" ([3.311.0] S831) and "translator (works)" (until 3.108.0 only Bandcamp asked: translator on the works, "English
        Translation" not known).
-    B) Tr Eng "translator (lyrics)": a suggestion on every work (no tracks named), the reason in the tooltip; Tr Ue: set on track 2's
+    B) Tr Eng "translator (works)": a suggestion on every work (no tracks named), the reason in the tooltip; Tr Ue: set on track 2's
        work only; Tr Ue "liner notes (translator)" again in its column of the works matrix: back on the release.
     C) Staged: Tr De and Tr Fr liner notes with translator, without a role credit."""
     import copy
@@ -1816,14 +1816,14 @@ def case_engtr3109():
             g = pg.evaluate(ROWS)
             for k in [c[0] for c in CREDITS]:
                 print('A)', k, g.get(k))
-            ok = lambda e: bool(e) and e['preset'] and e['ask'][:1] == ['liner notes (translator) suggested'] and e['ask'][1:] == ['translator (lyrics)'] \
+            ok = lambda e: bool(e) and e['preset'] and e['ask'][:1] == ['liner notes (translator) suggested'] and e['ask'][1:] == ['translator (release)', 'translator (works)'] \
                 and len(e['rows']) == 1 and e['rows'][0]['type'] == 'liner notes' and e['rows'][0]['level'] == 'release' \
                 and e['rows'][0]['flags'] == ['translator'] and not e['rows'][0]['credit']
             results.append(all(ok(g.get(c[0])) for c in CREDITS))
             # B)
-            pg.evaluate(PICK, ['Tr Eng', 'translator (lyrics)'])
+            pg.evaluate(PICK, ['Tr Eng', 'translator (works)'])
             H.settle(pg, 500)
-            pg.evaluate(PICK, ['Tr Ue', 'translator (lyrics)'])
+            pg.evaluate(PICK, ['Tr Ue', 'translator (works)'])
             H.settle(pg, 500)
             c1 = pg.evaluate(COLS)
             key = pg.evaluate("[...document.querySelectorAll('.dci-matrix th[data-colhead]')].find(th => th.textContent.includes('Tr Eng'))?.dataset.colhead || ''")

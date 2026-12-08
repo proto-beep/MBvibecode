@@ -4792,4 +4792,29 @@ modified June 24, 2020"""
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_titlecitystudio3311():
+    """Credits Importer 3.311.0 (collected item F-TITLECITYNOLIVE; S805): the page of avh3308 as a studio album – without the sentence of the tour and
+    with "Recorded by" for "Live recording by": the titles still end with "(Berlin)", "(London)" …, but the release is not live – no box of the
+    cities, no city "recorded in", the works searched with their titles as they are (S805 only for live releases)."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'avh3308.json'), encoding='utf-8'))
+    credits = d['credits'].replace('Recorded during the European Iconoclasts Tour of 2026 and 2026.', '').replace('Live recording by', 'Recorded by')
+    attrs0 = list(BC3222_ATTRS)
+    BC3222_ATTRS.extend(['organ', 'organetto', 'synthesizer', 'saxophone', 'percussion', 'guitar', 'drums (drum set)'])
+
+    def act(pg):
+        H.settle(pg, 800)
+        return {'box': pg.evaluate("(() => { const b = document.querySelector('[data-el=titlecity]'); return b ? b.textContent.trim() : null; })()"),
+                'base': pg.evaluate("window.__S.titleCityBase ? window.__S.titleCityBase.size : null")}
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, d['url'], credits, d['about'], titles=d['titles'], band='Anna von Hausswolff', page='Anna von Hausswolff', act=act)
+    finally:
+        BC3222_ATTRS[:] = attrs0
+    areas = [r for r in a['rows'] if r[2] == 'recorded in']
+    print('  ', a['act'], areas, a['errs'])
+    results = [a['act']['box'] is None, not areas, not a['act']['base'], not a['errs']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
