@@ -74,6 +74,9 @@
     "t_text_places.py": {
       "prd395": [
         "D035"
+      ],
+      "btw384": [
+        "D035"
       ]
     },
     "t_ui_view.py": {

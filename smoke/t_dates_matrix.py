@@ -1367,4 +1367,68 @@ def case_dayset3243():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_asklist3310():
+    """Credits Importer 3.310.0 (collected item F-DATEORDERLIST; rule S827; S190, S334, S755): the entries as lines with chips (the matrix of the
+    entries, compact – the default) with the questions of their rows as a list.
+    A) "Keep the date …?" (Discogs notes "Recorded September 3, 1964." / "Mixed August 1, 1964.", the matrix applied): in Mix Man's list as the other
+       questions – the question a part of its own (.dci-ask-q), the answers "keep 1964-08-01" and "remove the date" beside each other (one line),
+       no frame (until 3.309.0 the two buttons one above the other, in an orange frame).
+    B) The question of a place beside its event (S334; "Recorded At – Alchemia", track 2 linked to an event): the same – the answers beside each
+       other.
+    C) S827 off: as until 3.309.0 (no part of its own)."""
+    orig, comp0 = H.discogs_release, dict(H.COMPANIES)
+    PL, EV = H.uid('eeeeeeee', 2691), H.uid('abababab', 2691)
+    view0 = H.ENTRIES_VIEW
+
+    def rel():
+        d = orig()
+        d['notes'] = 'Recorded September 3, 1964.\nMixed August 1, 1964.'
+        d['extraartists'] = d['extraartists'] + [{'name': 'Mix Man', 'anv': '', 'role': 'Mixed By', 'tracks': '', 'id': 3410, 'join': ''}]
+        d['companies'] = [{'name': 'Alchemia', 'entity_type_name': 'Recorded At', 'id': 2691, 'catno': ''}]
+        return d
+    H.discogs_release = rel
+    H.COMPANIES[2691] = ('place', PL, 'Alchemia')
+    H.MB_EXTRA[H.REC[1]] = [{'target-type': 'event', 'type': 'recorded at', 'direction': 'forward', 'event': {'id': EV, 'name': 'Krakow Jazz Autumn 2016'}}]
+    H.EVENT_INFO[EV] = {'name': 'Krakow Jazz Autumn 2016', 'begin': '2016-11-27', 'end': '2016-11-27', 'places': []}
+    LAY = """(sel) => { const q = document.querySelector(sel); if (!q) return null; const bs = [...q.querySelectorAll('button')].filter(b => /dateorder-(keep|drop)|evp-(skip|keep)/.test(b.dataset.act || ''));
+      return { part: !!q.querySelector('.dci-ask-q'), inList: !!q.closest('.dci-task'), border: getComputedStyle(q).borderTopWidth, n: bs.length,
+        oneLine: bs.length === 2 && Math.abs(bs[0].getBoundingClientRect().top - bs[1].getBoundingClientRect().top) < 3 }; }"""
+    results = []
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False, view='compact')
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.settle(pg, 800)
+        pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()')
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'do': pg.evaluate(LAY, '.dci-task .dci-dateorder-ask'), 'evp': pg.evaluate(LAY, '.dci-task .dci-evp-ask'), 'errs': errs}
+        b.close()
+        return out
+    try:
+        H.ENTRIES_VIEW = 'matrix'
+        with sync_playwright() as p:
+            a = run(p)
+            print('A, B)', a)
+            results.append(bool(a['do']) and a['do']['part'] and a['do']['oneLine'] and a['do']['border'] == '0px' and not a['errs'])
+            results.append(bool(a['evp']) and a['evp']['part'] and a['evp']['oneLine'] and not a['errs'])
+            c = run(p, off=['S827'])
+            print('C)', c)
+            results.append(bool(c['do']) and not c['do']['part'] and not c['do']['oneLine'])
+    finally:
+        H.discogs_release = orig
+        H.COMPANIES.clear()
+        H.COMPANIES.update(comp0)
+        H.MB_EXTRA.pop(H.REC[1], None)
+        H.ENTRIES_VIEW = view0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

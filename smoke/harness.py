@@ -1042,7 +1042,7 @@ def open_mb_any(ctx, url, gm_xhr=True, all_tabs=False):
     view = "if (/^musicbrainz\\.org$/.test(location.hostname)) { (%s)('full'); (%s)(%s); (%s)(%s); (%s)(%s); %s }" % (VIEW_PRESET, ENTRIES_PRESET, json.dumps(ENTRIES_VIEW), REMEMBER_PRESET, json.dumps(REMEMBER), DM_FOLD_PRESET, json.dumps(DM_FOLD),
                                                                                                                ('(%s)(%s);' % (IGN_ORDER_PRESET, json.dumps(IGN_ORDER)) if IGN_ORDER else '') + ('(%s)(%s);' % (MX_HEADS_PRESET, json.dumps(MX_HEADS)) if MX_HEADS else '') + ('(%s)(%s);' % (CHROME_PRESET, json.dumps(CHROME)) if CHROME else '') + ('(%s)(%s);' % (HEAD_SHRINK_PRESET, json.dumps(HEAD_SHRINK)) if HEAD_SHRINK is not None else '') + ('(%s)(%s);' % (STAGE_OPEN_MUST_PRESET, json.dumps(STAGE_OPEN_MUST)) if STAGE_OPEN_MUST is not None else '') + ('(%s)(%s);' % (TIP_DELAY_PRESET, json.dumps(TIP_DELAY)) if TIP_DELAY is not None else '')
                                                                                                                # ([3.301.0] the rules a case switches off on every MusicBrainz page too – the release page reads them: S767)
-                                                                                                               + ('(%s)(%s);' % (RULES_PRESET, json.dumps(list(RULES_OFF))) if RULES_OFF else ''))
+                                                                                                               + ('(%s)(%s);' % (RULES_PRESET, json.dumps(preset_ids())) if preset_ids() else ''))
     codes = ([GM_XHR_SHIM] if gm_xhr else []) + [tabs, view, MAIN]
     (ctx if all_tabs else pg).add_init_script(script="if (window.top === window && /^(musicbrainz\\.org|harmony\\.pulsewidth\\.org\\.uk)$/.test(location.hostname)) window.addEventListener('DOMContentLoaded', () => {"
                        " for (const code of %s) { const s = document.createElement('script'); s.textContent = code; document.documentElement.appendChild(s); } });"
@@ -1692,10 +1692,20 @@ try:
 except OSError:
     RULES_OFF_CASES = {}
 # ([3.297.0] the list the harness wrote for SHORT_Q alone – ["S763"] – counts as "not set": a later page of the same context with RULES_OFF gets its list)
-RULES_PRESET = "(ids) => { const cur = localStorage.getItem('dci-rules-off'); if (cur === null || cur === '[\"S763\"]') localStorage.setItem('dci-rules-off', JSON.stringify(ids)); }"
+# ([3.310.0] so the list of the harness's own defaults – S763, D045 – in any combination)
+RULES_PRESET = "(ids) => { const cur = localStorage.getItem('dci-rules-off'); if (cur === null || /^\\[(?:\"(?:S763|D045)\",?)*\\]$/.test(cur)) localStorage.setItem('dci-rules-off', JSON.stringify(ids)); }"
 # [3.297.0] (S763) the questions of the entries in their short form ("Which “Bass”?" · Why?): older cases keep the long questions they read
 # (the rule off, as before 3.297.0); a case of the short questions sets SHORT_Q = None (the default of the script: on)
 SHORT_Q = False
+# [3.310.0] (D045, F-JOINDATES) "Listed dates → periods" (on in the script, 0: every listed date single): older cases keep the fixed rules before it
+# (up to three days single, four or more a period – D036; "September and October" a period – D007) – the rule off; a case of listed dates sets
+# JOIN_DATES = None (the default of the script)
+JOIN_DATES = False
+
+
+def preset_ids():
+    """The rules the harness switches off for a page: the case's RULES_OFF and its own defaults (S763, D045)."""
+    return list(RULES_OFF) + (['S763'] if SHORT_Q is False and 'S763' not in RULES_OFF else []) + (['D045'] if JOIN_DATES is False and 'D045' not in RULES_OFF else [])
 
 
 # [3.77.0] (collected item Z-FLK) set True by the files that test reading and mapping (no UI): transitions and animations off
@@ -1730,8 +1740,8 @@ def open_mb_edit(ctx, companion=True, gm_xhr=False, view='full'):
         pg.evaluate(TIP_DELAY_PRESET, TIP_DELAY)
     if IGN_ORDER:
         pg.evaluate(IGN_ORDER_PRESET, IGN_ORDER)
-    if RULES_OFF or SHORT_Q is False:
-        pg.evaluate(RULES_PRESET, list(RULES_OFF) + (['S763'] if SHORT_Q is False and 'S763' not in RULES_OFF else []))
+    if preset_ids():
+        pg.evaluate(RULES_PRESET, preset_ids())
     if companion:
         with_companion(pg)
         # [3.264.0] (Z-DGAUTH) the (fake) Discogs access of the user, in the manager's storage

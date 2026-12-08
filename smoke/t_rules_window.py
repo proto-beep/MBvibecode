@@ -313,10 +313,11 @@ def case_quickswitch():
         groups = pg.evaluate("[...document.querySelectorAll('#dci-rules [data-rf=quick] .dci-quick-group')].map(g => [g.querySelector('.dci-quick-gh').textContent.trim(), [...g.querySelectorAll('[data-qs-goto]')].map(x => x.textContent.trim())])")
         print('   Gruppen:', groups)
         # ([3.147.0] S264 among the dates, S263 among the credits – both on)
-        results.append(a == [['D022', True], ['D035', True], ['S264', True], ['D026', False], ['S450', True], ['D034', True], ['S046', False], ['S078', True], ['S170', True], ['S339', False], ['S155', False], ['S114', False],
+        # ([3.310.0] D045 among the dates – off here: the harness keeps the older cases on the rules before it, JOIN_DATES)
+        results.append(a == [['D022', True], ['D035', True], ['D045', False], ['S264', True], ['D026', False], ['S450', True], ['D034', True], ['S046', False], ['S078', True], ['S170', True], ['S339', False], ['S155', False], ['S114', False],
                              ['S021', True], ['S031', True], ['S245', True], ['S263', True], ['S313', True], ['S160', False], ['S045', True], ['S222', True], ['S343', False], ['S007', True], ['S297', False]]
-                       and box[:4] == [True, 23, 'solid', '4px']  # ([3.144.0] S245, on; 3.192.0: S339, S343) and box[4].startswith('Writer’s societyRights society after a writer’s name')
-                       and groups == [['Dates', ['D022', 'D035', 'S264', 'D026', 'S450', 'D034']], ['Instruments and performers', ['S046', 'S078', 'S170', 'S339', 'S155', 'S114']],
+                       and box[:4] == [True, 24, 'solid', '4px']  # ([3.144.0] S245, on; 3.192.0: S339, S343) and box[4].startswith('Writer’s societyRights society after a writer’s name')
+                       and groups == [['Dates', ['D022', 'D035', 'D045', 'S264', 'D026', 'S450', 'D034']], ['Instruments and performers', ['S046', 'S078', 'S170', 'S339', 'S155', 'S114']],
                                       ['Attributes and credits', ['S021', 'S031', 'S245', 'S263', 'S313']], ['Writers, rights and works', ['S160', 'S045', 'S222', 'S343']], ['Companies and places', ['S007', 'S297']]])
         pg.click('#dci-rules [data-qs-goto=S031]'); H.settle(pg, 300)
         hit = pg.evaluate("[...document.querySelectorAll('#dci-rules tr.dci-rule-hit')].map(r => r.dataset.rid)")
@@ -1247,17 +1248,19 @@ console.log(JSON.stringify({ ids, bad }));
     o = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), str(H.ROOT / 'mb-vibecode-credits-importer-mapping.json')], capture_output=True, text=True)
     a = json.loads(o.stdout) if o.returncode == 0 and o.stdout.strip() else {'ids': [], 'bad': [o.stderr[-300:]]}
     print('A)', len(a['ids']), a['bad'])
-    results = [len(a['ids']) == 23 and len(set(a['ids'])) == 23 and not a['bad']]
+    results = [len(a['ids']) == 24 and len(set(a['ids'])) == 24 and not a['bad']]  # ([3.310.0] D045 the 24th)
     default_off = set(json.loads((H.ROOT / 'mb-vibecode-credits-importer-mapping.json').read_text(encoding='utf-8'))['DEFAULT_OFF_RULES']['$set'])
     ONE = """(id) => { const w = [...document.querySelectorAll('#dci-rules [data-rf=quick] .dci-qbtn-wrap')].find(x => x.querySelector(`[data-qs-toggle="${id}"]`)); if (!w) return null;
       const t = w.querySelector('[data-qs-toggle]'); const box = document.querySelector(`#dci-rules [data-rf=tables] [data-rule-on="${id}"]`);
       return { name: w.querySelector('.dci-qname').textContent.trim(), desc: w.querySelector('.dci-qdesc').textContent.trim(), go: (w.querySelector('[data-qs-goto]') || {}).textContent || '',
         on: t.getAttribute('aria-pressed') === 'true', locked: t.disabled, needs: w.classList.contains('dci-qneeds'), why: t.title, box: box ? box.checked : null, perm: !!w.querySelector(`[data-qs-perm="${id}"]`),
         off: localStorage.getItem('dci-rules-off') || '[]' }; }"""
+    H.JOIN_DATES = None  # ([3.310.0] D045 as the script has it: on)
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
         pg, errs = H.open_mb_edit(ctx, companion=False)
+        H.JOIN_DATES = False
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)

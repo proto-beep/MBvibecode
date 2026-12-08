@@ -860,7 +860,7 @@ console.log(JSON.stringify({ dates, with: read(text, true), without: read(text, 
         if js.returncode:
             print(js.stderr[-600:])
         return json.loads(js.stdout) if not js.returncode else {'dates': [], 'with': {}, 'without': {}, 'heads': None}
-    on, off = run([]), run(['D036', 'S312'])
+    on, off = run(['D045']), run(['D036', 'S312', 'D045'])
     print('A)', on['dates'], '| D036 aus:', off['dates'][:1])
     ok_a = (on['dates'] == [[['2016-11-27..2016-11-27', '2016-11-28..2016-11-28', '2016-11-29..2016-11-29']], [['2018-6-16..2018-6-16', '2018-6-17..2018-6-17']],
                             [['2016-11-26..2016-11-29']], [['2016-11-27..2016-11-29']], [['1980-6-16..1980-6-16', '1980-6-19..1980-6-19']]]
