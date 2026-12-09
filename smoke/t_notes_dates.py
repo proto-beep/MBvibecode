@@ -1,6 +1,7 @@
 """Discogs notes: dates and track groups found in the notes (Credits Importer 3.31.1: the tests of this topic as cases, collected item 103).
 
 Cases: datewords, facets, choose, lcdmenu (3.32.7), trackpool, reldate, trackside (3.37.7), artwork (3.37.9), periodsplit (3.37.12), assistnotes (3.40.12) – each the former smoke/t_<case>.py, unchanged; `python3 t_notes_dates.py <case> …` runs only those."""
+import json
 import harness as H  # noqa: F401 – used by the cases
 H.NO_ANIM = True  # [3.77.0] (Z-FLK) reading and mapping: no transitions or animations to wait for
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
@@ -21,7 +22,7 @@ def case_datewords():
     import subprocess
 
     NODE = r"""
-global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? '["D036"]' : null), setItem() {}, removeItem() {}, key: () => null, length: 0 }; // [3.178.0] D013 as until 3.177.0 (without D036)
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? '["D036", "D045"]' : null), setItem() {}, removeItem() {}, key: () => null, length: 0 }; // [3.178.0] D013 as until 3.177.0 (without D036; [3.310.0] and without D045)
 const m = require(process.argv[1]);
 const T = ['Recorded 19 & 20. 01. 2009.', 'Recorded 20. 01. 2009.', 'Recorded: London - 1973 October 19', 'Tracks 1-4 originally issued on LP in 1974.', 'Released 2003',
   'Mixed May 2001. Released 2003. Dedicated to Jim, 1999.', 'Mixed and mastered by Brandon Carnes in March 2026.', 'Recorded, mixed and mastered 2001', 'Recorded at X:\n12 June 2001'];
@@ -2116,7 +2117,7 @@ def case_recdays3303():
             d = run(p, act=ticks)
             print('D)', d['act'], d['errs'])
             t0, t1, t2 = d['act']
-            results.append(t0 == [['S319', 'date groups', True], ['S779', 'only place', False], ['S780', 'performance', False]]
+            results.append(t0[:3] == [['S319', 'date groups', True], ['S779', 'only place', False], ['S780', 'performance', False]]
                            and t1[1][2] and not t1[2][2] and not t2[1][2] and t2[2][2] and not d['errs'])
             e = run(p, off=['+S780', 'D035'])
             print('E)', e['rel'], e['errs'])
@@ -2237,6 +2238,128 @@ def case_instsgroupdays3307():
         H.LTS.clear()
         H.LTS.update(lts0)
         H.LINKED.update(linked0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_casio3310():
+    """Credits Importer 3.310.0 (collected items F-JOINDATES, F-YEARPAIR, F-YEARSRELEASE; rules D045 – D047, S825, S826; decided 2026-12-08): Discogs
+    notes "Composed, recorded, mixed and produced in 2025 & 2026 by Dave Schmidt." (after Sula Bassana "Casio Royale"); the date matrix applied.
+    A) The defaults (D045 on with 0, D035 on): the pool has 2025, 2026, the period 2025 – 2026 and a chip of both years (each column); no recording
+       and no work gets a date (the years have nothing in common), the release level gets them – no row there by default.
+    B) The tick "other roles" (S826): mix, producer and composer on the release level too, 2025 and 2026 (a row each); recordings and works
+       still none.
+    C) The rules before 3.310.0 (D045, D046, S825 off): every row twice, 2025 and 2026 (as until 3.309.0).
+    D) "Mixed 2018 – 2019." (a period): the mix on the recordings without a date (until 3.309.0 the period there); with S826 the period on
+       the release level. "Recorded 1964." – a year of every track – stays on the recordings.
+    E) Node: findDates – "June 16, 17 and 19, 2018" three days (D045, 0), "September and October 2026" two months (D045) – a period with
+       D045 off (D007); "2019, 2020, 2021 & 2022" four years, with the number 3 a period 2019 – 2022; "recorded 2025-2026" a period (D047),
+       "ISBN 2025-2026" nothing; "between 2025 and 2026", "1997/98", "27–29 June 2018" periods.
+    F) The quick switch "Listed dates → periods": its number field (0), changed to 3 – stored as a setting (dci-join-dates-n)."""
+    import subprocess
+    orig = H.discogs_release
+    notes = {'t': 'Composed, recorded, mixed and produced in 2025 & 2026 by Dave Schmidt.'}
+
+    def rel():
+        d = orig()
+        d['notes'] = notes['t']
+        d['extraartists'] = [{'name': 'Dave Schmidt', 'anv': '', 'role': r, 'tracks': '', 'id': 5001, 'join': ''} for r in ('Bass', 'Guitar', 'Mixed By', 'Producer', 'Composed By')]
+        return d
+    import copy
+    lts0, linked0 = copy.deepcopy(H.LTS), copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    artists0 = dict(H.ARTISTS)
+    H.discogs_release = rel
+    H.ARTISTS[5001] = (H.uid('dddddddd', 5001), 'Dave Schmidt')
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.lt(26, H.uid('1aaa0000', 26), 'mix', 'artist', 'release', (1, 526))
+    H.lt(30, H.uid('1aaa0000', 30), 'producer', 'artist', 'release', (1, 526))
+    H.lt(55, H.uid('1aaa0000', 55), 'composer', 'artist', 'release', (1,))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    main0 = H.MAIN
+    H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1).replace('  function applyMatrix() {', '  window.__applyMatrix = () => applyMatrix();\n  function applyMatrix() {', 1))
+    ROWS = """(() => { const S = window.__S; const d = (r) => r.date ? [r.date.by, r.date.bm, r.date.bd].filter(Boolean).join('-') + (r.date.ey && r.date.ey !== r.date.by ? '..' + r.date.ey : '') : '';
+      return S.rows.filter(r => r.level !== 'skip' && (S.artists.get(r.artistKey) || {}).name === 'Dave Schmidt').map(r => [r.raw, r.level, d(r)]); })()"""
+    POOL = "window.__S.datePool.filter(d => /^Mix/.test(d.name)).map(d => [d.begin ? d.begin.year : '', d.end ? d.end.year : '', (d.days || []).length])"
+
+    def run(p, off=(), join=None, act=None):
+        H.RULES_OFF, H.JOIN_DATES = list(off), join
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF, H.JOIN_DATES = [], False
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'pool': pg.evaluate(POOL)}
+        if act:
+            out['act'] = act(pg)
+        pg.evaluate("window.__applyMatrix()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        out['rows'] = pg.evaluate(ROWS)
+        out['errs'] = errs
+        b.close()
+        return out
+
+    def num(pg):
+        pg.evaluate("document.querySelector('.dci-head [data-act=rules]').click()")
+        H.settle(pg, 400)
+        f = pg.locator('[data-qs-num=D045]')
+        v0 = f.input_value() if f.count() else None
+        if f.count():
+            f.fill('3')
+            f.dispatch_event('change')
+            H.settle(pg, 400)
+        return [v0, pg.evaluate("localStorage.getItem('dci-join-dates-n')"), pg.evaluate("[...document.querySelectorAll('[data-qs-toggle=D045]')].map(b => b.getAttribute('aria-pressed'))")]
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p, act=num)
+            print('A)', a['pool'], a['rows'], a['errs'], '\nF)', a['act'])
+            results.append(sorted(map(str, a['pool'])) == sorted(map(str, [[2025, 2025, 0], [2026, 2026, 0], [2025, 2026, 0], ['', '', 2]])) and all(r[2] == '' for r in a['rows'])
+                           and not any(r[1] == 'release' for r in a['rows']) and not a['errs'])
+            results.append(a['act'] == ['0', '3', ['true']])
+            b = run(p, off=['+S826'])
+            print('B)', b['rows'], b['errs'])
+            rel = sorted(tuple(r) for r in b['rows'] if r[1] == 'release')
+            results.append(rel == sorted([('Composed By', 'release', '2025'), ('Composed By', 'release', '2026'), ('Mixed By', 'release', '2025'), ('Mixed By', 'release', '2026'),
+                                          ('Producer', 'release', '2025'), ('Producer', 'release', '2026')]) and all(r[2] == '' for r in b['rows'] if r[1] != 'release') and not b['errs'])
+            c = run(p, off=['D045', 'D046', 'S825'], join=False)
+            print('C)', c['rows'])
+            results.append(sorted(r[2] for r in c['rows'] if r[0] == 'Mixed By') == ['2025', '2026'] and sorted(r[2] for r in c['rows'] if r[0] == 'Bass') == ['2025', '2026'])
+            notes['t'] = 'Mixed 2018 – 2019.\nRecorded 1964.'
+            d = run(p)
+            d2 = run(p, off=['+S826'])
+            print('D)', d['rows'], '| S826:', d2['rows'])
+            results.append(['Mixed By', 'recording', ''] in d['rows'] and ['Bass', 'recording', '1964'] in d['rows'] and ['Mixed By', 'release', '2018..2019'] in d2['rows']
+                           and ['Mixed By', 'recording', ''] in d2['rows'] and not d['errs'] and not d2['errs'])
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED.update(linked0)
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+    node = r"""
+const [off, n] = [JSON.parse(process.argv[2]), process.argv[3]];
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : k === 'dci-join-dates-n' ? n : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const f = (v) => (v ? [v.begin && [v.begin.year, v.begin.month, v.begin.day].filter(Boolean).join('-'), v.end && [v.end.year, v.end.month, v.end.day].filter(Boolean).join('-')].filter(Boolean).join('..') : '');
+console.log(JSON.stringify(JSON.parse(process.argv[4]).map((t) => m.findDates(t, {}).map((x) => [x.rule, x.multi ? x.multi.map(f) : f(x.value)]))));
+"""
+    texts = ['Recorded June 16, 17 and 19, 2018.', 'Recorded September and October 2026.', 'Recorded 2019, 2020, 2021 & 2022.', 'Recorded 2025-2026.', 'Catalogue ISBN 2025-2026.',
+             'Recorded between 2025 and 2026.', 'Recorded 1997/98.', 'Recorded 27–29 June 2018.']
+    def nd(off, n):
+        js = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off), n, json.dumps(texts)], capture_output=True, text=True)
+        return json.loads(js.stdout) if not js.returncode else None
+    e0, e3, eo = nd([], '0'), nd([], '3'), nd(['D045'], '0')
+    print('E)', e0, '\n  3:', e3, '\n  aus:', eo)
+    results.append(bool(e0 and e3 and eo) and e0[0] == [['D013', ['2018-6-16..2018-6-16', '2018-6-17..2018-6-17', '2018-6-19..2018-6-19']]]
+                   and e0[1] == [['D007', ['2026-9..2026-9', '2026-10..2026-10']]] and eo[1] == [['D007', '2026-9..2026-10']]
+                   and len(e0[2][0][1]) == 4 and e3[2] == [['D046', '2019..2022']] and e0[3] == [['D047', '2025..2026']] and e0[4] == []
+                   and e0[5] == [['D007', '2025..2026']] and e0[6] == [['D007', '1997..1998']] and e0[7] == [['D006', '2018-6-27..2018-6-29']])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-08 | 3.309.0 | – |
+| 2026-12-08 | 3.309.0 – 3.310.0 | – |
 | 2026-12-07 | 3.299.0 – 3.308.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
@@ -186,6 +186,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-08
+
+### Import 3.310.0
+
+- **Listed dates: single or a period** (collected item F-JOINDATES; rule D045, a quick switch with a number, on): days, months, years listed with "and" or commas are single dates up to the number (0: all, as written), more a period; the period in the pool too. Off: the rules before (D036, D007).
+- **"2025 & 2026"** (F-YEARPAIR; D046, D047): one find of two years – no row twice any more; the same year twice ("Tour of 2026 and 2026") that year; "recorded 2025-2026" a period.
+- **The dates of the whole on the release level, in every column** (F-YEARSRELEASE; S825, S826): Mix, Production and Composition as Performance – the recordings get what the dates have in common, the release level the dates; the tick "other roles" puts mix, producer, composer on the release level too.
+- **The question of a date's order in the list** (F-DATEORDERLIST; S827): as the other questions of an entry – the answers beside each other, no frame.
+- Tests: `casio3310` (t_notes_dates), `asklist3310` (t_dates_matrix). Harness: `JOIN_DATES = False` (the older cases with D045 off; a case of listed dates sets None), `preset_ids()`. Adjusted: `recdays3303` (the ticks of D035: one more, "other roles"), `daylist3178` (t_static) and `datewords` (t_notes_dates): their runs in Node with D045 off; `quickswitch`, `quickall3278` (t_rules_window): D045 the 24th quick switch; `sula3305`, `avh3308` (t_sources_bandcamp) read the pool without the chip of single dates; `btw384` (t_text_places) with D035 off (with S825 its period of Production and Composition is a date of the whole: not on the recordings and works, on the release level with “other roles”, S826). `register_golden.json`: the note of D046.
 
 ### Import 3.309.0
 

@@ -4337,7 +4337,7 @@ def case_sula3305():
     H.ARTISTS[3850] = (H.uid('dddddddd', 3850), 'Sula Bassana')
     H.RELEASE_AC[:] = [(H.ARTISTS[3850][0], 'Sula Bassana', 'Sula Bassana', '')]
     ROWS = "window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), r.credit || '', r.roleCredit || '', r.level])"
-    ACT = lambda pg: {'rows': pg.evaluate(ROWS), 'sets': pg.evaluate("window.__S.srcSetSongs || {}"), 'pool': pg.evaluate("window.__S.datePool.map(x => [x.begin.year, x.begin.month, x.begin.day].join('-'))")}  # noqa: E731
+    ACT = lambda pg: {'rows': pg.evaluate(ROWS), 'sets': pg.evaluate("window.__S.srcSetSongs || {}"), 'pool': pg.evaluate("window.__S.datePool.filter(x => !x.days).map(x => [x.begin.year, x.begin.month, x.begin.day].join('-'))")}  # noqa: E731 ([3.310.0] a set of single dates – D046, S611 – has no date of its own)
     results = []
     try:
         with sync_playwright() as p:
@@ -4674,7 +4674,7 @@ def case_glass3306():
     import json as _json
     d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'glass3306.json'), encoding='utf-8'))
     ROWS = "window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), !!(window.__S.artists.get(r.artistKey) || {}).company, r.entityType])"
-    ACT = lambda pg: {'rows': pg.evaluate(ROWS), 'pool': pg.evaluate("window.__S.datePool.map(x => [x.begin.year, x.begin.month, x.begin.day].filter(Boolean).join('-'))")}  # noqa: E731
+    ACT = lambda pg: {'rows': pg.evaluate(ROWS), 'pool': pg.evaluate("window.__S.datePool.filter(x => !x.days).map(x => [x.begin.year, x.begin.month, x.begin.day].filter(Boolean).join('-'))")}  # noqa: E731 ([3.310.0] a set of single dates – D046, S611 – has no date of its own)
     results = []
     with sync_playwright() as p:
         a = bc3222(p, 'https://cyclicaldreams.bandcamp.com/album/glass-heights', d['about'] + '\n' + d['credits'], '', band='Dask', page='Cyclical Dreams', act=ACT)
