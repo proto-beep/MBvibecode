@@ -4727,4 +4727,69 @@ def case_casio3306():
         BC3222_ATTRS[:] = attrs0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_amt3309():
+    """Credits Importer 3.309.0 – reading the credits of a Bandcamp album (collected items F-ONTITLEPAREN, F-HYPHENINST, F-FANTASYAMP, F-VOICES,
+    F-CHANT, F-NAMEBAND, F-ROLEBYCOLON, F-PAGEDATES; rules S812 – S816, S818, S819, S821; names made up after a page of 2026-12):
+    A) "Tsuyama Atsushi: chant (on La Nòvia)" – track 4 "La Nóvia (acoustic version)" (accent and version do not count); "Max Moe: bass (on
+       Crystallized Encephalon)" track 1.
+    B) "guitar-synthesizer" the instrument guitar synthesizer, no role credit (until 3.308.0 miscellaneous support "guitar-synthesizer").
+    C) "kisses & hugs" left out as a name of fantasy; "voices" vocals asked as "voice" (Q011), its answers credited “voices” (until 3.308.0 the
+       instrument "voice" of the list).
+    D) "chant" asks Q034 (vocals credited "chant" until answered); "other vocals “chant”" chosen: other vocals credited "chant".
+    E) "digital mastered by Nakaya Koichi (Nasca Car)": MusicBrainz's group Nasca Car – of two Nakaya Koichi its member first, "member of
+       Nasca Car".
+    F) "Cover Photo By: Ann Poe" photography "cover photo"; "modified June 24, 2020" a date of the page (not "shop"); nothing not recognized."""
+    CREDITS = """Kawabata Makoto: guitar, guitar-synthesizer, voice
+Mitsuko ☆ Tabata: guitar, voice, kisses & hugs
+Jyonson Tsu : voices
+Tsuyama Atsushi: chant (on La Nòvia)
+Max Moe: bass (on Crystallized Encephalon)
+digital mastered by Nakaya Koichi (Nasca Car)
+Cover Photo By: Ann Poe
+modified June 24, 2020"""
+    H.attr(9601, 'guitar synthesizer', 14, 14)
+    H.attr(9602, 'voice', 14, 14)
+    G, N1, N2 = H.uid('6a6a6a6a', 1), H.uid('6b6b6b6b', 1), H.uid('6b6b6b6b', 2)
+    H.MB_SEARCH['artist'] = [{'id': G, 'name': 'Nasca Car', 'type': 'Group', 'score': 100},
+                             {'id': N1, 'name': 'Nakaya Koichi', 'type': 'Person', 'disambiguation': 'painter', 'score': 100},
+                             {'id': N2, 'name': 'Nakaya Koichi', 'type': 'Person', 'disambiguation': '', 'score': 100}]
+    H.ARTIST_RELS[G] = [('member of band', 'backward', N2, 'Nakaya Koichi')]
+
+    def act(pg):
+        H.settle(pg, 800)
+        out = {'qs': pg.evaluate("[...document.querySelectorAll('[data-question]')].map(q => [q.dataset.question, [...q.querySelectorAll('[data-act=type-pick]')].map(b => b.textContent.trim())])"),
+               'credits': pg.evaluate("window.__S.rows.map(r => [r.raw, r.roleCredit || ''])"),
+               'nakaya': pg.evaluate("[...window.__S.artists.values()].filter(a => /Nakaya/.test(a.name)).map(a => (a.nameHits || []).map(h => [h.mbid, h.disambiguation]))")}
+        pg.locator('[data-question=Q034] [data-act=type-pick]').nth(1).click()
+        H.settle(pg, 500)
+        out['chant'] = pg.evaluate("window.__S.rows.filter(r => r.raw === 'chant').map(r => [(r.types || []).join('/'), r.primaryText, r.roleCredit || ''])")
+        return out
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://amt-test.bandcamp.com/album/either', CREDITS, about='Tokio, Japan', act=act,
+                       titles=['Crystallized Encephalon', 'Pink Lady Lemonade', 'Dark Star', 'La Nóvia (acoustic version)'])
+    finally:
+        H.MB_SEARCH.pop('artist', None)
+        H.ARTIST_RELS.pop(G, None)
+    for r in o['rows']:
+        print('  ', r)
+    a = o['act']
+    print('   unrec:', o['unrec'], '\n   ign:', o['ign'], '\n   act:', a, '\n   errs:', o['errs'])
+    rows = {(r[0], r[1]): r for r in o['rows']}
+    ok_a = (rows.get(('Tsuyama Atsushi', 'chant')) or [''] * 5)[4] == '4' and (rows.get(('Max Moe', 'bass')) or [''] * 5)[4] == '1'
+    gs = rows.get(('Kawabata Makoto', 'guitar-synthesizer')) or [''] * 7
+    ok_b = gs[2] == 'instrument' and gs[5] == 'guitar synthesizer' and gs[6] == ''
+    vo = rows.get(('Jyonson Tsu', 'voices')) or [''] * 7
+    q = dict((k, v) for k, v in a['qs'])
+    ok_c = (['kisses & hugs (Mitsuko ☆ Tabata)', 'fantasy'] in o['ign'] and not any(r[1] in ('kisses', 'hugs') for r in o['rows'])
+            and vo[2] == 'vocal' and 'other vocals “voices”' in q.get('Q011', []))
+    ok_d = (q.get('Q034') == ['vocals “chant”', 'other vocals “chant”'] and ['chant', 'chant'] in a['credits'] and a['chant'] == [['vocal', 'other vocals', 'chant']])
+    hits = (a['nakaya'] or [[]])[0]
+    ok_e = len(hits) >= 2 and hits[0][0] == N2 and 'member of Nasca Car' in hits[0][1] and 'member of' not in hits[1][1]
+    ok_f = (['Ann Poe', 'Cover Photo', 'photography', 'release', '1,2,3,4', '', 'cover photo', ''] in o['rows'] and ['modified June 24, 2020', 'pageDate'] in o['ign']
+            and not o['unrec'] and not o['errs'])
+    results = [ok_a, ok_b, ok_c, ok_d, ok_e, ok_f]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-08 | 3.309.0 | – |
 | 2026-12-07 | 3.299.0 – 3.308.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
@@ -183,6 +184,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-08
+
+### Import 3.309.0
+
+- **A title in brackets after a role** (collected item F-ONTITLEPAREN; rule S812): "Tsuyama Atsushi: chant (on La Nòvia)" – the tracks of that title (until 3.308.0 the line was not recognized).
+- **Instruments and voices** (F-HYPHENINST, F-VOICES, F-CHANT; S813, S815, S816, Q034): "guitar-synthesizer" the guitar synthesizer; "voices" asked like "voice"; "chant" in a text that is not French asks: vocals or other vocals, credited "chant".
+- **Names** (F-FANTASYAMP, F-STARNAME, F-NAMEBAND; S814, S817, S818): "kisses & hugs" one name of fantasy; "Mitsuko ☆ Tabata" one name, "Kawabata Makoto ☆ Higashi Hiroshi" two; "Nakaya Koichi (Nasca Car)" – the members of the group Nasca Car first among the artists found.
+- **Lines of Discogs and of pages** (F-CREDITBY, F-ROLEBYCOLON, F-WHEREPRINTED, F-HOLDERSIGNYEAR, F-PLACESLASHCITY, F-PAGEDATES; S819 – S824): no "by" at the end of a role credit ("cover photography", "documentary photography"); "Cover Photo By: X"; "[on back cover]" no part of a name; "Euphorium Records © 2024"; the place naTo in Leipzig; "modified June 24, 2020" a date of the page, "Tokio, Japan" alone left out.
+- Tests: `reading3309` (t_text_lists), `amt3309` (t_sources_bandcamp), `euphorium3309` (t_notes_companies). `register_golden.json`: R015 with "voices", the instruments looked for with a space for a hyphen.
 
 ## 2026-12-07
 

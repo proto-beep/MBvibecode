@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.308.0
+// @version      3.309.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.308.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.308.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.309.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.309.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.308.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.309.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -5730,6 +5730,10 @@
       "typeAsk.pendingSounds": "Stays performer until you choose.",
       "typeAsk.askVoice": "“{role}”: plain vocals (without a role credit), or other vocals or lead vocals credited “voice”?",
       "typeAsk.pendingVoice": "Stays vocals without a role credit until you choose.",
+      "typeAsk.askChant": "“{role}”: vocals, or other vocals – each credited “chant”?",
+      "typeAsk.pendingChant": "Stays vocals credited “chant” until you choose.",
+      "nameBand.member": "member of {band}",
+      "ignored.why.townAlone": "a town and its country alone – what it says of the release is unclear",
       "typeAsk.askPoems": "“{role}”: the words of the works, poems printed in the booklet, or poems read out?",
       "typeAsk.askPoemsRelease": "“{role}” on the release level: the words of the works, poems read out, or poems printed in the booklet?",
       "typeAsk.askHost": "“{role}”: spoken vocals (the host speaks on the recording), miscellaneous support, or no relationship? The first two are credited “host”.",
@@ -7147,6 +7151,19 @@
     { id: 'S809', where: 'TEXT.parse (addCredit)', note: 'Names (3.308.0; collected item F-NAMEDOT; S059): a name in capitals ending in two letters without a vowel and a dot – "SERGIO CH." – is written "Sergio Ch." (an abbreviation; until 3.307.0 "Sergio CH")' },
     { id: 'S810', where: 'TEXT.parse (coverLines3223)', note: 'Texts (3.308.0; collected item F-LABELLINES, decided 2026-12-07; S520): a line that only names a label – "INTERSTELLAR SMOKE RECORDS", "SOUTH AMERICAN SLUDGE RECORDS" (… Records, … Recordings, … Tapes, … Label) – left out, "about the labels of the release" (not compared with MusicBrainz)' },
     { id: 'S811', where: 'TEXT.parse (the release\'s title: S181, S462)', note: 'Texts (3.308.0; collected item F-TITLELINE; S462): "ARARAT - VOLUMEN 4 (2026 Remaster)" – the release\'s artist and its title with a bracket of the edition after it ("(2026 Remaster)", "(Deluxe Edition)") – left out as the release\'s title (until 3.307.0 only the title exactly)' },
+    { id: 'S812', where: 'onTitleParen (tidyLines), titleScope', note: 'Texts (3.309.0; collected item F-ONTITLEPAREN; S027, S732, S086): a title of a track in brackets after a role – "Tsuyama Atsushi: chant (on La Nòvia)", "Jane Roe: guitar (on Pink Lady & Dark Star)" – those tracks, found as S027 finds titles (accents and the version in brackets do not count: "La Nóvia (acoustic version)"); a text that is no title – "(on vinyl only)", "(on side B)" – and "(on tracks 1, 3)" as before. Until 3.308.0 the whole line was not recognized' },
+    { id: 'S813', where: 'instrumentCandidates', note: 'Instruments (3.309.0; collected item F-HYPHENINST; S017): a hyphen for a space – "guitar-synthesizer" – is the instrument with a space (guitar synthesizer), after the spelling with the hyphen (MusicBrainz writes "hi-hat" so); no role credit, as S017. Until 3.308.0 miscellaneous support credited "guitar-synthesizer"' },
+    { id: 'S814', where: 'TEXT.parse (the end: S212)', note: 'Roles (3.309.0; collected item F-FANTASYAMP; S212): two words joined by "&", "+", "and", "und", "y", "et" among the roles of a person – "guitar, voice, kisses & hugs" – neither a role nor an instrument, beside a known role: one name of fantasy, left out as such ("mixing & mastering", "drums & percussion", "words & music" stay two roles). Until 3.308.0 "kisses" and "hugs" two rows of miscellaneous support' },
+    { id: 'S815', where: 'R015, askVoice, optionCredit', note: 'Voices (3.309.0; collected item F-VOICES; R015, Q011): "voices" is "voice" – asked as Q011 (vocals, other, lead or spoken vocals), credited "voices" as written; never an instrument (until 3.308.0 the instrument "voice" where MusicBrainz\'s list had one)' },
+    { id: 'S816', where: 'addCredit (frenchText), groupCredits, Q034', note: 'Voices (3.309.0; collected item F-CHANT, decided 2026-12-08; S025): "chant" in a text that is not French – "Tsuyama Atsushi: chant" – asks Q034: vocals or other vocals, each credited "chant" (vocals credited "chant" until answered); in a French text (another French word of an instrument, a voice or a role in it) "chant" is the word for vocals, not asked' },
+    { id: 'S817', where: 'starNames (namesScoped, tidyLines)', note: 'Names (3.309.0; collected item F-STARNAME, decided 2026-12-08; S292, S348): an ornament between names – "Mitsuko ☆ Tabata", "Kawabata Makoto ☆ Higashi Hiroshi" – compared with the artists the reader knows (the release\'s, MusicBrainz\'s of its credit) and the text: the whole name one of them – one name; each part one of them or named alone in the text – names apart; else a single ornament between two single words belongs to the name, between longer names (or several ornaments) it separates them. One name keeps the ornament in its credit; MusicBrainz is searched and compared without it (the spaces around it count for nothing)' },
+    { id: 'S818', where: 'suggestByName (akaBand)', note: 'Names (3.309.0; collected item F-NAMEBAND, decided 2026-12-08; S127): a name in brackets after a person – "Nakaya Koichi (Nasca Car)" – that MusicBrainz has as a group, not as a person: the person\'s band – the artists found who are members of it are marked "member of Nasca Car" and come first. Only a help to choose the artist: nothing of it is staged' },
+    { id: 'S819', where: 'TEXT.parse (pageDate, townAlone), SHOP_BLOCK_ON', note: 'Texts (3.309.0; collected item F-PAGEDATES, decided 2026-12-08): "modified June 24, 2020", "updated …" – the date the page was changed, left out as such (until 3.308.0 as a shop\'s line); a town and its country alone as the first line of a text – "Tokio, Japan" – left out: what it says of the release is unclear (below "Recorded at:" it stays the place)' },
+    { id: 'S820', where: 'detailWithoutBy (roleCreditForInner), repeatedDetails', note: 'Discogs (3.309.0; collected item F-CREDITBY, decided 2026-12-08; S010, S019, S090): a role credit from Discogs\'s details never ends with "by" – "Photography By [Cover Photo By]" → "cover photo"; a word and the role as a verb – "[Cover Photographed By]", "[Documentarily Photographed By]" – the word and the role as a noun: "cover photography", "documentary photography"; "Liner Notes [Liner Notes Written By]", "Lyrics By [Lyrics Written By]" repeat the role – no role credit (S019)' },
+    { id: 'S821', where: 'tidyLines', note: 'Texts (3.309.0; collected item F-ROLEBYCOLON): "Cover Photo By: Max Moe", "Photo by: Ann Poe" – a role with "by" before the colon – read as "Cover Photo by Max Moe"; "Jane Roe - cover photo by" (a name before the dash, the role with "by" after it) as "Cover photo by Jane Roe". Until 3.308.0 not recognized' },
+    { id: 'S822', where: 'tidyLines', note: 'Texts (3.309.0; collected item F-WHEREPRINTED): where a text is printed – "[on back cover]", "[on booklet back]", "[on disc]", "[on label]", "[on spine]", "[on obi]", "[on sticker]", "[on inner sleeve]", several with ";" (as Discogs writes them) – no part of what the line says: taken off before reading, the line as written keeps it. "Euphorium Records © 2024 [on back cover; on booklet back]" and "© 2024 Euphorium Records [on disc]" are one copyright (until 3.308.0 an entry "[on Back Cover; on Booklet Back]" and one "Euphorium Records [on disc]")' },
+    { id: 'S823', where: 'tidyLines', note: 'Texts (3.309.0; collected item F-HOLDERSIGNYEAR; S470, S484): "Euphorium Records © 2024", "X ℗ 2024" – the holder before its sign and year – the © (℗) of that holder with the year; a name after the year ("Blue Note Records, ℗ © 2026 Creative Control Corp.") as S470 reads it. Until 3.308.0 not recognized' },
+    { id: 'S824', where: 'suggestByName (slashName)', note: 'Places (3.309.0; collected item F-PLACESLASHCITY; S483): "Recorded at naTo/Leipzig" – a city of MusicBrainz after "/" is the town of the place: the place naTo in Leipzig, as "naTo, Leipzig" (until 3.308.0 one place "naTo/Leipzig"); "Studio A / Studio B", "Abbey Road/Olympic" – no city – stay as they are' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -9000,6 +9017,8 @@
     /^(?:modified|updated)\s+(?:january|february|march|april|may|june|july|august|september|october|november|december)\s+\d{1,2},\s+\d{4}$/i,
     /^licen[cs]e$/i,
   ];
+  // ([F-PAGEDATES] 3.309.0, S819) "modified June 24, 2020" no shop's line: the date the page was changed (read by TEXT.parse)
+  const SHOP_BLOCK_ON = () => (ruleOn('S819') ? SHOP_BLOCK_LINES.filter((re) => !/modified/.test(re.source)) : SHOP_BLOCK_LINES);
   // [Z-BONUSONLY] (3.157.0, S290) a track of another session (its title) and the roles of writers (they hold for every version)
   const OTHER_SESSION = /\b(?:live|demo|rehearsals?)\b/i;
   const WRITER_ROLE_RE = /\b(?:writ\w*|compos\w*|lyric\w*|words|music|songs|tracks|arrang\w*)\b/i;
@@ -9339,6 +9358,13 @@
     if (/[^s]s$/.test(b)) aliasesFor(b.slice(0, -1)).forEach(push);
     push(b);
     if (b.length > 3 && b.endsWith('s')) push(b.slice(0, -1));
+    // [F-HYPHENINST] (3.309.0, S813) a hyphen for a space – "guitar-synthesizer" → guitar synthesizer – after the word as written (MusicBrainz
+    // writes "hi-hat" so)
+    if (ruleOn('S813') && /\p{L}-\p{L}/u.test(b)) {
+      const sp = b.replace(/(?<=\p{L})-(?=\p{L})/gu, ' ');
+      aliasesFor(sp).forEach(push);
+      push(sp);
+    }
     // [S035] (3.28.2) after everything else: the last word of an instrument MusicBrainz does not have ("wood flutes" → flute)
     if (head) headNounCands(b).forEach(push);
     return out;
@@ -9373,7 +9399,9 @@
   }
 
   /** [3.31.4] The role credit an option of a type question gives: the task of "misc", or the role word in lower case (Q009). */
-  const optionCredit = (o, row) => o.task || (o.credit === true ? norm(row.translatedBase || row.base).replace(/(\s+written)?\s+by$/, '') : (typeof o.credit === 'string' ? o.credit : ''));
+  // ([F-VOICES] 3.309.0, S815) "voices" answered as Q011: credited "voices", as written
+  const optionCredit = (o, row) => o.task || (o.credit === true ? norm(row.translatedBase || row.base).replace(/(\s+written)?\s+by$/, '')
+    : (typeof o.credit === 'string' ? (o.credit === 'voice' && ruleOn('S815') && norm(row.base) === 'voices' ? 'voices' : o.credit) : ''));
 
   // [3.32.7] a question may name several rules (`rules`) and be for one level only (`level`: Q010, poems on the release)
   const typeQuestionFor = (row) => (row.company ? null : TYPE_QUESTIONS.find((q) => ruleOn(q.id) && (q.rules ? q.rules.includes(row.ruleId) : row.ruleId === q.rule)
@@ -12390,9 +12418,16 @@
         }
         // [Z-LOWERNAMES] (3.146.0, S254) a name all in small letters in the usual spelling (not one of the release's artists: "bdrmm")
         const nc = ruleOn('S254') && nc0 === name && !P.bandNames.has(norm(name)) ? lowerCaseName(name) : nc0;
-        P.credits.push({ who: { ...who(P, nc), ...(nc !== name ? { caseFrom: name } : {}) }, role: p.raw, base: p.base, details: p.mods, credited: '', tracks: tracksOf(P, scope), ...at(P), ...extra });
+        // [F-CHANT] (3.309.0, S816) "chant" in a text that is not French: asked (Q034) – in a French text vocals, as the word says (S025)
+        const chantAsk = ruleOn('S816') && /^chant$/i.test(String(p.base || p.raw || '').trim()) && !frenchText(P);
+        P.credits.push({ who: { ...who(P, nc), ...(nc !== name ? { caseFrom: name } : {}) }, role: p.raw, base: p.base, details: p.mods, credited: '', tracks: tracksOf(P, scope), ...at(P), ...extra, ...(chantAsk ? { chantAsk: true } : {}) });
       }
       return true;
+    };
+    /** [F-CHANT] (3.309.0, S816) A text in French: a French word of an instrument, a voice or a role besides "chant" (once per text). */
+    const frenchText = (P) => {
+      if (P.frenchText == null) P.frenchText = sentenceLangs(String(P.text || '').replace(/(?<![\p{L}])chants?(?![\p{L}])/giu, ' ')).has('fr') && ruleOn('S634');
+      return P.frenchText;
     };
 
     const isTheBand = (P, subject) => P.bandNames.has(norm(subject)) || TEXT_BAND_SELF.test(clean(subject));
@@ -12550,7 +12585,31 @@
         .filter((m) => !/^\s+\p{Lu}/u.test(text.slice(m.index + m[0].length)) && !/\p{Lu}[\p{L}'’-]*\s$/u.test(text.slice(0, m.index))).length;
       return parts.some((x) => alone(x) > count(wholeRe));
     };
-    const namesScoped = (P, side) => {
+    /**
+     * [F-STARNAME] (3.309.0, S817) An ornament between names – "Mitsuko ☆ Tabata", "Kawabata Makoto ☆ Higashi Hiroshi": part of one name, or a
+     * sign between names? Compared with the artists the reader knows (the release's, MusicBrainz's of its credit) and the text: the whole
+     * name one of them – one name; each part one of them or named alone in the text – names apart. Else a single ornament between two
+     * single words belongs to the name, between longer names (or several ornaments) it separates them. One name keeps the ornament as
+     * written (its credit); it is searched and compared without it. The spaces around the ornament count for nothing.
+     */
+    const STAR_ORN = /\s*[☆★✩✪✫✬✭✮✯✰⭐✦✧](?:\uFE0E|\uFE0F)?\s*/gu;
+    const starNames = (P, side) => {
+      const t = String(side || '');
+      if (!ruleOn('S817') || !/\p{L}\s*[☆★✩✪✫✬✭✮✯✰⭐✦✧]/u.test(t)) return t;
+      const tail = (t.match(/\s*\([^)]*\)\s*$/) || [''])[0];
+      const body = t.slice(0, t.length - tail.length);
+      const parts = body.split(STAR_ORN).map(clean).filter(Boolean);
+      if (parts.length < 2 || parts.some((x) => !/^\p{L}/u.test(x))) return t;
+      const knownNames = new Set([...P.artistNames, ...((P.ctx0 && P.ctx0.mbArtistNames) || [])].map(nameKey));
+      if (knownNames.has(nameKey(parts.join(' '))) || P.bandNames.has(norm(parts.join(' ')))) return t;
+      const text = String(P.text || '');
+      const alone = (x) => [...text.matchAll(new RegExp(`(?<![\\p{L}\\p{N}][ \\t☆★✩✪✫✬✭✮✯✰⭐✦✧]*)${escRe(x)}(?![ \\t☆★✩✪✫✬✭✮✯✰⭐✦✧]*[\\p{L}\\p{N}])`, 'gu'))].length > 0;
+      const apart = parts.every((x) => knownNames.has(nameKey(x)) || P.bandNames.has(norm(x)) || alone(x));
+      const oneWordPair = parts.length === 2 && parts.every((x) => !/\s/.test(x));
+      return apart || !oneWordPair ? `${parts.join(', ')}${tail}` : t;
+    };
+    const namesScoped = (P, side0) => {
+      const side = starNames(P, side0);
       const whole = clean(side).replace(/\s*\([^)]*\)$/, '');
       // ([Z-IZ-COMPJOINT] 3.222.0, S489) "Composition by Richard Maye and Devin Brahja Waldman" – the name of the release's artists, but each
       // part a person with a line of their own in the text ("Richard Maye - beats …", "Devin Brahja Waldman - saxophone …"): two names
@@ -12725,7 +12784,7 @@
         && x.replace(/^[^\p{L}]+/u, '').split(/\s+/).length <= 5 && !/\bby\b|[:：]/i.test(x) && !isRole(P, roleWord(P, x.replace(/^[^\p{L}]+/u, '')));
       // ([Z-PKGSENTENCES] 3.247.0, S625) a sentence of a shop (made, sold, shipped, what a purchase includes)
       const shopSentence = (x) => (SHOP_MADE.test(x) && SHOP_MADE_THING.test(x)) || SHOP_EDITION_SIZE.test(x) || SHOP_MORE_LINES.some((re) => re.test(x))
-        || SHOP_SELL_LINES.some((re) => re.test(x)) || SHOP_BLOCK_LINES.some((re) => re.test(x)) || SHOP_LINES.some((re) => re.test(x))
+        || SHOP_SELL_LINES.some((re) => re.test(x)) || SHOP_BLOCK_ON().some((re) => re.test(x)) || SHOP_LINES.some((re) => re.test(x))
         || LEFTOUT_LINES.some(([re, , r]) => leftOutOn(r) && re.test(x));
       const WEB_ONLY = /^\[?(?:https?:\/\/|www\.)?[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|de|uk|fr|es|it|nl|pl|jp|space|info|music|io|eu|be|at|ch|se|no|dk|fi)(?:\/\S*)?\]?(?:\(\S+\))?\s*$/i;
       const nextFull = (i) => { for (let k = i + 1; k < lines.length; k++) if (String(lines[k] || '').trim()) return String(lines[k]).trim(); return ''; };
@@ -12835,7 +12894,7 @@
         }
         const fmt = fmtAll.length ? fmtParts(t) : null;
         // [Z-BCSHOPBLOCK] (3.169.0, S299) the shop's own lines below an edition
-        if (ruleOn('S299') && SHOP_BLOCK_LINES.some((re) => re.test(t.replace(LEAD_MARK, '').replace(/^[-–•*]\s+/, '').trim()))) {
+        if (ruleOn('S299') && SHOP_BLOCK_ON().some((re) => re.test(t.replace(LEAD_MARK, '').replace(/^[-–•*]\s+/, '').trim()))) {
           P.ignored.push({ text: t, why: 'shop' });
           prevShop = true;
           return '';
@@ -14862,6 +14921,42 @@
         if (t !== raw && !P.rawOf.has(t)) P.rawOf.set(t, raw);
         return t;
       };
+      // [F-STARNAME] (3.309.0, S817) "Kawabata Makoto ☆ Higashi Hiroshi: synthesizer": an ornament that separates names before the roles – a comma
+      if (ruleOn('S817')) {
+        lines0 = lines0.map((l) => {
+          const m = String(l == null ? '' : l).match(/^([^:–—]{3,80}?)(\s*:\s*|\s+[-–—]\s+)(.+)$/u);
+          if (!m || !/[☆★✩✪✫✬✭✮✯✰⭐✦✧]/u.test(m[1])) return l;
+          const nm = starNames(P, m[1]);
+          return nm === m[1] ? l : keep(`${nm}${m[2]}${m[3]}`, l);
+        });
+      }
+      // [F-WHEREPRINTED] (3.309.0, S822) where a text is printed – "Euphorium Records © 2024 [on back cover; on booklet back]", "℗ 2024 X [on disc]" (as
+      // Discogs writes it) – no part of what it says: taken off before reading (the line as written keeps it)
+      if (ruleOn('S822')) {
+        const SPOT = String.raw`on\s+(?:the\s+)?(?:back\s+cover|front\s+cover|cover|booklet(?:\s+(?:back|front|inside))?|inner\s+sleeve|sleeve|disc|cd|vinyl|label|labels|spine|obi|sticker|hype\s+sticker|inlay|insert|tray|back|rear)`;
+        const WHERE = new RegExp(String.raw`\s*\[\s*${SPOT}(?:\s*[;,]\s*${SPOT})*\s*\]`, 'giu');
+        lines0 = lines0.map((l) => { const t = String(l == null ? '' : l); const t2 = t.replace(WHERE, '').trimEnd(); return t2 === t ? l : keep(t2, l); });
+      }
+      // [F-HOLDERSIGNYEAR] (3.309.0, S823) "Euphorium Records © 2024", "X ℗ 2024": the holder before its sign and year – "© 2024 Euphorium Records"
+      // (a name after the year stays as S470 reads it)
+      if (ruleOn('S823')) {
+        lines0 = lines0.map((l) => {
+          const m = String(l == null ? '' : l).match(/^\s*(\p{L}[^©℗Ⓟ]{1,60}?)\s*(©|℗|Ⓟ|\([cp]\))\s*((?:19|20)\d{2})\s*\.?\s*$/iu);
+          return m && !/\b(?:by|von|par|por)$/i.test(m[1].trim()) ? keep(`${m[2]} ${m[3]} ${m[1].trim().replace(/[,;:]$/, '')}`, l) : l;
+        });
+      }
+      // [F-ROLEBYCOLON] (3.309.0, S821) "Cover Photo By: Max Moe", "Photo by: Ann Poe" – "… by Max Moe"; "Jane Roe - cover photo by" – "cover photo
+      // by Jane Roe" (a name before the dash)
+      if (ruleOn('S821')) {
+        lines0 = lines0.map((l) => {
+          const t = String(l == null ? '' : l);
+          const a = t.match(/^(\s*\p{L}[\p{L}\s&'’.-]{1,40}?)\s+(by|von|por|par)\s*:\s+(\p{L}.*)$/iu);
+          if (a && !/:/.test(a[1]) && a[1].trim().split(/\s+/).length <= 5) return keep(`${a[1].trim()} ${a[2]} ${a[3].trim()}`, l);
+          const b = t.match(/^\s*(\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){0,3})\s+[-–—]\s+(\p{L}[\p{L}\s&'’-]{1,40}?)\s+(by|von|por|par)\s*\.?\s*$/u);
+          if (b && looksLikeName(b[1]) && b[2].trim().split(/\s+/).length <= 4) return keep(`${cap(b[2].trim())} ${b[3]} ${b[1]}`, l);
+          return l;
+        });
+      }
       // [3.248.0] (S626, S627, S629, S630) the shapes of a lineup first: tracks without the word "tracks", a hyphen after a name, a full stop
       // between roles, a name above the lines of its roles
       const lines1 = shapes3248(P, ruleOn('S709') ? headedFirstNames(P, lines0, keep) : lines0, keep);
@@ -14882,6 +14977,8 @@
       // [Z-REELTRACKS] (3.199.0, S374) "Electronics on Reel 45, 38 and 41." – tracks named by titles that share their word ("Reel 45", "Reel
       // 38" …): their positions; a line below without a name ("Electric Bass on Reel 43.") goes on with the person above
       if (ruleOn('S374')) lines = sharedTitleTracks(P, lines, keep);
+      // [F-ONTITLEPAREN] (3.309.0, S812) "Tsuyama Atsushi: chant (on La Nòvia)": a title of a track in brackets after a role – those tracks
+      if (ruleOn('S812')) lines = onTitleParen(P, lines, keep);
       // [Z-NAMEDASHTRACKS] (3.198.0, S366) "Pete Callard - Electric Guitar on tracks 3, 5. Acoustic guitar on tracks 2, 3": a full stop after
       // a track's number before another role with its tracks goes on the same person's list (as a comma)
       if (ruleOn('S366')) lines = lines.map((l) => { const t = String(l); const t2 = HT_TRACKS.test(t) ? t.replace(/(\d)\.\s+(?=\p{Lu}\p{Ll}[^.:–—]*?\bon\s+(?:all\s+)?tracks?\b)/gu, '$1, ') : t; return t2 === t ? l : keep(t2, l); });
@@ -16737,6 +16834,29 @@
         out.push(keep(x, l0));
       }
       return out;
+    }
+    /**
+     * [F-ONTITLEPAREN] (3.309.0, S812) A title of a track in brackets after a role – "Tsuyama Atsushi: chant (on La Nòvia)", "Jane Roe: guitar
+     * (on Crystallized Encephalon)" – as "… chant on “La Nòvia”" (S027: the tracks of the title, its accents and its start as there, S732,
+     * S086). Only a text that is the title of a track (or several, with "&", "and", ","): "(on vinyl only)", "(on side B)", "(on tracks 1, 3)"
+     * stay as they were.
+     */
+    function onTitleParen(P, lines, keep) {
+      if (!P.resolveTitles) return lines;
+      const RX = /\s*\(\s*(?:on|en|auf|sur|em)\s+([^()]{2,80}?)\s*\)(?=\s*(?:[,;.]|$))/giu;
+      const found = (ts) => { let r = null; try { r = P.resolveTitles(ts); } catch (e) { r = null; } return !!(r && r.indexes && r.indexes.size && !(r.unresolved || []).length); };
+      return lines.map((l0) => {
+        const t = String(l0 == null ? '' : l0);
+        if (!/\(\s*(?:on|en|auf|sur|em)\s/i.test(t)) return l0;
+        const t2 = t.replace(RX, (m0, inner) => {
+          const x = clean(inner);
+          if (!x || /^\d/.test(x) || new RegExp(`^${TEXT_TRACK_WORDS}\\b`, 'i').test(x) || /^(?:the\s+)?(?:side|vinyl|cd|lp|cassette|tape|disc|digital|bonus|all|every)\b/i.test(x)) return m0;
+          if (found([x])) return ` on “${x}”`;
+          const parts = x.split(/\s*(?:,|&|\band\b|\bund\b|\by\b|\bet\b)\s*/i).filter(Boolean);
+          return parts.length > 1 && found(parts) ? ` on ${parts.map((p) => `“${p}”`).join(' & ')}` : m0;
+        });
+        return t2 === t ? l0 : keep(t2, l0);
+      });
     }
     /** (3.199.0) The titles of the release's tracks the reader was given (none: []). */
     const ctxTitles = (P) => (Array.isArray(P.ctx0 && P.ctx0.trackTitles) ? P.ctx0.trackTitles : Array.isArray(P.ctx0 && P.ctx0.tracks) ? P.ctx0.tracks.map((x) => x && x.title) : []).filter(Boolean);
@@ -19247,8 +19367,10 @@
         P.linerNotes = false;
         return;
       }
-      if (/^(?:released|published|veröffentlicht)\s+(?:on\s+)?(?:\p{L}+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}\.?\s+\p{L}+\.?\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})\.?$/iu.test(line)) {
-        P.ignored.push({ text: P.line0, why: 'releaseDate' });
+      const pageDate = /^(?:released|published|veröffentlicht|modified|updated|geändert|aktualisiert)\s+(?:on\s+|am\s+)?(?:\p{L}+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}\.?\s+\p{L}+\.?\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})\.?$/iu.exec(line);
+      // ([F-PAGEDATES] 3.309.0, S819) "modified June 24, 2020", "updated …": a date of the page (until 3.308.0 left out as shop)
+      if (pageDate && (ruleOn('S819') || /^(?:released|published|veröffentlicht)/i.test(line))) {
+        P.ignored.push({ text: P.line0, why: /^(?:modified|updated|geändert|aktualisiert)/i.test(line) ? 'pageDate' : 'releaseDate' });
         P.pubBlock = null;
         return;
       }
@@ -20197,6 +20319,23 @@
         // ((review) the odd one among known roles: one such name at most per name and line
         const knownN = new Map();
         P.credits.filter((c) => !c.guess && c.line != null).forEach((c) => { const k = `${c.line}|${norm(c.who.name)}`; knownN.set(k, (knownN.get(k) || 0) + 1); });
+        // [F-FANTASYAMP] (3.309.0, S814) "guitar, voice, kisses & hugs": two words joined by "&", "+", "and", "und", "y", "et" – neither a role nor an
+        // instrument – beside a known role are one name of fantasy ("mixing & mastering", "drums & percussion", "words & music" stay two)
+        const single = (r) => { const w = clean(r); return !!w && !/\s/.test(w) && !/\d/.test(w) && !SOUNDISH.test(w) && !playable(P, w.toLowerCase()) && !P.isRoleKnown(cap(w)) && !typoWord(w); };
+        const JOIN = String.raw`\s*(?:&|\+|\band\b|\bund\b|\by\b|\bet\b)\s*`;
+        if (ruleOn('S814')) {
+          for (let i = P.credits.length - 2; i >= 0; i--) {
+            const a = P.credits[i];
+            const b = P.credits[i + 1];
+            if (!a || !b || !a.guess || !b.guess || a.line == null || a.line !== b.line || norm(a.who.name) !== norm(b.who.name) || !single(a.role) || !single(b.role)) continue;
+            if (!known.has(`${a.line}|${norm(a.who.name)}`)) continue;
+            const m = String(a.line).match(new RegExp(`(?:^|[,/:;(]|\\s[-–]\\s)\\s*(${escRe(clean(a.role))}${JOIN}${escRe(clean(b.role))})\\s*(?:[,/;)]|$)`, 'iu'));
+            if (!m) continue;
+            P.credits.splice(i, 2);
+            fant.unshift({ text: `${m[1]} (${a.who.name})`, why: 'fantasy' });
+            i--;
+          }
+        }
         const guessN = new Map();
         P.credits.filter((c) => c.guess && c.line != null && fantasy(c.role)).forEach((c) => { const k = `${c.line}|${norm(c.who.name)}`; guessN.set(k, (guessN.get(k) || 0) + 1); });
         for (let i = P.credits.length - 1; i >= 0; i--) {
@@ -20210,6 +20349,13 @@
           const m = String(P.unrecognized[i]).match(/^(.*?)\s+→\s+\?\s+(.+)$/u);
           if (!m) continue;
           const parts = [...m[2].matchAll(/“([^”]+)”/gu)].map((x) => x[1]);
+          // ([F-FANTASYAMP] 3.309.0, S814) "kisses & hugs" one name
+          if (ruleOn('S814')) {
+            for (let j = parts.length - 2; j >= 0; j--) {
+              const mm = single(parts[j]) && single(parts[j + 1]) ? m[1].match(new RegExp(`${escRe(parts[j])}${JOIN}${escRe(parts[j + 1])}`, 'iu')) : null;
+              if (mm) parts.splice(j, 2, mm[0]);
+            }
+          }
           // ((review) only a part of a list of roles ("(…, X)", "…/X/…") – not what is left of a sentence ("… Pacific coast")
           const inList = (r) => new RegExp(`[(/,]\\s*${escRe(r)}\\s*(?:[)/,]|$)`, 'iu').test(m[1]);
           const out = parts.filter((r) => fantasy(r) && inList(r));
@@ -20234,6 +20380,19 @@
           for (let k = P.ignored.length - 1; k >= 0; k--) if (P.ignored[k].why === 'web' && t.includes(String(P.ignored[k].text)) && (P.ignored[k].sites || []).every((x) => t.includes(x))) P.ignored.splice(k, 1);
         }
         P.ignored.push(...out);
+      }
+      // [F-PAGEDATES] (3.309.0, S819) a town and its country alone – "Tokio, Japan" – as the first line of a text (or its only one): no
+      // credit of its own, what it says of the release unclear – left out (under a heading "Recorded at:" it stays the place)
+      if (ruleOn('S819')) {
+        const COUNTRY_MORE = /^(?:USA|U\.S\.A\.|UK|U\.K\.|United\s+States|United\s+Kingdom|China|Korea|South\s+Korea|India|Chile|Colombia|Peru|Venezuela|Uruguay|New\s+Zealand|South\s+Africa|Morocco|Egypt|Mali|Senegal|Nigeria|Ghana|Taiwan|Thailand|Indonesia|Vietnam|Philippines)$/u;
+        const first = (String(P.text || '').split(/\r?\n/).find((l) => l.trim()) || '').trim();
+        for (let i = P.unrecognized.length - 1; i >= 0; i--) {
+          const t = String(P.unrecognized[i]).trim();
+          const m = t.match(/^(\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){0,2}),\s*(\p{Lu}[\p{L}.\s]{1,24}?)\.?$/u);
+          if (!m || t !== first || !(COUNTRY_NAMES.test(m[2].trim()) || COUNTRY_MORE.test(m[2].trim()) || COUNTRY_CODES.has(m[2].trim().toLowerCase().replace(/\./g, '')))) continue;
+          P.unrecognized.splice(i, 1);
+          P.ignored.push({ text: t, why: 'townAlone' });
+        }
       }
       // [Z-PROSETEXT] (3.128.0, S203) a paragraph of prose (liner notes, a review: long sentences without a credit) is left out as such –
       // not "not recognized"; the name below it that wrote the notes is its signature
@@ -22451,7 +22610,8 @@
             ...(c.textConflict ? { textConflict: c.textConflict } : {}), // [Z-BCWHAT] (3.194.0, S349)
             ...(c.partScope ? { partScope: c.partScope } : {}), // [Z-PARTSCOPE] (3.197.0, S361)
             ...(c.videoProse ? { videoProse: true } : {}), // [Z-RAMMSTEIN] (3.215.0, S438)
-            ...(c.titleBy ? { titleBy: c.titleBy } : {}) }); // [Z-TITLEBY] (3.253.0, S656)
+            ...(c.titleBy ? { titleBy: c.titleBy } : {}), // [Z-TITLEBY] (3.253.0, S656)
+            ...(c.chantAsk ? { chantAsk: true } : {}) }); // [F-CHANT] (3.309.0, S816)
         }
         const entry = group.roles.get(rKey);
         // [Z-TCP] (3.60.0) a name in brackets after a title only while every credit of the role is one
@@ -26469,11 +26629,33 @@
     // [S033] a task of a joined artwork credit ("Artwork [Art]" from "Logo Og Kunst"): its detail is the credit
     if (!ruleOn('S019') || row.artTask) return translated;
     const refs = [withoutBy(row.base), lt ? lt.name : '', ...(lt ? WORDING_SYNONYMS[norm(lt.name)] || [] : [])].filter(Boolean);
-    const words = (t) => norm(t).split(/[\s\-/]+/).filter((w) => w && !['all', 'by', 'and', '&', 'the'].includes(w));
+    // ([F-CREDITBY] 3.309.0, S820) "written" too: "Liner Notes [Liner Notes Written By]", "Lyrics By [Lyrics Written By]" repeat the role
+    const words = (t) => norm(t).split(/[\s\-/]+/).filter((w) => w && !['all', 'by', 'and', '&', 'the', ...(ruleOn('S820') ? ['written'] : [])].includes(w));
     return uniq([...translated, ...(row.mods || []).filter((m) => {
       const ws = words(m);
       return ws.length && ws.every((w) => refs.some((r) => sameWording(w, r)));
     })]);
+  }
+
+  /**
+   * [F-CREDITBY] (3.309.0, S820) A detail never ends with "by" in a role credit (nor "von", "por", "par", "av", "door", "di", "przez"): "[Cover Photo
+   * By]" → "cover photo"; a word and the role as a verb – "[Cover Photographed By]", "[Documentarily Photographed By]" – the word and the
+   * role as a noun: "cover photography", "documentary photography" (until 3.308.0 "cover photo by", "documentarily photographed by").
+   */
+  const BY_PARTICIPLE = { photographed: 'photography', illustrated: 'illustration', designed: 'design', painted: 'painting', drawn: 'drawing',
+    written: 'writing', mixed: 'mixing', recorded: 'recording', mastered: 'mastering', engineered: 'engineering', produced: 'production',
+    arranged: 'arrangement', edited: 'editing', composed: 'composition', conducted: 'conducting', translated: 'translation', remixed: 'remixing',
+    programmed: 'programming', shot: 'photography', filmed: 'filming', directed: 'direction' };
+  function detailWithoutBy(raw) {
+    if (!ruleOn('S820') || !raw) return raw;
+    return String(raw).split(/\s*,\s*/).map((d) => {
+      const m = String(d).trim().match(/^(.*\S)\s+(?:by|von|por|par|av|door|di|przez)$/i);
+      if (!m) return d;
+      const ws = m[1].trim().split(/\s+/);
+      const noun = BY_PARTICIPLE[ws[ws.length - 1].toLowerCase()];
+      if (!noun || ws.length < 2) return m[1].trim();
+      return [...ws.slice(0, -1).map((w) => w.replace(/arily$/i, 'ary').replace(/ically$/i, 'ic').replace(/ally$/i, 'al')), noun].join(' ');
+    }).join(', ');
   }
 
   /**
@@ -26624,6 +26806,8 @@
     if (row.ruleId === 'R081' && norm((currentLinkType(row) || {}).name || '') === 'creative direction') return '';
     // [Z-CVA] (3.62.0, S090, review) "Cover [Cover Painting]" is an illustration without a credit (not "cover")
     if (row.ruleId === 'R063' && ruleOn('S090') && !row.creditFromRole) return '';
+    // [F-CHANT] (3.309.0, S816) "chant" asked (Q034): credited "chant" until it is answered too
+    if (row.askChant && row.typeAnswer == null && ruleOn('S816')) return 'chant';
     // [Q011] (3.34.20) "Voice": plain vocals take no role credit (also until it is answered)
     if (row.askVoice) {
       const tq = typeQuestionFor(row);
@@ -26631,7 +26815,7 @@
       if (!o || o.plain) return '';
     }
     const vocab = instrumentVocabulary();
-    const raw = suggestRoleCredit(row.mods, [...(row.consumed || []), ...(row.flagMods || []), ...repeatedDetails(row)], row.primaryText);
+    const raw = detailWithoutBy(suggestRoleCredit(row.mods, [...(row.consumed || []), ...(row.flagMods || []), ...repeatedDetails(row)], row.primaryText));
     // [Z-PHN] (3.63.0, S091) a photographer named in the detail – "Photography [Barry Guy]", "[Barry Guy photographs by]": the name as
     // MusicBrainz writes it (an artist of the release or of the dashboard), the words of the role left out
     // [Z-PHOTOOF] (3.140.0, S227) "Photography By [Photo (Marilyn Crispell)]", "[Photo Of X]": credited "photo of X" (as a text's "Photos: X by Y")
@@ -36211,7 +36395,8 @@
    */
   function askVoice(row) {
     // [137e] (3.34.25) every source
-    if (row.company || row.ruleId !== 'R015' || norm(row.base) !== 'voice' || (row.mods || []).length || !ruleOn('Q011')) return;
+    // ([F-VOICES] 3.309.0, S815) "voices" alike – its own word the role credit
+    if (row.company || row.ruleId !== 'R015' || !(norm(row.base) === 'voice' || (ruleOn('S815') && norm(row.base) === 'voices')) || (row.mods || []).length || !ruleOn('Q011')) return;
     Object.assign(row, { askVoice: true, primaryText: '', primaryTouched: false });
     refreshRowDetails(row);
   }
@@ -36512,6 +36697,7 @@
     if (!company) askTranslation(row); // [Z-ENGTR] (3.109.0) from every source
     // [3.34.25] the same questions as in the import (the mapping is the same for every source)
     if (!company) {
+      if (info.c.chantAsk && ruleOn('Q034')) { row.askChant = true; refreshRowDetails(row); } // [F-CHANT] (3.309.0, S816)
       askVoice(row);
       if (info.c.guess) guessInstrument(row);
       askTechnician(row);
@@ -38518,6 +38704,7 @@
       askTranslation(row); // [Z-ENGTR] (3.109.0) from every source
       // [137d] (3.34.20) "Voice" asks (Q011; [137e] 3.34.25 from every source); a word MusicBrainz does not know as an instrument
       // asks for similar ones; [137f] so does the instrument of an instrument technician
+      if (c.chantAsk && ruleOn('Q034')) { row.askChant = true; refreshRowDetails(row); } // [F-CHANT] (3.309.0, S816) "chant" in a text that is not French
       askVoice(row);
       if (c.guess) guessInstrument(row);
       askTechnician(row);
@@ -39960,6 +40147,18 @@
       // [Z-UNA] (3.42.4) a series named in a text (words not recognized given an entry): MusicBrainz's series of that name
       const type = a.company ? (a.entityType || companyTypes(a)[0] || 'label') : a.entityType === 'series' ? 'series' : 'artist';
       try {
+        // [F-PLACESLASHCITY] (3.309.0, S824) "Recorded at naTo/Leipzig": a city of MusicBrainz after "/" is the place's town – the place naTo in
+        // Leipzig (as "naTo, Leipzig", S483); "Studio A / Studio B", "Abbey Road/Olympic" stay as they are (no city)
+        if (a.company && type === 'place' && !a.area && ruleOn('S824') && !a.slashChecked) {
+          a.slashChecked = true;
+          const sm = String(a.name || '').match(/^([^/]{2,60}?)\s*\/\s*(\p{Lu}[\p{L}'’.-]+(?:[ -]\p{Lu}[\p{L}'’.-]+){0,2})$/u);
+          if (sm && !TEXT_PLACE_WORDS.test(sm[2])) {
+            let ad = null;
+            try { ad = await mbWs(`area?query=${encodeURIComponent(`area:${lucenePhrase(sm[2])} OR alias:${lucenePhrase(sm[2])}`)}&limit=10`); } catch (e) { ad = null; }
+            const city = ((ad && ad.areas) || []).find((x) => /^city$/i.test(x.type || '') && [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(sm[2])));
+            if (city) Object.assign(a, { slashName: a.name, name: sm[1].trim(), area: sm[2] });
+          }
+        }
         const words = luceneWords(a.name);
         // [3.7.0] A place with the area the source names ("Loft, Cologne"): only places in that area; [3.31.2] only its first
         // part ("West Orange, New Jersey" → West Orange: MusicBrainz's place is in the city, item 98b)
@@ -40023,6 +40222,15 @@
           const hitsA = ((dataA && dataA.artists) || []).filter((x) => person(x) && named(x));
           a.akaOk = hitsA.length > 0;
           for (const x of hitsA) if (!items.some((y) => y.id === x.id)) items.push({ ...x, viaAka: true });
+          // [F-NAMEBAND] (3.309.0, S818) "Nakaya Koichi (Nasca Car)": no person of that name, a group – the person's band: its members among the
+          // artists found are marked "member of Nasca Car" and come first (only a help to choose the artist: nothing of it is staged)
+          const band = !a.akaOk && ruleOn('S818') && !akaCjk ? ((dataA && dataA.artists) || []).find((x) => /^group$/i.test(x.type || '') && named(x)) : null;
+          if (band) {
+            let rels = [];
+            try { rels = (((await mbWs(`artist/${band.id}?inc=artist-rels`)) || {}).relations) || []; } catch (e) { rels = []; }
+            const members = new Set(rels.filter((r) => /^member of band$/i.test(r.type || '') && r.direction === 'backward' && r.artist).map((r) => r.artist.id));
+            a.akaBand = { mbid: band.id, name: band.name, members: [...members] };
+          }
         }
         // [Z-EXCEPTC] (3.125.0, S199) a festival (or radio, foundation …) that commissioned works: its labels by the name without that
         // word too ("Roadburn" of "Roadburn Festival": "Roadburn Records") – similar
@@ -40102,15 +40310,18 @@
         // [3.31.2] a place in an area the source names (any part: "West Orange", "New Jersey") first; one elsewhere is similar
         const inArea = (x) => !areaParts.length || areaParts.some((p) => nameKey(p) === nameKey((x.area || {}).name || ''));
         const placeFit = (x) => { const f = fitOf(x); return f === 'same' && type === 'place' && areaParts.length && !inArea(x) ? 'similar' : f; };
+        // ([F-NAMEBAND] 3.309.0, S818) a member of the band in brackets first
+        const ofBand = (x) => (a.akaBand && a.akaBand.members.includes(x.id) ? 1 : 0);
         const hits = items.map((x) => ({ x, fit: placeFit(x) })).filter((h) => h.fit)
-          .sort((p, q) => (isSociety(q.x) - isSociety(p.x)) || (type === 'place' ? inArea(q.x) - inArea(p.x) : 0) || (p.fit === q.fit ? 0 : p.fit === 'same' ? -1 : 1));
+          .sort((p, q) => (isSociety(q.x) - isSociety(p.x)) || (type === 'place' ? inArea(q.x) - inArea(p.x) : 0) || (ofBand(q.x) - ofBand(p.x)) || (p.fit === q.fit ? 0 : p.fit === 'same' ? -1 : 1));
         // [3.31.2] the city found at the end of the name is the entry's area ("(Köln)")
         if (placeArea && !a.area && hits.length) a.area = placeArea;
         // [3.15.2] all hits (the stack shows 5 and folds the rest behind "+ n more"; before, only 5 were kept)
         a.nameHits = hits.slice(0, 25).map(({ x, fit }) => ({ mbid: x.id, name: x.name, entityType: x.asArtist ? 'artist' : type, similar: fit === 'similar', ...(x.viaAka ? { aka: a.aka } : {}),
           ...(x.viaOrder ? { order: revName } : {}), // [Z-NAMEORDER] (3.146.0, S255)
           ...(type === 'series' && x.type ? { type: x.type } : {}), // ([Z-CIMP] 3.101.0, review)
-          disambiguation: [x.disambiguation, type === 'place' && x.area && x.area.name, ...(type === 'area' ? areaContext(x) : [])].filter(Boolean).join(', ') }));
+          disambiguation: [x.disambiguation, type === 'place' && x.area && x.area.name, ...(type === 'area' ? areaContext(x) : []),
+            ofBand(x) ? tr('nameBand.member', { band: a.akaBand.name }) : ''].filter(Boolean).join(', ') }));
         // [3.22.2] areas: the area each one shown is part of (48)
         if (type === 'area') {
           for (const h of a.nameHits.slice(0, SUGG_VISIBLE)) {
@@ -51378,6 +51589,8 @@
     log('info', 'caseAlways', { word });
   }
 
+  /** [F-VOICES] (3.309.0, S815) An answer of Q011 for "voices": credited “voices”, as the row is. */
+  const voicesLabel = (row, label) => (ruleOn('S815') && row.askVoice && norm(row.base) === 'voices' ? String(label).replace('“voice”', '“voices”') : label);
   /** [Q011] (3.34.20) "Voice" answered, the role credit empty, a voice chosen: "voice" offered as its role credit. */
   function voiceCreditHtml(row) {
     if (!row.askVoice || row.level === 'skip' || row.typeAnswer == null || String(row.roleCredit || '').trim() || !norm(row.primaryText)) return '';
@@ -51517,7 +51730,7 @@
     if (!q || row.level === 'skip') return '';
     // ([F-ANSWERFILL] 3.300.0, S763) chosen by hand: the answer in force is the filled one (aria-pressed), not the suggestion
     const byHand = row.typeAnswer != null && !row.typePreset;
-    const pick = (o, i) => `<button type="button" class="dci-textbtn${o.suggested && !byHand ? ' dci-type-sugg' : ''}" data-act="type-pick" data-opt="${i}" aria-pressed="${row.typeAnswer === i}"${o.suggested ? ` title="${esc(tr('typeAsk.suggestedTitle'))}"` : ''}>${esc(o.label || o.type)}${o.suggested && !shortOn() ? ` <span class="dci-similar">${esc(tr('typeAsk.suggested'))}</span>` : ''}</button>`; // ((S763) short: the filled button says it)
+    const pick = (o, i) => `<button type="button" class="dci-textbtn${o.suggested && !byHand ? ' dci-type-sugg' : ''}" data-act="type-pick" data-opt="${i}" aria-pressed="${row.typeAnswer === i}"${o.suggested ? ` title="${esc(tr('typeAsk.suggestedTitle'))}"` : ''}>${esc(voicesLabel(row, o.label || o.type))}${o.suggested && !shortOn() ? ` <span class="dci-similar">${esc(tr('typeAsk.suggested'))}</span>` : ''}</button>`; // ((S763) short: the filled button says it)
     const chosen = row.typeAnswer != null;
     // [Z-ENGTR] (3.109.0) a first answer taken at once (`presetAnswer`) is a suggestion: the question stays as it was
     // ([Z-ENTRYHEADLOOK] 3.290.0, S755) open: a question of the entry's list – numbered at the row, or drawn in the list (`inList`)

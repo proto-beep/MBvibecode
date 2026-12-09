@@ -3778,4 +3778,75 @@ def case_threeplaces3307():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_reading3309():
+    """Credits Importer 3.309.0 – reading (collected items F-ONTITLEPAREN, F-FANTASYAMP, F-STARNAME, F-PAGEDATES, F-ROLEBYCOLON, F-WHEREPRINTED,
+    F-HOLDERSIGNYEAR, F-CHANT; rules S812, S814, S817, S819, S821 – S823, S816), the text recognition alone (Node), each rule also switched off:
+    A) S812 "Tsuyama Atsushi: chant (on La Nóvia)" – track 4; "Jane Roe: guitar (on Pink Lady & Dark Star)" – tracks 2, 3; "(on vinyl only)",
+       "(on Unknown Song)" as before (not recognized).
+    B) S814 "guitar, voice, kisses & hugs", "guitar, kisses and hugs" – one name of fantasy left out; "mixing & mastering" two roles.
+    C) S817 "Mitsuko ☆ Tabata: guitar" one name (with the star); "Kawabata Makoto ☆ Higashi Hiroshi: guitar" two (until 3.308.0 one name);
+       the parts named alone in the text ("Mitsuko: bass", "Tabata: piano") – two; a release artist "Mitsuko Tabata" – one.
+    D) S819 "modified June 24, 2020" a date of the page (until 3.308.0 shop), "Tokio, Japan" as the first line left out.
+    E) S821 "Cover Photo By: Ann Poe", "Photo by: Bob Roe", "Jane Doe - cover photo by".
+    F) S822, S823 "Euphorium Records © 2024 [on back cover; on booklet back]", "© 2024 Euphorium Records [on disc]" – © of Euphorium Records
+       (until 3.308.0 an entry "[on back cover; on booklet back]" and "Euphorium Records [on disc]"); "Name ℗ 2024".
+    G) S816 "chant" asks (chantAsk) in an English text, not in a French one ("Marie Dupont : chant, guitare")."""
+    T = ['Crystallized Encephalon', 'Pink Lady', 'Dark Star', 'La Nóvia']
+    texts = [
+        {'text': 'Tsuyama Atsushi: chant (on La Nóvia)\nJane Roe: guitar (on Pink Lady & Dark Star)\nAnn Poe: bass (on vinyl only)\nBob Doe: drums (on Unknown Song)', 'titles': T, 'count': 4},
+        {'text': 'Mitsuko ☆ Tabata: guitar, voice, kisses & hugs\nJane Roe: guitar, kisses and hugs\nBob Doe: mixing & mastering'},
+        {'text': 'Mitsuko ☆ Tabata: guitar, voice\nKawabata Makoto ☆ Higashi Hiroshi: guitar'},
+        {'text': 'Mitsuko ☆ Tabata: guitar\nMitsuko: bass\nTabata: piano'},
+        {'text': 'Mitsuko ☆ Tabata: guitar', 'artists': ['Mitsuko Tabata']},
+        {'text': 'Tokio, Japan\nBob Doe: guitar\nmodified June 24, 2020\npublished September 15, 2017'},
+        {'text': 'Cover Photo By: Ann Poe\nPhoto by: Bob Roe\nJane Doe - cover photo by'},
+        {'text': 'Euphorium Records © 2024 [on back cover; on booklet back]\n© 2024 Euphorium Records [on disc]\nOther Label ℗ 2023'},
+    ]
+    on = read_titles(texts)
+    # (the rules off: the switches the script reads from its storage – in Node a stub that answers them)
+    global NODE
+    node0 = NODE
+    NODE = NODE.replace("getItem: () => null", "getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(['S812', 'S814', 'S817', 'S819', 'S821', 'S822', 'S823']) : null)", 1)
+    try:
+        off = read_titles(texts)
+    finally:
+        NODE = node0
+    for t, a, b in zip(texts, on, off):
+        print('  ', t['text'].replace('\n', ' | ')[:90])
+        print('     an:', a and (a['credits'], a['companies'], a['unrecognized'], a['ignored']))
+        print('     aus:', b and (b['credits'], b['companies'], b['unrecognized'], b['ignored']))
+    if None in on or None in off:
+        print('Ergebnis: FEHLER', [False])
+        return
+    cr = lambda r: [tuple(x) for x in r['credits']]  # noqa: E731
+    co = lambda r: [tuple(x[:2]) for x in r['companies']]  # noqa: E731
+    ok_a = (('Tsuyama Atsushi', 'chant', '3') in cr(on[0]) and ('Jane Roe', 'guitar', '1,2') in cr(on[0])
+            and on[0]['unrecognized'] == ['Ann Poe: bass (on vinyl only)', 'Bob Doe: drums (on Unknown Song)']
+            and not any(n == 'Tsuyama Atsushi' for n, *_ in cr(off[0])) and 'Tsuyama Atsushi: chant (on La Nóvia)' in off[0]['unrecognized'])
+    ok_b = (cr(on[1]) == [('Mitsuko ☆ Tabata', 'guitar', 'all'), ('Mitsuko ☆ Tabata', 'voice', 'all'), ('Jane Roe', 'guitar', 'all'), ('Bob Doe', 'mixing', 'all'), ('Bob Doe', 'mastering', 'all')]
+            and [w for w, _ in on[1]['ignored']] == ['fantasy', 'fantasy'] and 'kisses & hugs (Mitsuko ☆ Tabata)' in [x for _, x in on[1]['ignored']]
+            and ('Mitsuko ☆ Tabata', 'kisses', 'all') in cr(off[1]))
+    ok_c = (cr(on[2]) == [('Mitsuko ☆ Tabata', 'guitar', 'all'), ('Mitsuko ☆ Tabata', 'voice', 'all'), ('Kawabata Makoto', 'guitar', 'all'), ('Higashi Hiroshi', 'guitar', 'all')]
+            and ('Kawabata Makoto ☆ Higashi Hiroshi', 'guitar', 'all') in cr(off[2]) and ('Mitsuko ☆ Tabata', 'piano', 'all') in cr(off[3])
+            and cr(on[3]) == [('Mitsuko', 'guitar', 'all'), ('Tabata', 'guitar', 'all'), ('Mitsuko', 'bass', 'all'), ('Tabata', 'piano', 'all')]
+            and cr(on[4]) == [('Mitsuko ☆ Tabata', 'guitar', 'all')])
+    ok_d = (('pageDate', 'modified June 24, 2020') in [tuple(x) for x in on[5]['ignored']] and ('townAlone', 'Tokio, Japan') in [tuple(x) for x in on[5]['ignored']]
+            and not on[5]['unrecognized'] and ('shop', 'modified June 24, 2020') in [tuple(x) for x in off[5]['ignored']] and 'Tokio, Japan' in off[5]['unrecognized'])
+    ok_e = (cr(on[6]) == [('Ann Poe', 'Cover Photo', 'all'), ('Bob Roe', 'Photo', 'all'), ('Jane Doe', 'Cover photo', 'all')] and not on[6]['unrecognized']
+            and len(off[6]['unrecognized']) == 3)
+    ok_f = (co(on[7]) == [('Euphorium Records', 'Copyright (c)'), ('Euphorium Records', 'Copyright (c)'), ('Other Label', 'Phonographic Copyright (p)')] and not on[7]['unrecognized']
+            and ('[on back cover; on booklet back]', 'Copyright (c)') in co(off[7]))
+    node = NODE.replace("credits: r.credits.map((x) => [x.who.name, x.role, ...(x.tracks && x.tracks.spec ? [x.tracks.spec] : [])]),", "credits: r.credits.map((x) => [x.who.name, x.role, !!x.chantAsk]),", 1)
+    g = [{'text': 'Tsuyama Atsushi: chant\nJane Roe: guitar'}, {'text': 'Marie Dupont : chant, guitare\nPaul Roux : basse'}]
+    js = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(g)], capture_output=True, text=True)
+    node_off = node.replace("getItem: () => null", "getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(['S816']) : null)", 1)
+    js2 = subprocess.run(['node', '-e', node_off, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(g[:1])], capture_output=True, text=True)
+    gg = json.loads(js.stdout) + json.loads(js2.stdout) if not js.returncode and not js2.returncode else [{'credits': None}] * 3
+    print('   G)', [x['credits'] for x in gg])
+    ok_g = (gg[0]['credits'] == [['Tsuyama Atsushi', 'chant', True], ['Jane Roe', 'guitar', False]] and [x[2] for x in gg[1]['credits'] or []] == [False, False, False]
+            and gg[2]['credits'] == [['Tsuyama Atsushi', 'chant', False], ['Jane Roe', 'guitar', False]])
+    results = [ok_a, ok_b, ok_c, ok_d, ok_e, ok_f, ok_g]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
