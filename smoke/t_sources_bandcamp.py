@@ -4911,4 +4911,134 @@ http://cave12.example.org/en/amt"""
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_grossmann3313():
+    """Credits Importer 3.313.0 (collected items F-BCPERINSTR, F-BCHINTNAMES; rule S840; decided 2026-12-09): Bandcamp, after Muriel Grossmann "First
+    Meditations on John Coltrane" – seven tracks; the album's credits with the quartet and "Drone Orchestra. Muriel - Bowed Bass, Harmonium,
+    Tibetian Bells, Percussion, Tambura"; the page of track 1 repeats them all, track 2 has "… Muriel - Harmonium, Shaker, Tambura", track 5
+    "… Muriel - Bowed Bass, Harmonium, Tibetian Bells, Tambura", tracks 3, 4, 6, 7 the quartet alone.
+    A) Each instrument of "Muriel" on the tracks whose page names it: double bass 1, 5 · harmonium 1, 2, 5 · bells 1, 5 · percussion 1 · tanpura
+       1, 2, 5 · shaker 2 (until 3.312.0 all of the lineup's on 1, 2, 5). The quartet on all seven tracks.
+    B) The question "Who plays on which tracks?" lists each instrument with its tracks; the hint of the instruments per track names Muriel only
+       (not Radomir Milojkovic or Frank Jacobsen, whose "Produced by" / "Mixed by" only the page of track 1 repeats).
+    C) "Join with Muriel Grossmann": the same tracks at her entry.
+    D) The rule off: every instrument of the lineup on 1, 2, 5, as before.
+    E) The drone's lines with her full name: the same tracks for each instrument, though she is named on every track."""
+    import copy
+    rec0, titles0, media0, attrs0, main0, ws0 = list(H.REC), list(H.TITLES), H.MEDIA, copy.deepcopy(H.ATTRS), H.MAIN, H.ws_release
+    pages0 = dict(H.BC_PAGES)
+    ALBUM = 'https://grossmann.bandcamp.com/album/first-meditations'
+    BAND = 'https://grossmann.bandcamp.com'
+    titles = ['Love', 'Compassion', 'Joy', 'Consequences', 'Serenity', 'Consequences alt take(3)', 'Consequences alt take(6)']
+    slugs = ['love', 'compassion-2', 'joy', 'consequences', 'serenity', 'consequences-alt-take-3', 'consequences-alt-take-6']
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, 8)]
+    H.TITLES[:] = titles
+    H.MEDIA = [7]
+    for i, n, par, al in ((9801, 'tenor saxophone', 9106, []), (9802, 'harmonium', 14, []), (9803, 'percussion', 14, []), (9804, 'shaker', 14, []), (9805, 'tanpura', 14, ['tambura']), (9806, 'bells', 14, [])):
+        H.attr(i, n, 14, par, aliases=al)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    quartet = """Muriel Grossmann - Tenor Saxophone
+Radomir Milojkovic - Guitar
+Abel Boquera - Hammond B3 Organ
+Uros Stamenkovic - Drums"""
+    full = """Personnel
+""" + quartet + """
+
+Drone Orchestra. Muriel - Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura
+
+Production
+Produced by Muriel Grossmann and Radomir Milojkovic
+Recorded on Nov 16, 2025, at Sonic Vista Studios by Henry Sarmiento
+Mixed and Mastered by Frank Jacobsen – SFJ Productions
+Lacquer Cut by Jukka Sarapää at Timmion Cutting (vinyl)
+Cover Painting by Blake Duris
+Typeface Design by Daria Kadushkina
+Liner Notes by Leon T. Smith III
+Layout by Ilja Tulit
+
+Vinyl Edition
+Catalog Number: DR 42126 LP
+CD Edition
+Catalog Number: DR 21 CD
+℗ & © 2026 DreamlandRecords"""
+    tp = {1: full,
+          2: quartet + '\n\nDrone Orchestra. Muriel - Harmonium, Shaker, Tambura',
+          3: quartet, 4: quartet,
+          5: quartet + '\n\nDrone Orchestra. Muriel - Bowed Bass, Harmonium, Tibetian Bells, Tambura',
+          6: quartet, 7: quartet}
+    H.BC_PAGES[ALBUM] = H.bc_page({'artist': 'Muriel Grossmann', 'current': {'title': 'First Meditations on John Coltrane', 'credits': full, 'about': 'This album is a tribute to the person and spirit of John Coltrane.'},
+                                   'trackinfo': [{'track_num': i + 1, 'title': tt, 'title_link': f'/track/{slugs[i]}', 'duration': 300.0} for i, tt in enumerate(titles)]})
+    for i, tt in enumerate(titles):
+        H.BC_PAGES[f'{BAND}/track/{slugs[i]}'] = H.bc_page({'current': {'title': tt, 'credits': tp[i + 1], 'about': 'all tunes composed by John Coltrane. Published by Jowcol Music (BMI)'}})
+    orig_ws = ws0
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+
+    def ws():
+        d = orig_ws()
+        d['relations'] = [x for x in d['relations'] if x.get('type') != 'discogs'] + [{'target-type': 'url', 'type': 'purchase for download', 'url': {'resource': ALBUM}}]
+        for m in d['media']:
+            m['format'] = 'Digital Media'
+        return d
+    H.ws_release = ws
+    ROWS = """() => window.__S.rows.filter(r => /Muriel|Radomir|Abel|Uros/.test((window.__S.artists.get(r.artistKey) || {}).name || '') && (r.types || []).includes('instrument')).map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.primaryText || '', [...r.tracks].sort((a, b) => a - b).map(t => t + 1).join(',')])"""
+
+    def run(p, off=(), join=False):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False, gm_xhr=True)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        if join:
+            pg.evaluate("document.querySelector('[data-act=fnl-join]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'rows': pg.evaluate(ROWS), 'q': pg.evaluate("[...document.querySelectorAll('.dci-dglineup .dci-dgl-list li')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())"),
+               'hint': pg.evaluate("[...document.querySelectorAll('[data-el=label-hint], .dci-hint')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /track pages give/.test(t))"), 'errs': errs}
+        b.close()
+        return out
+    WANT = {'double bass': '1,5', 'harmonium': '1,2,5', 'bells': '1,5', 'percussion': '1', 'tanpura': '1,2,5', 'shaker': '2'}
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p)
+            for r in a['rows']:
+                print('   ', r)
+            print('A/B)', a['q'], a['hint'], a['errs'])
+            m = {r[1]: r[2] for r in a['rows'] if r[0] == 'Muriel'}
+            four = [r[2] for r in a['rows'] if r[0] != 'Muriel']
+            results.append(m == WANT and len(four) == 4 and all(t == '1,2,3,4,5,6,7' for t in four) and not a['errs'])
+            results.append(a['q'] == ['Muriel: double bass: 1, 5 · harmonium: 1, 2, 5 · bells: 1, 5 · percussion: 1 · tanpura: 1, 2, 5']
+                           and len(a['hint']) == 1 and 'instruments of Muriel per track' in a['hint'][0] and 'Radomir' not in a['hint'][0] and 'Jacobsen' not in a['hint'][0])
+            c = run(p, join=True)
+            mg = {r[1]: r[2] for r in c['rows'] if r[0] == 'Muriel Grossmann'}
+            print('C)', mg)
+            results.append(mg == {**WANT, 'tenor saxophone': '1,2,3,4,5,6,7'} and not any(r[0] == 'Muriel' for r in c['rows']))
+            d = run(p, off=['S840'])
+            md = {r[1]: r[2] for r in d['rows'] if r[0] == 'Muriel'}
+            print('D)', md, d['q'], d['hint'])
+            results.append(md == {**{k: '1,2,5' for k in WANT}, 'shaker': '2'} and d['q'] == ['Muriel: tracks 1, 2, 5'] and 'Radomir' in ' '.join(d['hint']))
+            # E) the same lines with her full name ("Muriel Grossmann - Bowed Bass, …"): she is on every track (tenor saxophone) – the instruments
+            # of the drone still only on the tracks whose page names them (the question lists them)
+            for k in list(H.BC_PAGES):
+                if isinstance(H.BC_PAGES[k], str):
+                    H.BC_PAGES[k] = H.BC_PAGES[k].replace('Drone Orchestra. Muriel - ', 'Muriel Grossmann - ')
+            e = run(p)
+            me = {r[1]: r[2] for r in e['rows'] if r[0] == 'Muriel Grossmann'}
+            print('E)', me, e['q'])
+            results.append(me == {**WANT, 'tenor saxophone': '1,2,3,4,5,6,7'} and len(e['q']) == 1 and 'percussion: 1' in e['q'][0])
+    finally:
+        H.REC[:], H.TITLES[:], H.MEDIA, H.MAIN, H.ws_release = rec0, titles0, media0, main0, ws0
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+        H.BC_PAGES.clear()
+        H.BC_PAGES.update(pages0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

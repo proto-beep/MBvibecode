@@ -1109,4 +1109,45 @@ def case_icons3265():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_between3313():
+    """Credits Importer 3.313.0 (collected items F-BETWEENMONTHS, F-BETWEENDAYS, F-BETWEENFULLDAYS; rule D048), the date finder in Node, the listed
+    dates single (D045, 0).
+    A) "between … and …" is one period: months of one year ("between February and April 2026", "zwischen Februar und April 2026", "entre
+       février et avril 2026", "between May & June 2026"), days ("between 27 and 29 November 2016", "between November 27 and 29, 2016",
+       "zwischen dem 27. und 29. November 2016", "entre le 27 et le 29 novembre 2016"), whole days ("between June 16 and June 19, 2018",
+       "between 3 June and 5 July 2019"); with a year on both sides and between two years as before.
+    B) Without "between" the dates listed stay single: "27 and 29 November 2016", "September and October 2026" two dates each.
+    C) The rule off: "between February and April 2026" two single months, "between 27 and 29 November 2016" two single days (as 3.312.0)."""
+    import json
+    import subprocess
+    node = r"""
+const off = JSON.parse(process.argv[3]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const f = (d) => (d ? [d.year, d.month, d.day].filter((x) => x != null).join('-') : '');
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => m.findDates(t).map((d) => (d.multi ? d.multi.map((v) => f((v.value || v).begin)) : [f(d.value.begin), f(d.value.end)].filter((x, k, a) => !k || x !== a[0]).join('..'))))));
+"""
+    texts = ['between February and April 2026', 'zwischen Februar und April 2026', 'entre février et avril 2026', 'between May & June 2026',
+             'between 27 and 29 November 2016', 'between November 27 and 29, 2016', 'zwischen dem 27. und 29. November 2016', 'entre le 27 et le 29 novembre 2016',
+             'between June 16 and June 19, 2018', 'between 3 June and 5 July 2019', 'between February 2025 and April 2026', 'between 2025 & 2026',
+             '27 and 29 November 2016', 'September and October 2026']
+
+    def run(off):
+        js = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts), json.dumps(off)], capture_output=True, text=True)
+        if js.returncode:
+            print(js.stderr[-600:])
+            return None
+        return json.loads(js.stdout)
+    on, off = run([]), run(['D048'])
+    for t, x in zip(texts, on or []):
+        print('  ', t, '→', x)
+    a = on and on[:12] == [['2026-2..2026-4']] * 3 + [['2026-5..2026-6']] + [['2016-11-27..2016-11-29']] * 4 + [['2018-6-16..2018-6-19'], ['2019-6-3..2019-7-5'], ['2025-2..2026-4'], ['2025..2026']]
+    b = on and on[12:] == [[['2016-11-27', '2016-11-29']], [['2026-9', '2026-10']]]
+    print('C)', off and off[0], off and off[4])
+    c = off and off[0] == [['2026-2', '2026-4']] and off[4] == [['2016-11-27', '2016-11-29']]
+    results = [bool(a), bool(b), bool(c)]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

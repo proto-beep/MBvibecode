@@ -2363,4 +2363,143 @@ console.log(JSON.stringify(JSON.parse(process.argv[4]).map((t) => m.findDates(t,
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_datewhole3313():
+    """Credits Importer 3.313.0 (collected items F-DATEWHOLE, F-QS-OTHERTRAP with its answer Z1; rules S837 – S839; decided 2026-12-09): a date of
+    the whole in the date matrix asks which date the recordings get. Discogs notes, the date matrix applied.
+    A) "Composed, recorded, mixed and produced in 2025 & 2026 by Dave Schmidt." with the defaults: Mix, Production and Composition have one cell
+       each with the period 2025 – 2026, "The period" filled – mix and producer on the recordings and the composer on the works get 2025 – 2026,
+       a row each (3.310.0 – 3.312.0: no date anywhere). Performance: one cell of the release level with both years, "None – release level
+       only" filled, "2 single years" offered, and the hint that no relationship takes the date; bass and guitar without a date. No tick
+       "Release level" and no ▾ at these cells.
+    B) The tick of Mix, Production and Composition (S826): their cells as Performance's – recordings and works without a date, mix, producer
+       and composer on the release level with 2025 and 2026.
+    C) "Recorded November 27-29, 2016. Mixed between February 2025 and April 2026.": Performance has "Only the month: 2016-11" filled, the
+       period beside it marked "Release level" (no question of its own); "The period" puts 2016-11-27 – 2016-11-29 on the recordings and
+       takes the cell of the release level away, "Only the month" brings both back. Mix: "The period" filled (2025-02 – 2026-04 on the
+       recordings); "None – release level only" – no date for the mix, the hint shown.
+    D) The rule off (S837; S838 too): the tick "Release level" and no question, as until 3.312.0."""
+    import copy
+    orig = H.discogs_release
+    notes = {'t': ''}
+
+    def rel():
+        d = orig()
+        d['notes'] = notes['t']
+        d['extraartists'] = [{'name': 'Dave Schmidt', 'anv': '', 'role': r, 'tracks': '', 'id': 5001, 'join': ''} for r in ('Bass', 'Guitar', 'Mixed By', 'Producer', 'Composed By')]
+        return d
+    lts0, linked0 = copy.deepcopy(H.LTS), copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    artists0 = dict(H.ARTISTS)
+    H.discogs_release = rel
+    H.ARTISTS[5001] = (H.uid('dddddddd', 5001), 'Dave Schmidt')
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.lt(26, H.uid('1aaa0000', 26), 'mix', 'artist', 'release', (1, 526))
+    H.lt(30, H.uid('1aaa0000', 30), 'producer', 'artist', 'release', (1, 526))
+    H.lt(55, H.uid('1aaa0000', 55), 'composer', 'artist', 'release', (1,))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    main0 = H.MAIN
+    H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1).replace('  function applyMatrix() {', '  window.__applyMatrix = () => applyMatrix();\n  function applyMatrix() {', 1))
+    ROWS = """(() => { const S = window.__S; const f = (y, m, d) => [y, m, d].filter(Boolean).join('-');
+      const d = (r) => { if (!r.date) return ''; const a = f(r.date.by, r.date.bm, r.date.bd); const b = f(r.date.ey, r.date.em, r.date.ed); return a + (b && b !== a ? '..' + b : ''); };
+      return S.rows.filter(r => r.level !== 'skip' && (S.artists.get(r.artistKey) || {}).name === 'Dave Schmidt').map(r => [r.raw, r.level, d(r)]); })()"""
+    WHOLE = """(() => Object.fromEntries([...document.querySelectorAll('.dci-dm-col')].map(col => [col.dataset.dmcol, [...col.querySelectorAll('.dci-dm-cell')].map(c => {
+      const w = c.querySelector('.dci-dm-whole');
+      return { q: w ? w.querySelector('.dci-dm-wq').textContent.trim() : '', opts: w ? [...w.querySelectorAll('.dci-dm-wopt')].map(b => (b.getAttribute('aria-pressed') === 'true' ? '*' : '') + b.textContent.trim()) : [],
+        does: w ? w.querySelector('[data-el=dm-does]').textContent.trim() : '', lost: !!(w && w.querySelector('[data-el=dm-lost]')), tick: !!c.querySelector('input[data-f=dm-rel]'), menu: !!c.querySelector('.dci-dm-lcdbtn'),
+        tag: !!c.querySelector('.dci-dm-reltag') }; })]).filter(([, v]) => v.length)))()"""
+
+    def run(p, text, off=(), whole=None, act=None):
+        notes['t'] = text
+        H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE = list(off), None, whole
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE = [], False, False
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'whole': pg.evaluate(WHOLE)}
+
+        def rows():
+            pg.evaluate("window.__applyMatrix()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            return pg.evaluate(ROWS)
+
+        def pick(col, which, n=0):
+            pg.evaluate(f"document.querySelectorAll('.dci-dm-col[data-dmcol={col}] .dci-dm-whole')[{n}].querySelector('[data-pick={which}]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            return pg.evaluate(WHOLE)
+        out['rows'] = rows()
+        if act:
+            out['act'] = act(pick, rows)
+        out['errs'] = errs
+        b.close()
+        return out
+    CASIO = 'Composed, recorded, mixed and produced in 2025 & 2026 by Dave Schmidt.'
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p, CASIO)
+            for k, v in a['whole'].items():
+                print('A)', k, v)
+            print('  ', a['rows'], a['errs'])
+            w = a['whole']
+            one = lambda col: w.get(col, [{}])[0] if len(w.get(col, [])) == 1 else {}  # noqa: E731
+            per = one('performance')
+            results.append(all(one(c).get('opts', [])[:1] == ['*The period: 2025 – 2026'] and not one(c)['tick'] and not one(c)['menu'] and not one(c)['lost'] for c in ('mix', 'production', 'composition'))
+                           and one('composition')['q'] == 'Which date for the works?' and one('mix')['q'] == 'Which date for the recordings?'
+                           and per.get('opts') == ['The period: 2025 – 2026', '2 single years', '*None – release level only'] and per['lost'] and not per['tick']
+                           and per['does'] == 'Recordings: no date · Release level: 2025, 2026'
+                           and sorted(a['rows']) == sorted([['Bass', 'recording', ''], ['Guitar', 'recording', ''], ['Mixed By', 'recording', '2025..2026'], ['Producer', 'recording', '2025..2026'],
+                                                           ['Composed By', 'work', '2025..2026'], ['Recorded By', 'recording', '']]) and not a['errs'])
+            b = run(p, CASIO, off=['+S826'])
+            print('B)', {k: [x['opts'] for x in v] for k, v in b['whole'].items()}, '\n  ', b['rows'], b['errs'])
+            rel = sorted(r for r in b['rows'] if r[1] == 'release')
+            results.append(all(len(b['whole'].get(c, [])) == 1 and b['whole'][c][0]['opts'][-1] == '*None – release level only' for c in ('mix', 'production', 'composition', 'performance'))
+                           and rel == sorted([[r, 'release', y] for r in ('Mixed By', 'Producer', 'Composed By') for y in ('2025', '2026')])
+                           and all(r[2] == '' for r in b['rows'] if r[1] != 'release') and not b['errs'])
+
+            def act_c(pick, rows):
+                o = {}
+                o['period'] = pick('performance', 'period')
+                o['rows1'] = rows()
+                o['shared'] = pick('performance', 'shared')
+                o['rows2'] = rows()
+                o['none'] = pick('mix', 'none')
+                o['rows3'] = rows()
+                return o
+            c = run(p, 'Recorded November 27-29, 2016. Mixed between February 2025 and April 2026.', act=act_c)
+            print('C)', c['whole'], '\n  ', c['rows'])
+            for k in ('period', 'rows1', 'shared', 'rows2', 'none', 'rows3'):
+                print('  ', k, c['act'][k])
+            prim = lambda cells: [x for x in cells if x['q']]  # noqa: E731 (the cell that asks; the cell of the release level beside it is marked)
+            comp = lambda cells: [x for x in cells if x['tag']]  # noqa: E731
+            pf = c['whole'].get('performance', [])
+            mx = c['whole'].get('mix', [{}])[0]
+            bass = lambda rr: [r[2] for r in rr if r[0] == 'Bass' and r[1] == 'recording']  # noqa: E731
+            mixd = lambda rr: [r[2] for r in rr if r[0] == 'Mixed By' and r[1] == 'recording']  # noqa: E731
+            act = c['act']
+            results.append(len(pf) == 2 and len(prim(pf)) == 1 and prim(pf)[0]['opts'] == ['The period: 2016-11-27 – 2016-11-29', '*Only the month: 2016-11', '3 single days', 'None – release level only']
+                           and prim(pf)[0]['does'] == 'Recordings: 2016-11 · Release level: 2016-11-27 – 2016-11-29' and not prim(pf)[0]['menu'] and len(comp(pf)) == 1 and not comp(pf)[0]['q'] and not comp(pf)[0]['tick']
+                           and mx.get('opts') == ['*The period: 2025-02 – 2026-04', 'None – release level only'] and bass(c['rows']) == ['2016-11'] and mixd(c['rows']) == ['2025-02..2026-04']
+                           and len(act['period']['performance']) == 1 and act['period']['performance'][0]['opts'][0].startswith('*The period') and bass(act['rows1']) == ['2016-11-27..2016-11-29']
+                           and len(act['shared']['performance']) == 2 and len(comp(act['shared']['performance'])) == 1 and bass(act['rows2']) == ['2016-11']
+                           and act['none']['mix'][0]['opts'][-1] == '*None – release level only' and act['none']['mix'][0]['lost'] and mixd(act['rows3']) == [''] and not c['errs'])
+            d = run(p, 'Recorded November 27-29, 2016. Mixed between February 2025 and April 2026.', whole=False)
+            print('D)', d['whole'], d['rows'])
+            dp = d['whole'].get('performance', [])
+            results.append(bool(dp) and all(not x['q'] and x['tick'] for x in dp) and any(x['menu'] for x in dp) and not d['errs'])
+    finally:
+        H.discogs_release, H.MAIN = orig, main0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED.update(linked0)
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

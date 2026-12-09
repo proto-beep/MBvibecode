@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.312.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.313.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,16 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.313.0 · 2026-12-09
+
+- S836: `dateQuestionsHtml`, `dateWholeState`, `DATE_QQ_IDS`, `qsFlip` (was a closure of the click handler); `quickSwitchesHtml` leaves D022, D035, D045 out of the grid; `rulesFilter` (`.dci-qq-q`); change handlers `data-qq-whole`, `data-qq-perm`; the number of D045 sets the rule on; CSS `.dci-qq*`; texts `qq.*`.
+- S837: `dmWholeOf`, `dmWholeParts`, `dmWholeCompOf`, `dmWholeComp`, `dmWholeSet`, `dmWholeHtml`; act `dm-whole`; `matrixCellHtml` (no `lcdMenuHtml` / `periodMenuHtml`, no `dm-rel` at such a cell; `.dci-dm-reltag` at the cell beside it); `placeSeparateDays` (dates listed that share nothing: one cell of the release level with their day set); `applyRulesChange` (S837, S838; D035, S826 with S837); CSS `.dci-dm-whole`, `.dci-dm-wopt`; texts `dmw.*`.
+- S838: `OTHER_COLS`, `levelCol` (Mix, Production, Composition with S826 only), `placeSeparateDays` (listed dates as the period on the rows).
+- S839: `dmWholeHtml` (`data-el="dm-lost"`).
+- D048: `BTW`, `BTW_AND`, `btwSpan`, five matchers at the head of `DATE_MATCHERS`.
+- S840: `dgLineupFind` (`perInst`, the signature), `dgLineupApply`, `dgLineupHtml` (`dgl.inst`), `bcPerTrackPeople` (`played`).
+- No new storage key.
 
 ## Import 3.312.0 · 2026-12-08
 
