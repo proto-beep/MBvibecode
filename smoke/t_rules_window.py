@@ -1310,4 +1310,83 @@ console.log(JSON.stringify({ ids, bad }));
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_dateqq3313():
+    """Credits Importer 3.313.0 (collected item F-QS-DATEMERGE; rule S836; decided 2026-12-09): the dates' three quick switches as two questions.
+    A) The rules window: no switch of D022, D035, D045 (21 switches left); "A date for the whole release goes to …" with three answers – the
+       third chosen by default –, its four ticks usable, each named for what it does; "Dates listed with “and” or commas are …" with the
+       number 0.
+    B) "the recordings, as written": chosen for this import (marked so, nothing stored), its ticks greyed.
+    C) "permanent" ticked: D022 and D035 stored off; "the recordings – only what the dates share": D022 on again, D035 off.
+    D) The number 3: stored (dci-join-dates-n).
+    E) The search "D035" keeps the first question and hides the second.
+    F) The rule off: the three switches as before, no questions."""
+    Q = """(() => { const q = document.querySelector('#dci-rules [data-el=date-questions]'); if (!q) return null;
+      return { legends: [...q.querySelectorAll('legend')].map(l => l.textContent.trim()), radios: [...q.querySelectorAll('[data-qq-whole]')].map(r => [r.dataset.qqWhole, r.checked]),
+        ticks: [...q.querySelectorAll('.dci-qq-ticks input')].map(i => [i.dataset.ruleOn, i.checked, i.disabled, i.closest('label').textContent.trim()]),
+        num: (q.querySelector('[data-qs-num=D045]') || {}).value, numOff: (q.querySelector('[data-qs-num=D045]') || {}).disabled, once: !!q.querySelector('[data-qq=whole] .dci-qonce-tag'),
+        perm: (q.querySelector('[data-qq-perm=whole]') || {}).checked, hidden: [...q.querySelectorAll('.dci-qq-q')].map(f => f.hidden) }; })()"""
+    TOG = "[...document.querySelectorAll('#dci-rules [data-qs-toggle]')].map(b => b.dataset.qsToggle)"
+    OFF = "JSON.parse(localStorage.getItem('dci-rules-off') || '[]').filter(x => /^\\+?D0(22|35|45)$/.test(x)).sort()"
+
+    def open_rules(p, whole):
+        H.DATE_WHOLE, H.JOIN_DATES = whole, None
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.DATE_WHOLE, H.JOIN_DATES = False, False
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        pg.click('.dci-head [data-act=rules]')
+        pg.wait_for_selector('#dci-rules [data-rf=quick] .dci-qbtn-wrap', timeout=10000)
+        return b, pg, errs
+    results = []
+    with sync_playwright() as p:
+        b, pg, errs = open_rules(p, None)
+        a, tog = pg.evaluate(Q), pg.evaluate(TOG)
+        print('A)', a, len(tog))
+        results.append(bool(a) and not any(x in tog for x in ('D022', 'D035', 'D045')) and len(tog) == 21
+                       and a['legends'] == ['A date for the whole release goes to …', 'Dates listed with “and” or commas are …'] and a['radios'] == [['written', False], ['shared', False], ['level', True]]
+                       and [t[:3] for t in a['ticks']] == [['S826', False, False], ['S779', False, False], ['S780', False, False], ['S319', True, False]]
+                       and [t[3] for t in a['ticks']] == ['also for mix, production, composition', 'the place on the release level too', 'every row of the performance too', 'instruments on the release level keep their date groups']
+                       and a['num'] == '0' and a['numOff'] is False and not a['once'])
+        pg.evaluate("document.querySelector('[data-qq-whole=written]').click()")
+        H.settle(pg, 500)
+        bq, off_b = pg.evaluate(Q), pg.evaluate(OFF)
+        print('B)', bq['radios'], [t[2] for t in bq['ticks']], bq['once'], off_b)
+        results.append(bq['radios'] == [['written', True], ['shared', False], ['level', False]] and all(t[2] for t in bq['ticks']) and bq['once'] and off_b == [])
+        pg.evaluate("document.querySelector('[data-qq-perm=whole]').click()")
+        H.settle(pg, 500)
+        off_c1 = pg.evaluate(OFF)
+        pg.evaluate("document.querySelector('[data-qq-whole=shared]').click()")
+        H.settle(pg, 500)
+        cq, off_c2 = pg.evaluate(Q), pg.evaluate(OFF)
+        print('C)', off_c1, off_c2, cq['radios'], cq['perm'], cq['once'])
+        results.append(off_c1 == ['D022', 'D035'] and off_c2 == ['D035'] and cq['radios'][1] == ['shared', True] and cq['perm'] and not cq['once'])
+        f = pg.locator('#dci-rules [data-qs-num=D045]')
+        f.fill('3')
+        f.dispatch_event('change')
+        H.settle(pg, 400)
+        n = pg.evaluate("localStorage.getItem('dci-join-dates-n')")
+        print('D)', n, pg.evaluate(Q)['num'])
+        results.append(n == '3' and pg.evaluate(Q)['num'] == '3')
+        s = pg.locator('#dci-rules [data-rf=search]')
+        s.fill('D035')
+        s.dispatch_event('input')
+        H.settle(pg, 400)
+        e = pg.evaluate(Q)['hidden']
+        print('E)', e, errs)
+        results.append(e == [False, True] and not errs)
+        b.close()
+        b, pg, errs = open_rules(p, False)
+        fq, tog = pg.evaluate(Q), pg.evaluate(TOG)
+        print('F)', fq, [x for x in tog if x in ('D022', 'D035', 'D045')], len(tog))
+        results.append(fq is None and all(x in tog for x in ('D022', 'D035', 'D045')) and len(tog) == 24 and not errs)
+        b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

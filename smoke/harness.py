@@ -1693,7 +1693,7 @@ except OSError:
     RULES_OFF_CASES = {}
 # ([3.297.0] the list the harness wrote for SHORT_Q alone – ["S763"] – counts as "not set": a later page of the same context with RULES_OFF gets its list)
 # ([3.310.0] so the list of the harness's own defaults – S763, D045 – in any combination)
-RULES_PRESET = "(ids) => { const cur = localStorage.getItem('dci-rules-off'); if (cur === null || /^\\[(?:\"(?:S763|D045|S835)\",?)*\\]$/.test(cur)) localStorage.setItem('dci-rules-off', JSON.stringify(ids)); }"
+RULES_PRESET = "(ids) => { const cur = localStorage.getItem('dci-rules-off'); if (cur === null || /^\\[(?:\"(?:S763|D045|S835|S836|S837|S838|S839)\",?)*\\]$/.test(cur)) localStorage.setItem('dci-rules-off', JSON.stringify(ids)); }"
 # [3.297.0] (S763) the questions of the entries in their short form ("Which “Bass”?" · Why?): older cases keep the long questions they read
 # (the rule off, as before 3.297.0); a case of the short questions sets SHORT_Q = None (the default of the script: on)
 SHORT_Q = False
@@ -1704,11 +1704,16 @@ JOIN_DATES = False
 # [3.312.0] (S835, F-LEFTOUTLOOK) the new list of the lines left out (each line once with marks of its origin): older cases read the list as before –
 # the rule off; a case of the new list sets LEFTOUT_LOOK = None
 LEFTOUT_LOOK = False
+# [3.313.0] (F-QS-DATEMERGE, F-DATEWHOLE, F-QS-OTHERTRAP; S836 – S839) the two questions of the dates, the question of a cell of the date matrix and Mix,
+# Production and Composition only with their tick: the cases until 3.312.0 keep the three switches, the tick "Release level" and the ▾ – the
+# rules off; a case of the new ones sets DATE_WHOLE = None
+DATE_WHOLE = False
 
 
 def preset_ids():
     """The rules the harness switches off for a page: the case's RULES_OFF and its own defaults (S763, D045)."""
-    return list(RULES_OFF) + (['S763'] if SHORT_Q is False and 'S763' not in RULES_OFF else []) + (['D045'] if JOIN_DATES is False and 'D045' not in RULES_OFF else []) + (['S835'] if LEFTOUT_LOOK is False and 'S835' not in RULES_OFF else [])
+    return (list(RULES_OFF) + (['S763'] if SHORT_Q is False and 'S763' not in RULES_OFF else []) + (['D045'] if JOIN_DATES is False and 'D045' not in RULES_OFF else []) + (['S835'] if LEFTOUT_LOOK is False and 'S835' not in RULES_OFF else [])
+            + ([x for x in ('S836', 'S837', 'S838', 'S839') if x not in RULES_OFF] if DATE_WHOLE is False else []))
 
 
 # [3.77.0] (collected item Z-FLK) set True by the files that test reading and mapping (no UI): transitions and animations off

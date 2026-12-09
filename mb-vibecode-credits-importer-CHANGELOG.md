@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-09 | 3.313.0 | – |
 | 2026-12-08 | 3.309.0 – 3.312.0 | – |
 | 2026-12-07 | 3.299.0 – 3.308.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
@@ -185,6 +186,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-09
+
+### Import 3.313.0
+
+- **Two questions instead of three date switches** (collected item F-QS-DATEMERGE; rule S836; decided 2026-12-09, after the draft on the design canvas): "A date for the whole release goes to …" – one of three answers, each with an example: "the recordings, as written", "the recordings – only what the dates share", "the recordings – what the dates share; the exact dates – the release level", with its ticks named for what they do ("also for mix, production, composition", "the place on the release level too", "every row of the performance too", "instruments on the release level keep their date groups"). "Dates listed with “and” or commas are …" – "single dates up to n dates, more: a period" (0 always single, 1 always a period; no off state). Until 3.312.0 "Several days → month", "Days → release level" (which acted only with the first on) and "Listed dates → periods" (on meant single).
+- **The date matrix asks which date the recordings get** (F-DATEWHOLE; S837): a cell with a date of the whole – a period, dates listed – shows "Which date for the recordings?" with its answers as buttons, the one in force filled ("The period: …", "Only the month: …", "n single days", "None – release level only"), and a line that says what it does. The answer set at the import follows the two questions; a click changes this cell. The tick "Release level" and the ▾ of such a cell are gone (a single date keeps its tick).
+- **Mix, Production and Composition keep their date without their tick** (F-QS-OTHERTRAP, variant a; S838): "composed and produced between February 2025 and April 2026" – 2025-02 – 2026-04 on every recording and work again; "2025 & 2026" as one period (a row a date). 3.310.0 – 3.312.0 such a date went nowhere unless "other roles" was ticked. With the tick they follow Performance.
+- **A date of the release level that no relationship takes is said** (Z1; S839): "No relationship on the release level takes this date – it stays in the pool." The recordings do not get it instead.
+- **"between … and …" is always a period** (F-BETWEENMONTHS, F-BETWEENDAYS, F-BETWEENFULLDAYS; D048): "between February and April 2026" (3.310.0 – 3.312.0 two single months), "between 27 and 29 November 2016" (two single days until now), "between June 16 and June 19, 2018" (the second day alone until now); "zwischen dem … und …", "entre le … et …", "&" alike.
+- **Bandcamp: a track page counts for each instrument** (F-BCPERINSTR, F-BCHINTNAMES; S840): where a track page names a person, only the instruments it names there are played on that track – "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2: no bowed bass, bells or percussion there (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks; the hint of the instruments per track names only whom it concerns. A lineup in the title of a track is no track page (as before, S476).
+- Tests: `dateqq3313` (t_rules_window), `datewhole3313` (t_notes_dates), `between3313` (t_static), `grossmann3313` (t_sources_bandcamp). Harness: `DATE_WHOLE = False` keeps the older cases on the three switches, the tick and S825 as 3.312.0 (S836 – S839 off); a case of the new ones sets None.
 
 ## 2026-12-08
 
