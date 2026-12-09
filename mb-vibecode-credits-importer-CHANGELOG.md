@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-09 | 3.313.0 | – |
+| 2026-12-09 | 3.313.0 – 3.314.0 | – |
 | 2026-12-08 | 3.309.0 – 3.312.0 | – |
 | 2026-12-07 | 3.299.0 – 3.308.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
@@ -188,6 +188,12 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-09
+
+### Import 3.314.0
+
+- **A year of Wikipedia beside the days of the notes** (collected item F-WIKIYEAR; rule D049; decided 2026-12-09): a date of Wikipedia's infobox that only says a date of the source less precisely – "recorded = 2023" beside "Recorded & Mixed December 10, 11 & 15, 2023" of the Discogs notes – stays in the pool and is not placed in the date matrix; the log says so. A date of Wikipedia that differs (another year) is placed as before. Until 3.313.0 every row of the performance twice, with 2023 and with 2023-12 (reported with Kimura / Guy / Hemingway "Six Hands Open As One").
+- **One relationship with the most precise date** (F-DATENEST; S841): dates of the same tracks of a column of which one lies within another (2023 ⊃ 2023-12 ⊃ 2023-12-10) give one relationship with the most precise; the cell of the date that gives way says "Lies within 2023-12 – not used". Different dates beside each other (two days, two sessions) stay one relationship each.
+- Tests: `wikiyear3314` (t_notes_dates).
 
 ### Import 3.313.0
 

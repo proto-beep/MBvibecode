@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.313.0
+// @version      3.314.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.313.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.313.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.314.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.314.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.313.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.314.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -5725,6 +5725,8 @@
       "log.ignRe": "Mastering marked as a remastering from a description ({n} rows)",
       "log.partOnly": "Played on a part only (the source names no tracks): on the release level – {names} ({n} rows)",
       "log.dmAuto": "{n} dates from the notes placed in the matrix as suggestions",
+      "log.wikiCoarse": "Wikipedia’s date “{date}” only says “{more}” of the notes less precisely: in the pool, not placed in the date matrix",
+      "dm.nested": "Lies within {date} – not used (one relationship with the more precise date)",
       "log.dmAutoSwitch": "Apply matrix automatically: {state}",
       "log.dmFoldSwitch": "Fold bar after Apply: {state}",
       "log.emSideSet": "Compact entries: {side}",
@@ -7246,6 +7248,7 @@
     { id: 'S837', where: 'dmWholeOf, dmWholeComp, dmWholeSet, dmWholeHtml, matrixCellHtml (dm-whole), placeSeparateDays', note: 'Date matrix (3.313.0; collected item F-DATEWHOLE, decided 2026-12-09 – the draft on the design canvas; D022, D035, D045, S611, S825): a cell with a date of the whole – a period, dates listed ("2025 & 2026", "June 16 & 19") – asks "Which date for the recordings?" ("… the works?" in Composition) with its answers as buttons, the one in force filled: "The period: 2016-11-27 – 2016-11-29", "Only the month: 2016-11" / "Only the year: 2026" (where the dates share one; the exact dates on the release level with D035), "n single days / years", "None – release level only". A line below says what it does ("Recordings: 2016-11 · Release level: 2016-11-27, …"). The answer set at the import follows the two questions of the dates (S836); a click changes this cell. Dates listed that share nothing are one cell of the release level (their day set). The tick "Release level" and the ▾ of such a cell are gone; a cell of the release level that belongs to it is marked "Release level". A single date keeps its tick. Off: the tick and the ▾ as until 3.312.0' },
     { id: 'S838', where: 'levelCol (OTHER_COLS), placeSeparateDays', note: 'Dates (3.313.0; collected item F-QS-OTHERTRAP, variant a, decided 2026-12-09; S825, S826, D035): Mix, Production and Composition follow "the exact dates – the release level" only with their tick ("also for mix, production, composition", S826). Without it (the default) their date of the whole stays on the recordings and works as written – "composed and produced between February 2025 and April 2026": 2025-02 – 2026-04 on every recording and work; dates listed as one period ("2025 & 2026": 2025 – 2026, a row a date, never a row twice). 3.310.0 – 3.312.0 such a date went nowhere without the tick: nothing in common for the recordings, and no row of the release took it. A period at a producer or composer says when the work was done; only for a performance a period on every track says too much. Off: as 3.312.0' },
     { id: 'S839', where: 'dmWholeHtml (dm-lost)', note: 'Date matrix (3.313.0; collected item F-QS-OTHERTRAP, answer Z1 of 2026-12-09; S837, S779, S780, S826): a date of the release level that no relationship takes – no row of its column on the release, none of the ticks that put rows there – is said at its cell: "No relationship on the release level takes this date – it stays in the pool." The recordings do not get it instead' },
+    { id: 'S841', where: 'finestDates, dateWithin, dmNestedIn, applyMatrixColumn, matrixCellHtml (dm-nested)', note: 'Date matrix (3.314.0; collected item F-DATENEST, decided 2026-12-09; S015, D013): dates of the same tracks of a column of which one lies within another – 2023 beside 2023-12 beside 2023-12-10 – give one relationship with the most precise; the cell of the date that gives way says so ("Lies within 2023-12 – not used"). Different dates beside each other – two days, two sessions – stay one relationship each. Until 3.313.0 each date its own relationship: "double bass" twice, with 2023 and with 2023-12 (a year of Wikipedia beside the month of the notes). Off: as until 3.313.0' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
@@ -10281,6 +10284,7 @@
     { id: 'D045', where: 'joinDatesN, multiDays, DATE_MATCHERS (D007, D046), quickSwitchesHtml (data-qs-num)', note: 'Dates (3.310.0; collected item F-JOINDATES, decided 2026-12-08; a quick switch, on; D036, D007, D010): "Listed dates → periods" with a number "single up to n" – dates listed with "and", "&" or commas (days, months, years: "June 16, 17 and 19, 2018", "September and October 2026", "2019, 2020, 2021 & 2022") stay single dates up to n of them, one relationship each; more are one period from the first to the last. 0 (the default): every listed date single, as written. A period the wording names stays one ("between 1997 and 1998", "1997/98", "27–29", "June to July"). The period is in the pool too, unused, beside a chip of all the single dates (S611). The number is kept with the settings (profiles, export). Switched off: the rules before 3.310.0 – up to three days single, four or more a period (D036), "September and October" a period (D007), years single (D010)' },
     { id: 'D046', where: 'DATE_MATCHERS', note: 'Dates (3.310.0; collected item F-YEARPAIR, decided 2026-12-08; D045, D010): years listed with "&", "and", "und", "y", "et", "e", "och", "en" or commas – "Composed, recorded, mixed and produced in 2025 & 2026" – are one find: two years (single, as written; with D045 a period above its number), the period 2025 – 2026 in the pool too and a chip of both years. Until 3.309.0 two finds of their own – each placed on every row (every row twice). The same year twice ("Tour of 2026 and 2026"): that year' },
     { id: 'D047', where: 'DATE_MATCHERS', note: 'Dates (3.310.0; collected item F-YEARPAIR): "2025-2026" without spaces after a word of a date ("recorded 2025-2026", "in 2019-2020", "during 2025-2026") – a period (until 3.309.0 not found); without such a word (a catalogue number, "ISBN 2025-2026") nothing' },
+    { id: 'D049', where: 'autoPlaceFoundDates (coarser, wikiAt)', note: 'Dates (3.314.0; collected item F-WIKIYEAR, decided 2026-12-09; D038, S494, S620): a date of Wikipedia (its infobox, read beside the import) that only says a date of the source less precisely – "recorded = 2023" beside "Recorded & Mixed December 10, 11 & 15, 2023" of the Discogs notes, a column of theirs in common, no tracks – stays in the pool and is not placed in the date matrix; the log says so. A date of Wikipedia that differs (another year) is placed as before. Until 3.313.0 placed: every row of the performance twice, with 2023 and with 2023-12. Off: placed as before' },
     { id: 'D048', where: 'DATE_MATCHERS (BTW, btwSpan)', note: 'Dates (3.313.0; collected items F-BETWEENMONTHS, F-BETWEENDAYS, F-BETWEENFULLDAYS, decided 2026-12-09; D007, D013, D045): "between … and …" ("&", "zwischen dem … und …", "entre le … et …", "entre … y …") is a period from the first to the last, whatever the switch of listed dates says – "between February and April 2026" (3.310.0 – 3.312.0 two single months), "between 27 and 29 November 2016", "between November 27 and 29, 2016" (until 3.312.0 two single days), "between June 16 and June 19, 2018" (until 3.312.0 the second day alone). With a year on both sides as before (D007)' },
     { id: 'D034', note: 'Relative dates (3.132.0; collected item Z-RELDATE; a quick switch): "last September", "earlier this year", "the following spring", "that summer", "two years ago", "letzten September", "im Frühjahr darauf", "vor zwei Jahren", "el pasado septiembre", "hace dos años", "en septembre dernier", "il y a deux ans" – reckoned from a date of the text itself: a dateline ("Berlin, June 2019") or a date of the same paragraph, never the date of the release (a text of a reissue belongs to the original); two possible dates or none: nothing. A season is a period (spring March–May, summer June–August, autumn September–November, winter December–February); "earlier this year" the year only' },
     { id: 'D025', note: 'The kinds of the artwork (3.73.0): a date of the column Artwork goes to the kind its words name – "Cover Painting: “View at Nice” (1992)" to the illustration only (not to design), "Cover Photo: “…” (1985)" to the photography, "Cover design … 1992" to design; "cover art", "artwork": illustration and design. Each date of the column says its kind (to change). The date of a concert is no date the photographs get by themselves: it goes into the pool named for them ("Photography By") and is suggested at their row' },
@@ -49662,6 +49666,25 @@
     refresh();
   }
 
+  /**
+   * [F-DATENEST] (3.314.0, S841) Dates of the same tracks of a column of which one lies within another (2023 ⊃ 2023-12 ⊃ 2023-12-10): the most
+   * precise alone – one relationship, not one for each (3.313.0 "double bass" twice, with 2023 and with 2023-12). Different dates beside each
+   * other (two days, two sessions) stay one relationship each.
+   */
+  const dateSpan = (e) => (e && e.begin ? [dateKeyLow(e.begin), dateKeyHigh(e.end || e.begin)] : null);
+  const dateWithin = (outer, inner) => { const a = dateSpan(outer); const b = dateSpan(inner); return !!a && !!b && a[0] <= b[0] && b[1] <= a[1] && (a[0] !== b[0] || a[1] !== b[1]); };
+  const finestDates = (list) => (ruleOn('S841') ? list.filter((d) => !list.some((e) => e !== d && dateWithin(d, e))) : list);
+  /** [F-DATENEST] (3.314.0, S841) The date of the column that a cell's date gives way to on all of its tracks (more precise, within it), or null. */
+  function dmNestedIn(c) {
+    if (!ruleOn('S841') || !c || c.alt || c.rel) return null;
+    const e = cellEntry(c);
+    if (!e || e.days) return null;
+    const t = cellTracks(c);
+    const covers = (x) => { const u = cellTracks(x); return !u || (!!t && [...t].every((i) => u.has(i))); };
+    const x = dm().cells.find((y) => y !== c && y.col === c.col && !y.rel && !y.alt && covers(y) && cellEntriesOf(y).some((d) => dateWithin(e, d)));
+    return x ? cellEntriesOf(x).find((d) => dateWithin(e, d)) : null;
+  }
+
   function applyMatrixColumn(group, cells, report) {
     const inGroup = (r) => r.level !== 'skip' && (dateGroupOf(r) || {}).key === group.key;
     // 1. Back to the state before the previous run
@@ -49723,7 +49746,7 @@
         const near = mine.filter((c) => { const t = cellTracks(c); return !t || !r.tracks || !r.tracks.size || [...t].some((i) => r.tracks.has(i)); });
         // ((review) only a row that had a date of the matrix – one without a date stays so; the dates of its tracks only)
         const d032 = !rel.length && !whole.length && ruleOn('D032') && r.date && r.date.mx && !r.instsPrev;
-        parts = [{ dates: uniqEntries((rel.length ? rel : d032 ? near : whole).flatMap(cellEntriesOf)), tracks: null }];
+        parts = [{ dates: finestDates(uniqEntries((rel.length ? rel : d032 ? near : whole).flatMap(cellEntriesOf))), tracks: null }];
       } else {
         if (company) {
           // [S016] A studio named with track-limited dates was used only for those tracks
@@ -49741,7 +49764,7 @@
         // [S015] Tracks with the same dates stay together
         const byKey = new Map();
         for (const i of [...r.tracks].sort((x, y) => x - y)) {
-          const dates = uniqEntries(mine.filter((c) => { const t = cellTracks(c); return !c.rel && (!t || t.has(i)); }).flatMap(cellEntriesOf)); // ([Z-DAYSET] 3.243.0: a day set its days)
+          const dates = finestDates(uniqEntries(mine.filter((c) => { const t = cellTracks(c); return !c.rel && (!t || t.has(i)); }).flatMap(cellEntriesOf))); // ([Z-DAYSET] 3.243.0: a day set its days)
           const key = dates.map((d) => d.id).join(',');
           if (!byKey.has(key)) byKey.set(key, { dates, tracks: new Set() });
           byKey.get(key).tracks.add(i);
@@ -49861,9 +49884,24 @@
     const dayTracks = ruleOn('S494') && finds.some((x) => x.tracks && x.tracks.size && x.value && x.value.begin && x.value.begin.day);
     const yearOnly = (x) => dayTracks && !(x.tracks && x.tracks.size) && x.value && x.value.begin && !x.value.begin.month && !x.multi
       && [x.hint, ...(x.hints || [])].includes('performance'); // (a year of the recordings only – not of ℗ / © or else)
+    // [F-WIKIYEAR] (3.314.0, D049) a date of Wikipedia that only says a date of the source less precisely ("recorded = 2023" of the infobox beside
+    // "Recorded & Mixed December 10, 11 & 15, 2023" of the notes) – same column, no tracks: in the pool, not placed (3.313.0 a row twice:
+    // 2023 and 2023-12)
+    const wikiAt = ruleOn('D049') && S.supp && S.supp.rel && S.supp.source === WIKIPEDIA ? joinByBreak(notesForDates(String((S.release && S.release.notes) || ''))).length : -1;
+    const spanOf = (x) => { const vs = x.multi ? x.multi.map((y) => y.value || y) : [x.value]; const b = vs[0] && vs[0].begin; const e = vs[vs.length - 1] && (vs[vs.length - 1].end || vs[vs.length - 1].begin);
+      return b && e ? [dateKeyLow(b), dateKeyHigh(e)] : null; };
+    const hintsOf = (x) => [x.hint, ...(x.hints || [])].filter(Boolean);
+    const coarser = (x) => {
+      if (wikiAt < 0 || x.index < wikiAt || (x.tracks && x.tracks.size)) return null;
+      const a = spanOf(x);
+      if (!a) return null;
+      return finds.find((y) => y !== x && y.index < wikiAt && hintsOf(y).some((h) => hintsOf(x).includes(h)) && (() => { const b = spanOf(y); return b && a[0] <= b[0] && b[1] <= a[1] && (a[0] !== b[0] || a[1] !== b[1]); })()) || null;
+    };
     finds.forEach((x0, i) => {
       const key = `notes:${i}`;
-      const noCell = yearOnly(x0); // [Z-RDE-ABOUTDATES] (3.222.0, S494) in the pool only
+      const finer = coarser(x0);
+      if (finer) log('info', 'wikiCoarse', { date: x0.text, more: finer.text });
+      const noCell = yearOnly(x0) || !!finer; // [Z-RDE-ABOUTDATES] (3.222.0, S494) in the pool only ((3.314.0, D049) so a coarser date of Wikipedia)
       if (S.aboutOff && fromAboutText(x0)) return; // [3.16.1]
       if (summedUp(x0)) return; // [Z-WIKISEMI] (3.187.0, D038)
       // Media choice: dates only for tracks of media not chosen stay out; the others keep the chosen tracks
@@ -51651,6 +51689,7 @@
     // [F-DATEWHOLE] (3.313.0, S837) a date of the whole asks which date the recordings get (no "Release level" tick, no ▾)
     const whole = dmWholeOf(c);
     const comp = !whole && dmWholeComp(c);
+    const nested = dmNestedIn(c); // [F-DATENEST] (3.314.0, S841)
     return `<div class="dci-dm-cell ${c.auto ? 'dci-dm-auto' : ''} ${editing ? 'dci-dm-editing' : ''}" data-dmcell="${esc(c.id)}" draggable="true" data-drag="cell" data-id="${esc(c.id)}"
         ${c.auto ? `title="${esc(tr('dm.autoCell'))}"` : ''}>
       <div class="dci-dm-date">
@@ -51666,6 +51705,7 @@
     : comp ? `<span class="dci-tg-tag dci-dm-reltag" title="${esc(tr('dm.relTitle'))}">${esc(tr('dm.rel'))}</span>`
     : `<label class="dci-check dci-dm-rel" title="${esc(tr('dm.relTitle'))}"><input type="checkbox" data-f="dm-rel" data-cell="${esc(c.id)}" ${c.rel ? 'checked' : ''}> ${esc(tr('dm.rel'))}</label>`)}
       ${whole ? dmWholeHtml(c, whole) : ''}
+      ${nested ? `<p class="dci-sub dci-dm-nested" data-el="dm-nested">${esc(tr('dm.nested', { date: formatDateValue(nested) }))}</p>` : ''}
       ${editing ? matrixEditorHtml(c) : ''}
     </div>`;
   }
@@ -81635,7 +81675,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-dm-wopt { font: inherit; font-size: calc(var(--u, 1px) * 12); min-height: calc(var(--u, 1px) * 24); padding: 0 calc(var(--u, 1px) * 8); border: 1px solid var(--date-line); border-radius: 4px; background: #fff; color: var(--date-d); cursor: pointer; text-align: left; }
       .dci-dm-wopt[aria-pressed="true"] { background: #ecebf6; border-color: var(--purple); box-shadow: inset 0 0 0 1px var(--purple); color: var(--purple-d); font-weight: 700; }
       .dci-dm-wopt[aria-pressed="true"]::before { content: "✓ "; }
-      .dci-dm-wdoes, .dci-dm-wlost { margin: 0; }
+      .dci-dm-wdoes, .dci-dm-wlost, .dci-dm-nested { margin: 0; }
+      .dci-dm-nested { font-style: italic; }
       .dci-dm-wlost { color: #8a1f1f; font-weight: 600; }
       .dci-dm-rel { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; font-size: calc(var(--u, 1px) * 11); color: var(--muted); cursor: pointer; }
       /* Separate days: choose the single days or the period */

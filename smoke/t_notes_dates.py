@@ -2502,4 +2502,90 @@ def case_datewhole3313():
     return all(results)
 
 
+def case_wikiyear3314():
+    """Credits Importer 3.314.0 (collected items F-WIKIYEAR, F-DATENEST; rules D049, S841; decided 2026-12-09): after Kimura / Guy / Hemingway "Six
+    Hands Open As One" – Discogs notes "Recorded & Mixed December 10, 11 & 15, 2023 at …", the release group's Wikidata item with an English
+    article whose infobox says "recorded = 2023"; the date matrix applied.
+    A) The year of Wikipedia only says the notes' days less precisely: in the pool, not in the date matrix (the log says so); bass, drums and
+       piano once each, with 2023-12 (3.313.0 twice: 2023 and 2023-12).
+    B) D049 off: 2023 placed in Performance – its cell says it lies within 2023-12; the rows still once each, with 2023-12 (S841).
+    C) D049 and S841 off: every row twice, 2023 and 2023-12 (as 3.313.0).
+    D) "recorded = 2022" (another year): placed as before."""
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+    titles0, artists0, main0, orig = list(H.TITLES), dict(H.ARTISTS), H.MAIN, H.discogs_release
+    extra0 = H.MB_EXTRA.get(H.RG)
+    H.TITLES[:] = ['The Unexpected', 'Cloud Echoes', 'Gnomon', 'Underdrift']
+    for i, n in [(6001, 'Barry Guy'), (6002, 'Gerry Hemingway'), (6003, 'Izumi Kimura')]:
+        H.ARTISTS[i] = (H.uid('dddddddd', i), n)
+
+    def rel():
+        d = orig()
+        d['notes'] = 'Total time 47:06\n\nRecorded & Mixed December 10, 11 & 15, 2023 at Abbey Road Studios\n\n℗ + © Sony 2024'
+        d['extraartists'] = [ex('Barry Guy', 'Bass', 6001), ex('Gerry Hemingway', 'Drums, Voice', 6002), ex('Izumi Kimura', 'Piano', 6003)]
+        return d
+    H.discogs_release = rel
+    H.MB_EXTRA[H.RG] = [{'target-type': 'url', 'type': 'wikidata', 'url': {'resource': 'https://www.wikidata.org/wiki/Q930'}}]
+    H.WD_ITEMS['Q930'] = {'claims': {}, 'sitelinks': {'enwiki': 'Six Hands Open As One'}}
+    H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1).replace('  function applyMatrix() {', '  window.__applyMatrix = () => applyMatrix();\n  function applyMatrix() {', 1))
+    ROWS = """(() => { const S = window.__S; const f = (y, m, d) => [y, m, d].filter(Boolean).join('-');
+      return S.rows.filter(r => r.level !== 'skip' && /Barry|Gerry|Izumi/.test((S.artists.get(r.artistKey) || {}).name || '') && (r.types || []).includes('instrument'))
+        .map(r => [r.raw, r.primaryText, r.date ? f(r.date.by, r.date.bm, r.date.bd) : '']).sort(); })()"""
+    CELLS = """[...document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell')].map(c => [(c.querySelector('.dci-chip-main').getAttribute('aria-label') || c.querySelector('.dci-chip-main').textContent).replace(/^.*· /, ''),
+      (c.querySelector('[data-el=dm-nested]') || {}).textContent || ''])"""
+
+    def run(p, year, off=()):
+        H.WIKI_PAGES[('en', 'Six Hands Open As One')] = {'text': '{{Infobox album\n| name = Six Hands Open As One\n| recorded = %s\n}}' % year, 'qid': 'Q930'}
+        H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE = list(off), None, None
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE = [], False, False
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_for(pg, "window.__S.datePool.some(d => d.begin && !d.begin.month && d.begin.year < 2024)", 20)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'cells': pg.evaluate(CELLS), 'pool': pg.evaluate("window.__S.datePool.filter(d => d.begin && !d.begin.month).map(d => d.begin.year)"),
+               'log': pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /Wikipedia’s date/.test(t))")}
+        pg.evaluate("window.__applyMatrix()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        out['rows'] = pg.evaluate(ROWS)
+        out['errs'] = errs
+        b.close()
+        return out
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p, '2023')
+            print('A)', a)
+            cells_a = [c[0] for c in a['cells']]
+            results.append(2023 in a['pool'] and '2023' not in cells_a and '2023-12' in cells_a and len(a['log']) == 1 and '“2023”' in a['log'][0]
+                           and [r[0] for r in a['rows']] == ['Bass', 'Drums', 'Piano'] and all(r[2] == '2023-12' for r in a['rows']) and not a['errs'])
+            b = run(p, '2023', off=['D049'])
+            print('B)', b)
+            nb = [c for c in b['cells'] if c[0] == '2023']
+            results.append(len(nb) == 1 and nb[0][1].startswith('Lies within 2023-12') and [r[0] for r in b['rows']] == ['Bass', 'Drums', 'Piano']
+                           and all(r[2] == '2023-12' for r in b['rows']) and not b['errs'])
+            c = run(p, '2023', off=['D049', 'S841'])
+            print('C)', c['rows'])
+            results.append(len(c['rows']) == 6 and sorted(r[2] for r in c['rows']) == ['2023'] * 3 + ['2023-12'] * 3)
+            d = run(p, '2022')
+            print('D)', d['cells'], d['log'])
+            results.append('2022' in [x[0] for x in d['cells']] and not d['log'] and not d['errs'])
+    finally:
+        H.TITLES[:], H.MAIN, H.discogs_release = titles0, main0, orig
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        if extra0 is None:
+            H.MB_EXTRA.pop(H.RG, None)
+        else:
+            H.MB_EXTRA[H.RG] = extra0
+        H.WIKI_PAGES.pop(('en', 'Six Hands Open As One'), None)
+        H.WD_ITEMS.pop('Q930', None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
