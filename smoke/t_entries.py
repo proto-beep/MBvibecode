@@ -7546,10 +7546,10 @@ def case_shortq3297():
 def case_wsugg3300():
     """Credits Importer 3.300.0 (collected items F-ANSWERFILL, F-WSUGGCARD; rules S763, S766): a pasted text "Translation – Hu Wei-Sin",
     the default look with the short questions.
-    A) "translator (lyrics)" chosen: the row goes to the works, its works are a suggestion (no tracks named) – "1 to confirm" at the head,
+    A) "translator (works)" chosen: the row goes to the works, its works are a suggestion (no tracks named) – "1 to confirm" at the head,
        and the card asks it: "“Translation” on the works of 4 tracks?" with "Keep on all 4" (filled) and "Choose in the works matrix",
        "Why?" and "Without an answer: staged on all 4 works as suggested."
-    B) "Show": the answered question again – the answer in force ("translator (lyrics)", pressed) is the filled one, the suggestion
+    B) "Show": the answered question again – the answer in force ("translator (works)", pressed) is the filled one, the suggestion
        ("liner notes (translator)") not.
     C) "Keep on all 4": nothing to confirm any more, the question gone, the green line has both answers.
     D) S766 off: no such question in the card (as until 3.299.0), "1 to confirm" at the head.
@@ -7597,7 +7597,7 @@ def case_wsugg3300():
         H.SHORT_Q = None
         with sync_playwright() as p:
             b, pg, errs = page(p)
-            answer(pg, '[data-act=type-pick]', 'translator (lyrics)')
+            answer(pg, '[data-act=type-pick]', 'translator (works)')
             a = pg.evaluate(Q, 'wsugg')
             print('A)', a, errs)
             results.append(bool(a) and a['n'] == 1 and a['q'] == '“Translation” on the works of all 4 tracks?' and a['why'].startswith('The source names no tracks for “Translation”')
@@ -7606,14 +7606,14 @@ def case_wsugg3300():
             answer(pg, '[data-act=answers-show]')
             bb = pg.evaluate(Q, 'p')
             print('B)', bb)
-            results.append(bool(bb) and bb['pressed'] == ['translator (lyrics)'] and bb['filled'] == ['translator (lyrics)'])
+            results.append(bool(bb) and bb['pressed'] == ['translator (works)'] and bb['filled'] == ['translator (works)'])
             answer(pg, '[data-act=wsugg-ok]')
             c = pg.evaluate(Q, 'wsugg')
             print('C)', c, errs)
-            results.append(bool(c) and c['n'] == 0 and '1 to confirm' not in c['dots'] and c['green'] == '✓ 2 answered: “Translation” → translator (lyrics) · “Translation” on the works of all 4 tracks? → Keep on all 4 Hide' and not errs)
+            results.append(bool(c) and c['n'] == 0 and '1 to confirm' not in c['dots'] and c['green'] == '✓ 2 answered: “Translation” → translator (works) · “Translation” on the works of all 4 tracks? → Keep on all 4 Hide' and not errs)
             b.close()
             b, pg, errs = page(p, off=['S766'])
-            answer(pg, '[data-act=type-pick]', 'translator (lyrics)')
+            answer(pg, '[data-act=type-pick]', 'translator (works)')
             d = pg.evaluate(Q, 'wsugg')
             print('D)', d and {k: d[k] for k in ('n', 'dots')}, errs)
             results.append(bool(d) and d['n'] == 0 and '1 to confirm' in d['dots'] and not errs)
@@ -7628,7 +7628,7 @@ def case_wsugg3300():
 
 def case_wsugg3301():
     """Credits Importer 3.301.0 (collected item F-WSUGGTEXT; rule S769; S766): the question about the suggested works says which tracks.
-    A) "Translation – Hu Wei-Sin", "translator (lyrics)" chosen (no tracks named: every track of the release suggested): "“Translation” on the
+    A) "Translation – Hu Wei-Sin", "translator (works)" chosen (no tracks named: every track of the release suggested): "“Translation” on the
        works of all 4 tracks?" with "Keep on all 4".
     B) one of the four kept already (the works matrix): "“Translation” on the works of 3 tracks (2–4)?" with "Keep on these 3" and "Without
        an answer: staged on these 3 works as suggested."
@@ -7661,7 +7661,7 @@ def case_wsugg3301():
         H.wait_for(pg, "!!(%s) && [...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))" % SEC, 60)
         H.settle(pg, 800)
         pg.evaluate("([sel, text]) => { const b = [...(%s).querySelectorAll(sel)].find(x => x.textContent.trim().replace(/^✓\\s*/, '') === text); if (b) b.click(); }" % SEC,
-                    ['[data-act=type-pick]', 'translator (lyrics)'])
+                    ['[data-act=type-pick]', 'translator (works)'])
         H.settle(pg, 800)
         return b, pg, errs
     try:
@@ -7830,6 +7830,205 @@ def case_rowqnum3307():
         H.ARTISTS.clear()
         H.ARTISTS.update(artists0)
         H.ENTRIES_VIEW, H.SHORT_Q = view0, short0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_vocalsstay3311():
+    """Credits Importer 3.311.0 (collected items F-VOCALSSTAY, F-FAMILYAFTERMOVE; rules S828 – S830; decided 2026-12-08): Discogs "Jane Roe – Organ,
+    Synthesizer, Vocals" (no tracks named).
+    A) The question "Put the instruments on the release level?" has a third answer, and so the switch of the entry a third choice "⑃ …, vocals on the
+       tracks": organ and synthesizer on the release level, the vocals on the
+       recordings, the row of the family on the recordings an instrument (not "performer").
+    B) "⑃ on the release level + instrument family": the vocals too, the family row "performer"; "all tracks" / "as given": everything back on the
+       recordings – each state from each other, back and forth (no row twice, none lost).
+    C) The quick switch S339 on with its tick "vocals stay on the tracks" (S830): at the import the third state by itself; the tick taken away –
+       the entry follows ("⑃ on the release level + instrument family"); ticked again – the third state.
+    D) The entries as lines with chips: in the second state the vocals moved back to the recordings by ▾ "Recording" (S598) – the family row
+       becomes the instruments' (no "performer" beside "vocals"; until 3.310.0 it stayed "performer").
+    E) S828 off: two choices, as until 3.310.0."""
+    import copy
+    orig = H.discogs_release
+    lts0, attrs0 = copy.deepcopy(H.LTS), copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    view0 = H.ENTRIES_VIEW
+    H.attr(9150, 'organ', 14, 14)
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.lt(60, H.uid('1aaa0000', 60), 'vocal', 'artist', 'release', (3, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.ARTISTS[3311] = (H.uid('dddddddd', 3311), 'Jane Roe')
+
+    def rel():
+        d = orig()
+        d['notes'] = ''
+        d['extraartists'] = [{'name': 'Jane Roe', 'anv': '', 'role': 'Organ, Synthesizer, Vocals', 'tracks': '', 'id': 3311, 'join': ''}]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    STATE = """(() => { const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Jane Roe');
+      const rows = S.rows.filter(r => r.artistKey === a.key && r.level !== 'skip').map(r => [r.instsAuto ? 'AUTO' : r.raw, r.level, (r.types || []).join('/'), r.primaryText || '']).sort();
+      return { insts: a.insts || '', stay: !!a.instsVocalsStay, rows, btns: [...document.querySelectorAll('section.dci-group [data-act=insts-set]')].filter(b => b.closest('.dci-insts-seg')).map(b => [b.dataset.insts, b.getAttribute('aria-pressed')]) }; })()"""
+    SEC = "section.dci-group:has(.dci-gname strong)"
+
+    def page(p, off=(), view='legacy'):
+        H.RULES_OFF = list(off)
+        H.ENTRIES_VIEW = view
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False, view='full' if view == 'legacy' else 'compact')
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+
+    def setm(pg, v):
+        pg.evaluate(f"(document.querySelector('{SEC} .dci-insts-seg [data-act=insts-set][data-insts={v}]') || document.querySelector('{SEC} [data-act=insts-set][data-insts={v}]')).click()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return pg.evaluate(STATE)
+    results = []
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            s0 = pg.evaluate(STATE)
+            q0 = pg.evaluate("[...document.querySelectorAll('.dci-insts-sugg [data-act=insts-set]')].map(b => b.dataset.insts)")
+            s1 = setm(pg, 'instonly')
+            s2 = setm(pg, 'release')
+            s3 = setm(pg, 'instonly')
+            s4 = setm(pg, 'track')
+            s5 = setm(pg, 'release')
+            s6 = setm(pg, 'track')
+            print('A)', s0, '\n  ', s1, '\nB)', s2, '\n  ', s3, '\n  ', s4, '\n  ', s5, '\n  ', s6, errs)
+            only = [['AUTO', 'recording', 'instrument', ''], ['Organ', 'release', 'instrument', 'organ'], ['Synthesizer', 'release', 'instrument', 'synthesizer'], ['Vocals', 'recording', 'vocal', '']]
+            results.append(q0 == ['release', 'instonly'] and [x[0] for x in s1['btns']] == ['track', 'release', 'instonly'] and s1['rows'] == only and s1['stay'] and ['instonly', 'true'] in s1['btns'])
+            alln = [['AUTO', 'recording', 'performer', ''], ['Organ', 'release', 'instrument', 'organ'], ['Synthesizer', 'release', 'instrument', 'synthesizer'], ['Vocals', 'release', 'vocal', '']]
+            results.append(s2['rows'] == alln and not s2['stay'] and s3['rows'] == only and s4['rows'] == s0['rows'] and s5['rows'] == alln and s6['rows'] == s0['rows'] and not errs)
+            b.close()
+            b, pg, errs = page(p, off=['+S339', '+S830'])
+            c0 = pg.evaluate(STATE)
+            pg.evaluate("document.querySelector('.dci-head [data-act=rules]').click()")
+            H.settle(pg, 400)
+            pg.evaluate("document.querySelector('[data-rule-on=S830]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            c1 = pg.evaluate(STATE)
+            pg.evaluate("document.querySelector('[data-rule-on=S830]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            c2 = pg.evaluate(STATE)
+            print('C)', c0, '\n  ', c1, '\n  ', c2, errs)
+            results.append(c0['rows'] == only and c1['rows'] == alln and c2['rows'] == only and not errs)
+            b.close()
+            b, pg, errs = page(p, view='matrix')
+            pg.evaluate("(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Jane Roe'); a.insts = undefined; })()")
+            pg.evaluate("document.querySelector('[data-act=insts-set][data-insts=release]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            d0 = pg.evaluate(STATE)
+            pg.evaluate("(() => { const c = [...document.querySelectorAll('[data-act=em-chipask]')].find(b => /“vocals?”/i.test(b.getAttribute('aria-label') || '')); if (c) c.click(); })()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            mv = pg.evaluate("""(() => { const bs = [...document.querySelectorAll('[data-act=em-chiplevel][data-to=recording]')].filter(b => !b.disabled);
+              if (!bs.length) return 0; bs[0].click(); return bs.length; })()""")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            d1 = pg.evaluate(STATE)
+            pg.evaluate("window.__S.artists.forEach(a => { if (a.name === 'Jane Roe') a.answersOpen = true; })")
+            d2 = None
+            if pg.locator('[data-act=insts-set][data-insts=track]').count():
+                pg.evaluate("document.querySelector('[data-act=insts-set][data-insts=track]').click()")
+                H.wait_still(pg, "document.body.innerHTML", 10, 300)
+                d2 = pg.evaluate(STATE)
+            print('D)', d0, '\n  ', mv, d1, '\n   as given:', d2, errs)
+            results.append(d0['rows'] == alln and mv > 0 and ['AUTO', 'recording', 'instrument', ''] in d1['rows'] and not any(r[2] == 'performer' for r in d1['rows'])
+                           and any(r[0] == 'Vocals' and r[1] == 'recording' for r in d1['rows']) and (d2 is None or [r[0] for r in d2['rows']].count('Vocals') == 1) and not errs)
+            b.close()
+            b, pg, errs = page(p, off=['S828'])
+            e0 = pg.evaluate(STATE)
+            e1 = setm(pg, 'release')
+            print('E)', e1['btns'])
+            results.append([x[0] for x in e1['btns']] == ['track', 'release'])
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.ENTRIES_VIEW = view0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED.update(linked0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_translator3311():
+    """Credits Importer 3.311.0 (collected items F-TRANSLATORREL, F-TRANSLTRACKS; rule S831; Q007): a pasted text "Translation – Hu Wei-Sin".
+    A) Three answers: "liner notes (translator)" (taken at once), "translator (release)" (MusicBrainz's translator of the release – the lyrics or
+       libretto translated for it), "translator (works)" with ▾ – a small menu of the tracks.
+    B) "translator (release)": the row on the release level, type translator.
+    C) "translator (works)" with tracks 1 and 3 ticked in its menu and "On these tracks": the row on the works of tracks 1 and 3 – no suggestion
+       on all (until 3.310.0 always on all four works, to be chosen in the works matrix).
+    D) S831 off: two answers ("liner notes (translator)", "translator (works)"), no menu."""
+    import copy
+    main0, view0 = H.MAIN, H.ENTRIES_VIEW
+    lts0, linked0 = copy.deepcopy(H.LTS), copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type',)})
+    H.lt(871, H.uid('87187187', 1), 'translator', 'artist', 'release', (1,))
+    H.lt(872, H.uid('87287287', 1), 'translator', 'artist', 'work', (1,))
+    H.lt(930, H.uid('93093093', 1), 'liner notes', 'artist', 'release', (1,))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ROW = "window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Hu Wei-Sin').map(r => [r.level, (r.types || []).join('/'), [...(r.tracks || [])].sort().map(i => i + 1).join(','), !!(r.suggest && r.suggest.tracks)])"
+    OPTS = "[...document.querySelectorAll('[data-question=Q007] [data-act=type-pick]')].map(b => b.textContent.replace(/\\s*suggested$/, '').trim())"
+    results = []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.settle(pg, 800)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', 'Translation – Hu Wei-Sin\nBass – Ben Muster\n')
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+        H.settle(pg, 800)
+        return b, pg, errs
+    try:
+        H.ENTRIES_VIEW = 'legacy'
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            a = {'opts': pg.evaluate(OPTS), 'menu': pg.locator('[data-question=Q007] [data-el=trwork]').count(), 'row': pg.evaluate(ROW)}
+            pg.evaluate("[...document.querySelectorAll('[data-question=Q007] [data-act=type-pick]')].find(b => b.textContent.trim() === 'translator (release)').click()")
+            H.settle(pg, 600)
+            a['rel'] = pg.evaluate(ROW)
+            pg.evaluate("""(() => { const box = document.querySelector('[data-question=Q007] [data-el=trwork]'); box.open = true;
+              box.querySelectorAll('input[data-f=trwork]').forEach(x => { x.checked = ['0', '2'].includes(x.dataset.i); }); box.querySelector('[data-act=trwork-ok]').click(); })()""")
+            H.settle(pg, 800)
+            a['works'] = pg.evaluate(ROW)
+            a['errs'] = errs
+            b.close()
+            print('A, B, C)', a)
+            results.append(a['opts'] == ['liner notes (translator)', 'translator (release)', 'translator (works)'] and a['menu'] == 1 and [x[:2] for x in a['row']] == [['release', 'liner notes']])
+            results.append([x[:2] for x in a['rel']] == [['release', 'translator']])
+            results.append(a['works'] == [['work', 'translator', '1,3', False]] and not a['errs'])
+            b, pg, errs = page(p, off=['S831'])
+            d = {'opts': pg.evaluate(OPTS), 'menu': pg.locator('[data-question=Q007] [data-el=trwork]').count()}
+            b.close()
+            print('D)', d)
+            results.append(d['opts'] == ['liner notes (translator)', 'translator (works)'] and d['menu'] == 0)
+    finally:
+        H.MAIN, H.ENTRIES_VIEW = main0, view0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED.update(linked0)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

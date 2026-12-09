@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-08 | 3.309.0 – 3.310.0 | – |
+| 2026-12-08 | 3.309.0 – 3.311.0 | – |
 | 2026-12-07 | 3.299.0 – 3.308.0 | – |
 | 2026-12-06 | 3.297.0 – 3.298.0 | – |
 | 2026-12-05 | 3.289.0 – 3.296.0 | – |
@@ -186,6 +186,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-08
+
+### Import 3.311.0
+
+- **The vocals stay on the tracks** (collected item F-VOCALSSTAY; rules S828, S830): a third choice at the entry and a third answer of the question – the instruments on the release level, the vocals on their tracks; a tick below "Instruments → release level" does so by itself.
+- **The family row follows a move** (F-FAMILYAFTERMOVE; S829): vocals moved back to the recordings – no "performer" left beside them.
+- **Translator of the release, the tracks of a translation** (F-TRANSLATORREL, F-TRANSLTRACKS; S831): "translator (release)" as an answer; "translator (works)" with a small menu of the tracks.
+- **An index track that is one track** (F-INDEXSUITE; S832): a suite of its own with its parts, the recording linked with the suite alone; no medley.
+- Tests: `vocalsstay3311`, `translator3311` (t_entries), `indexsuite3311` (t_works_more), `titlecitystudio3311` (t_sources_bandcamp – a studio album with cities in its titles: no box, F-TITLECITYNOLIVE). Adjusted: the answer "translator (lyrics)" is "translator (works)", "translator (release)" one more answer (t_entries, t_mapping with `engtr3109`, t_text_places); `instsgroupdays3307` (t_notes_dates) reaches `instsSet(a, mode0)`.
 
 ### Import 3.310.0
 

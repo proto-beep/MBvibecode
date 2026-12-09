@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.310.0
+// @version      3.311.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.310.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.310.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.311.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.311.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.310.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.311.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3245,6 +3245,16 @@
       "sq.insts.stay": "It would be: release level – {list} · recordings – {group}. Without an answer: they stay on the tracks.",
       "sq.insts.a1": "Put them on the release level",
       "sq.insts.a2": "Keep them on the tracks",
+      "insts.instonly": "…, vocals on the tracks",
+      "insts.instonlyTitle": "The instruments on the release level ({list}); on the tracks the vocals ({vocals}) and the family of the instruments ({group})",
+      "insts.toReleaseOnly": "Put them on the release level, vocals on the tracks",
+      "sq.insts.a3": "Release level, vocals on the tracks",
+      "sq.insts.stay3": "Or: release level – {list} · recordings – {vocals}, {group}.",
+      "quick.sub.S830": "vocals stay on the tracks",
+      "quick.sub.S830Title": "With vocals beside the instruments: only the instruments on the release level, the vocals on their tracks (also the answer in front of the question).",
+      "trwork.title": "Which tracks?",
+      "trwork.ok": "On these tracks",
+      "trwork.logged": "translator (works) – {n} tracks",
       "sq.instr.q": "Which “{name}”?",
       "sq.instr.stay": "Without an answer: it stays “{credit}”, without a role credit.",
       "sq.guess.q": "Which instrument is “{word}”?",
@@ -7176,6 +7186,11 @@
     { id: 'S825', where: 'levelCol, placeSeparateDays, autoPlaceFoundDates, recDaysOf', note: 'Dates (3.310.0; collected item F-YEARSRELEASE, decided 2026-12-08; D035, D022, D046): with "Days → release level" the columns Mix, Production and Composition as Performance – a date of the whole (several days, listed years "2025 & 2026", a period) gives the recordings (the works) only what its dates have in common – the month, the year, across years nothing – and stands as given on the release level, a row a date (with "⑃ on the release level" of the instruments, S794; the ticks "only place" S779, "performance" S780, "other roles" S826). A date for every track – a day, a month, a year ("Recorded 1964"), a date of a group of tracks (D021) – stays on its recordings. Until 3.309.0 only Performance, and listed years were two dates on every row ("Composed, recorded, mixed and produced in 2025 & 2026": each row twice)' },
     { id: 'S826', where: 'recDaysMode, recDaysRow, recDaysOf (a tick of the quick switch D035; off by default)', note: 'Dates (3.310.0; collected item F-YEARSRELEASE, answers I, K, U of 2026-12-08; S825, S780): "other roles" – the rows of Mix, Production and Composition (mix, producer, composer, writer, lyricist, librettist) whose recordings or works get only what the dates of the whole have in common go on the release level too, a row a date ("Composed … in 2025 & 2026 by Dave": composer on the release level 2025 and 2026, the works without a date). Beside "only place" and "performance" (S779, S780)' },
     { id: 'S827', where: 'dateOrderHtml, eventPlaceHtml (askParts)', note: 'Entries (3.310.0; collected item F-DATEORDERLIST; S190, S334, S755): the questions "Keep the date …?" (S190) and of a place beside its event (S334) in the list of an entry\'s questions as the others there – the question in one line (with "Why?"), the answers beside each other below it, no frame (until 3.309.0 each piece a line of its own, the two buttons one above the other over the whole width, in an orange frame)' },
+    { id: 'S828', where: 'instsSet, instsState, instsVocalsCan, instsToRelease, instsSegHtml, instsBarHtml, instsOnlyHint', note: 'Instruments on the release (3.311.0; collected item F-VOCALSSTAY, decided 2026-12-08; S339, S170, S537): a third choice where vocals stand beside the instruments – the switch of the entry "all tracks | ⑃ on the release level + instrument family | ⑃ …, vocals on the tracks", and a third answer of the question "Put the instruments on the release level?" (what it would be said below it): the instruments on the release level, the vocals on their tracks, the family row on the recordings that of the instruments (not "performer"). Each state from each other, back and forth. Off: two choices, as until 3.310.0' },
+    { id: 'S829', where: 'instsAfterMove (emChipLevel, emMoveChip), instsAutoFollow (keepTracks)', note: 'Instruments on the release (3.311.0; collected item F-FAMILYAFTERMOVE; S598, S170): a role of "⑃ on the release level" moved back to the recordings by hand (▾ "Recording → ①" at its chip, the chip dragged there) is on its tracks as given – the family row on the recordings follows what is left on the release (the vocals back: "performer" becomes the family of the instruments); nothing left there: the family row goes, the entry "as given". Until 3.310.0 the family row stayed what it was ("performer" beside "vocals")' },
+    { id: 'S830', where: 'loadRelease (S339), applyRulesChange, instsBarHtml (a tick of the quick switch S339; off by default)', note: 'Instruments on the release (3.311.0; collected item F-VOCALSSTAY, answers C, J, L of 2026-12-08; S828, S339): "vocals stay on the tracks" – the quick switch "Instruments → release level" (S339) puts the instruments of an entry with vocals on the release level and leaves the vocals on their tracks (the third state of S828); the answer in front of the question is that one. The tick changed: the entries S339 put there by itself follow (those chosen by hand stay); usable while S339 is off too (for the question)' },
+    { id: 'S831', where: 'typeAskHtml (trWorkPopHtml, trwork-ok), Q007', note: 'Translations (3.311.0; collected items F-TRANSLATORREL, F-TRANSLTRACKS, decided 2026-12-08; Q007, R004): the question of "Translated By" with three answers – "liner notes (translator)" (taken at once, as before), "translator (release)" (MusicBrainz\'s translator of the release: the lyrics or libretto translated for it) and "translator (works)" with ▾: a small menu of the tracks (those the source names ticked) – "On these tracks" puts it on their works (none ticked: every work, a suggestion, as before). No answer chosen by the words of the line. Off: two answers, as until 3.310.0' },
+    { id: 'S832', where: 'DISCOGS.release (indexWholeTracks), toRelease (whole), medleyTracks (indexSuiteTrack), acceptSuite (wholeTrack), planWorkLinks', note: 'Works (3.311.0; collected item F-INDEXSUITE, decided 2026-12-08: the recording with the suite alone; S105, S157, S330, S360): a Discogs index track without a position whose sub-tracks are parts of ONE track of MusicBrainz – "Fucking Ballads" (1.1 – 1.4: "I. …" – "IV. …") where MusicBrainz has the track "Fucking Ballads" – is that one track with its parts (until 3.310.0 each sub-track a track: eight tracks against two, one suite over both tracks, a medley offered); offered as a suite of its own ("Fucking Ballads", its parts "Fucking Ballads: I. …" as ⚙ names them), no medley; "✓ Yes" makes the suite and its parts ("parts" with their number), and the recording is linked with the suite alone – once it is a work of MusicBrainz – not with each part' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -11471,7 +11486,26 @@
      * The JSON of a Discogs release → the neutral release. [Z-SUB] (3.41.12) `split`: the indexes (in d.tracklist) of index tracks
      * whose sub-tracks are tracks of their own in MusicBrainz (subTrackSplit).
      */
-    function toRelease(d, releaseId, { split = null } = {}) {
+    /**
+     * [F-INDEXSUITE] (3.311.0, S832) Index tracks without a position whose sub-tracks are parts of ONE track of MusicBrainz – "Fucking Ballads"
+     * (1.1 – 1.4: "I. …" – "IV. …") – where MusicBrainz has the index's title as a track (and not the first part's): a Set of their indexes in
+     * d.tracklist (until 3.310.0 each sub-track a track of its own: eight tracks against MusicBrainz's two).
+     */
+    function indexWholeTracks(d, mb) {
+      const out = new Set();
+      let k = 0;
+      (d.tracklist || []).forEach((t, n) => {
+        if (t.type_ === 'heading') return;
+        const subs = t.type_ === 'index' ? (t.sub_tracks || []) : [];
+        // (the index's title is MusicBrainz's track; its sub-tracks are not MusicBrainz's next tracks)
+        if (subs.length >= 2 && !String(t.position || '').trim() && mb[k] && titlesFit(String(t.title || ''), mb[k].title)
+          && !subs.every((x, j) => mb[k + j] && titlesFit(String(x.title || ''), mb[k + j].title))) out.add(n);
+        k += 1;
+      });
+      return out;
+    }
+
+    function toRelease(d, releaseId, { split = null, whole = null } = {}) {
       // Tracks without headings; an index track counts as one track, its sub-tracks become aliases
       const tracks = [];
       const onTracks = [];
@@ -11492,7 +11526,7 @@
           const b = partOf(x.position);
           if (b && !bases.some((y) => normPos(y) === normPos(b))) bases.push(b);
         });
-        if (bases.length > 1 && !String(t.position || '').trim()) {
+        if (bases.length > 1 && !String(t.position || '').trim() && !(whole && whole.has(d.tracklist.indexOf(t)))) {
           for (const base of bases) {
             const parts = subs.filter((x) => normPos(partOf(x.position)) === normPos(base));
             const own = parts.find((x) => normPos(x.position) === normPos(base));
@@ -11681,6 +11715,12 @@
         const r = toRelease(d, id);
         // [Z-SUB] (3.41.12) MusicBrainz has more tracks: the sub-tracks of an index may be tracks of their own there
         const mb = (ctx && ctx.tracks) || [];
+        // [F-INDEXSUITE] (3.311.0, S832) the sub-tracks of an index are parts of one track of MusicBrainz: the index one track (its parts kept)
+        if (ruleOn('S832') && mb.length && r.tracks.length > mb.length) {
+          const whole = indexWholeTracks(d, mb);
+          const r3 = whole.size ? toRelease(d, id, { whole }) : null;
+          if (r3 && r3.tracks.length === mb.length) return { ...r3, indexWhole: whole.size };
+        }
         if (!mb.length || r.tracks.length >= mb.length) return r;
         const split = subTrackSplit(d, mb);
         if (!split.size) return r;
@@ -23142,9 +23182,14 @@
     // Planned recording→work links come first: work credits below depend on them.
     const perf = E.idx().performanceLt;
     // [3.18.0] works matrix skipped: no links to works (those staged before are taken out of the editor)
-    for (const [i, plan] of E.S.worksSkip ? [] : E.planEntries()) {
+    for (const [i, plan0] of E.S.worksSkip ? [] : E.planEntries()) {
       const t = E.S.mbTracks[i];
       if (!t || !perf) continue;
+      // [F-INDEXSUITE] (3.311.0, S832) a track that is a whole suite (an index track with its parts): its recording linked with the suite alone (the
+      // MusicBrainz style of a multi-part work in one recording) – once the suite is a work of MusicBrainz; the parts only by "parts"
+      const sw0 = plan0 && plan0.suite && E.ruleOn('S832') ? E.S.suiteWorks.get(plan0.suite) : null;
+      if (sw0 && sw0.wholeTrack && (plan0.k !== 1 || E.isPending(sw0.gid))) continue;
+      const plan = sw0 && sw0.wholeTrack ? { ...plan0, gid: sw0.gid, title: sw0.title, origin: sw0.origin, k: 0 } : plan0;
       // Attributes chosen in the matrix, with the preselected "live" (S021)
       const eff = E.linkAttrsOf(i, { ...plan, planned: true });
       const attrs = E.allowedRoots(perf)
@@ -27304,6 +27349,8 @@
     }
     // [F-RECDAYS] (3.303.0, S779, S780) the days on the release level: the date matrix applied again, if it was
     if ((what === 'S779' || what === 'S780' || what === 'S826') && S.rows.some((r) => r.date && r.date.mx)) applyMatrix();
+    // ([F-VOCALSSTAY] 3.311.0, S830) the entries S339 put on the release level by itself follow the tick (those chosen by hand stay)
+    if (what === 'S830') for (const a of S.artists.values()) if (a.instsAutoSet && a.insts === 'release' && instsVocalsCan(a)) instsSet(a, ruleOn('S830') ? 'instonly' : 'release');
     // [S046] (3.31.8) performers on tracks: at once, both ways
     if (what === 'S046') applyPerformerTracks();
     // [S078] (3.50.0) the tracks of the track artists: at once, both ways ([Z-TITLEGUEST] 3.187.0: S322 too)
@@ -29977,7 +30024,7 @@
   // release's rights societies, which are taken only with S160
   const QS_NEEDS = { S045: 'S160' };
   // ticks inside a switch: (3.161.0) date groups of D035; [Z-TITLEINFO] (3.217.0, S450) what "Read from titles" reads
-  const QS_TICKS = { D035: ['S319', 'S779', 'S780', 'S826'], S450: ['D023', 'S451', 'S088', 'S455', 'S452'] };
+  const QS_TICKS = { D035: ['S319', 'S779', 'S780', 'S826'], S339: ['S830'], S450: ['D023', 'S451', 'S088', 'S455', 'S452'] };
 
   /** [F-JOINDATES] (3.310.0, D045) The number of "Listed dates → periods": single up to n listed dates (0: all of them). */
   const joinDatesNumHtml = (on) => `<label class="dci-qperm dci-qsub dci-qnum" title="${esc(tr('quick.num.D045Title'))}"><span>${esc(tr('quick.num.D045'))}</span><input type="number" min="0" max="99" step="1" inputmode="numeric" data-qs-num="D045" value="${joinDatesN()}"${on ? '' : ' disabled'} aria-describedby="dci-qnum-d045"><span class="dci-sub" id="dci-qnum-d045">${esc(tr('quick.num.D045Zero'))}</span></label>`;
@@ -29994,7 +30041,7 @@
       // [F-S045DEP] (3.162.0) a switch that acts only with another one on: says so; switching it on switches the other on too
       const needs = QS_NEEDS[id] && !ruleOn(QS_NEEDS[id]) ? QS_NEEDS[id] : '';
       return `<span class="dci-qbtn-wrap${locked ? ' dci-qlocked' : ''}${once ? ' dci-qonce' : ''}${needs ? ' dci-qneeds' : ''}"><button type="button" class="dci-qbtn" data-qs-toggle="${esc(id)}" aria-pressed="${on}"${locked ? ' disabled aria-disabled="true"' : ''} title="${esc(`${id}: ${notes.get(id) || ''}${locked ? `\n${tr(`quick.${id}.locked`)}` : ''}${needs ? `\n${tr('quick.needsTitle', { id: needs, name: tr(`quick.name.${needs}`) })}` : ''}`)}">
-        <span class="dci-qled" aria-hidden="true"></span><span class="dci-qlabel"><span class="dci-qname">${esc(tr(`quick.name.${id}`))}</span><span class="dci-qdesc">${esc(tr(`quick.${id}`))}</span></span><span class="dci-qstate">${esc(tr(on ? 'common.on' : 'common.off'))}</span>${once ? `<span class="dci-qonce-tag">${esc(tr('quick.onceTag'))}</span>` : ''}${needs ? `<span class="dci-qneeds-tag">${esc(tr('quick.needsTag', { id: needs }))}</span>` : ''}</button>${QS_TICKS[id] ? '<span class="dci-qticks">' : ''}<label class="dci-qperm" title="${esc(tr('quick.permTitle'))}"><input type="checkbox" data-qs-perm="${esc(id)}"${perm.has(id) ? ' checked' : ''}${locked ? ' disabled' : ''}><span>${esc(tr('quick.perm'))}</span></label>${id === 'D045' ? joinDatesNumHtml(on) : ''}${QS_TICKS[id] ? `${QS_TICKS[id].map((t) => `<label class="dci-qperm dci-qsub" title="${esc(`${t}: ${tr(`quick.sub.${t}Title`)}`)}"><input type="checkbox" data-rule-on="${t}"${ruleOn(t) ? ' checked' : ''}${on ? '' : ' disabled'}><span>${esc(tr(`quick.sub.${t}`))}</span></label>`).join('')}</span>` : ''}<button type="button" class="dci-textbtn dci-ruleid dci-qid" data-qs-goto="${esc(id)}" title="${esc(`${id}: ${notes.get(id) || ''}\n${tr('rules.gotoTitle')}`)}">${esc(id)}</button></span>${id === 'S263' ? videoCreditsHtml() : ''}`;
+        <span class="dci-qled" aria-hidden="true"></span><span class="dci-qlabel"><span class="dci-qname">${esc(tr(`quick.name.${id}`))}</span><span class="dci-qdesc">${esc(tr(`quick.${id}`))}</span></span><span class="dci-qstate">${esc(tr(on ? 'common.on' : 'common.off'))}</span>${once ? `<span class="dci-qonce-tag">${esc(tr('quick.onceTag'))}</span>` : ''}${needs ? `<span class="dci-qneeds-tag">${esc(tr('quick.needsTag', { id: needs }))}</span>` : ''}</button>${QS_TICKS[id] ? '<span class="dci-qticks">' : ''}<label class="dci-qperm" title="${esc(tr('quick.permTitle'))}"><input type="checkbox" data-qs-perm="${esc(id)}"${perm.has(id) ? ' checked' : ''}${locked ? ' disabled' : ''}><span>${esc(tr('quick.perm'))}</span></label>${id === 'D045' ? joinDatesNumHtml(on) : ''}${QS_TICKS[id] ? `${QS_TICKS[id].map((t) => `<label class="dci-qperm dci-qsub" title="${esc(`${t}: ${tr(`quick.sub.${t}Title`)}`)}"><input type="checkbox" data-rule-on="${t}"${ruleOn(t) ? ' checked' : ''}${on || t === 'S830' ? '' : ' disabled'}><span>${esc(tr(`quick.sub.${t}`))}</span></label>`).join('')}</span>` : ''}<button type="button" class="dci-textbtn dci-ruleid dci-qid" data-qs-goto="${esc(id)}" title="${esc(`${id}: ${notes.get(id) || ''}\n${tr('rules.gotoTitle')}`)}">${esc(id)}</button></span>${id === 'S263' ? videoCreditsHtml() : ''}`;
     };
     return `<div class="dci-quick" role="group" aria-labelledby="dci-quick-h"><div class="dci-quick-h"><strong id="dci-quick-h" title="${esc(tr('rules.quickTitle'))}">${esc(tr('rules.quick'))}</strong>
       <span class="dci-sub">${esc(tr('rules.quickHint'))}</span>${QS_ONCE.size ? `<span class="dci-qonce-note" data-el="qs-once">${esc(tr(QS_ONCE.size === 1 ? 'quick.onceNote.one' : 'quick.onceNote.other', { n: QS_ONCE.size }))}</span>` : ''}</div>${[...QUICK_GROUPS.map(([g, ids]) => [g, QUICK_SWITCHES.filter((id) => ids.includes(id))]),
@@ -39804,7 +39851,9 @@
           let nAuto = 0;
           for (const a of [...S.artists.values()]) {
             if (a.insts || a.instsNo || entrySkipped(a) || uniq(instsRows(a).map(lineKeyOf)).length < INSTS_SUGGEST || instsOneTrack(a) || instsKeepPairs(a) || instsVocalOne(a)) continue;
-            instsSet(a, 'release');
+            // ([F-VOCALSSTAY] 3.311.0, S830) with the tick "vocals stay on the tracks": the instruments only
+            instsSet(a, instsVocalsCan(a) && ruleOn('S830') ? 'instonly' : 'release');
+            if (a.insts === 'release') a.instsAutoSet = true;
             if (a.insts === 'release') nAuto += 1;
           }
           S.statInstsAuto = nAuto; // [Z-STATNEW] (3.192.0)
@@ -45249,7 +45298,7 @@
       if (to) return Object.assign([{ act: 'ded-toggle', attr: '', value: '', text: `⇄ ${tr(`ded.kind.${to.kind}`)}` }], { preset: true });
     }
     const tq = typeQuestionFor(r);
-    if (tq && r.typeAnswer == null) return tq.options.map((o, i) => ({ act: 'type-pick', attr: 'opt', value: String(i), text: o.label || o.type }));
+    if (tq && r.typeAnswer == null) return tq.options.map((o, i) => ({ act: 'type-pick', attr: 'opt', value: String(i), text: o.label || o.type, off: !!(o.onlyRule && !ruleOn(o.onlyRule)) })).filter((x) => !x.off);
     return [];
   }
 
@@ -45360,6 +45409,7 @@
         if (matrixDateForLevel(r)) mx = true;
       }
       emEventMoved(a, fit);
+      instsAfterMove(a); // [F-FAMILYAFTERMOVE] (3.311.0, S829)
       if (mx) renderDates();
       renderWorks();
       rerenderGroup(a);
@@ -45548,6 +45598,7 @@
     if (both && line.rows.some((r) => r.level !== 'skip' && eventKeyOf(r) === toEv)) return false;
     emTick(a, line.rows, toEv, true);
     if (!both) emTick(a, line.rows, fromEv, false);
+    instsAfterMove(a); // [F-FAMILYAFTERMOVE] (3.311.0, S829)
     rerenderGroup(a);
     refresh();
     return true;
@@ -45960,7 +46011,7 @@
    * instrument, a ✓ / ✕ suggestion, the automatic row) or the question of the instruments, answered by a click in the card – not at a
    * chip, not by the import. `a.answers`: key → { kind, rowId, said } (`said`: "ok" / "no" of a suggestion).
    */
-  const ANSWER_ACTS = ['type-pick', 'instr-pick', 'instr-misc', 'insts-set', 'insts-no', 'yell-ok', 'yell-no', 'recby-at', 'recby-out', 'recby-label', 'pv-pick'];
+  const ANSWER_ACTS = ['type-pick', 'trwork-ok', 'instr-pick', 'instr-misc', 'insts-set', 'insts-no', 'yell-ok', 'yell-no', 'recby-at', 'recby-out', 'recby-label', 'pv-pick'];
   /**
    * [Z-ENTRYHEADLOOK3] (3.297.0, S763; F-ANSWEREDBOXES) … and the answers of the other questions of the card – rows held on Skip, a first
    * name of the lineup, a name without a sign before its instrument, two holders, an edition's artwork, a remixer, a supplement that
@@ -51810,6 +51861,16 @@
   }
 
   /** [Q003 …] The type is asked (e.g. "Directed By"): the options, the chosen one pressed; until then "please choose". */
+  /**
+   * [F-TRANSLTRACKS] (3.311.0, S831) The tracks of an answer on the works ("translator (works)"): a small menu beside it – the tracks of the release
+   * to tick (those the source names ticked), "On these tracks" answers with them; none ticked: every work, a suggestion (as before).
+   */
+  function trWorkPopHtml(row, i) {
+    const named = row.dAllTracks === false ? row.tracks : new Set();
+    const items = selTracks().map((x) => `<label class="dci-check"><input type="checkbox" data-f="trwork" data-i="${x.idx}"${named.has(x.idx) ? ' checked' : ''}> <span class="dci-tn">${esc(x.number)}</span> ${esc(x.title)}</label>`).join('');
+    return `<details class="dci-trwork" data-el="trwork"><summary class="dci-textbtn" title="${esc(tr('trwork.title'))}" aria-label="${esc(tr('trwork.title'))}">▾</summary><div class="dci-trwork-pop" role="group" aria-label="${esc(tr('trwork.title'))}">${items}
+      <button type="button" class="dci-small" data-act="trwork-ok" data-opt="${i}">${esc(tr('trwork.ok'))}</button></div></details>`;
+  }
   function typeAskHtml(row, inList = false) {
     const q = typeQuestionFor(row);
     if (!q || row.level === 'skip') return '';
@@ -51820,7 +51881,8 @@
     // [Z-ENGTR] (3.109.0) a first answer taken at once (`presetAnswer`) is a suggestion: the question stays as it was
     // ([Z-ENTRYHEADLOOK] 3.290.0, S755) open: a question of the entry's list – numbered at the row, or drawn in the list (`inList`)
     const text = esc(tr(chosen && !row.typePreset ? 'typeAsk.chosen' : q.ask || 'typeAsk.ask', { role: row.raw || row.base }));
-    const opts = q.options.map(pick).join(optJoin());
+    // ([F-TRANSLATORREL] 3.311.0, S831) an answer of a rule switched off is not offered; ([F-TRANSLTRACKS] S831) "translator (works)" with its tracks
+    const opts = q.options.map((o, i) => (o.onlyRule && !ruleOn(o.onlyRule) ? '' : `${pick(o, i)}${o.tracksPick && ruleOn('S831') ? trWorkPopHtml(row, i) : ''}`)).filter(Boolean).join(optJoin());
     if (shortOn() && !(chosen && !row.typePreset)) {
       // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) short: the question as it is ("“Alto”: viola, alto saxophone, or alto voice?"; a translation: "Translation
       // of the liner notes?"), "Not added until you choose." behind "Why?"
@@ -57447,7 +57509,18 @@
     return new Map([...spans].map(([k, list]) => [k, list.filter((s, i) => list.findIndex((x) => x.a === s.a && x.b === s.b) === i).map((s) => s.fields)]));
   }
   /** "on the release" ('release') or "per track" ('track'): one of the two states, whatever came before. */
-  function instsSet(a, mode) {
+  /**
+   * [F-VOCALSSTAY] (3.311.0, S828) The third state: the instruments on the release level, the vocals on their tracks ('instonly'). Whether the entry has
+   * vocals beside instruments to stay there.
+   */
+  const instsVocalsCan = (a) => ruleOn('S828') && (() => { const rows = instsRowsAll(a); return rows.some((r) => instsKind(r) === 'vocal') && rows.some((r) => instsKind(r) !== 'vocal'); })();
+  function instsSet(a, mode0) {
+    // ([F-VOCALSSTAY] 3.311.0, S828) "⑃ …, vocals on the tracks": on the release without the vocals – from any state, and back (each state at once)
+    const stay = mode0 === 'instonly';
+    const mode = stay ? 'release' : mode0;
+    if (mode === 'release' && a.insts === 'release' && !!a.instsVocalsStay !== stay) instsToTrack(a);
+    if (mode === 'release') a.instsVocalsStay = stay;
+    else delete a.instsVocalsStay;
     if (mode === 'release' && instsOneTrack(a)) return; // [Z-INSTSONETRACK] (3.200.0, S382)
     // [Z-INSTSALWAYS] (3.242.0, S609) at the switch: all its instruments, also those with their own tracks
     if (mode === 'release' && ruleOn('S609')) a.instsAll = true;
@@ -57462,7 +57535,8 @@
     S.rows = S.rows.filter((r) => r.instsCommon !== a.key);
     // ((review) again while on the release: the rows put per track meanwhile follow
     // ([Z-INSTSALWAYS] 3.242.0, S609: chosen at the switch – also the instruments the source gives tracks for)
-    let rows = (a.instsAll && ruleOn('S609') ? instsRowsAll(a) : instsRows(a)).filter((r) => r.level === 'recording' && !r.instsPrev);
+    // ([F-VOCALSSTAY] 3.311.0, S828) the vocals stay on their tracks when so chosen
+    let rows = (a.instsAll && ruleOn('S609') ? instsRowsAll(a) : instsRows(a)).filter((r) => r.level === 'recording' && !r.instsPrev && !(a.instsVocalsStay && ruleOn('S828') && instsKind(r) === 'vocal'));
     if (!rows.length) {
       if (a.insts !== 'release' && S.rows.some((r) => r.artistKey === a.key && r.instsPrev)) a.insts = 'release';
       return;
@@ -57579,7 +57653,7 @@
    * The automatic row follows its rows: the group (S170), the type (performer with voices), guest / additional of all – what was
    * changed in it by hand stays (a group typed, an attribute ticked or taken away).
    */
-  function instsAutoFollow(auto, rows) {
+  function instsAutoFollow(auto, rows, { keepTracks = false } = {}) {
     if (!rows.length) return;
     const vocal = rows.some((r) => instsKind(r) === 'vocal');
     const group = vocal ? '' : instsGroup(rows);
@@ -57596,9 +57670,36 @@
       else auto.flags.delete(f);
     });
     auto.instsWas = { group, vocal, flags };
-    auto.tracks = new Set(rows.flatMap((r) => r.instsPrev.tracks));
-    auto.suggested = new Set(auto.tracks);
+    if (!keepTracks) {
+      auto.tracks = new Set(rows.flatMap((r) => r.instsPrev.tracks));
+      auto.suggested = new Set(auto.tracks);
+    }
     resolveRowType(auto);
+  }
+  /**
+   * [F-FAMILYAFTERMOVE] (3.311.0, S829) A role of "⑃ on the release level" moved back to the recordings by hand (▾ "Recording → ①" at its chip, its chip
+   * dragged there – S598): it is on its tracks as given now – the row(s) of the family on the recordings follow what is left on the release
+   * (the vocals back: "performer" becomes the family of the instruments); nothing left there: the family row goes. Until 3.310.0 the row kept
+   * what it was ("performer" beside "vocals").
+   */
+  function instsAfterMove(a) {
+    if (!ruleOn('S829') || !a || a.insts !== 'release' || !S.rows.some((r) => r.instsAuto === a.key)) return;
+    const recKeys = new Set(S.rows.filter((r) => r.artistKey === a.key && r.level === 'recording' && !r.instsAuto).map(lineKeyOf));
+    for (const r of S.rows) {
+      if (r.artistKey !== a.key || !r.instsPrev || r.level === 'release') continue;
+      // ((the row a move left behind on Skip – its copy is on the recordings now – does not come back with "as given" either)
+      if (r.level === 'skip' && !recKeys.has(lineKeyOf(r))) continue;
+      delete r.instsPrev;
+    }
+    const left = S.rows.filter((r) => r.artistKey === a.key && r.instsPrev && r.level === 'release');
+    if (!left.length) {
+      S.rows = S.rows.filter((r) => r.instsAuto !== a.key);
+      delete a.instsAutoRow;
+      a.insts = 'track';
+      log('info', 'instsTrack', { name: a.mbName || a.name });
+      return;
+    }
+    for (const auto of S.rows.filter((r) => r.instsAuto === a.key)) instsAutoFollow(auto, left, { keepTracks: true });
   }
   function instsToTrack(a) {
     // ((review) every automatic row of the entry (also one ticked into another event), the copies; the rows moved – whatever came between
@@ -57694,17 +57795,30 @@
     const group = instsGroup(rows) || tr(rows.some((r) => instsKind(r) === 'vocal') ? 'insts.commonPerformer' : 'insts.commonAll');
     return names.length ? ` <span class="dci-insts-hint" data-el="insts-hint" title="${esc(tr('insts.hintTitle'))}">${esc(tr('insts.hint', { list: names.join(', '), group }))}</span>` : '';
   }
+  /** [F-VOCALSSTAY] (3.311.0, S828) The state of the switch: 'track', 'release' or 'instonly' (the vocals on the tracks). */
+  const instsState = (a) => (a.insts !== 'release' ? 'track' : a.instsVocalsStay && ruleOn('S828') ? 'instonly' : 'release');
+  /** [F-VOCALSSTAY] (3.311.0, S828) What "…, vocals on the tracks" would enter: the instruments on the release, the vocals and the family of the instruments on the recordings. */
+  function instsOnlyHint(a) {
+    const rows = (ruleOn('S609') ? instsRowsAll(a) : instsRows(a)).filter((r) => instsKind(r) !== 'vocal');
+    const voc = (ruleOn('S609') ? instsRowsAll(a) : instsRows(a)).filter((r) => instsKind(r) === 'vocal');
+    return { list: uniq(rows.map((r) => r.primaryText || r.raw).filter(Boolean)).join(', '), vocals: uniq(voc.map((r) => r.primaryText || rowPhrase(r) || r.raw).filter(Boolean)).join(', '), group: instsGroup(rows) || tr('insts.commonAll') };
+  }
   function instsSegHtml(a) {
     if (!instsAvail(a)) return instsCommonBtnHtml(a).trim() ? ` <span class="dci-insts-seg">${instsCommonBtnHtml(a)}</span>` : '';
     const on = a.insts === 'release';
+    const st = instsState(a);
+    const three = instsVocalsCan(a);
     const one = instsOneTrack(a); // [Z-INSTSONETRACK] (3.200.0, S382)
     // [Z-INSTSCLEAR] (3.156.0) two buttons in the colours of their levels – "all tracks" and "⑃ on the release + group" (the common level
     // in it: no ⑃ of its own here) –, the one not chosen greyed; beside them, in italics, what the other one would enter
     const rows = on ? S.rows.filter((r) => r.artistKey === a.key && r.instsPrev) : ruleOn('S609') ? instsRowsAll(a) : instsRows(a); // ([Z-INSTSALWAYS] 3.242.0)
     const group = instsGroup(rows) || tr(rows.some((r) => instsKind(r) === 'vocal') ? 'insts.commonPerformer' : 'insts.commonAll');
     const hint = instsHintHtml(a);
-    return ` <span class="dci-insts-seg"><span class="dci-sub">${esc(tr('insts.label'))}</span> <span class="dci-seg dci-seg-small dci-insts-btns" role="group" aria-label="${esc(tr('insts.label'))}">${['track', 'release'].map((v) => `<button type="button"
-      class="dci-insts-${v}${on === (v === 'release') ? '' : ' dci-insts-off'}" data-act="insts-set" data-insts="${v}" aria-pressed="${on === (v === 'release')}"${one && v === 'release' ? ' disabled' : ''} title="${esc(one && v === 'release' ? tr('insts.oneTrack', { track: trackListLabel([...new Set(instsRows(a).flatMap((r) => [...(r.tracks || [])]))]) }) : tr(`insts.${v === 'track' && ruleOn('S609') ? 'given' : v}Title`))}">${v === 'release' ? '⑃ ' : ''}${esc(tr(`insts.${v === 'track' && ruleOn('S609') ? 'given' : v}`))}</button>`).join('')}</span>${hint}</span>`;
+    // ([F-VOCALSSTAY] 3.311.0, S828) a third choice where vocals stand beside the instruments: "⑃ …, vocals on the tracks"
+    const vals = three ? ['track', 'release', 'instonly'] : ['track', 'release'];
+    const ttl = (v) => (v === 'instonly' ? tr('insts.instonlyTitle', instsOnlyHint(a)) : tr(`insts.${v === 'track' && ruleOn('S609') ? 'given' : v}Title`));
+    return ` <span class="dci-insts-seg"><span class="dci-sub">${esc(tr('insts.label'))}</span> <span class="dci-seg dci-seg-small dci-insts-btns" role="group" aria-label="${esc(tr('insts.label'))}">${vals.map((v) => `<button type="button"
+      class="dci-insts-${v === 'instonly' ? 'release dci-insts-only' : v}${st === v ? '' : ' dci-insts-off'}" data-act="insts-set" data-insts="${v}" aria-pressed="${st === v}"${one && v !== 'track' ? ' disabled' : ''} title="${esc(one && v !== 'track' ? tr('insts.oneTrack', { track: trackListLabel([...new Set(instsRows(a).flatMap((r) => [...(r.tracks || [])]))]) }) : ttl(v))}">${v !== 'track' ? '⑃ ' : ''}${esc(tr(`insts.${v === 'track' && ruleOn('S609') ? 'given' : v}`))}</button>`).join('')}</span>${hint}</span>`;
   }
   /** At the top of the entry: the suggestion (from four instruments without tracks), and the switch where no matrix shows it. */
   function instsBarHtml(a) {
@@ -57724,9 +57838,17 @@
     const sq = two && shortOn();
     const hintRows = ruleOn('S609') ? instsRowsAll(a) : instsRows(a);
     const stay = sq && open ? tr('sq.insts.stay', { list: uniq(hintRows.map((r) => r.primaryText || r.raw).filter(Boolean)).join(', '), group: instsGroup(hintRows) || tr(hintRows.some((r) => instsKind(r) === 'vocal') ? 'insts.commonPerformer' : 'insts.commonAll') }) : '';
+    // ([F-VOCALSSTAY] 3.311.0, S828) with vocals beside the instruments a third answer – what it would be said as for the first; the answer of the tick
+    // "vocals stay on the tracks" (S830) is the one in front
+    const three = instsVocalsCan(a);
+    const oh = three ? instsOnlyHint(a) : null;
+    const stay3 = three && sq && open ? tr('sq.insts.stay3', oh) : '';
+    const front = three && ruleOn('S830') ? 'instonly' : 'release';
+    const a1 = `<button type="button" class="${front === 'release' ? 'dci-small' : 'dci-textbtn'}" data-act="insts-set" data-insts="release"${again ? ` aria-pressed="${instsState(a) === 'release'}"` : ''}>${esc(tr(sq ? 'sq.insts.a1' : 'insts.toRelease'))}</button>`;
+    const a3 = three ? `<button type="button" class="${front === 'instonly' ? 'dci-small' : 'dci-textbtn'}" data-act="insts-set" data-insts="instonly"${again ? ` aria-pressed="${instsState(a) === 'instonly'}"` : ''}>${esc(tr(sq ? 'sq.insts.a3' : 'insts.toReleaseOnly'))}</button>` : '';
     const suggHtml = sugg ? `<div class="dci-insts-sugg"><span>${two ? '' : `${esc(emo('tip'))} `}${sq ? sqQ(esc(tr('sq.insts.q')), tr('sq.insts.why', { n })) : esc(tr('insts.sugg', { n }))}</span>
-      <button type="button" class="dci-small" data-act="insts-set" data-insts="release"${again ? ` aria-pressed="${a.insts === 'release'}"` : ''}>${esc(tr(sq ? 'sq.insts.a1' : 'insts.toRelease'))}</button>
-      <button type="button" class="dci-textbtn" data-act="insts-no"${again ? ` aria-pressed="${a.insts !== 'release'}"` : ''}>${esc(tr(sq ? 'sq.insts.a2' : 'insts.keep'))}</button>${stay ? sqStay(stay) : two ? instsHintHtml(a) : ''}</div>` : '';
+      ${front === 'instonly' ? a3 + a1 : a1 + a3}
+      <button type="button" class="dci-textbtn" data-act="insts-no"${again ? ` aria-pressed="${a.insts !== 'release'}"` : ''}>${esc(tr(sq ? 'sq.insts.a2' : 'insts.keep'))}</button>${stay ? sqStay(stay) : two ? instsHintHtml(a) : ''}${stay3 ? sqStay(stay3) : ''}</div>` : '';
     return `<div class="dci-insts-bar" data-el="insts">${ruleOn('S756') ? taskBoxHtml('insts', false, suggHtml, again) : suggHtml}${seg}</div>`;
   }
 
@@ -62065,7 +62187,9 @@
     }
     // [Z-SU] (3.41.2) the suite itself: a new work of the type "Suite", with "parts" to each part (Q-bv)
     S.suiteSeq += 1;
-    S.suiteWorks.set(o.key, { gid: `pending:s${S.suiteSeq}`, title: nm, key: o.key, tracks: [...o.tracks], origin: 'pending', flags: new Set(), suite: true });
+    // ([F-INDEXSUITE] 3.311.0, S832) the suite of one track (an index track with its parts): the recording linked with the suite alone
+    const whole = o.from === 'index' && o.tracks.length === 1 && indexSuiteTrack(o.tracks[0]);
+    S.suiteWorks.set(o.key, { gid: `pending:s${S.suiteSeq}`, title: nm, key: o.key, tracks: [...o.tracks], origin: 'pending', flags: new Set(), suite: true, ...(whole ? { wholeTrack: true } : {}) });
     log('info', 'suiteYes', { name: nm, tracks: tracksShort({ level: 'recording', tracks: new Set(o.tracks) }), n });
     // [Z-BGLOAD] (3.197.0, S356) a suite MusicBrainz does not have has no parts there either: its parts looked up only once the suite is
     // found (or was created before); a part's suite not at all (the suite above it is looked up)
@@ -63678,7 +63802,9 @@
   const magicMarkHtml = (i) => (S.magicMarks && S.magicMarks.has(i) ? `<span class="dci-mx-magicmark" data-el="magic-mark" title="${esc(tr('magic.markTitle', { list: S.magicMarks.get(i).join(' · ') }))}">✨</span>` : '');
 
   /** [Z-MDLY] (3.98.0) The tracks without a work whose title has parts (not split yet). */
-  const medleyTracks = () => S.mbTracks.filter((t) => matrixTrack(t) && !S.workParts.has(t.idx) && !S.workPlan.has(t.idx) && medleyParts(t.idx).length > 1).map((t) => t.idx);
+  /** [F-INDEXSUITE] (3.311.0, S832) A track that is a whole suite – an index track of the source with its parts (sub-tracks): no medley. */
+  const indexSuiteTrack = (i) => { const t = (S.srcTracks || [])[i]; return ruleOn('S832') && !!(t && t.indexTitle && (t.parts || []).length > 1); };
+  const medleyTracks = () => S.mbTracks.filter((t) => matrixTrack(t) && !S.workParts.has(t.idx) && !S.workPlan.has(t.idx) && !indexSuiteTrack(t.idx) && medleyParts(t.idx).length > 1).map((t) => t.idx);
   /**
    * [Z-MDLY] (3.98.0) Beside "＋ New works": "Medleys: split n" – every title with a separator split into works of its own (a medley) –
    * and ✎ with the separators of the release ("/" also without spaces; several possible; the exceptions of the mapping stay whole).
@@ -67987,6 +68113,7 @@
       case 'insts-no': {
         if (!artist) break;
         // ((3.295.0, S762) "Keep them on the tracks" of the question shown again: back from the release)
+        delete artist.instsAutoSet; // ([F-VOCALSSTAY] 3.311.0) chosen by hand: the tick S830 leaves it alone
         if (act === 'insts-no') {
           if (artist.insts === 'release') instsSet(artist, 'track');
           artist.instsNo = true;
@@ -69280,6 +69407,22 @@
       case 'artist-create':
         if (artist) startArtistCreate(artist);
         break;
+      case 'trwork-ok': {
+        // [F-TRANSLTRACKS] (3.311.0, S831) "translator (works)" on the tracks ticked in its menu (none: every work, a suggestion)
+        const box = btn.closest('[data-el=trwork]');
+        const picked = new Set([...(box ? box.querySelectorAll('input[data-f=trwork]:checked') : [])].map((x) => Number(x.dataset.i)));
+        pickType(row, Number(btn.dataset.opt), { quiet: true });
+        if (picked.size && row.level === 'work') {
+          row.tracks = picked;
+          row.dAllTracks = false;
+          delete row.suggest;
+        }
+        log('info', 'typePicked', { role: row.raw || row.base, type: tr('trwork.logged', { n: picked.size || selTracks().length }) });
+        renderGroups();
+        renderWorks();
+        refresh();
+        break;
+      }
       case 'type-pick': {
         // ([F-DUPQUESTIONS] 3.302.0, S775) the question asked once for the entry's rows of that word: the answer for all of them
         const same = dupSame(btn, row, 'q');
@@ -81014,6 +81157,12 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-overlay .dci-mbs { flex-basis: 100%; margin: 2px 0 0; }
       #dci-overlay .dci-mbs ul { margin: 2px 0 0 1.2em; padding: 0; }
       #dci-overlay .dci-dateorder-ask { border: 1px solid #eb743b; border-radius: 4px; padding: 1px 6px; }
+      /* [F-TRANSLTRACKS] (3.311.0, S831) the tracks of "translator (works)": a small menu beside the answer */
+      #dci-overlay .dci-trwork { display: inline-block; position: relative; vertical-align: baseline; }
+      #dci-overlay .dci-trwork > summary { list-style: none; cursor: pointer; padding: 0 calc(var(--u, 1px) * 4); }
+      #dci-overlay .dci-trwork > summary::-webkit-details-marker { display: none; }
+      #dci-overlay .dci-trwork-pop { position: absolute; z-index: 30; left: 0; top: 100%; min-width: calc(var(--u, 1px) * 220); max-height: calc(var(--u, 1px) * 260); overflow: auto;
+        display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 2); padding: calc(var(--u, 1px) * 6); border: 1px solid #c8c5d6; border-radius: 6px; background: var(--card, #fff); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
       /* [F-DATEORDERLIST] (3.310.0, S827) in the list of an entry's questions: no frame, as the other questions there */
       #dci-overlay .dci-task-row .dci-dateorder-ask:has(.dci-ask-q) { border: 0; border-radius: 0; padding: 0; }
       .dci-cl-ask, .dci-cl-sugg { border: 1px dashed var(--sugg-line); background: var(--sugg-bg); color: var(--sugg-ink); }
