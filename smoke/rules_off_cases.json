@@ -39,6 +39,9 @@
       ],
       "yell3110": [
         "D035"
+      ],
+      "dates": [
+        "S833"
       ]
     },
     "t_dates_matrix.py": {

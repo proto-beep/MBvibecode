@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.311.0
+// @version      3.312.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.311.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.311.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.312.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.312.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.311.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.312.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -269,6 +269,19 @@
       "ignored.take": "＋ To the dashboard",
       "ignored.takeTitle": "Takes the credits of this line into the dashboard – until then they are held on Skip at their entry (“named only in the text of the edition …”)",
       "ignored.taken": "✓ in the dashboard",
+      "ignored.mark.page": "the page (its credits and about text)",
+      "ignored.mark.pageShort": "Page",
+      "ignored.mark.tr": "Bandcamp track pages",
+      "ignored.add.one": "＋ Add 1 relationship",
+      "ignored.add.other": "＋ Add {n} relationships",
+      "ignored.adds": "Adds: {list}",
+      "ignored.added": "✓ added",
+      "ignored.less": "less",
+      "ignored.why.reviewHead": "the heading of the reviews",
+      "ignored.why.reviewLink": "review (link)",
+      "ignored.reviews.one": "＋ Add 1 review link to the release group ↗",
+      "ignored.reviews.other": "＋ Add {n} review links to the release group ↗",
+      "ignored.reviewsTitle": "Opens the release group’s edit page with each address as a link “review” and the edit note filled in – only “Enter edit” is left to you. Addresses the release group has already are left out.",
       "ignored.knownTitle": "In the dashboard from a credit line already: {names}",
       "ignored.techTitle": "Credits the artwork of {name} as “{value}” – the technique this line names",
       "ignored.reTitle": "Marks the mastering of {name} as a remastering (“re”, the column Remastering of the date matrix)",
@@ -3578,6 +3591,7 @@
       "ms.3.264.0": "Discogs with your own access (token, or key and secret); without one only if you allow it, from its public pages",
       "ms.3.292.0": "The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose",
       "ms.3.297.0": "Short questions with “Why?”, answers as buttons, “for all … of this import”; what is answered folds into one green line",
+      "ms.3.312.0": "Lines left out: each once with marks of its origin, what “＋ Add” takes marked – pieces to leave out; review links",
       "ms.3.230.0": "The times of an import in the log: which steps took how long, per source",
       "ms.3.227.0": "The companion in the dashboard’s language, Bandcamp’s artwork in high resolution",
       "ms.3.226.0": "“✨ Answer all”: a tie decided by the recordings in MusicBrainz, each work to open with ↗",
@@ -7191,6 +7205,9 @@
     { id: 'S830', where: 'loadRelease (S339), applyRulesChange, instsBarHtml (a tick of the quick switch S339; off by default)', note: 'Instruments on the release (3.311.0; collected item F-VOCALSSTAY, answers C, J, L of 2026-12-08; S828, S339): "vocals stay on the tracks" – the quick switch "Instruments → release level" (S339) puts the instruments of an entry with vocals on the release level and leaves the vocals on their tracks (the third state of S828); the answer in front of the question is that one. The tick changed: the entries S339 put there by itself follow (those chosen by hand stay); usable while S339 is off too (for the question)' },
     { id: 'S831', where: 'typeAskHtml (trWorkPopHtml, trwork-ok), Q007', note: 'Translations (3.311.0; collected items F-TRANSLATORREL, F-TRANSLTRACKS, decided 2026-12-08; Q007, R004): the question of "Translated By" with three answers – "liner notes (translator)" (taken at once, as before), "translator (release)" (MusicBrainz\'s translator of the release: the lyrics or libretto translated for it) and "translator (works)" with ▾: a small menu of the tracks (those the source names ticked) – "On these tracks" puts it on their works (none ticked: every work, a suggestion, as before). No answer chosen by the words of the line. Off: two answers, as until 3.310.0' },
     { id: 'S832', where: 'DISCOGS.release (indexWholeTracks), toRelease (whole), medleyTracks (indexSuiteTrack), acceptSuite (wholeTrack), planWorkLinks', note: 'Works (3.311.0; collected item F-INDEXSUITE, decided 2026-12-08: the recording with the suite alone; S105, S157, S330, S360): a Discogs index track without a position whose sub-tracks are parts of ONE track of MusicBrainz – "Fucking Ballads" (1.1 – 1.4: "I. …" – "IV. …") where MusicBrainz has the track "Fucking Ballads" – is that one track with its parts (until 3.310.0 each sub-track a track: eight tracks against two, one suite over both tracks, a medley offered); offered as a suite of its own ("Fucking Ballads", its parts "Fucking Ballads: I. …" as ⚙ names them), no medley; "✓ Yes" makes the suite and its parts ("parts" with their number), and the recording is linked with the suite alone – once it is a work of MusicBrainz – not with each part' },
+    { id: 'S833', where: 'emBlockHtml (more), the event chips (more)', note: 'Entries (3.312.0; collected item F-UNFOLDALL, decided 2026-12-08): an entry unfolded shows all its lines and chips – no "+ n more" to unfold once more (until 3.311.0 after "lines of an entry" the rest behind "+ n more", also right after unfolding); folded as before' },
+    { id: 'S834', where: 'reviewLinkLines (stagePrefilter), reviewLinksBtnHtml, leftOutHtml', note: 'Texts (3.312.0; collected item F-REVIEWLINKS, decided 2026-12-08; S244): a heading of reviews – "REVIEWS:", "Press:", "Reseñas:", "Kritiken:", "Presse:", "Critiques :" – and below it each review\'s name ("* Autopoietican") and its address: left out as "review (link): Autopoietican – https://…" (until 3.311.0 the names not recognized, the addresses "web"); in their group of the lines left out "＋ Add n review links to the release group ↗" – the release group\'s edit page opened with each address as a link "review" (94) and the edit note filled in (only "Enter edit" left); addresses the release group has already left out. Every free text' },
+    { id: 'S835', where: 'leftOutHtml, ignMarkOf, ignMarkShort, ignTrLabel (ign-expand, ign-piece, ign-jump), renderSource', note: 'Texts (3.312.0; collected item F-LEFTOUTLOOK, decided 2026-12-08 – the draft on the design canvas; S448, S449, S464, S707, S782 – S784): the list of the lines left out – each line once, of the page and of the editions alike ("- " / "* " before it and the case not counted; until 3.311.0 once a text: the same line three times); where it is from as marks in fixed columns (the page, each edition "2×LP", "CD", the track pages "Tr 3"), a legend above; a long line in one line with "…" (a click or Enter shows it whole, "less" folds it; whole in its tooltip); a line whose credits can be added has each name of them marked (a click leaves it out – struck through –, another takes it again), "＋ Add n relationships" (n: those chosen) and on hover or focus a line "Adds: name – role · level"; added: "✓ added" and "↓ name", which goes to the entry; the headings of a group as chips in one line ("Side 1 – 4"). By reason (S449) or in the order of the page alike. Off: the list as until 3.311.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
     { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
@@ -13829,11 +13846,61 @@
         return [l];
       });
     }
+    /**
+     * [F-REVIEWLINKS] (3.312.0, S834) A heading of reviews – "REVIEWS:", "Press:", "Reseñas:", "Kritiken:", "Presse:", "Critiques :" – and below it each
+     * review's name ("* Autopoietican") and its address: left out as "review (link): Autopoietican – https://…" (the address kept as `url`, the
+     * name as `name`), the heading as "reviews" (until 3.311.0 the names not recognized, the addresses "web"). The block ends at a line that is
+     * neither a name of a few words nor an address (an empty line between them does not end it).
+     */
+    const REVIEW_HEAD = /^\s*(?:reviews?|press(?:\s+reviews?)?|reseñas?|críticas?|kritiken|rezensionen|presse(?:stimmen)?|critiques?|recensioni|recensies)\s*:?\s*$/iu;
+    function reviewLinkLines(P, lines) {
+      const out = [...lines];
+      let open = false;
+      let name = '';
+      let pend = null;
+      for (let i = 0; i < out.length; i++) {
+        const t = String(out[i] || '').trim();
+        if (REVIEW_HEAD.test(t)) {
+          open = true;
+          name = '';
+          P.ignored.push({ text: t, why: 'reviewHead' });
+          out[i] = '';
+          continue;
+        }
+        if (!open) continue;
+        if (!t) continue;
+        const url = t.match(/^(?:[-*•▪]\s*)?((?:https?:\/\/|www\.)\S+?)[.,;]?$/i);
+        if (url) {
+          const u = /^www\./i.test(url[1]) ? `https://${url[1]}` : url[1];
+          if (pend) pend.url = u;
+          P.ignored.push({ text: name ? `${name} – ${u}` : u, why: 'reviewLink', name, url: u });
+          if (pend && !pend.url2) { const k = P.ignored.indexOf(pend); if (k >= 0) P.ignored.splice(k, 1); }
+          pend = null;
+          out[i] = '';
+          continue;
+        }
+        const nm = t.match(/^(?:[-*•▪]\s*)(\S[^:]{0,60})$/u) || (name === '' || !pend ? null : null);
+        if (nm && nm[1].trim().split(/\s+/).length <= 6) {
+          name = clean(nm[1]);
+          pend = { text: name, why: 'reviewLink', name, url: '' };
+          P.ignored.push(pend);
+          out[i] = '';
+          continue;
+        }
+        open = false;
+        pend = null;
+      }
+      return out;
+    }
+
     function stagePrefilter(P) {
       // [S069] (3.42.3) without the companion's status marks (a text copied from a page it marked: "○ Chris Lippincott — …")
       // [Z-REVIEW] (3.144.0, S244) the press quotes (with their sources) out first: left out as "review (press quote)"
       // ((review) after the status marks of the companion are taken out
       P.lines0 = String(P.text || '').split(/\r?\n/).map((l) => (ruleOn('S069') ? l.replace(STATUS_MARKS, '$1').replace(STATUS_BANG, '') : l));
+      // [F-REVIEWLINKS] (3.312.0, S834) the reviews named with their addresses below a heading ("REVIEWS:" / "* Name" / its address): left out as
+      // "review (link)" – the addresses offered for the release group (the lines left out)
+      if (ruleOn('S834')) P.lines0 = reviewLinkLines(P, P.lines0);
       const reviewed = ruleOn('S244') ? reviewQuotes(P.lines0) : null;
       if (reviewed) P.ignored.push(...reviewed.out);
       // [Z-SHOPPROSE] (3.157.0, S287) the texts of a shop (shipping, formats, downloads) out first: left out as "shop"
@@ -42663,6 +42730,147 @@
     return null;
   }
 
+  /**
+   * [F-LEFTOUTLOOK] (3.312.0, S835) Where a line left out is from: the page ('page'), an edition of Bandcamp ('pkg:<its name>'), its track pages
+   * ('tr', the positions) – and the line without that prefix.
+   */
+  function ignMarkOf(line) {
+    const rel = S.release;
+    const t = String(line == null ? '' : line);
+    if (rel && rel.source === 'bandcamp') {
+      const m = t.match(/^([^:]{1,60}):\s+(.*)$/s);
+      if (m) {
+        const head = m[1].trim();
+        const poss = head.split(/\s*,\s*/);
+        if (poss.every((x) => (rel.bcPages || []).some((y) => y.pos === x))) return { mark: 'tr', pos: poss, rest: m[2] };
+        if ((rel.bcPackages || []).some((x) => x.name === head)) return { mark: `pkg:${head}`, name: head, rest: m[2] };
+      }
+    }
+    return { mark: 'page', rest: t };
+  }
+  /** (S835) A short mark of an edition: "2 x Vinyl LP" → "2×LP", "Compact Disc (CD)" → "CD", "Cassette" → "MC". */
+  function ignMarkShort(name) {
+    const n = String(name || '');
+    const k = (n.match(/(\d+)\s*x\s*/i) || [])[1];
+    const f = /\bcd\b|compact\s+disc/i.test(n) ? 'CD' : /\blp\b|vinyl/i.test(n) ? 'LP' : /cassette|tape/i.test(n) ? 'MC' : /digital/i.test(n) ? 'Digital' : n.replace(/\s*\(.*\)/, '').slice(0, 8);
+    return k && k !== '1' ? `${k}×${f}` : f;
+  }
+  /** (S835) The positions of track pages as one mark: "Tr 3", "Tr 1–12". */
+  const ignTrLabel = (pos) => { const ps = uniq(pos); return ps.length ? `Tr ${ps.length > 2 ? `${ps[0]}–${ps[ps.length - 1]}` : ps.join(', ')}` : ''; };
+  /**
+   * [F-LEFTOUTLOOK] (3.312.0, S835) The list of the lines left out (decided 2026-12-08, the draft of the design canvas): each line once – of the page and
+   * the editions alike (without "- " / "* " before it, the case not counted; until 3.311.0 once a text, S448) – with marks of where it is from in
+   * fixed columns (the page, each edition, the track pages: "Tr 3"), a legend above; a long line in one line with "…" (a click or Enter shows it
+   * whole, "less" folds it; the whole line in its tooltip); a line whose credits can be added: what it would add marked in it (each piece a
+   * button: a click leaves it out, another takes it again), "＋ Add n relationships" (n: the pieces chosen), on hover or focus a line below with
+   * each piece, its role and level; added: "✓ added" and a button for each entry to go to it ("↓ Keith Hodkinson"). Headings as chips in one
+   * line ("Side 1 – 4"). Grouped by reason (S449) or in the order of the page, with the same marks.
+   */
+  function leftOutHtml(ign0, ctx) {
+    const { ignText, pkgHint, takeBtn, ignState, byWhy, orderBtns, peekHint } = ctx;
+    const rel = S.release || {};
+    const units = [];
+    const byKey = new Map();
+    for (const l of ign0) {
+      const src = ignMarkOf(ignText(l));
+      const text = String(src.rest).replace(/^\s*[-*•▪]\s+/, '').trim();
+      const key = `${l.why || ''}|${foldWord(text)}`;
+      let u = byKey.get(key);
+      if (!u) {
+        u = { l, text, key, marks: new Set(), pos: [], items: [] };
+        byKey.set(key, u);
+        units.push(u);
+      }
+      u.marks.add(src.mark);
+      if (src.pos) u.pos.push(...src.pos);
+      u.items.push(l);
+    }
+    const pkgs = (rel.bcPackages || []).map((x) => `pkg:${x.name}`).filter((m) => units.some((u) => u.marks.has(m)));
+    const cols = [...(units.some((u) => u.marks.has('page')) ? ['page'] : []), ...pkgs, ...(units.some((u) => u.marks.has('tr')) ? ['tr'] : [])];
+    const marked = cols.length > 1;
+    const markName = (c) => (c === 'page' ? tr('ignored.mark.page') : c === 'tr' ? tr('ignored.mark.tr') : c.slice(4));
+    const markLabel = (c, u) => (c === 'page' ? tr('ignored.mark.pageShort') : c === 'tr' ? ignTrLabel(u ? u.pos : []) || 'Tr' : ignMarkShort(c.slice(4)));
+    const marksHtml = (u) => `<span class="dci-ign-marks" style="--dci-ign-cols:${cols.length}">${cols.map((c) => (u.marks.has(c)
+      ? `<span class="dci-ign-mark" role="img" aria-label="${esc(markName(c))}" title="${esc(markName(c))}" data-mark="${esc(markLabel(c, u))}"></span>` : '<span class="dci-ign-mark dci-ign-mark-off" aria-hidden="true"></span>')).join('')}</span>`;
+    const legend = marked ? `<p class="dci-sub dci-ign-legend" data-el="ign-legend">${cols.map((c) => `<span class="dci-ign-mark" aria-hidden="true" data-mark="${esc(markLabel(c, c === 'tr' ? { pos: units.flatMap((u) => u.pos) } : null))}"></span> ${esc(markName(c))}`).join(' · ')}</p>` : '';
+    // what "＋ Add" would take: the rows of the button the line had (S707, S782 – S784), each entry a piece of the line to leave out or take
+    S.ignOff = S.ignOff || new Set();
+    const actOf = (u) => {
+      const html0 = u.items.map((l) => `${takeBtn(l)}${ignState({ ...l, why: l.why })}`).join('');
+      const m = html0.match(/data-act="([^"]+)" data-el="ign-take" data-rows="([^"]*)"(?:\s+data-value="([^"]*)")?/);
+      if (m) {
+        const rows = S.rows.filter((r) => m[2].split(',').includes(String(r.id)));
+        return { act: m[1], rows, value: m[3] || '' };
+      }
+      const t = html0.match(/data-el="ign-taken"(?: title="([^"]*)")?/);
+      if (t) return { taken: true, html0 };
+      return null;
+    };
+    const lineHtml = (u, why) => {
+      const l = u.l;
+      const a = actOf(u);
+      let text = esc(u.text);
+      let act = '';
+      if (a && !a.taken && a.rows.length) {
+        const ents = uniq(a.rows.map((r) => r.artistKey)).map((k) => S.artists.get(k)).filter(Boolean);
+        const off = (e) => S.ignOff.has(`${u.key}|${e.key}`);
+        for (const e of ents) {
+          const nm = [e.name, e.mbName].filter(Boolean).find((n) => new RegExp(escRe(n), 'i').test(u.text));
+          if (!nm) continue;
+          const tip = a.rows.filter((r) => r.artistKey === e.key).map((r) => `${e.mbName || e.name} – ${rowPhrase(r) || r.raw} · ${tr(`level.${r.level === 'skip' ? (r.uncrLevel || 'release') : r.level}`)}`).join('\n');
+          text = text.replace(new RegExp(escRe(esc(nm)), 'i'), (x) => `<button type="button" class="dci-ign-piece" data-act="ign-piece" data-ign="${esc(u.key)}" data-artist="${esc(e.key)}" aria-pressed="${!off(e)}" title="${esc(tip)}">${x}</button>`);
+        }
+        const chosen = a.rows.filter((r) => !S.ignOff.has(`${u.key}|${r.artistKey}`));
+        const preview = chosen.map((r) => { const e = S.artists.get(r.artistKey) || {}; return `${e.mbName || e.name} – ${rowPhrase(r) || r.raw} · ${tr(`level.${r.level === 'skip' ? (r.uncrLevel || 'release') : r.level}`)}`; }).join('; ');
+        act = `<button type="button" class="dci-small dci-ign-add" data-act="${esc(a.act)}" data-el="ign-take" data-rows="${esc(chosen.map((r) => r.id).join(','))}"${a.value ? ` data-value="${esc(a.value)}"` : ''}${chosen.length ? '' : ' disabled'} title="${esc(tr('ignored.takeTitle'))}">${esc(tr(chosen.length === 1 ? 'ignored.add.one' : 'ignored.add.other', { n: chosen.length }))}</button>`
+          + (preview ? `<span class="dci-sub dci-ign-preview" data-el="ign-preview">${esc(tr('ignored.adds', { list: preview }))}</span>` : '');
+      } else if (a && a.taken) {
+        const names = ((a.html0.match(/title="[^"]*?:\s*([^"]*)"/) || [])[1] || '').split(/,\s*/).filter(Boolean);
+        const ents = [...S.artists.values()].filter((e) => S.rows.some((r) => r.artistKey === e.key && r.level !== 'skip') && (names.some((n) => nameKey(n) === nameKey(e.mbName || e.name))
+          || new RegExp(`(?<![\\p{L}])${escRe(e.name)}(?![\\p{L}])`, 'iu').test(u.text)));
+        act = `<span class="dci-sub dci-ign-added" data-el="ign-taken">${esc(tr('ignored.added'))}</span>${ents.slice(0, 4).map((e) => `<button type="button" class="dci-textbtn dci-ign-jump" data-act="ign-jump" data-artist="${esc(e.key)}" title="${esc(e.mbName || e.name)}">↓ ${esc(e.mbName || e.name)}</button>`).join('')}`;
+      }
+      const open = S.ignOpen && S.ignOpen.has(u.key);
+      const whyHtml = why && l.why ? ` <span class="dci-sub dci-ign-why">– ${esc(tr(`ignored.why.${l.why}`, l))}</span>` : '';
+      return `<li class="dci-ign-line${open ? ' dci-ign-open' : ''}${act ? ' dci-ign-hasact' : ''}"${linePeekAttrs(ignText(l))}>${marked ? marksHtml(u) : ''}<span class="dci-ign-body"><span class="dci-ign-text" data-act="ign-expand" data-ign="${esc(u.key)}" tabindex="0" role="button" aria-expanded="${!!open}" title="${esc(u.text)}">${text}</span>${open ? ` <button type="button" class="dci-textbtn" data-act="ign-expand" data-ign="${esc(u.key)}">${esc(tr('ignored.less'))}</button>` : ''}${whyHtml}${pkgHint(l)}</span><span class="dci-ign-act">${act}</span></li>`;
+    };
+    // headings as chips in one line; numbered ones in a row joined ("Side 1 – 4")
+    const chipsHtml = (us) => {
+      const runs = [];
+      for (const u of us) {
+        const m = u.text.replace(/[:.]\s*$/, '').match(/^(.*?\S)\s+(\d+)$/);
+        const last = runs[runs.length - 1];
+        if (m && last && last.base === m[1] && last.to + 1 === Number(m[2])) last.to = Number(m[2]);
+        else runs.push(m ? { base: m[1], from: Number(m[2]), to: Number(m[2]) } : { text: u.text.replace(/:\s*$/, '') });
+      }
+      return `<li class="dci-ign-chips" data-el="ign-chips">${runs.map((r) => `<span class="dci-ign-chip">${esc(r.text || (r.from === r.to ? `${r.base} ${r.from}` : `${r.base} ${r.from} – ${r.to}`))}</span>`).join('')}</li>`;
+    };
+    const groupOf = (w) => units.filter((u) => (u.l.why || '') === w);
+    const reviewBtn = (us) => (ruleOn('S834') ? reviewLinksBtnHtml(us.map((u) => u.l)) : '');
+    const body = byWhy
+      ? uniq(units.map((u) => u.l.why || '')).map((w) => { const us = groupOf(w); return `<li class="dci-ign-group"><details open><summary>${esc(w ? tr(`ignored.why.${w}`, us[0].l) : tr('ignored.noWhy'))} (${us.length})</summary>
+        ${w === 'reviewLink' ? reviewBtn(us) : ''}<ol>${w === 'heading' ? chipsHtml(us) : us.map((u) => lineHtml(u, false)).join('')}</ol></details></li>`; }).join('')
+      : units.map((u) => lineHtml(u, true)).join('') + (units.some((u) => u.l.why === 'reviewLink') ? `<li>${reviewBtn(units.filter((u) => u.l.why === 'reviewLink'))}</li>` : '');
+    return `<details class="dci-ignored dci-ign-look" data-el="ignored"><summary>${esc(tr('ignored.title', { n: units.length }))}</summary>
+      ${orderBtns}${legend}<ol${byWhy ? ' class="dci-ign-groups"' : ''}>${body}</ol>
+      ${peekHint(units.map((u) => ignText(u.l)))}<p class="dci-sub">${esc(tr('ignored.hint'))}</p></details>`;
+  }
+  /**
+   * [F-REVIEWLINKS] (3.312.0, S834) The reviews left out with their addresses: "＋ Add n review links to the release group ↗" – the release group's edit
+   * page opened with every address as a link "review" (94) and the edit note filled in; the addresses the release group has already left out.
+   */
+  function reviewLinksBtnHtml(items) {
+    const rg = S.releaseGroup && S.releaseGroup.id;
+    const has = new Set(((S.releaseGroup && S.releaseGroup.relations) || []).filter((r) => r['target-type'] === 'url' && r.url).map((r) => missKey(r.url.resource)));
+    const urls = uniq(items.map((l) => l.url).filter(Boolean)).filter((u) => !has.has(missKey(u)));
+    if (!rg || !urls.length) return '';
+    const path = 'release-group';
+    const q = [...urls.flatMap((u, k) => [[`edit-${path}.url.${k}.text`, u], [`edit-${path}.url.${k}.link_type_id`, String(RG_REVIEW_LINK_TYPE)]]), ...editPageNote(path)];
+    const href = `/${path}/${rg}/edit?${toQuery(q)}`;
+    return `<p class="dci-ign-reviews" data-el="ign-reviews"><a class="dci-small" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(tr('ignored.reviewsTitle'))}">${esc(tr(urls.length === 1 ? 'ignored.reviews.one' : 'ignored.reviews.other', { n: urls.length }))}</a></p>`;
+  }
+  const RG_REVIEW_LINK_TYPE = 94; // (the link type "review" of a release group – a URL)
+
   function unaWordsHtml(line, li) {
     const sel = S.una && S.una.li === li && S.una.line === line ? [Math.min(S.una.a, S.una.b), Math.max(S.una.a, S.una.b)] : null;
     const done = (S.unaDone && S.unaDone.get(line)) || new Set();
@@ -42973,9 +43181,11 @@
     const groupLi = (w) => { const of = ign.filter((l) => (l.why || '') === w); return `<li class="dci-ign-group"><details open><summary>${esc(w ? tr(`ignored.why.${w}`, of[0]) : tr('ignored.noWhy'))} (${of.length})</summary>
       <ol>${of.map((l) => ignLi({ ...l, why: '', pkgWhy: l.why })).join('')}</ol></details></li>`; };
     const orderBtns = ruleOn('S449') ? `<span class="dci-ign-order" role="group" aria-label="${esc(tr('ignored.orderAria'))}">${['why', 'page'].map((o) => `<button type="button" class="dci-textbtn" data-act="ign-order" data-order="${o}" aria-pressed="${(o === 'page') === !byWhy}">${esc(tr(`ignored.order.${o}`))}</button>`).join(' | ')}</span>` : '';
-    const ignHtml = ign.length ? `<details class="dci-ignored"><summary>${esc(tr('ignored.title', { n: ign.length }))}</summary>
+    // [F-LEFTOUTLOOK] (3.312.0, S835) each line once with marks of where it is from, long lines in one line, what "＋ Add" takes marked
+    const ignHtml = !ign.length ? '' : ruleOn('S835') ? leftOutHtml(ign0, { ignText, pkgHint, takeBtn, ignState, byWhy, orderBtns, peekHint })
+      : `<details class="dci-ignored"><summary>${esc(tr('ignored.title', { n: ign.length }))}</summary>
       ${orderBtns}<ol${byWhy ? ' class="dci-ign-groups"' : ''}>${byWhy ? whys.map(groupLi).join('') : ign.map(ignLi).join('')}</ol>
-      ${peekHint(ign.map(ignText))}<p class="dci-sub">${esc(tr('ignored.hint'))}</p></details>` : '';
+      ${peekHint(ign.map(ignText))}<p class="dci-sub">${esc(tr('ignored.hint'))}</p></details>`;
     // [S056] (3.37.8) festival recordings
     const festHtml = festivalHtml();
     const f = S.textForm;
@@ -45139,7 +45349,8 @@
     const insts = (b.kind === 'instrument' || b.kind === 'vocal') && m.blocks.find((x) => x.kind === 'instrument' || x.kind === 'vocal') === b ? instsSegHtml(a) : '';
     const head = `<tr class="dci-em-bhrow"><th colspan="${t.cols}" scope="rowgroup"><div class="dci-em-bhead">${fold}<strong${tip ? ` title="${esc(tip)}"` : ''}>${esc(title)}</strong>${sub ? ` <span class="dci-sub">· ${esc(sub)}</span>` : ''}${roles > 1 ? emBlockAcHtml(a, b, title) : ''}${split}${addEv}${insts}</div></th></tr>`;
     if (folded) return `<tbody class="dci-em-block dci-em-folded" data-block="${esc(b.key)}">${head}</tbody>`;
-    const more = S.emMore.has(fk);
+    // [F-UNFOLDALL] (3.312.0, S833) an entry unfolded shows all its lines – no "+ n more" to unfold once more
+    const more = ruleOn('S833') || S.emMore.has(fk);
     const max = Math.max(1, S.emShow);
     // lines with a question or without a type are always shown
     const needed = (l) => !ltOf(l.rows[0]) || !!lineAskHtml(l) || S.emOpen.has(l.id);
@@ -45147,7 +45358,7 @@
     const hidden = b.lines.filter((l) => !shown.includes(l));
     // ([Z-SEARCH] 3.137.0) the names it hides for the search (data-search)
     const moreBtn = hidden.length ? `<button type="button" class="dci-textbtn dci-em-more" data-act="em-more" data-block="${esc(b.key)}" data-search="${esc(hidden.map((l) => l.rows[0].primaryText || l.rows[0].raw).join(' · '))}">${esc(tr('em.more', { n: hidden.length, list: hidden.map((l) => l.rows[0].primaryText || l.rows[0].raw).join(', ') }))}</button>`
-      : more ? `<button type="button" class="dci-textbtn dci-em-more" data-act="em-more" data-block="${esc(b.key)}">${esc(tr('em.less'))}</button>` : '';
+      : more && !ruleOn('S833') ? `<button type="button" class="dci-textbtn dci-em-more" data-act="em-more" data-block="${esc(b.key)}">${esc(tr('em.less'))}</button>` : '';
     // [Z-DSUP] (3.106.0, S173) below the first block of instruments and voices: the roles only on MusicBrainz
     const mbOnly = insts || ((b.kind === 'instrument' || b.kind === 'vocal') && m.blocks.find((x) => x.kind === 'instrument' || x.kind === 'vocal') === b) ? dsupMbOnlyRows(a, t.cols) : '';
     return `<tbody class="dci-em-block dci-em-k-${b.kind}" data-block="${esc(b.key)}">${head}
@@ -45541,7 +45752,7 @@
         const ls = m.lines.filter((l) => l.ev.has(e.key));
         const k = `${a.key}|e:${e.key}`;
         const max = Math.max(1, S.emShow);
-        const more = S.emMore.has(k);
+        const more = ruleOn('S833') || S.emMore.has(k); // ([F-UNFOLDALL] 3.312.0, S833) all chips of an unfolded entry
         const shown = more || ls.length <= max + 1 ? ls : ls.filter((l, i) => i < max || !!lineAskHtml(l));
         const hidden = ls.length - shown.length;
         const ids = uniq(ls.flatMap((l) => l.ev.get(e.key)).map((r) => r.id)).join(',');
@@ -45551,7 +45762,7 @@
         return `<div class="dci-em-cl${e.skip ? ' dci-em-skip' : ''}${e.ghost ? ' dci-em-clghost' : ''}${stack ? ' dci-em-clstack' : ''}" ${e.skip || e.ghost ? 'data-emskip' : 'data-emev'}="${esc(e.key)}">${evShortHtml(e, a)} <span class="dci-em-sep" aria-hidden="true"></span>
           ${stack ? '<span class="dci-em-cllist">' : ''}${shown.map((l) => emChipHtml(l, e, a)).join('')}${hidden ? ` <button type="button" class="dci-textbtn dci-em-more" data-act="em-more" data-block="e:${esc(e.key)}"
             data-search="${esc(ls.filter((l) => !shown.includes(l)).map((l) => l.rows[0].primaryText || l.rows[0].raw).join(' · '))}">${esc(tr('em.moreChips', { n: hidden }))}</button>`
-          : more ? ` <button type="button" class="dci-textbtn dci-em-more" data-act="em-more" data-block="e:${esc(e.key)}">${esc(tr('em.less'))}</button>` : ''}${stack ? '</span>' : ''}
+          : more && !ruleOn('S833') ? ` <button type="button" class="dci-textbtn dci-em-more" data-act="em-more" data-block="e:${esc(e.key)}">${esc(tr('em.less'))}</button>` : ''}${stack ? '</span>' : ''}
           <span class="dci-status" data-emrows="${ids}"></span></div>`;
       }));
       const out = m.lines.filter((l) => !l.ev.size);
@@ -70616,6 +70827,40 @@
         if (d) d.open = true;
         break;
       }
+      // [F-LEFTOUTLOOK] (3.312.0, S835) a long line shown whole / folded; a piece of a line left out or taken again; to an entry added from a line
+      case 'ign-expand': {
+        S.ignOpen = S.ignOpen || new Set();
+        const k = btn.dataset.ign;
+        if (S.ignOpen.has(k)) S.ignOpen.delete(k);
+        else S.ignOpen.add(k);
+        renderSource();
+        const d = S.overlay.querySelector('.dci-ignored');
+        if (d) d.open = true;
+        const again = S.overlay.querySelector(`.dci-ign-text[data-ign="${CSS.escape(k)}"]`);
+        if (again) again.focus({ preventScroll: true });
+        break;
+      }
+      case 'ign-piece': {
+        S.ignOff = S.ignOff || new Set();
+        const k = `${btn.dataset.ign}|${btn.dataset.artist}`;
+        if (S.ignOff.has(k)) S.ignOff.delete(k);
+        else S.ignOff.add(k);
+        renderSource();
+        const d = S.overlay.querySelector('.dci-ignored');
+        if (d) d.open = true;
+        const again = S.overlay.querySelector(`[data-act=ign-piece][data-ign="${CSS.escape(btn.dataset.ign)}"][data-artist="${CSS.escape(btn.dataset.artist)}"]`);
+        if (again) again.focus({ preventScroll: true });
+        break;
+      }
+      case 'ign-jump': {
+        const sec = S.overlay.querySelector(`section.dci-group[data-group="${CSS.escape(btn.dataset.artist)}"]`);
+        if (sec) {
+          sec.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          sec.classList.add('dci-flash');
+          setTimeout(() => sec.classList.remove('dci-flash'), 1600);
+        }
+        break;
+      }
       case 'ign-order': {
         S.ignOrder = btn.dataset.order === 'page' ? 'page' : 'why';
         writeJson('localStorage', IGN_ORDER_KEY, S.ignOrder);
@@ -77683,6 +77928,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-MILESTONES] (3.158.0) a milestone is a new ability you notice without the docs – a source, a view, a workflow, a
     // file, a changed default –, one line each (at most 120 characters); not a rule of the text recognition, a fix or a test.
     // 3.0.0 and 3.12.0 (rebuilt inside, nothing changed for the user) are none any more.
+    { v: '3.312.0', label: 'Credits Importer 3.312.0' }, // [F-LEFTOUTLOOK] the lines left out: once each, marks, pieces to add
     { v: '3.297.0', label: 'Credits Importer 3.297.0' }, // [Z-ENTRYHEADLOOK2] the questions short, with "Why?", the answers as buttons
     { v: '3.292.0', label: 'Credits Importer 3.292.0' }, // [Z-ENTRYHEADLOOK] the questions of an entry as one numbered list
     { v: '3.264.0', label: 'Credits Importer 3.264.0 · Companion 1.27.0' }, // [Z-DGAUTH] Discogs with the user's own access
@@ -80726,6 +80972,29 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       /* [S084] (3.58.0) a detail put before its instrument: a click gives Discogs's short form */
       input.dci-from-dg.dci-rc-dbr { background: #e8f1ff; border-color: #5b8bd6; cursor: pointer; }
       .dci-flash { outline: 3px solid #eb743b !important; outline-offset: 2px; transition: outline-color 0.3s; }
+      /* [F-LEFTOUTLOOK] (3.312.0, S835) the lines left out: marks of their origin in fixed columns, the text in one line, the buttons in a column */
+      #dci-overlay .dci-ign-look ol { padding-left: 0; list-style: none; }
+      #dci-overlay .dci-ign-look .dci-ign-group > details > ol { padding-left: calc(var(--u, 1px) * 4); }
+      #dci-overlay .dci-ign-line { display: grid; grid-template-columns: auto minmax(0, 1fr) calc(var(--u, 1px) * 210); align-items: start; gap: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 2) 0; }
+      #dci-overlay .dci-ign-line:not(:has(.dci-ign-marks)) { grid-template-columns: minmax(0, 1fr) calc(var(--u, 1px) * 210); }
+      #dci-overlay .dci-ign-marks { display: grid; grid-template-columns: repeat(var(--dci-ign-cols, 3), calc(var(--u, 1px) * 46)); gap: calc(var(--u, 1px) * 2); }
+      #dci-overlay .dci-ign-mark { display: inline-block; min-height: calc(var(--u, 1px) * 16); border-radius: 3px; text-align: center; font-size: calc(var(--u, 1px) * 10.5); line-height: calc(var(--u, 1px) * 16); }
+      #dci-overlay .dci-ign-mark::before { content: attr(data-mark); }
+      #dci-overlay .dci-ign-mark:not(.dci-ign-mark-off) { background: #ecebf6; color: #2f2a5c; }
+      #dci-overlay .dci-ign-legend .dci-ign-mark { padding: 0 calc(var(--u, 1px) * 5); }
+      #dci-overlay .dci-ign-body { min-width: 0; }
+      #dci-overlay .dci-ign-text { display: inline-block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; cursor: pointer; }
+      #dci-overlay .dci-ign-open .dci-ign-text { white-space: normal; overflow-wrap: anywhere; }
+      #dci-overlay .dci-ign-act { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--u, 1px) * 4); min-width: 0; }
+      #dci-overlay .dci-ign-act .dci-ign-add { width: 100%; }
+      #dci-overlay .dci-ign-jump { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      #dci-overlay .dci-ign-preview { display: none; flex-basis: 100%; }
+      #dci-overlay .dci-ign-line:hover .dci-ign-preview, #dci-overlay .dci-ign-line:focus-within .dci-ign-preview { display: block; }
+      #dci-overlay .dci-ign-piece { font: inherit; color: inherit; padding: 0 1px; border: 0; border-bottom: 1px dashed #b38300; background: #fff3c4; border-radius: 2px; cursor: pointer; }
+      #dci-overlay .dci-ign-piece[aria-pressed="false"] { background: none; border-bottom-color: transparent; color: var(--muted, #6d6a7c); text-decoration: line-through; }
+      #dci-overlay .dci-ign-chips { display: flex; flex-wrap: wrap; gap: calc(var(--u, 1px) * 4); }
+      #dci-overlay .dci-ign-chip { padding: 0 calc(var(--u, 1px) * 6); border: 1px solid #c8c5d6; border-radius: 999px; font-size: calc(var(--u, 1px) * 11.5); }
+      #dci-overlay .dci-ign-reviews { margin: calc(var(--u, 1px) * 2) 0 calc(var(--u, 1px) * 4); }
       .dci-matrix tr.dci-mx-hover > th, .dci-matrix tr.dci-mx-hover > td { background-color: #fff3c4 !important; }
       .dci-dgstatus-toggle { margin-left: calc(var(--u, 1px) * 6); background: #fff; color: #262430; border: 1px solid #c8c5d6; border-radius: 3px; cursor: pointer; font: inherit; }
       .dci-dgstatus-toggle[aria-pressed="true"] { background: #4b4585; color: #fff; border-color: #3b3570; }

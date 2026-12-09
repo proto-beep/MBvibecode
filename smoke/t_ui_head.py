@@ -2008,7 +2008,11 @@ def case_search3137():
         H.ENTRIES_VIEW = 'matrix'
         ctx = H.new_context(b)
         ctx.add_init_script("if (/musicbrainz/.test(location.hostname)) { localStorage.setItem('dci-view', JSON.stringify('compact')); localStorage.setItem('dci-em-show', '1'); }")
-        pg, errs = H.open_mb_edit(ctx, companion=False)
+        H.RULES_OFF = ['S833']  # ([3.312.0] F-UNFOLDALL: an unfolded entry shows all its lines – "▸ n more" only with S833 off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
@@ -2649,6 +2653,57 @@ def case_barico3273():
             else:
                 results.append(r[0] == [] and r[1].startswith('↻') and f == [] and not errs)
             ctx.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_unfoldall3312():
+    """Credits Importer 3.312.0 (collected item F-UNFOLDALL; rule S833): an entry unfolded shows all its lines – "Multi Man – Electric Guitar, Acoustic
+    Guitar, Drums, Piano" with one line shown (the setting "lines of an entry": 1): every chip there, no "+ n more" to unfold once more (until
+    3.311.0 three hidden behind it); S833 off: as before."""
+    CRED = [('Multi Man', 'Electric Guitar, Acoustic Guitar, Drums, Piano', 3071, ''), ('Zoë Quist', 'Bass', 3072, '')]
+    for n, _r, i, _t in CRED:
+        H.ARTISTS[i] = (H.uid('dddddddd', i - 2990), n)
+    orig = H.discogs_release
+    view0 = H.ENTRIES_VIEW
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': n, 'anv': '', 'role': r, 'tracks': t, 'id': i, 'join': ''} for n, r, i, t in CRED]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Multi Man')"
+    results = []
+
+    def run(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        ctx.add_init_script("if (/musicbrainz/.test(location.hostname)) { localStorage.setItem('dci-view', JSON.stringify('compact')); localStorage.setItem('dci-em-show', '1'); }")
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = pg.evaluate(f"(() => {{ const g = {SEC}; return g ? [[...g.querySelectorAll('.dci-em-chipname')].map(x => x.textContent.trim()), g.querySelectorAll('.dci-em-more').length] : null; }})()")
+        b.close()
+        return out, errs
+    try:
+        H.ENTRIES_VIEW = 'matrix'
+        with sync_playwright() as p:
+            a, errs = run(p)
+            z, _ = run(p, off=['S833'])
+        print('  an:', a, errs, '| aus:', z)
+        results = [bool(a) and len(a[0]) >= 4 and a[1] == 0 and not errs, bool(z) and z[1] >= 1 and len(z[0]) < len(a[0])]
+    finally:
+        H.discogs_release = orig
+        H.ENTRIES_VIEW = view0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

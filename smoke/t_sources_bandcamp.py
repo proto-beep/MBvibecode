@@ -4817,4 +4817,98 @@ def case_titlecitystudio3311():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_leftout3312():
+    """Credits Importer 3.312.0 (collected items F-LEFTOUTLOOK, F-REVIEWLINKS; rules S834, S835; decided 2026-12-08 – the draft on the design canvas):
+    the lines left out of "Sunrise" (Bandcamp, two editions), grouped by reason (the default).
+    A) Each line once – the page's and the editions' alike (until 3.311.0 once a text: the same line three times) – with marks of where it is
+       from in fixed columns (Page · 2×LP · CD, a legend above); the headings as chips in one line ("Side 1 – 4").
+    B) A line whose credits can be added: the name marked in it ("Moki Cherry"), "＋ Add 1 relationship"; the name clicked – left out (struck
+       through), the button "＋ Add 0 …" disabled; clicked again – taken. Added: "✓ added" and "↓ Moki Cherry", which goes to her entry.
+    C) A long line in one line ("…"); a click shows it whole ("less" beside it), another folds it.
+    D) Reviews (S834; a text with "REVIEWS:" / "* Autopoietican" / its address …): left out as "review (link): Autopoietican – https://…" (no line
+       not recognized, no "web"); in their group "＋ Add 3 review links to the release group ↗" – the release group's edit page with the three
+       addresses as "review" (94) and the edit note.
+    E) S835 off: the list as until 3.311.0."""
+    import json as _json
+    import urllib.parse as _up
+    sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sunrise3304.json'), encoding='utf-8'))
+    look0, order0 = H.LEFTOUT_LOOK, H.IGN_ORDER
+    LINES = "[...document.querySelectorAll('.dci-ign-line')].map(li => [[...li.querySelectorAll('.dci-ign-marks .dci-ign-mark')].map(m => m.dataset.mark || ''), li.querySelector('.dci-ign-text').textContent])"
+
+    def act(pg):
+        H.settle(pg, 600)
+        pg.evaluate("document.querySelector('.dci-ignored').open = true")
+        out = {'title': pg.evaluate("document.querySelector('.dci-ignored > summary').textContent"), 'legend': pg.evaluate("(document.querySelector('[data-el=ign-legend]') || {}).textContent || ''"),
+               'lines': pg.evaluate(LINES), 'chips': pg.evaluate("[...document.querySelectorAll('.dci-ign-chip')].map(c => c.textContent)")}
+        moki = "[...document.querySelectorAll('.dci-ign-line')].find(li => /^Artwork featuring Moki/.test(li.querySelector('.dci-ign-text').textContent))"
+        state = f"(() => {{ const li = {moki}; return li ? [[...li.querySelectorAll('.dci-ign-piece')].map(b => [b.textContent, b.getAttribute('aria-pressed')]), (li.querySelector('.dci-ign-add') || {{}}).textContent || '', !!(li.querySelector('.dci-ign-add') || {{}}).disabled, (li.querySelector('.dci-ign-act') || {{}}).textContent.trim()] : null; }})()"
+        out['b0'] = pg.evaluate(state)
+        pg.evaluate(f"{moki}.querySelector('.dci-ign-piece').click()")
+        H.settle(pg, 300)
+        pg.evaluate("document.querySelector('.dci-ignored').open = true")
+        out['b1'] = pg.evaluate(state)
+        pg.evaluate(f"{moki}.querySelector('.dci-ign-piece').click()")
+        H.settle(pg, 300)
+        pg.evaluate("document.querySelector('.dci-ignored').open = true")
+        out['b2'] = pg.evaluate(state)
+        pg.evaluate(f"{moki}.querySelector('.dci-ign-add').click()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        pg.evaluate("document.querySelector('.dci-ignored').open = true")
+        out['b3'] = pg.evaluate(state)
+        pg.evaluate(f"{moki}.querySelector('[data-act=ign-jump]').click()")
+        H.settle(pg, 200)
+        out['jump'] = pg.evaluate("[...document.querySelectorAll('section.dci-group.dci-flash')].map(g => g.querySelector('.dci-gname strong').textContent.trim())")
+        long = "[...document.querySelectorAll('.dci-ign-line')].find(li => /^Long circulating/.test(li.querySelector('.dci-ign-text').textContent))"
+        out['c0'] = pg.evaluate(f"(() => {{ const t = {long}.querySelector('.dci-ign-text'); return [getComputedStyle(t).whiteSpace, t.scrollWidth > t.clientWidth]; }})()")
+        pg.evaluate(f"{long}.querySelector('.dci-ign-text').click()")
+        H.settle(pg, 300)
+        out['c1'] = pg.evaluate(f"(() => {{ const li = {long}; return [li.classList.contains('dci-ign-open'), getComputedStyle(li.querySelector('.dci-ign-text')).whiteSpace, [...li.querySelectorAll('button[data-act=ign-expand]')].map(b => b.textContent)]; }})()")
+        return out
+    results = []
+    try:
+        H.LEFTOUT_LOOK, H.IGN_ORDER = None, 'why'
+        with sync_playwright() as p:
+            a = bc3222(p, sun['url'], '', sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Don Cherry', page='WEWANTSOUNDS', act=act)
+            x = a['act']
+            print('A)', x['title'], '|', x['legend'], '|', x['chips'], '\n  ', x['lines'][:6], len(x['lines']))
+            texts = [t for _, t in x['lines']]
+            leg = 'Legendary Don Cherry performance officially released for the 1st time'
+            results.append(texts.count(leg) == 1 and [m for m, t in x['lines'] if t == leg] == [['Page', '2×LP', 'CD']] and x['chips'].count('Personnel') == 1 and 'Side 1 – 4' in x['chips']
+                           and 'Compact Disc (CD)' in x['legend'] and int(x['title'].split()[0]) < 50)
+            print('B)', x['b0'], '\n  ', x['b1'], '\n  ', x['b2'], '\n  ', x['b3'], x['jump'])
+            results.append(x['b0'][0] == [['Moki Cherry', 'true']] and x['b0'][1] == '＋ Add 1 relationship' and x['b1'][0] == [['Moki Cherry', 'false']] and x['b1'][2]
+                           and x['b2'][0] == [['Moki Cherry', 'true']] and not x['b2'][2] and x['b3'][3].startswith('✓ added') and '↓ Moki Cherry' in x['b3'][3] and x['jump'] == ['Moki Cherry'])
+            print('C)', x['c0'], x['c1'])
+            results.append(x['c0'] == ['nowrap', True] and x['c1'] == [True, 'normal', ['less']] and not a['errs'])
+            REV = """Kawabata Makoto: guitar
+
+REVIEWS:
+* Autopoietican
+https://autopoietican.example.org/2020/amt-review
+* Rockblog.bluesspot
+https://rockblog.example.net/amt
+* Cave12
+http://cave12.example.org/en/amt"""
+
+            def act2(pg):
+                H.settle(pg, 400)
+                return pg.evaluate("[...document.querySelectorAll('[data-el=ign-reviews] a')].map(a => [a.textContent, a.getAttribute('href')])")
+            d = bc3222(p, 'https://amt-test.bandcamp.com/album/reviews', REV, act=act2)
+            print('D)', d['unrec'], d['ign'], d['act'])
+            href = d['act'][0][1] if d['act'] else ''
+            q = _up.parse_qs(_up.urlparse(href).query)
+            results.append(not d['unrec'] and ['Autopoietican – https://autopoietican.example.org/2020/amt-review', 'reviewLink'] in d['ign'] and not any(w == 'web' for _, w in d['ign'])
+                           and d['act'][0][0] == '＋ Add 3 review links to the release group ↗' and href.startswith(f'/release-group/{H.RG}/edit?')
+                           and q.get('edit-release-group.url.2.text') == ['http://cave12.example.org/en/amt'] and q.get('edit-release-group.url.0.link_type_id') == ['94']
+                           and 'Credits Importer' in (q.get('edit-release-group.edit_note') or [''])[0])
+            H.LEFTOUT_LOOK = False
+            e = bc3222(p, sun['url'], '', sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Don Cherry', page='WEWANTSOUNDS',
+                       act=lambda pg: pg.evaluate("document.querySelectorAll('.dci-ign-line').length"))
+            print('E)', e['act'])
+            results.append(e['act'] == 0)
+    finally:
+        H.LEFTOUT_LOOK, H.IGN_ORDER = look0, order0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
