@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.314.0
+// @version      3.315.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.314.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.314.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.315.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.315.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.314.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.315.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3593,6 +3593,7 @@
       "ms.3.292.0": "The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose",
       "ms.3.297.0": "Short questions with “Why?”, answers as buttons, “for all … of this import”; what is answered folds into one green line",
       "ms.3.312.0": "Lines left out: each once with marks of its origin, what “＋ Add” takes marked – pieces to leave out; review links",
+      "ms.3.315.0": "Date matrix: a column once it has a date, “＋ Column” for the rest; new columns (remix, arrangement, video …)",
       "ms.3.230.0": "The times of an import in the log: which steps took how long, per source",
       "ms.3.227.0": "The companion in the dashboard’s language, Bandcamp’s artwork in high resolution",
       "ms.3.226.0": "“✨ Answer all”: a tie decided by the recordings in MusicBrainz, each work to open with ↗",
@@ -5574,6 +5575,31 @@
       "dmw.single.years": "{n} single years",
       "dmw.single.dates": "{n} single dates",
       "dmw.none": "None – release level only",
+      "dmc.add": "＋ Column",
+      "dmc.addTitle": "Add a column to the date matrix: its kind from a list (those with rows of this release first)",
+      "dmc.menu": "Which column?",
+      "dmc.for": "For {date}:",
+      "dmc.withRows": "With rows of this release",
+      "dmc.others": "Others",
+      "dmc.all": "All kinds",
+      "dmc.none": "Every column is shown.",
+      "dmc.placeOther": "＋ another column",
+      "dmc.dropHere": "Drop a date here for another column",
+      "dmc.close": "Close the column {col} (it has no dates)",
+      "dmc.sessionTitle": "Recording session: performers, instruments, voices, orchestra, conductor, recording engineer, the place recorded at or in, field recordings, engineering, programming, sound design, the cameras of a live recording",
+      "dmc.relSession": "Release level – the recording session: {list}",
+      "dmc.relSessions": "Release level – the {n} recording sessions: {list}",
+      "dmc.relDates": "Release level – the exact dates: {list}",
+      "dmc.relQ": "Where does this date go?",
+      "dmc.relRec": "On the recordings",
+      "dmc.relWorks": "On the works",
+      "dmc.relOnly": "Release level only",
+      "dmc.split": "split into {n} days",
+      "qq.tick.S826b": "also for the other columns",
+      "quick.sub.S826bTitle": "Where the recordings or works get only what the dates have in common (“2025 & 2026”: nothing): the rows of the other columns – mix, editing, remix, production, composition, arrangement, translation, video – on the release level too, a row a date.",
+      "rules.bySettingTitle": "Set by a setting, not here: “Dates listed with “and” or commas are …” in the quick switches (a number)",
+      "log.dmColOpened": "Date matrix: column {col} opened",
+      "ignored.townTitle": "{town} only helps to find {place} – no relationship of its own",
       "dmw.noDate": "no date",
       "dmw.nothing": "nothing more",
       "dmw.does": "Recordings: {rec} · Release level: {rel}",
@@ -6470,6 +6496,11 @@
   /** [Z-MSYN] (3.97.0) Rules that cannot be switched on (S155: MusicBrainz does not allow it yet) – off, their switch greyed. */
   const LOCKED_RULES = new Set(['S155']);
   /**
+   * [F-DATECOLS] (3.315.0, S846) Rules a setting decides, not their tick in "Mapping rules": D045 (dates listed with "and" or commas) is the number
+   * of the question in the quick switches – no state "off" any more (decided 2026-12-09; the rule stays for the tests of before).
+   */
+  const bySetting = (id) => id === 'D045' && ruleOn('S846');
+  /**
    * [Z-REVIEW-FABLE] (3.159.0, run 2) Rules that describe what the dashboard always does: nothing in the code asks their switch, so the
    * list of the mapping rules shows it ticked and greyed ("always on") instead of a switch that changes nothing. The case review3159 of
    * t_static.py checks that every other S rule is asked somewhere (ruleOn, a rule's `special`).
@@ -7249,6 +7280,12 @@
     { id: 'S838', where: 'levelCol (OTHER_COLS), placeSeparateDays', note: 'Dates (3.313.0; collected item F-QS-OTHERTRAP, variant a, decided 2026-12-09; S825, S826, D035): Mix, Production and Composition follow "the exact dates – the release level" only with their tick ("also for mix, production, composition", S826). Without it (the default) their date of the whole stays on the recordings and works as written – "composed and produced between February 2025 and April 2026": 2025-02 – 2026-04 on every recording and work; dates listed as one period ("2025 & 2026": 2025 – 2026, a row a date, never a row twice). 3.310.0 – 3.312.0 such a date went nowhere without the tick: nothing in common for the recordings, and no row of the release took it. A period at a producer or composer says when the work was done; only for a performance a period on every track says too much. Off: as 3.312.0' },
     { id: 'S839', where: 'dmWholeHtml (dm-lost)', note: 'Date matrix (3.313.0; collected item F-QS-OTHERTRAP, answer Z1 of 2026-12-09; S837, S779, S780, S826): a date of the release level that no relationship takes – no row of its column on the release, none of the ticks that put rows there – is said at its cell: "No relationship on the release level takes this date – it stays in the pool." The recordings do not get it instead' },
     { id: 'S841', where: 'finestDates, dateWithin, dmNestedIn, applyMatrixColumn, matrixCellHtml (dm-nested)', note: 'Date matrix (3.314.0; collected item F-DATENEST, decided 2026-12-09; S015, D013): dates of the same tracks of a column of which one lies within another – 2023 beside 2023-12 beside 2023-12-10 – give one relationship with the most precise; the cell of the date that gives way says so ("Lies within 2023-12 – not used"). Different dates beside each other – two days, two sessions – stay one relationship each. Until 3.313.0 each date its own relationship: "double bass" twice, with 2023 and with 2023-12 (a year of Wikipedia beside the month of the notes). Off: as until 3.313.0' },
+    { id: 'S842', where: 'matrixHtml (dmColShown, dmAddColHtml; dm-addcol-menu, dm-addcol, dm-closecol), onDropOn (data-dmdrop "+")', note: 'Date matrix (3.315.0; collected item F-DATECOLS, variant B, decided 2026-12-10): a column only once it has a date – the recording session always; at the end "＋ Column": a list of every kind not shown, those with rows of this release first (with their number), then the others; a date dropped on it (or "＋ another column" while a date is picked) opens the list and goes into the kind chosen; a column opened so is for this release only (`open` of the matrix) and closes with × while it is empty; the columns in the order of the work (DATE_COL_ORDER). Off: all columns as until 3.314.0 (Composition and Production only with dates)' },
+    { id: 'S843', where: 'DATE_GROUPS (editing, remix, arrangement, translation, liner, video; performance: label, SESSION_TYPES), dateGroups, groupPrefix, liveRow, videoRow, otherCols, POOL_SYMBOLS', note: 'Date matrix (3.315.0; collected items F-DATEARRANGE, F-DATEREMIX, F-DATEENGINEER, F-DATETRANSLATE, F-DATEFILM, F-DATEPROGRAM, F-DATELINER, decided 2026-12-10): columns of their own for Editing (editor, edited at / in), Remix (remixer, remixed at / in), Arrangement (arranger, instrument / vocal arranger, orchestrator), Translation (translator, liner notes translated), Liner notes (release level) and Video (video director, cinematographer, animation, choreographer, its crew, video shot at / in – not of a live recording); "Performance" is "Recording session" (the pool\'s dates named "Performance n" stay its own) and takes the engineers, programming, sound design and the place of a video of a live recording too; the tick "also for mix, production, composition" (S826) is "also for the other columns" – editing, remix, arrangement, translation, video too (an arranger of listed years like a composer). Off: the columns and names as until 3.314.0' },
+    { id: 'S844', where: 'dmCellsHtml, dmRelBlockHtml, splitDaysHtml, matrixCellHtml (inBlock), dm-period', note: 'Date matrix (3.315.0; collected item F-DATECOLS, variant A of the order of the cells, decided 2026-12-10): the cells of the release level that belong to a question of a date of the whole (S837) stand right below it, indented, under "↳ Release level – the 3 recording sessions: …" (other columns: "the exact dates"); a period among them says "split into n days" in words (until 3.314.0 behind ▾), its days stay on the release level. Off: the cells in the order they were made' },
+    { id: 'S845', where: 'matrixCellHtml (dmRelPickHtml; dm-relpick)', note: 'Date matrix (3.315.0; decided 2026-12-10, deviation 1 of 3.313.0): a date that is no date of the whole asks where it goes – "On the recordings" (in Composition and Translation "On the works") or "Release level only" – two answers as the question of S837, the one in force marked (until 3.314.0 the tick "Release level"). Off: the tick' },
+    { id: 'S846', where: 'bySetting, rulesTables', note: 'Rules (3.315.0; decided 2026-12-09, deviation 5 of 3.313.0): D045 is set by the question of the quick switches "Dates listed with “and” or commas are …" (a number) – its tick in "Mapping rules" can no longer switch it off (disabled, with the reason); the rule stays for the tests of before. Off: the tick switches it as in 3.313.0 and 3.314.0' },
+    { id: 'S847', where: 'leftOutHtml (lineHtml: ign-town)', note: 'Texts (3.315.0; collected item F-LEFTOUTLOOK (1), decided 2026-12-08, deviation 6 of 3.312.0; S835, S483, S761): in the list of the lines left out the town after a studio ("Colorsound Studio, Paris") is dotted, its tooltip "Paris only helps to find Colorsound Studio – no relationship of its own" (until 3.314.0 not marked). Off: not marked' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
@@ -9340,10 +9377,19 @@
     // [Z-CAMD] (3.85.0, S129) the cameras of live recordings too (misc "cameras", R110): filmed at the performance
     // [Z-FIELDRECDATE] (3.210.0, D039) the field recordings too ("Alio Die: … field recordings" under "composed and recorded by … in
     // Spring 2023"): made in the same time as the recording
-    { key: 'performance', label: 'Performance', types: ['performer', 'instrument', 'vocal', 'performing orchestra', 'conductor', 'chorus master', 'concertmaster', 'recording', 'recorded at', 'recorded in',
-      'misc', 'miscellaneous support', 'field recordist'], onlyNote: 'misc only for camera work on live recordings (S129); field recordist with D039',
-      only: (n, row) => (n === 'field recordist' ? ruleOn('D039') : !['misc', 'miscellaneous support'].includes(n) || cameraLive(row)) },
+    // [F-DATECOLS] (3.315.0, S843) "Recording session" (until 3.314.0 "Performance"; the pool's dates of then keep their names, `legacy`), and
+    // the work of the session too: engineers ("engineered"), programming, sound design, the place of a video of a live recording
+    { key: 'performance', get label() { return ruleOn('S843') ? 'Recording session' : 'Performance'; }, legacy: ['Performance', 'Recording session'],
+      types: ['performer', 'instrument', 'vocal', 'performing orchestra', 'conductor', 'chorus master', 'concertmaster', 'recording', 'recorded at', 'recorded in',
+        'misc', 'miscellaneous support', 'field recordist', 'engineer', 'audio', 'sound', 'balance', 'programming', 'sound effects', 'video shot at', 'video shot in'],
+      onlyNote: 'misc only for camera work on live recordings (S129); field recordist with D039; engineer, audio, sound, balance, programming, sound effects and "video shot at / in" of live recordings with S843',
+      only: (n, row) => (n === 'field recordist' ? ruleOn('D039') : ['misc', 'miscellaneous support'].includes(n) ? cameraLive(row)
+        : SESSION_TYPES.includes(n) ? ruleOn('S843') && (!/^video shot/.test(n) || liveRow(row)) : true) },
+    // [F-DATECOLS] (3.315.0, S843) the editing of the recordings – an editor of a video is the video's (VIDEO_CREDITS)
+    { key: 'editing', label: 'Editing', types: ['editor', 'edited at', 'edited in', 'miscellaneous support', 'misc'], rule: 'S843',
+      onlyNote: 'misc only with an editing task, not of a video', only: (n, row) => !/^misc/.test(n) || (/\bedit/i.test(String(row.raw || '')) && !videoRow(row)) },
     { key: 'mix', label: 'Mix', types: ['mix', 'mixed at', 'mixed in'] },
+    { key: 'remix', label: 'Remix', types: ['remixer', 'remixed at', 'remixed in'], rule: 'S843' }, // [F-DATECOLS] (3.315.0, S843)
     // [3.15.1] releaseOnly: MusicBrainz has mastering on the release only (on recordings it is deprecated, "mastered at"
     // does not exist there) – every date of the column is for the release level, a track group only says which row
     { key: 'remastering', label: 'Remastering', types: ['mastering', 'mastered at', 'mastered in'], onlyNote: 'mastering with "re", or a role "Remastered …"',
@@ -9361,7 +9407,29 @@
     // dates (optional)
     { key: 'composition', label: 'Composition', types: ['composer', 'writer', 'lyricist', 'librettist', 'composed in'], optional: true },  // (D028)
     { key: 'production', label: 'Production', types: ['producer', 'produced in'], optional: true },
+    // [F-DATECOLS] (3.315.0, S843) arrangements, translations, liner notes and the making of a video: columns of their own (decided 2026-12-10)
+    { key: 'arrangement', label: 'Arrangement', types: ['arranger', 'instrument arranger', 'vocal arranger', 'orchestrator', 'arranged in'], optional: true, rule: 'S843' },
+    { key: 'translation', label: 'Translation', types: ['translator', 'liner notes'], optional: true, rule: 'S843',
+      onlyNote: 'liner notes only as their translation', only: (n, row) => n !== 'liner notes' || TRANSLATED.test(String(row.raw || '')) },
+    { key: 'liner', label: 'Liner notes', types: ['liner notes'], optional: true, rule: 'S843', releaseOnly: true },
+    { key: 'video', label: 'Video', types: ['video director', 'cinematographer', 'animation', 'choreographer', 'video appearance', 'misc', 'miscellaneous support', 'video shot at', 'video shot in'],
+      optional: true, rule: 'S843', onlyNote: 'not of a live recording (that is the recording session\'s); misc only of a video',
+      only: (n, row) => (/^misc/.test(n) ? videoRow(row) && !cameraLive(row) : !/^video shot/.test(n) || !liveRow(row)) },
   ];
+  /** [F-DATECOLS] (3.315.0, S843) The work of a recording session besides playing and recording it. */
+  const SESSION_TYPES = ['engineer', 'audio', 'sound', 'balance', 'programming', 'sound effects', 'video shot at', 'video shot in'];
+  /** [F-DATECOLS] (3.315.0, S843) A translation in a role ("Liner notes translated by", "Übersetzung", "Traducción"). */
+  const TRANSLATED = /transla|[üu]bersetz|tradu[cijz]/i;
+  /** [F-DATECOLS] (3.315.0, S843) The groups of the date matrix in force (the new columns with S843). */
+  const dateGroups = () => DATE_GROUPS.filter((g) => !g.rule || ruleOn(g.rule));
+  /**
+   * [F-DATECOLS] (3.315.0, S842) The columns in the order of the work (decided 2026-12-10): the session, its editing, mix, remix, production,
+   * mastering – the writing (composition, arrangement, translation) – the video – the release's own (artwork, liner notes, ℗ / ©).
+   */
+  const DATE_COL_ORDER = ['performance', 'editing', 'mix', 'remix', 'production', 'mastering', 'remastering', 'composition', 'arrangement', 'translation', 'video', 'artwork', 'liner', 'copyright'];
+  const dateCols = () => (ruleOn('S842') ? dateGroups().sort((a, b) => DATE_COL_ORDER.indexOf(a.key) - DATE_COL_ORDER.indexOf(b.key)) : dateGroups());
+  /** [F-DATECOLS] (3.315.0, S843) The names a group's dates of the pool begin with: its label – and the labels it had ("Performance 2"). */
+  const groupPrefix = (g, name) => [g.label, ...(g.legacy || [])].find((l) => name === l || String(name || '').startsWith(`${l} `)) || '';
   /**
    * [Z-CPI] (3.73.0, D025) The kinds of the artwork: the words of a date's line (`art` of the find and of its matrix cell) and the
    * rows they reach. '' (only "cover art", "artwork"): illustration and design, not photographs (as until 3.72.0).
@@ -9389,7 +9457,7 @@
     return ART_KINDS[kind].types.includes(n);
   }
   // test(name of the MB relationship type, row): the first group that takes it wins (Remastering before Mastering)
-  DATE_GROUPS.forEach((g) => { g.test = (n, row) => g.types.includes(n) && (!g.only || g.only(n, row)); });
+  DATE_GROUPS.forEach((g) => { g.test = (n, row) => (!g.rule || ruleOn(g.rule)) && g.types.includes(n) && (!g.only || g.only(n, row)); });
 
   // [3.28.6] (S021) Notes that say live: "recorded live", "live recording", [3.28.6] "in live concert", "live in concert",
   // "recorded in concert", "at a live performance"
@@ -10285,6 +10353,7 @@
     { id: 'D046', where: 'DATE_MATCHERS', note: 'Dates (3.310.0; collected item F-YEARPAIR, decided 2026-12-08; D045, D010): years listed with "&", "and", "und", "y", "et", "e", "och", "en" or commas – "Composed, recorded, mixed and produced in 2025 & 2026" – are one find: two years (single, as written; with D045 a period above its number), the period 2025 – 2026 in the pool too and a chip of both years. Until 3.309.0 two finds of their own – each placed on every row (every row twice). The same year twice ("Tour of 2026 and 2026"): that year' },
     { id: 'D047', where: 'DATE_MATCHERS', note: 'Dates (3.310.0; collected item F-YEARPAIR): "2025-2026" without spaces after a word of a date ("recorded 2025-2026", "in 2019-2020", "during 2025-2026") – a period (until 3.309.0 not found); without such a word (a catalogue number, "ISBN 2025-2026") nothing' },
     { id: 'D049', where: 'autoPlaceFoundDates (coarser, wikiAt)', note: 'Dates (3.314.0; collected item F-WIKIYEAR, decided 2026-12-09; D038, S494, S620): a date of Wikipedia (its infobox, read beside the import) that only says a date of the source less precisely – "recorded = 2023" beside "Recorded & Mixed December 10, 11 & 15, 2023" of the Discogs notes, a column of theirs in common, no tracks – stays in the pool and is not placed in the date matrix; the log says so. A date of Wikipedia that differs (another year) is placed as before. Until 3.313.0 placed: every row of the performance twice, with 2023 and with 2023-12. Off: placed as before' },
+    { id: 'D050', where: 'findDates (DATE_HINTS: the third field)', note: 'Dates (3.315.0; collected item F-DATECOLS, decided 2026-12-10; D015, D020): words of the new columns of the matrix (S843) – "edited", "geschnitten", "montaje" (Editing; not "editado" / "édité", which say published), "remixed", "remixt", "remezclado" (Remix), "arranged", "orchestrated", "arrangiert", "arreglado" (Arrangement; not "by arrangement with"), "translated", "übersetzt", "traducido", "traduit" (Translation), "liner notes", "notes written", "Begleittext" (Liner notes), "filmed", "shot in", "directed" beside "video" / "film", "gedreht", "filmado" (Video; not "photos shot") – and of the recording session: "engineered", "programmed", "sequenced", "sound design", "filmed live". Off: these words name no group (the date only in the pool)' },
     { id: 'D048', where: 'DATE_MATCHERS (BTW, btwSpan)', note: 'Dates (3.313.0; collected items F-BETWEENMONTHS, F-BETWEENDAYS, F-BETWEENFULLDAYS, decided 2026-12-09; D007, D013, D045): "between … and …" ("&", "zwischen dem … und …", "entre le … et …", "entre … y …") is a period from the first to the last, whatever the switch of listed dates says – "between February and April 2026" (3.310.0 – 3.312.0 two single months), "between 27 and 29 November 2016", "between November 27 and 29, 2016" (until 3.312.0 two single days), "between June 16 and June 19, 2018" (until 3.312.0 the second day alone). With a year on both sides as before (D007)' },
     { id: 'D034', note: 'Relative dates (3.132.0; collected item Z-RELDATE; a quick switch): "last September", "earlier this year", "the following spring", "that summer", "two years ago", "letzten September", "im Frühjahr darauf", "vor zwei Jahren", "el pasado septiembre", "hace dos años", "en septembre dernier", "il y a deux ans" – reckoned from a date of the text itself: a dateline ("Berlin, June 2019") or a date of the same paragraph, never the date of the release (a text of a reissue belongs to the original); two possible dates or none: nothing. A season is a period (spring March–May, summer June–August, autumn September–November, winter December–February); "earlier this year" the year only' },
     { id: 'D025', note: 'The kinds of the artwork (3.73.0): a date of the column Artwork goes to the kind its words name – "Cover Painting: “View at Nice” (1992)" to the illustration only (not to design), "Cover Photo: “…” (1985)" to the photography, "Cover design … 1992" to design; "cover art", "artwork": illustration and design. Each date of the column says its kind (to change). The date of a concert is no date the photographs get by themselves: it goes into the pool named for them ("Photography By") and is suggested at their row' },
@@ -10847,8 +10916,9 @@
         let at = -1;
         let hintWord = '';
         const words = [];
-        for (const [key, re] of DATE_HINTS) {
+        for (const [key, re, rule] of DATE_HINTS) {
           if ((key === 'composition' || key === 'production') && !ruleOn('D028')) continue; // [Z-BTW] (3.84.0)
+          if (rule && !ruleOn(rule)) continue; // ([F-DATECOLS] 3.315.0, D050) the words of the new columns
           // [F-YEAREND] (3.285.0, D044) "written" names the composition too ("All music written, performed and recorded by X 2026") – not
           // what is written about the music (notes, a text, an essay)
           const g = new RegExp(key === 'composition' && ruleOn('D044') ? `${re.source}|(?<!\\bnotes |\\btexts? |\\bessays? |\\bwords |\\bbiography )\\bwritten\\b(?!\\s+(?:about|on the occasion))` : re.source, 'gi');
@@ -29010,7 +29080,7 @@
     const cell = (c) => `<td>${esc(String(c))}</td>`;
     const onCell = (id) => (FIXED_RULES.has(id)
       ? `<td><input type="checkbox" data-rule-fixed="${esc(id)}" checked disabled title="${esc(tr('rules.fixedTitle'))}" aria-label="${esc(tr('rules.fixedAria', { id }))}"></td>`
-      : `<td><input type="checkbox" data-rule-on="${esc(id)}" ${ruleOn(id) ? 'checked' : ''}${LOCKED_RULES.has(id) ? ' disabled' : ''} aria-label="${esc(tr('rules.onAria', { id }))}"></td>`);
+      : `<td><input type="checkbox" data-rule-on="${esc(id)}" ${ruleOn(id) ? 'checked' : ''}${LOCKED_RULES.has(id) || bySetting(id) ? ` disabled title="${esc(tr('rules.bySettingTitle'))}"` : ''} aria-label="${esc(tr('rules.onAria', { id }))}"></td>`);
     const row = (id, cells) => `<tr data-rid="${esc(id || '')}">${id ? onCell(id) : '<td></td>'}${cells.map(cell).join('')}</tr>`;
     const head = (cells, toggle = true) => `<thead><tr>${toggle ? `<th>${esc(tr('rules.on'))}</th>` : ''}${cells.map((c) => `<th>${esc(c)}</th>`).join('')}</tr></thead>`;
     const roles = roleRules(RULE_PROBE);
@@ -30178,7 +30248,7 @@
     const perm = qsPerm();
     const once = QS_ONCE.has('D022') || QS_ONCE.has('D035');
     const idBtn = (id) => `<button type="button" class="dci-textbtn dci-ruleid dci-qid" data-qs-goto="${esc(id)}" title="${esc(`${id}: ${notes.get(id) || ''}\n${tr('rules.gotoTitle')}`)}">${esc(id)}</button>`;
-    const tick = (t) => `<label class="dci-qperm dci-qsub" title="${esc(`${t}: ${tr(`quick.sub.${t}Title`)}`)}"><input type="checkbox" data-rule-on="${t}"${ruleOn(t) ? ' checked' : ''}${st === 'level' ? '' : ' disabled'}><span>${esc(tr(`qq.tick.${t}`))}</span></label>`;
+    const tick = (t) => `<label class="dci-qperm dci-qsub" title="${esc(`${t}: ${tr(t === 'S826' && ruleOn('S843') ? 'quick.sub.S826bTitle' : `quick.sub.${t}Title`)}`)}"><input type="checkbox" data-rule-on="${t}"${ruleOn(t) ? ' checked' : ''}${st === 'level' ? '' : ' disabled'}><span>${esc(tr(t === 'S826' && ruleOn('S843') ? 'qq.tick.S826b' : `qq.tick.${t}`))}</span></label>`;
     const opt = (v) => `<div class="dci-qq-opt${st === v ? ' dci-qq-on' : ''}"><label class="dci-qq-pick"><input type="radio" name="dci-qq-whole" data-qq-whole="${v}"${st === v ? ' checked' : ''}><span class="dci-qq-text"><strong>${esc(tr(`qq.whole.${v}`))}</strong><span class="dci-sub">${esc(tr(`qq.whole.${v}Ex`))}</span></span></label>${v === 'level' ? `<span class="dci-qticks dci-qq-ticks">${['S826', 'S779', 'S780', 'S319'].map(tick).join('')}</span>` : ''}</div>`;
     return `<div class="dci-qq" data-el="date-questions">
       <fieldset class="dci-qq-q${once ? ' dci-qonce' : ''}" data-qq="whole"><legend>${esc(tr('qq.whole.q'))}</legend><p class="dci-sub">${esc(tr('qq.whole.ex'))}</p>
@@ -42883,6 +42953,25 @@
   /** (S835) The positions of track pages as one mark: "Tr 3", "Tr 1–12". */
   const ignTrLabel = (pos) => { const ps = uniq(pos); return ps.length ? `Tr ${ps.length > 2 ? `${ps[0]}–${ps[ps.length - 1]}` : ps.join(', ')}` : ''; };
   /**
+   * [F-DATECOLS] (3.315.0, S847) The town right after a name in the HTML of a line (the text of the line, its tags left alone – the name may
+   * stand in a button of its own): dotted, with its tooltip. Unchanged when the town does not follow the name there.
+   */
+  function markTown(html, name, town, title) {
+    const parts = html.split(/(<[^>]+>)/);
+    let vis = '';
+    const at = [];
+    parts.forEach((p, i) => { if (i % 2) return; for (let k = 0; k < p.length; k++) at.push([i, k]); vis += p; });
+    const m = vis.match(new RegExp(`${escRe(esc(name))}[^\\p{L}]{0,4}?(${escRe(esc(town))})(?![\\p{L}])`, 'iu'));
+    if (!m) return html;
+    const start = m.index + m[0].length - m[1].length;
+    const [pi, off] = at[start];
+    const [pj, last] = at[start + m[1].length - 1];
+    if (pi !== pj) return html;
+    parts[pi] = `${parts[pi].slice(0, off)}<span class="dci-ign-town" data-el="ign-town" title="${esc(title)}">${parts[pi].slice(off, last + 1)}</span>${parts[pi].slice(last + 1)}`;
+    return parts.join('');
+  }
+
+  /**
    * [F-LEFTOUTLOOK] (3.312.0, S835) The list of the lines left out (decided 2026-12-08, the draft of the design canvas): each line once – of the page and
    * the editions alike (without "- " / "* " before it, the case not counted; until 3.311.0 once a text, S448) – with marks of where it is from in
    * fixed columns (the page, each edition, the track pages: "Tr 3"), a legend above; a long line in one line with "…" (a click or Enter shows it
@@ -42954,6 +43043,14 @@
         const ents = [...S.artists.values()].filter((e) => S.rows.some((r) => r.artistKey === e.key && r.level !== 'skip') && (names.some((n) => nameKey(n) === nameKey(e.mbName || e.name))
           || new RegExp(`(?<![\\p{L}])${escRe(e.name)}(?![\\p{L}])`, 'iu').test(u.text)));
         act = `<span class="dci-sub dci-ign-added" data-el="ign-taken">${esc(tr('ignored.added'))}</span>${ents.slice(0, 4).map((e) => `<button type="button" class="dci-textbtn dci-ign-jump" data-act="ign-jump" data-artist="${esc(e.key)}" title="${esc(e.mbName || e.name)}">↓ ${esc(e.mbName || e.name)}</button>`).join('')}`;
+      }
+      // [F-DATECOLS] (3.315.0, S847; F-LEFTOUTLOOK (1)) the town after a studio ("Colorsound Studio, Paris") is no relationship of its own – it
+      // helps to find the place: dotted, its tooltip says so (whether the line can be taken or not)
+      if (ruleOn('S847')) {
+        for (const e of S.artists.values()) {
+          const town = e.company && String(e.area || '').trim();
+          if (town && new RegExp(escRe(e.name), 'i').test(u.text)) text = markTown(text, e.name, town, tr('ignored.townTitle', { town, place: e.mbName || e.name }));
+        }
       }
       const open = S.ignOpen && S.ignOpen.has(u.key);
       const whyHtml = why && l.why ? ` <span class="dci-sub dci-ign-why">– ${esc(tr(`ignored.why.${l.why}`, l))}</span>` : '';
@@ -47807,7 +47904,7 @@
     // ((3.95.0, review) not the date of the production (D029): no concert
     const ids = uniq(dm().cells.filter((c) => c.col === 'performance' && !c.alt && !c.viaProd).map((c) => c.date));
     const fromPool = ids.length ? ids.map((id) => S.datePool.find((x) => x.id === id)).filter(Boolean)
-      : S.datePool.filter((x) => /^Performance\b/.test(x.name || '') && x.begin && x.begin.day);
+      : S.datePool.filter((x) => /^(?:Performance|Recording session)\b/.test(x.name || '') && x.begin && x.begin.day);
     const days = uniq(fromPool.map((x) => formatDateValue(x)));
     return days.length === 1 ? fromPool[0] : null;
   }
@@ -49034,7 +49131,7 @@
         x.studios && x.studios.length ? `<span class="dci-tg-tag">${esc(studioTagText(x.studios.map((k) => S.artists.get(k)).filter(Boolean)))}</span>` : '',
         placed.length ? `<span class="dci-tg-tag dci-tag-date">${esc(tr('datefind.inMatrix', { list: placed.join(', ') }))}</span>` : '',
       ].join(' ');
-      const groups = DATE_GROUPS.map((g) => `<button type="button" class="${x.hint === g.key ? 'dci-primary' : ''}" data-act="datefind-use" data-src="${src}" data-i="${i}" data-group="${g.key}"${g.name ? ` aria-label="${esc(g.name)}" title="${esc(g.name)}"` : ''}>${esc(g.label)}</button>`).join('');
+      const groups = dateCols().filter((g) => !ruleOn('S842') || g.key === x.hint || !g.rule || dmColShown(g.key)).map((g) => `<button type="button" class="${x.hint === g.key ? 'dci-primary' : ''}" data-act="datefind-use" data-src="${src}" data-i="${i}" data-group="${g.key}"${g.name ? ` aria-label="${esc(g.name)}" title="${esc(g.name)}"` : ''}>${esc(g.label)}</button>`).join('');
       const order = x.alt ? `<span class="dci-warn">${esc(tr(useAlt ? 'datefind.otherUsed' : x.order === 'us' ? 'datefind.orderUs' : 'datefind.orderDay', { country: (S.release && S.release.country) || '–' }))}</span>
         <button type="button" class="dci-textbtn" data-act="datefind-alt" data-key="${key}">${esc(tr('datefind.useOther', { date: formatDateValue(useAlt ? x.value : x.alt) }))}</button>` : '';
       return `<li><code>${esc(shown)}</code> ${extra} <span class="dci-sub" title="${esc(x.rule)}">${esc(tr(src === 'notes' ? 'datefind.fromNotes' : 'datefind.fromText'))}: „…${esc(x.snippet)}…“ (${esc(x.rule)})</span> ${order}
@@ -49161,8 +49258,9 @@
   function poolSorted() {
     const groupOf = (d) => {
       const part = String(d.name || '').split(' · ')[0];
-      const i = DATE_GROUPS.findIndex((g) => part === g.label || part.startsWith(`${g.label} `));
-      return i < 0 ? DATE_GROUPS.length : i;
+      const cols = dateCols();
+      const i = cols.findIndex((g) => !!groupPrefix(g, part));
+      return i < 0 ? cols.length : i;
     };
     // ([Z-DAYSET] 3.243.0) a day set by its first and last day
     const b = (d) => (d.days ? (daySetDays(d)[0] || {}).begin : d.begin);
@@ -49349,7 +49447,9 @@
   // ([F-QS-OTHERTRAP] 3.313.0, S838) Mix, Production and Composition only with their tick (S826) – without it their dates stay on the recordings
   // and works as written (3.310.0 – 3.312.0 a period across years went nowhere: not on the recordings, and no row of the release took it)
   const OTHER_COLS = ['mix', 'production', 'composition'];
-  const levelCol = (key) => (key === 'performance' || (ruleOn('S825') && OTHER_COLS.includes(key) && (!ruleOn('S838') || ruleOn('S826')))) && dateLevelOn();
+  // ([F-DATECOLS] 3.315.0, S843) "also for the other columns": the new ones of the recordings and works too (arranger like composer, answer U of 2026-12-08)
+  const otherCols = () => (ruleOn('S843') ? [...OTHER_COLS, 'editing', 'remix', 'arrangement', 'translation', 'video'] : OTHER_COLS);
+  const levelCol = (key) => (key === 'performance' || (ruleOn('S825') && otherCols().includes(key) && (!ruleOn('S838') || ruleOn('S826')))) && dateLevelOn();
   const isPeriod = (e) => !!(e && e.begin && e.end && formatDate(e.begin) !== formatDate(e.end));
   /** [Z-DATELEVEL] A suggestion of the release level in a column of the date matrix (once per date). */
   function relCell(m, col, dateId, studios = []) {
@@ -49420,7 +49520,7 @@
     }
     // ([F-QS-OTHERTRAP] 3.313.0, S838) Mix, Production and Composition without their tick: listed dates as one period on the rows ("2025 & 2026":
     // 2025 – 2026, a row a date – never a row twice)
-    if (auto && ruleOn('S838') && OTHER_COLS.includes(group.key)) {
+    if (auto && ruleOn('S838') && otherCols().includes(group.key)) {
       m.cells.push({ id: newCellId(), col: group.key, date: range.id, tgs, studios, auto });
       return 1;
     }
@@ -49486,11 +49586,11 @@
   }
 
   function nextGroupNumber(group) {
-    const prefix = `${group.label} `;
-    // "Performance 2" and "Performance 2 (Tracks 1–5)" both count
-    const numbers = S.datePool.map((d) => String(d.name || ''))
-      .filter((n) => n.startsWith(prefix) && /^\d+(?:\s|$)/.test(n.slice(prefix.length)))
-      .map((n) => parseInt(n.slice(prefix.length), 10));
+    // "Performance 2" and "Performance 2 (Tracks 1–5)" both count ([F-DATECOLS] 3.315.0: and those of the labels it had)
+    const numbers = S.datePool.map((d) => String(d.name || '')).flatMap((n) => {
+      const p = groupPrefix(group, n);
+      return p && /^\d+(?:\s|$)/.test(n.slice(p.length + 1)) ? [parseInt(n.slice(p.length + 1), 10)] : [];
+    });
     return Math.max(0, ...numbers) + 1;
   }
 
@@ -50355,7 +50455,8 @@
    * [Z-POOLCOMPACT] (3.239.0, S592) The symbols of the date groups in the chips of the pool (⚙ Appearance → "Symbols: Emojis"); ℗/©
    * is a symbol already (F-SYMBOLBTN), a name of your own ("Session 2") stays.
    */
-  const POOL_SYMBOLS = { performance: '🎙️', mix: '🎚️', mastering: '🎛️', remastering: '🎛️↻', artwork: '🎨', composition: '🎼', production: '🎧' };
+  const POOL_SYMBOLS = { performance: '🎙️', mix: '🎚️', mastering: '🎛️', remastering: '🎛️↻', artwork: '🎨', composition: '🎼', production: '🎧',
+    editing: '✂️', remix: '🔁', arrangement: '🎻', translation: '🌐', liner: '📝', video: '🎬' }; // ([F-DATECOLS] 3.315.0, S843)
 
   /** [Z-POOLCOMPACT] (S592) A date of the artwork that is a photograph's (D025): a cell of it says "photo", or all its rows are photographs. */
   function poolDatePhoto(d) {
@@ -50379,10 +50480,10 @@
     }
     if (!ruleOn('S592') || S.emojiText) return esc(name);
     return name.split(' · ').map((part) => {
-      const g = DATE_GROUPS.find((x) => POOL_SYMBOLS[x.key] && (part === x.label || part.startsWith(`${x.label} `)));
+      const g = DATE_GROUPS.find((x) => POOL_SYMBOLS[x.key] && !!groupPrefix(x, part));
       if (!g) return esc(part);
       const sym = g.key === 'artwork' && poolDatePhoto(d) ? '📷' : POOL_SYMBOLS[g.key];
-      return `<span class="dci-pemo" role="img" aria-label="${esc(g.name || g.label)}">${sym}</span>${esc(part.slice(g.label.length).trim())}`;
+      return `<span class="dci-pemo" role="img" aria-label="${esc(g.name || g.label)}">${sym}</span>${esc(part.slice(groupPrefix(g, part).length).trim())}`;
     }).join(' · ');
   }
 
@@ -51421,24 +51522,29 @@
     const counts = groupRowCounts();
     const pick = S.dmPick;
     // [Z-BTW] (3.84.0, review) the optional columns (Composition, Production) only with dates – or while a date is being placed
-    const shown = DATE_GROUPS.filter((g) => !g.optional || m.cells.some((c) => c.col === g.key) || (pick && pick.kind === 'date'));
+    // ([F-DATECOLS] 3.315.0, S842) every column only with dates (the recording session always) or opened with "＋ Column" for this release
+    const shown = ruleOn('S842') ? dateCols().filter((g) => dmColShown(g.key))
+      : dateGroups().filter((g) => !g.optional || m.cells.some((c) => c.col === g.key) || (pick && pick.kind === 'date'));
     // [Z-MASTERONE] (3.239.0, S595) Mastering and Remastering one column, halved: Mastering above, "↻ Remastering" below
     const split = ruleOn('S595') && shown.some((g) => g.key === 'mastering') && shown.some((g) => g.key === 'remastering');
     const colHtml = (g, half = '') => {
       const cells = m.cells.filter((c) => c.col === g.key);
       const target = pick && pick.kind === 'date' && !cells.some((c) => c.date === pick.id);
+      const close = ruleOn('S842') && !cells.length && (m.open || []).includes(g.key)
+        ? `<button type="button" class="dci-dm-x dci-dm-colx" data-act="dm-closecol" data-col="${g.key}" title="${esc(tr('dmc.close', { col: g.label }))}" aria-label="${esc(tr('dmc.close', { col: g.label }))}">×</button>` : '';
+      const tip = ruleOn('S843') && g.key === 'performance' ? ` title="${esc(tr('dmc.sessionTitle'))}"` : '';
       return `<div class="dci-dm-col${half ? ` dci-dm-half dci-dm-half-${half}` : ''}" data-dmcol="${g.key}">
-        <div class="dci-dm-colhead">${half === 'low' ? '↻ ' : ''}${esc(g.label)} <span class="dci-chip-count">${esc(tr('date.used', { n: counts[g.key] || 0 }))}</span></div>
+        <div class="dci-dm-colhead"${tip}>${half === 'low' ? '↻ ' : ''}${esc(g.label)} <span class="dci-chip-count">${esc(tr('date.used', { n: counts[g.key] || 0 }))}</span>${close}</div>
         <div class="dci-dm-drop" data-dmdrop="${g.key}">
-          ${cells.map(matrixCellHtml).join('')}
+          ${dmCellsHtml(cells)}
           ${target ? `<button type="button" class="dci-dm-target" data-act="dm-drop-here" data-col="${g.key}">${esc(tr('dm.placeHere'))}</button>` : ''}
           ${!cells.length && !target ? `<span class="dci-dm-empty">${esc(tr(half === 'low' ? 'dm.dropRemaster' : 'dm.dropDates'))}</span>` : ''}
         </div></div>`;
     };
-    const ncols = shown.length - (split ? 1 : 0);
+    const ncols = shown.length - (split ? 1 : 0) + (ruleOn('S842') ? 1 : 0);
     const cols = shown.filter((g) => !(split && g.key === 'remastering')).map((g) => (split && g.key === 'mastering'
       ? `<div class="dci-dm-colsplit" data-el="dm-mastering">${colHtml(g, 'up')}${colHtml(DATE_GROUPS.find((x) => x.key === 'remastering'), 'low')}</div>`
-      : colHtml(g))).join('');
+      : colHtml(g))).join('') + (ruleOn('S842') ? dmAddColHtml(shown, counts) : '');
     return `<div class="dci-dm" data-el="dm">
       ${ruleOn('S583') && ruleOn('S597') ? `<p class="dci-sub dci-dm-help dci-dm-help1">${esc(tr('dm.hintShort'))} ${infoTipHtml(tr('drop.helpModes').replace(/\s+(?=[②③④⑤⠿])/g, '\n'), tr('dm.hintMore'))}</p>` /* [Z-INFOTIP] (3.239.0, S597) */
         : ruleOn('S583') ? `<p class="dci-sub dci-dm-help dci-dm-help1">${esc(tr('dm.hintShort'))} <button type="button" class="dci-textbtn dci-dm-helpmore" data-act="dm-help-more" aria-expanded="${!!S.dmHelpMore}" title="${esc(tr('dm.hintMore'))}" aria-label="${esc(tr('dm.hintMore'))}">ⓘ</button></p>${S.dmHelpMore ? `<p class="dci-sub dci-dm-help" data-el="dm-help-full">${esc(tr('drop.helpModes'))}</p>` : ''}`
@@ -51452,6 +51558,67 @@
         ${dmPendingHtml(m)}
         ${m.cells.some((c) => c.alt) ? `<span class="dci-dm-pending">${esc(tr('dm.toChoose', { n: m.cells.filter((c) => c.alt).length }))}</span>` : ''}
       </div></div>`;
+  }
+
+  /**
+   * [F-DATECOLS] (3.315.0, S842) Whether a column of the matrix is shown: the recording session always; the others with a date in them, or
+   * opened with "＋ Column" for this release (`open` of the matrix); the remastering beside the mastering as before (S595).
+   */
+  function dmColShown(key) {
+    const m = dm();
+    return key === 'performance' || m.cells.some((c) => c.col === key) || (m.open || []).includes(key);
+  }
+  /**
+   * [F-DATECOLS] (3.315.0, S842) "＋ Column" at the end of the matrix: its menu lists every kind not shown – those with rows of this release
+   * first (with their number), then the others. A date dropped on it (or placed with "＋ another column") opens the menu; the kind chosen gets it.
+   */
+  function dmAddColHtml(shown, counts) {
+    const keys = new Set(shown.map((g) => g.key));
+    const rest = dateCols().filter((g) => !keys.has(g.key));
+    const pick = S.dmPick && S.dmPick.kind === 'date' ? S.dmPick : null;
+    const open = !!S.dmAddOpen;
+    const withRows = rest.filter((g) => counts[g.key]);
+    const others = rest.filter((g) => !counts[g.key]);
+    const item = (g) => `<button type="button" class="dci-dm-addopt" data-act="dm-addcol" data-col="${g.key}"${g.name ? ` title="${esc(g.name)}"` : ''}>${esc(g.label)}${counts[g.key] ? ` <span class="dci-chip-count">${esc(tr('date.used', { n: counts[g.key] }))}</span>` : ''}</button>`;
+    const what = S.dmAddFor ? poolLabel(S.datePool.find((d) => d.id === (S.dmAddFor.date || (dm().cells.find((c) => c.id === S.dmAddFor.cell) || {}).date)) || {}) : pick ? pickName(pick) : '';
+    const menu = open ? `<div class="dci-dm-addmenu" role="group" aria-label="${esc(tr('dmc.menu'))}" data-el="dm-addmenu">
+        ${what ? `<p class="dci-sub dci-dm-addfor">${esc(tr('dmc.for', { date: what }))}</p>` : ''}
+        ${withRows.length ? `<p class="dci-sub dci-dm-addhead">${esc(tr('dmc.withRows'))}</p><div class="dci-dm-addlist">${withRows.map(item).join('')}</div>` : ''}
+        ${others.length ? `<p class="dci-sub dci-dm-addhead">${esc(tr(withRows.length ? 'dmc.others' : 'dmc.all'))}</p><div class="dci-dm-addlist">${others.map(item).join('')}</div>` : ''}
+        ${!rest.length ? `<p class="dci-sub">${esc(tr('dmc.none'))}</p>` : ''}
+        <button type="button" class="dci-textbtn" data-act="dm-addcol-menu">${esc(tr('common.close'))}</button></div>` : '';
+    return `<div class="dci-dm-col dci-dm-addcol" data-dmcol="+">
+        <div class="dci-dm-colhead"><button type="button" class="dci-textbtn dci-dm-addbtn" data-act="dm-addcol-menu" aria-expanded="${open}" title="${esc(tr('dmc.addTitle'))}">${esc(tr('dmc.add'))}</button></div>
+        <div class="dci-dm-drop" data-dmdrop="+">
+          ${pick && !open ? `<button type="button" class="dci-dm-target" data-act="dm-addcol-menu">${esc(tr('dmc.placeOther'))}</button>` : ''}
+          ${menu || (!pick ? `<span class="dci-dm-empty">${esc(tr('dmc.dropHere'))}</span>` : '')}
+        </div></div>`;
+  }
+  /**
+   * [F-DATECOLS] (3.315.0, S844) The cells of a column: a cell of the release level that belongs to a question (S837) right below it,
+   * indented, under "↳ Release level – …" (until 3.314.0 in the order they were made, often above their question).
+   */
+  function dmCellsHtml(cells) {
+    if (!ruleOn('S844') || !ruleOn('S837')) return cells.map((c) => matrixCellHtml(c)).join('');
+    const owned = new Set();
+    const out = [];
+    for (const c of cells) {
+      if (dmWholeComp(c)) continue;
+      out.push(matrixCellHtml(c));
+      const comps = cells.filter((x) => x !== c && dmWholeCompOf(c, x));
+      comps.forEach((x) => owned.add(x));
+      if (comps.length) out.push(dmRelBlockHtml(c, comps));
+    }
+    cells.filter((x) => dmWholeComp(x) && !owned.has(x)).forEach((x) => out.push(matrixCellHtml(x)));
+    return out.join('');
+  }
+  function dmRelBlockHtml(c, comps) {
+    const dates = comps.flatMap(cellEntriesOf).filter(Boolean);
+    const list = dates.map((d) => formatDateValue(d)).join(', ');
+    const n = dates.length;
+    const head = tr(c.col === 'performance' && ruleOn('S843') ? (n === 1 ? 'dmc.relSession' : 'dmc.relSessions') : 'dmc.relDates', { n, list });
+    return `<div class="dci-dm-relblock" role="group" aria-label="${esc(head)}" data-el="dm-relblock"><p class="dci-sub dci-dm-relhead">↳ ${esc(head)}</p>
+      ${comps.map((x) => matrixCellHtml(x, { inBlock: true })).join('')}</div>`;
   }
 
   /**
@@ -51510,7 +51677,7 @@
   function singleDaysOf(src, { create = true } = {}) {
     if (!src) return [];
     const found = String(src.found || '');
-    const group = DATE_GROUPS.find((g) => String(src.name || '').startsWith(`${g.label} `)) || null;
+    const group = DATE_GROUPS.find((g) => !!groupPrefix(g, String(src.name || '')) && String(src.name || '') !== groupPrefix(g, String(src.name || ''))) || null;
     if (found.endsWith(':range')) {
       const base = found.slice(0, -':range'.length);
       return S.datePool.filter((d) => d.found === base && d.begin && d.begin.day && formatDate(d.begin) === formatDate(d.end));
@@ -51682,7 +51849,7 @@
     return m.dirty ? `<span class="dci-dm-pending">${esc(tr('dm.pending'))}</span>` : '';
   }
 
-  function matrixCellHtml(c) {
+  function matrixCellHtml(c, { inBlock = false } = {}) {
     if (c.alt) return matrixChooseHtml(c);
     const e = cellEntry(c);
     const editing = S.dmEdit === c.id;
@@ -51690,24 +51857,42 @@
     const whole = dmWholeOf(c);
     const comp = !whole && dmWholeComp(c);
     const nested = dmNestedIn(c); // [F-DATENEST] (3.314.0, S841)
-    return `<div class="dci-dm-cell ${c.auto ? 'dci-dm-auto' : ''} ${editing ? 'dci-dm-editing' : ''}" data-dmcell="${esc(c.id)}" draggable="true" data-drag="cell" data-id="${esc(c.id)}"
+    // ([F-DATECOLS] 3.315.0, S845) a date that is no date of the whole: two answers instead of the tick "Release level"
+    const relPick = ruleOn('S845') && !whole && !inBlock && !(DATE_GROUPS.find((g) => g.key === c.col) || {}).releaseOnly;
+    return `<div class="dci-dm-cell${inBlock ? ' dci-dm-inblock' : ''} ${c.auto ? 'dci-dm-auto' : ''} ${editing ? 'dci-dm-editing' : ''}" data-dmcell="${esc(c.id)}" draggable="true" data-drag="cell" data-id="${esc(c.id)}"
         ${c.auto ? `title="${esc(tr('dm.autoCell'))}"` : ''}>
       <div class="dci-dm-date">
         ${ruleOn('S610') ? `<button type="button" class="dci-chip-main" data-act="dm-edit" data-cell="${esc(c.id)}" aria-expanded="${editing}" aria-label="${esc(poolLabel(e))}"
           title="${esc(poolLabel(e))}&#10;${esc(tr('dm.editTitle'))}">${poolShortHtml(e)}</button>` // [Z-SHORTDATES2] (3.242.0, S610)
     : `<button type="button" class="dci-chip-main" data-act="dm-edit" data-cell="${esc(c.id)}" aria-expanded="${editing}" title="${esc(tr('dm.editTitle'))}">${esc(poolLabel(e))}</button>`}
-        ${whole ? '' : c.lcdOf ? lcdMenuHtml(c) : periodMenuHtml(c)}
+        ${whole ? '' : c.lcdOf ? lcdMenuHtml(c) : inBlock ? splitDaysHtml(c) : periodMenuHtml(c)}
         <button type="button" class="dci-dm-x" data-act="dm-remove" data-cell="${esc(c.id)}" title="${esc(tr('dm.removeTitle'))}" aria-label="${esc(tr('dm.removeTitle'))}">×</button>
       </div>
       ${c.col === 'artwork' && ruleOn('D025') ? `<label class="dci-dm-art">${esc(tr('dm.artFor'))} <select data-f="dm-art" data-cell="${esc(c.id)}" aria-label="${esc(tr('dm.artAria', { date: poolLabel(e) }))}">
         ${['', 'illustration', 'photo', 'design'].map((k) => `<option value="${k}" ${(c.art || '') === k ? 'selected' : ''}>${esc(tr(`dm.art.${k || 'any'}`))}</option>`).join('')}</select></label>` : ''}
-      ${cellTracksHtml(c, (DATE_GROUPS.find((g) => g.key === c.col) || {}).releaseOnly || whole ? '' // [3.15.1] mastering: always the release level
+      ${cellTracksHtml(c, (DATE_GROUPS.find((g) => g.key === c.col) || {}).releaseOnly || whole || inBlock || (relPick && !comp) ? '' // [3.15.1] mastering: always the release level
     : comp ? `<span class="dci-tg-tag dci-dm-reltag" title="${esc(tr('dm.relTitle'))}">${esc(tr('dm.rel'))}</span>`
     : `<label class="dci-check dci-dm-rel" title="${esc(tr('dm.relTitle'))}"><input type="checkbox" data-f="dm-rel" data-cell="${esc(c.id)}" ${c.rel ? 'checked' : ''}> ${esc(tr('dm.rel'))}</label>`)}
+      ${relPick && !comp ? dmRelPickHtml(c) : ''}
       ${whole ? dmWholeHtml(c, whole) : ''}
       ${nested ? `<p class="dci-sub dci-dm-nested" data-el="dm-nested">${esc(tr('dm.nested', { date: formatDateValue(nested) }))}</p>` : ''}
       ${editing ? matrixEditorHtml(c) : ''}
     </div>`;
+  }
+
+  /** [F-DATECOLS] (3.315.0, S845) Where a date goes – the recordings (the works) or the release level only: two answers, the one in force marked. */
+  function dmRelPickHtml(c) {
+    const works = c.col === 'composition' || c.col === 'translation';
+    const q = tr('dmc.relQ');
+    const ans = (pick, key) => `<button type="button" class="dci-dm-wopt" data-act="dm-relpick" data-cell="${esc(c.id)}" data-pick="${pick}" aria-pressed="${!!c.rel === (pick === 'rel')}">${esc(tr(key))}</button>`;
+    return `<div class="dci-dm-wopts dci-dm-relpick" role="group" aria-label="${esc(q)}" data-el="dm-relpick">${ans('rec', works ? 'dmc.relWorks' : 'dmc.relRec')}${ans('rel', 'dmc.relOnly')}</div>`;
+  }
+  /** [F-DATECOLS] (3.315.0, S844) A period of the release level below its question: "split into n days" in words (until 3.314.0 behind ▾). */
+  function splitDaysHtml(c) {
+    const e = cellEntry(c);
+    if (!e || !splittable(e)) return '';
+    const n = singleDaysOf(e, { create: false }).length;
+    return `<button type="button" class="dci-textbtn dci-dm-split" data-act="dm-period" data-cell="${esc(c.id)}" data-pick="single" title="${esc(tr('dm.chooseSingleTitleAny'))}">${esc(tr('dmc.split', { n }))}</button>`;
   }
 
   /** Small editor of a cell: column, track groups, studios; confirm a suggestion, edit the date, remove. */
@@ -51715,7 +51900,7 @@
     const companies = [...S.artists.values()].filter((a) => a.company && S.rows.some((r) => r.artistKey === a.key && (dateGroupOf(r) || {}).key === c.col));
     return `<div class="dci-dm-editor" role="group" aria-label="${esc(tr('dm.editTitle'))}">
       <label class="dci-pool-name">${esc(tr('dm.column'))} <select data-f="dm-col" data-cell="${esc(c.id)}">
-        ${DATE_GROUPS.map((g) => `<option value="${g.key}" ${g.key === c.col ? 'selected' : ''}>${esc(g.label)}</option>`).join('')}</select></label>
+        ${dateCols().map((g) => `<option value="${g.key}" ${g.key === c.col ? 'selected' : ''}>${esc(g.label)}</option>`).join('')}</select></label>
       <div class="dci-dm-edgroup"><span class="dci-sub">${esc(tr('dm.tracks'))}</span>
         ${S.trackPool.length ? S.trackPool.map((g) => `<label class="dci-check"><input type="checkbox" data-f="dm-tg" data-cell="${esc(c.id)}" value="${esc(g.id)}" ${c.tgs.includes(g.id) ? 'checked' : ''}> ${esc(g.name)}</label>`).join('')
           : `<span class="dci-sub">${esc(tr('dm.noTrackGroups'))}</span>`}
@@ -54516,9 +54701,19 @@
    */
   function cameraLive(row) {
     if (!row || !ruleOn('S129') || !(row.ruleId === 'R110' || /\b(?:cameras?|camera ?work|camerawork|cinematograph(?:y|er)|director of photography)\b/i.test(String(row.raw || '')))) return false;
-    if (!S.liveAuto || !ruleOn('S021')) return false;
+    return liveRow(row);
+  }
+  /** [F-DATECOLS] (3.315.0, S843) Whether a row is on live recordings (S021): the release, or one of its tracks. */
+  function liveRow(row) {
+    if (!row || !S.liveAuto || !ruleOn('S021')) return false;
     if (row.level === 'release') return !!S.liveAuto.release;
     return [...(row.tracks || [])].some((i) => liveReason(i));
+  }
+  /** [F-DATECOLS] (3.315.0, S843) A row of the making of a video: cameras (R110), the crew of a video (R119, VIDEO_CREDITS), "video …", "film …". */
+  function videoRow(row) {
+    if (!row) return false;
+    const raw = String(row.raw || '');
+    return row.ruleId === 'R110' || row.ruleId === 'R119' || VIDEO_CREDIT_OF.has(norm(raw)) || /\b(?:video|film|music video|vj)\b/i.test(raw);
   }
 
   /** [S021] Why "live" is suggested for a track ('' if not). */
@@ -66828,7 +67023,7 @@
       const entry = S.datePool.find((d) => d.id === id);
       const mine = dm().cells.some((c) => c.col === group.key && c.date === id)
         || S.rows.some((x) => x !== r && x.date && x.date.poolId === id && (dateGroupOf(x) || {}).key === group.key)
-        || (entry && String(entry.name || '').startsWith(`${group.label} `));
+        || (entry && String(entry.name || '') !== groupPrefix(group, entry.name) && !!groupPrefix(group, entry.name));
       if (!mine) r.date = null;
     }
     if (!hasDateInput(r.date)) {
@@ -66868,7 +67063,7 @@
       if (r !== row && r.date && r.date.poolId && (dateGroupOf(r) || {}).key === group.key && (!art || rowArtKind(r) === rowArtKind(row))) counts.set(r.date.poolId, (counts.get(r.date.poolId) || 0) + 1);
     }
     const best = [...counts.entries()].filter(([id]) => fits(id)).sort((a, b) => b[1] - a[1])[0];
-    const named = S.datePool.filter((d) => !d.days && String(d.name || '').startsWith(`${group.label} `) && fits(d.id)).slice(-1)[0];
+    const named = S.datePool.filter((d) => !d.days && String(d.name || '') !== groupPrefix(group, d.name) && !!groupPrefix(group, d.name) && fits(d.id)).slice(-1)[0];
     const entry = (best && S.datePool.find((d) => d.id === best[0])) || named;
     if (!entry) return;
     // Taken over automatically: "Apply" in the matrix may change it again
@@ -68020,6 +68215,16 @@
     }
     if (t.kind === 'em-ev' || t.kind === 'em-line' || t.kind === 'em-block') {
       emDropDate(t, entry, replace);
+      return;
+    }
+    if (t.kind === 'place' && t.el.dataset.dmdrop === '+') {
+      // [F-DATECOLS] (3.315.0, S842) a date dropped on "＋ Column": the menu asks for its kind
+      S.dmAddOpen = true;
+      S.dmAddFor = dragged ? { cell: d.id } : { date: d.id };
+      S.dmPick = null; // (the menu holds the date: its buttons act as buttons)
+      renderDates();
+      const first = S.overlay.querySelector('[data-act=dm-addcol]');
+      if (first) first.focus();
       return;
     }
     if (t.kind === 'place') {
@@ -70358,6 +70563,54 @@
         if (first) first.focus();
         break;
       }
+      // [F-DATECOLS] (3.315.0, S842) "＋ Column": its menu; a kind chosen opens its column (with the date picked or dropped on it)
+      case 'dm-addcol-menu':
+        S.dmAddOpen = !S.dmAddOpen;
+        if (!S.dmAddOpen) S.dmAddFor = null;
+        renderDates();
+        if (S.dmAddOpen) {
+          const first = S.overlay.querySelector('[data-act=dm-addcol]');
+          if (first) first.focus();
+        }
+        break;
+      case 'dm-addcol': {
+        const col = btn.dataset.col;
+        const m = dm();
+        const was = S.dmAddFor;
+        S.dmAddOpen = false;
+        S.dmAddFor = null;
+        if (was && (was.date || was.cell)) {
+          dmPlace(col, was);
+        } else if (S.dmPick && S.dmPick.kind === 'date') {
+          dmPlace(col, { date: S.dmPick.id });
+        } else {
+          m.open = uniq([...(m.open || []), col]);
+          saveMatrix();
+          renderDates();
+        }
+        log('info', 'dmColOpened', { col: (DATE_GROUPS.find((g) => g.key === col) || {}).label || col });
+        const head = S.overlay.querySelector(`[data-dmcol="${col}"] .dci-dm-colhead`);
+        if (head) head.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        break;
+      }
+      case 'dm-closecol': {
+        const m = dm();
+        m.open = (m.open || []).filter((k) => k !== btn.dataset.col);
+        saveMatrix();
+        renderDates();
+        break;
+      }
+      // [F-DATECOLS] (3.315.0, S845) the recordings (works) or the release level only
+      case 'dm-relpick': {
+        const c = dm().cells.find((x) => x.id === btn.dataset.cell);
+        if (!c) break;
+        c.rel = btn.dataset.pick === 'rel';
+        c.auto = false;
+        dmChanged();
+        const again = document.querySelector(`[data-act="dm-relpick"][data-cell="${c.id}"][data-pick="${btn.dataset.pick}"]`);
+        if (again) again.focus({ preventScroll: true });
+        break;
+      }
       case 'dm-drop-here':
         if (!S.dmPick) break;
         if (btn.dataset.col) dmPlace(btn.dataset.col, { date: S.dmPick.id });
@@ -70450,8 +70703,9 @@
           break;
         }
         if (btn.dataset.pick === 'single') {
-          const add = singleDaysOf(e).filter((d) => !dm().cells.some((x) => x.col === c.col && x.date === d.id))
-            .map((d) => ({ id: newCellId(), col: c.col, date: d.id, tgs: [...c.tgs], studios: [...c.studios], auto: false }));
+          // ([F-DATECOLS] 3.315.0, S844) the days of a cell of the release level stay there
+          const add = singleDaysOf(e).filter((d) => !dm().cells.some((x) => x.col === c.col && x.date === d.id && !!x.rel === !!c.rel))
+            .map((d) => ({ id: newCellId(), col: c.col, date: d.id, tgs: [...c.tgs], studios: [...c.studios], auto: false, ...(c.rel && ruleOn('S844') ? { rel: true } : {}) }));
           dm().cells.splice(dm().cells.indexOf(c), 1, ...add);
         } else {
           const v = commonDate(e.begin, e.end);
@@ -78236,6 +78490,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-MILESTONES] (3.158.0) a milestone is a new ability you notice without the docs – a source, a view, a workflow, a
     // file, a changed default –, one line each (at most 120 characters); not a rule of the text recognition, a fix or a test.
     // 3.0.0 and 3.12.0 (rebuilt inside, nothing changed for the user) are none any more.
+    { v: '3.315.0', label: 'Credits Importer 3.315.0' }, // [F-DATECOLS] the date matrix: columns on demand, "＋ Column", new columns
     { v: '3.312.0', label: 'Credits Importer 3.312.0' }, // [F-LEFTOUTLOOK] the lines left out: once each, marks, pieces to add
     { v: '3.297.0', label: 'Credits Importer 3.297.0' }, // [Z-ENTRYHEADLOOK2] the questions short, with "Why?", the answers as buttons
     { v: '3.292.0', label: 'Credits Importer 3.292.0' }, // [Z-ENTRYHEADLOOK] the questions of an entry as one numbered list
@@ -81314,6 +81569,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-overlay .dci-ign-preview { display: none; flex-basis: 100%; }
       #dci-overlay .dci-ign-line:hover .dci-ign-preview, #dci-overlay .dci-ign-line:focus-within .dci-ign-preview { display: block; }
       #dci-overlay .dci-ign-piece { font: inherit; color: inherit; padding: 0 1px; border: 0; border-bottom: 1px dashed #b38300; background: #fff3c4; border-radius: 2px; cursor: pointer; }
+      #dci-overlay .dci-ign-town { border-bottom: 1px dotted var(--muted, #6d6a7c); cursor: help; }
       #dci-overlay .dci-ign-piece[aria-pressed="false"] { background: none; border-bottom-color: transparent; color: var(--muted, #6d6a7c); text-decoration: line-through; }
       #dci-overlay .dci-ign-chips { display: flex; flex-wrap: wrap; gap: calc(var(--u, 1px) * 4); }
       #dci-overlay .dci-ign-chip { padding: 0 calc(var(--u, 1px) * 6); border: 1px solid #c8c5d6; border-radius: 999px; font-size: calc(var(--u, 1px) * 11.5); }
@@ -81676,6 +81932,18 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-dm-wopt[aria-pressed="true"] { background: #ecebf6; border-color: var(--purple); box-shadow: inset 0 0 0 1px var(--purple); color: var(--purple-d); font-weight: 700; }
       .dci-dm-wopt[aria-pressed="true"]::before { content: "✓ "; }
       .dci-dm-wdoes, .dci-dm-wlost, .dci-dm-nested { margin: 0; }
+      .dci-dm-colx { margin-left: auto; }
+      .dci-dm-colhead { display: flex; align-items: center; gap: calc(var(--u, 1px) * 4); flex-wrap: wrap; }
+      .dci-dm-addcol { border-style: dashed; background: none; }
+      .dci-dm-addbtn { font-weight: 600; color: var(--date-d); }
+      .dci-dm-addmenu { display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 4); padding: calc(var(--u, 1px) * 4); }
+      .dci-dm-addlist { display: flex; flex-wrap: wrap; gap: calc(var(--u, 1px) * 4); }
+      .dci-dm-addhead, .dci-dm-addfor { margin: 0; }
+      .dci-dm-addopt { font: inherit; font-size: calc(var(--u, 1px) * 12); min-height: calc(var(--u, 1px) * 24); padding: 0 calc(var(--u, 1px) * 8); border: 1px solid var(--date-line); border-radius: 4px; background: #fff; color: var(--date-d); cursor: pointer; }
+      .dci-dm-relblock { margin: calc(var(--u, 1px) * -2) 0 calc(var(--u, 1px) * 4) calc(var(--u, 1px) * 12); padding-left: calc(var(--u, 1px) * 8); border-left: 2px solid var(--date-line); display: flex; flex-direction: column; gap: calc(var(--u, 1px) * 4); }
+      .dci-dm-relhead { margin: 0; font-size: calc(var(--u, 1px) * 11); }
+      .dci-dm-split { font-size: calc(var(--u, 1px) * 11); }
+      .dci-dm-relpick { margin-top: calc(var(--u, 1px) * 4); }
       .dci-dm-nested { font-style: italic; }
       .dci-dm-wlost { color: #8a1f1f; font-weight: 600; }
       .dci-dm-rel { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; font-size: calc(var(--u, 1px) * 11); color: var(--muted); cursor: pointer; }

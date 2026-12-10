@@ -10,7 +10,7 @@ import harness as H  # noqa: E402
 # [3.297.0] (S763) the audit looks at the dashboard as it is by default: the questions in their short form (the harness keeps the long ones for older cases)
 H.SHORT_Q = None
 # ([3.313.0] the audit looks at what a user sees: the newer looks on too)
-H.JOIN_DATES = H.LEFTOUT_LOOK = H.DATE_WHOLE = None
+H.JOIN_DATES = H.LEFTOUT_LOOK = H.DATE_WHOLE = H.DM_COLS = None
 
 DARK = len(sys.argv) > 2 and sys.argv[2] == 'dark'
 AUDIT = r"""() => {

@@ -663,7 +663,8 @@ def case_notice():
         # ([Z-MILESTONES-SCRIPT] 3.231.0) the milestones of 3.161.0 – 3.231.0 added; (3.232.0) the latest three are 3.232.0, 3.231.0 and 3.230.0; (3.237.0) 3.237.0, 3.235.0 and 3.234.0; (3.239.0) 3.239.0, 3.237.0 and 3.235.0; (3.242.0) 3.242.0, 3.239.0 and 3.237.0; (3.244.0) 3.244.0, 3.242.0 and 3.239.0; (3.257.0) 3.257.0, 3.244.0 and 3.242.0; (3.260.0) 3.260.0, 3.257.0 and 3.244.0; (3.264.0) 3.264.0, 3.260.0 and 3.257.0
         # ((3.293.0) 3.292.0, 3.264.0 and 3.260.0)
         # ((3.299.0) 3.297.0, 3.292.0 and 3.264.0; (3.312.0) 3.312.0, 3.297.0 and 3.292.0)
-        ok2 = ok2 and 'what’s new' in n and 'Credits Importer 3.312.0' in n and 'Lines left out: each once' in n and 'Credits Importer 3.297.0' in n and 'Short questions with “Why?”' in n and 'Credits Importer 3.292.0' in n and 'The questions of an entry as one numbered list' in n and 'Credits Importer 3.264.0' not in n and 'reset once' in n
+        # ((3.315.0) 3.315.0, 3.312.0 and 3.297.0)
+        ok2 = ok2 and 'what’s new' in n and 'Credits Importer 3.315.0' in n and 'Date matrix: a column once it has a date' in n and 'Credits Importer 3.312.0' in n and 'Lines left out: each once' in n and 'Credits Importer 3.297.0' in n and 'Short questions with “Why?”' in n and 'Credits Importer 3.292.0' not in n and 'reset once' in n
         # 3) closing is remembered
         pg.click('#dci-notice .dci-notice-x'); H.settle(pg, 200)
         reload()
@@ -677,8 +678,8 @@ def case_notice():
         # ([Z-MILESTONES] 3.158.0) the newest five of those since 2.9.0, the others counted ("und n weitere Meilensteine")
         # ((3.257.0) the newest five: 3.257.0, 3.244.0, 3.242.0, 3.239.0, 3.237.0; (3.260.0) 3.260.0 – 3.239.0; (3.264.0) 3.264.0 – 3.242.0)
         # ((3.293.0) 3.292.0 – 3.244.0)
-        # ((3.299.0) 3.297.0 – 3.257.0; (3.312.0) 3.312.0 – 3.260.0)
-        ok4 = 'das ist neu' in n and 'Credits Importer 3.312.0' in n and 'Die ausgelassenen Zeilen: jede einmal' in n and 'Credits Importer 3.297.0' in n and 'Kurze Fragen mit „Warum?“' in n and 'Credits Importer 3.292.0' in n and 'Die Fragen eines Eintrags als nummerierte Liste' in n and 'Credits Importer 3.260.0' in n and 'Credits Importer 3.257.0' not in n and 'weitere Meilensteine' in n and 'Daten des Skripts einmal zurückgesetzt' not in n
+        # ((3.299.0) 3.297.0 – 3.257.0; (3.312.0) 3.312.0 – 3.260.0; (3.315.0) 3.315.0 – 3.264.0)
+        ok4 = 'das ist neu' in n and 'Credits Importer 3.315.0' in n and 'Datums-Matrix: eine Spalte erst mit einem Datum' in n and 'Credits Importer 3.312.0' in n and 'Die ausgelassenen Zeilen: jede einmal' in n and 'Credits Importer 3.297.0' in n and 'Kurze Fragen mit „Warum?“' in n and 'Credits Importer 3.292.0' in n and 'Die Fragen eines Eintrags als nummerierte Liste' in n and 'Credits Importer 3.264.0' in n and 'Credits Importer 3.260.0' not in n and 'weitere Meilensteine' in n and 'Daten des Skripts einmal zurückgesetzt' not in n
         # 4b) update from 2.12.0 (generation 2): reset once more, the milestone of 2.13.0 and the note about the reset
         pg.click('#dci-notice .dci-notice-x'); H.settle(pg, 100)
         pg.evaluate("""() => { const set = (k, v) => localStorage.setItem(k, JSON.stringify(v));

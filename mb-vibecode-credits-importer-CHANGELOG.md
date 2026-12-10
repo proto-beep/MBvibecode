@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-10 | 3.315.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
 | 2026-12-08 | 3.309.0 – 3.312.0 | – |
 | 2026-12-07 | 3.299.0 – 3.308.0 | – |
@@ -82,6 +83,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-10 | Import 3.315.0 | Date matrix: a column once it has a date, “＋ Column” for the rest; new columns (remix, arrangement, video …) |
 | 2026-12-08 | Import 3.312.0 | Lines left out: each once with marks of its origin, what “＋ Add” takes marked – pieces to leave out; review links |
 | 2026-12-06 | Import 3.297.0 | Short questions with “Why?”, answers as buttons, “for all … of this import”; what is answered folds into one green line |
 | 2026-12-05 | Import 3.292.0 | The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose |
@@ -186,6 +188,22 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-10
+
+### Import 3.315.0
+
+Milestone: the columns of the date matrix on demand (decided 2026-12-10 after the drafts on the design canvas).
+
+- **A column only once it has a date; "＋ Column" for the rest** (collected item F-DATECOLS, variant B; rule S842): the date matrix shows the recording session always and every other column only while it holds a date – those a date of the source goes to open by themselves. At the end "＋ Column": a list of the kinds not shown – those with rows of this release first, with their number, then the others; a date dropped on it (or "＋ another column" while a date is picked) opens the list and goes into the kind chosen. A column opened so is for this release only and closes with × while empty. The columns stand in the order of the work: Recording session · Editing · Mix · Remix · Production · Mastering · Remastering | Composition · Arrangement · Translation | Video | Artwork · Liner notes · ℗/©.
+- **New columns; "Recording session"** (F-DATEARRANGE, F-DATEREMIX, F-DATEENGINEER, F-DATETRANSLATE, F-DATEFILM, F-DATEPROGRAM, F-DATELINER; S843): Editing (editor, edited at / in), Remix (remixer, remixed at / in), Arrangement (arranger, instrument / vocal arranger, orchestrator), Translation (translator, translated liner notes), Liner notes (release level) and Video (video director, cinematographer, animation, choreographer, the crew of a video, "video shot at / in" – not of a live recording). "Performance" is "Recording session" (an English name in every language, as the other columns; its tooltip says what it holds) and takes the engineers ("engineered"), programming, sound design and the place of a video of a live recording too; the pool's dates named "Performance n" stay its own. The tick "also for mix, production, composition" is "also for the other columns": editing, remix, arrangement, translation and video too – an arranger of listed years now like a composer (answer U of 2026-12-08, left open in 3.312.0).
+- **Their words** (D050): "edited", "geschnitten", "montaje" – "editado" / "édité" say published and name no editing –, "remixed", "remixt", "remezclado", "arranged", "orchestrated", "arrangiert", "arreglado" (not "by arrangement with"), "translated", "übersetzt", "traducido", "traduit", "liner notes", "notes written", "Begleittext", "filmed", "shot in" (not "photos shot"), "directed" beside "video" or "film", "gedreht", "filmado"; for the recording session "engineered", "programmed", "sequenced", "sound design", "filmed live". Until 3.314.0 such a date only stood in the pool.
+- **The release level below its question** (F-DATECOLS, variant A of the order; S844): the cells of the release level that belong to a question of a date of the whole stand right below it, indented, under "↳ Release level – the 3 recording sessions: 2023-12-10, 2023-12-11, 2023-12-15" (other columns: "the exact dates"); a period among them says "split into n days" in words instead of behind ▾ – its days stay on the release level (until now they went to the recordings).
+- **A single date asks where it goes** (deviation 1 of 3.313.0; S845): "On the recordings" (Composition, Translation: "On the works") or "Release level only" – two answers like those of the question, the one in force marked; until now the tick "Release level".
+- **D045 only by its question** (deviation 5 of 3.313.0; S846): in "Mapping rules" the tick of D045 can no longer switch it off – the number of "Dates listed with “and” or commas are …" sets it; the tooltip says so.
+- **The town of a studio in the lines left out** (F-LEFTOUTLOOK (1), deviation 6 of 3.312.0; S847): "Colorsound Studio, Paris" – "Paris" dotted, its tooltip "Paris only helps to find Colorsound Studio – no relationship of its own".
+- **Workflow "Branch cleanup"** (F-CLEANUPCOUNT): counts only the branches it deleted, names those it could not (a ruleset that forbids deleting – the header says to switch it off for the run) and then fails; until now a refusal counted as deleted. The exception for `claude/stable-*` is gone (the bookmarks were deleted on 2026-12-10).
+- Tests: `dmcols3315`, `datewords3315` (t_notes_dates), `bysetting3315` (t_rules_window), `leftouttown3315` (t_sources_bandcamp); `barroom` (t_entries) makes its bar without room of its own by a style (F-BARROOMENV – the Chromium here draws a classic bar despite the flags; the case failed on every version); the harness keeps the matrix of 3.314.0 for the older cases (`DM_COLS = False`).
 
 ## 2026-12-09
 
