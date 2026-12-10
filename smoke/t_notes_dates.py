@@ -2736,4 +2736,27 @@ console.log(JSON.stringify(JSON.parse(process.argv[3]).map((l) => m.findDates(l)
     return all(results)
 
 
+def case_decades3316():
+    """Credits Importer 3.316.0 (rule D051; collected item F-DECADE, decided 2026-12-10) in Node: a decade is the period of its ten years –
+    "Live recordings from the seventies", "recorded in the 1970s", "the ’70s", "die 70er Jahre", "den Siebzigerjahren", "los años setenta",
+    "les années 70" – 1970 – 1979, with the group its words name; not an age ("in her seventies"), not "70s funk"; D051 off: none."""
+    import subprocess
+    lines = ['Live recordings from the seventies', 'recorded in the 1970s', 'Recorded in the ’70s', 'Aufgenommen in den 70er Jahren', 'aus den Siebzigerjahren',
+             'grabado en los años setenta', 'enregistré dans les années 70', 'she recorded it in her seventies', '70s funk', 'the early eighties']
+    js = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+console.log(JSON.stringify(JSON.parse(process.argv[3]).map((l) => m.findDates(l).map((x) => [x.rule, x.value.begin.year, x.value.end.year, x.hint]))));"""
+    run = lambda off: json.loads(subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off), json.dumps(lines)], capture_output=True, text=True).stdout)  # noqa: E731
+    on, of = run([]), run(['D051'])
+    for l, a, b in zip(lines, on, of):
+        print(f'   {l:40} {a}  |  aus: {b}')
+    want = [[['D051', 1970, 1979, 'performance']], [['D051', 1970, 1979, 'performance']], [['D051', 1970, 1979, 'performance']], [['D051', 1970, 1979, 'performance']],
+            [['D051', 1970, 1979, '']], [['D051', 1970, 1979, 'performance']], [['D051', 1970, 1979, 'performance']], [], [], [['D051', 1980, 1989, '']]]
+    results = [on == want, all(not any(x[0] == 'D051' for x in r) for r in of)]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

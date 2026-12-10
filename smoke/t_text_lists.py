@@ -4,6 +4,7 @@ adapter, as t_textcorpus.py does (the roles: the register and a few instruments 
 Cases: hyphen, ignorelines, linernotes (3.48.0), rolesplit, roles, places, oldmarks, exceptread, exceptworks, exceptlayouts, rolesplit2,
 exceptworks2 (3.49.0); prose, trackartists, prose2, trackartists2 (3.50.0); placecredit (3.51.0); `python3 t_text_lists.py <case> …` runs only those."""
 import json
+import os
 import subprocess
 import harness as H  # noqa: F401 – used by the cases
 H.NO_ANIM = True  # [3.77.0] (Z-FLK) reading and mapping: no transitions or animations to wait for
@@ -3847,6 +3848,64 @@ def case_reading3309():
             and gg[2]['credits'] == [['Tsuyama Atsushi', 'chant', False], ['Jane Roe', 'guitar', False]])
     results = [ok_a, ok_b, ok_c, ok_d, ok_e, ok_f, ok_g]
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_barryguy3316():
+    """Credits Importer 3.316.0 (Barry Guy "Plays", Maya Recordings; rules S848 – S852; decided 2026-12-10) – the text adapter in Node, the about text and
+    the credits of the page as one text (data/barryguy3316.json; the about text in other words).
+    A) "Live recordings from the seventies apart from “Memo I“ recorded on August 1, 2000, by Tryggvi Tryggvason and “Anaklasis”, live recording
+       from 2003." – Tryggvi Tryggvason recorded track 4 only; no person "Live Recording"; the rest left out as dates of the recordings (S848).
+    B) "All tracks mastered by Ferran Conangla, Barcelona." – mastering Ferran Conangla, "Mastered In" Barcelona (S849); "Barry Guy" below the first
+       person's prose: liner notes (S852); "… photographs on the inside of the gatefold … by the great photographer Jim Four": photography credited
+       "inside gatefold" (S850); "“Ausdrücke – Rondo für einen Clown” by Hubert Stuppner" in a sentence: the composer of track 2, a suggestion (S851).
+    C) More of S849: "Recorded and mixed by Jane Roe (Leeds)" – recorded in and mixed in Leeds; "Jane Roe – mastering, Berlin"; "Mastered by Bob
+       Katz, Spain" – Spain where he is from (left out); "Mastered by Bob Katz, Bernie Grundman" – two people (as before); S849 off: Barcelona a person.
+    D) S848 with "except"; S852 not below prose in the third person ("Barry Guy is a bassist …")."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'barryguy3316.json'), encoding='utf-8'))
+    js = r"""
+const off = JSON.parse(process.argv[3]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated || /^(?:additional\s+)?(piano|bass|guitar|drums|double bass)$/i.test(p.base); };
+const isCompanyRole = (role) => /copyright|phonographic|published|rights society|distributed|recorded at|mixed at|mastered at|(?:recorded|mixed|mastered|remixed|engineered|edited|produced|arranged) in|broadcast by/i.test(role) && !!m.mapCompanyRole(role).rule;
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((c) => {
+  const r = m.SOURCES.text.parse(c.text, { isRole, isCompanyRole, resolveTracks: () => null, trackCount: c.titles.length, artistNames: ['Barry Guy'], titleNames: c.titles,
+    resolveTitles: (ts) => { const ix = new Set(); const un = []; ts.forEach((t) => { const k = c.titles.findIndex((x) => x.toLowerCase() === t.toLowerCase()); if (k >= 0) ix.add(k); else un.push(t); }); return { indexes: ix, unresolved: un }; } });
+  return { credits: r.credits.map((x) => [x.who.name, x.role, x.tracks && x.tracks.indexes ? [...x.tracks.indexes].join(',') : 'all', x.promo ? 'promo' : '']),
+    companies: r.companies.map((x) => [x.who.name, x.role]), unrecognized: r.unrecognized, ignored: r.ignored.map((i) => [i.why, i.text]) };
+})));"""
+    T = d['titles']
+
+    def run(texts, off=()):
+        out = subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps([{'text': t, 'titles': T} for t in texts]), json.dumps(list(off))], capture_output=True, text=True)
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return [None] * len(texts)
+        return json.loads(out.stdout)
+    full = run([d['about'] + '\n\ncredits\n' + d['credits']])[0]
+    print('A/B)', full['credits'], '\n     ', full['companies'], '\n      unrec', full['unrecognized'], '\n      left out', [i for i in full['ignored'] if i[0] in ('recDate', 'origin')])
+    cr = full['credits']
+    results = [['Tryggvi Tryggvason', 'Recorded By', '3', ''] in cr and not any(c[0] == 'Live Recording' for c in cr)
+               and ['recDate', 'Live recordings from the seventies'] in full['ignored'] and ['recDate', '“Anaklasis”, live recording from 2003'] in full['ignored'],
+               ['Ferran Conangla', 'Mastered By', 'all', ''] in cr and ['Barcelona', 'Mastered In'] in full['companies'] and not any(c[0] == 'Barcelona' for c in cr)
+               and ['Barry Guy', 'Liner Notes', 'all', ''] in cr and ['Jim Four', 'Photography [Inside Gatefold]', 'all', ''] in cr and ['Hubert Stuppner', 'Composed By', '1', 'promo'] in cr
+               and not full['unrecognized']]
+    more = run(['Recorded and mixed by Jane Roe (Leeds).', 'Jane Roe – mastering, Berlin', 'Mastered by Bob Katz, Spain.', 'Mastered by Bob Katz, Bernie Grundman.'])
+    off = run(['All tracks mastered by Ferran Conangla, Barcelona.'], off=['S849'])
+    print('C)', [(x['credits'], x['companies'], [i for i in x['ignored'] if i[0] == 'origin']) for x in more], '\n   aus:', off[0]['credits'], off[0]['companies'])
+    results.append(more[0]['companies'] == [['Leeds', 'Recorded In'], ['Leeds', 'Mixed In']] and [c[:2] for c in more[0]['credits']] == [['Jane Roe', 'Recorded By'], ['Jane Roe', 'Mixed By']]
+                   and more[1]['companies'] == [['Berlin', 'Mastered In']] and [c[:2] for c in more[1]['credits']] == [['Jane Roe', 'mastering']]
+                   and [c[:2] for c in more[2]['credits']] == [['Bob Katz', 'Mastered By']] and ['origin', 'Spain'] in more[2]['ignored'] and not more[2]['companies']
+                   and sorted(c[0] for c in more[3]['credits']) == ['Bernie Grundman', 'Bob Katz'] and not more[3]['companies']
+                   and any(c[0] == 'Barcelona' for c in off[0]['credits']) and not off[0]['companies'])
+    exc = run(['All tracks recorded live in 1977 except “Memo I” recorded by Tryggvi Tryggvason.',
+               'Barry Guy is a bassist and composer from London whose work bridges improvised and written music for more than fifty years now.\n\nBarry Guy'])
+    print('D)', exc[0]['credits'], exc[1]['credits'], exc[1]['ignored'][-1:])
+    results.append(exc[0]['credits'] == [['Tryggvi Tryggvason', 'Recorded By', '3', '']] and not any(c[1] == 'Liner Notes' for c in exc[1]['credits']))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
 
 
 run_cases(globals())
