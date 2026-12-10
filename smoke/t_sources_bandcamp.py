@@ -5077,4 +5077,74 @@ def case_leftouttown3315():
     return all(results)
 
 
+def case_barryguy3316():
+    """Credits Importer 3.316.0 (Barry Guy "Plays", Maya Recordings; rules S848 – S852, D051; decided 2026-12-10): the page imported from Bandcamp (about
+    text in other words, data/barryguy3316.json), the date matrix of 3.315.0.
+    A) Rows: Tryggvi Tryggvason recording engineer on track 4 only; Ferran Conangla mastering; Barcelona an area "mastered in"; Barry Guy liner notes;
+       Jim Four photography credited "inside gatefold"; Albert Irvin, Jonas Schoder; no person "Live Recording", "Barcelona"; Hubert Stuppner composer
+       of track 2 held on Skip (a suggestion of the sentence).
+    B) The dates on their tracks: 2000-08-01 track 4, 2003 track 6, 1970 – 1979 tracks 1, 2, 3, 5 (Recording session).
+    C) Live: tracks 1, 2, 3, 5 and 6 – not track 4.
+    D) Barcelona: of two towns of that name (Venezuela first in MusicBrainz's answer) the one in Spain first – the country of Ferran Conangla."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'barryguy3316.json'), encoding='utf-8'))
+    keep = (H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES, dict(H.ARTISTS), dict(H.ARTIST_INFO), dict(H.AREA_INFO), list(H.MB_SEARCH.get('area', [])))
+    fc = H.uid('fcfcfcfc', 1)
+    H.ARTISTS[7101] = (fc, 'Ferran Conangla')
+    H.ARTIST_INFO[fc] = {'type': 'Person', 'country': 'ES'}
+    bes, bve, cat, es, anz, ve = (H.uid('bcbcbcbc', i) for i in range(1, 7))
+    H.MB_SEARCH['area'] = keep[7] + [{'id': bve, 'name': 'Barcelona', 'type': 'City', 'disambiguation': '', 'score': 100}, {'id': bes, 'name': 'Barcelona', 'type': 'City', 'disambiguation': '', 'score': 100}]
+    H.AREA_INFO.update({bes: {'name': 'Barcelona', 'type': 'City', 'parent': cat}, cat: {'name': 'Catalonia', 'type': 'Subdivision', 'parent': es}, es: {'name': 'Spain', 'type': 'Country', 'iso1': ['ES']},
+                        bve: {'name': 'Barcelona', 'type': 'City', 'parent': anz}, anz: {'name': 'Anzoátegui', 'type': 'Subdivision', 'parent': ve}, ve: {'name': 'Venezuela', 'type': 'Country', 'iso1': ['VE']}})
+
+    def act(pg):
+        H.wait_for(pg, "[...window.__S.artists.values()].some(a => a.name === 'Barcelona' && (a.nameHits || []).length)", 30)
+        H.wait_still(pg, "JSON.stringify([...window.__S.artists.values()].map(a => a.nameHits || []))", 10, 600)
+        if os.environ.get('DCI_SHOT'):
+            pg.set_viewport_size({'width': 1500, 'height': 2400})
+            H.settle(pg, 600)
+            pg.screenshot(path=os.environ['DCI_SHOT'] + '-page.png', full_page=False)
+            loc = pg.locator('[data-el=dm]')
+            if loc.count():
+                loc.first.screenshot(path=os.environ['DCI_SHOT'] + '-dm.png')
+        return pg.evaluate("""(() => { const S = window.__S; const nm = (r) => (S.artists.get(r.artistKey) || {}).name;
+          const bcn = [...S.artists.values()].find(a => a.name === 'Barcelona') || {};
+          return { held: S.rows.filter(r => r.level === 'skip' && r.uncrOff).map(r => [nm(r), r.raw, r.uncrLevel, [...r.tracks].map(i => i + 1).join(',')]),
+            live: { release: S.liveAuto && S.liveAuto.release || '', tracks: S.liveAuto ? [...S.liveAuto.tracks.keys()].map(i => i + 1).sort((a, b) => a - b) : [] },
+            bcn: [bcn.company, bcn.entityType || '', (bcn.nameHits || []).map(h => [h.mbid, h.disambiguation || ''])],
+            finds: (S.notesDates || []).map(x => [x.text, x.tracks ? [...x.tracks].map(i => i + 1) : null, (x.sentence || '').slice(0, 40)]) }; })()""")
+    results = []
+    try:
+        H.LEFTOUT_LOOK = H.DM_COLS = H.DATE_WHOLE = H.JOIN_DATES = None
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://mayarecordings.bandcamp.com/album/plays', d['credits'], d['about'], titles=d['titles'], band='Barry Guy', page='Maya Recordings', media_format='2xLP', act=act)
+        rows = [(r[0], r[1], r[2], r[3], r[4]) for r in a['rows']]
+        x = a['act']
+        print('A)', rows, '\n   gehalten:', x['held'], '\n   nicht erkannt:', a['unrec'])
+        has = lambda name, raw: [r for r in rows if r[0] == name and r[1] == raw]  # noqa: E731
+        results.append([r[4] for r in has('Tryggvi Tryggvason', 'Recorded By')] == ['4'] and has('Ferran Conangla', 'Mastered By') and has('Barcelona', 'Mastered In')
+                       and has('Barry Guy', 'Liner Notes') and has('Jim Four', 'Photography [Inside Gatefold]') and has('Albert Irvin', 'Cover art') and has('Jonas Schoder', 'Graphic design')
+                       and not [r for r in rows if r[0] in ('Live Recording', 'Barcelona') and r[1] != 'Mastered In']
+                       and ['Hubert Stuppner', 'Composed By', 'work', '2'] in x['held'] and not a['unrec'])
+        cells = [(c[0], c[1].get('year'), c[1].get('month') or None, c[1].get('day') or None, sorted(int(x) for t in c[2] for x in str(t).split(',') if x)) for c in a['cells']]
+        print('B)', cells)
+        results.append(('performance', 2000, 8, 1, [4]) in cells and ('performance', 2003, None, None, [6]) in cells and ('performance', 1970, None, None, [1, 2, 3, 5]) in cells)
+        print('   finds', x['finds'])
+        print('C)', x['live'])
+        results.append(x['live']['tracks'] == [1, 2, 3, 5, 6] and not x['live']['release'])
+        print('D)', x['bcn'])
+        results.append(x['bcn'][0] and x['bcn'][2] and x['bcn'][2][0][0] == bes and 'Ferran Conangla' in x['bcn'][2][0][1] and not a['errs'])
+    finally:
+        H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES = keep[:4]
+        H.ARTISTS.clear()
+        H.ARTISTS.update(keep[4])
+        H.ARTIST_INFO.clear()
+        H.ARTIST_INFO.update(keep[5])
+        H.AREA_INFO.clear()
+        H.AREA_INFO.update(keep[6])
+        H.MB_SEARCH['area'] = keep[7]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

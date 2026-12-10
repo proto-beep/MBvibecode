@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-10 | 3.315.0 | – |
+| 2026-12-10 | 3.315.0 – 3.316.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
 | 2026-12-08 | 3.309.0 – 3.312.0 | – |
 | 2026-12-07 | 3.299.0 – 3.308.0 | – |
@@ -190,6 +190,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-10
+
+### Import 3.316.0
+
+After Barry Guy "Plays" (Maya Recordings, 2024; the text of its page).
+
+- **"… apart from “A” … and “B” …"** (collected item F-APARTFROM; rule S848): "Live recordings from the seventies apart from “Memo I“ recorded on August 1, 2000, by Tryggvi Tryggvason and “Anaklasis”, live recording from 2003." – what is said before "apart from" (except, other than, außer, excepto, sauf …) is of every other track, each part from a title in quotation marks of its own track: Tryggvi Tryggvason recorded "Memo I" only (until now every track, and "Live Recording" was a person), 2000-08-01 is that track's date, 2003 that of "Anaklasis", the seventies the others'; live are the others and "Anaklasis". What has no credit is left out as a date of the recordings. All free texts.
+- **A decade is a period** (F-DECADE; D051): "the seventies", "the 1970s", "the ’70s", "die 70er Jahre", "den Siebzigerjahren", "los años setenta", "les années 70" – 1970 – 1979 (until now no date); not an age ("in her seventies"), not "70s funk".
+- **The town after the name: where it was done** (F-NAMECITY, decided 2026-12-10, N1 – N4; S849): "All tracks mastered by Ferran Conangla, Barcelona." – the area "mastered in" Barcelona and the mastering of Ferran Conangla (until now "Barcelona" was a second person); so for remastered, mixed, remixed, recorded, engineered, edited, produced, arranged, also "… by Name (Town)" and "Name – mastering, Town". Only a town: a country stays where the person is from (left out, "origin"); a name of the text or a release artist stays a person. Of several towns of that name the one in the country of the person in MusicBrainz is suggested first, then of the release, then of another area of the import – said at the suggestion and in the log.
+- **Photographs named in a sentence** (F-PROSEPHOTO; S850): "The two photographs on the inside of the gatefold record sleeve are by the great photographer Jim Four." – photography of Jim Four, credited "inside gatefold".
+- **A work's composer named in a sentence** (F-PROSEWORKBY; S851): "… “Ausdrücke – Rondo für einen Clown” by Hubert Stuppner." – the composer of that track's work, as a suggestion: held on Skip, "＋ Add" at the sentence in the lines left out; the title as the release has it, its start, or its head before " – ".
+- **A name alone below the first person's prose signs it** (F-SIGNAMEONLY; S852): "In my studio …" and below it "Barry Guy" – the liner notes of Barry Guy (until now left out as the release's artist; a signature needed a date, S279).
+- Tests: `barryguy3316` (t_text_lists: the text in Node; t_sources_bandcamp: the page imported – rows, dates on their tracks, live, the town in Spain first), `decades3316` (t_notes_dates). The about text of the test is said in other words (data/barryguy3316.json).
 
 ### Import 3.315.0
 
