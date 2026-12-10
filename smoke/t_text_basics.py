@@ -1122,7 +1122,8 @@ def case_fieldpool():
     """Credits Importer 3.42.2 (collected item Z-FRD; Q-df): the periods of field recordings come into the date pool – one entry a
     line, named after its kind. Text: "Ambisonic recordings by Rob Rich 2022-2025 Pacific coast", "Hydrophone recordings by Kim Lowe
     2019", "Ambisonic recordings by Ann Jones 2022-2025".
-    A) The date pool: "Ambisonic recordings · 2022 – 2025" twice (one a line, until 3.42.1 none – the period only at the row) and
+    A) The date pool: "Ambisonic recordings · 2022 – 2025" once (3.317.0, S856: the same day or period once; 3.42.2 – 3.316.0 one a line,
+       until 3.42.1 none – the period only at the row) and
        "Hydrophone recordings · 2019"; each row of a field recordist has the date of its line (the pool's: it changes with it)."""
     H.lt(698, '37ef3a0c-cac3-4172-b09a-4ca98d2857fc', 'recorded in', 'area', 'recording', ())
     H.lt(9994, H.uid('1a1a1a1a', 9994), 'field recordist', 'artist', 'recording', ())
@@ -1152,7 +1153,7 @@ Ambisonic recordings by Ann Jones 2022-2025"""
             (r.querySelector('.dci-datechip') || { dataset: {} }).dataset.date || ''])])))()""")
         print('A) Pool:', chips, '\n   Zeilen:', {k: v for k, v in rows.items() if k in ('Rob Rich', 'Kim Lowe', 'Ann Jones')})
         names = [c[1] for c in chips]
-        results.append(names.count('Ambisonic recordings · 2022 – 2025') == 2 and 'Hydrophone recordings · 2019' in names
+        results.append(names.count('Ambisonic recordings · 2022 – 2025') == 1 and 'Hydrophone recordings · 2019' in names
                        and [rows.get(n, [['']])[0][:2] for n in ('Rob Rich', 'Kim Lowe', 'Ann Jones')] == [['field recordist', 'Ambisonic recordings · 2022 – 2025'],
                                                                                          ['field recordist', 'Hydrophone recordings · 2019'], ['field recordist', 'Ambisonic recordings · 2022 – 2025']])
         print('Fehler:', errs)

@@ -2133,4 +2133,59 @@ def case_unknown3245():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_worksinimport3317():
+    """Credits Importer 3.317.0 (rule S863; collected item F-WORKSINIMPORT, decided 2026-12-10): above the works matrix which writing credits the
+    import has – only the kinds it has, with their tracks.
+    A) The harness's release (Discogs: Written-By on tracks 1 – 2, Composed By on track 3, three publishers): "In the import: composition 3/4
+       tracks · publishing …" – no lyrics, arrangement or translation named.
+    B) Its setting (⚙ Settings → Works) off: no line.
+    C) A release without writing credits: "The import has no writing credits – the matrix shows only what MusicBrainz has already."
+    D) Off (S863): no line."""
+    keep = H.discogs_release
+    dg0 = H.discogs_release
+    LINE = "(() => { const el = document.querySelector('[data-el=works-inimport]'); return el ? el.textContent.trim() : null; })()"
+
+    def load(p, init='', bare=False, off=()):
+        def rel():
+            d = dg0()
+            if bare:
+                d['tracklist'] = [dict(t, extraartists=[]) for t in d['tracklist']]
+                d['companies'] = [c for c in d['companies'] if c['entity_type_name'] != 'Published By']
+            return d
+        H.discogs_release = rel
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            ctx = H.new_context(b)
+            if init:
+                ctx.add_init_script(init)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        H.wait_still(pg, "document.body.innerHTML", 6, 400)
+        out = pg.evaluate(LINE)
+        b.close()
+        return out, errs
+    results = []
+    try:
+        with sync_playwright() as p:
+            a, e1 = load(p)
+            b, e2 = load(p, init="localStorage.setItem('dci-works-inimport', 'false')")
+            c, e3 = load(p, bare=True)
+            d, e4 = load(p, off=('S863',))
+        print('A)', a, '\nB)', b, '\nC)', c, '\nD)', d)
+        results.append(bool(a) and a.startswith('In the import: composition 3/4 tracks') and 'publishing' in a and not any(w in a for w in ('lyrics', 'arrangement', 'translation')))
+        results.append(b is None)
+        results.append(c == 'The import has no writing credits – the matrix shows only what MusicBrainz has already.')
+        results.append(d is None and not (e1 or e2 or e3 or e4))
+    finally:
+        H.discogs_release = keep
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

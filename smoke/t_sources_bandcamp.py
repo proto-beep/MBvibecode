@@ -5147,4 +5147,32 @@ def case_barryguy3316():
     return all(results)
 
 
+def case_pagedates3317():
+    """Credits Importer 3.317.0 (rules S855, S856; collected items F-PAGEDATEPOOL, F-POOLDUP, decided 2026-12-10): Barry Guy "Plays" from Bandcamp
+    (data/barryguy3316.json: the credits with "released October 29, 2024", "published …", "modified January 28, 2025"; the about text with "the
+    seventies").
+    A) The pool: no 2024-10-29, no 2025-01-28 (the dates of the page – only Bandcamp's; until 3.316.0 "Date 2", "Date 3"); 1970 – 1979 once, the
+       recording session's (until 3.316.0 also "Date 1 · 1970/1979" of the about text).
+    B) Off (S855, S856): as 3.316.0."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'barryguy3316.json'), encoding='utf-8'))
+    keep = (H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES)
+    results = []
+    try:
+        H.LEFTOUT_LOOK = H.DM_COLS = H.DATE_WHOLE = H.JOIN_DATES = None
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://mayarecordings.bandcamp.com/album/plays', d['credits'], d['about'], titles=d['titles'], band='Barry Guy', page='Maya Recordings', media_format='2xLP')
+            b = bc3222(p, 'https://mayarecordings.bandcamp.com/album/plays', d['credits'], d['about'], titles=d['titles'], band='Barry Guy', page='Maya Recordings', media_format='2xLP',
+                       off=('S855', 'S856'))
+        days = lambda out: [x[0] for x in out['pool']]  # noqa: E731
+        print('A)', a['pool'], '\nB)', b['pool'])
+        results.append('2024-10-29' not in days(a) and '2025-1-28' not in days(a) and days(a).count('1970--') == 1)
+        results.append('2024-10-29' in days(b) and '2025-1-28' in days(b) and days(b).count('1970--') == 2)
+        results.append(not a.get('errs') and not b.get('errs'))
+    finally:
+        H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES = keep
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

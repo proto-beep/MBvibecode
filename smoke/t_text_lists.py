@@ -1657,7 +1657,7 @@ def case_tcplabel3117():
     """Credits Importer 3.117.0 (collected items Z-TCPMULTI, Z-TCPLEN, Z-TCPNEXT, Z-TCPWRAP, Z-OCRTITLE, Z-OCRP; rules S179 – S182), in Node:
     the labels of "You Ain't No Friend Of Mine!" as the cover's reading gives them.
     A) Side A: "(Scott - Carter)" two names; lengths 5'54 and 533 (after the bracket) and 7'26 left out.
-    B) Side B: the release's title "YOU AIN'T NO FRIEND OF MINE |" left out as such; "(H. Bullock)" on the line below its track; a title
+    B) Side B: the release's title "YOU AIN'T NO FRIEND OF MINE |" left out as such (3.317.0, S864: without the pipe); "(H. Bullock)" on the line below its track; a title
        over two lines with its length in between ("… where did we go 506" / "wrong ? (Idris Muhammad)"); "P1978 – Fantasy Records" ℗.
     C) Not joined: a track line and a publisher's bracket below it ("(Harms Inc.-ASCAP)"); "7. Boeing 747" keeps its number (the track
        is "Boeing 747") and gets "(Jane Roe)" below it; a name with a dash in it stays one ("(Jean-Luc Ponty)"); "Ortega y Gasset" one name."""
@@ -1680,7 +1680,7 @@ def case_tcplabel3117():
         print('  ', x)
     ok = g is not None and g[0]['credits'] == [['Scott', '1'], ['Carter', '1'], ["G. T'Nig", '2'], ['Mike Wolff', '3']] and not g[0]['unrecognized'] \
         and g[1]['credits'] == [['H. Bullock', '4'], ['Idris Muhammad', '5'], ['Sakinah Muhammad', '6']] and ['Fantasy Records', 'Phonographic Copyright (p)'] in [x[:2] for x in g[1]['companies']] \
-        and ['releaseTitle', "YOU AIN'T NO FRIEND OF MINE |"] in g[1]['ignored'] and not g[1]['unrecognized'] \
+        and ['releaseTitle', "YOU AIN'T NO FRIEND OF MINE"] in g[1]['ignored'] and not g[1]['unrecognized'] \
         and ['Jean-Luc Ponty', '9'] in g[2]['credits'] and ['José Ortega y Gasset', '9'] in g[2]['credits'] and ['Jane Roe', '7'] in g[2]['credits'] \
         and not any(x[0].startswith('Harms') for x in g[2]['credits']) and '(Harms Inc.-ASCAP)' in g[2]['unrecognized']
     print('Ergebnis:', 'OK' if ok else 'FEHLER', [ok])
@@ -3904,6 +3904,67 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((c) => {
                'Barry Guy is a bassist and composer from London whose work bridges improvised and written music for more than fifty years now.\n\nBarry Guy'])
     print('D)', exc[0]['credits'], exc[1]['credits'], exc[1]['ignored'][-1:])
     results.append(exc[0]['credits'] == [['Tryggvi Tryggvason', 'Recorded By', '3', '']] and not any(c[1] == 'Liner Notes' for c in exc[1]['credits']))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_colonlines3317():
+    """Credits Importer 3.317.0 (rules S857 – S862, D052, D053; decided 2026-12-10; Duo & Solo, Da Vinci Classics) – lines "<head>: <what>" that say when
+    and where, in Node: every form tried on 2026-12-10 (data/colon3317.json: 89 + 37 + 34 lines and 13 more) and what the text reader reads of it –
+    the persons with their roles, the places and areas, the suggestions held (promo), the names asked as a broadcaster's (bcName), the places of a
+    person's tracks (subjectOf), the lines not recognized. UPDATE=1 writes the readings anew (after a change that is meant).
+    A) As stored – among them "Recording: September 30, 2023, Sotto il Mare Studio Recording, Madonna dell'uva secca (Verona), Italy": the place Sotto il
+       Mare Studio (until 3.316.0 four persons); "Recording: John Smith, September 2023": John Smith; "Aufnahme: Hans Müller": the recording engineer;
+       "Toningenieur: Hans Müller, Studio F, Radio Bremen": the place Studio F; "Recording producer: Jane Doe": the producer; "Mixing: NDR" asked;
+       "Abbey Road Studios: John Smith" a suggestion; "Barry Guy: recorded … at Sotto il Mare Studio" the place of his tracks.
+    B) The rules off (S857 – S862): as 3.316.0 – four persons of the first line, "Designed in Japan" not left out."""
+    import json as _json
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'colon3317.json')
+    d = _json.load(open(path, encoding='utf-8'))
+    js = r"""
+const off = JSON.parse(process.argv[3]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated || /^(?:additional\s+)?(piano|bass|guitar|drums|double bass|violin|synthesizer)$/i.test(p.base); };
+const isCompanyRole = (role) => /copyright|phonographic|published|rights society|distributed|recorded at|mixed at|mastered at|(?:recorded|mixed|mastered|remixed|engineered|edited|produced|arranged|printed|manufactured|pressed|made) in|broadcast by/i.test(role) && !!m.mapCompanyRole(role).rule;
+const trackSet = (n) => (spec) => { const set = new Set();
+  for (const part of String(spec).replace(/\b(?:tracks?)\b/gi, '').trim().split(/\s*(?:,|&|\band\b)\s*/)) { if (!part) continue;
+    const r = part.match(/^(\d+)\s*(?:[-–—]|to)\s*(\d+)$/); const a = r ? Number(r[1]) : Number(part); const b = r ? Number(r[2]) : Number(part);
+    if (!a || !b || b < a || b > n) return null; for (let i = a; i <= b; i++) set.add(i - 1); }
+  return set.size ? set : null; };
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((c) => {
+  const r = m.SOURCES.text.parse(c.text, { isRole, isCompanyRole, resolveTracks: trackSet(4), trackCount: 4, artistNames: c.artists || [], labelNames: c.labels || [], titleNames: [],
+    resolveTitles: () => ({ indexes: new Set(), unresolved: [] }) });
+  return { credits: r.credits.map((x) => [x.who.name, x.role, ...(x.promo ? ['promo'] : []), ...(x.bcName ? ['bc'] : [])]),
+    companies: r.companies.map((x) => [x.who.name, x.role, ...(x.tracks && x.tracks.indexes ? ['tracks ' + [...x.tracks.indexes].map((i) => i + 1).join(',')] : []), ...(x.subjectOf ? ['of ' + x.subjectOf.join(', ')] : [])]), unrecognized: r.unrecognized.length,
+    ignored: r.ignored.map((i) => i.why).filter((w) => w === 'designedIn') };
+})));"""
+
+    def run(cases, off=()):
+        out = subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(cases), json.dumps(list(off))], capture_output=True, text=True)
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    got = run(d['lines'])
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    if os.environ.get('UPDATE') == '1':
+        for c, g in zip(d['lines'], got):
+            c['read'] = g
+        _json.dump(d, open(path, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        print('Ergebnis: OK [neu geschrieben]')
+        return True
+    diff = [(c['id'], c['text'], c.get('read'), g) for c, g in zip(d['lines'], got) if c.get('read') != g]
+    for x in diff[:12]:
+        print('   ≠', x[0], x[1].replace('\n', ' ⏎ ')[:70], '\n      gespeichert:', x[2], '\n      jetzt:      ', x[3])
+    print(f'A) {len(d["lines"])} Zeilen, verschieden: {len(diff)}')
+    results = [not diff]
+    first = run([d['lines'][0], next(c for c in d['lines'] if c['id'] == 'x7')], off=['S857', 'S858', 'S859', 'S860', 'S861', 'S862'])
+    print('B)', first)
+    results.append(first is not None and sorted(c[0] for c in first[0]['credits']) == ['Italy', "Madonna dell'uva secca", 'September 30', 'Sotto il Mare Studio Recording'] and not first[1]['ignored'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
