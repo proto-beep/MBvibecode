@@ -594,7 +594,8 @@ def case_liveall():
 def case_livedate():
     """Credits Importer 3.62.0 (collected items Z-PDT, Z-LVD; rule S089): the notes say "Performed in St. Ann’s Church, Dublin, Ireland
     on February 22nd, 2018".
-    A) Z-PDT: the date is in the pool as Performance (until 3.61.0 another name: "performed" was no word of Performance).
+    A) Z-PDT: the date is in the pool as Performance (until 3.61.0 another name: "performed" was no word of Performance) – [3.315.0] named
+       "Recording session" (S843; this case sets the rules switched off itself, so the harness's preset for the older matrix does not apply).
     B) Z-LVD: as the seed script takes it, the comment has only dates on relationships – "live: Abbey Road Studios, New York, NY, USA"
        before the date matrix is applied; a hint names the concert date (2018-02-22) that is on no relationship yet (none before).
     C) Rule S089 off: "live: Abbey Road Studios, New York, NY, USA" and no hint, as before."""
@@ -642,7 +643,7 @@ def case_livedate():
 
     pool, lst, errs, hint = run(False)
     print('A) Pool:', pool)
-    results.append(any('Performance' in x and '2018-02-22' in x for x in pool))
+    results.append(any('Recording session' in x and '2018-02-22' in x for x in pool))
     print('B)', lst)
     results.append(bool(lst) and all(x == 'live: Abbey Road Studios, New York, NY, USA' for x in lst) and hint and not errs)
     _, lst2, _, hint2 = run(True)

@@ -13,7 +13,7 @@ How far back the entries go:
 
 | Versions | Source | Detail |
 |---|---|---|
-| Import 3.0.0 – 3.314.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
+| Import 3.0.0 – 3.315.0, Companion 1.6.0 – 1.29.0 | the working sessions | written by hand, per version |
 | Import 2.17.0 – 2.19.1 | the working session, and a comparison of the code of 2.16.0 and 2.19.1 | short notes for 2.19.x, otherwise the comparison |
 | Import 0.9.2 – 2.16.0, Companion 0.2.2 – 1.5.0 | the versions uploaded to this repository (19 of the main script, 14 of the companion) | reconstructed: a comparison of the code from one upload to the next; versions in between are named, the changelog says what they do |
 | Import 0.1.0 – 0.9.1, Companion 0.1.0 – 0.2.1 | none: the code of these versions was not kept | only the changelog |
@@ -21,6 +21,20 @@ How far back the entries go:
 **Texts (from 3.27.1):** a new text is added in English only (`tools/i18n_add.py` with `{"en": {…}}`); German, Spanish and French follow in a translation round every few versions – until then `tr()` shows the English text. `smoke/t_i18n.py` fails on a key the code names without an English text, on a left-over translation, on a placeholder English does not have and on a French plain space before ":", ";", "?", "!" (or inside « »), and reports what each language still lacks (`LIST=1` lists the keys). **From 3.34.0** German, Spanish and French are in `mb-vibecode-credits-importer-languages.json`; the tools write there.
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
+
+## Import 3.315.0 · 2026-12-10
+
+- S842: `matrixHtml` (`shown` by `dmColShown`, `dmAddColHtml` at the end; `--dm-cols` counts it), `dmColShown`, `dmAddColHtml`; the matrix keeps `open` (the columns opened with "＋ Column", per release with the matrix); acts `dm-addcol-menu`, `dm-addcol`, `dm-closecol`; the drop on `data-dmdrop="+"` opens the menu (`S.dmAddOpen`, `S.dmAddFor`; the pick ends there); `DATE_COL_ORDER`, `dateCols`; the date finder's buttons and the cell editor's select list the columns in force; log `dmColOpened`.
+- S843: `DATE_GROUPS` – the groups `editing`, `remix`, `arrangement`, `translation`, `liner`, `video` (each `rule: 'S843'`; `g.test` asks the rule), `performance` with a getter `label` ("Recording session" / "Performance"), `legacy` and `SESSION_TYPES`; `dateGroups`, `groupPrefix` (the pool's names of a group: `poolSorted`, `nextGroupNumber`, `poolShortHtml`, `singleDaysOf`, the date suggestions of a row), `liveRow` (from `cameraLive`), `videoRow`, `TRANSLATED`, `otherCols` (in `levelCol` and `placeSeparateDays`), `POOL_SYMBOLS` (✂️ 🔁 🎻 🌐 📝 🎬); texts `qq.tick.S826b`, `quick.sub.S826bTitle`, `dmc.sessionTitle`.
+- D050: `DATE_HINTS` entries may carry a rule as third field (`findDates` skips them with the rule off); seven entries of the new columns in the mapping file.
+- S844: `dmCellsHtml`, `dmRelBlockHtml`, `splitDaysHtml`, `matrixCellHtml(c, { inBlock })`; the act `dm-period` keeps `rel` of the cell it splits.
+- S845: `dmRelPickHtml`, act `dm-relpick`.
+- S846: `bySetting` in `rulesTables` (the tick disabled, `rules.bySettingTitle`).
+- S847: `markTown` in `leftOutHtml` (`data-el="ign-town"`, `ignored.townTitle`); CSS `.dci-ign-town`.
+- CSS: `.dci-dm-colx`, `.dci-dm-addcol`, `.dci-dm-addbtn`, `.dci-dm-addmenu`, `.dci-dm-addlist`, `.dci-dm-addopt`, `.dci-dm-relblock`, `.dci-dm-relhead`, `.dci-dm-split`, `.dci-dm-relpick`; `.dci-dm-colhead` a flex line.
+- Texts: `dmc.*` (22), `ms.3.315.0`, `log.dmColOpened`, `rules.bySettingTitle`, `ignored.townTitle`, `qq.tick.S826b`, `quick.sub.S826bTitle` – in four languages.
+- Harness: `DM_COLS` (False: S842 – S847 and D050 off for the cases until 3.314.0; `RULES_PRESET` knows them); `tools/a11y_audit.py` sets it None. Tests `dmcols3315`, `datewords3315`, `bysetting3315`, `leftouttown3315`; `barroom` with a style for the overlay bar; the milestone tests of `t_sources` and `t_ui_settings` name 3.315.0 (the newest five: 3.315.0 – 3.264.0).
+- `.github/workflows/branch-cleanup.yml`: counts only what it deleted, names refusals and fails; no exception for `claude/stable-*`.
 
 ## Import 3.314.0 · 2026-12-09
 

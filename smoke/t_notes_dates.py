@@ -2,6 +2,7 @@
 
 Cases: datewords, facets, choose, lcdmenu (3.32.7), trackpool, reldate, trackside (3.37.7), artwork (3.37.9), periodsplit (3.37.12), assistnotes (3.40.12) – each the former smoke/t_<case>.py, unchanged; `python3 t_notes_dates.py <case> …` runs only those."""
 import json
+import os
 import harness as H  # noqa: F401 – used by the cases
 H.NO_ANIM = True  # [3.77.0] (Z-FLK) reading and mapping: no transitions or animations to wait for
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
@@ -2584,6 +2585,153 @@ def case_wikiyear3314():
             H.MB_EXTRA[H.RG] = extra0
         H.WIKI_PAGES.pop(('en', 'Six Hands Open As One'), None)
         H.WD_ITEMS.pop('Q930', None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_dmcols3315():
+    """Credits Importer 3.315.0 (collected item F-DATECOLS; rules S842 – S847, D050; decided 2026-12-10): the date matrix with its columns on demand –
+    Discogs notes "Recorded & Mixed December 10, 11 & 15, 2023 at Abbey Road Studios", "Remixed in 2024 by DJ Rex", "Arranged and orchestrated in 2021",
+    "Liner notes written in 1998"; an arranger, a remixer, the liner notes and an editor among the credits.
+    A) The columns: those with dates only, in the order of the work – Recording session (always), Mix, Remix, Arrangement, Liner notes – and "＋ Column".
+    B) The cells of the release level of the recording session right below their question: "↳ Release level – the 3 recording sessions: …".
+    C) "Apply": the instruments 2023-12, the remixer 2024, the arranger 2021, the liner notes 1998.
+    D) "＋ Column": Editing first (a row of this release), then the others; Translation opens empty (×), × closes it.
+    E) A single date (Remix, 2024) asks "On the recordings" (marked) or "Release level only"; the second marks itself and the cell.
+    F) A date picked and "＋ another column": the menu says for which date; Video takes it.
+    G) The rules off (as 3.314.0): Performance, Mix, Mastering, ℗/©, Artwork – no column of their own for remix, arrangement, liner notes."""
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+    titles0, artists0, main0, orig = list(H.TITLES), dict(H.ARTISTS), H.MAIN, H.discogs_release
+    H.TITLES[:] = ['The Unexpected', 'Cloud Echoes', 'Gnomon', 'Underdrift']
+    for i, n in [(6001, 'Barry Guy'), (6002, 'Gerry Hemingway'), (6003, 'Izumi Kimura'), (6004, 'Jane Arranger'), (6005, 'DJ Rex'), (6006, 'Mark Notes'), (6007, 'Ed Cutter')]:
+        H.ARTISTS[i] = (H.uid('dddddddd', i), n)
+
+    def rel():
+        d = orig()
+        d['notes'] = ('Total time 47:06\n\nRecorded & Mixed December 10, 11 & 15, 2023 at Abbey Road Studios\nRemixed in 2024 by DJ Rex\n'
+                      'Arranged and orchestrated in 2021\nLiner notes written in 1998')
+        d['extraartists'] = [ex('Barry Guy', 'Bass', 6001), ex('Gerry Hemingway', 'Drums', 6002), ex('Izumi Kimura', 'Piano', 6003), ex('Jane Arranger', 'Arranged By', 6004),
+                             ex('DJ Rex', 'Remix', 6005), ex('Mark Notes', 'Liner Notes', 6006), ex('Ed Cutter', 'Edited By', 6007)]
+        return d
+    H.discogs_release = rel
+    H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1).replace('  function applyMatrix() {', '  window.__applyMatrix = () => applyMatrix();\n  function applyMatrix() {', 1)
+              .replace('  function dateGroupOf(row) {', '  window.__dgo = (r) => { const g = dateGroupOf(r); const t = currentLinkType(r); return [g && g.key, t && t.name]; };\n  function dateGroupOf(row) {', 1))
+    lts0 = dict(H.LTS)
+    H.lt(153, '7950be4d-13a3-48e7-906b-5af562e39544', 'remixer', 'artist', 'recording', (1,))
+    H.lt(144, '40dff87a-e475-4aa6-b615-9935b564d756', 'editor', 'artist', 'recording', (1,))
+    for k in (153, 144):
+        H.LINKED['link_type'][str(k)] = H.LTS[k]
+    COLS = "[...document.querySelectorAll('.dci-dm-grid > .dci-dm-col, .dci-dm-grid > .dci-dm-colsplit > .dci-dm-col')].map(c => [c.dataset.dmcol, c.querySelector('.dci-dm-colhead').textContent.replace(/\\s+/g, ' ').trim()])"
+    ROWS = """(() => { const S = window.__S; const f = (y, m, d) => [y, m, d].filter(Boolean).join('-');
+      return S.rows.filter(r => r.level !== 'skip').map(r => [(S.artists.get(r.artistKey) || {}).name || '', r.raw, r.level, r.date ? f(r.date.by, r.date.bm, r.date.bd) : '']).sort(); })()"""
+
+    def open_(p, new=True):
+        H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE, H.DM_COLS = [], None, None, (None if new else False)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE, H.DM_COLS = [], False, False, False
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_for(pg, "document.querySelector('.dci-dm-grid')", 20)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+    results = []
+    try:
+        with sync_playwright() as p:
+            b, pg, errs = open_(p)
+            cols = pg.evaluate(COLS)
+            print('A)', cols)
+            results.append([c[0] for c in cols] == ['performance', 'mix', 'remix', 'arrangement', 'liner', '+'] and cols[0][1].startswith('Recording session')
+                           and cols[-1][1] == '＋ Column')
+            blk = pg.evaluate("""(() => { const col = document.querySelector('.dci-dm-col[data-dmcol=performance] .dci-dm-drop'); const kids = [...col.children].map(k => k.classList.contains('dci-dm-relblock') ? 'block' : k.classList.contains('dci-dm-cell') ? 'cell' : k.className);
+              const head = (col.querySelector('.dci-dm-relhead') || {}).textContent || ''; return { kids, head, inblock: col.querySelectorAll('.dci-dm-relblock .dci-dm-cell').length, tag: col.querySelectorAll('.dci-dm-relblock .dci-dm-reltag').length }; })()""")
+            print('B)', blk)
+            results.append(blk['kids'][:2] == ['cell', 'block'] and 'the 3 recording sessions: 2023-12-10, 2023-12-11, 2023-12-15' in blk['head'] and blk['inblock'] == 3 and blk['tag'] == 0)
+            pg.evaluate("window.__applyMatrix()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            rows = pg.evaluate(ROWS)
+            print('C)', rows)
+            print('   groups', pg.evaluate("window.__S.rows.filter(r => r.level !== 'skip').map(r => [r.raw, ...window.__dgo(r)])"))
+            get = lambda name, raw: [r for r in rows if r[0] == name and r[1] == raw]  # noqa: E731
+            results.append(all(x[3] == '2023-12' for n in ('Barry Guy', 'Gerry Hemingway', 'Izumi Kimura') for x in get(n, {'Barry Guy': 'Bass', 'Gerry Hemingway': 'Drums', 'Izumi Kimura': 'Piano'}[n]) if x[2] != 'release')
+                           and [x[3] for x in get('DJ Rex', 'Remix')] == ['2024'] and [x[3] for x in get('Jane Arranger', 'Arranged By')] == ['2021']
+                           and [x[3] for x in get('Mark Notes', 'Liner Notes')] == ['1998'])
+            if os.environ.get('DCI_SHOT'):
+                pg.locator('[data-el=dm]').screenshot(path=os.environ['DCI_SHOT'] + '-a.png')
+            pg.click('.dci-dm-addcol [data-act=dm-addcol-menu]')
+            if os.environ.get('DCI_SHOT'):
+                pg.locator('[data-el=dm]').screenshot(path=os.environ['DCI_SHOT'] + '-menu.png')
+            menu = pg.evaluate("[...document.querySelectorAll('.dci-dm-addmenu .dci-dm-addhead, .dci-dm-addmenu [data-act=dm-addcol]')].map(e => e.dataset.col || ('# ' + e.textContent))")
+            print('D) menu', menu)
+            pg.click('.dci-dm-addmenu [data-act=dm-addcol][data-col=translation]')
+            H.wait_for(pg, "document.querySelector('.dci-dm-col[data-dmcol=translation]')", 10)
+            x = pg.evaluate("!!document.querySelector('.dci-dm-col[data-dmcol=translation] [data-act=dm-closecol]')")
+            pg.click('.dci-dm-col[data-dmcol=translation] [data-act=dm-closecol]')
+            H.wait_for(pg, "!document.querySelector('.dci-dm-col[data-dmcol=translation]')", 10)
+            results.append(menu[:2] == ['# With rows of this release', 'editing'] and '# Others' in menu and 'translation' in menu and 'video' in menu and x)
+            rp = pg.evaluate("[...document.querySelectorAll('.dci-dm-col[data-dmcol=remix] [data-act=dm-relpick]')].map(b => [b.dataset.pick, b.getAttribute('aria-pressed'), b.textContent.trim()])")
+            pg.click('.dci-dm-col[data-dmcol=remix] [data-act=dm-relpick][data-pick=rel]')
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            rp2 = pg.evaluate("[[...document.querySelectorAll('.dci-dm-col[data-dmcol=remix] [data-act=dm-relpick]')].map(b => b.getAttribute('aria-pressed')), window.__S.dm.cells.filter(c => c.col === 'remix').map(c => !!c.rel)]")
+            print('E)', rp, rp2)
+            results.append(rp == [['rec', 'true', 'On the recordings'], ['rel', 'false', 'Release level only']] and rp2 == [['false', 'true'], [True]])
+            liner = pg.evaluate("(window.__S.datePool.find(d => /^Liner notes/.test(d.name || '')) || {}).id || ''")
+            pg.click(f'[data-act=dm-pick][data-kind=date][data-id="{liner}"]')
+            pg.click('.dci-dm-addcol .dci-dm-target')
+            H.wait_for(pg, "document.querySelector('.dci-dm-addmenu')", 10)
+            forw = pg.evaluate("(document.querySelector('.dci-dm-addfor') || {}).textContent || ''")
+            pg.click('.dci-dm-addmenu [data-act=dm-addcol][data-col=video]')
+            H.wait_for(pg, "document.querySelector('.dci-dm-col[data-dmcol=video] .dci-dm-cell')", 10)
+            vid = pg.evaluate("window.__S.dm.cells.filter(c => c.col === 'video').map(c => c.date)")
+            print('F)', forw, vid, liner)
+            results.append(forw.startswith('For Liner notes') and vid == [liner] and not errs)
+            b.close()
+            b, pg, errs = open_(p, new=False)
+            cols = pg.evaluate(COLS)
+            print('G)', cols)
+            results.append([c[0] for c in cols][:2] == ['performance', 'mix'] and cols[0][1].startswith('Performance') and not any(c[0] in ('remix', 'arrangement', 'liner', '+') for c in cols)
+                           and not errs)
+            b.close()
+    finally:
+        H.TITLES[:], H.MAIN, H.discogs_release = titles0, main0, orig
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        for k in (153, 144):
+            H.LINKED['link_type'].pop(str(k), None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_datewords3315():
+    """Credits Importer 3.315.0 (rule D050; collected item F-DATECOLS, decided 2026-12-10): the words of the new columns name a date's group (Node,
+    findDates) – remixed, arranged / orchestrated, edited (and engineered: the recording session too), liner notes, translated, filmed – also in
+    German, Spanish, French; "filmed live" is the recording session's, "photos shot" the artwork's, "by arrangement with" names none, "editado"
+    (published) no editing. D050 off: none of them (as 3.314.0)."""
+    import subprocess
+    lines = ['Remixed in 2024 by DJ X', 'Arranged and orchestrated in 2021', 'Edited and engineered in March 2023', 'Liner notes written in 1998',
+             'Lyrics translated in 2019', 'Music video filmed in Berlin on 3 May 2019', 'Filmed live on 3 May 2019 at the Roundhouse', 'Programmed in 2020',
+             'Photos shot in 2019 by Jim', 'Released 1998 by arrangement with Sony', 'Remixt 2024', 'Arreglado en 2021', 'Traduit en 2019', 'Gedreht im Mai 2019', 'Editado en 2019']
+    js = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+console.log(JSON.stringify(JSON.parse(process.argv[3]).map((l) => m.findDates(l).map((x) => [x.hint, ...(x.hints || [])].filter(Boolean)))));"""
+    run = lambda off: json.loads(subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off), json.dumps(lines)], capture_output=True, text=True).stdout)  # noqa: E731
+    on, of = run([]), run(['D050'])
+    for l, a, b in zip(lines, on, of):
+        print(f'   {l:45} {a}  |  aus: {b}')
+    want = [[['remix']], [['arrangement']], [['performance', 'editing', 'performance']], [['liner']], [['translation']], [['video']], [['performance']], [['performance']],
+            [['artwork']], [], [['remix']], [['arrangement']], [['translation']], [['video']], []]
+    norm = lambda xs: [[sorted(set(h)) for h in x] for x in xs]  # noqa: E731
+    ok_on = norm(on) == norm(want)
+    ok_off = all(not any(set(h) & {'remix', 'arrangement', 'editing', 'liner', 'translation', 'video'} for h in x) for x in of)
+    results = [ok_on, ok_off]
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

@@ -43,6 +43,7 @@ The footer counts what is still open: **must** (orange) before staging, **may** 
 
 | Version | |
 |---|---|
+| 3.315 | Date matrix: a column once it has a date, “＋ Column” for the rest; new columns (remix, arrangement, video …) |
 | 3.312 | Lines left out: each once with marks of its origin, what “＋ Add” takes marked – pieces to leave out; review links |
 | 3.297 | Short questions with “Why?”, answers as buttons, “for all … of this import”; what is answered folds into one green line |
 | 3.292 | The questions of an entry as one numbered list: must and may, the answers below each; quiet when on Skip on purpose |
@@ -67,7 +68,7 @@ All milestones and every version: [changelog](mb-vibecode-credits-importer-CHANG
 
 ## More
 
-- [Full reference](mb-vibecode-credits-importer-v3.314.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
+- [Full reference](mb-vibecode-credits-importer-v3.315.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
 - [Companion](mb-vibecode-credits-importer-companion-v1.29.0-README.md)
 - [Changelog](mb-vibecode-credits-importer-CHANGELOG.md) · [Code changes](mb-vibecode-credits-importer-CODE-CHANGES.md)
 - Problems and ideas: [issues](https://github.com/proto-beep/MBvibecode/issues)

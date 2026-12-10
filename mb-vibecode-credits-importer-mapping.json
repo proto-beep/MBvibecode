@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.314.0",
+  "version": "3.315.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343","S779","S780","S826","S830"]},
   "CHECKBOX_DETAILS": [
@@ -1405,6 +1405,13 @@
     ["artwork",{"$re":"\\bcover\\s+(?:painting|art(?:work)?|illustration|drawing|design|photo(?:graph)?)s?\\b|\\bphoto(?:graph)?s?\\b|\\bpaint(?:ing|ings|ed)\\b|\\billustrat(?:ion|ions|ed)\\b|\\bdrawings?\\b|\\bartwork\\b|\\bgemälde\\b|\\bzeichnung(?:en)?\\b|\\bpeinture\\b|\\bpintura\\b","$flags":"i"}],
     ["composition",{"$re":"\\bcompos(?:ed|ing|ition)\\b|komponiert|\\bcompuest[oa]s?\\b|\\bcompos[ée]e?s?\\b","$flags":"i"}],
     ["production",{"$re":"\\bproduc(?:ed|tion|ing)\\b|produziert|\\bproducid[oa]s?\\b|\\bproduite?s?\\b","$flags":"i"}],
+    ["performance",{"$re":"\\bengineer(?:ed|ing)\\b|\\bprogramm(?:ed|ing)\\b|\\bsequenced\\b|\\bsound[- ]design(?:ed)?\\b|\\bfilmed (?:live|in concert)\\b|\\blive (?:video|film)\\b|\\bprogrammiert\\b|\\bprogramad[oa]s?\\b|\\bprogrammé","$flags":"i"},"D050"],
+    ["editing",{"$re":"\\bedit(?:ed|ing)\\b(?!\\s+(?:version|edition))|\\bgeschnitten\\b|\\bmontaje\\b|\\bmontage\\b(?!\\s+of)","$flags":"i"},"D050"],
+    ["remix",{"$re":"\\bre-?mix(?:ed|es|ing)?\\b|\\bremixt\\b|\\bremezclad[oa]s?\\b|\\bremixé","$flags":"i"},"D050"],
+    ["arrangement",{"$re":"(?<!\\bby\\s)\\barrang(?:ed|ement|ements|ing|er|ers)\\b(?!\\s+with\\b)|\\borchestrat(?:ed|ion|ions)\\b|\\barrangiert\\b|\\borchestriert\\b|\\barreglad[oa]s?\\b|\\barreglos?\\b|\\barrangé|\\borchestré","$flags":"i"},"D050"],
+    ["translation",{"$re":"\\btranslat(?:ed|ion|ions)\\b|übersetzt|\\bübersetzung\\b|\\btraducid[oa]s?\\b|\\btraducción\\b|\\btraduite?s?\\b|\\btraduction\\b","$flags":"i"},"D050"],
+    ["liner",{"$re":"\\b(?:liner|sleeve|booklet)[- ]?notes?\\b|\\bnotes?\\s+written\\b|\\bbooklet text\\b|\\bbegleittext\\b|\\bnotas (?:del disco|interiores)\\b|\\bnotes de pochette\\b","$flags":"i"},"D050"],
+    ["video",{"$re":"(?<!\\bphotos?\\s|\\bphotographs?\\s|\\bpictures?\\s)\\b(?:filmed|shot)\\b(?=\\s+(?:in|at|on|by|between|during|from)\\b)|\\bvideo (?:shot|filmed|recorded|directed|edited)\\b|\\b(?:video|film|clip)\\b[^.\\n]{0,40}\\bdirected\\b|\\bdirected\\b[^.\\n]{0,40}\\b(?:video|film|clip)\\b|\\bgefilmt\\b|\\bgedreht\\b|\\bfilmad[oa]s?\\b|\\brodad[oa]s?\\b|\\bfilmé","$flags":"i"},"D050"],
     ["issue",{"$re":"\\b(?:re-?)?(?:issued|released)\\b|\\bfirst (?:issued|released|published)\\b|veröffentlicht|erschienen|\\bpublicad[oa]\\b|\\beditad[oa]\\b|\\bpublié|\\bsorti\\b","$flags":"i"}]
   ],
   "TEXT_MONTHS": {"$re":"\\b(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\.?(?=\\s|$)","$flags":"gi"},

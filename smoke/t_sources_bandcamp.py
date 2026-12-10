@@ -5041,4 +5041,40 @@ Catalog Number: DR 21 CD
     return all(results)
 
 
+def case_leftouttown3315():
+    """Credits Importer 3.315.0 (collected item F-LEFTOUTLOOK (1), decided 2026-12-08; rule S847): in the list of the lines left out of "Sunrise"
+    (Bandcamp), "- Remastered from the original Masters by Colorsound Studio, Paris": "Paris" dotted beside the studio – its
+    tooltip "Paris only helps to find Colorsound Studio – no relationship of its own" (the line takes another credit: the mark does not hang on the
+    button); S847 off: Paris not marked (as 3.314.0)."""
+    import json as _json
+    sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sunrise3304.json'), encoding='utf-8'))
+    look0, order0, cols0, main0 = H.LEFTOUT_LOOK, H.IGN_ORDER, H.DM_COLS, H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+
+    def act(pg):
+        H.settle(pg, 600)
+        pg.evaluate("document.querySelector('.dci-ignored').open = true")
+        return pg.evaluate("""(() => { const li = [...document.querySelectorAll('.dci-ign-line')].find(l => /Colorsound/.test(l.querySelector('.dci-ign-text').textContent));
+          if (!li) return null; const t = li.querySelector('[data-el=ign-town]');
+          return { pieces: [...li.querySelectorAll('.dci-ign-piece')].map(b => b.textContent), town: t ? [t.textContent, t.getAttribute('title')] : null, text: li.querySelector('.dci-ign-text').textContent,
+            ents: [...window.__S.artists.values()].filter(e => /Colorsound/.test(e.name)).map(e => [e.name, e.company, e.area, e.key]) }; })()""")
+    results = []
+    try:
+        H.LEFTOUT_LOOK, H.IGN_ORDER = None, 'why'
+        with sync_playwright() as p:
+            for off in ((), ('S847',)):
+                H.DM_COLS = None
+                a = bc3222(p, sun['url'], '', sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Don Cherry', page='WEWANTSOUNDS', act=act, off=off)
+                x = a['act'] or {}
+                print(off or 'on', x.get('town'), x.get('ents'), x.get('text'))
+                if not off:
+                    results.append(x.get('town') == ['Paris', 'Paris only helps to find Colorsound Studio – no relationship of its own'] and not a['errs'])
+                else:
+                    results.append(x.get('text', '').endswith('Colorsound Studio, Paris') and x.get('town') is None)
+    finally:
+        H.LEFTOUT_LOOK, H.IGN_ORDER, H.DM_COLS, H.MAIN = look0, order0, cols0, main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

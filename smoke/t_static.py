@@ -519,7 +519,8 @@ def case_dates3285():
     """Credits Importer 3.285.0 (collected item F-YEAREND; rule D044) in Node: a date at the end of a line of credits.
     A) "All music written, performed and recorded by Cavesnake 2026": the year with the groups composition and performance.
     B) "Recorded by Aidan Girt - Between 2021 & 2023 in the Mile-Ex": one period 2021 – 2023 (until 3.284.0 two years).
-    C) "Liner notes written by Ann Lee 2020": no group (what is written about the music is no composition).
+    C) "Liner notes written by Ann Lee 2020": no composition (what is written about the music) – (3.315.0, D050) the liner notes' own column; D050
+       off: no group.
     D) D044 off: A has the performance only."""
     import json
     import subprocess
@@ -534,7 +535,8 @@ console.log(JSON.stringify(T.map((t) => m.findDates(t).map((d) => [d.rule, d.val
     a, d = run([]), run(['D044'])
     print('A – C)', a, '\nD)', d)
     results = [a[0] == [['D010', 2026, 2026, 'performance', ['composition', 'performance']]], a[1] == [['D007', 2021, 2023, 'performance', []]],
-               a[2] == [['D010', 2020, 2020, '', []]], bool(d) and d[0] == [['D010', 2026, 2026, 'performance', []]]]
+               a[2] == [['D010', 2020, 2020, 'liner', []]], bool(d) and d[0] == [['D010', 2026, 2026, 'performance', []]] and d[2] == [['D010', 2020, 2020, 'liner', []]],
+               run(['D050'])[2] == [['D010', 2020, 2020, '', []]]]
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

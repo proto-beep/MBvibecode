@@ -1317,7 +1317,8 @@ def case_barroom():
     A) A wide dashboard: the block fits, no room added.
     B) A narrow one (700 px): the block scrolls sideways, its bar takes no room – 16 px below the last line, the line
        "written “Drums”" above the bar; (review) only boxes that scroll get it; wide again: the room goes.
-    C) A classic scroll bar (it takes room of its own): no room added, the line above the bar anyway."""
+    C) A classic scroll bar (it takes room of its own): no room added, the line above the bar anyway.
+    (3.315.0, F-BARROOMENV) For A and B the bar without room of its own is made by the case (a style), not left to the flags of the browser."""
     orig, rel = join_release()
     H.discogs_release = rel
     results = []
@@ -1339,6 +1340,10 @@ def case_barroom():
                 pg.wait_for_selector('#dci-open', timeout=20000)
                 H.open_dashboard(pg)
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                if mode == 'overlay':
+                    # ((3.315.0, F-BARROOMENV) the Chromium of some machines draws a classic bar despite the flags – the case failed there on every
+                    # version: a bar that takes no room of its own is made here, so the case checks the script (barRoomNeeded) in any Chromium)
+                    pg.add_style_tag(content='.dci-em-scroll::-webkit-scrollbar, .dci-tablewrap::-webkit-scrollbar, .dci-dm-grid::-webkit-scrollbar { height: 0; width: 0; }')
                 H.settle(pg, 1000)
                 wide = pg.evaluate(INFO, 'Multi Man')
                 pg.set_viewport_size({'width': 700, 'height': 1000})

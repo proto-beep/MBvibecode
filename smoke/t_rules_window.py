@@ -1389,4 +1389,38 @@ def case_dateqq3313():
     return all(results)
 
 
+def case_bysetting3315():
+    """Credits Importer 3.315.0 (rules S846, S843; decided 2026-12-09 / 2026-12-10): in "Mapping rules"
+    A) D045's tick is disabled, its tooltip names the question of the quick switches that sets it (a number); D022 can still be switched.
+    B) The tick of the first date question reads "also for the other columns" (S843; until 3.314.0 "also for mix, production, composition").
+    C) The rules off (as 3.314.0): D045's tick switches, the tick reads as before."""
+    def look(p, new):
+        H.DATE_WHOLE, H.JOIN_DATES, H.DM_COLS = None, None, (None if new else False)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.DATE_WHOLE, H.JOIN_DATES, H.DM_COLS = False, False, False
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        open_rules(pg)
+        out = pg.evaluate("""(() => { const w = document.getElementById('dci-rules'); const cb = (id) => { const x = w.querySelector(`[data-rf=tables] [data-rule-on=${id}]`); return x ? [x.disabled, x.getAttribute('title') || ''] : null; };
+          const t = w.querySelector('[data-el=date-questions] input[data-rule-on=S826]'); return { D045: cb('D045'), D022: cb('D022'), tick: t ? t.closest('label').textContent.trim() : null }; })()""")
+        out['errs'] = errs
+        b.close()
+        return out
+    results = []
+    with sync_playwright() as p:
+        a = look(p, True)
+        print('A/B)', a)
+        results.append(a['D045'] and a['D045'][0] and 'Dates listed with' in a['D045'][1] and a['D022'] and not a['D022'][0] and a['tick'] == 'also for the other columns' and not a['errs'])
+        c = look(p, False)
+        print('C)', c)
+        results.append(c['D045'] == [False, ''] and c['tick'] == 'also for mix, production, composition')
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
