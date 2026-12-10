@@ -22,6 +22,15 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.317.0 · 2026-12-10
+
+- S858 – S862: `colonLines317`, `colonSeg`, `colonParts`, `colonFacts`, `colonOut`, `colonActs` and the tables `COLON_ACTS`, `COLON_VERB`, `COLON_ROLE`, `COLON_PLACE_HEAD`, `COLON_DATE_HEAD`, `COLON_PRODUCER`, `COLON_PARTICIPLE`, `BROADCASTERS`, `TOWN_PREFIX` in `TEXT.parse` (`freeTextPre`, after `freeTextFacts316`): a line read as the sentences the reader knows ("Recorded at …", "Recorded in …", "<Role> – <Name>"); `P.proseSugg` (S859: a person without a word of a role – `c.promo`), `P.bcNames` (S861: `c.bcName`), `P.subjectOf` (S860: `c.subjectOf` of a company – `rel.companies`, the group's roles, `row.subjectOf`); `placeByWords`, `PLACE_WORD_STRONG`, `PLACE_WORD_WEAK`, `PLACE_QUALIFIERS` (module level); `colonLabels` of the Discogs notes (`addNotesCompanies`: the labels of the release, no persons), `colonJoinedRoles`.
+- S860: `tracksOfPersons`, `subjectTracksRefresh` (after the import), `subjectDateLines` (`notesForDates`).
+- S861: `addCreditRows` (`row.bcName`, `row.bcLevel`, the row on Skip), `bcNameOf`, `bcNameHtml`, `bcNameAnswer`, `bcCountsLoad` (after the import, in the background), actions `bcn-artist`, `bcn-place`, `bcn-skip`; texts `bcn.*`, log `bcName.artist`, `bcName.place`, `bcName.skip`.
+- S853: `ENGINEER_KINDS`, `wordingCredit`. S854: `VAGUE_ENGINEERS` in the recording session's `only`. S855: `BC_PAGE_DATE`, `bcSource`, `notesForDates(text, bc)`. S856: `poolDateFor`. S857: `colonLines317` (`designedIn`, listed in `addNotesCompanies`), text `ignored.why.designedIn`. S863: `WII_KINDS`, `worksInImportHtml` (`renderWorksInner`), setting `dci-works-inimport` (`S.worksInImport`), texts `wii.*`. S864: the tidying of the lines (after S292).
+- D052: `twoMonthDays`, two `DATE_MATCHERS`; D053: the line of a date in `findDates`, `DATE_HINTS` (mapping: "grabación", "registrazione", "registrato", "tonaufnahme"); D054: a `DATE_MATCHER`.
+- Tests `colonlines3317` (t_text_lists; data/colon3317.json), `datemonths3317`, `duosolo3317`, `bcname3317` (t_notes_dates), `worksinimport3317` (t_works_matrix), `pagedates3317` (t_sources_bandcamp).
+
 ## Import 3.316.0 · 2026-12-10
 
 - S848: `EXCEPT_WORDS`, `exceptParts`, `exceptTracksAt` (module level); `datesWithContext` (a date of such a sentence gets the tracks of its part), `liveNotesTracks` (live the rest and the parts that say so); `freeTextFacts316` in `TEXT.parse` (`freeTextPre`): the parts with a credit as lines, the rest left out as `recDate`.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.316.0
+// @version      3.317.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.316.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.316.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.317.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.317.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.316.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.317.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -298,6 +298,14 @@
       "ng.inst": "An instrument of {of}",
       "ng.instTitle": "“{seg}” goes to {of} as an instrument, credited as written; ↶ in the message undoes it",
       "ng.instDone": "“{seg}” is now an instrument of {of}",
+      "bcn.ask": "“{name}” – also the name of a broadcaster. An artist, a place, or neither?",
+      "bcn.counts": "MusicBrainz: {artists} artists, {places} places, {labels} labels of this name",
+      "bcn.artist": "An artist ({role})",
+      "bcn.artistTitle": "{name} stays an artist with this role",
+      "bcn.place": "A place or broadcaster",
+      "bcn.placeTitle": "{name} becomes a place – its relationship “… at” (a broadcaster with a place of its own in MusicBrainz)",
+      "bcn.skip": "Leave out",
+      "bcn.skipTitle": "Its rows stay on Skip",
       "log.nameGuessInst": "“{seg}”: an instrument of {of}",
       "log.nameGuessPerson": "“{name}”: a person",
       "yell.kind.nameguess": "name written small",
@@ -3904,6 +3912,17 @@
       "matrix.creditsAll": "All artists credited as:",
       "matrix.workDates": "⌚ Performance dates onto linked works",
       "matrix.workDatesTitle": "With “Apply”, the recording date of a track also goes onto its links with works MusicBrainz has",
+      "wii.setting": "Above the works matrix: which writing credits the import has",
+      "wii.settingTitle": "A line above the matrix names the kinds of writing credits of the sources – composition, lyrics, arrangement, translation, publishing – with the tracks they are on, or says that there are none",
+      "wii.line": "In the import: {list}",
+      "wii.kind": "{kind} {n}/{of} tracks",
+      "wii.k.composition": "composition",
+      "wii.k.lyrics": "lyrics",
+      "wii.k.arrangement": "arrangement",
+      "wii.k.translation": "translation",
+      "wii.k.publishing": "publishing",
+      "wii.none": "The import has no writing credits – the matrix shows only what MusicBrainz has already.",
+      "wii.title": "The writing credits of the sources of this import (⚙ Settings → Works)",
       "matrix.workDatesN.one": "{n} link gets a date",
       "matrix.workDatesN.other": "{n} links get a date",
       "wd.target": "⌚ drop a date here (the link in MusicBrainz)",
@@ -5027,6 +5046,7 @@
       "improv.fromTitle": "Improvisation – by its title: “{title}”",
       "ignored.why.improv": "improvisations (no works: switched off)",
       "ignored.why.pageDate": "the date of the page (when it was written) – no date of the credits",
+      "ignored.why.designedIn": "where it was designed – MusicBrainz has no relationship for it",
       "ignored.why.link": "a link of the page (“Click here …”)",
       "ignored.why.noteBy": "who wrote the note below",
       "ignored.why.lineage": "the lineage of the recording (tuner, software, files) – no credit",
@@ -5600,6 +5620,9 @@
       "rules.bySettingTitle": "Set by a setting, not here: “Dates listed with “and” or commas are …” in the quick switches (a number)",
       "log.dmColOpened": "Date matrix: column {col} opened",
       "log.cityByCountry": "{name}: the town in {country} first ({person})",
+      "log.bcName.artist": "{name}: an artist (also the name of a broadcaster)",
+      "log.bcName.place": "{name}: a place (a broadcaster)",
+      "log.bcName.skip": "{name}: left out (also the name of a broadcaster)",
       "area.cityBy.person": "in the country of {person}",
       "area.cityBy.release": "in the country of the release",
       "area.cityBy.area": "in the country of another place of this import",
@@ -7295,6 +7318,18 @@
     { id: 'S850', where: 'TEXT.parse (freeTextFacts316)', note: 'Texts (3.316.0; collected item F-PROSEPHOTO, decided 2026-12-10; Z-INSIDECOVER): "The two photographs on the inside of the gatefold record sleeve are by the great photographer Jim Four." – photography of Jim Four, credited "inside gatefold" (cover, inside cover, back cover, booklet as the sentence says); until 3.315.0 the sentence was prose only' },
     { id: 'S851', where: 'TEXT.parse (freeTextFacts316, proseSugg), promoAskSkip', note: 'Works (3.316.0; collected item F-PROSEWORKBY, decided 2026-12-10; S320): "… the Clown in despair in “Ausdrücke – Rondo für einen Clown” by Hubert Stuppner." – a title of a track in quotation marks and "by" a name in a sentence: the composer of the work of that track, a suggestion – held on Skip, the sentence in the lines left out offers it ("＋ Add"). The title as the release has it, its start, or its head before " – " / ":"' },
     { id: 'S852', where: 'TEXT.parse (freeTextFacts316)', note: 'Texts (3.316.0; collected item F-SIGNAMEONLY, decided 2026-12-10; S279, S796): a name alone below prose in the first person ("In my studio, various archive recordings …", then "Barry Guy"; below it nothing, "credits" or "released …") signs it – the liner notes of that person (S279 takes only a signature with a date; until 3.315.0 "Barry Guy" was left out as the release\'s artist)' },
+    { id: 'S853', where: 'wordingCredit (ENGINEER_KINDS)', note: 'Roles (3.317.0; collected item F-ENGCREDIT, decided 2026-12-10; S047): "Engineer [Sound Engineer]", "Engineer [Sound]", "Engineer [Audio Engineer]", "Engineer [Balance Engineer]" – the kind of engineer is the type (sound engineer, audio engineer, balance engineer), "engineer" no role credit of it (until 3.316.0 credited "engineer"; recording, mix and mastering had none since 3.31.3)' },
+    { id: 'S854', where: 'DATE_GROUPS (performance: only, VAGUE_ENGINEERS)', note: 'Date matrix (3.317.0; collected item F-ENGDATE, decided 2026-12-10; S843): an engineer alone ("Engineer", type engineer) and an audio engineer say not what they did – not the date of the recording session (3.315.0 – 3.316.0 they had it); sound engineer, balance engineer, programming, sound effects keep it' },
+    { id: 'S855', where: 'notesForDates (BC_PAGE_DATE, bcSource)', note: 'Dates (3.317.0; collected item F-PAGEDATEPOOL, decided 2026-12-10; S819): on a Bandcamp page the lines "released October 29, 2024", "published …", "modified January 28, 2025" give no date of the pool (until 3.316.0 they did, although they were left out as the date of the page); the release\'s date for comparisons is the page\'s data. Only Bandcamp' },
+    { id: 'S856', where: 'poolDateFor', note: 'Date pool (3.317.0; collected item F-POOLDUP, decided 2026-12-10): a day or a period once – a date without a group of the date matrix ("Date n", a kind a line names – "Ambisonic recordings" –, the concert\'s date of photographs) of a value the pool has already is that entry (until 3.316.0 a second chip: "Date n" of the seventies of an about text beside the recording session\'s, "Photography By" beside the concert\'s, two lines of field recordings of the same years); a date of a group of a value the pool has without a group takes that entry' },
+    { id: 'S857', where: 'TEXT.parse (colonLines317)', note: 'Texts (3.317.0; collected item F-MADEINLINE, decided 2026-12-10; S313): "DDD Designed in Japan, Printed in EU" – the SPARS code and each "… in …" a line of its own: "Printed in EU" printed in (an area, not where a place or a company of it is named); "Designed in Japan" has no relationship in MusicBrainz – left out (until 3.316.0 the line was not recognized)' },
+    { id: 'S858', where: 'TEXT.parse (colonLines317, colonSeg, colonParts, colonFacts, colonOut), placeByWords', note: 'Texts (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10; Duo & Solo, Da Vinci Classics): a line "<head>: <what>" that says when and where – "Recording: September 30, 2023, Sotto il Mare Studio Recording, Madonna dell\'uva secca (Verona), Italy" (until 3.316.0 four persons "recording engineer") is read as the sentences the reader knows: a date in the column of the work (as written), a studio, hall, church, theatre or broadcaster the place ("recorded at", "mixed at" …), a town and a country its area (or "recorded in" without a place), a name the person of the work ("by X", "X at Studio", "– X", "(engineer: X)"), "live" nothing. Heads of a place ("Recording location", "Venue", "Recorded at", "Aufnahmeort") and of a date ("Recording date", "Aufnahmedatum") have no persons; the date or the place before the colon ("Recording (September 30, 2023): X", "Recorded by X: …", "Live recording, Teatro Ristori, Verona, May 12, 2019: X (engineer)"); several heads in a line ("Recorded: …; Mixed: …"); a head alone with its lines below; tracks, a date or a place before it without a word of the work ("Track 4: October 2, 2023, Studio X, Milan") the recording session (D053). A place without a word of a place is a place only when the source or the line says so (at, @), else a name: in a list of names a person, in a line that says when or where a place. All free texts' },
+    { id: 'S859', where: 'TEXT.parse (colonSeg: a place, a town before), proseSugg', note: 'Texts (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10): a place before the colon – "Sotto il Mare Studio, Verona: recording", "…: September 30, 2023", "Sotto il Mare Studio: tracks 1–3", "Abbey Road Studios, London: recorded and mixed by John Smith", "Abbey Road Studios: John Smith (engineer)" – the place of that work and those tracks, a person with a word of a role that role; a person without one a suggestion (held on Skip, "＋ Add" at the line); a town before tracks ("Verona: tracks 1–3; Milan: track 4") recorded in that town' },
+    { id: 'S860', where: 'TEXT.parse (colonSeg: a person before; subjectOf), subjectTracksRefresh, subjectDateLines, tracksOfPersons', note: 'Texts (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10; S778): a person of the import before the colon and when or where after it – "Barry Guy: recorded September 30, 2023 at Sotto il Mare Studio, Verona", "Test Band: Abbey Road Studios, London, March 2001", "Barry Guy (double bass): September 30, 2023, Sotto il Mare Studio" – no new role: the place and the date of that person\'s tracks (the release\'s band: all); a person with a role and a place ("Raffaele Stefani: engineer (Sotto il Mare Studio, Verona)", "…: recording, mixing, mastering at Sotto il Mare Studio") both' },
+    { id: 'S861', where: 'TEXT.parse (BROADCASTERS, bcNames), addCreditRows, bcNameOf, bcNameHtml, bcNameAnswer, bcCountsLoad', note: 'Entries (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10): a name a broadcaster has too ("Mixing: NDR", "Recording: NDR, Hamburg, 1981" – NDR, WDR, BR, SWR, BBC, ORF, SRF, RAI, NRK, DR, NHK …; not ABC) – a band may be named so: asked at its entry, nothing chosen ("An artist (mixer)" / "A place or broadcaster" / "Leave out"), with how many artists, places and labels MusicBrainz has of that name; its rows on Skip until the answer. A name of the import already is that artist, without a question' },
+    { id: 'S862', where: 'TEXT.parse (colonSeg: a head of a role; COLON_PRODUCER)', note: 'Texts (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10): a head of a person\'s role with a place or tasks – "Toningenieur: Hans Müller, Studio F, Radio Bremen" (the studio a place, until 3.316.0 two persons), "Engineer: Raffaele Stefani (recording, mixing, mastering)" (a role a task), "Sound engineer: X – Sotto il Mare Studio"; "Recording producer: X", "Aufnahmeleitung: X" the producer, credited as written (until 3.316.0 not read); the label of the release behind a role ("Production: Da Vinci Classics, 2026") is no person; a head of several roles ("Audio & Mixing Engineer: Julian Martlew", "Sound & Lighting: X") read as before' },
+    { id: 'S864', where: 'TEXT.parse (tidyLines)', note: 'Texts (3.317.0; collected item F-LINESIGN, 2026-12-10; Cathode Ray Eyes "Santa\'s on acid", Bandcamp; S292): a pipe before a line – "|Written, Performed, Recorded and Produced by Cathode Ray Eyes" (until 3.316.0 not read), "¦", "‖" –, a hash and a space before a word ("# Mixed by X": until 3.316.0 the role "Mixed By [#]") and a pipe at its end ("… by Cathode Ray Eyes|": until 3.316.0 part of the name) are no part of the line; "#3" stays' },
+    { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
@@ -9437,9 +9472,9 @@
     { key: 'performance', get label() { return ruleOn('S843') ? 'Recording session' : 'Performance'; }, legacy: ['Performance', 'Recording session'],
       types: ['performer', 'instrument', 'vocal', 'performing orchestra', 'conductor', 'chorus master', 'concertmaster', 'recording', 'recorded at', 'recorded in',
         'misc', 'miscellaneous support', 'field recordist', 'engineer', 'audio', 'sound', 'balance', 'programming', 'sound effects', 'video shot at', 'video shot in'],
-      onlyNote: 'misc only for camera work on live recordings (S129); field recordist with D039; engineer, audio, sound, balance, programming, sound effects and "video shot at / in" of live recordings with S843',
+      onlyNote: 'misc only for camera work on live recordings (S129); field recordist with D039; engineer, audio, sound, balance, programming, sound effects and "video shot at / in" of live recordings with S843 (engineer and audio not with S854)',
       only: (n, row) => (n === 'field recordist' ? ruleOn('D039') : ['misc', 'miscellaneous support'].includes(n) ? cameraLive(row)
-        : SESSION_TYPES.includes(n) ? ruleOn('S843') && (!/^video shot/.test(n) || liveRow(row)) : true) },
+        : SESSION_TYPES.includes(n) ? ruleOn('S843') && !(ruleOn('S854') && VAGUE_ENGINEERS.includes(n)) && (!/^video shot/.test(n) || liveRow(row)) : true) },
     // [F-DATECOLS] (3.315.0, S843) the editing of the recordings – an editor of a video is the video's (VIDEO_CREDITS)
     { key: 'editing', label: 'Editing', types: ['editor', 'edited at', 'edited in', 'miscellaneous support', 'misc'], rule: 'S843',
       onlyNote: 'misc only with an editing task, not of a video', only: (n, row) => !/^misc/.test(n) || (/\bedit/i.test(String(row.raw || '')) && !videoRow(row)) },
@@ -9473,6 +9508,11 @@
   ];
   /** [F-DATECOLS] (3.315.0, S843) The work of a recording session besides playing and recording it. */
   const SESSION_TYPES = ['engineer', 'audio', 'sound', 'balance', 'programming', 'sound effects', 'video shot at', 'video shot in'];
+  /**
+   * [F-ENGDATE] (3.317.0, S854) "Engineer" alone and "audio engineer" say not what was done – not the date of the recording session (decided
+   * 2026-12-10); sound, balance, programming, sound effects stay.
+   */
+  const VAGUE_ENGINEERS = ['engineer', 'audio'];
   /** [F-DATECOLS] (3.315.0, S843) A translation in a role ("Liner notes translated by", "Übersetzung", "Traducción"). */
   const TRANSLATED = /transla|[üu]bersetz|tradu[cijz]/i;
   /** [F-DATECOLS] (3.315.0, S843) The groups of the date matrix in force (the new columns with S843). */
@@ -10270,12 +10310,17 @@
     // [S052] (3.34.28) in lower case, proper names kept (the words of a role the register knows: not noted)
     if (norm(primaryName)) return squash(primaryName) === squash(wording) ? '' : caseCredit(original, vocab, { lowerUnknown: ruleOn('S052'), quiet: true });
     if (!typeName) return '';
-    const synonyms = WORDING_SYNONYMS[norm(typeName)] || [];
+    // [F-ENGCREDIT] (3.317.0, S853) "Engineer [Sound Engineer]", "Engineer [Sound]", "Engineer [Audio Engineer]", "[Balance Engineer]": the kind of
+    // engineer is the type – "engineer" is no role credit of it (as for recording, mix and mastering, S047)
+    const synonyms = [...(WORDING_SYNONYMS[norm(typeName)] || []), ...(ruleOn('S853') && ENGINEER_KINDS.includes(norm(typeName)) ? ['engineer', 'engineered', 'engineering'] : [])];
     // "A & R Consultant", "A&R Coordinator" …: not as wording – the word after A&R is the task (S013)
     if (norm(typeName) === 'artists and repertoire' && /^a\s*&\s*r\b/.test(norm(wording))) return '';
     if (wording.split(/\s+/).some((w) => synonyms.includes(w))) return '';
     return sameWording(wording, typeName) ? '' : wording;
   }
+
+  /** [F-ENGCREDIT] (3.317.0, S853) The kinds of engineer MusicBrainz has a type for, besides recording, mix and mastering. */
+  const ENGINEER_KINDS = ['sound', 'audio', 'balance'];
 
   /**
    * [Z-DRUMSQS] (3.144.0, S245) The role credit of drums (drum set) written as drums – "Drums", "Drum", an abbreviation of
@@ -10410,6 +10455,9 @@
     { id: 'D049', where: 'autoPlaceFoundDates (coarser, wikiAt)', note: 'Dates (3.314.0; collected item F-WIKIYEAR, decided 2026-12-09; D038, S494, S620): a date of Wikipedia (its infobox, read beside the import) that only says a date of the source less precisely – "recorded = 2023" beside "Recorded & Mixed December 10, 11 & 15, 2023" of the Discogs notes, a column of theirs in common, no tracks – stays in the pool and is not placed in the date matrix; the log says so. A date of Wikipedia that differs (another year) is placed as before. Until 3.313.0 placed: every row of the performance twice, with 2023 and with 2023-12. Off: placed as before' },
     { id: 'D050', where: 'findDates (DATE_HINTS: the third field)', note: 'Dates (3.315.0; collected item F-DATECOLS, decided 2026-12-10; D015, D020): words of the new columns of the matrix (S843) – "edited", "geschnitten", "montaje" (Editing; not "editado" / "édité", which say published), "remixed", "remixt", "remezclado" (Remix), "arranged", "orchestrated", "arrangiert", "arreglado" (Arrangement; not "by arrangement with"), "translated", "übersetzt", "traducido", "traduit" (Translation), "liner notes", "notes written", "Begleittext" (Liner notes), "filmed", "shot in", "directed" beside "video" / "film", "gedreht", "filmado" (Video; not "photos shot") – and of the recording session: "engineered", "programmed", "sequenced", "sound design", "filmed live". Off: these words name no group (the date only in the pool)' },
     { id: 'D051', where: 'findDates (DATE_MATCHERS: DECADE_WORDS, decadeSpan)', note: 'Dates (3.316.0; collected item F-DECADE, decided 2026-12-10): a decade – "the seventies", "the 1970s", "the ’70s", "die Siebzigerjahre", "die 70er Jahre", "los años setenta", "les années 70" – is the period 1970 – 1979 (until 3.315.0 no date); not an age ("in her seventies"), not a bare "70s" without "the", "in", "from" ("70s funk")' },
+    { id: 'D052', where: 'findDates (DATE_MATCHERS: twoMonthDays)', note: 'Dates (3.317.0; collected item F-DATEMONTHS, decided 2026-12-10; D013, D045): days of two months of one year – "September 30 and October 1, 2023", "30 September and 1 October 2023", "September 29, 30 and October 1, 2023" – each day (until 3.316.0 only the last one); as a list of days (D045: a period above its number)' },
+    { id: 'D054', where: 'findDates (DATE_MATCHERS)', note: 'Dates (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10; D002, D013): days of one month in numbers – "21.–24.8.2010", "21.-24.08.2010" (German booklets) – the period 2010-08-21 – 2010-08-24 (until 3.316.0 only the last day)' },
+    { id: 'D053', where: 'findDates (the line of the date: PLACE_WORD_STRONG), DATE_HINTS (the third field)', note: 'Dates (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10): no word names the group of a date, but its line names a studio, a hall, a church, a theatre, a broadcaster or "live" ("Track 4: October 2, 2023, Studio X, Milan", "Sotto il Mare Studio, Verona: September 30, 2023") – the recording session (a line of short parts – not a sentence, "Recorded at Studio X on 3 May 1983, then the band toured … in October 1985" –, not a line of thanks or ℗/©); "Grabación", "Registrazione", "Registrato", "Tonaufnahme" words of the recording session' },
     { id: 'D048', where: 'DATE_MATCHERS (BTW, btwSpan)', note: 'Dates (3.313.0; collected items F-BETWEENMONTHS, F-BETWEENDAYS, F-BETWEENFULLDAYS, decided 2026-12-09; D007, D013, D045): "between … and …" ("&", "zwischen dem … und …", "entre le … et …", "entre … y …") is a period from the first to the last, whatever the switch of listed dates says – "between February and April 2026" (3.310.0 – 3.312.0 two single months), "between 27 and 29 November 2016", "between November 27 and 29, 2016" (until 3.312.0 two single days), "between June 16 and June 19, 2018" (until 3.312.0 the second day alone). With a year on both sides as before (D007)' },
     { id: 'D034', note: 'Relative dates (3.132.0; collected item Z-RELDATE; a quick switch): "last September", "earlier this year", "the following spring", "that summer", "two years ago", "letzten September", "im Frühjahr darauf", "vor zwei Jahren", "el pasado septiembre", "hace dos años", "en septembre dernier", "il y a deux ans" – reckoned from a date of the text itself: a dateline ("Berlin, June 2019") or a date of the same paragraph, never the date of the release (a text of a reissue belongs to the original); two possible dates or none: nothing. A season is a period (spring March–May, summer June–August, autumn September–November, winter December–February); "earlier this year" the year only' },
     { id: 'D025', note: 'The kinds of the artwork (3.73.0): a date of the column Artwork goes to the kind its words name – "Cover Painting: “View at Nice” (1992)" to the illustration only (not to design), "Cover Photo: “…” (1985)" to the photography, "Cover design … 1992" to design; "cover art", "artwork": illustration and design. Each date of the column says its kind (to change). The date of a concert is no date the photographs get by themselves: it goes into the pool named for them ("Photography By") and is suggested at their row' },
@@ -10462,6 +10510,17 @@
     return { ...single(values[0]), multi: values.map(single), days: values };
   }
 
+  /** [F-DATEMONTHS] (3.317.0, D052) The days of two months of one year ("September 30 and October 1, 2023"): each a date (a list, as D013). */
+  function twoMonthDays(y, mo1, days1, mo2, days2) {
+    if (!ruleOn('D052') || !mo1 || !mo2 || mo2 <= mo1) return 'pass';
+    const nums = (t) => uniq((String(t).match(/\d{1,2}/g) || []).map(Number)).sort((a, b) => a - b);
+    const values = [...nums(days1).map((d) => ymd(y, mo1, d)), ...nums(days2).map((d) => ymd(y, mo2, d))];
+    if (values.length < 2 || values.some((v) => !v)) return 'pass';
+    const ms = (v) => Date.UTC(v.year, v.month - 1, v.day);
+    const consecutive = values.every((v, i) => !i || ms(v) - ms(values[i - 1]) === 86400000);
+    if (ruleOn('D045')) return listedDates(values, consecutive, { days: values });
+    return { ...single(values[0]), multi: values.map(single), days: values, ...(consecutive ? { consecutive: true } : {}) };
+  }
   /**
    * [F-JOINDATES] (3.310.0, D045) Dates listed with "and", "&" or commas – days, months or years: each a date of its own up to the number of the
    * quick switch "Listed dates → periods" (0: always), more one period from the first to the last. `consecutive`: one after the other.
@@ -10714,6 +10773,25 @@
     return n(x) > n(y) ? span(y, x) : span(x, y);
   };
   /** The matchers of the date rules, longest forms first (a period wins over the dates inside it). */
+  /**
+   * [F-RECHEADDATE] (3.317.0, S858) Words of a place: strong ones make a place wherever they stand ("Studio F", "Teatro Ristori", "Radio Bremen",
+   * "Abbey Road Studios"); weak ones – also names of persons ("Jim Hall", "Eric Church") – only with two words or more before them or a word of a
+   * place before them ("Concert Hall", "Town Hall").
+   */
+  const PLACE_WORD_STRONG = /(?<![\p{L}])(?:studios?|tonstudio|teatro|theat(?:re|er)s?|théâtre|auditori(?:um|o)|conservator(?:y|io|ium|ire)|konservatorium|radio|funkhaus|sendesaal|rundfunk|philharmoni[ea]|konzerthaus|concertgebouw|kirche|chiesa|iglesia|église|eglise|kapelle|cappella|chapelle|cathedral|kathedrale|cattedrale|catedral|basilica|basilique|abbaye|abtei|stiftskirche|jazzclub|jazzhaus|estudios?)(?![\p{L}])/iu;
+  const PLACE_WORD_WEAK = /(?<![\p{L}])(?:hall|halle|saal|sala|salle|aula|arena|church|chapel|abbey|club|house|haus|room|barn|mill|farm|ranch|cottage|castle|schloss|castello|château|palace|palazzo|palast|villa|museum|school|college|academy|akademie|accademia|university|universität|center|centre|zentrum|opera|oper|cave|keller|café|cafe|bar|pub|lounge|stage|bühne|ballroom|lodge|tower|loft|garage|shed|warehouse|hangar|factory|workshop|werkstatt|lab|labs|audio|mastering|masters|hq|hus|sound|sounds|recorders|recordings)(?![\p{L}])/iu;
+  const PLACE_QUALIFIERS = /(?<![\p{L}])(?:concert|town|city|music|recital|royal|festival|symphony|memorial|village|union|assembly|convention|guild|masonic|carnegie|wigmore|albert|orchestra|chamber|jazz|blues|rock|opera|community|county|parish|st\.?|saint|sankt|the)\s+\S+$/iu;
+  /** [F-RECHEADDATE] (3.317.0, S858) Whether a part of a line names a place by its words. */
+  function placeByWords(part) {
+    const t = String(part || '').trim();
+    if (!t) return false;
+    if (PLACE_WORD_STRONG.test(t)) return true;
+    const m = t.match(PLACE_WORD_WEAK);
+    if (!m) return false;
+    const before = t.slice(0, m.index).trim();
+    return before.split(/\s+/).filter(Boolean).length >= 2 || PLACE_QUALIFIERS.test(t.slice(0, m.index + m[0].length)) || /^(?:the\s+)?\S+\s+(?:of|de|di|del|della|du|des|der)\s/i.test(t) || !before;
+  }
+
   /** [F-DECADE] (3.316.0, D051) The decades in words: "seventies" – 1970; German, Spanish, French too. */
   const DECADE_WORDS = { twenties: 1920, thirties: 1930, forties: 1940, fifties: 1950, sixties: 1960, seventies: 1970, eighties: 1980, nineties: 1990,
     zwanziger: 1920, dreißiger: 1930, dreissiger: 1930, vierziger: 1940, fünfziger: 1950, sechziger: 1960, siebziger: 1970, achtziger: 1980, neunziger: 1990,
@@ -10730,6 +10808,16 @@
     { id: 'D051', re: `\\b(?:den|die|der)\\s+([3-9])0er(?:\\s*jahren?)?\\b`, make: (m) => decadeSpan(1900 + Number(m[1]) * 10) },
     { id: 'D051', re: `\\b(?:los\\s+)?años\\s+(?:(veinte|treinta|cuarenta|cincuenta|sesenta|setenta|ochenta|noventa)|([3-9])0)\\b`, make: (m) => decadeSpan(m[1] ? DECADE_WORDS[m[1].toLowerCase()] : 1900 + Number(m[2]) * 10) },
     { id: 'D051', re: `\\b(?:les\\s+)?années\\s+(?:(soixante-dix|quatre-vingt-dix|quatre-vingts?|vingt|trente|quarante|cinquante|soixante)|([3-9])0)\\b`, make: (m) => decadeSpan(m[1] ? DECADE_WORDS[m[1].toLowerCase()] : 1900 + Number(m[2]) * 10) },
+    // [F-DATEMONTHS] (3.317.0, D052) days of two months of one year: "September 30 and October 1, 2023", "30 September and 1 October 2023",
+    // "September 29, 30 and October 1, 2023" – each day (until 3.316.0 only the last); after "between" a period (D048)
+    { id: 'D052', re: `(?<!${BTW})${P.M},?\\s+(${DAYP}(?:\\s*(?:,|&|(?:and|und|y|et)(?=\\s))\\s*${DAYP})*)\\s*(?:,\\s*(?:(?:and|&|und|y|et)\\s+)?|(?:and|&|und|y|et)\\s+)${P.M},?\\s+(${DAYP}(?:\\s*(?:,|&|(?:and|und|y|et)(?=\\s))\\s*${DAYP})*),?\\s+${P.Y}`,
+      make: (m) => twoMonthDays(m[5], monthNo(m[1]), m[2], monthNo(m[3]), m[4]) },
+    { id: 'D052', re: `(?<!${BTW})(${DAYP}(?:\\s*(?:,|&|(?:and|und|y|et)(?=\\s))\\s*${DAYP})*)${P.OF}\\s+${P.M}\\s*(?:,\\s*(?:(?:and|&|und|y|et)\\s+)?|(?:and|&|und|y|et)\\s+)(${DAYP}(?:\\s*(?:,|&|(?:and|und|y|et)(?=\\s))\\s*${DAYP})*)${P.OF}\\s+${P.M},?\\s+(?:de\\s+)?${P.Y}`,
+      make: (m) => twoMonthDays(m[5], monthNo(m[2]), m[1], monthNo(m[4]), m[3]) },
+    // [F-RECHEADDATE] (3.317.0, D054) days of one month in numbers: "21.–24.8.2010", "21.-24.08.2010" (German booklets) – the period (until 3.316.0
+    // only the last day)
+    { id: 'D054', re: '(?<![\\d.])(\\d{1,2})\\.?\\s*[–-]\\s*(\\d{1,2})\\.\\s?(\\d{1,2})\\.\\s?(\\d{4})(?!\\d)',
+      make: (m) => (ruleOn('D054') && Number(m[1]) < Number(m[2]) ? span(ymd(m[4], m[3], m[1]), ymd(m[4], m[3], m[2])) : 'pass') },
     { id: 'D048', re: `${BTW}${P.M},?\\s+${P.D}${BTW_AND}${P.M},?\\s+${P.D},?\\s+${P.Y}`, make: (m) => btwSpan(ymd(m[5], monthNo(m[1]), m[2]), ymd(m[5], monthNo(m[3]), m[4])) },
     { id: 'D048', re: `${BTW}${P.D}${P.OF}\\s+${P.M}${BTW_AND}${P.D}${P.OF}\\s+${P.M},?\\s+(?:de\\s+)?${P.Y}`, make: (m) => btwSpan(ymd(m[5], monthNo(m[2]), m[1]), ymd(m[5], monthNo(m[4]), m[3])) },
     { id: 'D048', re: `${BTW}${P.M},?\\s+${P.D}${BTW_AND}${P.D},?\\s+${P.Y}`, make: (m) => btwSpan(ymd(m[4], monthNo(m[1]), m[2]), ymd(m[4], monthNo(m[1]), m[3])) },
@@ -11045,6 +11133,21 @@
             hint = 'issue';
             at = 0;
             words.push({ key: 'issue', index: 0, end: 0 });
+          }
+        }
+        // [F-RECHEADDATE] (3.317.0, D053) no word names the group, but the line names a studio, a hall, a church … or "live" ("Track 4: October 2,
+        // 2023, Studio X, Milan", "Sotto il Mare Studio, Verona: September 30, 2023"): the recording session (decided 2026-12-10)
+        if (!hint && ruleOn('D053')) {
+          const ls = src.lastIndexOf('\n', Math.max(0, a - 1)) + 1;
+          const le = src.indexOf('\n', b);
+          const line = src.slice(ls, le < 0 ? src.length : le);
+          // a line of short parts (a list, a heading), not prose: "Recorded at Studio X on 3 May 1983, then the band toured … 1984" stays without
+          const listLike = line.split(/[,;:()[\]–—|]+/).every((p) => p.trim().split(/\s+/).filter(Boolean).length <= 8);
+          if (listLike && line.length <= 200 && !/\b(?:thanks?|danke|dank|gracias|merci|grazie|tack)\b|℗|©|\(p\)|\(c\)/i.test(line)
+            && (PLACE_WORD_STRONG.test(line) || /(?<![\p{L}])live(?![\p{L}])/iu.test(line))) {
+            hint = 'performance';
+            at = 0;
+            words.push({ key: 'performance', index: 0, end: 0 });
           }
         }
         // [D020] (3.28.5) words joined by "and", "&" or commas before it: each names a group of the date
@@ -13444,6 +13547,7 @@
         });
       }
       freeTextFacts316(P, L); // ([3.316.0] S848 – S852: Barry Guy "Plays")
+      colonLines317(P, L); // ([3.317.0] S858 – S862: lines "<head>: <what>" that say when and where)
       const gone = new Set();
       const drop = (i, why, extra = {}) => {
         if (gone.has(i) || !L[i].trim()) return;
@@ -13586,6 +13690,499 @@
         }
       }
     }
+    // ------------------------------------------------------------ [F-RECHEADDATE] (3.317.0, S858 – S862) lines "<head>: <what>"
+    // the work a head names, as a verb (for "… at <place>") and as a role (for a person)
+    const COLON_ACTS = [
+      ['recorded', /^(?:(?:live\s+)?record(?:ing|ings|ed)?(?:\s+live)?|rec\.?|live|live[\s-]+recordings?|(?:recording\s+)?sessions?|tracking|aufnahmen?|aufgenommen|tonaufnahmen?|live-?aufnahmen?|(?:live-?|konzert)?mitschnitt|grabaci[oó]n(?:es)?|grabad[oa]s?|enregistr(?:ement|[ée]e?s?)|registrazion[ei]|registrat[oaie]|concerts?|konzerte?|conciertos?)$/i],
+      ['mixed', /^(?:mix(?:ing|ed|down)?|mischung|abmischung|gemischt|mezcla(?:do)?|mixage|mix[ée]|missaggio|mixato)$/i],
+      ['remastered', /^re-?master(?:ing|ed)?$/i],
+      ['mastered', /^(?:master(?:ing|ed)?|gemastert|masterizad[oa]|masterizzat[oa])$/i],
+      ['edited', /^(?:edit(?:ing|ed)?|schnitt|edición|montage|montaggio)$/i],
+      ['remixed', /^re-?mix(?:ing|ed)?$/i],
+      ['engineered', /^engineer(?:ing|ed)$/i],
+    ];
+    const COLON_PARTICIPLE = /^(?:recorded|mixed|mastered|remastered|edited|remixed|engineered|produced|aufgenommen|gemischt|gemastert|grabad[oa]s?|enregistr[ée]e?s?|registrat[oaie])\b/i;
+    const COLON_VERB = { recorded: 'recorded', mixed: 'mixed', remastered: 'remastered', mastered: 'mastered', edited: 'edited', remixed: 'remixed', engineered: 'engineered' };
+    const COLON_ROLE = { recorded: 'Recording', mixed: 'Mixing', remastered: 'Remastered By', mastered: 'Mastering', edited: 'Editing', remixed: 'Remix', engineered: 'Engineer' };
+    // a head of a place ("Recording location", "Venue", "Recorded at", "Aufnahmeort") and of a date ("Recording date", "Aufnahmedatum")
+    const COLON_PLACE_HEAD = /^(?:(?:recording|live|concert|session)\s+)?(?:locations?|venues?|studios?|places?|lieu|lugar|luogo)$|^aufnahme(?:ort|orte|studio)$|^(?:lieu|lugar|luogo)\s+(?:d['’]enregistrement|de\s+(?:la\s+)?grabaci[oó]n|di\s+registrazione)$|^(recorded|mixed|mastered|remastered|edited|remixed|engineered)(?:\s+live)?\s+(at|in)$|^(?:recorded\s+)?live\s+(at|in)$|^(?:grabad[oa]s?|enregistr[ée]e?s?|registrat[oaie]|aufgenommen)(?:\s+(?:en\s+(?:vivo|directo)|live|dal\s+vivo))?\s+(?:en|à|a|in|im|bei|presso)$/i;
+    const COLON_DATE_HEAD = /^(?:(?:recording|session|concert|live)\s+)?(?:dates?|days?)$|^(?:recorded|mixed|mastered|aufgenommen|grabad[oa]|enregistr[ée]e?|registrat[oa])\s+(?:on|am|el|le|il)$|^aufnahme(?:datum|tag|tage|zeit|zeitraum)$|^(?:fechas?|dates?|data|date)\s+(?:de\s+(?:la\s+)?grabaci[oó]n|d['’]enregistrement|di\s+registrazione)$/i;
+    // the producer of a recording session, as written: "Recording producer", "Aufnahmeleitung" (decided 2026-12-10)
+    const COLON_PRODUCER = /^(?:recording\s+producer|aufnahmeleit(?:ung|er|erin)|produttore\s+(?:della\s+)?registrazione|productor\s+de\s+(?:la\s+)?grabaci[oó]n)$/i;
+    /** One role ("Engineer", "Sound engineer", "Toningenieur"). */
+    const colonRole1 = (P, t) => isRole(P, cap(t)) || !!BK_ROLE_WORDS[String(t || '').trim().toLowerCase()];
+    /** Several roles joined in a head ("Audio & Mixing Engineer", "Recording and Mixing Engineer", "Sound & Lighting"): read as before. */
+    function colonJoinedRoles(P, h) {
+      const x = String(h || '').trim();
+      if (!/^[\p{L} &+/'’.-]+$/u.test(x) || colonActs(x)) return false;
+      const pieces = x.split(/\s*(?:&|\+|\/|\band\b|\bund\b|\by\b|\bet\b)\s*/i).filter(Boolean);
+      if (pieces.length < 2) return false;
+      const lastWords = pieces[pieces.length - 1].split(/\s+/);
+      const tail = lastWords.length > 1 ? lastWords.slice(1).join(' ') : '';
+      return pieces.some((p) => !colonActs(p))
+        && pieces.every((p, k) => colonActs(p) || colonRole1(P, p) || (k < pieces.length - 1 && tail && colonRole1(P, `${p} ${tail}`)));
+    }
+    /** A head of a person's role ("Engineer", "Sound engineer", "Toningenieur", "Audio & Mixing Engineer"). */
+    const colonRoleHead = (P, h) => !colonActs(h) && (colonRole1(P, h) || colonJoinedRoles(P, h));
+    // the broadcasters a name may also be (decided 2026-12-10: the list decides nothing – it asks)
+    const BROADCASTERS = new Set(['NDR', 'WDR', 'BR', 'SWR', 'HR', 'MDR', 'RBB', 'SR', 'SFB', 'SDR', 'SWF', 'DLF', 'BBC', 'ORF', 'SRF', 'DRS', 'RSI', 'RTS', 'RAI', 'NRK', 'DR', 'YLE', 'SVT', 'VRT', 'RTBF', 'NOS', 'VARA', 'AVRO', 'KRO', 'NCRV', 'CBC', 'NHK', 'KBS', 'RNE', 'RTVE', 'RTP', 'ERT', 'RTÉ', 'RTE', 'ORTF', 'WGBH', 'NPR']);
+    const TOWN_PREFIX = /^(?:New|Los|Las|San|Santa|São|Saint|St\.?|Sankt|Buenos|Rio|Mexico|Tel|Hong|Kuala|Den|La|Le|El|Bad|Ciudad|Port|Fort|Frankfurt|Halle|Mount|Mont|Cape|Kansas|Salt|Baton|Palm|Long|North|South|East|West)\s/;
+    /** The work of a head ("Recording", "Recording & mixing", "Mix & Master", "Aufnahme"): its verbs, or null. */
+    function colonActs(head) {
+      const pieces = String(head || '').trim().split(/\s*(?:&|\+|,|\/|\band\b|\bund\b|\by\b|\bet\b|\be\b)\s*/i).filter(Boolean);
+      if (!pieces.length) return null;
+      const out = [];
+      for (const p of pieces) {
+        const hit = COLON_ACTS.find(([, re]) => re.test(p));
+        if (!hit) return null;
+        out.push(hit[0]);
+      }
+      return uniq(out);
+    }
+    const colonName = (t) => /^\p{Lu}[\p{L}\p{M}'’.-]*(?:\s+(?:(?:de|da|del|della|dell['’]\S*|di|du|des|van|von|der|den|le|la|y|e|al|el|bin|ibn)\s+)?[\p{Lu}\p{Ll}][\p{L}\p{M}'’.-]*){0,4}$/u.test(String(t || '').trim());
+    const colonAcro = (t) => /^[\p{Lu}\d]{2,6}$/u.test(String(t || '').trim());
+    /** A name that is no person: a town (one word, or a known town's first word – "New York"). */
+    const colonTownLike = (t) => { const x = String(t || '').trim(); return colonName(x) && (!/\s/.test(x) || TOWN_PREFIX.test(x)); };
+    /** Whether a name is one of the import already (the release's artists, Discogs's credits). */
+    function colonKnown(P, t) {
+      const k = norm(t);
+      return !!k && [...(P.artistNames || []), ...((P.ctx0 && P.ctx0.knownNames) || [])].some((n) => norm(n) === k);
+    }
+    const colonLabel = (P, t) => !!norm(t) && [...((P.ctx0 && P.ctx0.labelNames) || []), ...((P.ctx0 && P.ctx0.colonLabels) || [])].some((n) => norm(n) === norm(t));
+    const colonPlaceKnown = (P, t) => !!norm(t) && (P.placeNames || []).some((n) => norm(n) === norm(t) || norm(n).startsWith(`${norm(t)} `) || norm(t).startsWith(`${norm(n)} `));
+    /**
+     * The parts of what a line says after its head: dates (as their finder reads them), places, towns, countries, persons, tracks.
+     * Each: { kind, text, sep } – kind date | noise | tracks | by | at | in | role (a person with its role: "John Smith (engineer)",
+     * "(engineer: X)") | country | known | label | bc | place | name | town | other; sep: the sign before it ("," "–" "at" …).
+     */
+    function colonParts(P, body0) {
+      let body = String(body0 || '').trim().replace(/\.$/, '');
+      const dates = findDates(body).filter((x) => x.text && x.text.length >= 4);
+      for (const x of dates.slice().sort((a, b) => b.index - a.index)) body = `${body.slice(0, x.index)}§d§${body.slice(x.index + x.text.length)}`;
+      // "John Smith at Studio X", "@ Studio X", "September 2023 in Verona": the place and the town parts of their own
+      body = body.replace(/\s*@\s*/g, ' , at ').replace(/\s+(?:live\s+)?(at|in|im|à|en|a|presso)\s+(?=(?:the\s+)?["“„]?\p{Lu})/gu, (m, w) => ` , ${/^(?:at|à|presso|a)$/i.test(w) ? 'at' : 'in'} `);
+      const out = [];
+      // the parts: a comma, ";", " / ", a dash between spaces – not inside brackets
+      let depth = 0;
+      let cur = '';
+      let sep = '';
+      const push = (nextSep) => { if (cur.trim()) out.push({ raw: cur.trim(), sep }); cur = ''; sep = nextSep; };
+      for (let i = 0; i < body.length; i++) {
+        const ch = body[i];
+        if (ch === '(' || ch === '[') depth++;
+        if (ch === ')' || ch === ']') depth = Math.max(0, depth - 1);
+        if (!depth && (ch === ',' || ch === ';')) { push(ch); continue; }
+        if (!depth && /\s/.test(ch) && /^\s[–—-]\s/.test(body.slice(i, i + 3))) { push('–'); i += 2; continue; }
+        if (!depth && /\s/.test(ch) && /^\s\/\s/.test(body.slice(i, i + 3))) { push('/'); i += 2; continue; }
+        cur += ch;
+      }
+      push('');
+      // (a date in a part that is not a date alone – "§d§ at X" – is given back its words)
+      const dTexts = dates.slice().sort((a, b) => a.index - b.index).map((x) => x.text);
+      let dk = 0;
+      return out.map(({ raw, sep: sp }) => {
+        const mine = dTexts.slice(dk, dk + (raw.match(/§d§/g) || []).length);
+        dk += mine.length;
+        let t = raw.replace(/^(?:and|und|y|et|e)\s+/i, '').trim();
+        let paren = '';
+        const pm = t.match(/^(.*?)\s*[([]([^()[\]]+)[)\]]\s*$/);
+        if (pm && pm[1]) [, t, paren] = pm;
+        const x = { text: t, paren: paren.trim(), sep: sp };
+        if (/^§d§$/.test(t) || (/§d§/.test(t) && t.replace(/§d§|[\s,.–-]+|\d+|\b(?:on|am|le|el|il|the|from|to|bis)\b/gi, '') === '')) return { ...x, kind: 'date' };
+        if (/§d§/.test(raw)) {
+          const q = mine.slice();
+          t = t.replace(/§d§/g, () => q.shift() || '');
+          paren = paren.replace(/§d§/g, () => q.shift() || '');
+          Object.assign(x, { text: t, paren: paren.trim() });
+        }
+        if (/^(?:live|studio|in concert|concert|various(?:\s+(?:places|locations|venues|studios|dates))?|unknown|tba|tbc|n\/a|\d{1,3})$/i.test(t)) return { ...x, kind: 'noise' };
+        if (/^(?:tracks?|titles?|cd|disc|disk|side|seite|lp)\b/i.test(t)) return { ...x, kind: 'tracks' };
+        let m = t.match(/^by\s+(.+)$/i);
+        if (m) return { ...x, kind: 'by', text: m[1].trim() };
+        m = t.match(/^at\s+(?:the\s+)?(.+)$/i);
+        if (m) return { ...x, kind: 'at', text: m[1].trim() };
+        m = t.match(/^in\s+(.+)$/i);
+        if (m) return { ...x, kind: 'in', text: m[1].trim() };
+        m = paren.match(/^([\p{L} ]{3,40}):\s*(.+)$/u);
+        if (m && isRole(P, cap(m[1].trim()))) return { ...x, kind: 'placeRole', role: m[1].trim(), person: m[2].trim() };
+        if (paren && colonName(t) && !placeByWords(t) && isRole(P, cap(paren))) return { ...x, kind: 'role', role: paren };
+        if (COUNTRY_NAMES.test(t)) return { ...x, kind: 'country' };
+        if (colonKnown(P, t)) return { ...x, kind: 'known' };
+        if (colonLabel(P, t)) return { ...x, kind: 'label' };
+        if (BROADCASTERS.has(t)) return { ...x, kind: 'bc' };
+        // (a place of the source by its name only: a town's name is a town – "Siemensvilla, Berlin" – unless it is the only name of the line)
+        if (placeByWords(t) || (colonPlaceKnown(P, t) && !colonTownLike(t))) return { ...x, kind: 'place' };
+        if (colonPlaceKnown(P, t)) return { ...x, kind: 'name', known: true };
+        if (isRole(P, cap(t)) && !colonName(t)) return { ...x, kind: 'roleWord' };
+        if (colonName(t) || colonAcro(t)) return { ...x, kind: 'name' };
+        return { ...x, kind: 'other' };
+      });
+    }
+    /**
+     * What a line says of when and where, from its parts: { persons: [{ name, role? }], place, tail: [towns, countries], towns, tracks, bcs,
+     * holds (persons without a word of their role, after a place: suggestions) } – `noPersons`: a head of a place or a date (names are places).
+     */
+    function colonFacts(P, parts, { noPersons = false, holdNames = false } = {}) {
+      const f = { persons: [], places: [], tail: [], towns: [], tracks: [], bcs: [], holds: [], dates: 0 };
+      // (a place of the source with a town's name, the only name of the line: the place)
+      const names = parts.filter((p) => p.kind === 'name');
+      if (names.length === 1 && names[0].known && !parts.some((p) => ['at', 'place'].includes(p.kind))) names[0].kind = 'place';
+      const hasPlace = parts.some((p) => ['at', 'place'].includes(p.kind) || (p.paren && placeByWords(p.paren)));
+      let placeAt = -1;
+      parts.forEach((p, i) => {
+        const placeSeen = placeAt >= 0;
+        const town = () => (placeSeen ? f.tail : f.towns).push(p.text);
+        switch (p.kind) {
+          case 'date': f.dates++; break;
+          case 'tracks': f.tracks.push(p.text); break;
+          case 'by': f.persons.push({ name: p.text }); break;
+          case 'at': case 'place':
+            if (placeSeen && placeAt === i - 1) f.places[f.places.length - 1] += `, ${p.text}`;
+            else f.places.push(p.text);
+            placeAt = i;
+            if (p.paren) (colonTownLike(p.paren) || COUNTRY_NAMES.test(p.paren) || /,/.test(p.paren) ? f.tail : colonName(p.paren) && !noPersons ? f.persons : f.tail).push(colonName(p.paren) && !colonTownLike(p.paren) && !noPersons ? { name: p.paren } : p.paren);
+            break;
+          case 'in': (hasPlace ? f.tail : f.towns).push(p.text); break;
+          case 'country': (placeSeen || hasPlace ? f.tail : f.towns).push(p.text); break;
+          case 'role': f.persons.push({ name: p.text, role: p.role }); break;
+          case 'placeRole': f.persons.push({ name: p.person, role: p.role }); if (p.text) { f.places.push(p.text); placeAt = i; } break;
+          case 'known': break; // (the subject of the line: no new role – the line says when and where it was)
+          case 'label': break;
+          case 'bc': f.bcs.push(p.text); break;
+          case 'name': {
+            // (a person: before the place, or after a dash at the end; a town: one word, after the place; a head of a place or a date has none)
+            if (p.paren && placeByWords(p.paren) && !noPersons) { f.persons.push({ name: p.text }); f.places.push(p.paren); placeAt = i; break; }
+            if (placeSeen && p.sep !== '–') { f.tail.push(p.paren ? `${p.text} (${p.paren})` : p.text); break; }
+            if (p.paren && colonTownLike(p.paren) && !noPersons && !colonTownLike(p.text)) { f.persons.push({ name: p.text }); f.towns.push(p.paren); break; }
+            const nextAt = parts[i + 1] && parts[i + 1].kind === 'at';
+            if (!noPersons && !colonTownLike(p.text) && (nextAt || p.sep === '–' || (!placeSeen && !colonAcro(p.text)))) {
+              (holdNames ? f.holds : f.persons).push({ name: p.text, ...(p.paren && isRole(P, cap(p.paren)) ? { role: p.paren } : {}) });
+              break;
+            }
+            if (placeSeen) { f.tail.push(p.paren ? `${p.text} (${p.paren})` : p.text); break; }
+            if (!hasPlace && parts.filter((q) => q.kind === 'name' && colonTownLike(q.text)).length >= 2 && !f.places.length && !f.towns.length) {
+              f.places.push(p.text);
+              placeAt = i;
+              break;
+            }
+            town();
+            break;
+          }
+          default: break;
+        }
+      });
+      return f;
+    }
+    /** The lines a line's facts are read as: persons ("Recording – X"), the place ("Recorded at X, Town."), the town ("Recorded in Town."). */
+    function colonOut(P, f, verbs, { roleHead = '', prefix = '', raw = '' } = {}) {
+      const lines = [];
+      const vs = verbs.length ? verbs : ['recorded'];
+      const said = (xs) => xs.map((v, k) => (k ? COLON_VERB[v] : cap(COLON_VERB[v]))).join(', ').replace(/, ([^,]+)$/, ' and $1');
+      for (const p of f.persons) {
+        if (p.role) lines.push(`${cap(p.role)} – ${p.name}`);
+        else if (roleHead) lines.push(`${roleHead} – ${p.name}`);
+        else vs.forEach((v) => lines.push(`${COLON_ROLE[v]} – ${p.name}`));
+      }
+      // ([S859] a name with no word of its role after a place: a suggestion – held on Skip, "＋ Add" at the line in the lines left out)
+      for (const p of f.holds) {
+        const nl = `${roleHead || COLON_ROLE[vs[0]]} – ${p.name}`;
+        P.proseSugg = P.proseSugg || new Map();
+        P.proseSugg.set(nl, raw);
+        lines.push(nl);
+      }
+      // ([S861] a name a broadcaster has too: asked at its entry – an artist, a place or neither)
+      for (const n of f.bcs) {
+        const nl = `${roleHead || COLON_ROLE[vs[0]]} – ${n}`;
+        P.bcNames = P.bcNames || new Map();
+        P.bcNames.set(nl, { name: n, line: raw });
+        lines.push(nl);
+      }
+      const pre = prefix ? `${prefix}: ` : '';
+      if (f.places.length) lines.push(`${pre}${said(vs)} at ${f.places[0]}${f.tail.length ? `, ${f.tail.join(', ')}` : ''}.`);
+      else if (f.towns.length || f.tail.length) lines.push(`${pre}${said(vs)} in ${[...f.towns, ...f.tail].join(', ')}.`);
+      return lines;
+    }
+    /**
+     * [F-RECHEADDATE] (3.317.0, S858 – S862; decided 2026-12-10) A line "<head>: <what>" that says when and where it was done – read as the
+     * sentences the reader knows ("Recorded at …", "Recorded in …", "Recording – X"); its dates are read from the text as it is.
+     * S858 the head names the work ("Recording: September 30, 2023, Sotto il Mare Studio Recording, Madonna dell'uva secca (Verona), Italy" – until
+     *   3.316.0 four persons); the head names a place or a date ("Recording location:", "Venue:", "Recorded at:", "Date:") – never persons;
+     *   the date or the place before the colon ("Recording (September 30, 2023): X", "Recorded by X: …", "Live recording, Teatro Ristori, Verona,
+     *   May 12, 2019: X (engineer)"); several heads in a line ("Recorded: …; Mixed: …"); a head of tracks, a date or a place without a word of
+     *   the work ("Track 4: October 2, 2023, Studio X, Milan") – the recording session.
+     * S859 a place before the colon ("Sotto il Mare Studio, Verona: recording", "Abbey Road Studios: John Smith (engineer)") – the place of the
+     *   work; a person with no word of a role there a suggestion (held on Skip, "＋ Add"); a town before tracks ("Verona: tracks 1–3").
+     * S860 a person before the colon and when or where after it ("Barry Guy: recorded … at Sotto il Mare Studio") – the place of the tracks of
+     *   that person (subjectTracksRefresh), no new role; a person with a role and a place ("Raffaele Stefani: engineer (Sotto il Mare Studio)").
+     * S861 a name a broadcaster has too ("NDR"): asked at its entry (bcNameOf).
+     * S862 a head of a person's role with a place or tasks in it ("Toningenieur: Hans Müller, Studio F, Radio Bremen", "Engineer: X (recording,
+     *   mixing, mastering)"); "Recording producer", "Aufnahmeleitung": the producer, credited as written.
+     */
+    function colonLines317(P, L) {
+      const add = (i, n, lines, raw) => {
+        lines.forEach((l) => { if (!P.rawOf.has(l)) P.rawOf.set(l, raw); });
+        L.splice(i, n, ...(lines.length ? lines : ['']));
+        return (lines.length || 1) - 1;
+      };
+      let contHead = null;
+      for (let i = 0; i < L.length; i++) {
+        const raw = P.rawOf.get(L[i]) || L[i];
+        const l = String(L[i]).trim();
+        // [F-MADEINLINE] (3.317.0, S857) "DDD Designed in Japan, Printed in EU": the SPARS code and each "… in …" a line of its own ("Printed in EU":
+        // printed in, S313 – not where a place or a company of it is named); "Designed in …" has no relationship in MusicBrainz – left out
+        if (ruleOn('S857')) {
+          const mk = l.match(/^(?:(AAD|ADD|DDD|DDA|AAA)\b[\s.,]*)?((?:designed|printed|made|manufactured|pressed|produced|distributed|assembled)\s+in\s+[^,;.]+(?:\s*[,;.]\s*(?:and\s+)?(?:designed|printed|made|manufactured|pressed|produced|distributed|assembled)\s+in\s+[^,;.]+)*)\.?$/i);
+          if (mk && (mk[1] || /[,;.]/.test(mk[2]))) {
+            const pieces = mk[2].split(/\s*[,;.]\s*(?:and\s+)?/).map((x) => x.trim()).filter(Boolean);
+            const out = [...(mk[1] ? [mk[1]] : [])];
+            pieces.forEach((x) => (/^designed\s+in\b/i.test(x) ? P.ignored.push({ text: x, why: 'designedIn' }) : out.push(x)));
+            i += add(i, 1, out, raw);
+            continue;
+          }
+        }
+        if (!ruleOn('S858')) continue;
+        if (!l || l.length > 300 || /https?:|www\./i.test(l)) continue;
+        // media in brackets at the end ("… Kraków (CD#1, CD#2, CD#3)", "October 13, 2018 at Radio Kraków (CD#4)"): read as before (S441)
+        if (ruleOn('S441') && /\((?:cd|dis[ck]|lp|dvd|side|seite)\s*#?\s*\d[^()]*\)\s*\.?$/i.test(l)) { contHead = null; continue; }
+        // a line that begins with a date and "at" right below "Recorded: …" goes on with that head (as S441)
+        const cont = contHead && ruleOn('S441') && !/:/.test(l) && /^(?:\p{L}+\.?\s+\d{1,2}(?:\s*[-–]\s*\d{1,2})?,?\s+\d{4}|\d{1,2}(?:\s*[-–]\s*\d{1,2})?\.?\s+\p{L}+\.?\s+\d{4}|\d{4}-\d{2}-\d{2})\s+(?:at|in)\s+\p{Lu}/u.test(l);
+        const hd = l.match(/^([^:]{2,40}?)\s*:\s/);
+        const contFrom = contHead;
+        contHead = hd && colonActs(hd[1]) ? hd[1].trim() : (cont ? contHead : null);
+        if (cont) {
+          const r = colonSeg(P, `${contFrom}: ${l}`, raw, false);
+          if (r) i += add(i, 1, r, raw);
+          continue;
+        }
+        // a head alone ("Recording:") and its lines below (a date, a place – not a name alone)
+        const alone = l.match(/^([^:]{2,40}?)\s*:$/);
+        if (alone && colonActs(alone[1])) {
+          let j = i + 1;
+          const below = [];
+          while (j < L.length && String(L[j]).trim() && !/:/.test(L[j]) && below.length < 4) below.push(String(L[j]).trim()), j++;
+          if (!below.length) continue;
+          const r = colonSeg(P, `${alone[1]}: ${below.join(', ')}`, raw, true);
+          if (!r) continue;
+          i += add(i, j - i, r, raw);
+          continue;
+        }
+        // several heads in one line: "Recorded: …; Mixed: …"
+        const segs = l.split(/\s*;\s*(?=[^;:]{2,40}:\s)/);
+        let changed = false;
+        const out = [];
+        for (const seg of segs) {
+          const r = colonSeg(P, seg, raw, false);
+          if (r) {
+            changed = true;
+            out.push(...r);
+          } else out.push(seg);
+        }
+        if (!changed) continue;
+        i += add(i, 1, out, raw);
+      }
+    }
+    /** One "<head>: <what>" (or "<work> – <what>" with a date or a place): its lines, or null (read as before). */
+    function colonSeg(P, seg, raw, below) {
+      let m = seg.match(/^([^:]{1,90}?)\s*:\s+(.+)$/) || seg.match(/^([^:]{1,90}?)\s*:\s*$/);
+      let dash = false;
+      if (!m) {
+        // "Recording – September 30, 2023 – Sotto il Mare Studio": a dash after the work, a date or a place behind it
+        const d = seg.match(/^(\p{L}[\p{L} &+,/-]{1,40}?)\s+[–—-]\s+(.+)$/u);
+        if (!d || !colonActs(d[1])) return null;
+        m = d;
+        dash = true;
+      }
+      const head0 = m[1].trim();
+      const body = String(m[2] || '').trim();
+      if (!body || /\d$/.test(head0) && /^\d/.test(body)) return null;
+      // the head: the work, maybe with a date or a place ("Recording (September 30, 2023)", "Recording at X", "Recorded by X", "Live recording,
+      // Teatro Ristori, Verona, May 12, 2019")
+      let head = head0;
+      let extra = '';
+      let byName = '';
+      const trimHead = (h) => String(h || '').trim().replace(/\s+(?:on|am|le|el|il|the|den)$/i, '');
+      // a studio of a work ("Mixing & Mastering Studio", "混音 … Mixing Studio"): a head of a place, its works the verbs
+      const sm = !COLON_PLACE_HEAD.test(head0) && head0.match(/(\p{Script=Latin}[\p{Script=Latin} &+,/-]*?)\s+(?:studios?|rooms?|halls?|locations?|venues?)$/iu);
+      const studioActs = sm ? colonActs(sm[1].trim()) : null;
+      const hm = !colonActs(head0) && !studioActs && [/^(.+?)\s*[([]([^()[\]]+)[)\]]$/, /^(.+?)\s+(by\s+.+)$/i, /^([\p{L} &+/-]+?)\s*,\s+(.+)$/u, /^([\p{L} &+/-]+?)\s+((?:live\s+)?(?:at|in|@)\s+.+|\p{Lu}.+|\d.+)$/u]
+        .map((re) => head0.match(re)).find((x) => x && !/(?:[&+,/]|\band|\bund)$/i.test(trimHead(x[1])) && colonActs(trimHead(x[1])) && !colonJoinedRoles(P, head0)
+          && !(colonRole1(P, head0) && !/[([,\d]/.test(head0))); // ("Mixed By: X" a role as before, not "Mixed" with "By")
+      if (hm) {
+        head = trimHead(hm[1]);
+        const by = hm[2].match(/^by\s+(.+)$/i);
+        if (by) byName = by[1].trim();
+        else extra = hm[2].trim();
+      }
+      const acts = colonActs(head);
+      const ph = head0.match(COLON_PLACE_HEAD) || (studioActs ? [head0] : null);
+      const dh = COLON_DATE_HEAD.test(head0);
+      if (dash && !acts) return null;
+      // the producer of a recording session, as written
+      if (ruleOn('S862') && COLON_PRODUCER.test(head0)) {
+        const names = body.split(/\s*(?:,|;|&|\band\b|\bund\b)\s*/).map((x) => x.trim()).filter(colonName);
+        return names.length ? names.map((n) => `Producer [${cap(head0)}] – ${n}`) : null;
+      }
+      if (acts || ph || dh) {
+        const parts = [...(extra ? colonParts(P, extra) : []), ...colonParts(P, body)];
+        const verbs = acts || studioActs || (ph && ph[1] ? [ph[1].toLowerCase()] : ['recorded']);
+        const whenWhere = !!ph || dh || !!extra || parts.some((p) => ['date', 'at', 'in', 'place', 'country', 'placeRole'].includes(p.kind) || (p.paren && placeByWords(p.paren)));
+        if (!whenWhere) {
+          // a list of names: as before – a name a broadcaster has too asked (S861); "Aufnahme: Hans Müller", "Recorded: X": the recording engineer
+          const bcs = parts.filter((p) => p.kind === 'bc');
+          const unknownHead = !isRole(P, cap(head));
+          if (!(bcs.length && ruleOn('S861')) && !(unknownHead && acts && parts.every((p) => ['name', 'by', 'known'].includes(p.kind)) && parts.some((p) => p.kind !== 'known'))) return null;
+          const f = { persons: parts.filter((p) => p.kind === 'name' || p.kind === 'by' || p.kind === 'known').map((p) => ({ name: p.text })), places: [], tail: [], towns: [], tracks: [], bcs: bcs.map((p) => p.text), holds: [] };
+          return colonOut(P, f, verbs, { raw });
+        }
+        // (a head of a place: its first part is the place, whatever its words; of "… in": the towns)
+        if (ph && !/\bin$/i.test(head0) && parts.length === 1 && !parts[0].paren && ['place', 'name', 'other'].includes(parts[0].kind) && !colonTownLike(parts[0].text)) return null;
+        if (ph) {
+          const first = parts.find((p) => p.kind !== 'date' && p.kind !== 'noise' && p.kind !== 'tracks');
+          if (first && ['name', 'other', 'known', 'label'].includes(first.kind)) first.kind = /\bin$/i.test(head0) ? 'in' : 'place';
+          if (/\bin$/i.test(head0)) parts.forEach((p) => { if (p.kind === 'place' && !placeByWords(p.text) && !colonPlaceKnown(P, p.text)) p.kind = 'in'; });
+          else if (first && first.kind === 'place' && !placeByWords(first.text) && !colonPlaceKnown(P, first.text) && colonTownLike(first.text)
+            && !parts.some((p) => p !== first && (p.kind === 'name' || p.kind === 'place'))) first.kind = 'in'; // ("Place: Verona, Italy")
+        }
+        let f = colonFacts(P, extra ? parts.slice(colonParts(P, extra).length) : parts, { noPersons: !!ph || dh });
+        if (extra) {
+          // (what the head says of when and where: places and towns only; the names behind the colon are the persons)
+          const fe = colonFacts(P, colonParts(P, extra), { noPersons: true });
+          f = { ...f, places: [...fe.places, ...f.places], tail: fe.places.length ? [...fe.tail, ...fe.towns] : f.tail, towns: fe.places.length ? f.towns : [...fe.towns, ...fe.tail, ...f.towns], tracks: [...fe.tracks, ...f.tracks] };
+          // ("Recording, September 30, 2023: John Smith" – a name behind it is the person, not a town)
+          f.persons.push(...f.towns.filter((t) => !colonTownLike(t)).map((n) => ({ name: n })));
+          f.towns = f.towns.filter(colonTownLike);
+        }
+        if (byName) f.persons.unshift({ name: byName });
+        if (!f.persons.length && !f.places.length && !f.towns.length && !f.tail.length && !f.bcs.length && !f.holds.length) return [];
+        return colonOut(P, f, verbs, { raw, prefix: f.tracks.length ? f.tracks.join(', ') : '' });
+      }
+      if (below) return null;
+      // a head of a person's role with a place or tasks in it (S862)
+      if (ruleOn('S862') && colonRoleHead(P, head0)) {
+        const parts = colonParts(P, body);
+        // (the label alone behind a role – "Artwork: Cyclical Dreams" on its own Bandcamp page – as before: S159)
+        if (parts.some((p) => p.kind === 'label') && parts.some((p) => p.kind !== 'label')) {
+          const rest = parts.filter((p) => !['label', 'date', 'noise'].includes(p.kind));
+          return rest.length ? [`${head0}: ${rest.map((p) => p.text).join(', ')}`] : [];
+        }
+        const tasks = parts.filter((p) => ['name', 'role', 'known'].includes(p.kind) && p.paren && p.paren.split(/\s*(?:,|&|\band\b)\s*/).every((t) => colonActs(t)));
+        if (tasks.length) {
+          return tasks.flatMap((p) => colonActs(p.paren).map((v) => `${COLON_ROLE[v]} – ${p.text}`))
+            .concat(colonOut(P, colonFacts(P, parts.filter((p) => !tasks.includes(p)), {}), ['recorded'], { raw, roleHead: cap(head0) }));
+        }
+        if (!parts.some((p) => p.kind === 'place' || p.kind === 'at')) return null;
+        const f = colonFacts(P, parts, {});
+        // (the role as written, its German word as the reader reads it: "Toningenieur" – "Sound Engineer [Toningenieur]")
+        const said = BK_ROLE_WORDS[head0.trim().toLowerCase()] || cap(head0);
+        return colonOut(P, f, ['recorded'], { raw, roleHead: said });
+      }
+      // before the colon tracks, a date, a place, a town or a person (S858 – S860)
+      const hp = colonParts(P, head0);
+      const bp = colonParts(P, body);
+      const bodyActs = (() => {
+        const v = body.match(/^((?:\p{L}+)(?:\s*(?:,|&|\band\b)\s*\p{L}+)*)(?:\s+(?:live|session|sessions))?(?:\s+(?:by|at|in|on)\b|\s*$|\s+\d|\s+\p{Lu})/iu);
+        return v ? colonActs(v[1]) : null;
+      })();
+      const onlyTracks = bp.length && bp.every((p) => p.kind === 'tracks');
+      // tracks before ("Track 4", "Tracks 1–3", "CD 1"): a place behind them is the recording session's (Q3)
+      if (/^(?:cd|disc|disk|side|seite|lp|dvd)\b/i.test(head0)) return null;
+      if (/^(?:tracks?|titles?)\b/i.test(head0) || /^[A-Z]?\d{1,3}(?:\s*(?:[-–,&]|to)\s*[A-Z]?\d{1,3})*$/.test(head0)) {
+        const f = colonFacts(P, bp.filter((p) => !colonActs(p.text)), { noPersons: true });
+        if (!f.places.length) return null;
+        return colonOut(P, { ...f, towns: [], tail: f.tail }, bodyActs || ['recorded'], { raw, prefix: head0 });
+      }
+      const hKinds = hp.map((p) => p.kind);
+      // a date before: a place behind it
+      if (hp.length && hp.every((p) => p.kind === 'date' || p.kind === 'noise')) {
+        const f = colonFacts(P, bp, { noPersons: true });
+        if (!f.places.length) return null;
+        return colonOut(P, { ...f, towns: [] }, bodyActs || ['recorded'], { raw });
+      }
+      // a place before ("Sotto il Mare Studio, Verona", "Radio Bremen, Studio F", "Sotto il Mare Studio (tracks 1–3)")
+      if (ruleOn('S859') && hKinds.some((k) => k === 'place' || k === 'at') && !hp.some((p) => (p.kind === 'name' && !colonTownLike(p.text)) || p.kind === 'known' || p.kind === 'by' || p.kind === 'role')) {
+        const hf = colonFacts(P, hp, { noPersons: true });
+        const tracks = [...hf.tracks, ...bp.filter((p) => p.kind === 'tracks').map((p) => p.text), ...bp.filter((p) => p.paren && /^tracks?\b/i.test(p.paren)).map((p) => p.paren)];
+        let persons = [];
+        let holds = [];
+        const known = [];
+        let verbs = ['recorded'];
+        if (bodyActs) {
+          verbs = bodyActs;
+          const by = body.match(/\bby\s+(.+)$/i);
+          if (by) persons = by[1].split(/\s*(?:,|&|\band\b)\s*/).filter(colonName).map((n) => ({ name: n }));
+        } else {
+          bp.forEach((p) => {
+            if (p.kind === 'role') persons.push({ name: p.text, role: p.role });
+            else if (p.kind === 'name' && !colonTownLike(p.text)) holds.push({ name: p.text });
+            else if (p.kind === 'bc') holds.push({ name: p.text });
+            else if (p.kind === 'known') known.push(p.text);
+          });
+        }
+        if (!bodyActs && !onlyTracks && !persons.length && !holds.length && !bp.some((p) => p.kind === 'date' || p.kind === 'known')) return null;
+        const f = { persons, holds, places: hf.places, tail: hf.tail, towns: [], tracks, bcs: [] };
+        const lines = colonOut(P, f, verbs, { raw, prefix: tracks.join(', ') });
+        // (persons of the import behind the place: no new role – the place of their tracks, S860)
+        if (known.length && ruleOn('S860')) {
+          P.subjectOf = P.subjectOf || new Map();
+          lines.filter((x) => / at /.test(x)).forEach((x) => P.subjectOf.set(x, known));
+        }
+        return lines;
+      }
+      // a town before tracks ("Verona: tracks 1–3"): recorded in that town
+      const townHead = hp.length && hp.every((p) => (p.kind === 'name' && colonTownLike(p.text)) || p.kind === 'country' || p.kind === 'date');
+      if (ruleOn('S859') && townHead && (onlyTracks || (bodyActs && bp.every((p) => colonActs(p.text) || p.kind === 'noise')))) {
+        const towns = hp.filter((p) => p.kind !== 'date').map((p) => p.text);
+        if (!towns.length) return null;
+        const vs = (bodyActs || ['recorded']).map((v, k) => (k ? COLON_VERB[v] : cap(COLON_VERB[v]))).join(' and ');
+        return [`${onlyTracks ? `${bp.map((p) => p.text).join(', ')}: ` : ''}${vs} in ${towns.join(', ')}.`];
+      }
+      // a person before (S860): when or where behind it is of that person's tracks; a role and a place: both
+      if (ruleOn('S860') && hp.length && ['known', 'name', 'role'].includes(hp[0].kind) && !colonTownLike(hp[0].text)) {
+        const names = hp.filter((p) => p.kind === 'known' || p.kind === 'role' || (p.kind === 'name' && !colonTownLike(p.text))).map((p) => p.text);
+        const allKnown = names.length && hp.filter((p) => ['known', 'name', 'role'].includes(p.kind)).every((p) => p.kind === 'known' || colonKnown(P, p.text));
+        if (allKnown && !bodyActs && bp.some((p) => p.kind === 'place' || p.kind === 'at') && !bp.some((p) => p.kind === 'roleWord' || p.kind === 'role')) {
+          // "Test Band: Abbey Road Studios, London, March 2001", "Barry Guy (double bass): September 30, 2023, Sotto il Mare Studio": the place of
+          // their tracks (the recording session's, Q3)
+          const f = colonFacts(P, bp, { noPersons: true });
+          P.subjectOf = P.subjectOf || new Map();
+          const lines = colonOut(P, { ...f, persons: [], holds: [], bcs: [], towns: [] }, ['recorded'], { raw });
+          lines.forEach((x) => P.subjectOf.set(x, names));
+          return lines;
+        }
+        const headPlaces = hp.filter((p) => p.kind === 'place' || p.kind === 'at').map((p) => p.text).concat(hp.filter((p) => p.paren && placeByWords(p.paren)).map((p) => p.paren));
+        if (bodyActs && COLON_PARTICIPLE.test(body) && /\b(?:at|in)\b|\d/.test(body) && !/\bby\b/i.test(body)) {
+          // "Barry Guy: recorded September 30, 2023 at Sotto il Mare Studio, Verona": no role, the place of the person's tracks
+          const f = colonFacts(P, bp.filter((p) => !colonActs(p.text)), { noPersons: true });
+          if (!f.places.length && !f.towns.length && !f.tail.length) return names.length ? [] : null;
+          P.subjectOf = P.subjectOf || new Map();
+          const lines = colonOut(P, { ...f, persons: [], holds: [], bcs: [] }, bodyActs, { raw });
+          lines.forEach((x) => P.subjectOf.set(x, names));
+          return lines;
+        }
+        // "Raffaele Stefani: engineer (Sotto il Mare Studio, Verona)", "… : recording, mixing, mastering at Sotto il Mare Studio",
+        // "Raffaele Stefani – Sotto il Mare Studio: recording", "Raffaele Stefani, Sotto il Mare Studio: recording, mixing"
+        const roles = [];
+        const places = [...headPlaces];
+        const tail = [];
+        bp.forEach((p) => {
+          if (p.kind === 'roleWord' || (p.kind === 'other' && isRole(P, cap(p.text)))) roles.push(p.text);
+          else if (colonActs(p.text)) roles.push(p.text);
+          else if (p.kind === 'at' || p.kind === 'place') places.push(p.text);
+          else if ((p.kind === 'in' || p.kind === 'country' || (p.kind === 'name' && colonTownLike(p.text))) && places.length) tail.push(p.text);
+          if (p.paren && placeByWords(p.paren.split(',')[0])) {
+            const [pl, ...rest] = p.paren.split(/\s*,\s*/);
+            places.push(pl);
+            tail.push(...rest);
+          }
+        });
+        if (!roles.length || !places.length || names.length !== 1) return null;
+        const verbs = uniq(roles.map((r) => (colonActs(r) || [/engineer/i.test(r) ? 'recorded' : /mix/i.test(r) ? 'mixed' : /master/i.test(r) ? 'mastered' : 'recorded'])[0]));
+        const said = roles.flatMap((r) => (colonActs(r) ? colonActs(r).map((v) => `${COLON_ROLE[v]} – ${names[0]}`) : [`${cap(r)} – ${names[0]}`]));
+        return [...said, ...colonOut(P, { persons: [], holds: [], bcs: [], places: [places[0]], tail, towns: [], tracks: [] }, verbs, { raw })];
+      }
+      return null;
+    }
+
     /** [F-PARSESTAGES] (3.193.0) freeTextPre, part 1: the lines left out (marked in `gone`) – promotion, addresses, headings, signatures. */
     function freeTextMarks(P, L, gone, drop) {
       const nextFull = (i) => {
@@ -15485,6 +16082,10 @@
       if (ruleOn('S349')) lines = lines.map((l) => keep(String(l).replace(BY_NAME_DATE, (m0, a, b) => (/\b(?:in|on|at|from|during|between|since|of|the)$/i.test(a) ? m0 : `${a}, ${b}`)), l));
       // [Z-LEADMARK] (3.161.0, S292) a bullet or an ornament before a line is no part of its role ("⊛ Design by Gendema")
       if (ruleOn('S292')) lines = lines.map((l) => keep(String(l).replace(LEAD_MARK, ''), l));
+      // [F-LINESIGN] (3.317.0, S864) a pipe before a line ("|Written, Performed, Recorded and Produced by Cathode Ray Eyes" – Bandcamp; until 3.316.0
+      // not read), a hash before a word ("# Mixed by X": until 3.316.0 the role "Mixed By [#]") and a pipe after it ("… by Cathode Ray Eyes|": until
+      // 3.316.0 part of the name) are no part of the line – "#3" stays
+      if (ruleOn('S864')) lines = lines.map((l) => keep(String(l).replace(/^\s*(?:[|¦‖]+\s*|#{1,6}\s+(?=\p{L}))/u, '').replace(/(?<=\S)\s*[|¦‖]+\s*$/u, ''), l));
       // [Z-VINYLONLY] (3.161.0, S293) "Exclusive EU distribution via X:" → "Distributed by X"; a medium before the word kept for the company
       if (ruleOn('S293')) {
         lines = lines.map((l) => {
@@ -21084,6 +21685,9 @@
       }
       // [F-PROSEWORKBY] (3.316.0, S851) the composer read from a sentence: a suggestion – held on Skip, its sentence in the lines left out offers it
       if (P.proseSugg) P.credits.forEach((c) => { const said = P.proseSugg.get(c.part) || P.proseSugg.get(c.line); if (said) c.promo = said; });
+      // [F-RECHEADDATE] (3.317.0, S861) a name a broadcaster has too: asked at its entry; (S860) a place of a person's tracks
+      if (P.bcNames) P.credits.forEach((c) => { const b = P.bcNames.get(c.part) || P.bcNames.get(c.line); if (b) c.bcName = b; });
+      if (P.subjectOf) P.companies.forEach((c) => { const n = P.subjectOf.get(c.line) || P.subjectOf.get(c.part) || P.subjectOf.get(`${c.part}.`); if (n) c.subjectOf = n; });
       // [Z-LOWERCASE] (3.154.0, S275) a name written small ("mixed by tangerine dream", "edgar froese") is the name of the text or of the release's artist
       // written with capitals, whatever its case (the band, when it is called so)
       if (ruleOn('S275')) {
@@ -23093,6 +23697,7 @@
             ...(c.bracketHead ? { bracketHead: c.bracketHead } : {}), // [Z-BRACKETINSTS] (3.229.0, S551)
             ...(c.fnFull ? { fnFull: c.fnFull, heading: c.heading || '' } : {}), // [Z-DRONEHEAD] (3.271.0, S709) a heading above a first name
             ...(c.nameGuess ? { nameGuess: c.nameGuess } : {}), // [F-NAMEINSTAND] (3.294.0, S758, S759) a name read without a sign before its instrument
+            ...(c.bcName ? { bcName: c.bcName } : {}), // [F-RECHEADDATE] (3.317.0, S861) a name a broadcaster has too
             ...(c.secLine ? { secLine: true } : {}), // [Z-INSTSSECTION] (3.240.0, S600)
             ...(c.abbrAlt ? { abbr: c.abbr, abbrAlt: c.abbrAlt } : {}), // ([Z-ABBR] 3.101.0, review)
             ...(c.pkgMedium ? { pkgMedium: c.pkgMedium, fromPkg: c.fromPkg } : {}), // [Z-VINYLONLY] (3.161.0, S293)
@@ -23168,7 +23773,7 @@
         ...(c.pcGuess ? { pcGuess: c.pcGuess } : {}), // [F-CPAND] (3.294.0, S760) one of two holders of a line, not sure
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
         ...(c.date ? { date: c.date } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.concert ? { concert: c.concert } : {}), ...(c.eventName ? { eventName: c.eventName } : {}),
-        ...(c.partScope ? { partScope: c.partScope } : {}), refs: [] }); // ([Z-EXCEPTC] 3.125.0: the year of a commission; [Z-PARTSCOPE] 3.197.0)
+        ...(c.partScope ? { partScope: c.partScope } : {}), ...(c.subjectOf ? { subjectOf: c.subjectOf } : {}), refs: [] }); // ([Z-EXCEPTC] 3.125.0: the year of a commission; [Z-PARTSCOPE] 3.197.0; [F-RECHEADDATE] 3.317.0, S860)
       // ([Z-PHOTOS] 3.128.0) a role credit of the text ("photo of X"): two of one role joined
       else if (c.roleCredit && same.roleCredit !== c.roleCredit) same.roleCredit = [same.roleCredit, c.roleCredit].filter(Boolean).join(', ');
       addSrcRef((same || g.roles[g.roles.length - 1]).refs, c);
@@ -26719,6 +27324,7 @@
     magicInfo: false,
     magicBusy: false,
     workDates: readJson('localStorage', 'dci-work-dates', true) !== false, // [Z-WORKDATE] (3.130.0)
+    worksInImport: readJson('localStorage', 'dci-works-inimport', true) !== false, // [F-WORKSINIMPORT] (3.317.0, S863)
     workDateOff: new Set(),
     workDateOwn: new Map(),
     mxOptsOpen: new Set(),
@@ -38263,12 +38869,13 @@
       // [Z-AP] (3.40.12) the places Discogs lists ("Recorded At – …"): "in Tokyo, Meguro Fukushi Center" is that place in Tokyo
       const placeNames = (rel.companies || []).filter((c) => /\b(?:at)$/i.test(String(c.role || '').trim())).map((c) => c.who && c.who.name).filter(Boolean);
       res = TEXT.parse(notesNamed(rel), { ...sourceContext(), resolveTracks: (spec) => tracksInText(`tracks ${spec}`, own), resolveTitles: (titles, o = {}) => tracksByTitles(titles, own, o), placeNames, trackTitles: own.map((t) => t.title || ''), trackGroups: trackGroups(own, rel.headings || []),
-        knownNames: (rel.credits || []).map((c) => c.who && String(c.who.name || '').replace(/\s+\(\d+\)$/, '')).filter(Boolean) }); // ([Z-DT-COLLAGE] 3.223.0, S510) // ((Z-EXCEPTC 3.125.0, review) the titles resolveTitles knows
+        knownNames: (rel.credits || []).map((c) => c.who && String(c.who.name || '').replace(/\s+\(\d+\)$/, '')).filter(Boolean), // ([Z-DT-COLLAGE] 3.223.0, S510)
+        colonLabels: (rel.labels || []).map((l) => l && String(l.name || '').replace(/\s+\(\d+\)$/, '')).filter(Boolean) }); // ([F-RECHEADDATE] 3.317.0, S862) the labels: no persons // ((Z-EXCEPTC 3.125.0, review) the titles resolveTitles knows
       rel.firstPerson = (res.firstPerson || []).map((x) => ({ ...x, from: 'notes' })); // [Z-PLAYS] (3.102.0, S168) the Discogs notes
       // [Z-BONUSLINE] (3.216.0, S447) the bonus tracks the notes name: compared with the release's tracks after the import (bonusCheck)
       // ([Z-DT-HANDMADE] [Z-LEFTOUT-TABLE] 3.223.0, S520) the lines of the notes left out as an edition, a shop, a package, merchandise, about the
       // labels or as a footnote: listed with their reason (until 3.222.0 they were gone silently)
-      const LISTED = ruleOn('S520') ? ['bonus', 'edition', 'package', 'shop', 'merch', 'labelInfo', 'footnote', 'sale', 'condition'] : ['bonus'];
+      const LISTED = [...(ruleOn('S520') ? ['bonus', 'edition', 'package', 'shop', 'merch', 'labelInfo', 'footnote', 'sale', 'condition'] : ['bonus']), ...(ruleOn('S857') ? ['designedIn'] : [])]; // ([F-MADEINLINE] 3.317.0)
       const keepIgn = (res.ignored || []).filter((x) => LISTED.includes(x.why));
       if (keepIgn.length) rel.ignored = [...(rel.ignored || []), ...keepIgn.filter((x) => !(rel.ignored || []).some((y) => y.text === x.text && y.why === x.why))];
       // ([Z-OTHERMEDIA] 3.223.0, S521) a line of the notes for tracks this release does not have ("Tracks 2-5 to 2-10: Recorded … in Hilversum"
@@ -38374,7 +38981,8 @@
       // place, credited as the notes write it
       const anv = (byPlace || (same.length && spelt(same[0]))) && norm(c.who.name) !== norm(same[0].who.name) ? c.who.name : '';
       rel.companies.push({ who, role: c.role, catno: '', tracks: c.tracks || null, fromNotes: true, line: c.line, ...(anv ? { anv } : {}), ...(c.date ? { date: c.date } : {}), ...(c.partScope ? { partScope: c.partScope } : {}), ...((c.pubBlock || ruleOn('S053')) && someTracks(c.tracks) ? { notesLine: c.line } : {}),
-        ...(c.medium ? { medium: c.medium } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.renamedOf ? { renamedOf: c.renamedOf } : {}) }); // ([Z-DRAGONAUT] 3.215.0) the medium the text gives it (a pressing: vinyl); ([Z-OVERDUBAT] 3.216.0) its credit
+        ...(c.medium ? { medium: c.medium } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.renamedOf ? { renamedOf: c.renamedOf } : {}),
+        ...(c.subjectOf ? { subjectOf: c.subjectOf } : {}) }); // ([F-RECHEADDATE] 3.317.0, S860) the place of a person's tracks // ([Z-DRAGONAUT] 3.215.0) the medium the text gives it (a pressing: vinyl); ([Z-OVERDUBAT] 3.216.0) its credit
       added.push(`${c.who.name} (${c.role})`);
     }
     if (added.length) log('info', 'notesCompanies', { n: added.length, list: added.join(', ') });
@@ -39262,6 +39870,8 @@
       }
       if (c.bracketHead && ruleOn('S551')) row.bracketHead = c.bracketHead; // [Z-BRACKETINSTS] (3.229.0) its head offered (guessInstrument)
       if (c.nameGuess) row.nameGuess = c.nameGuess; // [F-NAMEINSTAND] (3.294.0, S758, S759) asked at the entry while all its rows are such (nameGuessOf)
+      // [F-RECHEADDATE] (3.317.0, S861) a name a broadcaster has too ("Mixing: NDR"): on Skip until it is answered at the entry (bcNameOf)
+      if (c.bcName && ruleOn('S861') && row.level !== 'skip') Object.assign(row, { bcName: c.bcName, bcLevel: row.level, level: 'skip' });
       // [Z-DIRECTORCREDIT] (3.224.0, S528) credited as written – "director" –, not "music director" (the way to the conductor only)
       if (asConductor && ruleOn('S528')) Object.assign(row, { roleCredit: String(c.role.base || 'director').trim().toLowerCase(), roleCreditTouched: true });
       // [Z-IMPROVISED] (3.228.0, S546) the performer of "composed, improvised and recorded by": said at the row
@@ -39908,6 +40518,7 @@
       if (r.fromAbout) row.fromAbout = true;
       // [S054] (3.37.0) a company from the Discogs notes (S042): its line shown at the row, left out with the notes
       if (r.fromNotes) Object.assign(row, { fromNotes: true, notesCredit: r.line || '' });
+      if (r.subjectOf && ruleOn('S860')) row.subjectOf = r.subjectOf; // [F-RECHEADDATE] (3.317.0) the tracks of these persons (subjectTracksRefresh)
       if (r.typos) row.typos = r.typos; // [S050] (3.32.5)
       if (r.concert) row.concert = r.concert; // [Z-CONCERTHINT] (3.132.0, S221) a suggestion of a concert's sentence
       if (r.eventName && ruleOn('S493')) row.eventHint = r.eventName; // [Z-RDE-PLACETRACKS] (3.222.0) an event at this place
@@ -40331,6 +40942,8 @@
           }
         }
         if (recDisambSuggest()) renderDates(); // [Z-RECDISAMB] (3.213.0, S431)
+        if (subjectTracksRefresh()) renderGroups(); // [F-RECHEADDATE] (3.317.0, S860)
+        bcCountsLoad().catch(() => {}); // [F-RECHEADDATE] (3.317.0, S861) in the background
         bonusCheck(S.release, ''); // [Z-BONUSLINE] (3.216.0, S447)
         // [Z-ORDER] (3.246.0, S620) Wikipedia (read meanwhile) compared now, its names looked up right after the source's – not with "⚡ Fast"
         await wikiInImport(seq);
@@ -41383,7 +41996,7 @@
 
   async function findFestivals(seq) {
     S.festivals = [];
-    const text = notesForDates(String((S.release && S.release.notes) || '')); // ([Z-RDE-PLACETRACKS] 3.222.0, S493) a festival with its day
+    const text = notesForDates(String((S.release && S.release.notes) || ''), bcSource()); // ([Z-RDE-PLACETRACKS] 3.222.0, S493) a festival with its day
     if (!ruleOn('S056') || !text.trim()) return;
     const re = new RegExp(TEXT_FESTIVAL_WORDS.source, 'giu');
     const seen = new Set();
@@ -47615,6 +48228,7 @@
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
         ${ruleOn('S709') && a.fnLineup ? taskBoxHtml('fnl', false, fnLineupHtml(a)) : ''}
         ${nameGuessOf(a) ? boxFold(a, 'ng', taskBoxHtml('ng', false, nameGuessHtml(a), boxFolded(a, 'ng')), true) : ''}
+        ${bcNameOf(a) ? taskBoxHtml('bcn', false, bcNameHtml(a)) : ''}
         ${holderGuessOf(a) ? boxFold(a, 'pc', taskBoxHtml('pc', false, holderGuessHtml(a), boxFolded(a, 'pc')), true) : ''}
         ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? `${taskOpenHtml(a, 'uncr')}${uncrHtml(a)}${taskCloseHtml(a, 'uncr')}` : ''}
         ${S.rows.some((r) => r.artistKey === a.key && r.edAsk) ? editionHtml(a) : ''}
@@ -48497,10 +49111,55 @@
     });
     return out;
   }
+  /**
+   * [F-RECHEADDATE] (3.317.0, S860) The tracks of persons of this import: the tracks of their rows on the recordings (null: none, or all of the
+   * release – then nothing is said of some).
+   */
+  function tracksOfPersons(names) {
+    const keys = new Set((names || []).map(norm));
+    const ents = [...S.artists.values()].filter((a) => !a.company && !a.other && [a.name, a.rawName, a.mbName].some((n) => n && keys.has(norm(n))));
+    const out = new Set();
+    S.rows.filter((r) => ents.some((a) => a.key === r.artistKey) && r.level === 'recording').forEach((r) => r.tracks.forEach((i) => out.add(i)));
+    return out.size && out.size < S.mbTracks.length ? out : null;
+  }
+  /** (S860) The place a line says of persons ("Barry Guy: recorded … at Sotto il Mare Studio"): on those persons' tracks. */
+  function subjectTracksRefresh() {
+    if (!ruleOn('S860')) return false;
+    let n = 0;
+    S.rows.filter((r) => (r.subjectOf || []).length && !r.tracksTouched).forEach((r) => {
+      const t = tracksOfPersons(r.subjectOf);
+      if (!t) return;
+      r.tracks = new Set(t);
+      n++;
+    });
+    return n > 0;
+  }
+  /** (S860) In the text for the dates: "Barry Guy: recorded September 30, 2023 at …" – "Tracks 1, 3, 4: recorded …" (the tracks of that person). */
+  function subjectDateLines(text) {
+    if (!ruleOn('S860') || !S.rows.length) return text;
+    const pos = (i) => { const t = S.mbTracks[i]; const media = uniq(S.mbTracks.map((x) => x.medium)).length; return t ? (media > 1 ? `${t.medium}.${t.number}` : String(t.number)) : ''; };
+    return String(text || '').split('\n').map((l) => {
+      const m = l.match(/^\s*([^:]{2,80}?)(?:\s*\([^()]*\))?\s*:\s*(.+)$/);
+      if (!m || /^(?:tracks?|cd|disc|side)\b/i.test(m[1])) return l;
+      const names = m[1].split(/\s*(?:,|&|\band\b|\bund\b)\s*/).filter(Boolean);
+      const t = tracksOfPersons(names);
+      if (!t || names.length !== [...S.artists.values()].filter((a) => !a.company && names.some((n) => [a.name, a.rawName, a.mbName].some((x) => x && norm(x) === norm(n)))).length) return l;
+      if (!/^(?:recorded|mixed|mastered|live|aufgenommen|grabad|enregistr|registrat)/i.test(m[2]) && !(placeByWords(m[2]) && findDates(m[2]).length)) return l;
+      return `Tracks ${[...t].sort((a, b) => a - b).map(pos).join(', ')}: ${m[2]}`;
+    }).join('\n');
+  }
+  /** [F-PAGEDATEPOOL] (3.317.0, S855) A line of the date of a Bandcamp page (as TEXT reads it: S819). */
+  const BC_PAGE_DATE = /^(?:released|published|veröffentlicht|modified|updated|geändert|aktualisiert)\s+(?:on\s+|am\s+)?(?:\p{L}+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+\d{4}|\d{1,2}\.?\s+\p{L}+\.?\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{1,2}[./]\d{1,2}[./]\d{4})\.?$/iu;
+  /** [F-PAGEDATEPOOL] (3.317.0, S855) Whether the source loaded is a Bandcamp page. */
+  const bcSource = () => !!(S.source && S.source.id === 'bandcamp');
   /** [Z-RDE-TRACKPLACES] (3.222.0, S492) The notes for the dates: lines of tracks with places and days written as sentences of dates. */
-  function notesForDates(text0) {
+  function notesForDates(text0, bc = false) {
     // [Z-DT-MADEIN] (3.223.0, S511) "Made in Brisbane, Australia 2016": the year of the making (on its row), no date of the recordings
     let text = ruleOn('S511') ? String(text0 || '').split('\n').map((l) => (MADE_IN_YEAR.test(l.trim()) ? '' : l)).join('\n') : String(text0 || '');
+    // [F-PAGEDATEPOOL] (3.317.0, S855) Bandcamp's lines "released October 29, 2024", "published …", "modified January 28, 2025": the dates of the
+    // page – left out (S819), and no date of the pool either (the release's date for comparisons is the page's data, `released`)
+    if (bc && ruleOn('S855')) text = text.split('\n').map((l) => (BC_PAGE_DATE.test(l.trim()) ? '' : l)).join('\n');
+    text = subjectDateLines(text); // [F-RECHEADDATE] (3.317.0, S860) the dates of a person's tracks
     // [F-GROUPDATES] (3.303.0, S778) "Large Ensemble recorded December 18 and 19, 2019 at …": the dates of that track artist's tracks
     if (ruleOn('S778')) text = TEXT.groupSubjectLines(text, trackGroups(S.srcTracks));
     // [3.253.0] the date of the page (D043) and the lines of the page around the credits (S659: "Roma 1980 [no label, 1CD]") are no dates of
@@ -48998,8 +49657,8 @@
     // Rayne August 2016 …" of a cover read as a supplement) – with its sections (S534)
     const suppText = S.supp && S.supp.rel && (S.supp.source === WIKIPEDIA || (ruleOn('S535') && (S.supp.ocr || S.supp.source === TEXT || S.supp.source === BANDCAMP))
       || (ruleOn('S579') && S.supp.source === DISCOGS)); // ([Z-TWOSOURCES] 3.235.0, S579) an added Discogs too
-    const wiki = suppText ? (S.supp.source === WIKIPEDIA ? String(S.supp.rel.notes || '') : notesForDates(String(S.supp.rel.notes || ''))) : '';
-    return [notesForDates(String((S.release && S.release.notes) || '')), wiki].filter(Boolean).join('\n'); // ([Z-RDE-TRACKPLACES] 3.222.0, S492)
+    const wiki = suppText ? (S.supp.source === WIKIPEDIA ? String(S.supp.rel.notes || '') : notesForDates(String(S.supp.rel.notes || ''), S.supp.source === BANDCAMP)) : '';
+    return [notesForDates(String((S.release && S.release.notes) || ''), bcSource()), wiki].filter(Boolean).join('\n'); // ([Z-RDE-TRACKPLACES] 3.222.0, S492)
   }
   function dateFinds() {
     const notes = foundDateText();
@@ -49627,6 +50286,19 @@
     // ((3.95.0, review) a name of several groups ("Production · Composition 1") is one of each of them
     const same = S.datePool.find((d) => !d.days && formatDateValue(d) === text && !!d.ended === !!v.ended
       && (d.found === foundKey || String(d.name || '').split(' · ').some((x) => x === label || x.startsWith(`${label} `))));
+    // [F-POOLDUP] (3.317.0, S856) the same day or period once: a date no word names ("Date n") of a value the pool has already is that entry; a
+    // date of a group of a value the pool has without a group takes that entry (named after the group) – not a second chip
+    const plain0 = tr('datefind.poolName');
+    if (!same && ruleOn('S856')) {
+      const twin = S.datePool.find((d) => !d.days && formatDateValue(d) === text && !!d.ended === !!v.ended);
+      if (twin && !group) return twin;
+      if (twin && group && String(twin.name || '').startsWith(`${plain0} `)) {
+        twin.name = name || `${label} ${nextGroupNumber({ label })}`;
+        renumberPool(label);
+        renumberPool(plain0);
+        return twin;
+      }
+    }
     if (same) {
       // ([Z-DATESTALE] 3.207.0, S405) placed anew with a group it had not before ("Date 1" → "Performance 1")
       const plain = tr('datefind.poolName');
@@ -50276,7 +50948,7 @@
     // [F-WIKIYEAR] (3.314.0, D049) a date of Wikipedia that only says a date of the source less precisely ("recorded = 2023" of the infobox beside
     // "Recorded & Mixed December 10, 11 & 15, 2023" of the notes) – same column, no tracks: in the pool, not placed (3.313.0 a row twice:
     // 2023 and 2023-12)
-    const wikiAt = ruleOn('D049') && S.supp && S.supp.rel && S.supp.source === WIKIPEDIA ? joinByBreak(notesForDates(String((S.release && S.release.notes) || ''))).length : -1;
+    const wikiAt = ruleOn('D049') && S.supp && S.supp.rel && S.supp.source === WIKIPEDIA ? joinByBreak(notesForDates(String((S.release && S.release.notes) || ''), bcSource())).length : -1;
     const spanOf = (x) => { const vs = x.multi ? x.multi.map((y) => y.value || y) : [x.value]; const b = vs[0] && vs[0].begin; const e = vs[vs.length - 1] && (vs[vs.length - 1].end || vs[vs.length - 1].begin);
       return b && e ? [dateKeyLow(b), dateKeyHigh(e)] : null; };
     const hintsOf = (x) => [x.hint, ...(x.hints || [])].filter(Boolean);
@@ -58912,6 +59584,60 @@
     const g = rows[0].nameGuess;
     return ruleOn(g.kind === 'small' ? 'S759' : 'S758') ? g : null;
   }
+  /**
+   * [F-RECHEADDATE] (3.317.0, S861) A name a broadcaster has too ("Mixing: NDR", "Recording: NDR, Hamburg, 1981"): the list of broadcasters decides
+   * nothing – a band may be named so (decided 2026-12-10). Asked at the entry, nothing chosen: an artist (the role of the line), a place or a
+   * broadcaster (the entry becomes a place), or left out; with how many artists, places and labels MusicBrainz has of that name. Its rows are
+   * on Skip until the answer. → { name, line } or null.
+   */
+  function bcNameOf(a) {
+    if (!a || !ruleOn('S861') || a.bcAnswered || a.other) return null;
+    const r = S.rows.find((x) => x.artistKey === a.key && x.bcName);
+    return r ? r.bcName : null;
+  }
+  function bcNameHtml(a) {
+    const b = bcNameOf(a);
+    if (!b) return '';
+    const r = S.rows.find((x) => x.artistKey === a.key && x.bcName);
+    const c = a.bcCounts;
+    const counts = c ? tr('bcn.counts', { artists: c.artist, places: c.place, labels: c.label }) : '';
+    return `<div class="dci-note dci-fnlineup" data-el="bcname"><span>${esc(tr('bcn.ask', { name: b.name }))}${counts ? ` <span class="dci-sub" data-el="bcn-counts">${esc(counts)}</span>` : ''}</span>
+      <button type="button" class="dci-small" data-act="bcn-artist" data-key="${esc(a.key)}" title="${esc(tr('bcn.artistTitle', { name: b.name }))}">${esc(tr('bcn.artist', { role: rowPhrase(r) || r.raw }))}</button>
+      <button type="button" class="dci-small" data-act="bcn-place" data-key="${esc(a.key)}" title="${esc(tr('bcn.placeTitle', { name: b.name }))}">${esc(tr('bcn.place'))}</button>
+      <button type="button" class="dci-small" data-act="bcn-skip" data-key="${esc(a.key)}" title="${esc(tr('bcn.skipTitle'))}">${esc(tr('bcn.skip'))}</button></div>`;
+  }
+  /** (S861) The answer: the rows back on their level (as an artist or, its kind switched, as a place), or left on Skip. */
+  function bcNameAnswer(a, how) {
+    const rows = S.rows.filter((r) => r.artistKey === a.key && r.bcName);
+    if (!rows.length) return;
+    a.bcAnswered = how;
+    if (how === 'place') switchEntryKind(a, 'place');
+    rows.forEach((r) => {
+      if (how !== 'skip') r.level = how === 'place' && r.level !== 'skip' ? r.level : r.bcLevel || r.level;
+      if (how === 'place' && r.level === 'skip' && (r.types || []).length) r.level = r.defaultLevel || 'recording';
+      resolveRowType(r);
+    });
+    log('info', `bcName.${how}`, { name: a.name });
+    renderGroups();
+    refresh();
+  }
+  /** (S861) How many artists, places and labels MusicBrainz has of the name (exactly so written, in the background). */
+  async function bcCountsLoad() {
+    if (!ruleOn('S861')) return;
+    for (const a of [...S.artists.values()].filter((x) => bcNameOf(x) && !x.bcCounts)) {
+      const n = bcNameOf(a).name;
+      const c = { artist: 0, place: 0, label: 0 };
+      for (const k of ['artist', 'place', 'label']) {
+        try {
+          const d = await mbWs(`${k}?query=${encodeURIComponent(`${k}:${lucenePhrase(n)}`)}&limit=25`, { background: true });
+          c[k] = ((d && d[`${k}s`]) || []).filter((x) => x && nameFit(x.name, n) === 'same').length;
+        } catch (e) { /* (not counted) */ }
+      }
+      a.bcCounts = c;
+      rerenderGroup(a);
+    }
+  }
+
   /** (S758) The person before in the line, as an entry of the dashboard: whose instrument the part may be. */
   const nameGuessMain = (a, g) => (g && g.of ? [...S.artists.values()].find((x) => x !== a && !x.company && !x.other && norm(x.rawName || x.name) === norm(g.of) && S.rows.some((r) => r.artistKey === x.key)) || null : null);
   /**
@@ -65453,6 +66179,27 @@
   }).join('')}</ul></div>`;
   }
 
+  /** [F-WORKSINIMPORT] (3.317.0, S863) The kinds of writing credits, by the types of their rows. */
+  const WII_KINDS = [['composition', ['composer', 'writer']], ['lyrics', ['lyricist', 'librettist']], ['arrangement', ['arranger', 'orchestrator', 'instrument arranger', 'vocal arranger']],
+    ['translation', ['translator']], ['publishing', ['publisher', 'publishing']]];
+  /**
+   * [F-WORKSINIMPORT] (3.317.0, S863; decided 2026-12-10) Above the works matrix: which writing credits the import has – only the kinds it has,
+   * each with its tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: said so (the matrix shows MusicBrainz's
+   * only). Its setting (⚙ Settings → Works), on by default.
+   */
+  function worksInImportHtml() {
+    if (!ruleOn('S863') || S.worksInImport === false || !S.mbTracks.length) return '';
+    const n = S.mbTracks.length;
+    const mine = S.rows.filter((r) => !r.manual && !r.existingAll && !r.mbOnly);
+    const parts = WII_KINDS.map(([k, types]) => {
+      const t = new Set();
+      mine.filter((r) => (r.types || []).some((x) => types.includes(norm(x)))).forEach((r) => r.tracks.forEach((i) => t.add(i)));
+      return t.size ? tr('wii.kind', { kind: tr(`wii.k.${k}`), n: t.size, of: n }) : '';
+    }).filter(Boolean);
+    const text = parts.length ? tr('wii.line', { list: parts.join(' · ') }) : tr('wii.none');
+    return `<p class="dci-sub dci-wii" data-el="works-inimport" title="${esc(tr('wii.title'))}">${esc(text)}</p>`;
+  }
+
   function renderWorksInner() {
     if (!S.overlay) return;
     const el = $('works');
@@ -65496,6 +66243,7 @@
           <button type="button" class="dci-primary dci-small dci-wh-new" data-act="works-pending-all" title="${esc(tr('works.pendingTitle'))} – ${esc(tr('matrix.newWorksHow'))}">＋ ${esc(tr('matrix.newWorksN', { n: missing }))}</button>` : ''}${compact && !medleyTracks().length && !S.medleySepsOpen ? '' : medleyHeadHtml()}${magicHeadHtml()}
           <button type="button" class="dci-small dci-wh-more" data-act="mx-more" aria-expanded="${!!S.mxMoreOpen}" aria-label="${esc(tr('matrix.moreTitle'))}" title="${esc(tr('matrix.moreTitle'))}">⋯</button>`}</div>
       </div>
+      ${!skipped && !folded ? worksInImportHtml() : ''}
       ${!skipped && !folded && S.mxOneOpen && ruleOn('S225') ? oneWorkListHtml() : ''}
       ${!skipped && !folded && S.mxHelpOpen ? `<div class="dci-wh-pop dci-wh-helppop" data-el="works-help"><p>${esc(tr('matrix.explain'))}</p></div>` : ''}
       ${!skipped && !folded && S.mxMoreOpen ? `<div class="dci-wh-pop dci-wh-morepop" data-el="works-more" role="group" aria-label="${esc(tr('matrix.moreTitle'))}">
@@ -69243,6 +69991,15 @@
         break;
       }
       // [F-NAMEINSTAND] (3.294.0, S758) "A person" / "An instrument of …" at a name after a comma
+      // [F-RECHEADDATE] (3.317.0, S861) a name a broadcaster has too: an artist, a place, or neither
+      case 'bcn-artist':
+      case 'bcn-place':
+      case 'bcn-skip': {
+        const a = S.artists.get(btn.dataset.key);
+        if (!a || !bcNameOf(a)) break;
+        bcNameAnswer(a, act.slice(4));
+        break;
+      }
       case 'ng-person':
       case 'ng-inst': {
         const a = S.artists.get(btn.dataset.key);
@@ -74097,7 +74854,7 @@
     connections: [],
     // ([Z-DGAUTH] 3.264.0, S696) "Read Discogs pages" – a setting of the profiles; the access never (not in localStorage)
     discogs: ['dci-sync-mode', 'dci-dg-status', 'dci-dg-hover', 'dci-dg-jump', 'dci-dg-release', 'dci-dg-artwork', 'dci-click-toggle', 'dci-keep-marks', 'dci-bc-hires', DG_PAGES_KEY],
-    works: ['dci-aw-on', ...Object.values(AW_SETTINGS).map((d) => d.key), 'dci-role-codes', 'dci-wattr-long', 'dci-mx-skiprows', SUITE_NAMING_KEY, 'dci-work-dates', 'dci-magic-level', 'dci-magic-off'],
+    works: ['dci-aw-on', ...Object.values(AW_SETTINGS).map((d) => d.key), 'dci-role-codes', 'dci-wattr-long', 'dci-mx-skiprows', SUITE_NAMING_KEY, 'dci-work-dates', 'dci-works-inimport', 'dci-magic-level', 'dci-magic-off'],
     staging: [QF_KEY, 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', LIVE_COM_KEY, JOIN_KEY, EDIT_NOTE_KEY, 'dci-note-dup', 'dci-yell-one', 'dci-stage-open-must', 'dci-entry-confirm'],
     dates: ['dci-dm-auto', DM_FOLD_KEY, 'dci-pools-keep', POOL_ONELINE_KEY, SIDE_RAIL_KEY, WORK_GROUPS_KEY, DROP_KEY],
     // [Z-BETAOFF] (3.115.0) no beta function at the moment: the tab greyed out
@@ -76930,6 +77687,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         cb('data-set="mx-skiprows"', S.mxSkipRows, tr('settings.mxSkipRows'), '', { def: true }),
         // [Z-SETTABS] (3.136.0) the switch of the corner of the matrix here too: performance dates onto linked works (S215)
         cb('data-set="work-dates"', S.workDates !== false, tr('matrix.workDates'), tr('matrix.workDatesTitle'), { def: true }),
+        // [F-WORKSINIMPORT] (3.317.0, S863) above the matrix: which writing credits the import has
+        ...(ruleOn('S863') ? [cb('data-set="works-inimport"', S.worksInImport !== false, tr('wii.setting'), tr('wii.settingTitle'), { def: true })] : []),
         field(tr('matrix.codes'), `<select data-lb data-f="mx-codes">${['names', 'cisac', 'gema'].map((c) => `<option value="${c}" ${S.roleCodes === c ? 'selected' : ''}>${esc(tr(`matrix.codes.${c}`))}</option>`).join('')}</select>`,
           { dflt: [(S.roleCodes || 'names') !== 'names', tr('matrix.codes.names')] }),
         cb('data-set="wattr-long"', S.wattrLong, tr('settings.wattrLong'), '', { def: false }),
@@ -77849,6 +78608,12 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       writeJson('localStorage', 'dci-weblinks-show', el.checked || null);
       log('info', 'settingValue', { what: tr('settings.webLinksShow'), value: tr(el.checked ? 'common.on' : 'common.off') });
       renderGroups();
+    } else if (k === 'works-inimport') {
+      // [F-WORKSINIMPORT] (3.317.0, S863)
+      S.worksInImport = el.checked;
+      writeJson('localStorage', 'dci-works-inimport', S.worksInImport ? null : false);
+      log('info', 'settingValue', { what: tr('wii.setting'), value: tr(el.checked ? 'common.on' : 'common.off') });
+      renderWorks();
     } else if (k === 'work-dates') {
       // [Z-SETTABS] (3.136.0) as the switch in the corner of the works matrix
       S.workDates = el.checked;
@@ -78041,7 +78806,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       const was = { on: S.awOn, max: S.awMax };
       S.awOn = true;
       Object.entries(AW_SETTINGS).forEach(([name, d]) => { S[name] = d.def; });
-      Object.assign(S, { roleCodes: 'names', wattrLong: false, mxSkipRows: true, workDates: true }); // ([Z-SETTABS] 3.136.0, review) work dates on
+      Object.assign(S, { roleCodes: 'names', wattrLong: false, mxSkipRows: true, workDates: true, worksInImport: true }); // ([Z-SETTABS] 3.136.0, review) work dates on
       if (S.suiteNaming !== 'colon') setSuiteNaming('colon'); // [Z-SU] (3.41.1)
       renderWorks();
       renderGroups();
@@ -78074,7 +78839,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
   /** Settings of this script in the browser's storage for musicbrainz.org (see "Settings" in the README). */
   const SETTINGS_KEYS = [JOIN_DATES_KEY, 'dci-lang', 'dci-scale', 'dci-log-open', 'dci-sync-mode', 'dci-dg-status', 'dci-dg-release', 'dci-dg-artwork', 'dci-bc-hires',
     'dci-dg-hover', 'dci-dg-jump', 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', 'dci-role-codes', 'dci-pools-open', 'dci-pools-keep', POOL_ONELINE_KEY, SIDE_RAIL_KEY, 'dci-dm-auto', DM_FOLD_KEY,
-    'dci-place', 'dci-log-place', 'dci-log-dock-h', 'dci-log-note-w', 'dci-media-sel', 'dci-media-load', 'dci-wattr-long', 'dci-work-dates', 'dci-magic-level', 'dci-magic-off', 'dci-qs-perm', 'dci-ign-order', 'dci-source-order', 'dci-source-trust', 'dci-wiki-bg', 'dci-beta-qf', 'dci-source-pick', 'dci-bc-tracks',
+    'dci-place', 'dci-log-place', 'dci-log-dock-h', 'dci-log-note-w', 'dci-media-sel', 'dci-media-load', 'dci-wattr-long', 'dci-work-dates', 'dci-works-inimport', 'dci-magic-level', 'dci-magic-off', 'dci-qs-perm', 'dci-ign-order', 'dci-source-order', 'dci-source-trust', 'dci-wiki-bg', 'dci-beta-qf', 'dci-source-pick', 'dci-bc-tracks',
     'dci-aw-on', ...Object.values(AW_SETTINGS).map((d) => d.key), 'dci-click-toggle', 'dci-keep-marks', AFTER_EDIT_BTN_KEY, AFTER_EDIT_BG_KEY, 'dci-mx-skiprows', 'dci-weblinks-show', 'dci-inst-links', 'dci-smart-quotes',
     SETTINGS_TAB_KEY, VIEW_KEY, LEVEL_COLORS_KEY, LEVEL_PALETTE_KEY, RULES_PLACE_KEY, RULES_ROW_KEY, POOL_FOLD_KEY,
     'dci-theme-window', 'dci-theme-page', 'dci-dark-colors', 'dci-level-palette-dark', 'dci-kind-palette-dark',
@@ -78226,6 +78991,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     S.magicLevel = readJson('localStorage', 'dci-magic-level', 'careful'); // [Z-WORKMAGIC] (3.155.0)
     S.magicOff = readJson('localStorage', 'dci-magic-off', []) || [];
     S.workDates = readJson('localStorage', 'dci-work-dates', true) !== false; // [Z-WORKDATE] (3.130.0)
+    S.worksInImport = readJson('localStorage', 'dci-works-inimport', true) !== false; // [F-WORKSINIMPORT] (3.317.0, S863)
     S.liveCom = readJson('localStorage', LIVE_COM_KEY, false) === true;
     S.ocrFront = readJson('localStorage', OCR_FRONT_KEY, true) !== false;
     S.entriesView = readJson('localStorage', ENTRIES_VIEW_KEY, 'matrix') === 'legacy' ? 'legacy' : 'matrix';

@@ -305,7 +305,8 @@ def case_artkinds():
     A) The matrix: Artwork 1992 "for: illustration", Artwork 1985 "for: photography", Performance 1993-06-26.
     B) Applied: Mary Vernon 1992; Keys Guy no date (until 3.72.0 the painting's 1992 – design is in the column too); Photo Guy 1985
        (the year of the cover photo, by itself); (review) Live Shooter (photos at the concert) 1985 too – the cover photo's year is
-       credited so and goes before the concert's date; the pool has the entry "Photography By" (the concert's date, named for them).
+       credited so and goes before the concert's date; the pool has no second entry of the concert's date (3.317.0, S856: it is the
+       recording session's; until 3.316.0 an entry "Photography By" of the same day).
     C) A cell's kind changed to "illustration & design": Keys Guy gets 1992 too.
     D) Rule D025 off: no "for:" in the cells, the cover photo's 1985 no date of the column (only in the pool; as until 3.72.0); Keys
        Guy 1992 and Mary Vernon only 1992 (as until 3.72.0).
@@ -381,7 +382,7 @@ def case_artkinds():
         results.append(('artwork', '1992', 'illustration') in cells and ('artwork', '1985', 'photography') in cells and any(c == 'performance' for c, _, _ in cells))
         r = a['rows']
         results.append('1992' in r['Mary Vernon']['chip'] and not r['Keys Guy']['chip'] and '1985' in r['Photo Guy']['chip'] and '1992' not in r['Photo Guy']['chip']
-                       and '1985' in r['Live Shooter']['chip'] and a['pool'] == ['Photography By'])
+                       and '1985' in r['Live Shooter']['chip'] and a['pool'] == [])
         results.append(a['keys2'] and '1992' in a['keys2']['chip'] and not a['errs'])
         print('E) von Hand:', a.get('manual'))
         results.append('1985' in (a.get('manual') or '') and '1992' not in (a.get('manual') or ''))
@@ -2755,6 +2756,188 @@ console.log(JSON.stringify(JSON.parse(process.argv[3]).map((l) => m.findDates(l)
     want = [[['D051', 1970, 1979, 'performance']], [['D051', 1970, 1979, 'performance']], [['D051', 1970, 1979, 'performance']], [['D051', 1970, 1979, 'performance']],
             [['D051', 1970, 1979, '']], [['D051', 1970, 1979, 'performance']], [['D051', 1970, 1979, 'performance']], [], [], [['D051', 1980, 1989, '']]]
     results = [on == want, all(not any(x[0] == 'D051' for x in r) for r in of)]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_datemonths3317():
+    """Credits Importer 3.317.0 (rules D052, D053, D054; decided 2026-12-10) in Node: days of two months – "September 30 and October 1, 2023",
+    "30 September and 1 October 2023", "September 29, 30 and October 1, 2023" – each day (until 3.316.0 only the last); "21.–24.8.2010" the period
+    (until 3.316.0 the last day); no word of a group but a studio, a hall or "live" in the line ("Track 4: October 2, 2023, Studio X, Milan",
+    "Sotto il Mare Studio, Verona: September 30, 2023") and "Grabación", "Registrazione": the recording session – not a line of thanks, not a town
+    alone. Off: as before."""
+    import subprocess
+    lines = ['Recordings: September 30 and October 1, 2023', '30 September and 1 October 2023', 'September 29, 30 and October 1, 2023',
+             'Aufnahme: Siemensvilla, Berlin, 21.–24.8.2010', 'Track 4: October 2, 2023, Studio X, Milan', 'Sotto il Mare Studio, Verona: September 30, 2023',
+             'Grabación: 30 de septiembre de 2023', 'Registrazione: 30 settembre 2023', 'Thanks to Abbey Road Studios 2019', 'Verona, Italy: September 30, 2023']
+    js = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const d = (v) => (v ? [v.year, v.month, v.day].filter((x) => x != null).join('-') : '');
+console.log(JSON.stringify(JSON.parse(process.argv[3]).map((l) => m.findDates(l).map((x) => [x.rule, x.multi ? x.multi.map((y) => d(y.begin)).join(' ') : `${d(x.value.begin)}/${d(x.value.end)}`, x.hint || '']))));"""
+    run = lambda off: json.loads(subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off), json.dumps(lines)], capture_output=True, text=True).stdout)  # noqa: E731
+    on, of = run([]), run(['D052', 'D053', 'D054'])
+    for l, a, b in zip(lines, on, of):
+        print(f'   {l:52} {a}  |  aus: {b}')
+    want = [[['D052', '2023-9-30 2023-10-1', 'performance']], [['D052', '2023-9-30 2023-10-1', '']], [['D052', '2023-9-29 2023-9-30 2023-10-1', '']],
+            [['D054', '2010-8-21/2010-8-24', 'performance']], [['D004', '2023-10-2/2023-10-2', 'performance']], [['D004', '2023-9-30/2023-9-30', 'performance']],
+            [['D004', '2023-9-30/2023-9-30', 'performance']], [['D004', '2023-9-30/2023-9-30', 'performance']], [['D010', '2019/2019', '']], [['D004', '2023-9-30/2023-9-30', '']]]
+    results = [on == want, not any(x[0] in ('D052', 'D054') for r in of for x in r) and of[4][0][2] == '' and of[5][0][2] == '' and of[6][0][2] == '']
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def _duosolo3317_release(notes, extra=None):
+    """(3.317.0) Duo & Solo (Da Vinci Classics C01112, Discogs r36577354, as the page shows it on 2026-12-10) as the harness's Discogs release."""
+    titles = ['Towards The Circle (2023) Violin & Double-Bass', 'Towards The Circle (2023) Violin', 'After Towards The Circle (2023) Improvisation For Double-Bass',
+              'Bicinium Plus (X) (2023) Violin & Double-Bass']
+    ex = lambda name, role, i, tracks='': {'name': name, 'anv': '', 'role': role, 'tracks': tracks, 'id': i, 'join': ''}  # noqa: E731
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, 5)]
+    H.TITLES[:] = titles
+    dg0 = H.discogs_release
+
+    def rel():
+        d = dg0()
+        d['title'], d['country'], d['year'], d['genres'], d['styles'] = 'Duo & Solo', 'Europe', 2026, ['Classical'], ['Contemporary']
+        d['labels'] = [{'name': 'Da Vinci Classics', 'id': 4200, 'catno': 'C01112', 'entity_type_name': 'Label'}]
+        d['companies'] = [{'name': 'Da Vinci Classics', 'entity_type_name': 'Phonographic Copyright (p)', 'id': 4200, 'catno': ''},
+                          {'name': 'Da Vinci Classics', 'entity_type_name': 'Copyright (c)', 'id': 4200, 'catno': ''},
+                          {'name': 'Sotto Il Mare', 'entity_type_name': 'Recorded At', 'id': 4201, 'catno': ''}]
+        d['extraartists'] = [ex('Barry Guy', 'Double Bass', 4104, '1, 3, 4'), ex('Raffaele Stefani', 'Engineer [Sound Engineer], Mastered By [Mastering], Mixed By [Mixing]', 4105),
+                             ex('Paolo Carradori', 'Photography By [Photo]', 4106), ex('Maya Homburger', 'Violin', 4103, '1, 2, 4')] + (extra or [])
+        comp = {0: (4101, 'Francesca Gemmo'), 1: (4101, 'Francesca Gemmo'), 2: (4104, 'Barry Guy'), 3: (4102, 'Sergio Armaroli')}
+        d['tracklist'] = [{'position': str(i + 1), 'title': t, 'duration': '9:00', 'type_': 'track', 'extraartists': [ex(comp[i][1], 'Composed By', comp[i][0])]} for i, t in enumerate(titles)]
+        d['notes'] = notes
+        return d
+    return dg0, rel
+
+
+def case_duosolo3317():
+    """Credits Importer 3.317.0 (Duo & Solo, Da Vinci Classics C01112; rules S853, S854, S857, S858, S860; decided 2026-12-10) – the Discogs release.
+    A) Notes "Recording: September 30, 2023, Sotto il Mare Studio Recording, Madonna dell'uva secca (Verona), Italy": no persons "September 30",
+       "Madonna dell'uva secca", "Italy" (until 3.316.0 four recording engineers); the place is Discogs's "Sotto Il Mare" (one entry); the date in the
+       recording session. "DDD Designed in Japan, Printed in EU": "Designed in Japan" left out (designedIn), "Printed in EU" printed in.
+    B) "Engineer [Sound Engineer]" of Raffaele Stefani: sound engineer without the role credit "engineer" (S853), in the recording session's column;
+       "Engineer" alone (Ed Gen): not in it (S854).
+    C) The pool: the date of the recording session and ℗/© 2026 – nothing else.
+    D) Notes "Barry Guy: recorded September 30, 2023 at Studio X, Milan" (Barry Guy: double bass on 1, 3, 4): no new role of Barry Guy;
+       the place on tracks 1, 3, 4, the date's cell on them too (S860)."""
+    keep = (list(H.REC), list(H.TITLES), H.MAIN, H.DM_COLS, H.discogs_release, dict(H.LTS), dict(H.LINKED['link_type']))
+    H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+              .replace('  function dateGroupOf(row) {', '  window.__dgo = (r) => { const g = dateGroupOf(r); return g ? g.key : ""; };\n  function dateGroupOf(row) {', 1))
+    for i, gid, name in ((1133, '0cd6aa63-c297-42ed-8725-c16d31913a98', 'sound'), (1138, '5dcc52af-7064-4051-8d62-7d80f4c3c907', 'engineer')):
+        H.lt(i, gid, name, 'artist', 'recording', (1, 526))
+        H.LINKED['link_type'][str(i)] = H.LTS[i]
+    H.DM_COLS = None
+    notes = ("Recording: September 30, 2023, Sotto il Mare Studio Recording, Madonna dell'uva secca (Verona), Italy\n\nTotal time: 51:54\n"
+             "(P) & (C) Da Vinci Classics 2026\nDDD Designed in Japan, Printed in EU")
+    ROWS = """window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.raw, r.roleCredit || '', window.__dgo(r),
+      [...r.tracks].map(i => i + 1).sort((a, b) => a - b).join(','), (window.__S.artists.get(r.artistKey) || {}).entityType || ''])"""
+    CELLS = """((window.__S.dm || {}).cells || []).map(c => [c.col, (window.__S.datePool.find(d => d.id === c.date) || {}).name || '',
+      (c.tgs || []).map(id => [...(((window.__S.trackPool || []).find(g => g.id === id) || {}).tracks || [])].map(i => i + 1).sort((a, b) => a - b).join(','))])"""
+
+    def load(p, notes, extra=None):
+        _, rel = _duosolo3317_release(notes, extra)
+        H.discogs_release = rel
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'rows': pg.evaluate(ROWS), 'pool': pg.evaluate("window.__S.datePool.filter(d => !d.days).map(d => d.name)"), 'cells': pg.evaluate(CELLS),
+               'ign': pg.evaluate("((window.__S.release || {}).ignored || []).map(x => [x.text, x.why])"), 'errs': errs}
+        b.close()
+        return out
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = load(p, notes, [{'name': 'Ed Gen', 'anv': '', 'role': 'Engineer', 'tracks': '', 'id': 4107, 'join': ''}])
+            d = load(p, 'Barry Guy: recorded September 30, 2023 at Studio X, Milan')
+        rows = a['rows']
+        print('A)', [r for r in rows if r[0] not in ('Francesca Gemmo', 'Sergio Armaroli')], '\n   ausgelassen:', [i for i in a['ign'] if i[1] == 'designedIn'])
+        names = {r[0] for r in rows}
+        places = [r for r in rows if r[1].lower().startswith('recorded at')]
+        results.append(not names & {'September 30', "Madonna dell'uva secca", 'Italy', 'Sotto il Mare Studio Recording'} and len({r[0] for r in places}) == 1
+                       and ['Designed in Japan', 'designedIn'] in a['ign'] and any(r[0] == 'EU' and r[1] == 'Printed In' for r in rows))
+        se = [r for r in rows if r[0] == 'Raffaele Stefani' and r[1].startswith('Engineer')]
+        ed = [r for r in rows if r[0] == 'Ed Gen']
+        print('B)', se, ed)
+        results.append(len(se) == 1 and se[0][2] == '' and se[0][3] == 'performance' and len(ed) == 1 and ed[0][3] != 'performance')
+        print('C)', a['pool'])
+        results.append(sorted(a['pool']) == ['Recording session 1', '℗/© 1'])
+        bp = [r for r in d['rows'] if r[1].lower().startswith('recorded at')]
+        print('D)', [r for r in d['rows'] if r[0] == 'Barry Guy'], bp, d['cells'])
+        sx = [r for r in bp if r[0] == 'Studio X']
+        results.append(not any(r[0] == 'Barry Guy' and r[1] != 'Double Bass' and 'Composed' not in r[1] for r in d['rows']) and len(sx) == 1 and sx[0][4] == '1,3,4'
+                       and any(c[0] == 'performance' and '1,3,4' in c[2] for c in d['cells']))
+        results.append(not a['errs'] and not d['errs'])
+    finally:
+        H.REC[:], H.TITLES[:] = keep[0], keep[1]
+        H.MAIN, H.DM_COLS, H.discogs_release = keep[2], keep[3], keep[4]
+        H.LTS.clear()
+        H.LTS.update(keep[5])
+        H.LINKED['link_type'] = keep[6]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_bcname3317():
+    """Credits Importer 3.317.0 (rule S861; decided 2026-12-10): Discogs notes "Mixing: NDR" – NDR is also the name of a broadcaster: asked at its entry
+    with nothing chosen ("An artist (…)" / "A place or broadcaster" / "Leave out"), its rows on Skip until then; "A place or broadcaster": the entry a
+    place, its row back; "An artist": the row back on the recordings; "Leave out": on Skip, no question. A name of the import already ("Synthesizer
+    – NDR" a credit of Discogs) is that artist, without a question. Off (S861): no question, as before."""
+    keep = (H.MAIN, H.discogs_release)
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    dg0 = H.discogs_release
+    ASK = "(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'NDR'); const el = document.querySelector('[data-el=bcname]'); return { ask: !!el, btns: el ? [...el.querySelectorAll('button')].map(b => b.dataset.act) : [], company: !!(a && a.company), kind: (a && a.entityType) || '', levels: window.__S.rows.filter(r => a && r.artistKey === a.key).map(r => r.level) }; })()"
+
+    def load(p, answer=None, credit=False, off=()):
+        def rel():
+            d = dg0()
+            d['notes'] = 'Mixing: NDR'
+            if credit:
+                d['extraartists'] = d['extraartists'] + [{'name': 'NDR', 'anv': '', 'role': 'Synthesizer', 'tracks': '', 'id': 4300, 'join': ''}]
+            return d
+        H.discogs_release = rel
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        H.wait_still(pg, "document.body.innerHTML", 6, 400)
+        before = pg.evaluate(ASK)
+        after = None
+        if answer and before['ask']:
+            pg.click(f'[data-el=bcname] [data-act=bcn-{answer}]')
+            H.settle(pg, 600)
+            after = pg.evaluate(ASK)
+        b.close()
+        return before, after, errs
+    results = []
+    try:
+        with sync_playwright() as p:
+            b1, a1, e1 = load(p, 'place')
+            _, a2, e2 = load(p, 'artist')
+            _, a3, e3 = load(p, 'skip')
+            k4, _, e4 = load(p, credit=True)
+            o5, _, e5 = load(p, off=('S861',))
+        print('A) gefragt:', b1, '\n   Ort:', a1, '\n   Artist:', a2, '\n   ausgelassen:', a3)
+        results.append(b1['ask'] and b1['btns'] == ['bcn-artist', 'bcn-place', 'bcn-skip'] and b1['levels'] == ['skip'])
+        results.append(a1 is not None and not a1['ask'] and a1['company'] and a1['kind'] == 'place' and 'skip' not in a1['levels'])
+        results.append(a2 is not None and not a2['ask'] and not a2['company'] and a2['levels'] == ['recording'] and a3 is not None and not a3['ask'] and a3['levels'] == ['skip'])
+        print('B) im Import:', k4, '| aus:', o5)
+        results.append(not k4['ask'] and 'skip' not in k4['levels'] and not o5['ask'] and o5['levels'] == ['recording'])
+        results.append(not (e1 or e2 or e3 or e4 or e5))
+    finally:
+        H.MAIN, H.discogs_release = keep
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

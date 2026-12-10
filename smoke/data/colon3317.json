@@ -1,0 +1,3327 @@
+{
+ "note": "Lines \"<head>: <what>\" (3.317.0, S857 – S862): the forms tried on 2026-12-10 and what the text reader reads of them (UPDATE=1 writes the readings anew)",
+ "lines": [
+  {
+   "id": "1",
+   "text": "Recording: September 30, 2023, Sotto il Mare Studio Recording, Madonna dell'uva secca (Verona), Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "2",
+   "text": "Recording: September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "3",
+   "text": "Recording: 30.09.2023, Sotto il Mare Studio, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "4",
+   "text": "Recording: 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "5",
+   "text": "Recording: September 2023, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Verona",
+      "Recorded In"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "6",
+   "text": "Recording: Sotto il Mare Studio, Verona, Italy, September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "7",
+   "text": "Recording: Sotto il Mare Studio (Verona), 30 September 2023",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "8",
+   "text": "Recording: Sotto il Mare Studio, Verona, Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "9",
+   "text": "Recording: Sotto il Mare Studio",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "10",
+   "text": "Recording: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "11",
+   "text": "Recording: John Smith, Jane Doe",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ],
+     [
+      "Jane Doe",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "12",
+   "text": "Recording: John Smith at Sotto il Mare Studio, Verona",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "13",
+   "text": "Recording: John Smith, September 2023",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "14",
+   "text": "Recording: September 30, 2023 by John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "15",
+   "text": "Recording: John Smith (Sotto il Mare Studio, Verona)",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "16",
+   "text": "Recording: September 29–30, 2023 (tracks 1–3), October 2, 2023 (track 4)",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "17",
+   "text": "Recording: Live at Teatro Ristori, Verona, 12 May 2019",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "18",
+   "text": "Recording: live, Teatro Ristori, Verona, May 12, 2019",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "19",
+   "text": "Recordings: September 30 and October 1, 2023, Sotto il Mare Studio",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "20",
+   "text": "Recording date: September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "21",
+   "text": "Recording dates: September 29 and 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "22",
+   "text": "Recording location: Sotto il Mare Studio, Verona, Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "23",
+   "text": "Recording venue: Teatro Ristori, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "24",
+   "text": "Recording studio: Sotto il Mare, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "25",
+   "text": "Recording session: September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "26",
+   "text": "Recording sessions: September 29–30, 2023, Sotto il Mare Studio",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "27",
+   "text": "Recording engineer: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording engineer"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "28",
+   "text": "Recording & mixing: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ],
+     [
+      "John Smith",
+      "Mixing"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "29",
+   "text": "Recording & mixing: September 2023, Sotto il Mare Studio",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ],
+     [
+      "Sotto il Mare Studio",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "30",
+   "text": "Recorded: September 30, 2023, Sotto il Mare Studio, Verona, Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "31",
+   "text": "Recorded at: Sotto il Mare Studio, Verona, Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "32",
+   "text": "Recorded on: September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "33",
+   "text": "Recorded in: Verona, Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Verona",
+      "Recorded In"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "34",
+   "text": "Recorded by: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recorded By"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "35",
+   "text": "Recorded: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "36",
+   "text": "Mixing: October 2023, Studio X, Milan",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Studio X",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "37",
+   "text": "Mixing: John Smith at Studio X, Milan, October 2023",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Mixing"
+     ]
+    ],
+    "companies": [
+     [
+      "Studio X",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "38",
+   "text": "Mixed: October 2023 at Studio X",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Studio X",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "39",
+   "text": "Mixed at: Studio X, Milan",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Studio X",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "40",
+   "text": "Mastering: November 3, 2023, Studio Y, Bologna",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Studio Y",
+      "Mastered At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "41",
+   "text": "Mastering: Studio Y, Bologna",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Studio Y",
+      "Mastered At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "42",
+   "text": "Mastered: November 2023 by Jane Doe",
+   "read": {
+    "credits": [
+     [
+      "Jane Doe",
+      "Mastered By"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "43",
+   "text": "Editing: December 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "44",
+   "text": "Production: Da Vinci Classics, 2026",
+   "read": {
+    "credits": [
+     [
+      "Da Vinci Classics",
+      "Production"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "45",
+   "text": "Live recording: Teatro Ristori, Verona, May 12, 2019",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "46",
+   "text": "Concert: May 12, 2019, Teatro Ristori, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "47",
+   "text": "Session: September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "48",
+   "text": "Studio: Sotto il Mare, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "49",
+   "text": "Location: Sotto il Mare Studio, Verona, Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "50",
+   "text": "Venue: Teatro Ristori, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "51",
+   "text": "Date: September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "52",
+   "text": "Dates: September 29–30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "53",
+   "text": "Place: Verona, Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Verona",
+      "Recorded In"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "54",
+   "text": "Recorded and mixed: September 2023, Sotto il Mare Studio, by John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ],
+     [
+      "John Smith",
+      "Mixing"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ],
+     [
+      "Sotto il Mare Studio",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "55",
+   "text": "Tracks 1–3: recorded September 30, 2023, Sotto il Mare Studio, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At",
+      "tracks 1,2,3"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "56",
+   "text": "Track 4: October 2, 2023, Studio X, Milan",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Studio X",
+      "Recorded At",
+      "tracks 4"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "57",
+   "text": "CD 1: Live at Teatro Ristori, Verona, May 12, 2019",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 1,
+    "ignored": []
+   }
+  },
+  {
+   "id": "58",
+   "text": "Sotto il Mare Studio, Verona: September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "59",
+   "text": "September 30, 2023: Sotto il Mare Studio, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "60",
+   "text": "Verona, September 30, 2023: recorded live",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Verona",
+      "Recorded In"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "61",
+   "text": "Recorded at Sotto il Mare Studio, Verona (Italy): September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "62",
+   "text": "Recorded September 30, 2023 at Sotto il Mare Studio: John Smith (engineer)",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Engineer"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "63",
+   "text": "Aufnahme: 30. September 2023, Sotto il Mare Studio, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "64",
+   "text": "Aufnahme: Hans Müller",
+   "read": {
+    "credits": [
+     [
+      "Hans Müller",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "65",
+   "text": "Aufnahmeort: Sotto il Mare Studio, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "66",
+   "text": "Aufnahmedatum: 30.09.2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "67",
+   "text": "Aufgenommen: September 2023 in Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Verona",
+      "Recorded In"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "68",
+   "text": "Tonaufnahme: 30.09.2023, Sotto il Mare Studio",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "69",
+   "text": "Grabación: 30 de septiembre de 2023, Sotto il Mare Studio, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "70",
+   "text": "Grabado en: Sotto il Mare Studio, Verona, septiembre de 2023",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "71",
+   "text": "Enregistrement : 30 septembre 2023, Sotto il Mare Studio, Vérone",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "72",
+   "text": "Enregistré le 30 septembre 2023 : Sotto il Mare Studio",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "73",
+   "text": "Registrazione: 30 settembre 2023, Sotto il Mare Studio, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "74",
+   "text": "Registrato: settembre 2023, Sotto il Mare Studio",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "75",
+   "text": "Recording: September 30, 2023 – Sotto il Mare Studio – Verona, Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "76",
+   "text": "Recording: Sotto il Mare Studio – September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "77",
+   "text": "Recording: Sept. 30, 2023; Sotto il Mare Studio; Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "78",
+   "text": "Recording: 2023-09-30, Sotto il Mare Studio Recording, Verona, Italy",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "79",
+   "text": "Recording: Autumn 2023, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Verona",
+      "Recorded In"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "80",
+   "text": "Recording: 1975 – 1979, various places",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "81",
+   "text": "Recording: Radio Bremen, Studio F, 12.03.1981",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Radio Bremen",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "82",
+   "text": "Recording: NDR, Hamburg, 1981",
+   "read": {
+    "credits": [
+     [
+      "NDR",
+      "Recording",
+      "bc"
+     ]
+    ],
+    "companies": [
+     [
+      "Hamburg",
+      "Recorded In"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "83",
+   "text": "Recording: John Smith; Mixing: Jane Doe; Mastering: Bob Roe",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ],
+     [
+      "Jane Doe",
+      "Mixing"
+     ],
+     [
+      "Bob Roe",
+      "Mastering"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "84",
+   "text": "Recording, mixing: John Smith (September 2023)",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ],
+     [
+      "John Smith",
+      "mixing"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "85",
+   "text": "Recording supervisor: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording supervisor"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "86",
+   "text": "Recording producer: Jane Doe",
+   "read": {
+    "credits": [
+     [
+      "Jane Doe",
+      "Producer [Recording producer]"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "87",
+   "text": "Recorded live: September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "88",
+   "text": "Recorded live at: Teatro Ristori, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "89",
+   "text": "Recording: September 30, 2023, John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b1",
+   "text": "John Smith: recording, mixing, mastering",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "recording"
+     ],
+     [
+      "John Smith",
+      "mixing"
+     ],
+     [
+      "John Smith",
+      "mastering"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b2",
+   "text": "John Smith: recording engineer",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "recording engineer"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b3",
+   "text": "Sotto il Mare Studio, Verona: recording",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b4",
+   "text": "September 30, 2023: recording session at Sotto il Mare Studio",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b5",
+   "text": "Recording – September 30, 2023 – Sotto il Mare Studio",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b6",
+   "text": "Recording (September 30, 2023): John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b7",
+   "text": "Recording [Sotto il Mare Studio, Verona]: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b8",
+   "text": "Recording, September 30, 2023: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b9",
+   "text": "Recording at Sotto il Mare Studio: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b10",
+   "text": "Recording in Verona: John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Verona",
+      "Recorded In"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b11",
+   "text": "Recorded by John Smith: September 30, 2023",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b12",
+   "text": "Live recording, Teatro Ristori, Verona, May 12, 2019: John Smith (engineer)",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Engineer"
+     ]
+    ],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b13",
+   "text": "Engineer: Raffaele Stefani (recording, mixing, mastering)",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ],
+     [
+      "Raffaele Stefani",
+      "Mixing"
+     ],
+     [
+      "Raffaele Stefani",
+      "Mastering"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b14",
+   "text": "Sound engineer: Raffaele Stefani – Sotto il Mare Studio",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Sound engineer"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b15",
+   "text": "Recording and editing: Raffaele Stefani, Sotto il Mare Studio, Verona",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ],
+     [
+      "Raffaele Stefani",
+      "Editing"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b16",
+   "text": "Tonmeister: Hans Müller",
+   "read": {
+    "credits": [
+     [
+      "Hans Müller",
+      "Engineer [Tonmeister]"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b17",
+   "text": "Toningenieur: Hans Müller, Studio F, Radio Bremen",
+   "read": {
+    "credits": [
+     [
+      "Hans Müller",
+      "Sound Engineer [Toningenieur]"
+     ]
+    ],
+    "companies": [
+     [
+      "Studio F",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b18",
+   "text": "Aufnahmeleitung: Hans Müller",
+   "read": {
+    "credits": [
+     [
+      "Hans Müller",
+      "Producer [Aufnahmeleitung]"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b19",
+   "text": "Aufnahme: Hans Müller",
+   "read": {
+    "credits": [
+     [
+      "Hans Müller",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b20",
+   "text": "Aufnahme: Studio F, Radio Bremen, 12.–14. März 1981",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Studio F",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b21",
+   "text": "Recording: Raffaele Stefani – Sotto il Mare Studio, Verona, September 30, 2023",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b22",
+   "text": "Recording: Raffaele Stefani, Sotto il Mare Studio, Verona, Italy",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b23",
+   "text": "Recording: Sotto il Mare Studio Recording (Raffaele Stefani)",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b24",
+   "text": "Recording: Sotto il Mare Studio, Verona (engineer: Raffaele Stefani)",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Engineer"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b25",
+   "text": "Recording Sotto il Mare Studio, Verona: September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b26",
+   "text": "Mix & Master: Raffaele Stefani @ Sotto il Mare Studio",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Mixing"
+     ],
+     [
+      "Raffaele Stefani",
+      "Mastering"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Mixed At"
+     ],
+     [
+      "Sotto il Mare Studio",
+      "Mastered At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b27",
+   "text": "Recording: @ Sotto il Mare Studio, 30/09/2023",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b28",
+   "text": "Recording: Sotto il Mare Studio Recording, Madonna dell'uva secca (Verona), Italy – Raffaele Stefani",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b29",
+   "text": "Recorded: Sotto il Mare Studio (Verona, Italy), September 30, 2023; Mixed: Studio X (Milan), October 2023",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ],
+     [
+      "Studio X",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b30",
+   "text": "Recording: September 30, 2023 / Sotto il Mare Studio / Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b31",
+   "text": "Recording:\nSeptember 30, 2023\nSotto il Mare Studio, Verona",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b32",
+   "text": "Recording:\nRaffaele Stefani",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b33",
+   "text": "Recorded at Sotto il Mare Studio, Verona, Italy, on September 30, 2023.",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b34",
+   "text": "Recorded on September 30, 2023 at Sotto il Mare Studio, Madonna dell'uva secca (Verona), Italy by Raffaele Stefani.",
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recorded By"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b35",
+   "text": "Recorded: John Smith, Abbey Road Studios, London",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Abbey Road Studios",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b36",
+   "text": "Recording: Abbey Road Studios, London, by John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Abbey Road Studios",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "b37",
+   "text": "Recordings made at Sotto il Mare Studio, September 30, 2023",
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 1,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c1",
+   "text": "John Smith: recording, mixing, mastering",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "recording"
+     ],
+     [
+      "John Smith",
+      "mixing"
+     ],
+     [
+      "John Smith",
+      "mastering"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c2",
+   "text": "Barry Guy: double bass",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Barry Guy",
+      "double bass"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c3",
+   "text": "Barry Guy: double bass (tracks 1, 3, 4)",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Barry Guy",
+      "double bass"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c4",
+   "text": "Barry Guy: September 30, 2023",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 1,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c5",
+   "text": "Barry Guy: recorded September 30, 2023 at Sotto il Mare Studio, Verona",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At",
+      "of Barry Guy"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c6",
+   "text": "Barry Guy: recorded live at Teatro Ristori, Verona",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At",
+      "of Barry Guy"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c7",
+   "text": "Barry Guy, Maya Homburger: recorded September 30, 2023, Sotto il Mare Studio",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At",
+      "of Barry Guy, Maya Homburger"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c8",
+   "text": "Test Band: recorded at Abbey Road Studios, London, 2001",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Abbey Road Studios",
+      "Recorded At",
+      "of Test Band"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c9",
+   "text": "Test Band: Abbey Road Studios, London, March 2001",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Abbey Road Studios",
+      "Recorded At",
+      "of Test Band"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c10",
+   "text": "Sotto il Mare Studio, Verona: recording",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c11",
+   "text": "Sotto il Mare Studio, Verona: September 30, 2023",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c12",
+   "text": "Sotto il Mare Studio: tracks 1–3",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At",
+      "tracks 1,2,3"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c13",
+   "text": "Sotto il Mare Studio (tracks 1–3): September 30, 2023",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At",
+      "tracks 1,2,3"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c14",
+   "text": "Teatro Ristori, Verona: May 12, 2019 (tracks 1–3)",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Teatro Ristori",
+      "Recorded At",
+      "tracks 1,2,3"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c15",
+   "text": "Abbey Road Studios: John Smith",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording",
+      "promo"
+     ]
+    ],
+    "companies": [
+     [
+      "Abbey Road Studios",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c16",
+   "text": "Abbey Road Studios: John Smith (engineer)",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Engineer"
+     ]
+    ],
+    "companies": [
+     [
+      "Abbey Road Studios",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c17",
+   "text": "Abbey Road Studios, London: recorded and mixed by John Smith",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Recording"
+     ],
+     [
+      "John Smith",
+      "Mixing"
+     ]
+    ],
+    "companies": [
+     [
+      "Abbey Road Studios",
+      "Recorded At"
+     ],
+     [
+      "Abbey Road Studios",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c18",
+   "text": "Verona, Italy: September 30, 2023",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 1,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c19",
+   "text": "Verona: tracks 1–3; Milan: track 4",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Verona",
+      "Recorded In",
+      "tracks 1,2,3"
+     ],
+     [
+      "Milan",
+      "Recorded In",
+      "tracks 4"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c20",
+   "text": "London, March 2001: tracks 1–2",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "London",
+      "Recorded In",
+      "tracks 1,2"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c21",
+   "text": "Radio Bremen, Studio F: 12.03.1981",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Radio Bremen",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c22",
+   "text": "Da Vinci Classics: 2026",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 1,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c23",
+   "text": "Sotto il Mare Studio: Raffaele Stefani (engineer), September 30, 2023",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Engineer"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c24",
+   "text": "Raffaele Stefani: engineer (Sotto il Mare Studio, Verona)",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Engineer"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c25",
+   "text": "Raffaele Stefani: recording, mixing, mastering at Sotto il Mare Studio",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ],
+     [
+      "Raffaele Stefani",
+      "Mixing"
+     ],
+     [
+      "Raffaele Stefani",
+      "Mastering"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ],
+     [
+      "Sotto il Mare Studio",
+      "Mixed At"
+     ],
+     [
+      "Sotto il Mare Studio",
+      "Mastered At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c26",
+   "text": "Raffaele Stefani (Sotto il Mare Studio): recording",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c27",
+   "text": "Raffaele Stefani, Sotto il Mare Studio: recording, mixing",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ],
+     [
+      "Raffaele Stefani",
+      "Mixing"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ],
+     [
+      "Sotto il Mare Studio",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c28",
+   "text": "Raffaele Stefani – Sotto il Mare Studio: recording",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c29",
+   "text": "Sotto il Mare Studio Recording: Raffaele Stefani",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Raffaele Stefani",
+      "Recording",
+      "promo"
+     ]
+    ],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c30",
+   "text": "Maya Homburger: violin; Barry Guy: double bass",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Maya Homburger",
+      "violin"
+     ],
+     [
+      "Barry Guy",
+      "double bass"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c31",
+   "text": "Tracks 1–3: Barry Guy, Maya Homburger",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 1,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c32",
+   "text": "Track 4: Sotto il Mare Studio, September 30, 2023",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At",
+      "tracks 4"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c33",
+   "text": "Barry Guy (double bass): September 30, 2023, Sotto il Mare Studio",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At",
+      "of Barry Guy"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "c34",
+   "text": "Sotto il Mare Studio, Verona, September 30, 2023: Barry Guy, Maya Homburger",
+   "artists": [
+    "Test Band",
+    "Barry Guy",
+    "Maya Homburger"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sotto il Mare Studio",
+      "Recorded At",
+      "of Barry Guy, Maya Homburger"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x1",
+   "text": "Production: Da Vinci Classics, 2026",
+   "labels": [
+    "Da Vinci Classics"
+   ],
+   "read": {
+    "credits": [],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x2",
+   "text": "Mixing: NDR",
+   "read": {
+    "credits": [
+     [
+      "NDR",
+      "Mixing",
+      "bc"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x3",
+   "text": "Mixing: ARC",
+   "read": {
+    "credits": [
+     [
+      "ARC",
+      "Mixing"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x4",
+   "text": "ARC: piano",
+   "read": {
+    "credits": [
+     [
+      "ARC",
+      "piano"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x5",
+   "text": "Recording: ARC, Berlin, 2019",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "ARC",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x6",
+   "text": "Mixing: NDR",
+   "artists": [
+    "NDR"
+   ],
+   "read": {
+    "credits": [
+     [
+      "NDR",
+      "Mixing"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x7",
+   "text": "DDD Designed in Japan, Printed in EU",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "EU",
+      "Printed In"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": [
+     "designedIn"
+    ]
+   }
+  },
+  {
+   "id": "x8",
+   "text": "Recording: Jim Hall",
+   "read": {
+    "credits": [
+     [
+      "Jim Hall",
+      "Recording"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x9",
+   "text": "Recording: Carnegie Hall, New York, 1962",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Carnegie Hall",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x10",
+   "text": "Recording: Siemensvilla, Berlin, 21.–24.8.2010",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Siemensvilla",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x11",
+   "text": "Recording: Iridium, New York, 1999",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Iridium",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x12",
+   "text": "Mastering: Bob Katz, March 2019",
+   "read": {
+    "credits": [
+     [
+      "Bob Katz",
+      "Mastering"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "x13",
+   "text": "Venue: The Fillmore",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "The Fillmore",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "y1",
+   "text": "|Written, Performed, Recorded and Produced by Cathode Ray Eyes",
+   "artists": [
+    "Cathode Ray Eyes"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Cathode Ray Eyes",
+      "Written By"
+     ],
+     [
+      "Cathode Ray Eyes",
+      "Performed By"
+     ],
+     [
+      "Cathode Ray Eyes",
+      "Recorded By"
+     ],
+     [
+      "Cathode Ray Eyes",
+      "Produced By"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "y2",
+   "text": "| Mixed by John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Mixed By"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "y3",
+   "text": "Written, Performed, Recorded and Produced by Cathode Ray Eyes|",
+   "artists": [
+    "Cathode Ray Eyes"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Cathode Ray Eyes",
+      "Written By"
+     ],
+     [
+      "Cathode Ray Eyes",
+      "Performed By"
+     ],
+     [
+      "Cathode Ray Eyes",
+      "Recorded By"
+     ],
+     [
+      "Cathode Ray Eyes",
+      "Produced By"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "y4",
+   "text": "# Mixed by John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Mixed By"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "y5",
+   "text": "¦Mixed by John Smith",
+   "read": {
+    "credits": [
+     [
+      "John Smith",
+      "Mixed By"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "z1",
+   "text": "Audio & Mixing Engineer: Julian Martlew",
+   "read": {
+    "credits": [
+     [
+      "Julian Martlew",
+      "Audio Engineer"
+     ],
+     [
+      "Julian Martlew",
+      "Mixing Engineer"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "z2",
+   "text": "Mixing & Mastering Engineer: Julian Martlew",
+   "read": {
+    "credits": [
+     [
+      "Julian Martlew",
+      "Mixing"
+     ],
+     [
+      "Julian Martlew",
+      "Mastering Engineer"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "z3",
+   "text": "Recording & Mixing Engineer: Julian Martlew",
+   "read": {
+    "credits": [
+     [
+      "Julian Martlew",
+      "Recording"
+     ],
+     [
+      "Julian Martlew",
+      "Mixing Engineer"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "z4",
+   "text": "Recording and Mixing Engineer: Julian Martlew",
+   "read": {
+    "credits": [
+     [
+      "Julian Martlew",
+      "Recording"
+     ],
+     [
+      "Julian Martlew",
+      "Mixing Engineer"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "z5",
+   "text": "Sound & Lighting: Julian Martlew",
+   "read": {
+    "credits": [
+     [
+      "Julian Martlew",
+      "Sound"
+     ],
+     [
+      "Julian Martlew",
+      "Lighting"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "z6",
+   "text": "Live at KEXP.\nHost: Cheryl Waters\nAudio & Mixing Engineer: Julian Martlew\nEditor: Jim Beckmann",
+   "read": {
+    "credits": [
+     [
+      "Cheryl Waters",
+      "Host"
+     ],
+     [
+      "Julian Martlew",
+      "Audio Engineer"
+     ],
+     [
+      "Julian Martlew",
+      "Mixing Engineer"
+     ],
+     [
+      "Jim Beckmann",
+      "Editor"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 1,
+    "ignored": []
+   }
+  },
+  {
+   "id": "k1",
+   "text": "Recorded: October 11-12, 2018 at the Alchemia Club, Kraków\nOctober 13, 2018 at Radio Kraków",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Alchemia Club",
+      "Recorded At"
+     ],
+     [
+      "Radio Kraków",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "k2",
+   "text": "Recorded: October 11, 2018 at the Alchemia Club, Kraków, Poland",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Alchemia Club",
+      "Recorded At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "k3",
+   "text": "Mixing: May 2019 at the Power Station, New York",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Power Station",
+      "Mixed At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "k4",
+   "text": "Artwork: Cyclical Dreams",
+   "labels": [
+    "Cyclical Dreams"
+   ],
+   "read": {
+    "credits": [
+     [
+      "Cyclical Dreams",
+      "Artwork"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "k5",
+   "text": "Mixed By: Tom Smith\nyt: tomsmithmusic",
+   "read": {
+    "credits": [
+     [
+      "Tom Smith",
+      "Mixed By"
+     ]
+    ],
+    "companies": [],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "k6",
+   "text": "Mixing & Mastering Studio: Sentient Sound Labs",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sentient Sound Labs",
+      "Mixed At"
+     ],
+     [
+      "Sentient Sound Labs",
+      "Mastered At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "k7",
+   "text": "混音、母帶後期處理錄音室 Mixing & Mastering Studio: Sentient Sound Labs",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sentient Sound Labs",
+      "Mixed At"
+     ],
+     [
+      "Sentient Sound Labs",
+      "Mastered At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  },
+  {
+   "id": "k8",
+   "text": "Mastering Studio: Sentient Sound Labs, London",
+   "read": {
+    "credits": [],
+    "companies": [
+     [
+      "Sentient Sound Labs",
+      "Mastered At"
+     ]
+    ],
+    "unrecognized": 0,
+    "ignored": []
+   }
+  }
+ ]
+}
