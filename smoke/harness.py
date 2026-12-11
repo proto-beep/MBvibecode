@@ -150,9 +150,43 @@ COMPANIES = {
 ATTRS = {}
 
 
+# [3.319.0] (F-ANDLASTWORD) the aliases MusicBrainz has for some instruments in every language (smoke/data/mb_instrument_aliases.json, from its
+# web service): on MusicBrainz the relationship editor knows them ("sintetizador" is synthesizer) – a case that wants the instruments as on
+# MusicBrainz calls mb_aliases() (or sets MB_ALIASES = True before its instruments are made); older cases keep them without (DCI_MB_ALIASES=1
+# gives them to every case)
+MB_ALIASES = bool(os.environ.get('DCI_MB_ALIASES'))
+try:
+    MB_ALIAS_DATA = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'mb_instrument_aliases.json'),
+                                                    encoding='utf-8')).items() if not k.startswith('_')}
+except OSError:
+    MB_ALIAS_DATA = {}
+
+
 def attr(i, name, root, parent=None, free=False, aliases=None):
+    if MB_ALIASES and name in MB_ALIAS_DATA:
+        aliases = list(dict.fromkeys([*(aliases or []), *MB_ALIAS_DATA[name]]))
     ATTRS[i] = {'id': i, 'gid': uid('a77a0000', i), 'name': name, 'root_id': root, 'parent_id': parent,
                 'free_text': free, 'creditable': not free, 'instrument_aliases': aliases or []}
+
+
+def mb_aliases(on=True):
+    """[3.319.0] The instruments of the test setup with (on) or without MusicBrainz's aliases; gives back what to call to undo it."""
+    global MB_ALIASES
+    before = {i: list(a['instrument_aliases']) for i, a in ATTRS.items()}
+    was = MB_ALIASES
+    MB_ALIASES = on
+    if on:
+        for a in ATTRS.values():
+            if a['name'] in MB_ALIAS_DATA:
+                a['instrument_aliases'] = list(dict.fromkeys([*a['instrument_aliases'], *MB_ALIAS_DATA[a['name']]]))
+
+    def undo():
+        global MB_ALIASES
+        MB_ALIASES = was
+        for i, al in before.items():
+            if i in ATTRS:
+                ATTRS[i]['instrument_aliases'] = al
+    return undo
 
 
 attr(14, 'instrument', 14)
@@ -633,6 +667,11 @@ def ws_search(kind, query):
     """MB search over the known artists and companies, and MB_SEARCH: a phrase ("artist:"Name"") finds that name,
     words ("artist:(a AND b) OR alias:(a AND b)") every name or alias with all of them (accents do not count)."""
     q = urllib.parse.parse_qs(query).get('query', [''])[0]
+    # [3.319.0] (F-AREAABBR) an area by its ISO code ("iso:XE"): those of MB_SEARCH['area'] with that code
+    iso = re.match(r'^\s*iso:(\w+)\s*$', q)
+    if kind == 'area' and iso:
+        hits = [x for x in MB_SEARCH.get('area', []) if iso.group(1) in x.get('iso-3166-1-codes', []) + x.get('iso-3166-2-codes', [])]
+        return {'areas': hits, 'count': len(hits)}
     # [3.308.0] (F-TITLECITY) the events of an artist ("arid:<mbid>"): those of MB_SEARCH['event'] with that MBID in 'arids'
     if kind == 'event' and 'arid:' in q:
         ids = set(re.findall(r'arid:([0-9a-f-]{36})', q))

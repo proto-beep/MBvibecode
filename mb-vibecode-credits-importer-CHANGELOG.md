@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-11 | 3.318.0 | – |
+| 2026-12-11 | 3.318.0 – 3.319.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
 | 2026-12-08 | 3.309.0 – 3.312.0 | – |
@@ -191,6 +191,20 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-11
+
+### Import 3.319.0
+
+Errors and corrections after "Diles que no me maten" (Bandcamp, Spanish credits), "Winter Boogie" (Alexander von Schlippenbach / Paal Nilssen-Love, PNL Records, Bandcamp) and Barry Guy & Maya Homburger (Discogs).
+
+- **Roles joined by "and" are read one by one** (F-ANDLASTWORD; S875): "Raúl Ponce Ramírez- Batería y sintetizador", "Voz y sintetizador", "Chitarra e voce", "Basse et chœurs", "Bass und Gesang" – two roles each, in every language of the word lists (and, y, und, et, e, en, och, oraz, og, i, &, +). Until now the last word decided alone: "sintetizador" is MusicBrainz's alias of synthesizer, so the whole line was one instrument and was not recognized. An instrument MusicBrainz has whole ("pipe and tabor", "flauta y tamboril") stays one, in a list too; "Words and Music" (until now "Words" not recognized) is one writer, "Music and Lyrics" stays composer and lyricist; "sticks-and-stones" stays one word.
+- **Two quotations of one line** (F-QUOTEDEDUP; S876): "Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk." – both offered (until now the second was taken for the first, by its line).
+- **The works under the text's spelling** (F-SPELLWORKSEARCH; S877): "6. Trinkle Tinkle" of the credits, "Trincle Tincle" in MusicBrainz – Thelonious Monk's work "Trinkle Tinkle" is found for the track (the search of the work and the works of the artists; logged). Until now a new work was made.
+- **"cover" for the composer the credits name** (F-COVERCOMPOSER; S878): "… except “Trinkle Tinkle” by Thelonious Monk" – Monk writes and performs nothing: "cover" set by itself on the work found with the same title, and on a new work too. Yellow, a click takes it off; never for a composer who performs or is a member of a performing group.
+- **"lay out" credited as written** (F-LAYOUTCREDIT; S874 changed): "Cover and lay out by Lasse Marhaug" – design with the role credit "lay out" ("lay-out" likewise; small letters as always). Until now "layout".
+- **The word after "Studio" belongs to the name** (F-STUDIOCITYWORD; S879): "Recorded at Sotto il Mare Studio Recording, Verona" – the place "Sotto il Mare Studio Recording" in Verona (until now "Recording" was its town); also Records, Mixing, Mastering, Productions, Sound, Music, Labs …. A name MusicBrainz has as a place stays whole ("Clouds Studio Verona"); another word is a town only where MusicBrainz has an area of that name ("FCM Studios Barcelona"); none ("Foo Studios Orange"): the whole name is the place's.
+- **Abbreviations of countries** (F-AREAABBR; S880, T073): "Printed in EU" – the area Europe (ISO code XE), not the town Eu; "Made in E.U." (with or without the last full stop), "Pressed in UK", USA, U.S., GER, JPN … the area of their ISO code (the mapping `AREA_ABBR`), as the area of a place too ("Baz Studio (UK)"); "EU distribution: X" stays the distributor. As written only: "Eu" stays a name.
+- **The notes of S088, S092, S179, S180, S655** say that they work only with the quick switch "Composers from titles" (S869, off by default) since 3.318.0.
+- Tests: `andlastword3319`, `quotedup3319`, `spellcover3319`, `studioarea3319` (t_sources_bandcamp) – each fails on 3.318.0; `coverneighbours3319` (no "cover" for a composer who plays or is a member of a performing group). The test harness knows MusicBrainz's own aliases of instruments now (`smoke/data/mb_instrument_aliases.json`; for one case, or for all with `DCI_MB_ALIASES=1`), and finds an area by its ISO code. Older cases: `wattrs`, `v219` (a writer who performs nothing) with S878 off; `coverworks` – the writer's own work of the same title gets "cover" by itself now; `ljtext3140` – Barcelona an area of MusicBrainz, as it is there; `colonlines3317` – "Sotto il Mare Studio Recording" (five readings).
 
 ### Import 3.318.0
 

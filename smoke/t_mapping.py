@@ -266,6 +266,8 @@ def case_v219():
     PILLS = """(sel) => [...document.querySelectorAll(sel + ' .dci-wattrs .dci-wpill')].map(b => [b.textContent.trim(),
   (b.className.match(/dci-wpill-(\\w+)/) || [])[1], b.title])"""
     results = []
+    rules0 = list(H.RULES_OFF)
+    H.RULES_OFF = rules0 + ['S878']  # ((3.319.0) "cover" on a new work of a writer who performs nothing: as before)
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
@@ -373,6 +375,7 @@ def case_v219():
         results.append(ok_d)
         print('Fehler:', errs)
         b.close()
+    H.RULES_OFF = rules0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

@@ -443,6 +443,8 @@ def case_wattrs():
   (b.className.match(/dci-wpill-(\\w+)/) || [])[1], b.title.slice(0, 90)])"""
     SUM = "(sel) => (document.querySelector(sel + ' .dci-wattr-sum') || {}).textContent ? document.querySelector(sel + ' .dci-wattr-sum').textContent.replace(/\\s+/g, ' ').trim() : ''"
     results = []
+    rules0 = list(H.RULES_OFF)
+    H.RULES_OFF = rules0 + ['S878']  # ((3.319.0) "cover" on a new work of a writer who performs nothing: the attributes as before)
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
@@ -540,6 +542,7 @@ def case_wattrs():
         results.append(ok_c)
         print('Fehler:', errs)
         b.close()
+    H.RULES_OFF = rules0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
