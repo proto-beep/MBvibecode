@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.319.0
+// @version      3.320.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.319.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.319.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.320.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.320.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.319.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.320.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1236,6 +1236,24 @@
       "log.workBySpelling": "Track {track}: work found under the title as the text writes it (“{title}”): {list}",
       "log.studioCityNone": "“{city}” after “Studio”: MusicBrainz has no area of this name – the place is “{name}”",
       "log.studioWhole": "“{name}”: MusicBrainz has a place of this name – “{city}” is part of it",
+      "ignored.why.noReprint": "no reprint – the edition will not be made again (no credit)",
+      "ignored.why.physical": "for a physical edition ({part}) – this release: {release}",
+      "physArt.q": "Did {name} make the digital artwork too?",
+      "physArt.why": "{name} made the artwork of the covers of the physical edition (“{line}”). This release is digital: is its artwork theirs too? Without an answer the credit is left out.",
+      "physArt.yes": "Yes, the digital one too",
+      "physArt.no": "No, only the {medium} covers",
+      "physArt.noAny": "No, only the covers of the physical edition",
+      "physArt.tookYes": "The digital artwork is {name}’s too – taken",
+      "physArt.tookNo": "{no} – left out",
+      "log.physArtYes": "{name}: the digital artwork too – taken",
+      "log.physArtNo": "{name}: only the covers of the physical edition – left out",
+      "yh.q": "“{year} {name}”: ©, ℗ or the publisher?",
+      "yh.why": "The line “{line}” names a year, a name and a rights society without a sign. Choose the relationship – the year {year} is its date. Without an answer it is left out.",
+      "yh.cTitle": "Copyright (©) of {name}, {year}",
+      "yh.pTitle": "Phonographic copyright (℗) of {name}, {year}",
+      "yh.pubTitle": "Publisher {name}, {year}",
+      "yh.pub": "Publisher",
+      "log.yearHolder": "{name}: {role} {year}",
       "log.titleCityEvents": "Events of the release’s artist in the cities of the titles: {n} found; none for {none}",
       "log.titleCityAdded": "{city}: {name} and its place “recorded at” tracks {tracks}",
       "live.hint": "“{song}” at {event} · {venue} · {date}",
@@ -6829,7 +6847,7 @@
     { id: 'S314', where: 'ownArrangers, arrComProposals', note: 'Arrangement works (3.180.0; collected item Z-ARRGEN): an arranger named for a work with a known writer stays on the recordings and no work is made for the arrangement (S307; the level of the entry can be switched). An arrangement as a work of its own is made on a click: "＋ New" at a track whose work MusicBrainz has plans a new work with "arrangement of" that work to confirm (✓; S156) – once confirmed, the new work gets the disambiguation "<arrangers> arrangement" from the arrangers credited for the track, offered in the footer as for arrangements of traditional tunes (S158)' },
     { id: 'S315', where: 'classicalLines (CL_BASED), addWorkNotes, planWorkLinks, arrSuggHtml', note: 'Works (3.180.0; collected item Z-BASEDON): what a text says a work is based on – below the heading of a work in a classical track list a line "Comedy by Edmond Haraucourt, after Shakespeare", "Poem by …", "after …", "nach …", "d\'après …" – is looked up in MusicBrainz: a work of the heading\'s title (without its opus) by that author. Only when it is found, "based on" that work is suggested below the first of the heading\'s tracks in the works matrix, yellow, and staged only once confirmed with ✓ – for the suite of the heading when it is one (once MusicBrainz has the suite), else for the track\'s new work. Nothing is created for the work it is based on; a suggestion not confirmed is no open point' },
     { id: 'S316', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.183.0; collected item Z-BYBREAK): a line that ends with "by" (von, par, por) is read as one line with the next line that is not empty – "All music composed and recorded by" above "Stefano Musso in Spring 2023."; not when the line below has a colon or a "by" of its own' },
-    { id: 'S317', where: 'tidyLines (BK_ORIG_ART, BK_ART_TECH), R130, Q027', note: 'Texts (3.183.0; collected item Z-ARTWORKLINE): "Original artwork - Albert Irvin, COMET, 1988 / Screenprint with woodblock, edition of 75, Advanced Graphics, London" – the name after the heading is the artist of the picture ("Original artwork": artwork suggested, illustration to choose – Q027); the title and year of the picture, its technique, edition and printer – in the line or in the lines below – are left out ("the picture on the cover"). Until 3.182.0 the heading became a name and "woodblock" an instrument' },
+    { id: 'S317', where: 'tidyLines (BK_ORIG_ART, BK_ART_TECH), R130, Q027', note: 'Texts (3.183.0; collected item Z-ARTWORKLINE): "Original artwork - Albert Irvin, COMET, 1988 / Screenprint with woodblock, edition of 75, Advanced Graphics, London" – the name after the heading is the artist of the picture ("Original artwork": artwork suggested, illustration to choose – Q027); the title and year of the picture, its technique, edition and printer – in the line or in the lines below – are left out ("the picture on the cover"). Until 3.182.0 the heading became a name and "woodblock" an instrument. Since 3.320.0 also "Original art on each cover (300) by X" (S882)' },
     { id: 'S318', where: 'creditHasNoField, roleCreditFor, editNoteBlock', note: 'Role credits (3.183.0; collected item Z-NOCREDITTYPE): a detail of a type that has no field for a role credit in MusicBrainz – "Liner Notes [Spanish]": liner notes take neither "credited as" nor a task – is left out: the relationship is staged without it, its spelling is not asked ("Written small …"), and it is no line "Not stored in MB" of the edit note (the preview of the staging says "left out"). Off: as until 3.182.0' },
     { id: 'S319', where: 'instsToRelease, instsGroupPlan (a tick in the quick switch D035)', note: 'Instruments on the release (3.186.0; collected item Z-RELGROUPDATES): "Put them on the release level" / "⑃ on the release level + instrument family on the tracks" for a person whose instruments stand in several date groups – "CD 1–4: recorded November 27-29, 2016", "CD 5: recorded November 30, 2016" – keeps every group: on the recordings a row for each group with its tracks and its date (the group of the instruments on tracks 1–4 in November 2016, on the tracks of CD 5 on November 30), on the release the dates of all groups – days that follow one another as one period (2016-11-27 – 2016-11-30), groups with a gap between them as a row each (until 3.306.0; from 3.307.0, S794: the groups of the date matrix, each date as the pool has it – 2016-11-27 – 2016-11-29 and 2016-11-30). Off (the tick "date groups" in the quick switch "Days → release level"): as until 3.185.0 – one row on the recordings with all tracks and the first date, the release with the first date of the release level' },
     { id: 'S320', where: 'TEXT.parse (promoLines, promoFacts; SALE_HEAD, CONDITION_LINE, ENDORSE_LINE, EDITION_NAME, MARKETING, PROMO_FACTS), promoAskSkip', note: 'Texts (3.187.0; collected items Z-BCPROMO, Z-BCCONDITION, Z-BCEDITION): what a shop writes to sell an edition is left out with its reason – a call to buy and prices ("Buy all three new piano/bass duos: …, and save the money!!!!!", "Special price!!!!!!": advertising), the condition of the item ("CD, wrapped as new"), what someone plays on ("Barry Guy plays exclusively on Thomastik Springs"), the name of the edition as a line ("Artist - Title - Deluxe 2-LP set with Gatefold sleeve"), a headline all in capitals (3.223.0, S503: only with words that sell – capitals alone never), a list of selling points ("- Legendary … officially released for the 1st time") and sentences that sell ("… is proud to present the first official release …"). The credits such descriptions name – "new liner notes by Jason Weiss", "unseen concert pictures by Keith Hodkinson", "Remastered from the original Masters by Colorsound Studio" – are suggestions: on Skip with "Take" (and "Take all from descriptions"), never taken by themselves; what a credit line of the text says already is no suggestion' },
@@ -7006,7 +7024,7 @@
     { id: 'S510', where: 'coverLines3223 (names as the lineup writes them), addNotesCompanies (knownNames)', note: 'Texts (3.223.0; collected item Z-DT-COLLAGE): a name written with other capitals than the lineup or the source\'s credits write it ("ZAc Anderson" – "Zac Anderson (3)" of Discogs): the same person, as written there' },
     { id: 'S511', where: 'C069, makeRow, finishPlaces, notesForDates (MADE_IN_YEAR)', note: 'Areas (3.223.0; collected item Z-DT-MADEIN): "Made in Brisbane, Australia 2016" – a physical release: manufactured in (chosen) or produced in (a question one may answer), on the release; a digital release: produced in, on the recordings; credited "made in", the year its date (no date of the recordings)' },
     { id: 'S512', where: 'coverLines3223 (copyright of the band)', note: 'Texts (3.223.0; collected item Z-DT-COPYRIGHTBAND): "Copyright Dreamtime (Band) 2016" – © 2016 Dreamtime on the release; "(Band)" says who it is, no part of the name' },
-    { id: 'S513', where: 'coverLines3223, shopLines (HANDMADE_BY)', note: 'Texts (3.223.0; collected item Z-DT-HANDMADE): a name before a handmade package ("Sam Giles Gatefold Handmade CD sleeve and vinyl replica CDr.") – its design, credited "sleeve" (not a line of the shop)' },
+    { id: 'S513', where: 'coverLines3223, shopLines (HANDMADE_BY)', note: 'Texts (3.223.0; collected item Z-DT-HANDMADE): a name before a handmade package ("Sam Giles Gatefold Handmade CD sleeve and vinyl replica CDr.") – its design, credited "sleeve" (not a line of the shop). Since 3.320.0 a handmade cover by a name ("Handmade printed cover by X") is the artwork (S882); a sleeve stays design' },
     { id: 'S514', where: 'coverLines3223 (two instruments)', note: 'Instruments (3.223.0; collected item Z-DT-DRUMSPERC): two instruments without a comma between them in a lineup ("Tara Wardrop - Drums Percussion, Vocals"): two – when both words are instruments and not one together ("Bass Guitar" stays one)' },
     { id: 'S515', where: 'INSTRUMENT_ALIASES', note: 'Instruments (3.223.0; collected item Z-DT-SHAHIBAAJA): "Shahi Baaja" (a banjo zither) – bulbul tarang, credited as written (an alias of the mapping; until 3.222.0 a name of fantasy)' },
     { id: 'S516', where: 'coverLines3223 (who they are)', note: 'Texts (3.223.0; collected item Z-DT-ABOUTART): "… artwork by Indonesian artist Riandy Karuniawan" – the name without who they are (a nationality, "artist", "painter", "photographer" …)' },
@@ -7372,6 +7390,12 @@
     { id: 'S878', where: 'coverComposer, coverCandidates, coverAutoNow, matchArtistWorks', note: 'Works (3.319.0; collected item F-COVERCOMPOSER, decided 2026-12-11; Winter Boogie; Z-CV, S458, S540): "cover" on the link of a work whose composer the credits name and who performs nothing on the track (no member of a performing group, writing credits only; not classical) – also for a work found with the same title and for a new work (its composer: the composers the credits name for the track, none of them a performer). Yellow, a click takes it off. Until 3.318.0 only a work found by a similar title or named in the title' },
     { id: 'S879', where: 'placeOf (STUDIO_TAIL_WORDS, cityTail), groupCompanies, studioCityCheck', note: 'Places (3.319.0; collected item F-STUDIOCITYWORD, decided 2026-12-11; Barry Guy & Maya Homburger, Discogs; S232, S870): the word after "Studio(s)" is no town when it belongs to the name – the work or the business: "Sotto il Mare Studio Recording", "Foo Studio Records", "… Studios Mixing" (Recording(s), Records, Mixing, Mastering, Production(s), Sound, Music, Media, Labs …); a name MusicBrainz has as a place stays whole ("Clouds Studio Verona"); another word only where MusicBrainz has an area of that name – the dashboard asks (one search a word); none: the whole name is the place\'s, searched and credited so. Until 3.318.0 every word with a capital was the town ("Recording")' },
     { id: 'S880', where: 'areaAbbrOf (AREA_ABBR), suggestByName (iso)', note: 'Areas (3.319.0; collected item F-AREAABBR, decided 2026-12-11; Barry Guy & Maya Homburger; T073, S857, S511): an area written as the abbreviation of a country or region – "Printed in EU", "Made in E.U.", "Recorded in London, UK", "(USA)" – is MusicBrainz\'s area of its ISO code (EU → Europe, XE; UK → United Kingdom; USA → United States …), never an area of that name (the town Eu); as the area of a place too. As written only (capitals): "Eu" stays a name' },
+    { id: 'S881', where: 'TEXT.parse (placeOf: yearTail)', note: 'Places (3.320.0; collected item F-PLACEYEARTAIL, decided 2026-12-11; Steve Roach "Sounds From Where", Bandcamp; D053, S414, T047): a year of four digits right after the name of a place – "Recorded at the Timehouse 2026," – is the date of the recording (in the pool), not part of the name: the place "Timehouse" ("the" written small is no part of it). Only a year at the end: "35 Street Studio", "Studio 2", "Studio 54" stay names (S414, S752); "Recorded at Studio 2 2019" – Studio 2. Until 3.319.0 the line was not recognized' },
+    { id: 'S882', where: 'TEXT.parse (bookletDrop: physArt), addCredit (physArt), the groups of credits (physArt)', note: 'Artwork (3.320.0; collected items F-ORIGINALART, F-ARTPIECE, F-EDITIONCOVER, decided 2026-12-11; Steve Roach; S317, S508, S513, S516, S486, S289, S293, S485): the artwork of the covers of a physical edition, however it is said – "Original art on each cover (300) by Steve", "Every cover is a unique handmade printed art piece created by Steve between 2021 and 2026.", "Handmade printed cover by Steve, numbered. signed LTD 300 copies." – is one artwork entry (Steve Roach, credited "Steve"); the period it names is the date of the artwork (the column Artwork); "on each cover (300)", "numbered", "signed", "LTD 300 copies" are left out as the edition, a sentence after it ("Every cover is an original creation.") as prose. On a digital release the entry asks whether the digital artwork is theirs too (S883). Neighbours: "Original artwork – Albert Irvin, COMET, 1988" (S317), "Original Oil on Canvas Cover Artwork by X" (S508), "Handmade CD sleeve by X" (design "sleeve", S513) as before. Until 3.319.0 these lines were not recognized, or "Created By [Every cover is …]"' },
+    { id: 'S883', where: 'editionAskSkip (physical), editionHtml, editionAnswer', note: 'Artwork (3.320.0; Kurzfrage digital artwork, decided 2026-12-11; Steve Roach; S652, S882, S293): on a digital release (all media "Digital Media") the artwork of the covers of a physical edition (S882) asks at its entry: "Did Steve Roach make the digital artwork too?" – "Yes, the digital one too" takes it, "No, only the CD covers" leaves it out (the physical medium as the page or the text names it); without an answer it is left out. On a release with a physical medium it is taken. The answer kept as those of S652' },
+    { id: 'S884', where: 'LEFTOUT_TABLE (noReprint, r3320), shopLines', note: 'Texts (3.320.0; collected item F-PROMOLAST, decided 2026-12-11; Steve Roach; S271, S320, S485, S517): a sentence that says the edition will not be made again – "There will be no other physical release on any medium once they are gone.", "will not be repressed", "one-time pressing", "no second edition", "once they\'re gone, they\'re gone", "keine Nachpressung", "edición única", "pas de réédition", "nessuna ristampa" – is left out ("no reprint"). "Reissue of the 1975 album", "second pressing" stay what they are' },
+    { id: 'S885', where: 'TEXT.parse (readLine: a year, a name and a society; the society after a holder), yhOf, yhHtml, yhAnswer', note: 'Texts (3.320.0; collected item F-YEARPUBSOC, decided 2026-12-11; Steve Roach; S043, S045, S777, T045): a line of a year, a name and a rights society without a sign – "2026 Soundquest Music BMI" – asks at the entry: "©", "℗" or "Publisher"; the year goes to the relationship chosen (its date), the society is the release\'s rights society (T045), never part of the name – after ℗ or © too ("℗ 2026 Soundquest Music BMI": ℗ Soundquest Music, BMI). Neighbours: "Soundquest Music (BMI)" (publisher, as before), "Soundquest Music-BMI", "℗ & © 2026 X" (S777). Until 3.319.0 not recognized, or "BMI" part of the name' },
+    { id: 'S886', where: 'mediumOfRow (PHYSICAL_PARTS), leftOutForMedium', note: 'Editions (3.320.0; collected item F-PHYSICALPART, decided 2026-12-11; Steve Roach; S037, S293, S026; T074): a credit for a part of a physical edition – "Insert card design by Nathan Youngblood" (insert card, inlay, tray card, sleeve, obi, disc label, jewel case, booklet) – on a release without a physical medium (all "Digital Media") is left out "for a physical edition" (listed so); a booklet only where the page names no digital booklet. On a CD: design credited "insert card design" (S037)' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -7398,7 +7422,7 @@
     { id: 'S296', where: 'videoLevelWant, videoLevelFor, VIDEO_RULES, R033 (mapRole), rgIsDjMix, Q022', note: 'Video credits and DJ mixes (3.164.0; proposals F-VIDEOLEVEL, F-DJMIX of review run 2): every credit of a video – video director, camera work, cinematographer and the table of video credits (R076, R110, R119) – is on the recordings when its tracks are videos – from 3.169.0 on the videos only when just some of its tracks are (Z-VIDEOTRACKS; until then such a credit went to the release) – and on the release when none is, where MusicBrainz has the type there (the cinematographer and the camera work were always on the recordings, the others on the release). "Mixed By [DJ Mix]" is the DJ-mix of the release, not the mix engineer; on a release group of the type DJ-mix "Mixed By" asks which of the two (Q022)' },
     { id: 'S297', where: 'mapCompanyRole (C001)', note: 'Companies (3.164.0; proposal F-PRECLEVEL of review run 3; a quick switch, off): ℗ – phonographic copyright – on the release instead of the recordings. MusicBrainz has the relationship on both levels; where to put it is debated in the community (the recordings: the copyright of the sound recording itself; the release: what the cover says, and one relationship instead of one per track). Off: on the recordings as before; the level of each row can be changed at the row' },
     { id: 'S295', where: 'textExtras, addNotesCompanies, BANDCAMP.toRelease', note: 'Every free text alike (3.163.0; proposals F-NOTESRESULTS and F-BCABOUT of review run 2): what a text names besides credits and companies – a series (S164), ensembles (S162), live heads (S264), covers and quotes of tracks, headings of groups – is taken from the Discogs notes too (only people, companies and "I played …" were), and on Bandcamp also from "about" (covers, quotes, ensembles and groups with S049 on; a series always) and the texts of the editions. A series Discogs lists itself is not taken twice' },
-    { id: 'S293', where: 'TEXT.parse (tidyLines; DIST_LINE, SHOP_LINES), BANDCAMP.toRelease (pkgMediumWord, PKG_MEDIUM_ROLE, PKG_ASK_TYPES), companyLeftOutForMedium, leftOutForMedium, pkgAskSkip, uncrHtml', note: 'Editions (3.161.0; collected item Z-VINYLONLY): "Exclusive EU distribution via Hiraeth Records:", "EU distribution: X", "Vinyl distribution: X", "Digital distribution by X" are the distributor – a medium named before "distribution" binds it to that medium; "Orange / Black Splatter Vinyl LP" and "Estimated shipping: February 2027" are what a shop writes (no date). What the text of an edition on Bandcamp says of its making – distributed, manufactured, pressed, printed, duplicated, lacquer cut, glass mastered – holds for that medium only: left out, and listed so, when the MusicBrainz release has no such medium (the same company in the album\'s credits holds for all). Photographs and liner notes named only in an edition\'s text: taken for a release of that medium; for another one (the digital release) a suggestion – "named only in the text of the edition “…”" with "Take" –, unless the page names a digital booklet or the images as part of the download' },
+    { id: 'S293', where: 'TEXT.parse (tidyLines; DIST_LINE, SHOP_LINES), BANDCAMP.toRelease (pkgMediumWord, PKG_MEDIUM_ROLE, PKG_ASK_TYPES), companyLeftOutForMedium, leftOutForMedium, pkgAskSkip, uncrHtml', note: 'Editions (3.161.0; collected item Z-VINYLONLY): "Exclusive EU distribution via Hiraeth Records:", "EU distribution: X", "Vinyl distribution: X", "Digital distribution by X" are the distributor – a medium named before "distribution" binds it to that medium; "Orange / Black Splatter Vinyl LP" and "Estimated shipping: February 2027" are what a shop writes (no date). What the text of an edition on Bandcamp says of its making – distributed, manufactured, pressed, printed, duplicated, lacquer cut, glass mastered – holds for that medium only: left out, and listed so, when the MusicBrainz release has no such medium (the same company in the album\'s credits holds for all). Photographs and liner notes named only in an edition\'s text: taken for a release of that medium; for another one (the digital release) a suggestion – "named only in the text of the edition “…”" with "Take" –, unless the page names a digital booklet or the images as part of the download. Since 3.320.0 a part of a physical edition ("Insert card design by X") on a digital release is left out too (S886)' },
     { id: 'S263', where: 'R119, VIDEO_CREDITS (T067), videoCreditsHtml', note: 'Roles (3.147.0; collected item Z-VIDEOCREW; a quick switch, on): the credits of a video MusicBrainz has no type for (colorist, stage, lighting, hair and make-up, set design, video editor …) are miscellaneous support credited as written; off: left out (Skip) – then only what MusicBrainz has a type for is taken (cinematographer, animation, choreographer, VJ, video appearance, sound for "PA", producer for "Live Production", design for "Title Logo"). "mappings" at the switch shows them all' },
     { id: 'S262', where: 'TEXT.parse (namesScoped, addCredit), AFFIL_ORG, the entry\'s head', note: 'Texts (3.146.0; collected item Z-AFFIL): a company in brackets after a person – "Saki Ichijo (WWW)", "Soushi Mizuno (StudioMASS)", "Akitsune Hirayama (Bayon Production)" (words of a company, a short word in capitals, "&", a name written together) – is no part of the name and no artist name (S127): a note at the entry names it; after a role of a studio (mastering, mix, recording, engineering) it is the place of that role too ("mastered at StudioMASS")' },
     { id: 'S261', where: 'TEXT.parse (freeTextPre)', note: 'Texts (3.146.0; collected item Z-ARTDETAIL): what is in brackets after a name of the artwork names its kind – "artwork by florence giroud (watercolors, drawings) and pierre bujeau (infographic)": watercolours, drawings, paintings, ink … illustration, an infographic design, layout or lettering graphic design, photos photography – with the words in brackets as the role credit' },
@@ -7742,6 +7766,11 @@
       if (part && rest.every((w) => w === part || ['artwork', 'art', 'graphics', 'and'].includes(w))) {
         return out(['design', 'design/illustration', 'graphic design'], { ...rel, credit: `${part} design` });
       }
+      // ([F-PHYSICALPART] 3.320.0, S886) a part of several words: "Insert card design", "Tray card design", "Disc label design", "Obi strip design"
+      const PART_MORE = ['card', 'tray', 'disc', 'label', 'jewel', 'case', 'obi', 'strip', 'cd', 'lp'];
+      if (ruleOn('S886') && (part || rest.some((w) => ['obi', 'tray'].includes(w))) && rest.every((w) => DESIGN_PARTS.includes(w) || PART_MORE.includes(w) || ['artwork', 'art', 'graphics'].includes(w))) {
+        return out(['design', 'design/illustration', 'graphic design'], { ...rel, credit: `${rest.filter((w) => !['artwork', 'art', 'graphics'].includes(w)).join(' ')} design` });
+      }
       return out(['design', 'design/illustration', 'graphic design'], { ...rel, credit: rest.join(' ') });
     } },
       R063: { run: () => {
@@ -7945,6 +7974,8 @@
       show: () => ({ pairs: (PL_CITIES || []).map(([a, b]) => [a, b]) }) },
     { id: 'T073', where: 'AREA_ABBR, areaAbbrOf', note: 'Areas (3.319.0; S880): the abbreviations of countries and regions as written – EU, E.U., European Union, UK, U.K., GB, USA, U.S.A., US, U.S., GER, BRD, JPN, NL, CAN, AUS, NZ, UAE, SUI – with the ISO code of MusicBrainz\'s area and its name (EU: Europe, XE)',
       show: () => ({ pairs: (AREA_ABBR || []).map(([a, b, c]) => [a, `${c} (${b})`]) }) },
+    { id: 'T074', where: 'PHYSICAL_PARTS, mediumOfRow', note: 'Editions (3.320.0; S886): the parts of a physical edition – insert card, insert, inlay, tray card, sleeve, obi, disc label, on-disc art, jewel case, digipak, gatefold, booklet, J-card, O-card, slipcase: a credit for one of them holds for a physical medium only',
+      show: () => ({ pattern: PHYSICAL_PARTS }) },
     { id: 'T040', where: 'ART_TASKS, ART_TASK_INDEX, splitArtTasks', note: 'All sources (3.28.2): the tasks of an artwork credit that "and" (og, och, und, et, y, &, +) joins, with the role each becomes (S033)',
       show: () => ({ pairs: ART_TASKS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T044', where: 'COMPANY_FORM, withoutCompanyForm, suggestByName', note: 'All sources (3.30.9): the legal form at the end of a company\'s name (Oy, AB, AS, ApS, Ltd, GmbH, KG, Inc., LLC, Corp., S.A., S.L., S.r.l., B.V., N.V., Pty …): a name without a link is also searched without it – "TUM Records Oy" offers TUM Records Oy and TUM Records',
@@ -8478,6 +8509,9 @@
   // [F-AREAABBR] (3.319.0, S880, T073) the abbreviations of countries and regions as written ("EU", "UK", "USA", "E.U.") with their ISO code and
   // the area's name: MusicBrainz's area of that code – "Printed in EU" is Europe (XE), never the town Eu (Normandy)
   const AREA_ABBR = MAP.AREA_ABBR;
+  // [F-PHYSICALPART] (3.320.0, S886, T074) the parts of a physical edition – insert card, inlay, tray card, sleeve, obi, disc label, jewel case,
+  // digipak, booklet …: a credit for one of them holds for a physical medium only
+  const PHYSICAL_PARTS = MAP.PHYSICAL_PARTS;
   const areaAbbrOf = (x) => {
     const t = String(x || '').trim().replace(/^the\s+/i, '');
     // (the full stops as written or not: "E.U.", "E.U" – an entry loses the last one)
@@ -9284,8 +9318,8 @@
   // the lines of 3.222.0, S517 – those added since); a line with "<role> by <Name>" is a credit in any group
   const LEFTOUT_TABLE = MAP.LEFTOUT_TABLE;
   /** The rule a line of LEFTOUT_TABLE comes with switched on (S485 asks for all of them first). */
-  const leftOutOn = (r) => (r === 'S517' ? ruleOn('S517') : r === 'S548' ? ruleOn('S548') : r === 'S765' ? ruleOn('S765') : true);
-  const LEFTOUT_LINES = Object.values(LEFTOUT_TABLE || {}).flatMap((g) => [...(g.lines || []).map((re) => [re, g.why, 'S485']), ...(g.more || []).map((re) => [re, g.why, 'S517']), ...(g.r3228 || []).map((re) => [re, g.why, 'S548']), ...(g.r3299 || []).map((re) => [re, g.why, 'S765'])]);
+  const leftOutOn = (r) => (r === 'S517' ? ruleOn('S517') : r === 'S548' ? ruleOn('S548') : r === 'S765' ? ruleOn('S765') : r === 'S884' ? ruleOn('S884') : true);
+  const LEFTOUT_LINES = Object.values(LEFTOUT_TABLE || {}).flatMap((g) => [...(g.lines || []).map((re) => [re, g.why, 'S485']), ...(g.more || []).map((re) => [re, g.why, 'S517']), ...(g.r3228 || []).map((re) => [re, g.why, 'S548']), ...(g.r3299 || []).map((re) => [re, g.why, 'S765']), ...(g.r3320 || []).map((re) => [re, g.why, 'S884'])]); // ([F-PROMOLAST] 3.320.0, S884)
   // [Z-EDITIONSIZES] (3.221.0, S475) a variant of an edition with its number of copies – "100x Kallisto Edition (Half/Half Colored) + A3
   // Poster + 6x6cm Patch", "250x Solid Black Edition", "20x Testpress w/ Signed Cover", "300 copies on clear vinyl": left out as "edition"
   const SHOP_EDITION_VARIANT = /^(?:ltd\.?\s+|limited\s+)?\d{1,5}\s*(?:x|×|copies|pcs\.?|pieces)\s+(?:(?:[\p{L}\d'’/&.-]+\s+){0,5}(?:edition|editions|testpress(?:ings?)?|test\s+press(?:ings?)?|pressing|vinyl|lp|cd|cassettes?|tapes?|copies)\b|testpress|test\s+press|on\s+[\p{L}\s/-]{2,40}vinyl\b)/iu;
@@ -12440,7 +12474,14 @@
       // ([Z-LB-RECORDEDAT] 3.222.0, S483) a name of a digit and letters – "5db" – is a name ("1st", "2nd" stay dates)
       const digitName = (x) => ruleOn('S483') && /^\d{1,3}[a-z]{2,}$/i.test(x) && !/^\d+(?:st|nd|rd|th)$/i.test(x);
       const dateLike = (x) => /\d/.test(x) && !numberedPlace(x) && !digitName(x) && (!ruleOn('S348') || /^\d|\b(?:1[89]|20)\d{2}\b|\d(?:st|nd|rd|th)\b|\d{1,2}[./]\d{1,2}/i.test(x) || TEXT_MONTH_WORD.test(x));
-      const parts = bare.replace(PLACE_DATE_TAIL, '').replace(/\s*\([^)]*\d[^)]*\)/g, '').replace(/\s*\(([^()]+)\)/, ', $1').split(/\s*,\s*/).map(clean).filter((x) => x && !dateLike(x));
+      // [F-PLACEYEARTAIL] (3.320.0, S881) a year right after the name – "Recorded at the Timehouse 2026," – is the date, not part of the name (only
+      // a year of four digits at the end: "35 Street Studio", "Studio 2" stay names, S414, S752)
+      const yearTail = (x) => {
+        if (!ruleOn('S881')) return x;
+        const m = String(x).match(/^(.*?\p{L}.*?)\s+((?:1[89]|20)\d{2})$/u);
+        return m && !dateLike(m[1]) && !TEXT_MONTH_WORD.test(m[1]) ? clean(m[1]) : x;
+      };
+      const parts = bare.replace(PLACE_DATE_TAIL, '').replace(/\s*\([^)]*\d[^)]*\)/g, '').replace(/\s*\(([^()]+)\)/, ', $1').split(/\s*,\s*/).map(clean).map(yearTail).filter((x) => x && !dateLike(x));
       if (!parts.length) return null;
       let name = parts[0];
       let area = parts[1] || '';
@@ -12835,7 +12876,7 @@
       // ([F-LAYOUTCREDIT] 3.319.0, S874) "lay out", "lay-out", "Lay-Out" – the layout credited as written, in small letters (S052), not "layout"
       const layWritten = ruleOn('S874') && /^layout$/i.test(String(p.base || '').trim()) && !extra0.roleCredit ? (String(P.line0 || '').match(/\blay[\s-]+out\b/i) || [''])[0] : '';
       const extra = { ...extra0, ...(layWritten ? { roleCredit: layWritten.toLowerCase().replace(/\s+/g, ' ') } : {}), ...(P.pubDate && /^publish/i.test(p.raw) && !extra0.date ? { date: P.pubDate } : {}), ...(typos ? { typos } : {}), ...(aka0 && !extra0.aka ? { aka: aka0 } : {}), ...(mc && !extra0.roleCredit ? { roleCredit: mc } : {}), ...(workArr ? { workArr: true } : {}), ...(recArr ? { recArr: true } : {}),
-        ...(affil ? { affil } : {}) };
+        ...(affil ? { affil } : {}), ...(ruleOn('S882') && P.physArt && P.physArt.has(String(P.line0 || '').trim()) ? { physArt: true } : {}) };
       // [Z-AFFIL] (3.146.0, S262) the company of a studio's role ("Mastering : Soushi Mizuno (StudioMASS)"): also the place of that role
       // ((review) only a studio ("StudioMASS", "… Studios", "… Sound", "… Mastering"): "Mixed by X (Universal Music)" is no place
       if (affil && !P.isCompanyRoleKnown(p.raw) && AFFIL_STUDIO.test(affil) && /^\p{Lu}/u.test(affil)) {
@@ -15242,6 +15283,45 @@
               while (i + 1 < lines.length && BK_ART_TECH.test(lines[i + 1].trim())) P.ignored.push({ text: lines[++i], why: 'artworkDetail' });
               continue;
             }
+          }
+        }
+        // [F-ORIGINALART] [F-ARTPIECE] [F-EDITIONCOVER] (3.320.0, S882) the artwork of the covers of a physical edition, however it is said –
+        // "Original art on each cover (300) by Steve", "Every cover is a unique handmade printed art piece created by Steve between 2021 and
+        // 2026.", "Handmade printed cover by Steve, numbered. signed LTD 300 copies. Every cover is an original creation." – one artwork entry
+        // ("Artwork by Steve"; the period a date of the artwork, D-hint); "on each cover (300)", "numbered", "signed", "LTD 300 copies" the
+        // edition; a sentence after it prose. Marked as made for the covers (physArt): on a digital release the entry asks (S883)
+        if (ruleOn('S882')) {
+          const ART_NAME = '(\\p{Lu}[\\p{L}\'’.-]*(?:\\s+(?:(?:van|von|de|der|den|la|le|di|da|del|du)\\s+)?\\p{Lu}[\\p{L}\'’.-]*){0,3})';
+          const onCovers = t.match(new RegExp(`^original\\s+(?:art(?:\\s*work)?|cover\\s+art|paintings?|drawings?|prints?)\\s+((?:on|for|of)\\s+(?:each|every|all(?:\\s+the)?|the)\\s+(?:(?:cd|lp|vinyl|cassette|tape|physical)\\s+)?(?:covers?|sleeves?|cop(?:y|ies))(?:\\s*\\(\\s*\\d+\\s*\\))?)\\s+by\\s+${ART_NAME}\\s*\\.?$`, 'iu'));
+          const piece = !onCovers && t.match(new RegExp(`^(?:(?:every|each|all(?:\\s+the)?|the)\\s+(?:(?:cd|lp|vinyl|cassette|physical)\\s+)?(covers?)\\s+(?:is|are)\\s+(?:an?\\s+)?)?(?:(?:unique|original|individual|one-of-a-kind|hand-?made|hand\\s+made|printed|painted|signed)\\s*,?\\s+)*(?:art\\s*pieces?|pieces?\\s+of\\s+art|works?\\s+of\\s+art)\\s+(?:created|made|painted|printed|drawn|designed)\\s+by\\s+${ART_NAME}(?:\\s+(?:between|from|in|during|over)\\s+[^.!]+?)?\\s*[.!]?$`, 'iu'));
+          const handmade = !onCovers && !piece && t.match(new RegExp(`^(?:hand-?made|hand\\s+made|hand-?crafted|hand-?printed|hand-?painted)\\s+(?:(?:printed|painted|screen-?printed|silk-?screened|stamped|unique|original|individual)\\s+)*covers?\\s+by\\s+${ART_NAME}\\s*(?:[,.;]\\s*(.*))?$`, 'iu'));
+          // (neighbours: "The artwork was created by Jane Roe in 2020." – the artwork, of the release; "Handmade CD sleeve by Sam Giles" – the design of
+          // the sleeve, credited "sleeve", as S513)
+          const was = !onCovers && !piece && !handmade && t.match(new RegExp(`^(?:the\\s+)?(?:cover\\s+)?(?:art\\s*work|art|cover\\s+art|painting|illustration|cover)\\s+(?:was|were|is|has\\s+been)\\s+(created|made|painted|drawn|designed|done|illustrated)\\s+by\\s+${ART_NAME}(?:\\s+(?:between|from|in|during|over)\\s+[^.!]+?)?\\s*[.!]?$`, 'iu'));
+          const sleeve = !onCovers && !piece && !handmade && !was && ruleOn('S513') && t.match(new RegExp(`^(?:hand-?made|hand\\s+made|hand-?crafted)\\s+(?:(?:cd|lp|vinyl|cassette|gatefold|printed|unique)\\s+){0,3}(sleeve|box|case|jacket|packaging)s?\\s+by\\s+${ART_NAME}\\s*\\.?$`, 'iu'));
+          if (sleeve && looksLikeName(sleeve[2])) {
+            out.push(keep(`Design by ${sleeve[2]}`, l));
+            P.lineRoleCredit = P.lineRoleCredit || new Map();
+            P.lineRoleCredit.set(norm(l), sleeve[1].toLowerCase());
+            continue;
+          }
+          if (was && looksLikeName(was[2])) {
+            out.push(keep(`${/^designed$/i.test(was[1]) ? 'Design' : 'Artwork'} by ${was[2]}`, l));
+            continue;
+          }
+          const hit = onCovers ? { name: onCovers[2], ed: onCovers[1] } : piece ? { name: piece[2] } : handmade ? { name: handmade[1], rest: handmade[2] || '' } : null;
+          if (hit && looksLikeName(hit.name)) {
+            out.push(keep(`Artwork by ${hit.name}`, l));
+            // (an art piece is the covers' only where the sentence says covers, handmade or printed)
+            if (onCovers || handmade || (piece && (piece[1] || /hand|print/i.test(t)))) (P.physArt = P.physArt || new Set()).add(String(P.rawOf.get(l) || l).trim());
+            if (hit.ed) P.ignored.push({ text: hit.ed, why: 'edition' });
+            // the rest of "Handmade printed cover by Steve, …": the edition ("numbered", "signed", "LTD 300 copies") and prose
+            for (const x of String(hit.rest || '').split(/(?<=[.!?])\s+/).map((y) => y.trim()).filter(Boolean)) {
+              const ed = /^(?:(?:hand-?)?numbered|signed|(?:hand-?)?signed\s+(?:and|&)\s+numbered|numbered\s+(?:and|&)\s+signed|ltd|limited|(?:ltd\.?|limited(?:\s+edition)?)\s+(?:to\s+)?\d+|\d+\s+copies|one\s+of\s+\d+)\b/i.test(x)
+                || /^[\s\p{L}.,&]*\b(?:ltd\.?|limited)\s+(?:edition\s+)?(?:of\s+|to\s+)?\d+\s+copies\b/iu.test(x);
+              P.ignored.push({ text: x, why: ed ? 'edition' : 'prose' });
+            }
+            continue;
           }
         }
         if (ruleOn('S302') && /^bonus\s+tracks?\b.*\bfrom\b/i.test(t)) {
@@ -18745,7 +18825,13 @@
       if ((m = line.match(TEXT_PC_SIGNS))) {
         // ([Z-LEGALMORE] 3.198.0, S370) a catalogue number after the company's form is no part of it ("Twisted Records Ltd. TWSCD45")
         const name0 = clean(m[2].replace(TEXT_PC_STRIP, ''));
-        const name = ruleOn('S370') ? name0.replace(/(\b(?:Ltd|Inc|LLC|GmbH|Limited|Corp)\.?)\s+[A-Z]{2,}[\s-]?\d+[A-Z]?\.?$/u, '$1') : name0;
+        let name = ruleOn('S370') ? name0.replace(/(\b(?:Ltd|Inc|LLC|GmbH|Limited|Corp)\.?)\s+[A-Z]{2,}[\s-]?\d+[A-Z]?\.?$/u, '$1') : name0;
+        // ([F-YEARPUBSOC] 3.320.0, S885) a rights society after the holder is none of its name ("℗ 2026 Soundquest Music BMI"): the release's
+        const pcSoc = ruleOn('S885') ? name.match(SOCIETY_AFTER_NAME) : null;
+        if (pcSoc && looksLikeName(clean(pcSoc[1])) && /\p{L}{2}/u.test(pcSoc[1])) {
+          name = clean(pcSoc[1]);
+          [pcSoc[2], pcSoc[3]].filter(Boolean).forEach((x) => addSociety(P, societyName(x)));
+        }
         const roles = [/℗|Ⓟ|\(p\)|^p|©\s*©/i.test(m[1]) && 'Phonographic Copyright (p)', /©|\(c\)/i.test(m[1]) && 'Copyright (c)'].filter(Boolean);
         if (looksLikeName(name)) {
           // [F-CPAND] (3.294.0, S760) "© & ℗ Cold Dew & WV Sorcerer Productions": one holder or two – weighed at the end of the reading
@@ -20906,6 +20992,18 @@
           if (before.ignored) P.ignored.push({ text: P.line0, why: before.ignored });
           else more.forEach((x) => before.roles.forEach((r) => addCredit(P, x.name, r, x.scope || scope || before.scope)));
           P.prevBy = before;
+          return;
+        }
+      }
+      // [F-YEARPUBSOC] (3.320.0, S885) "2026 Soundquest Music BMI", "2019 Bar Songs-ASCAP": a year, a name and a rights society without a sign –
+      // ©, ℗ or the publisher? asked at the entry (yhAsk; the year the date of the relationship chosen); the society is the release's (T045)
+      if (ruleOn('S885') && !scope) {
+        const yh = line.match(/^\s*((?:1[89]|20)\d{2})\s+(\p{Lu}.*\S)\s*$/u);
+        const sm = yh ? yh[2].match(SOCIETY_AFTER_NAME) : null;
+        const nm = sm ? clean(sm[1]) : '';
+        if (sm && looksLikeName(nm) && !/^\d/.test(nm) && isCompanyRole(P, 'Published By')) {
+          P.companies.push({ who: who(P, nm), role: 'Published By', catno: '', tracks: null, ...at(P), yhAsk: { year: yh[1], line: P.line0 || line }, date: { by: yh[1], ey: yh[1] } });
+          [sm[2], sm[3]].filter(Boolean).forEach((x) => addSociety(P, societyName(x)));
           return;
         }
       }
@@ -23931,6 +24029,7 @@
         if (group.roles.has(rKey) && !c.fromTitle) group.roles.get(rKey).fromTitle = false;
         if (group.roles.has(rKey) && !c.secLine) group.roles.get(rKey).secLine = false; // [Z-INSTSSECTION] (3.240.0, S600)
         if (group.roles.has(rKey) && !c.nameGuess) delete group.roles.get(rKey).nameGuess; // ([F-NAMEINSTAND] 3.294.0) the same credit in a line that is sure
+        if (group.roles.has(rKey) && !c.physArt) delete group.roles.get(rKey).physArt; // ([F-ORIGINALART] 3.320.0, S882) said of the release too
         if (!group.roles.has(rKey)) {
           group.roles.set(rKey, { role, anv, ...(ac.from ? { anvFrom: ac.from } : {}), allTracks: false, indexes: new Set(), unresolved: [], specs: [], positions: [], lines: [], refs: [],
             fromAbout: !!c.fromAbout, fromNotes: !!c.fromNotes, titleComposer: !!c.titleComposer, tcpSingle: !!c.tcpSingle, rmxTitle: !!c.rmxTitle, fromTitle: !!c.fromTitle,
@@ -23939,6 +24038,7 @@
             ...(c.fnFull ? { fnFull: c.fnFull, heading: c.heading || '' } : {}), // [Z-DRONEHEAD] (3.271.0, S709) a heading above a first name
             ...(c.nameGuess ? { nameGuess: c.nameGuess } : {}), // [F-NAMEINSTAND] (3.294.0, S758, S759) a name read without a sign before its instrument
             ...(c.bcName ? { bcName: c.bcName } : {}), // [F-RECHEADDATE] (3.317.0, S861) a name a broadcaster has too
+            ...(c.physArt ? { physArt: true } : {}), // [F-ORIGINALART] (3.320.0, S882) the artwork of the covers of a physical edition
             ...(c.secLine ? { secLine: true } : {}), // [Z-INSTSSECTION] (3.240.0, S600)
             ...(c.abbrAlt ? { abbr: c.abbr, abbrAlt: c.abbrAlt } : {}), // ([Z-ABBR] 3.101.0, review)
             ...(c.pkgMedium ? { pkgMedium: c.pkgMedium, fromPkg: c.fromPkg } : {}), // [Z-VINYLONLY] (3.161.0, S293)
@@ -24012,6 +24112,7 @@
       const same = g.roles.find((r) => norm(r.role) === norm(c.role));
       if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.personCo ? { personCo: c.personCo } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.placeVoice ? { placeVoice: c.placeVoice } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
         ...(c.pcGuess ? { pcGuess: c.pcGuess } : {}), // [F-CPAND] (3.294.0, S760) one of two holders of a line, not sure
+        ...(c.yhAsk ? { yhAsk: c.yhAsk } : {}), // [F-YEARPUBSOC] (3.320.0, S885) ©, ℗ or the publisher – asked
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
         ...(c.date ? { date: c.date } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.concert ? { concert: c.concert } : {}), ...(c.eventName ? { eventName: c.eventName } : {}),
         ...(c.partScope ? { partScope: c.partScope } : {}), ...(c.subjectOf ? { subjectOf: c.subjectOf } : {}), refs: [] }); // ([Z-EXCEPTC] 3.125.0: the year of a commission; [Z-PARTSCOPE] 3.197.0; [F-RECHEADDATE] 3.317.0, S860)
@@ -38027,14 +38128,17 @@
   const releaseMediaKinds = () => new Set([...((S.mediaInfo && S.mediaInfo.values()) || [])].map((m) => formatKind(m.format || '')));
   /** [S026] A medium the release does not have (its media all of known formats): credits for it are left out. */
   const mediumMissing = (kind) => {
+    // ([F-PHYSICALPART] 3.320.0, S886) a part of a physical edition: missing where the release has digital media only
+    if (kind === 'physical') return ruleOn('S886') && editionDigital();
     const kinds = releaseMediaKinds();
     return ruleOn('S026') && !!kinds.size && !kinds.has('other') && !kinds.has(kind);
   };
   const releaseFormats = () => uniq([...((S.mediaInfo && S.mediaInfo.values()) || [])].map((m) => m.format).filter(Boolean)).join(', ');
-  const noteLeftOut = (rel, text, word, role, held = null) => {
+  const noteLeftOut = (rel, text, word, role, held = null, why = 'medium') => {
     rel.ignored = rel.ignored || [];
-    let x = rel.ignored.find((y) => y.text === text && y.why === 'medium');
-    if (!x) rel.ignored.push(x = { text, why: 'medium', medium: word, release: releaseFormats() });
+    let x = rel.ignored.find((y) => y.text === text && y.why === why);
+    // ([F-PHYSICALPART] 3.320.0, S886) "for a physical edition (insert card)"
+    if (!x) rel.ignored.push(x = { text, why, medium: word, ...(why === 'physical' ? { part: word } : {}), release: releaseFormats() });
     // ([Z-RELDIST] 3.271.0, S707) a line of an edition's text: its rows held on Skip – "＋ To the dashboard" beside the line takes them
     if (held) x.rows = uniq([...(x.rows || []), String(held.id)]);
     log('info', 'mediumLeftOut', { role, medium: word, release: releaseFormats() });
@@ -38056,6 +38160,9 @@
     }
     if ((row.types || []).some((t) => norm(t) === 'lacquer cut') || /\blacquer\b/i.test(row.base || '')) return { kind: 'vinyl', word: 'lacquer cut' };
     if (row.ruleId === 'R114') return { kind: 'vinyl', word: 'vinyl plating' }; // [Z-PLT] (3.89.0)
+    // [F-PHYSICALPART] (3.320.0, S886) a part of a physical edition ("Insert card design by Nathan Youngblood")
+    const part = ruleOn('S886') && PHYSICAL_PARTS ? (String(row.raw || row.base || '').match(PHYSICAL_PARTS) || [])[0] : '';
+    if (part) return { kind: 'physical', word: part.toLowerCase().replace(/\s+/g, ' ') };
     return null;
   }
 
@@ -38066,8 +38173,10 @@
   function leftOutForMedium(row, rel, text, fromText, held = null) {
     const bound = ruleOn('S026') ? mediumOfRow(row) : null;
     if (!bound) return false;
+    // ([F-PHYSICALPART] 3.320.0, S886) a booklet where the page names a digital one: for this release too
+    if (bound.kind === 'physical' && /booklet/i.test(bound.word) && /\b(?:digital|pdf|e-?)\s*booklets?\b/i.test(String((rel && rel.notes) || ''))) return false;
     if (mediumMissing(bound.kind)) {
-      noteLeftOut(rel, text, bound.word, row.raw || row.base, held);
+      noteLeftOut(rel, text, bound.word, row.raw || row.base, held, bound.kind === 'physical' ? 'physical' : 'medium');
       return true;
     }
     if (fromText && bound.word !== 'lacquer cut' && releaseMediaKinds().has(bound.kind)) {
@@ -40529,6 +40638,18 @@
     const free = source === BANDCAMP || (ruleOn('S670') && (source !== DISCOGS || !!c.fromNotes));
     if (!ruleOn('S652') || !free || row.company || row.level === 'skip' || row.uncrTaken) return;
     if (!(row.types || []).some((t) => EDITION_ART_TYPES.includes(norm(t)))) return;
+    // [F-ORIGINALART] (3.320.0, S883) the artwork of the covers of a physical edition (S882) on a digital release: "Did … make the digital artwork too?"
+    if (ruleOn('S883') && c.physArt && editionDigital()) {
+      const medium = physArtMedium();
+      row.edAsk = { kind: 'physical', edition: medium, key: `pa|${nameKey(name)}`, name: String(name || ''), line: String((c.lines || [])[0] || '').trim() };
+      const ans0 = S.edAns && S.edAns.get(row.edAsk.key);
+      if (ans0 === 'yes') {
+        row.edAnswer = 'yes';
+        return;
+      }
+      Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: medium || 'physical', edAnswer: ans0 === 'no' ? 'no' : '' });
+      return;
+    }
     const edRe = ruleOn('S798') ? EDITION_ART2 : EDITION_ART;
     const said = (c.role.mods || []).map((x) => String(x || '').trim()).find((x) => edRe.test(x))
       || ((String(c.role.raw || '').match(edRe) || [])[0] || '').trim();
@@ -40540,6 +40661,16 @@
       return;
     }
     Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: said, edAnswer: ans === 'no' ? 'no' : '' });
+  }
+  /**
+   * [F-ORIGINALART] (3.320.0, S883) The physical medium of the covers: the one the page's editions are ("Compact Disc (CD)" → "CD"), else the
+   * one the text names; '' when none.
+   */
+  function physArtMedium() {
+    const rel = S.release || {};
+    const types = [...(rel.bcPkgArts || []).map((x) => `${x.kind || ''} ${x.title || ''}`), ...(rel.bcPackages || []).map((x) => x.name), String(rel.notes || '')];
+    const hit = types.map((x) => String(x || '').match(/\b(CD|LP|vinyl|cassette|tape)\b/i)).find(Boolean);
+    return hit ? (/^(?:cd|lp)$/i.test(hit[1]) ? hit[1].toUpperCase() : hit[1].toLowerCase()) : '';
   }
   /** [Z-EDITIONART] (3.252.0) "Yes": the credit naming the edition goes (what it was kept for "Ask again"). */
   function editionCreditOff(row) {
@@ -40557,8 +40688,8 @@
    */
   // (the same edition however a line words it: "Second edition pressing artwork by …" / "Second edition pressing design by …" read "Second edition")
   const edKey = (e) => norm(e).replace(/\b(?:pressing|press)\b/g, ' ').replace(/\s+/g, ' ').trim();
-  const edSame = (row) => (ruleOn('S775') && row && row.edAsk && row.edAsk.kind !== 'titleby'
-    ? S.rows.filter((x) => x.edAsk && x.edAsk.kind !== 'titleby' && edKey(x.edAsk.edition) === edKey(row.edAsk.edition) && !entrySkipped(S.artists.get(x.artistKey) || {})) : row ? [row] : []);
+  const edSame = (row) => (ruleOn('S775') && row && row.edAsk && row.edAsk.kind !== 'titleby' && row.edAsk.kind !== 'physical'
+    ? S.rows.filter((x) => x.edAsk && x.edAsk.kind !== 'titleby' && x.edAsk.kind !== 'physical' && edKey(x.edAsk.edition) === edKey(row.edAsk.edition) && !entrySkipped(S.artists.get(x.artistKey) || {})) : row ? [row] : []);
   const edFirstOpen = (row) => edSame(row).find((x) => uncrPending(x) && !x.edAnswer) || null;
   function editionAnswer(row, ans, alone = false) {
     if (!row || !row.edAsk) return;
@@ -40567,20 +40698,22 @@
     const a = S.artists.get(row.artistKey) || {};
     const what = { name: a.mbName || a.name || row.edAsk.name, edition: row.edAsk.edition };
     const tb = row.edAsk.kind === 'titleby'; // [Z-TITLEBY] (3.253.0, S656)
+    const pa = row.edAsk.kind === 'physical'; // [F-ORIGINALART] (3.320.0, S883)
     if (ans === 'yes') {
       if (uncrPending(row)) uncrTake([row], true);
       if (tb) {
         row.edAnswer = 'yes';
         titleByWorkSet(row, true);
-      } else editionCreditOff(row);
+      } else if (pa) row.edAnswer = 'yes';
+      else editionCreditOff(row);
       refreshRowDetails(row);
       S.edAns.set(row.edAsk.key, 'yes');
-      log('info', tb ? 'titleByYes' : 'editionYes', { ...what, titles: row.edAsk.edition });
+      log('info', tb ? 'titleByYes' : pa ? 'physArtYes' : 'editionYes', { ...what, titles: row.edAsk.edition });
     } else if (ans === 'no') {
       row.edAnswer = 'no';
       if (tb) titleByWorkSet(row, false);
       S.edAns.set(row.edAsk.key, 'no');
-      log('info', tb ? 'titleByNo' : 'editionNo', { ...what, titles: row.edAsk.edition });
+      log('info', tb ? 'titleByNo' : pa ? 'physArtNo' : 'editionNo', { ...what, titles: row.edAsk.edition });
     } else {
       if (tb) titleByWorkSet(row, true);
       if (row.edAnswer === 'yes' && row.edCredit0) Object.assign(row, { roleCredit: row.edCredit0.text, roleCreditTouched: row.edCredit0.touched });
@@ -40809,6 +40942,8 @@
       }
       if (r.headingOf) row.heading = r.headingOf; // ([Z-DRONEPLACE] 3.272.0, S712) named in the edit note
       if (r.pcGuess) row.pcGuess = r.pcGuess; // [F-CPAND] (3.294.0, S760) asked at the entry while all its rows are such (holderGuessOf)
+      // [F-YEARPUBSOC] (3.320.0, S885) "2026 Soundquest Music BMI": on Skip until ©, ℗ or the publisher is chosen at the entry (yhOf)
+      if (r.yhAsk && ruleOn('S885')) Object.assign(row, { yhAsk: r.yhAsk, yhLevel: row.level === 'skip' ? 'release' : row.level, level: 'skip' });
       // ([Z-RELDIST] 3.271.0, S707) a company of an edition's text (its distributor, its ℗ / ©): held with "Take", not dropped
       const hold = ruleOn('S707') && !!r.fromPkg && !!r.pkgBound;
       if (companyLeftOutForMedium(row, r, rel, r.line || `${g.name} – ${r.role}`, hold ? row : null)) {
@@ -48622,6 +48757,7 @@
         ${nameGuessOf(a) ? boxFold(a, 'ng', taskBoxHtml('ng', false, nameGuessHtml(a), boxFolded(a, 'ng')), true) : ''}
         ${bcNameOf(a) ? taskBoxHtml('bcn', false, bcNameHtml(a)) : ''}
         ${holderGuessOf(a) ? boxFold(a, 'pc', taskBoxHtml('pc', false, holderGuessHtml(a), boxFolded(a, 'pc')), true) : ''}
+        ${yhOf(a) ? taskBoxHtml('yh', false, yhHtml(a)) : ''}
         ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? `${taskOpenHtml(a, 'uncr')}${uncrHtml(a)}${taskCloseHtml(a, 'uncr')}` : ''}
         ${S.rows.some((r) => r.artistKey === a.key && r.edAsk) ? editionHtml(a) : ''}
         ${ruleOn('S200') ? (boxOpen.rmx(a) ? taskBoxHtml('rmx', false, rmxHtml(a)) : rmxHtml(a)) : ''}
@@ -60110,6 +60246,40 @@
       <button type="button" class="dci-small" data-act="bcn-skip" data-key="${esc(a.key)}" title="${esc(tr('bcn.skipTitle'))}">${esc(tr('bcn.skip'))}</button></div>`;
   }
   /** (S861) The answer: the rows back on their level (as an artist or, its kind switched, as a place), or left on Skip. */
+  /**
+   * [F-YEARPUBSOC] (3.320.0, S885) "2026 Soundquest Music BMI" – a year, a name and a rights society without a sign: asked at the entry, "©",
+   * "℗" or "Publisher"; the answer makes the relationship (the year its date). Without an answer: on Skip.
+   */
+  function yhOf(a) {
+    if (!a || !ruleOn('S885') || a.yhAnswered || !a.company) return null;
+    const r = S.rows.find((x) => x.artistKey === a.key && x.yhAsk);
+    return r ? r.yhAsk : null;
+  }
+  function yhHtml(a) {
+    const y = yhOf(a);
+    if (!y) return '';
+    const nm = a.mbName || a.name;
+    return `<div class="dci-note dci-fnlineup" data-el="yearholder"><span class="dci-task-q">${sqQ(esc(tr('yh.q', { name: nm, year: y.year })), tr('yh.why', { line: y.line, name: nm, year: y.year }))}</span>
+      <button type="button" class="dci-small" data-act="yh-c" data-key="${esc(a.key)}" title="${esc(tr('yh.cTitle', { name: nm, year: y.year }))}">©</button>
+      <button type="button" class="dci-small" data-act="yh-p" data-key="${esc(a.key)}" title="${esc(tr('yh.pTitle', { name: nm, year: y.year }))}">℗</button>
+      <button type="button" class="dci-small" data-act="yh-pub" data-key="${esc(a.key)}" title="${esc(tr('yh.pubTitle', { name: nm, year: y.year }))}">${esc(tr('yh.pub'))}</button></div>`;
+  }
+  function yhAnswer(a, how) {
+    const rows = S.rows.filter((r) => r.artistKey === a.key && r.yhAsk);
+    if (!rows.length) return;
+    const role = how === 'c' ? 'Copyright (c)' : how === 'p' ? 'Phonographic Copyright (p)' : 'Published By';
+    a.yhAnswered = how;
+    rows.forEach((r) => {
+      const nr = makeRow(a.key, { raw: role, company: a });
+      Object.assign(nr, { date: r.date, srcRefs: r.srcRefs || [], yhAsk: r.yhAsk, yhTook: how });
+      if (nr.level === 'skip') nr.level = r.yhLevel || 'release';
+      resolveRowType(nr);
+      S.rows.splice(S.rows.indexOf(r), 1, nr);
+    });
+    log('info', 'yearHolder', { name: a.mbName || a.name, year: rows[0].yhAsk.year, role: how === 'c' ? '©' : how === 'p' ? '℗' : tr('yh.pub') });
+    renderGroups();
+    refresh();
+  }
   function bcNameAnswer(a, how) {
     const rows = S.rows.filter((r) => r.artistKey === a.key && r.bcName);
     if (!rows.length) return;
@@ -60274,6 +60444,19 @@
       aria-label="${esc(tr('edition.tipAria'))}">🖼</button>`;
     return rows.map((r) => {
       const ed = r.edAsk.edition;
+      // [F-ORIGINALART] (3.320.0, S883) the artwork of the covers of a physical edition, on a digital release
+      if (r.edAsk.kind === 'physical') {
+        const nm = (S.artists.get(r.artistKey) || {}).mbName || r.edAsk.name;
+        const noTxt = ed ? tr('physArt.no', { medium: ed }) : tr('physArt.noAny');
+        if (r.edAnswer) {
+          return `<div class="dci-note dci-uncr dci-edition dci-edition-done" data-el="edition" data-row="${r.id}"><span>${esc(r.edAnswer === 'yes' ? tr('physArt.tookYes', { name: nm }) : tr('physArt.tookNo', { name: nm, no: noTxt }))}</span>
+            <button type="button" class="dci-textbtn" data-act="edition-again" data-row="${r.id}">${esc(tr('edition.again'))}</button></div>`;
+        }
+        return taskBoxHtml('edition', false, `<div class="dci-note dci-uncr dci-edition" data-el="edition" data-row="${r.id}" data-kind="physical"><span class="dci-task-q" title="${esc(r.edAsk.line)}">${sqQ(esc(tr('physArt.q', { name: nm })), tr('physArt.why', { name: nm, line: r.edAsk.line }))}</span>
+          <button type="button" class="dci-small" data-act="edition-yes" data-row="${r.id}">${esc(tr('physArt.yes'))}</button>
+          <button type="button" class="dci-small" data-act="edition-no" data-row="${r.id}">${esc(noTxt)}</button>
+          <span class="dci-sub">${esc(tr('edition.unanswered'))}</span></div>`);
+      }
       // [Z-TITLEBY] (3.253.0, S656) the composer a title names
       if (r.edAsk.kind === 'titleby') {
         const nm = (S.artists.get(r.artistKey) || {}).mbName || r.edAsk.name;
@@ -70514,6 +70697,14 @@
       }
       // [F-NAMEINSTAND] (3.294.0, S758) "A person" / "An instrument of …" at a name after a comma
       // [F-RECHEADDATE] (3.317.0, S861) a name a broadcaster has too: an artist, a place, or neither
+      case 'yh-c':
+      case 'yh-p':
+      case 'yh-pub': {
+        const a = S.artists.get(btn.dataset.key);
+        if (!a || !yhOf(a)) break;
+        yhAnswer(a, act.slice(3));
+        break;
+      }
       case 'bcn-artist':
       case 'bcn-place':
       case 'bcn-skip': {

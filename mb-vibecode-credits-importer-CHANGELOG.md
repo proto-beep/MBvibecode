@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-11 | 3.318.0 – 3.319.0 | – |
+| 2026-12-11 | 3.318.0 – 3.320.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
 | 2026-12-08 | 3.309.0 – 3.312.0 | – |
@@ -191,6 +191,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-11
+
+### Import 3.320.0
+
+After Steve Roach "Sounds From Where" (Timeroom Direct, Bandcamp): a digital release whose CD edition has handmade covers, 300 copies.
+
+- **A year after a place** (F-PLACEYEARTAIL; S881): "Recorded at the Timehouse 2026," – recorded at Timehouse, 2026 the date of the recording (until now the line was not recognized); "Recorded at Studio 2 2019" – Studio 2. Only a year of four digits at the end: "35 Street Studio", "Studio 54" stay names.
+- **The artwork of the covers – one entry** (F-ORIGINALART, F-ARTPIECE, F-EDITIONCOVER; S882): "Original art on each cover (300) by Steve", "Every cover is a … handmade printed art piece created by Steve between 2021 and 2026.", the CD's "Handmade printed cover by Steve, numbered. signed LTD 300 copies. Every cover is an original creation." – one artwork entry Steve Roach (credited "Steve"), 2021 – 2026 the date of the artwork; "on each cover (300)", "numbered", "signed LTD 300 copies" left out as the edition, the last sentence as prose. Neighbours: "The artwork was created by Jane Roe in 2020." (artwork), "Handmade CD sleeve by Sam Giles" (design "sleeve", S513).
+- **Did they make the digital artwork too?** (S883): on a digital release that artwork asks at its entry – "Yes, the digital one too" · "No, only the CD covers"; without an answer it is left out; on a release with a CD it is taken.
+- **"No other physical release once they are gone"** (F-PROMOLAST; S884): left out ("no reprint"), also "will not be repressed", "one-time pressing", "no second edition", "keine Nachpressung", "edición única", "pas de réédition", "nessuna ristampa" …; "Reissue of the 1975 album", "second pressing" are none of them.
+- **"2026 Soundquest Music BMI"** (F-YEARPUBSOC; S885): ©, ℗ or the publisher? – asked at the entry, the year the date of the relationship chosen, BMI the release's rights society; a society after a ℗ / © holder is never part of its name ("℗ 2026 Soundquest Music BMI": ℗ Soundquest Music). "Soundquest Music (BMI)" stays the publisher.
+- **A part of a physical edition on a digital release** (F-PHYSICALPART; S886, T074): "Insert card design by Nathan Youngblood" – left out "for a physical edition (insert card)"; also tray card, inlay, obi, disc label, jewel case, digipak, sleeve, booklet (not where the page names a digital booklet). On a CD: design credited "insert card design" (S037 with the whole part).
+- Tests: `steveroach3320`, `physparts3320` (t_sources_bandcamp), `credits3320` (t_text_lists, Node) – each fails on 3.319.0.
 
 ### Import 3.319.0
 

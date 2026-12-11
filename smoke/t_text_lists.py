@@ -4094,4 +4094,79 @@ def case_quoteline3318():
     return all(results)
 
 
+def case_credits3320():
+    """Credits Importer 3.320.0 (collected items F-PLACEYEARTAIL, F-ORIGINALART, F-ARTPIECE, F-EDITIONCOVER, F-PROMOLAST, F-YEARPUBSOC; rules S881 – S885;
+    decided 2026-12-11) – in Node, the texts of Steve Roach "Sounds From Where" and their neighbours:
+    A) The credits: "Recorded at the Timehouse 2026," – Timehouse; "Original art on each cover (300) by Steve" – artwork, "on each cover (300)" the
+       edition; "2026 Soundquest Music BMI" – Soundquest Music (asked: ©, ℗ or the publisher; 2026) and BMI; nothing not recognized.
+    B) "… art piece created by Steve between 2021 and 2026." – artwork; "… no other physical release … once they are gone." and its neighbours in
+       English, German, Spanish, French, Italian – left out ("no reprint"); "Reissue of the 1975 album.", "Second pressing." are none of them.
+    C) The text of the CD: "Handmade printed cover by Steve, numbered. signed LTD 300 copies. Every cover is an original creation." – artwork;
+       "numbered.", "signed LTD 300 copies." the edition; the last sentence prose.
+    D) Neighbours: "Recorded at Timehouse, 2026", "Recorded at 35 Street Studio", "Recorded at Studio 2 2019" (Studio 2); "Handmade CD sleeve by Sam
+       Giles" (design, "sleeve"); "The artwork was created by Jane Roe in 2020."; "Original artwork - Albert Irvin, COMET, 1988" and "Original Oil on
+       Canvas Cover Artwork by Ann Lee" as before; "℗ 2026 Soundquest Music BMI" – ℗ Soundquest Music, BMI; "Soundquest Music (BMI)" – the publisher
+       as before; "2019 Bar Songs-ASCAP" – asked as A; "℗ & © 2026 Soundquest Music BMI" – ℗ and © Soundquest Music (S777), BMI; "Soundquest
+       Music-BMI" – the publisher as before.
+    E) The rules off: as 3.319.0 – the lines not recognized."""
+    js = r"""
+const off = JSON.parse(process.argv[3]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated; };
+const isCompanyRole = (role) => /copyright|phonographic|published|rights society|recorded at|recorded in/i.test(role) && !!m.mapCompanyRole(role).rule;
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((text) => {
+  const r = m.SOURCES.text.parse(text, { isRole, isCompanyRole, resolveTracks: () => null, trackCount: 1, artistNames: [], titleNames: ['Sounds From Where'], trackTitles: ['Sounds From Where'] });
+  return { credits: r.credits.map((x) => [x.who.name, x.role, ...(x.roleCredit ? [x.roleCredit] : []), ...(x.physArt ? ['physArt'] : [])]),
+    companies: r.companies.map((x) => [x.who.name, x.role, ...(x.yhAsk ? [x.yhAsk.year] : [])]), unrec: r.unrecognized, ignored: r.ignored.map((i) => [i.why, i.text]) };
+})));"""
+
+    def run(texts, off=()):
+        out = subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts), json.dumps(list(off))], capture_output=True, text=True)
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    CREDITS = 'Recorded at the Timehouse 2026, \nOriginal art on each cover (300) by Steve\nMastered by Steve\nInsert card design by Nathan Youngblood\n2026 Soundquest Music BMI'
+    ABOUT = 'Every cover is a one-of-a-kind handmade printed art piece created by Steve between 2021 and 2026.\nThere will be no other physical release on any medium once they are gone.'
+    NOREP = ['This edition will not be repressed.', 'One-time pressing.', 'No second edition.', "Once they're gone, they're gone.", 'Keine Nachpressung.', 'Edición única.',
+             'Pas de réédition.', 'Nessuna ristampa.']
+    NOT = ['Reissue of the 1975 album.', 'Second pressing.']
+    CD = 'Handmade printed cover by Steve, numbered. signed LTD 300 copies. Every cover is an original creation.'
+    MORE = ['Recorded at Timehouse, 2026', 'Recorded at 35 Street Studio', 'Recorded at Studio 2 2019', 'Handmade CD sleeve by Sam Giles', 'The artwork was created by Jane Roe in 2020.',
+            'Original artwork - Albert Irvin, COMET, 1988', 'Original Oil on Canvas Cover Artwork by Ann Lee', '℗ 2026 Soundquest Music BMI', 'Soundquest Music (BMI)', '2019 Bar Songs-ASCAP',
+            '℗ & © 2026 Soundquest Music BMI', 'Soundquest Music-BMI']
+    got = run([CREDITS, ABOUT, '\n'.join(NOREP), '\n'.join(NOT), CD] + MORE)
+    results = []
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    a, b, n1, n2, c = got[:5]
+    print('A)', a)
+    results.append(['Steve', 'Artwork By', 'physArt'] in a['credits'] and ['Timehouse', 'Recorded At'] in a['companies'] and ['Soundquest Music', 'Published By', '2026'] in a['companies']
+                   and ['BMI', 'Rights Society'] in a['companies'] and not a['unrec'] and ['edition', 'on each cover (300)'] in a['ignored'])
+    print('B)', b, '|', n1['ignored'], '|', n2)
+    results.append(['Steve', 'Artwork By', 'physArt'] in b['credits'] and not b['unrec'] and [i[0] for i in b['ignored']] == ['noReprint']
+                   and [i[0] for i in n1['ignored']] == ['noReprint'] * len(NOREP) and not n1['unrec'] and not any(i[0] == 'noReprint' for i in n2['ignored']))
+    print('C)', c)
+    results.append(c['credits'] == [['Steve', 'Artwork By', 'physArt']] and ['edition', 'numbered.'] in c['ignored'] and ['edition', 'signed LTD 300 copies.'] in c['ignored']
+                   and ['prose', 'Every cover is an original creation.'] in c['ignored'] and not c['unrec'])
+    d = got[5:]
+    print('D)', [(g['credits'], g['companies'], g['unrec']) for g in d])
+    want = [([], [['Timehouse', 'Recorded At']]), ([], [['35 Street Studio', 'Recorded At']]), ([], [['Studio 2', 'Recorded At']]), ([['Sam Giles', 'Design By', 'sleeve']], []),
+            ([['Jane Roe', 'Artwork By']], []), ([['Albert Irvin', 'Original artwork By']], []), ([['Ann Lee', 'Illustration']], []),
+            ([], [['Soundquest Music', 'Phonographic Copyright (p)'], ['BMI', 'Rights Society']]), ([], [['BMI', 'Rights Society'], ['Soundquest Music', 'Published By']]),
+            ([], [['Bar Songs', 'Published By', '2019'], ['ASCAP', 'Rights Society']]),
+            ([], [['Soundquest Music', 'Phonographic Copyright (p)'], ['Soundquest Music', 'Copyright (c)'], ['BMI', 'Rights Society']]),
+            ([], [['Soundquest Music', 'Published By'], ['BMI', 'Rights Society']])]
+    results.append([(g['credits'], sorted(g['companies'])) for g in d] == [(x, sorted(y)) for x, y in want] and not any(g['unrec'] for g in d))
+    e = run([CREDITS, ABOUT, CD, 'Recorded at Studio 2 2019', '℗ 2026 Soundquest Music BMI'], off=['S881', 'S882', 'S884', 'S885'])
+    print('E)', [g['unrec'] for g in e], e[4]['companies'])
+    results.append({'Recorded at the Timehouse 2026,', 'Original art on each cover (300) by Steve', '2026 Soundquest Music BMI'} <= set(e[0]['unrec'])
+                   and CD in e[2]['unrec'] and 'Recorded at Studio 2 2019' in e[3]['unrec'] and ['Soundquest Music BMI', 'Phonographic Copyright (p)'] in e[4]['companies'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
