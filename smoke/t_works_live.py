@@ -52,7 +52,9 @@ def case_livecom():
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
+        H.RULES_OFF = ['S867']  # [3.318.0] (S867) the comments without the date of the date matrix, as before (the date from it: bgdates3318)
         pg, errs = H.open_mb_edit(ctx, companion=False)
+        H.RULES_OFF = []
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
@@ -382,7 +384,9 @@ def case_liveoffer():
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
+        H.RULES_OFF = ['S867']  # [3.318.0] (S867) the comments without the date of the date matrix, as before (the date from it: bgdates3318)
         pg, errs = H.open_mb_edit(ctx, companion=False)
+        H.RULES_OFF = []
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
@@ -497,7 +501,9 @@ def case_livegroup():
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
+        H.RULES_OFF = ['S867']  # [3.318.0] (S867) the comments without the date of the date matrix, as before (the date from it: bgdates3318)
         pg, errs = H.open_mb_edit(ctx, companion=False)
+        H.RULES_OFF = []
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
@@ -598,7 +604,8 @@ def case_livedate():
        "Recording session" (S843; this case sets the rules switched off itself, so the harness's preset for the older matrix does not apply).
     B) Z-LVD: as the seed script takes it, the comment has only dates on relationships – "live: Abbey Road Studios, New York, NY, USA"
        before the date matrix is applied; a hint names the concert date (2018-02-22) that is on no relationship yet (none before).
-    C) Rule S089 off: "live: Abbey Road Studios, New York, NY, USA" and no hint, as before."""
+    C) Rule S089 off: "live: Abbey Road Studios, New York, NY, USA" and no hint, as before.
+    ([3.318.0] S867 off in A – C: the comment without the date of the date matrix, as before; with it: bgdates3318)"""
     PLACE = H.COMPANIES[1002][1]
     NYC, NYS, US = H.uid('abababab', 1), H.uid('abababab', 2), H.uid('abababab', 3)
     H.PLACE_AREAS[PLACE] = NYC
@@ -628,7 +635,7 @@ def case_livedate():
             ctx = H.new_context(b)
             pg, errs = H.open_mb_edit(ctx, companion=False)
             pg.on('dialog', lambda d: d.accept())
-            pg.evaluate(f"localStorage.setItem('dci-rules-off', JSON.stringify({['S089'] if off else []}))")
+            pg.evaluate(f"localStorage.setItem('dci-rules-off', JSON.stringify({['S089', 'S867'] if off else ['S867']}))")
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.settle(pg, 2500)

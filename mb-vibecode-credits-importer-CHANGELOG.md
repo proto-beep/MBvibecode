@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-11 | 3.318.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
 | 2026-12-08 | 3.309.0 – 3.312.0 | – |
@@ -188,6 +189,24 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-11
+
+### Import 3.318.0
+
+After Barry Guy "Plays" (Maya Recordings, Bandcamp), Muriel Grossmann on Bandcamp with the quick switch "Instruments → release level" and "Winter Boogie" (Alexander von Schlippenbach / Paal Nilssen-Love, PNL Records, Bandcamp).
+
+- **A role added by hand follows the date matrix** (F-HANDROWDATE; S865): "＋ Another role" double bass on all tracks of Barry Guy "Plays" – track 4 2000-08-01, track 6 2003, tracks 1–3, 5 none (their cell: "None – release level only"); until now the date most rows had (2000-08-01, after "Apply") on all six.
+- **"Who plays on which tracks?" stays as answered** (F-LINEUPINSTSAUTO, decided 2026-12-11; S866): with the quick switch "Instruments → release level" the instruments the answer gives tracks (tenor saxophone 1–7, double bass 1, 5, harmonium 1, 2, 5 …) stay on their tracks; by itself the switch moves only the instruments without tracks. Until now all of them went on the release level and "instruments" on all tracks.
+- **The date of a live comment from the date matrix** (F-LIVECOMDATE; S867): "live, 2003" for Anaklasis, "live, 2026‐01‐08" for Winter Boogie – the date the matrix gives the recording of that track; a period only where the recordings get it (the answer of the date question: "None – release level only" – "live" alone).
+- **"Memo I" is live** (F-LIVEEXCEPT, a correction of 3.316.0; S868): "Live recordings from the seventies apart from “Memo I” recorded on August 1, 2000, …" takes Memo I out of the date, not of "live".
+- **Composers from titles: a quick switch of their own** (F-TITLECOMPOSER, decided 2026-12-11; S869, off): "Essay (1975 · Luca Lombardi)", "Memo I (Bernard Rands, 1971)" – the composer of that track's work, the year its date of composition (the column Composition, a suggestion); the names alone of a track list ("2 Bonu (Oliver Lake)", S088 – until now a tick of "Read from titles", on) only with it too. Off (the default): a hint above the lines left out – the titles may name composers – and "Read them"; such a line of a text's track list ("Track 01. Smatta (Kenny Wheeler) 6:01") is left out as one, not a line not recognized.
+- **A name in brackets is no city** (F-TITLECITYNAME; S870): "Essay (Luca Lombardi)" on a live release – a city "recorded in" only where MusicBrainz has an area of that name (until now each name "recorded in" its track).
+- **A title of the track list written otherwise** (F-TITLEFUZZY; S871): "6. Trinkle Tinkle" in the credits, "Trincle Tincle" in MusicBrainz – the same track: left out as a title with MusicBrainz's spelling (a hint), the spelling a second title for exceptions and quotations.
+- **"… by A and B except “T” by C"** (F-EXCEPTBY; S872): "All Music by Alexander von Schlippenbach (GEMA) and Paal Nilssen-Love (TONO) except “Trinkle Tinkle” by Thelonious Monk." – both on tracks 1–5, Monk on 6, the rights societies no entry (until now Schlippenbach alone on all, Nilssen-Love lost). Also "apart from", "save for", "other than", "außer", "excepto", "sauf", "tranne", "except track 6", "except “T” (X)", "…, except “T” composed by X".
+- **Quotations in a sentence** (F-QUOTESLINE; S873): "Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk." – "quotes music from" Monk's works at tracks 1 and 3, offered (✓) as the quotations of 3.217.0; also "“Song” quotes “X” (Y)".
+- **"lay out"** (F-LAYOUTSPACE; S874): "Cover and lay out by Lasse Marhaug", "lay-out" – cover and layout.
+- Tests: `lineupauto3318`, `bgdates3318`, `titlecomp3318`, `winterboogie3318` (t_sources_bandcamp), `credits3318` (Node), `quoteline3318` (t_text_lists), `romaoff3318` (t_text_places) – each fails on 3.317.0. Older cases that read composers from titles switch S869 on; the older cases of live comments keep them without the date of the matrix (S867 off).
 
 ## 2026-12-10
 

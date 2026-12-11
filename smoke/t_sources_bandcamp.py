@@ -1573,7 +1573,7 @@ def case_titlecomposers():
             b = p.chromium.launch(args=H.LAUNCH_ARGS)
             ctx = H.new_context(b)
             pg, errs = H.open_mb_edit(ctx, companion=False, gm_xhr=True)
-            pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['D023', 'S046', 'D026', 'S114', 'S155', 'S160']))")  # ([3.278.0] F-TESTSWITCH: S242 on as by default; until then off: the suggestions)
+            pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['D023', 'S046', 'D026', 'S114', 'S155', 'S160', '+S869']))")  # ([3.278.0] F-TESTSWITCH: S242 on as by default; until then off: the suggestions; [3.318.0] S869 on)
             pg.on('dialog', lambda d: d.accept())
             if off:
                 pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['S088']))")
@@ -1663,7 +1663,7 @@ def case_tcpsingle():
             ctx = H.new_context(b)
             pg, errs = H.open_mb_edit(ctx, companion=False, gm_xhr=True)
             pg.on('dialog', lambda d: d.accept())
-            pg.evaluate(f"localStorage.setItem('dci-rules-off', JSON.stringify({['S092'] if off else []}))")
+            pg.evaluate(f"localStorage.setItem('dci-rules-off', JSON.stringify({['S092', '+S869'] if off else ['+S869']}))")  # ([3.318.0] S869, a quick switch, on here)
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
@@ -4548,6 +4548,8 @@ def case_avh3308():
     H.EVENT_INFO[EO] = {'name': 'Anna von Hausswolff at Astra', 'begin': '2019-03-02', 'end': '2019-03-02', 'places': [(PB, 'Astra Kulturhaus')]}
     H.PLACE_AREAS[PB], H.PLACE_AREAS[PL] = AB, AL
     H.AREA_INFO[AB], H.AREA_INFO[AL] = {'name': 'Berlin', 'type': 'City'}, {'name': 'London', 'type': 'City'}
+    # ([3.318.0] S870: a name in brackets is a city only where MusicBrainz has an area of that name – the five have one)
+    H.MB_SEARCH['area'] = [{'id': AB, 'name': 'Berlin'}, {'id': AL, 'name': 'London'}] + [{'id': H.uid('abababab', 53 + k), 'name': n} for k, n in enumerate(['Stockholm', 'Paris', 'Vienna'])]
     H.COMPANIES[3951], H.COMPANIES[3952] = ('event', EB, 'Anna von Hausswolff at Astra'), ('event', EL, 'Anna von Hausswolff at Shepherd’s Bush Empire')
     H.COMPANIES[3953], H.COMPANIES[3954] = ('place', PB, 'Astra Kulturhaus'), ('place', PL, 'Shepherd’s Bush Empire')
     H.lt(9001, H.uid('9e9e9e9e', 1), 'recorded at', 'event', 'recording', ())
@@ -5084,7 +5086,7 @@ def case_barryguy3316():
        Jim Four photography credited "inside gatefold"; Albert Irvin, Jonas Schoder; no person "Live Recording", "Barcelona"; Hubert Stuppner composer
        of track 2 held on Skip (a suggestion of the sentence).
     B) The dates on their tracks: 2000-08-01 track 4, 2003 track 6, 1970 – 1979 tracks 1, 2, 3, 5 (Recording session).
-    C) Live: tracks 1, 2, 3, 5 and 6 – not track 4.
+    C) Live: tracks 1, 2, 3, 5 and 6 – not track 4 ([3.318.0] S868: track 4 too – "apart from" takes it out of the date, not out of "live").
     D) Barcelona: of two towns of that name (Venezuela first in MusicBrainz's answer) the one in Spain first – the country of Ferran Conangla."""
     import json as _json
     d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'barryguy3316.json'), encoding='utf-8'))
@@ -5131,7 +5133,7 @@ def case_barryguy3316():
         results.append(('performance', 2000, 8, 1, [4]) in cells and ('performance', 2003, None, None, [6]) in cells and ('performance', 1970, None, None, [1, 2, 3, 5]) in cells)
         print('   finds', x['finds'])
         print('C)', x['live'])
-        results.append(x['live']['tracks'] == [1, 2, 3, 5, 6] and not x['live']['release'])
+        results.append(x['live']['tracks'] == [1, 2, 3, 4, 5, 6] and not x['live']['release'])  # ([3.318.0] S868)
         print('D)', x['bcn'])
         results.append(x['bcn'][0] and x['bcn'][2] and x['bcn'][2][0][0] == bes and 'Ferran Conangla' in x['bcn'][2][0][1] and not a['errs'])
     finally:
@@ -5171,6 +5173,294 @@ def case_pagedates3317():
         results.append(not a.get('errs') and not b.get('errs'))
     finally:
         H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES = keep
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_lineupauto3318():
+    """Credits Importer 3.318.0 (collected item F-LINEUPINSTSAUTO, decided 2026-12-11; rule S866; S339, S609, S217, S840): Bandcamp as in grossmann3313
+    (Muriel Grossmann "First Meditations on John Coltrane": the album's lineup, the drone's instruments on the tracks whose page names them), with the quick
+    switch "Instruments → release level" (S339) on and "Join with Muriel Grossmann".
+    A) The answer of the question "Who plays on which tracks?" ("Keep as proposed", the default) stays: tenor saxophone 1–7, double bass 1, 5, harmonium
+       1, 2, 5, bells 1, 5, percussion 1, tanpura 1, 2, 5, shaker 2 – each on the recordings of its tracks, nothing on the release level, no
+       "⑃ on the release level" by itself (until 3.317.0 all of them on the release level and "instruments" on all seven tracks).
+    B) The rule off: the quick switch puts her instruments on the release level by itself (as until 3.317.0)."""
+    import copy
+    rec0, titles0, media0, attrs0, main0, ws0 = list(H.REC), list(H.TITLES), H.MEDIA, copy.deepcopy(H.ATTRS), H.MAIN, H.ws_release
+    pages0 = dict(H.BC_PAGES)
+    ALBUM = 'https://grossmann.bandcamp.com/album/first-meditations'
+    BAND = 'https://grossmann.bandcamp.com'
+    titles = ['Love', 'Compassion', 'Joy', 'Consequences', 'Serenity', 'Consequences alt take(3)', 'Consequences alt take(6)']
+    slugs = ['love', 'compassion-2', 'joy', 'consequences', 'serenity', 'consequences-alt-take-3', 'consequences-alt-take-6']
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, 8)]
+    H.TITLES[:] = titles
+    H.MEDIA = [7]
+    for i, n, par, al in ((9801, 'tenor saxophone', 9106, []), (9802, 'harmonium', 14, []), (9803, 'percussion', 14, []), (9804, 'shaker', 14, []), (9805, 'tanpura', 14, ['tambura']), (9806, 'bells', 14, [])):
+        H.attr(i, n, 14, par, aliases=al)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    quartet = """Muriel Grossmann - Tenor Saxophone
+Radomir Milojkovic - Guitar
+Abel Boquera - Hammond B3 Organ
+Uros Stamenkovic - Drums"""
+    full = """Personnel
+""" + quartet + """
+
+Drone Orchestra. Muriel - Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura
+
+Production
+Produced by Muriel Grossmann and Radomir Milojkovic
+Recorded on Nov 16, 2025, at Sonic Vista Studios by Henry Sarmiento
+Mixed and Mastered by Frank Jacobsen – SFJ Productions
+Lacquer Cut by Jukka Sarapää at Timmion Cutting (vinyl)
+Cover Painting by Blake Duris
+Typeface Design by Daria Kadushkina
+Liner Notes by Leon T. Smith III
+Layout by Ilja Tulit
+
+Vinyl Edition
+Catalog Number: DR 42126 LP
+CD Edition
+Catalog Number: DR 21 CD
+℗ & © 2026 DreamlandRecords"""
+    tp = {1: full,
+          2: quartet + '\n\nDrone Orchestra. Muriel - Harmonium, Shaker, Tambura',
+          3: quartet, 4: quartet,
+          5: quartet + '\n\nDrone Orchestra. Muriel - Bowed Bass, Harmonium, Tibetian Bells, Tambura',
+          6: quartet, 7: quartet}
+    H.BC_PAGES[ALBUM] = H.bc_page({'artist': 'Muriel Grossmann', 'current': {'title': 'First Meditations on John Coltrane', 'credits': full, 'about': 'This album is a tribute to the person and spirit of John Coltrane.'},
+                                   'trackinfo': [{'track_num': i + 1, 'title': tt, 'title_link': f'/track/{slugs[i]}', 'duration': 300.0} for i, tt in enumerate(titles)]})
+    for i, tt in enumerate(titles):
+        H.BC_PAGES[f'{BAND}/track/{slugs[i]}'] = H.bc_page({'current': {'title': tt, 'credits': tp[i + 1], 'about': 'all tunes composed by John Coltrane. Published by Jowcol Music (BMI)'}})
+    orig_ws = ws0
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+
+    def ws():
+        d = orig_ws()
+        d['relations'] = [x for x in d['relations'] if x.get('type') != 'discogs'] + [{'target-type': 'url', 'type': 'purchase for download', 'url': {'resource': ALBUM}}]
+        for m in d['media']:
+            m['format'] = 'Digital Media'
+        return d
+    H.ws_release = ws
+    ROWS = """() => window.__S.rows.filter(r => /Muriel|Radomir|Abel|Uros/.test((window.__S.artists.get(r.artistKey) || {}).name || '') && (r.types || []).includes('instrument')).map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.primaryText || '', r.level, [...r.tracks].sort((a, b) => a - b).map(t => t + 1).join(',')])"""
+
+    def run(p, off=(), join=False):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False, gm_xhr=True)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        if join:
+            pg.evaluate("document.querySelector('[data-act=fnl-join]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'rows': pg.evaluate(ROWS), 'insts': pg.evaluate("[...window.__S.artists.values()].filter(a => /Muriel/.test(a.name)).map(a => [a.name, a.insts || ''])"), 'q': pg.evaluate("[...document.querySelectorAll('.dci-dglineup .dci-dgl-list li')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())"),
+               'hint': pg.evaluate("[...document.querySelectorAll('[data-el=label-hint], .dci-hint')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /track pages give/.test(t))"), 'errs': errs}
+        b.close()
+        return out
+    WANT = {'double bass': '1,5', 'harmonium': '1,2,5', 'bells': '1,5', 'percussion': '1', 'tanpura': '1,2,5', 'shaker': '2', 'tenor saxophone': '1,2,3,4,5,6,7'}
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p, off=['+S339'], join=True)
+            for r in a['rows']:
+                print('   ', r)
+            print('A)', a['insts'], a['errs'])
+            mg = {r[1]: r[3] for r in a['rows'] if r[0] == 'Muriel Grossmann' and r[2] == 'recording'}
+            results.append(mg == WANT and not any(r[0] == 'Muriel Grossmann' and r[2] == 'release' for r in a['rows'])
+                           and ['Muriel Grossmann', ''] in a['insts'] and not a['errs'])
+            b = run(p, off=['+S339', 'S866'], join=True)
+            print('B)', b['insts'], [r for r in b['rows'] if r[0] == 'Muriel Grossmann'])
+            results.append(any(x[1] == 'release' for x in b['insts']) and any(r[0] == 'Muriel Grossmann' and r[2] == 'release' for r in b['rows']))
+    finally:
+        H.REC[:], H.TITLES[:], H.MEDIA, H.MAIN, H.ws_release = rec0, titles0, media0, main0, ws0
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+        H.BC_PAGES.clear()
+        H.BC_PAGES.update(pages0)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def bg318(p, act, titles=None, off=(), bc_titles=None):
+    """Barry Guy "Plays" (data/barryguy3316.json, the about text in other words) as in barryguy3316; `bc_titles`: Bandcamp's titles of the tracks."""
+    import json as _json
+    d = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'barryguy3316.json'), encoding='utf-8'))
+    extra = {'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 300.0} for i, t in enumerate(bc_titles)]} if bc_titles else {}
+    return bc3222(p, 'https://mayarecordings.bandcamp.com/album/plays', d['credits'], d['about'], titles=titles or d['titles'], band='Barry Guy', page='Maya Recordings',
+                  media_format='2xLP', act=act, off=list(off), extra=extra)
+
+
+BG_ROWS318 = """(() => { const S = window.__S; const nm = (r) => (S.artists.get(r.artistKey) || {}).name; const pe = (id) => (S.datePool.find(d => d.id === id) || {});
+  const fv = (d) => d && d.begin ? [d.begin.year, d.begin.month, d.begin.day].filter(Boolean).join('-') : '';
+  return S.rows.filter(r => r.level !== 'skip').map(r => [nm(r), r.raw, r.level, [...r.tracks].map(i => i + 1).sort((a, b) => a - b).join(','), r.date && r.date.poolId ? fv(pe(r.date.poolId)) : '']); })()"""
+
+
+def case_bgdates3318():
+    """Credits Importer 3.318.0 (collected items F-HANDROWDATE, F-LIVECOMDATE, F-LIVEEXCEPT; rules S865, S867, S868; decided 2026-12-11): Barry Guy "Plays"
+    (Bandcamp, as barryguy3316), the date matrix applied, then "double bass" added by hand for an entry on all six tracks.
+    A) The new row follows the date matrix only: track 4 2000-08-01, track 6 2003, tracks 1, 2, 3, 5 without a date (their cell: "None – release level
+       only"); until 3.317.0 2000-08-01 – the date most rows of the group had – on all six.
+    B) Live: all six tracks ("apart from “Memo I” recorded on …" takes Memo I out of the date, not of "live"; until 3.317.0 not track 4).
+    C) The live comments: the date of the date matrix where the recordings get one – "live, 2000‐08‐01" (track 4), "live, 2003" (track 6), "live" for the
+       others (their period goes to no recording here); until 3.317.0 "live" for all.
+    D) The rules off: as until 3.317.0."""
+    keep = (H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES, H.MAIN)
+    H.MAIN = H.MAIN.replace('  function liveProposals() {', '  window.__lp = () => liveProposals().map((p) => [p.pos, p.auto]);\n  function liveProposals() {', 1)
+
+    def act(pg):
+        H.settle(pg, 2500)
+        pg.click('[data-act=dm-apply]')
+        H.settle(pg, 1500)
+        pg.evaluate("document.querySelector('[data-el=manual]').hidden = false")
+        H.manual_open(pg)
+        pg.fill('[data-f=manual-artist]', f'https://musicbrainz.org/artist/{H.ARTISTS[3001][0]}')
+        pg.fill('[data-f=manual-role]', 'double bass')
+        pg.click('[data-act=add-manual]')
+        H.settle(pg, 1500)
+        return {'rows': pg.evaluate(BG_ROWS318), 'lp': pg.evaluate('window.__lp ? window.__lp() : null'),
+                'live': pg.evaluate('window.__S.liveAuto ? [...window.__S.liveAuto.tracks.keys()].map(i => i + 1).sort((a, b) => a - b) : []')}
+    results = []
+    try:
+        H.LEFTOUT_LOOK = H.DM_COLS = H.DATE_WHOLE = H.JOIN_DATES = None
+        with sync_playwright() as p:
+            a = bg318(p, act)
+            b = bg318(p, act, off=['S865', 'S867', 'S868'])
+        x, y = a['act'], b['act']
+        bm = sorted((r[3], r[4]) for r in x['rows'] if r[0] == 'Bass Man')
+        print('A)', bm)
+        results.append(bm == [('1,2,3,5', ''), ('4', '2000-8-1'), ('6', '2003')] and not a['errs'])
+        print('B)', x['live'])
+        results.append(x['live'] == [1, 2, 3, 4, 5, 6])
+        lp = dict((k, v) for k, v in (x['lp'] or []))
+        print('C)', lp)
+        results.append(lp.get('4') == 'live, 2000‐08‐01' and lp.get('6') == 'live, 2003' and all(lp.get(k) == 'live' for k in ('2', '3', '5')))
+        bm2 = sorted((r[3], r[4]) for r in y['rows'] if r[0] == 'Bass Man')
+        lp2 = dict((k, v) for k, v in (y['lp'] or []))
+        print('D)', bm2, y['live'], lp2)
+        results.append(('1,2,3,4,5,6', '2000-8-1') in bm2 and y['live'] == [1, 2, 3, 5, 6] and all(v == 'live' for v in lp2.values()))
+    finally:
+        H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES, H.MAIN = keep
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_titlecomp3318():
+    """Credits Importer 3.318.0 (collected items F-TITLECOMPOSER, F-TITLECITYNAME; rules S869 – a quick switch, off –, S870, S088; decided 2026-12-11): Barry Guy
+    "Plays" with Bandcamp's titles "Essay (1975 · Luca Lombardi)" … "Anaklasis (2002 · Barry Guy)" (MusicBrainz's without the brackets).
+    A) The quick switch off (the default): no composer from the titles; above the lines left out a hint – the titles may name composers – with a button.
+    B) "Composers from titles" on: each name the composer (writer) of its track's work – Luca Lombardi 1, Hubert Stuppner 2, Iannis Xenakis 3, Bernard Rands 4,
+       John Anthony Celona 5, Barry Guy 6 –, each year a date of Composition with its track in the date matrix (1975 · 1, 1978 · 2, 1976 · 3, 1971 · 4,
+       1977 · 5, 2002 · 6).
+    C) The hint's button: the switch on, the release read again – the composers there.
+    D) Bandcamp's titles with names alone ("Essay (Luca Lombardi)" …) on this live release: no city "recorded in" (MusicBrainz has no area of these names);
+       S870 off: "recorded in" each name (as until 3.317.0)."""
+    keep = (H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES)
+    BR = ['Essay (1975 · Luca Lombardi)', 'Ausdrücke - Rondo für einen Clown (1978 · Hubert Stuppner)', 'Theraps (1976 · Iannis Xenakis)', 'Memo I (1971 · Bernard Rands)',
+          'Voicings (1977 · John Anthony Celona)', 'Anaklasis (2002 · Barry Guy)']
+    PLAIN = [t.split(' (')[0] for t in BR]
+    NAMES = [t.split(' (')[0] + ' (' + t.split('· ')[1] for t in BR]
+    WANT = {'Luca Lombardi': '1', 'Hubert Stuppner': '2', 'Iannis Xenakis': '3', 'Bernard Rands': '4', 'John Anthony Celona': '5', 'Barry Guy': '6'}
+
+    def act(click=False):
+        def go(pg):
+            H.settle(pg, 2500)
+            if click:
+                pg.click('[data-act=tcomp-on]')
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+                H.settle(pg, 2500)
+            return {'rows': pg.evaluate(BG_ROWS318), 'hint': pg.evaluate("(document.querySelector('[data-el=tcomp-hint]') || {}).textContent || ''"),
+                    'comp': pg.evaluate("""(() => { const S = window.__S; return ((S.dm || {}).cells || []).filter(c => c.col === 'composition').map(c => [((S.datePool.find(d => d.id === c.date) || {}).begin || {}).year,
+                      (c.tgs || []).map(id => [...(((S.trackPool || []).find(g => g.id === id) || {}).tracks || [])].map(i => i + 1).join(',')).join(',')]); })()"""),
+                    'cities': pg.evaluate("[...window.__S.artists.values()].filter(a => a.titleCity).map(a => a.name)")}
+        return go
+    comp = lambda rows: {r[0]: r[3] for r in rows if r[2] == 'work' and r[1] == 'Written-By'}  # noqa: E731
+    results = []
+    try:
+        H.LEFTOUT_LOOK = H.DM_COLS = H.DATE_WHOLE = H.JOIN_DATES = None
+        with sync_playwright() as p:
+            a = bg318(p, act(), titles=PLAIN, bc_titles=BR)
+            b = bg318(p, act(), titles=PLAIN, bc_titles=BR, off=['+S869'])
+            c = bg318(p, act(click=True), titles=PLAIN, bc_titles=BR)
+            d = bg318(p, act(), titles=PLAIN, bc_titles=NAMES)
+            e = bg318(p, act(), titles=PLAIN, bc_titles=NAMES, off=['S870'])
+        print('A)', comp(a['act']['rows']), a['act']['hint'][:160])
+        results.append(not comp(a['act']['rows']) and 'composers' in a['act']['hint'] and not a['errs'])
+        print('B)', comp(b['act']['rows']), sorted(b['act']['comp']))
+        results.append(comp(b['act']['rows']) == WANT and sorted(b['act']['comp']) == [[1971, '4'], [1975, '1'], [1976, '3'], [1977, '5'], [1978, '2'], [2002, '6']]
+                       and not b['act']['hint'] and not b['errs'])
+        print('C)', comp(c['act']['rows']))
+        results.append(comp(c['act']['rows']) == WANT and not c['act']['hint'])
+        print('D)', d['act']['cities'], [r for r in d['act']['rows'] if r[1] == 'Recorded In'], '| off:', e['act']['cities'])
+        results.append(not d['act']['cities'] and not [r for r in d['act']['rows'] if r[1] == 'Recorded In'] and len(e['act']['cities']) >= 5)
+    finally:
+        H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES = keep
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+WB_CREDITS318 = '''released December 4, 2026
+published December 4, 2026
+
+1. Winter Boogie part 1
+2. Winter Boogie part 2
+3. What time do we meet?
+4. Swing it wide!
+5. Sweeping Tongues
+6. Trinkle Tinkle
+
+All Music by Alexander von Schlippenbach (GEMA) and Paal Nilssen-Love (TONO) except “Trinkle Tinkle” by Thelonious Monk.
+Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk.
+Recorded live in concert 8th January 2026 at Kunstnernes Hus, all-Ears festival, Oslo Norway
+Recorded by Magnus Nergaard
+Mixed and mastered by Joe Talia
+Produced by Paal Nilssen-Love
+Cover and lay out by Lasse Marhaug
+
+PNL 070'''
+
+
+def case_winterboogie3318():
+    """Credits Importer 3.318.0 (collected items F-TITLEFUZZY, F-EXCEPTBY, F-QUOTESLINE, F-LAYOUTSPACE; rules S871 – S874; decided 2026-12-11): "Winter Boogie"
+    (Alexander von Schlippenbach / Paal Nilssen-Love, PNL Records, Bandcamp) – the track list of its credits writes "6. Trinkle Tinkle", the tracks are "Trincle
+    Tincle" (MusicBrainz and Bandcamp's list).
+    A) "All Music by A (GEMA) and B (TONO) except “Trinkle Tinkle” by Thelonious Monk.": Schlippenbach and Nilssen-Love on tracks 1 – 5, Monk on track 6; no
+       entry GEMA or TONO (until 3.317.0 Schlippenbach alone on all six, Nilssen-Love lost, the societies on Skip).
+    B) "6. Trinkle Tinkle" left out as a title of the track list, with MusicBrainz's spelling "Trincle Tincle" (until 3.317.0 not recognized).
+    C) "Track 1 has quotes from …; both by Thelonious Monk." left out as a quotation (until 3.317.0 not recognized); "Cover and lay out by Lasse Marhaug":
+       cover and layout.
+    D) The rules off: as until 3.317.0."""
+    MB = ['Winter Boogie Part 1', 'Winter Boogie Part 2', 'What Time Do We Meet?', 'Swing It Wide', 'Sweeping Tongues', 'Trincle Tincle']
+    BC = ['Winter Boogie part 1', 'Winter Boogie part 2', 'What time do we meet?', 'Swing it Wide', 'Sweeping Tongues', 'Trincle Tincle']
+
+    def act(pg):
+        H.settle(pg, 2500)
+        return pg.evaluate("[...window.__S.artists.values()].filter(a => /GEMA|TONO/.test(a.name)).map(a => a.name)")
+    results = []
+    with sync_playwright() as p:
+        kw = dict(titles=MB, band='Alexander von Schlippenbach / Paal Nilssen-Love', page='PNL Records', act=act,
+                  extra={'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 300.0} for i, t in enumerate(BC)]})
+        a = bc3222(p, 'https://pnlrecords.bandcamp.com/album/winter-boogie', WB_CREDITS318, '', **kw)
+        b = bc3222(p, 'https://pnlrecords.bandcamp.com/album/winter-boogie', WB_CREDITS318, '', off=['S871', 'S872', 'S873', 'S874'], **kw)
+    rows = [(r[0], r[1], r[3], r[4]) for r in a['rows']]
+    comp = sorted((r[0], r[3]) for r in rows if r[2] == 'work')
+    print('A)', comp, a['act'])
+    results.append(comp == [('Alexander von Schlippenbach', '1,2,3,4,5'), ('Paal Nilssen-Love', '1,2,3,4,5'), ('Thelonious Monk', '6')] and not a['act'] and not a['errs'])
+    ign = {t: w for t, w in a['ign']}
+    print('B)', ign.get('6. Trinkle Tinkle'), a['unrec'])
+    results.append(ign.get('6. Trinkle Tinkle') == 'trackTitleSpelled' and not a['unrec'])
+    lm = sorted(r[1] for r in rows if r[0] == 'Lasse Marhaug')
+    print('C)', ign.get('Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk.'), lm)
+    results.append(ign.get('Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk.') == 'quote' and lm == ['Cover By', 'Layout'])
+    comp2 = sorted((r[0], r[4]) for r in b['rows'] if r[3] == 'work')
+    print('D)', comp2, b['unrec'])
+    results.append(comp2 == [('Alexander von Schlippenbach', '1,2,3,4,5,6')] and '6. Trinkle Tinkle' in b['unrec']
+                   and any(u.startswith('Track 1 has quotes') for u in b['unrec']) and 'Cover and lay out by Lasse Marhaug' in b['unrec'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

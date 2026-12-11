@@ -2251,7 +2251,7 @@ def case_roma3253():
         return out
     results = []
     with sync_playwright() as p:
-        a = roma3253(p, act=act_b)
+        a = roma3253(p, act=act_b, off=['+S869'])  # ([3.318.0] S869, a quick switch, off by default)
         rows = a['rows']
         print('A) Zeilen:', [r for r in rows if r[1] not in ('trumpet', 'flugelhorn', 'trombone', 'drums', 'piano', 'guitar', 'flute', 'double bass', 'soprano saxophone')])
         print('   nicht erkannt:', a['unrec'], '| Daten:', a['pool'], a['cells'], '| Hinweise:', a['hints'])
@@ -2299,6 +2299,40 @@ def case_titlebylang3257():
         b = roma3253(p, titles=titles, off=('S680',))
         print('B) Fragen:', b['yell'], [r for r in b['rows'] if r[1] == 'Composed By'])
         results.append(b['yell'] == [] and not any(r[1] == 'Composed By' and r[0] in ('Paul Rutherford', 'Barry Guy') for r in b['rows']) and not b['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_romaoff3318():
+    """Credits Importer 3.318.0 (collected item F-TITLECOMPOSER, rule S869): the page of "Roma 1980" with the quick switch "Composers from titles"
+    off (its default).
+    A) The four lines of its track list with names in brackets ("Track 01. Smatta (Kenny Wheeler) 6:01") left out as lines of the track list –
+       none not recognized, no writer from them; the hint above the lines left out names the switch, its example one of the lines.
+    B) "Read them" in the hint: the switch on and the sources read again – Kenny Wheeler writes 1 and 3, Evan Parker 2, Barry Guy 4; no hint."""
+    WR = "window.__S.rows.filter(r => r.level === 'work' && r.raw === 'Written-By').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(',')]).sort()"
+    HINT = "(n => n ? n.textContent.replace(/\\s+/g, ' ').trim() : '')(document.querySelector('[data-el=tcomp-hint]'))"
+
+    def act(pg):
+        out = {'hint': pg.evaluate(HINT), 'wr': pg.evaluate(WR)}
+        n0 = pg.evaluate("[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length")
+        pg.locator('[data-el=tcomp-hint] [data-act=tcomp-on]').evaluate('b => b.click()')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length > %d" % n0, 120)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['wr2'] = pg.evaluate(WR)
+        out['hint2'] = pg.evaluate(HINT)
+        out['ign2'] = pg.evaluate("((window.__S.release || {}).ignored || []).filter(x => x.why === 'trackTitleComposer').length")
+        out['unrec2'] = pg.evaluate("(window.__S.release || {}).unrecognized || []")
+        return out
+    results = []
+    with sync_playwright() as p:
+        a = roma3253(p, act=act)
+        x = a['act']
+        tc = [t for w, t in a['ign'] if w == 'trackTitleComposer']
+        print('A) nicht erkannt:', a['unrec'], '| ausgelassen:', tc, '| Autoren:', x['wr'])
+        print('   Hinweis:', x['hint'])
+        results.append(a['unrec'] == [] and len(tc) == 4 and all('(' in t for t in tc) and x['wr'] == []
+                       and 'Composers from titles' in x['hint'] and 'Smatta (Kenny Wheeler)' in x['hint'] and not a['errs'])
+        print('B) Autoren:', x['wr2'], '| Hinweis:', repr(x['hint2']), '| ausgelassen:', x['ign2'], '| nicht erkannt:', x['unrec2'])
+        results.append(x['wr2'] == [['Barry Guy', '4'], ['Evan Parker', '2'], ['Kenny Wheeler', '1,3']] and x['hint2'] == '' and x['ign2'] == 0 and x['unrec2'] == [])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

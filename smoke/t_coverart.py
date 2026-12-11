@@ -920,7 +920,9 @@ def case_tcpmulti3117():
         ctx = H.new_context(b)
         beta_on(ctx)
         ctx.add_init_script('window.__ocrTexts = %s;' % json.dumps(texts))
+        H.RULES_OFF = ['+S869']  # [3.318.0] (S869) composers from the titles: a quick switch, off by default
         pg, errs = H.open_mb_edit(ctx, companion=False)
+        H.RULES_OFF = []
         pg.on('dialog', lambda d: d.accept())
         pg.wait_for_selector('#dci-open', timeout=20000)
         H.open_dashboard(pg)
