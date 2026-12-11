@@ -5465,4 +5465,256 @@ def case_winterboogie3318():
     return all(results)
 
 
+AND3319 = '''Raúl Ponce Ramírez- Batería y sintetizador
+Jonás®- Voz y sintetizador
+Ana Prieto - Guitarra y voz
+Luca Bianchi - Chitarra e voce
+Hans Becker - Bass und Gesang
+Tom Archer - Drums and synthesizer
+Pau Serra - flauta y tamboril
+Sam Pike - pipe and tabor
+Eva Lind - Voz, flauta y tamboril
+Barry Guy - double bass, sticks-and-stones
+Ole Moe - Words and Music
+Luc Martin - Basse et chant
+Ines Kurz - Einhandflöte und Tabor'''
+
+
+def case_andlastword3319():
+    """Credits Importer 3.319.0 (collected item F-ANDLASTWORD, rule S875; Diles que no me maten "Cayó de su Gloria el Diablo"): the instruments with
+    the aliases MusicBrainz has for them in every language (smoke/data/mb_instrument_aliases.json – "sintetizador" is synthesizer).
+    A) "Raúl Ponce Ramírez- Batería y sintetizador", "Jonás®- Voz y sintetizador" and their neighbours in Spanish, Italian, German and English – two
+       roles each (French: "Basse et chant"), no line not recognized (until 3.318.0 the whole was one instrument by its last word, the line not recognized); "flauta y
+       tamboril", "Einhandflöte und Tabor" and "pipe and tabor" – MusicBrainz's one instrument of that name – one role each, in a list too ("Voz, flauta y tamboril");
+       neighbours: "double bass, sticks-and-stones" two roles; "Words and Music" a writer (until 3.318.0 "Words" not recognized).
+    B) S875 off: the two lines of Diles not recognized (as until 3.318.0)."""
+    undo = H.mb_aliases()
+    H.attr(9810, 'pipe and tabor', 14, 14)
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', AND3319, '', titles=['I', 'II', 'III'], band='Diles que no me maten')
+            b = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', AND3319, '', titles=['I', 'II', 'III'], band='Diles que no me maten', off=['S875'])
+    finally:
+        undo()
+        H.ATTRS.pop(9810, None)
+    per = {}
+    for r in a['rows']:
+        per.setdefault(r[0], []).append(r[5] or r[1])
+    print('A)', {k: sorted(v) for k, v in per.items()}, a['unrec'])
+    two = ['Raúl Ponce Ramírez', 'Jonás', 'Ana Prieto', 'Luca Bianchi', 'Hans Becker', 'Tom Archer', 'Luc Martin']
+    results.append(all(len(per.get(n, [])) == 2 for n in two) and per.get('Pau Serra') == ['pipe and tabor'] and per.get('Sam Pike') == ['pipe and tabor'] and per.get('Ines Kurz') == ['pipe and tabor']
+                   and sorted(per.get('Eva Lind', [])) == ['Voz', 'pipe and tabor'] and sorted(per.get('Barry Guy', [])) == ['double bass', 'sticks-and-stones']
+                   and sorted(r[2] for r in a['rows'] if r[0] == 'Ole Moe') in (['writer'], ['composer', 'lyricist']) and not a['unrec'] and not a['errs'])
+    print('B)', b['unrec'])
+    results.append('Raúl Ponce Ramírez- Batería y sintetizador' in b['unrec'] and 'Jonás®- Voz y sintetizador' in b['unrec'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def wb3319(p, act, off=(), credits=None, about=''):
+    """Winter Boogie (as winterboogie3318) with Thelonious Monk and his works in MusicBrainz."""
+    MB = ['Winter Boogie Part 1', 'Winter Boogie Part 2', 'What Time Do We Meet?', 'Swing It Wide', 'Sweeping Tongues', 'Trincle Tincle']
+    MONK, AVS, PNL = H.uid('dddddddd', 3991), H.uid('dddddddd', 3992), H.uid('dddddddd', 3993)
+    keep = (dict(H.ARTISTS), list(H.RELEASE_AC), dict(H.ARTIST_WORKS), H.MAIN, dict(H.LTS[278]), dict(H.ATTRS), dict(H.LINKED['link_type']), dict(H.LINKED['link_attribute_type']),
+            list(H.WORK_SEARCH))
+    # Monk's work in MusicBrainz's search of works too (with its composer), as in MusicBrainz
+    H.WORK_SEARCH.append({'id': WB3319_WT, 'title': 'Trinkle Tinkle', 'type': 'Song', 'aliases': [],
+                          'relations': [{'target-type': 'artist', 'type': 'composer', 'artist': {'id': MONK, 'name': 'Thelonious Monk'}}]})
+    # the attributes of "performance" as in MusicBrainz (cover, live, medley)
+    for i, n in [(567, 'cover'), (578, 'live'), (750, 'medley')]:
+        H.attr(i, n, i)
+    H.lt(278, H.LTS[278]['gid'], 'performance', 'recording', 'work', (567, 578, 750))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.ARTISTS[3991], H.ARTISTS[3992], H.ARTISTS[3993] = (MONK, 'Thelonious Monk'), (AVS, 'Alexander von Schlippenbach'), (PNL, 'Paal Nilssen-Love')
+    H.RELEASE_AC[:] = [(AVS, 'Alexander von Schlippenbach', 'Alexander von Schlippenbach', ' / '), (PNL, 'Paal Nilssen-Love', 'Paal Nilssen-Love', '')]
+    H.ARTIST_WORKS[MONK] = [{'id': WB3319_WT, 'title': 'Trinkle Tinkle', 'type': 'Song', 'aliases': []}, {'id': H.uid('99999991', 2), 'title': 'Green Chimneys', 'type': 'Song', 'aliases': []},
+                            {'id': H.uid('99999991', 3), 'title': 'Reflections', 'type': 'Song', 'aliases': []}]
+    H.MAIN = (H.MAIN.replace('  function linkAttrsOf(i, work) {', '  window.__wft = (i) => worksForTrack(i).map((w) => [w.title, w.origin || "", [...linkAttrsOf(i, w)]]);\n  function linkAttrsOf(i, work) {', 1)
+              .replace('  function planPendingWork(i) {', '  window.__ppw = (i) => { planPendingWork(i); renderWorks(); };\n  function planPendingWork(i) {', 1))
+    try:
+        return bc3222(p, 'https://pnlrecords.bandcamp.com/album/winter-boogie', credits or WB_CREDITS318, about, titles=MB, band='Alexander von Schlippenbach / Paal Nilssen-Love', page='PNL Records',
+                      act=act, off=list(off), extra={'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 300.0} for i, t in enumerate(MB)]})
+    finally:
+        H.ARTISTS.clear(); H.ARTISTS.update(keep[0])
+        H.RELEASE_AC[:] = keep[1]
+        H.ARTIST_WORKS.clear(); H.ARTIST_WORKS.update(keep[2])
+        H.MAIN = keep[3]
+        H.LTS[278] = keep[4]
+        H.ATTRS.clear(); H.ATTRS.update(keep[5])
+        H.LINKED['link_type'] = keep[6]
+        H.LINKED['link_attribute_type'] = keep[7]
+        H.WORK_SEARCH[:] = keep[8]
+
+
+WB3319_WT = H.uid('99999991', 1)
+WB3319_MONK = H.uid('dddddddd', 3991)
+
+
+def case_quotedup3319():
+    """Credits Importer 3.319.0 (collected item F-QUOTEDEDUP, rule S876; Winter Boogie): "Track 1 has quotes from “Green Chimneys”, track 3 from
+    “Reflections”; both by Thelonious Monk." – both quotations offered ("quotes music from": Green Chimneys on track 1, Reflections on track 3; until
+    3.318.0 the second was lost as the same line); S876 off: only the first. The same line in "about" too: each once."""
+    def act(pg):
+        H.settle(pg, 2500)
+        return pg.evaluate("[...(window.__S.workRels || new Map())].map(([i, l]) => [i + 1, l.filter(r => r.kind === 'music').map(r => r.title)]).filter(x => x[1].length).sort((a, b) => a[0] - b[0])")
+    results = []
+    line = 'Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk.'
+    with sync_playwright() as p:
+        a = wb3319(p, act)
+        b = wb3319(p, act, off=['S876'])
+        c = wb3319(p, act, about=line)
+    print('A)', a['act'], '| aus:', b['act'], '| about:', c['act'])
+    results.append(a['act'] == [[1, ['Green Chimneys']], [3, ['Reflections']]] and b['act'] == [[1, ['Green Chimneys']]] and not a['errs'])
+    results.append(c['act'] == [[1, ['Green Chimneys']], [3, ['Reflections']]])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_spellcover3319():
+    """Credits Importer 3.319.0 (collected items F-SPELLWORKSEARCH, F-COVERCOMPOSER, F-LAYOUTCREDIT; rules S877, S878, S874; Winter Boogie): the
+    track "Trincle Tincle", the text's list "6. Trinkle Tinkle", "… except “Trinkle Tinkle” by Thelonious Monk".
+    A) Monk's work "Trinkle Tinkle" found for track 6 under the text's spelling (until 3.318.0 none), with Monk as its composer; the search
+       of the work too (logged: "work found under the title as the text writes it").
+    B) The work taken: "cover" set by itself (Monk writes, performs nothing); a new work instead ("＋ New"): "cover" too (until 3.318.0 never).
+    C) "Cover and lay out by Lasse Marhaug": cover and design credited "lay out" (until 3.318.0 "layout").
+    D) S877 and S878 off: no work found, no "cover" on a new work."""
+    def act(pg):
+        H.settle(pg, 3000)
+        # Thelonious Monk taken (his name found in MusicBrainz)
+        m = pg.locator(f'[data-act=name-use][data-mbid="{WB3319_MONK}"]')
+        if m.count():
+            m.first.evaluate('x => x.click()')
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            H.settle(pg, 3000)
+        out = {'hits': pg.evaluate("((window.__S.artistWorkHits || new Map()).get(5) || []).map(w => [w.title, w.composerName || ''])"),
+               'log': pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /as the text writes it/.test(t))")}
+        b = pg.locator(f'tr[data-work="5"] [data-act=work-pick][data-gid="{WB3319_WT}"]')
+        if b.count():
+            b.first.evaluate('x => x.click()')
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            H.settle(pg, 2000)
+        out['picked'] = pg.evaluate("window.__wft(5)")
+        pg.evaluate("window.__S.workPlan.delete(5); window.__ppw(5)")
+        H.settle(pg, 2000)
+        out['new'] = pg.evaluate("window.__wft(5)")
+        out['lm'] = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Lasse Marhaug').map(r => [r.raw, r.roleCredit || '']).sort()")
+        return out
+    results = []
+    with sync_playwright() as p:
+        a = wb3319(p, act)
+        d = wb3319(p, act, off=['S877', 'S878'])
+    x, y = a['act'], d['act']
+    print('A)', x['hits'], x['log'])
+    results.append(['Trinkle Tinkle', 'Thelonious Monk'] in x['hits'] and any('Trinkle Tinkle' in t for t in x['log']))
+    print('B)', x['picked'], x['new'])
+    results.append(any(w[0] == 'Trinkle Tinkle' and 'cover' in w[2] for w in x['picked']) and any(w[1] == 'pending' and 'cover' in w[2] for w in x['new']))
+    print('C)', x['lm'])
+    results.append(x['lm'] == [['Cover By', 'cover'], ['Layout', 'lay out']] or x['lm'] == [['Cover By', ''], ['Layout', 'lay out']])
+    print('D)', y['hits'], y['new'])
+    results.append(not any(h[0] == 'Trinkle Tinkle' for h in y['hits']) and not any('cover' in w[2] for w in y['new']) and not a['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_coverneighbours3319():
+    """Credits Importer 3.319.0 (collected item F-COVERCOMPOSER, rule S878; Winter Boogie): the neighbours that get no "cover".
+    A) "… except “Trinkle Tinkle” by Paal Nilssen-Love" – he plays on the release: no "cover" on a new work.
+    B) Thelonious Monk a member of a group that performs (MusicBrainz's "member of band"): no "cover", neither on his work nor on a new one."""
+    def act(pg):
+        H.settle(pg, 3000)
+        m = pg.locator(f'[data-act=name-use][data-mbid="{WB3319_MONK}"]')
+        if m.count():
+            m.first.evaluate('x => x.click()')
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            H.settle(pg, 3000)
+        b = pg.locator(f'tr[data-work="5"] [data-act=work-pick][data-gid="{WB3319_WT}"]')
+        out = {}
+        if b.count():
+            b.first.evaluate('x => x.click()')
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            H.settle(pg, 2000)
+            out['picked'] = pg.evaluate("window.__wft(5)")
+        pg.evaluate("window.__S.workPlan.delete(5); window.__ppw(5)")
+        H.settle(pg, 2000)
+        out['new'] = pg.evaluate("window.__wft(5)")
+        return out
+    results = []
+    PNL = H.uid('dddddddd', 3993)
+    with sync_playwright() as p:
+        a = wb3319(p, act, credits=WB_CREDITS318.replace('except “Trinkle Tinkle” by Thelonious Monk', 'except “Trinkle Tinkle” by Paal Nilssen-Love'))
+        H.BAND_MEMBERS[PNL] = [WB3319_MONK]
+        try:
+            b = wb3319(p, act)
+        finally:
+            H.BAND_MEMBERS.pop(PNL, None)
+    print('A)', a['act'])
+    results.append(bool(a['act'].get('new')) and not any('cover' in w[2] for w in a['act']['new']) and not a['errs'])
+    print('B)', b['act'])
+    results.append(bool(b['act'].get('new')) and not any('cover' in w[2] for w in b['act']['new'] + b['act'].get('picked', [])) and not b['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_studioarea3319():
+    """Credits Importer 3.319.0 (collected items F-STUDIOCITYWORD, F-AREAABBR; rules S879, S880, T073; Barry Guy & Maya Homburger): places and areas.
+    A) "Recorded at Sotto il Mare Studio Recording, Verona" – the place "Sotto il Mare Studio Recording" (until 3.318.0 "Recording" its town);
+       "Mixed at FCM Studios Barcelona" – FCM Studios in Barcelona (MusicBrainz has the area); "Mastered at Foo Studios Orange" – no area
+       "Orange" in MusicBrainz: the place "Foo Studios Orange".
+    B) "DDD Designed in Japan, Printed in EU": the area of "EU" is Europe (ISO XE) – not the town Eu.
+    C) S879 and S880 off: "Sotto il Mare Studio" with the town "Recording"; "EU" the town Eu.
+    Neighbours (A2): "Overdubs recorded at Clouds Studio Verona" – MusicBrainz has that place: whole, no area; "Edited at Bar Studio Records" –
+    whole; "Made in E.U." – Europe; "Pressed in UK" – United Kingdom; "EU distribution: Foo Distro" – the distributor, no area; "Mastered at
+    Baz Studio (UK)" – the place found (in the United Kingdom)."""
+    credits = ('Recorded at Sotto il Mare Studio Recording, Verona\nMixed at FCM Studios Barcelona\nMastered at Foo Studios Orange\n'
+               'DDD Designed in Japan, Printed in EU\nOverdubs recorded at Clouds Studio Verona\nEdited at Bar Studio Records\n'
+               'Made in E.U.\nPressed in UK\nEU distribution: Foo Distro\nMastered at Baz Studio (UK)')
+    EUROPE, EU_TOWN, BCN, VER = H.uid('abababab', 81), H.uid('abababab', 82), H.uid('abababab', 83), H.uid('abababab', 84)
+    keep = H.MB_SEARCH.get('area')
+    H.MB_SEARCH['area'] = [{'id': EUROPE, 'name': 'Europe', 'type': None, 'iso-3166-1-codes': ['XE']}, {'id': EU_TOWN, 'name': 'Eu', 'type': 'City'},
+                           {'id': BCN, 'name': 'Barcelona', 'type': 'City'}, {'id': VER, 'name': 'Verona', 'type': 'City'},
+                           {'id': H.uid('abababab', 85), 'name': 'United Kingdom', 'type': 'Country', 'iso-3166-1-codes': ['GB']}]
+    keep_pl = H.MB_SEARCH.get('place')
+    H.MB_SEARCH['place'] = [{'id': H.uid('abababab', 86), 'name': 'Clouds Studio Verona', 'disambiguation': ''},
+                            {'id': H.uid('abababab', 87), 'name': 'Baz Studio', 'disambiguation': '', 'area': {'name': 'United Kingdom'}}]
+
+    def act(pg):
+        H.settle(pg, 3000)
+        return pg.evaluate("""[...window.__S.artists.values()].filter(a => a.company).map(a => [a.name, a.area || '', (a.nameHits || []).map(h => h.name).slice(0, 2), a.mbName || ''])""")
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=act)
+            b = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=act, off=['S879', 'S880'])
+    finally:
+        if keep is None:
+            H.MB_SEARCH.pop('area', None)
+        else:
+            H.MB_SEARCH['area'] = keep
+        if keep_pl is None:
+            H.MB_SEARCH.pop('place', None)
+        else:
+            H.MB_SEARCH['place'] = keep_pl
+    ents = {e[0]: e for e in a['act']}
+    print('A)', a['act'])
+    results.append('Sotto il Mare Studio Recording' in ents and ents['Sotto il Mare Studio Recording'][1] == 'Verona' and ents.get('FCM Studios', [0, ''])[1] == 'Barcelona'
+                   and 'Foo Studios Orange' in ents and not ents['Foo Studios Orange'][1])
+    eu = ents.get('EU') or next((e for e in a['act'] if e[3] == 'Europe'), None)
+    print('B)', eu)
+    results.append(bool(eu) and (eu[3] == 'Europe' or (eu[2] or [''])[0] == 'Europe') and 'Eu' not in (eu[2] or [])[:1] and not a['errs'])
+    # neighbours: a place MusicBrainz has whole stays whole; a word of the business after "Studio"; the abbreviations written otherwise; "EU
+    # distribution" stays the distributor
+    print('A2)', [ents.get(k) for k in ('Clouds Studio Verona', 'Bar Studio Records', 'E.U', 'UK', 'Foo Distro', 'Baz Studio')])
+    results.append('Clouds Studio Verona' in ents and not ents['Clouds Studio Verona'][1] and 'Bar Studio Records' in ents
+                   and (ents.get('E.U', [0, 0, ['']])[2] or [''])[0] == 'Europe' and (ents.get('UK', [0, 0, ['']])[2] or [''])[0] == 'United Kingdom'
+                   and 'Foo Distro' in ents and not any(k.startswith('EU dist') for k in ents) and (ents.get('Baz Studio', [0, 0, []])[2] or [''])[:1] == ['Baz Studio'])
+    entsb = {e[0]: e for e in b['act']}
+    eub = entsb.get('EU')
+    print('C)', b['act'])
+    results.append('Sotto il Mare Studio' in entsb and bool(eub) and (eub[3] == 'Eu' or (eub[2] or [''])[0] == 'Eu'))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

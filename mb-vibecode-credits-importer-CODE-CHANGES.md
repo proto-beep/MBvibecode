@@ -22,6 +22,19 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.319.0 · 2026-12-11
+
+- S875: `AND_WORDS_ALL`, `headNounCands` (no last word for words joined by "and"), `splitRoles` (parts joined by "and" put together again where the whole is an instrument known by its name – `isRoleExact`, `playable` – or a role known whole and a part alone none; the "and" of the text's languages, `sentenceAlt('and')`).
+- S876: `textExtras` (`named`: the work's title and tracks in the key of quotations and covers).
+- S877: `TEXT.parse` (`onTitleAlias` of the context, with the source's title), `sourceContext` (`onTitleAlias`: the MusicBrainz track of that title, else of that number), `S.titleAliases` (reset in `loadRelease` before the source is read), `runWorkSearch` (a second search under the text's spelling; log `workBySpelling`), the search of the writers' works, `matchArtistWorks` (`titlesOfTrack`).
+- S878: `coverComposer` (new), `coverCandidates` (a new work too), `coverAutoNow`, `matchArtistWorks` (`composer` also for the same title).
+- S874: `addCredit` (`layWritten`: the role credit "lay out" / "lay-out").
+- S879: `STUDIO_TAIL_WORDS`, `placeOf` (`cityTail`), `place`, `groupCompanies`, `studioCityCheck` (new, after `andPlaceSplit`: a place of the whole name first – log `studioWhole` –, then an area of the word – log `studioCityNone`).
+- S880: mapping `AREA_ABBR` (T073), `areaAbbrOf` (with or without full stops), `suggestByName` (an area by its ISO code, `iso:`; `viaIso`), `fitOf`.
+- Register: S875 – S880, T073; the notes of S088, S092, S179, S180, S655 and S874.
+- Test harness: `MB_ALIAS_DATA` (`smoke/data/mb_instrument_aliases.json`, MusicBrainz's aliases of some instruments), `MB_ALIASES` / `mb_aliases()`, `DCI_MB_ALIASES=1`; the area search answers `iso:`.
+- Tests `andlastword3319`, `quotedup3319`, `spellcover3319`, `coverneighbours3319`, `studioarea3319` (t_sources_bandcamp); the harness's search of works (`WORK_SEARCH`) and `BAND_MEMBERS` used.
+
 ## Import 3.318.0 · 2026-12-11
 
 - S865: `autoGroupDate` (`mxHas`, `row.mxLater`), `addEntryByMbid` (the date after the row is among the rows).

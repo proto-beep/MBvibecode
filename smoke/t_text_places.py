@@ -2053,6 +2053,8 @@ This album was made with the generous support of the Arts Council of Norway."""
     main0 = H.MAIN
     H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
     results = []
+    area0 = H.MB_SEARCH.get('area')
+    H.MB_SEARCH['area'] = (area0 or []) + [{'id': H.uid('abababab', 90), 'name': 'Barcelona', 'type': 'City'}]  # ((3.319.0) as in MusicBrainz)
     try:
         with sync_playwright() as p:
             b = p.chromium.launch(args=H.LAUNCH_ARGS)
@@ -2109,6 +2111,10 @@ This album was made with the generous support of the Arts Council of Norway."""
             b.close()
     finally:
         H.MAIN = main0
+        if area0 is None:
+            H.MB_SEARCH.pop('area', None)
+        else:
+            H.MB_SEARCH['area'] = area0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

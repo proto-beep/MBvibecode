@@ -97,7 +97,8 @@ def case_coverworks():
         H.settle(pg, 300)
         pg.locator('tr[data-work="3"] .dci-wpill[data-attr=cover]').click(); H.settle(pg, 300)
         b1 = pg.evaluate(f"({PILL})(3)")
-        # the credited writer's own work of the same title: no "co?" (a songwriter's song is no cover)
+        # the credited writer's own work of the same title, the writer performing nothing: "cover" by itself since 3.319.0 (S878; until 3.318.0 none –
+        # "a songwriter's song is no cover")
         pg.locator('tr[data-work="1"] [data-act=mx-works]').click(); H.settle(pg, 300)
         pg.locator(f'tr[data-work="1"] .dci-mx-wlist [data-act=work-pick][data-gid="{W11}"]').click(); H.settle(pg, 500)
         b2 = pg.evaluate(f"({PILL})(1)")
@@ -107,7 +108,7 @@ def case_coverworks():
         # [Z-CV] (3.40.17) set by itself (until 3.40.16 offered: "co?", a click set it)
         results.append(b0 and b0[0] == 'auto' and b0[1] == 'co' and staged == [[567]] and b0[2].startswith('Cover – set by itself: the composer (Thelonious Monk) is none of the performers')
                        and b1 and b1[0] == 'hint' and b1[1] == 'co?' and b1[2].startswith('Cover? The composer (Thelonious Monk) is none of the performers')
-                       and b1b and b1b[0] == 'on' and (b2 is None or b2[0] not in ('hint', 'auto')))
+                       and b1b and b1b[0] == 'on' and b2 and b2[0] == 'auto' and b2[2].startswith('Cover – set by itself: the composer (Writer W)'))
         print('Fehler:', errs)
         results.append(not errs)
 
