@@ -22,6 +22,17 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.320.0 · 2026-12-11
+
+- S881: `placeOf` (`yearTail`).
+- S882: `bookletDrop` (the artwork of the covers: "Original art on each cover … by", "… art piece created by …", "Handmade printed cover by …", and the neighbours "The artwork was created by …", "Handmade … sleeve by …"; `P.physArt`), `addCredit` (`physArt`), the groups of credits (`physArt`); mapping `DATE_HINTS` (artwork: "art piece", "piece of art", "original art", "handmade cover").
+- S883: `editionAskSkip` (`edAsk.kind` 'physical'), `physArtMedium` (new), `editionHtml`, `editionAnswer`, `edSame`; texts `physArt.*`, log `physArtYes`, `physArtNo`.
+- S884: mapping `LEFTOUT_TABLE.noReprint` (`r3320`), `leftOutOn`, `LEFTOUT_LINES`; text `ignored.why.noReprint`.
+- S885: `TEXT.parse` (the line of a year, a name and a rights society before S043; the society after a ℗ / © holder), the groups of companies (`yhAsk`), the company rows (on Skip), `yhOf`, `yhHtml`, `yhAnswer` (new), actions `yh-c`, `yh-p`, `yh-pub`; texts `yh.*`, log `yearHolder`.
+- S886: mapping `PHYSICAL_PARTS` (T074), `mediumOfRow`, `mediumMissing` ('physical'), `noteLeftOut` (`why`), `leftOutForMedium` (a digital booklet); R062 (a part of several words: "insert card design"); text `ignored.why.physical`.
+- Register: S881 – S886, T074; the notes of S317, S513, S293.
+- Tests `steveroach3320`, `physparts3320` (t_sources_bandcamp), `credits3320` (t_text_lists).
+
 ## Import 3.319.0 · 2026-12-11
 
 - S875: `AND_WORDS_ALL`, `headNounCands` (no last word for words joined by "and"), `splitRoles` (parts joined by "and" put together again where the whole is an instrument known by its name – `isRoleExact`, `playable` – or a role known whole and a part alone none; the "and" of the text's languages, `sentenceAlt('and')`).

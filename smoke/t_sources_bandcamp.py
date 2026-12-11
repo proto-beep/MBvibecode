@@ -5717,4 +5717,130 @@ def case_studioarea3319():
     return all(results)
 
 
+SR3320_CREDITS = '''Recorded at the Timehouse 2026,
+Original art on each cover (300) by Steve
+Mastered by Steve
+Insert card design by Nathan Youngblood
+2026 Soundquest Music BMI'''
+SR3320_ABOUT = '''A long piece of slowly moving ambient music.
+Every cover is a one-of-a-kind handmade printed art piece created by Steve between 2021 and 2026.
+There will be no other physical release once they are gone.'''
+SR3320_CD = 'Handmade printed cover by Steve, numbered. signed LTD 300 copies. Every cover is an original creation.'
+SR3320_STEVE = H.uid('dddddddd', 3994)
+
+
+def sr3320(p, act=None, off=(), fmt='Digital Media'):
+    """Steve Roach "Sounds From Where" (Bandcamp, one track) – as on the page: the credits, "about" and the text of its CD edition."""
+    keep = (dict(H.ARTISTS), list(H.RELEASE_AC), H.ws_release)
+    H.ARTISTS[3994] = (SR3320_STEVE, 'Steve Roach')
+    H.RELEASE_AC[:] = [(SR3320_STEVE, 'Steve Roach', 'Steve Roach', '')]
+    ws0 = H.ws_release
+
+    def ws(full=False):
+        # (as in MusicBrainz: the recording without relationships – no work, nobody playing yet)
+        d = ws0(full)
+        for m in d.get('media', []):
+            for t in m.get('tracks', []):
+                (t.get('recording') or {})['relations'] = []
+        return d
+    H.ws_release = ws
+    try:
+        return bc3222(p, 'https://steveroach.bandcamp.com/album/sounds-from-where', SR3320_CREDITS, SR3320_ABOUT, titles=['Sounds From Where'], band='Steve Roach',
+                      packages=[{'type_name': 'Compact Disc (CD)', 'title': 'Sounds From Where (CD)', 'description': SR3320_CD}], media_format=fmt, off=list(off), act=act)
+    finally:
+        H.ARTISTS.clear(); H.ARTISTS.update(keep[0])
+        H.RELEASE_AC[:] = keep[1]
+        H.ws_release = keep[2]
+
+
+def sr3320_state(pg):
+    return pg.evaluate("""(() => { const S = window.__S; const nm = (r) => (S.artists.get(r.artistKey) || {}).name;
+      return { rows: S.rows.map(r => [nm(r), r.raw, (r.types || []).join('/'), r.level, r.roleCredit || '', r.date ? [r.date.by, r.date.ey].join('–') : '', (r.edAsk || {}).kind || '', r.yhAsk ? 'yh' : '']),
+        qs: [...document.querySelectorAll('[data-el=edition][data-kind=physical], [data-el=yearholder]')].map(x => x.dataset.el + ':' + x.textContent.replace(/\\s+/g, ' ').trim().slice(0, 140)),
+        ign: ((S.release || {}).ignored || []).map(x => [x.text, x.why]), unrec: (S.release || {}).unrecognized || [],
+        pool: S.datePool.map(d => [d.begin ? d.begin.year : '', d.end ? d.end.year : '', d.found || '']) }; })()""")
+
+
+def case_steveroach3320():
+    """Credits Importer 3.320.0 (collected items F-PLACEYEARTAIL, F-ORIGINALART, F-ARTPIECE, F-EDITIONCOVER, F-PROMOLAST, F-YEARPUBSOC, F-PHYSICALPART;
+    rules S881 – S886; Steve Roach "Sounds From Where", Bandcamp, a digital release; its CD edition handmade, 300 copies):
+    A) "Recorded at the Timehouse 2026," – recorded at Timehouse, 2026 in the pool (until 3.319.0 not recognized).
+    B) "Original art on each cover (300) by Steve", "… art piece created by Steve between 2021 and 2026.", "Handmade printed cover by Steve, …" – one
+       artwork entry Steve Roach, on Skip with the question "Did Steve Roach make the digital artwork too?" ("Yes, the digital one too" · "No,
+       only the CD covers"); "Yes" takes it on the release; 2021 – 2026 the date of the column Artwork (2026 that of the recording session); "on each cover (300)", "numbered", "signed LTD 300 copies" left
+       out as the edition, "Every cover is an original creation." as prose.
+    C) "Insert card design by Nathan Youngblood" – left out "for a physical edition (insert card)".
+    D) "2026 Soundquest Music BMI" – Soundquest Music on Skip with "©, ℗ or the publisher?"; ℗ chosen: phonographic copyright, 2026; BMI the
+       rights society. "There will be no other physical release once they are gone." not "not recognized" (the text says it: credits3320).
+    E) The same on a CD: the artwork taken without a question, the insert card design credited "insert card design"."""
+    def act(pg):
+        H.settle(pg, 3000)
+        out = {'before': sr3320_state(pg)}
+        y = pg.locator('[data-el=edition][data-kind=physical] [data-act=edition-yes]')
+        if y.count():
+            y.first.evaluate('x => x.click()')
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        p = pg.locator('[data-el=yearholder] [data-act=yh-p]')
+        if p.count():
+            p.first.evaluate('x => x.click()')
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        H.settle(pg, 1500)
+        out['after'] = sr3320_state(pg)
+        return out
+    results = []
+    with sync_playwright() as p:
+        a = sr3320(p, act)
+        e = sr3320(p, act, fmt='CD')
+    x, z = a['act']['before'], a['act']['after']
+    rows = lambda st, n: [r for r in st['rows'] if r[0] == n]  # noqa: E731
+    print('A) Timehouse', rows(x, 'Timehouse'), '| pool', x['pool'])
+    results.append(any(r[2] == 'recorded at' for r in rows(x, 'Timehouse')) and any(d[0] == 2026 for d in x['pool']) and 'Recorded at the Timehouse 2026,' not in x['unrec'])
+    print('B) Steve', rows(x, 'Steve Roach'), x['qs'], '→', rows(z, 'Steve Roach'), '| Matrix:', [[c[0], c[1]] for c in a['cells']])
+    art0 = [r for r in rows(x, 'Steve Roach') if 'artwork' in r[2].split('/')]
+    art1 = [r for r in rows(z, 'Steve Roach') if 'artwork' in r[2].split('/')]
+    results.append(len(art0) == 1 and art0[0][3] == 'skip' and art0[0][6] == 'physical' and any(q.startswith('edition:') and 'digital artwork' in q and 'CD covers' in q for q in x['qs'])
+                   and len(art1) == 1 and art1[0][3] == 'release' and any(d[0] == 2021 and d[1] == 2026 for d in x['pool'])
+                   and any(c[0] == 'artwork' and (c[1] or {}).get('year') == 2021 for c in a['cells']) and any(c[0] == 'performance' and (c[1] or {}).get('year') == 2026 for c in a['cells'])
+                   and ['on each cover (300)', 'edition'] in x['ign'] and any(i[1] == 'prose' and i[0].endswith('Every cover is an original creation.') for i in x['ign'])
+                   and any(i[1] == 'edition' and 'LTD 300' in i[0] for i in x['ign']))
+    print('C) Youngblood', rows(x, 'Nathan Youngblood'), [i for i in x['ign'] if 'Youngblood' in i[0]])
+    results.append(not [r for r in rows(x, 'Nathan Youngblood') if r[3] != 'skip'] and ['Insert card design by Nathan Youngblood', 'physical'] in x['ign'])
+    print('D) Soundquest', rows(x, 'Soundquest Music'), '→', rows(z, 'Soundquest Music'), rows(z, 'BMI'), [i for i in x['ign'] if i[1] == 'noReprint'], x['unrec'], x['ign'])
+    sq = rows(z, 'Soundquest Music')
+    results.append(rows(x, 'Soundquest Music') and rows(x, 'Soundquest Music')[0][3] == 'skip' and any(q.startswith('yearholder:') for q in x['qs'])
+                   and len(sq) == 1 and sq[0][2] == 'phonographic copyright' and sq[0][3] == 'release' and sq[0][5] == '2026–2026'
+                   and any('rights society' in r[2] for r in rows(z, 'BMI')) and not any('physical release' in u for u in x['unrec']) and not a['errs'])
+    y = e['act']['before']
+    print('E) CD', rows(y, 'Steve Roach'), rows(y, 'Nathan Youngblood'), y['qs'])
+    results.append(any('artwork' in r[2].split('/') and r[3] == 'release' and not r[6] for r in rows(y, 'Steve Roach'))
+                   and any(r[3] != 'skip' and r[4] == 'insert card design' for r in rows(y, 'Nathan Youngblood')) and not any(q.startswith('edition:') for q in y['qs']))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_physparts3320():
+    """Credits Importer 3.320.0 (collected item F-PHYSICALPART; rule S886, T074; S037, S293): the parts of a physical edition on a digital release.
+    A) "Tray card design by Ann Lee", "Obi strip design by Bo Rae", "Jewel case artwork by Cy Dee" – left out "for a physical edition"; "Booklet design by
+       Di Eve" stays where the page names a digital booklet; "Cover design by Ed Fox" (the cover of every edition) stays.
+    B) The same on a CD: all taken – design credited "tray card design", "obi strip design", "booklet design", "cover design".
+    C) S886 off: on the digital release taken as until 3.319.0."""
+    credits = 'Tray card design by Ann Lee\nObi strip design by Bo Rae\nJewel case artwork by Cy Dee\nBooklet design by Di Eve\nCover design by Ed Fox'
+    about = 'Includes a digital booklet (PDF).'
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://example.bandcamp.com/album/parts', credits, about, titles=['One', 'Two'])
+        b = bc3222(p, 'https://example.bandcamp.com/album/parts', credits, about, titles=['One', 'Two'], media_format='CD')
+        c = bc3222(p, 'https://example.bandcamp.com/album/parts', credits, about, titles=['One', 'Two'], off=['S886'])
+    names = lambda o: sorted({r[0] for r in o['rows']})  # noqa: E731
+    print('A)', names(a), [i for i in a['ign'] if i[1] == 'physical'])
+    results.append(names(a) == ['Di Eve', 'Ed Fox'] and len([i for i in a['ign'] if i[1] == 'physical']) == 3 and not a['errs'])
+    cr = {r[0]: r[6] for r in b['rows']}
+    print('B)', cr)
+    results.append(cr.get('Ann Lee') == 'tray card design' and cr.get('Bo Rae') == 'obi strip design' and 'Cy Dee' in cr and cr.get('Di Eve') == 'booklet design' and cr.get('Ed Fox') == 'cover design')
+    print('C)', names(c))
+    results.append(names(c) == ['Ann Lee', 'Bo Rae', 'Cy Dee', 'Di Eve', 'Ed Fox'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
