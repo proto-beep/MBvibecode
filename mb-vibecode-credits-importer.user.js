@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.317.0
+// @version      3.318.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.317.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.317.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.318.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.318.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.317.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.318.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1230,6 +1230,9 @@
       "titleCity.addTitle": "The event and its place ({place}) “recorded at” tracks {tracks}, with its day – the city is then no longer “recorded in” there",
       "titleCity.none": "No event in MusicBrainz for {list} – it need not have every concert of a tour: “recorded in” the city stays.",
       "log.titleCities": "Track titles with the city of their concert: {list} – each city “recorded in” its tracks",
+      "log.titleComposers": "{n} composers from the titles of the tracks (quick switch “Composers from titles”)",
+      "log.titleCompDates": "Years of composition from the titles of the tracks, in the date matrix: {list}",
+      "log.titleCityNone": "“{name}” in brackets after a title: MusicBrainz has no area of this name – no city",
       "log.titleCityEvents": "Events of the release’s artist in the cities of the titles: {n} found; none for {none}",
       "log.titleCityAdded": "{city}: {name} and its place “recorded at” tracks {tracks}",
       "live.hint": "“{song}” at {event} · {venue} · {date}",
@@ -4530,6 +4533,8 @@
       "notes.mightSuite": "Track {track}: the notes list {n} parts ({parts}) – might be a suite?",
       "notes.readSuites": "Read suites from notes",
       "quick.name.S343": "Suites from notes",
+      "quick.name.S869": "Composers from titles",
+      "quick.S869": "Names in brackets after the titles of the tracks – “Essay (1975 · Luca Lombardi)”, “2 Bonu (Oliver Lake)”: the composers (or writers) of that track’s work; a year beside them the date of the composition",
       "quick.S343": "A track whose notes list its parts (“Track 2:” and numbered lines below it) is offered as a suite",
       "samework.ask": "{tracks}: the same work “{title}”?",
       "samework.oneBtn": "✓ One work",
@@ -5047,6 +5052,10 @@
       "ignored.why.improv": "improvisations (no works: switched off)",
       "ignored.why.pageDate": "the date of the page (when it was written) – no date of the credits",
       "ignored.why.designedIn": "where it was designed – MusicBrainz has no relationship for it",
+      "ignored.why.trackTitleComposer": "a line of the track list with names in brackets – perhaps composers: the quick switch “Composers from titles” reads them",
+      "ignored.why.trackTitleSpelled": "a title of the track list – MusicBrainz writes it “{mb}”",
+      "tcomp.hint": "The titles of the tracks name people in brackets (“{ex}”) – perhaps their composers. The quick switch “{name}” reads them.",
+      "tcomp.on": "Read them",
       "ignored.why.link": "a link of the page (“Click here …”)",
       "ignored.why.noteBy": "who wrote the note below",
       "ignored.why.lineage": "the lineage of the recording (tuner, software, files) – no credit",
@@ -6538,6 +6547,21 @@
    * a quick switch whose "permanent" box is ticked is stored as before (QS_PERM_KEY: the ids with the box ticked).
    */
   const QS_ONCE = new Map();
+  /**
+   * [F-TITLECOMPOSER] (3.318.0, S869; a quick switch, off) Composers in brackets after the titles of the tracks – their own switch (until 3.317.0
+   * S088 was a tick of "Read from titles", S450): "2 Bonu (Oliver Lake)" of a text's track list, "Essay (1975 · Luca Lombardi)" of the source's titles.
+   */
+  const tcpOn = () => ruleOn('S869') && ruleOn('S088');
+  /** [F-TITLECOMPOSER] (3.318.0, S869) A year of the composition beside the names in the brackets: "1975 · Luca Lombardi", "Luca Lombardi, 1975" → { rest, year }. */
+  function titleCompYearSplit(inside) {
+    const x = String(inside || '').replace(/\s+/g, ' ').trim();
+    const yr = (y) => { const n = Number(y); return n >= 1000 && n <= new Date().getFullYear() + 1 ? n : null; };
+    const a = x.match(/^(\d{4})\s*[·•,;:–—/-]\s*(\S.*)$/u) || x.match(/^(\d{4})\s+(\p{Lu}.*)$/u);
+    if (a && yr(a[1])) return { rest: a[2].trim(), year: yr(a[1]) };
+    const b = x.match(/^(.*\S)\s*[·•,;:–—/-]\s*(\d{4})$/u) || x.match(/^(.*\p{L})\s+(\d{4})$/u);
+    if (b && yr(b[2])) return { rest: b[1].trim(), year: yr(b[2]) };
+    return null;
+  }
   const QS_PERM_KEY = 'dci-qs-perm';
   function ruleOn(id) {
     if (LOCKED_RULES.has(id)) return false;
@@ -6917,7 +6941,7 @@
     { id: 'S447', where: 'TEXT.parse (moreTextLine: bonus), bonusCheck', note: 'Texts (3.216.0; collected item Z-BONUSLINE): "Compact Disc (CD): Incl. Bonustracks "Curved Nothing" and "Planet 18:34"" is left out as the bonus tracks of an edition ("18:34" no time); their titles compared with the release\'s tracks – those it has in the log, those it has not a hint (the bonus tracks of another edition: what the text of that edition says of them is not for this release), also for a source added. Off (as until 3.215.0): not recognized' },
     { id: 'S448', where: 'renderSource (ignHtml)', note: 'Texts (3.217.0; collected item Z-IGNDUP): a line left out on purpose is listed once – the same line with the same reason of one text (the label\'s web address twice of one edition)' },
     { id: 'S449', where: 'renderSource (ignHtml, ign-order), IGN_ORDER_KEY', note: 'Texts (3.217.0; collected item Z-IGNGROUP): the lines left out on purpose are grouped by their reason – each a group with its number ("shop (4)", "only web addresses (2)"), the default – or listed in the order of the page; "by reason | in page order" above them, the choice remembered in this browser. Off (as until 3.216.0): in the order of the page' },
-    { id: 'S450', where: 'QS_TICKS, quickSwitchesHtml, titleLineup, placeTitleDates', note: 'Track titles (3.217.0; collected item Z-TITLEINFO; a quick switch, on): "Read from titles" – credits and dates are read from the titles of the tracks only while it is on; its ticks: dates (D023, the switch of before – off there, off here), the lineup (S451), composers in brackets (S088), MusicBrainz\'s titles too (S452, off). What comes from titles is said with its source and that this switch turns it off. Live, videos, remixes and the same work (S021, S132, S200, S342) are no part of it' },
+    { id: 'S450', where: 'QS_TICKS, quickSwitchesHtml, titleLineup, placeTitleDates', note: 'Track titles (3.217.0; collected item Z-TITLEINFO; a quick switch, on): "Read from titles" – credits and dates are read from the titles of the tracks only while it is on; its ticks: dates (D023, the switch of before – off there, off here), the lineup (S451), MusicBrainz\'s titles too (S452, off); the composers in brackets (S088) a tick until 3.317.0 – since 3.318.0 their own quick switch (S869). What comes from titles is said with its source and that this switch turns it off. Live, videos, remixes and the same work (S021, S132, S200, S342) are no part of it' },
     { id: 'S451', where: 'titleLineup, TITLE_INSTR', note: 'Track titles (3.217.0; collected item Z-TITLEINFO): the lineup in a title – "Album 1: Improv 1 (Lopez dr// Mazur, el-b // Pursglove, tp)", also without brackets ("Improv 2 Vandermark sax // Rasmussen, sax // …") – parts at "//", each a surname and its abbreviations (dr drums, el-b electric bass, db double bass, tp trumpet, p piano, perc percussion, cym cymbal, sax saxophone …) or instruments written out: credits of that track; the surname is an entry of the release (the source\'s credits, the release artists; accents aside) – one without such an entry is only said, no entry made. A tick of S450' },
     { id: 'S452', where: 'titleLineup (titleOf)', note: 'Track titles (3.217.0; collected item Z-TITLEINFO; off): MusicBrainz\'s titles of the tracks are read too, where the source\'s give nothing. A tick of S450' },
     { id: 'S453', where: 'TEXT.parse (moreTextLine: mqHead), addWorkNotes, findWorkRels (candidates), arrSuggHtml, planWorkLinks (musicQuoteLt)', note: 'Works (3.217.0; collected item Z-QUOTEWORKS): "György Kurtág\'s miniatures as they appear within "For To End Yet Again":" and below it the titles in quotation marks – the work of that track "quotes music from" each work of that composer of exactly that title MusicBrainz has (a part of a larger work only when it is a work of its own); several of one title to choose from; offered in yellow, staged once confirmed (✓) – also on a work MusicBrainz has (otherwise not supplemented, S083) and on a new one. The composer is not credited on the track\'s work; works MusicBrainz has not are not created. Every free text' },
@@ -7329,6 +7353,16 @@
     { id: 'S861', where: 'TEXT.parse (BROADCASTERS, bcNames), addCreditRows, bcNameOf, bcNameHtml, bcNameAnswer, bcCountsLoad', note: 'Entries (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10): a name a broadcaster has too ("Mixing: NDR", "Recording: NDR, Hamburg, 1981" – NDR, WDR, BR, SWR, BBC, ORF, SRF, RAI, NRK, DR, NHK …; not ABC) – a band may be named so: asked at its entry, nothing chosen ("An artist (mixer)" / "A place or broadcaster" / "Leave out"), with how many artists, places and labels MusicBrainz has of that name; its rows on Skip until the answer. A name of the import already is that artist, without a question' },
     { id: 'S862', where: 'TEXT.parse (colonSeg: a head of a role; COLON_PRODUCER)', note: 'Texts (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10): a head of a person\'s role with a place or tasks – "Toningenieur: Hans Müller, Studio F, Radio Bremen" (the studio a place, until 3.316.0 two persons), "Engineer: Raffaele Stefani (recording, mixing, mastering)" (a role a task), "Sound engineer: X – Sotto il Mare Studio"; "Recording producer: X", "Aufnahmeleitung: X" the producer, credited as written (until 3.316.0 not read); the label of the release behind a role ("Production: Da Vinci Classics, 2026") is no person; a head of several roles ("Audio & Mixing Engineer: Julian Martlew", "Sound & Lighting: X") read as before' },
     { id: 'S864', where: 'TEXT.parse (tidyLines)', note: 'Texts (3.317.0; collected item F-LINESIGN, 2026-12-10; Cathode Ray Eyes "Santa\'s on acid", Bandcamp; S292): a pipe before a line – "|Written, Performed, Recorded and Produced by Cathode Ray Eyes" (until 3.316.0 not read), "¦", "‖" –, a hash and a space before a word ("# Mixed by X": until 3.316.0 the role "Mixed By [#]") and a pipe at its end ("… by Cathode Ray Eyes|": until 3.316.0 part of the name) are no part of the line; "#3" stays' },
+    { id: 'S865', where: 'autoGroupDate (mxHas, mxLater), addEntryByMbid', note: 'Dates (3.318.0; collected item F-HANDROWDATE, 2026-12-11; Barry Guy "Plays"; S427): a row added by hand ("＋ Another role", an entry added) whose tracks have cells in its column of the date matrix gets only what the matrix gives – split by date as "Apply" does, tracks of a cell without a date for the recordings ("None – release level only") without one; an entry not yet among the rows waits for its tracks. Until 3.317.0 the date most rows of the group had (2000-08-01 of track 4, after "Apply") or the newest entry of the group went on all its tracks' },
+    { id: 'S866', where: 'dgLineupApply (dglTracks), instsRows, instsSet (auto)', note: 'Instruments (3.318.0; collected item F-LINEUPINSTSAUTO, decided 2026-12-11; Muriel Grossmann, Bandcamp; S339, S609, S217): the instruments whose tracks the answer of "Who plays on which tracks?" gives ("Keep as proposed", "Only what the tracks say") have tracks – the quick switch "Instruments → release level" (S339) leaves them on their tracks; by itself it moves only the instruments without tracks, not all of a person (S609 is the switch at the entry). Until 3.317.0 all of them went on the release level and "instruments" on all tracks. "Only the lineup": as before' },
+    { id: 'S867', where: 'liveProposals, liveMatrixDates', note: 'Live comments (3.318.0; collected item F-LIVECOMDATE, decided 2026-12-11; S089): without a date of a relationship ("recorded at / in", a staged link with a work) the comment takes the date the date matrix gives the recording of that track – its cell of the recording session, not one of the release level only: "live, 2003" (Anaklasis), "live, 2026‐01‐08". A period only where the recordings get it – the answer of the date question (S836, S837): "None – release level only" no date here either. Until 3.317.0 "live" with a hint until the matrix was applied' },
+    { id: 'S868', where: 'liveNotesTracks (stays)', note: 'Live (3.318.0; collected item F-LIVEEXCEPT, decided 2026-12-11 – a correction of S848): a part taken out of a live sentence ("Live recordings from the seventies apart from “Memo I” recorded on August 1, 2000, by Tryggvi Tryggvason and …") is taken out of its date and place, not of "live" – unless it says so ("studio", "not live"). 3.316.0 – 3.317.0 Memo I was not live' },
+    { id: 'S869', where: 'QUICK_SWITCHES, tcpOn, TEXT.parse (tcp: trackTitleComposer), titleCompYearSplit, titleCompParse, titleComposers, placeTitleCompDates, removeTitleCompDates, titleCompHintHtml', note: 'Track titles (3.318.0; collected item F-TITLECOMPOSER, decided 2026-12-11; Barry Guy "Plays"; S088; a quick switch, off): "Composers from titles" – names in brackets after the titles of the tracks: "Essay (1975 · Luca Lombardi)", "Memo I (Bernard Rands, 1971)", "(1975, Name)", "(Name 1975)" of the source\'s titles (MusicBrainz\'s too with S452) and of a text\'s track list, and the names alone of S088 ("2 Bonu (Oliver Lake)") – the composer (or writer, the switch of the works matrix) of that track\'s work; a year the date of the composition (the column Composition of the date matrix, a suggestion). A name of one word only as one of the release\'s; no words of a version ("live", "remix" …). Off (the default): nothing from the brackets – such a line of a text\'s track list ("Track 01. Smatta (Kenny Wheeler) 6:01") is left out as one, not a line not recognized; a hint above the lines left out says that the titles may name composers, its button switches it on and reads again. Until 3.317.0 S088 was a tick of "Read from titles" (S450, on); the years were not read' },
+    { id: 'S870', where: 'titleCitiesOf (personNames), findTitleCities', note: 'Track titles (3.318.0; collected item F-TITLECITYNAME, decided 2026-12-11; S805): the names in brackets after the titles of a live release ("Essay (Luca Lombardi)") are cities only where MusicBrainz has an area of that name – not a person of the release, not a composer read from them (S869). Until 3.317.0 each name "recorded in" its track' },
+    { id: 'S871', where: 'TEXT.parse (titleAlias, titleSpelled, resolveTitles), sourceContext (trackTitles)', note: 'Texts (3.318.0; collected item F-TITLEFUZZY, decided 2026-12-11; Winter Boogie, Bandcamp): a numbered line of a text\'s track list written a little otherwise than its track ("6. Trinkle Tinkle" – "Trincle Tincle" in MusicBrainz; the same number, at most three letters apart, a quarter of the title) is that track: left out as a title of the track list with MusicBrainz\'s spelling (a hint), its spelling a second title of the track for exceptions and quotations ("except “Trinkle Tinkle” by …"). Until 3.317.0 not recognized' },
+    { id: 'S872', where: 'TEXT.parse (exceptByLines318, EXCEPT_BY_WORD)', note: 'Texts (3.318.0; collected item F-EXCEPTBY, decided 2026-12-11; Winter Boogie): "All Music by Alexander von Schlippenbach (GEMA) and Paal Nilssen-Love (TONO) except “Trinkle Tinkle” by Thelonious Monk." – the names before the exception on the other tracks, the names after it on the tracks it names (titles in quotation marks, "track 6"); "except", "apart from", "save for", "other than", "außer", "excepto", "salvo", "sauf", "tranne"; its own verb ("…, except “T” composed by X"), names in brackets ("except “T” (X)"). A rights society in brackets after a name is no entry. Until 3.317.0 the first name on all tracks, the others lost, the societies on Skip. All free texts' },
+    { id: 'S873', where: 'TEXT.parse (moreTextLine)', note: 'Works (3.318.0; collected item F-QUOTESLINE, decided 2026-12-11; Winter Boogie; S453): "Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk." – the work of each track named "quotes music from" the works named (MusicBrainz\'s of that composer, offered in yellow as S453, staged with ✓); also "“Song” quotes “X” (Y)", "with a quote from", "zitiert", "cita", "cite". The composer is not credited on the track\'s work. Until 3.317.0 not recognized' },
+    { id: 'S874', where: 'TEXT.parse (tidyLines)', note: 'Texts (3.318.0; collected item F-LAYOUTSPACE, decided 2026-12-11; Winter Boogie): "Cover and lay out by Lasse Marhaug", "lay-out" – as "layout" (cover, layout). Until 3.317.0 not recognized' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -13546,6 +13580,7 @@
           L[i] = t;
         });
       }
+      exceptByLines318(P, L); // ([3.318.0] S872: "… by A and B except “T” by C" – before "“Title” by Name" of prose, S851)
       freeTextFacts316(P, L); // ([3.316.0] S848 – S852: Barry Guy "Plays")
       colonLines317(P, L); // ([3.317.0] S858 – S862: lines "<head>: <what>" that say when and where)
       const gone = new Set();
@@ -13918,6 +13953,60 @@
      * S862 a head of a person's role with a place or tasks in it ("Toningenieur: Hans Müller, Studio F, Radio Bremen", "Engineer: X (recording,
      *   mixing, mastering)"); "Recording producer", "Aufnahmeleitung": the producer, credited as written.
      */
+    /**
+     * [F-EXCEPTBY] (3.318.0, S872) "All Music by Alexander von Schlippenbach (GEMA) and Paal Nilssen-Love (TONO) except “Trinkle Tinkle” by Thelonious Monk." –
+     * the names before the exception on the other tracks, those after it on the tracks it names (titles in quotation marks – also as a track list of the text
+     * writes them, S871 – or "track 6"); "except", "apart from", "save", "other than", "außer", "excepto", "salvo", "sauf", "tranne"; its own verb
+     * ("… composed by"), the names in brackets ("“T” (Thelonious Monk)"). A rights society in brackets after a name is no entry. Until 3.317.0 the first
+     * name on all tracks, the others lost.
+     */
+    const EXCEPT_BY_WORD = '(?:except(?:\\s+for)?|apart\\s+from|save\\s+for|other\\s+than|außer|ausser|excepto|salvo|sauf|tranne|eccetto)';
+    function exceptByLines318(P, L) {
+      if (!ruleOn('S872') || !P.resolveTitles || !(P.trackCount > 1)) return;
+      const soc = new RegExp(`\\s*\\(\\s*(?:${SOCIETY_ALT})\\s*\\)`, 'gu');
+      const BY = '(?:by|von|de|di|par|por)';
+      const roleOf = (h) => {
+        const x = clean(String(h || '').replace(/^all\s+(?:the\s+)?(?:(?:tracks?|songs?|titles?|pieces?)\s+)?/i, '')).replace(/[,:]+$/, '');
+        if (!x) return '';
+        return [`${cap(x)} By`, cap(x)].find((r) => isRole(P, r)) || '';
+      };
+      for (let i = 0; i < L.length; i++) {
+        const raw = P.rawOf.get(L[i]) || L[i];
+        const l = String(L[i]).trim();
+        const m = l.match(new RegExp(`^(.*?)\\s+${BY}\\s+(.+?)\\s*,?\\s+${EXCEPT_BY_WORD}\\s+(.+?)\\s*\\.?$`, 'iu'));
+        if (!m || !/["“„«]|\btracks?\s+\d/iu.test(m[3])) continue;
+        const role = roleOf(m[1]);
+        if (!role) continue;
+        const mainNames = names(P, clean(m[2].replace(soc, '')));
+        if (!mainNames.length) continue;
+        // the exception: titles (or "track(s) N"), its verb, its names
+        const ex = m[3].match(new RegExp(`^((?:["“„«][^"”“»]+["”“»]\\s*(?:,|and|&|und|y|et|e)?\\s*)+|tracks?\\s+[\\d\\s,&-]+?(?:\\s+and\\s+\\d+)?)\\s*(?:\\(([^()]+)\\)|(?:,\\s*)?(?:(?:which\\s+(?:is|was)\\s+)?(\\p{L}+(?:\\s+\\p{L}+)?)\\s+)?${BY}\\s+(.+))?$`, 'iu'));
+        if (!ex) continue;
+        const titles = [...ex[1].matchAll(/["“„«]([^"”“»]+)["”“»]/gu)].map((x) => clean(x[1]));
+        let set = null;
+        if (titles.length) {
+          const res = P.resolveTitles(titles, { prefix: false });
+          set = res && res.indexes && res.indexes.size && !(res.unresolved || []).length ? res.indexes : null;
+        } else {
+          const nums = (ex[1].match(/\d+/g) || []).map((n) => posIndex(P, n));
+          set = nums.length && nums.every((k) => k >= 0) ? new Set(nums) : null;
+        }
+        if (!set) continue;
+        const exNames = ex[2] || ex[4] ? names(P, clean(String(ex[2] || ex[4]).replace(soc, ''))) : [];
+        const exRole = ex[3] ? [`${cap(clean(ex[3]))} By`].find((r) => isRole(P, r)) || role : role;
+        const all = [...Array(P.trackCount).keys()];
+        const others = new Set(all.filter((k) => !set.has(k)));
+        const spec = titles.length ? titles.map((t) => `“${t}”`).join(', ') : clean(ex[1]);
+        const line0 = P.line0;
+        P.line0 = raw;
+        let n = 0;
+        mainNames.forEach((nm) => { if (addCredit(P, nm, role, { set: others, spec: `except ${spec}` })) n++; });
+        exNames.forEach((nm) => { if (addCredit(P, nm, exRole, { set, spec })) n++; });
+        P.line0 = line0;
+        if (!n) continue;
+        L[i] = '';
+      }
+    }
     function colonLines317(P, L) {
       const add = (i, n, lines, raw) => {
         lines.forEach((l) => { if (!P.rawOf.has(l)) P.rawOf.set(l, raw); });
@@ -16085,6 +16174,8 @@
       // [F-LINESIGN] (3.317.0, S864) a pipe before a line ("|Written, Performed, Recorded and Produced by Cathode Ray Eyes" – Bandcamp; until 3.316.0
       // not read), a hash before a word ("# Mixed by X": until 3.316.0 the role "Mixed By [#]") and a pipe after it ("… by Cathode Ray Eyes|": until
       // 3.316.0 part of the name) are no part of the line – "#3" stays
+      // [F-LAYOUTSPACE] (3.318.0, S874) "Cover and lay out by Lasse Marhaug", "lay-out" – as "layout" (until 3.317.0 not recognized)
+      if (ruleOn('S874')) lines = lines.map((l) => keep(String(l).replace(/\b(lay)[\s-]+(out)\b(?=(?:\s+(?:and|&)\s+[\p{L}\s]+?)?\s*(?:\bby\b|[:–—-]))/giu, '$1$2'), l));
       if (ruleOn('S864')) lines = lines.map((l) => keep(String(l).replace(/^\s*(?:[|¦‖]+\s*|#{1,6}\s+(?=\p{L}))/u, '').replace(/(?<=\S)\s*[|¦‖]+\s*$/u, ''), l));
       // [Z-VINYLONLY] (3.161.0, S293) "Exclusive EU distribution via X:" → "Distributed by X"; a medium before the word kept for the company
       if (ruleOn('S293')) {
@@ -19854,6 +19945,37 @@
      */
     const IG_AFTER = /\bby\s+(?:photographer\s+|artist\s+)?(\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){1,3})\s*\(\s*@([\w.]{2,40})\s+on\s+(?:IG|Insta(?:gram)?)\s*\)/gu;
     const moreTextLine = (P, l, raw) => {
+      // [F-QUOTESLINE] (3.318.0, S873) "Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk." – the work of each
+      // track named quotes music from the works named (MusicBrainz's of that composer – offered as S453); also "“Song” quotes “X” (Y)", "with a quote from",
+      // "zitiert", "cita", "cite". The composer is not credited on the track's work
+      if (ruleOn('S873') && /\b(?:quot(?:es?|ations?|ing)|zitat(?:e|en)?|zitiert|citas?|citations?|cite)\b/iu.test(l) && /["“„«]/.test(l)) {
+        const NAME = "\\p{Lu}[\\p{L}'’.-]*(?:\\s+(?:\\p{Lu}[\\p{L}'’.-]*|von|van|de|da|di|del|du|la|le)){0,4}";
+        const BY = '(?:by|von|de|di|par|por)';
+        const byAll = (l.match(new RegExp(`(?:[;,]\\s*|\\s)(?:(?:both|all|each|beide|alle|ambas?|ambos|todos|tous|toutes|entrambi)\\s+)?${BY}\\s+(${NAME})\\s*\\.?\\s*$`, 'u')) || [])[1] || '';
+        const out = [];
+        const TW = '(?:tracks?|titel|stücke?|pistas?|pistes?|brani|brano)';
+        const segRe = new RegExp(`\\b${TW}\\s+(\\d{1,3}(?:\\s*(?:,|and|&|und|y|et|e)\\s*\\d{1,3})*)\\b(.*?)(?=\\b${TW}\\s+\\d|$)`, 'giu');
+        const worksIn = (txt) => [...txt.matchAll(new RegExp(`["“„«]([^"”“»]+)["”“»](?:\\s*\\(([^()]+)\\)|\\s+${BY}\\s+(${NAME}))?`, 'gu'))].map((q) => ({ work: q[1].replace(/\s+/g, ' ').trim(), by: clean(q[2] || q[3] || byAll) }));
+        for (const sg of l.matchAll(segRe)) {
+          const nums = sg[1].split(/\s*(?:,|and|&|und|y|et|e)\s*/).filter(Boolean);
+          const set = new Set(nums.map((n) => posIndex(P, n)).filter((k) => k >= 0));
+          if (set.size !== nums.length) continue;
+          worksIn(sg[2]).forEach((w) => { if (w.by) out.push({ set, spec: `${nums.length > 1 ? 'tracks' : 'track'} ${nums.join(', ')}`, ...w }); });
+        }
+        // "“Song” quotes “X” (Y)": a title of the release before the word of the quotation, the works after it
+        if (!out.length && P.resolveTitles) {
+          const qm = l.match(/^(.*?)\b(?:quot(?:es?|ations?|ing)|zitat(?:e|en)?|zitiert|citas?|citations?|cite)\b(.*)$/iu);
+          const before = qm ? [...qm[1].matchAll(/["“„«]([^"”“»]+)["”“»]/gu)].map((x) => clean(x[1])) : [];
+          const res = before.length === 1 ? P.resolveTitles(before, { prefix: false }) : null;
+          const set = res && res.indexes && res.indexes.size === 1 && !(res.unresolved || []).length ? res.indexes : null;
+          if (set) worksIn(qm[2]).forEach((w) => { if (w.by) out.push({ set, spec: `“${before[0]}”`, ...w }); });
+        }
+        if (out.length) {
+          out.forEach((x) => P.quotes.push({ scope: { set: x.set, spec: x.spec }, title: x.spec, work: x.work, by: x.by, line: raw, kind: 'music' }));
+          P.ignored.push({ text: raw, why: 'quote' });
+          return true;
+        }
+      }
       // [Z-QUOTEWORKS] (3.217.0, S453) "György Kurtág's miniatures as they appear within "For To End Yet Again":" and below it the titles
       // in quotation marks: the work of that track quotes music from each – a work of that composer in MusicBrainz (offered, ✓)
       if (ruleOn('S453')) {
@@ -20437,6 +20559,13 @@
         }
         // ([Z-CIMP2] 3.107.0, S161) a numbered line of the track list with a title of the release ("1. The Throes" above "2. KFNW"): left
         // out as a title, no line not recognized
+        // ([F-TITLEFUZZY] 3.318.0, S871) a title written another way: left out as a title, with MusicBrainz's spelling
+        if (P.titleSpelled.has(norm(String(P.line0 || '').trim()))) {
+          P.trackPos = '';
+          P.trackBlock = null;
+          P.ignored.push({ text: P.line0, why: 'trackTitleSpelled', mb: P.titleSpelled.get(norm(String(P.line0 || '').trim())) });
+          return;
+        }
         if (ruleOn('S161') && title && tm[1] && !quoted && !/[()]/.test(line) && exactTrack(P, title) && !isRole(P, cap(title))) {
           P.trackPos = '';
           P.trackBlock = null;
@@ -20555,10 +20684,14 @@
       // its titles the same or one letter off, not by their start; a number of the list picks one of two tracks of that title)
       // ([Z-TCPLEN] 3.117.0, S180: the length also 5'54, 5.54, 533)
       const tcpLen = ruleOn('S180') ? `(?:${TCP_LEN_MARKED}|${TCP_LEN_BARE})` : '\\d{1,2}:\\d{2}';
-      const tcp = (ruleOn('S450') && ruleOn('S088')) && !sub && P.resolveTitles && !P.pubBlock
+      // ([F-TITLECOMPOSER] 3.318.0, S869) read with the quick switch off too – such a line of the track list is then left out as one (the
+      // hint above the lines left out names the switch), not a line not recognized
+      const tcp = ruleOn('S088') && !sub && P.resolveTitles && !P.pubBlock
         && line.match(new RegExp(`^(?:([A-Za-z]?\\d{1,3})[.):]?\\s+)?(\\S.*?)\\s*\\(([^()]+)\\)(?:\\s*[-–—]?\\s*\\(?${tcpLen}\\)?)?\\s*\\.?$`, 'u'));
       // ((review) a single word – "(Prince)", "(Tarbaby)" – only in a numbered list or as the release's artist: "Bonu (Tokyo)" is none)
-      const tcpNames = tcp && (titleComposerParts(P, tcp[3]) || []).filter((n) => tcp[1] || n.includes(' ') || P.bandNames.has(norm(n)));
+      // ([F-TITLECOMPOSER] 3.318.0, S869) a year beside the names: the year of the composition (placeTitleCompDates), the names as before
+      const tcpY = tcp ? titleCompYearSplit(tcp[3]) : null;
+      const tcpNames = tcp && (titleComposerParts(P, tcpY ? tcpY.rest : tcp[3]) || []).filter((n) => tcp[1] || n.includes(' ') || P.bandNames.has(norm(n)));
       // ([Z-TCP2] 3.63.0, S092) a single word not the release's artist: checked in MusicBrainz in the dashboard (one artist of exactly
       // that name, else only the works found)
       const tcpSingle = (n) => ruleOn('S092') && !n.includes(' ') && !P.bandNames.has(norm(n));
@@ -20575,6 +20708,10 @@
         }
         // ((review) not the line of a band's members: "Tarbaby (Orrin Evans, Eric Revis)" where a track is named after the band
         if (hit && !P.bandNames.has(norm(hit.title))) {
+          if (!tcpOn()) {
+            P.ignored.push({ text: P.line0 || line, why: 'trackTitleComposer' });
+            return;
+          }
           const sc = { set: hit.set, spec: `“${hit.title}”` };
           const added = tcpNames.filter((n) => addCredit(P, n, 'Written-By', sc, { titleComposer: true, ...(tcpSingle(n) ? { tcpSingle: true } : {}) })).length;
           if (added) {
@@ -22012,10 +22149,59 @@
       // ([F-NAMECASE] S744: the spellings meant, of this text and – `caseText` – the source's other texts)
       caseMeant = caseKeepOf({ notes: [text, (ctx0 && ctx0.caseText) || ''].join('\n') });
       const P = { text, ctx0 };
+      // [F-TITLEFUZZY] (3.318.0, S871) a title of the text's track list written another way than the track's ("6. Trinkle Tinkle" – "Trincle Tincle"):
+      // its spelling is a second title of that track (an exception, a quotation, "… by"); the line left out with both spellings
+      P.titleAlias = new Map();
+      P.titleSpelled = new Map();
+      if (ruleOn('S871') && ctx0 && Array.isArray(ctx0.trackTitles) && ctx0.trackTitles.length > 1) {
+        const tt = ctx0.trackTitles;
+        const key = (x) => norm(String(x || '')).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+        const lev = (a, b) => {
+          const d = Array.from({ length: b.length + 1 }, (_, j) => j);
+          for (let i = 1; i <= a.length; i++) {
+            let prev = d[0];
+            d[0] = i;
+            for (let j = 1; j <= b.length; j++) {
+              const tmp = d[j];
+              d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+              prev = tmp;
+            }
+          }
+          return d[b.length];
+        };
+        for (const line0 of String(text || '').split(/\r?\n/)) {
+          const lm = line0.trim().match(/^(\d{1,3})[.)]?\s+(\S.*?)\s*$/u);
+          if (!lm) continue;
+          const k = Number(lm[1]) - 1;
+          const a = key(lm[2]);
+          const b = key(tt[k]);
+          if (k < 0 || k >= tt.length || !a || !b || a === b || tt.some((x) => key(x) === a)) continue;
+          const d = lev(a, b);
+          if (d > 3 || d > Math.max(a.length, b.length) * 0.25) continue;
+          P.titleAlias.set(norm(lm[2].trim()), k);
+          P.titleSpelled.set(norm(line0.trim()), tt[k]);
+        }
+      }
       P.langs = sentenceLangs(text); // [Z-LANGTAGS] (3.249.0, S634) the languages of the text
       P.addLines = new Set(); // [Z-ADDHEAD] (3.250.0, S639) the lines below "Additional musicians on this album:" (as written)
       ({ isRole: P.isRoleKnown, isRoleExact: P.isRoleExact = null, isCompanyRole: P.isCompanyRoleKnown, resolveTracks: P.resolveTracks, resolveTitles: P.resolveTitles, artistNames: P.artistNames0 = [], stackUp: P.stackUp = false, placeNames: P.placeNames = [], titleNames: P.titleNames = [],
         ownTexts: P.ownTexts = [], trackCount: P.trackCount = 0, oneTrack: P.oneTrack = false, players: P.players = [], guessedWords: P.guessedWords = [], releaseTitle: P.releaseTitle = '' } = P.ctx0);
+      if (P.titleAlias.size && P.resolveTitles) {
+        const rt0 = P.resolveTitles;
+        const unq = (t) => String(t || '').replace(/^["“”'‘’„«»]+|["“”'‘’„«»]+$/gu, '').trim();
+        P.resolveTitles = (titles, ...rest) => {
+          const r = rt0(titles, ...rest);
+          if (!r || !(r.unresolved || []).length) return r;
+          const idx = new Set(r.indexes || []);
+          const un = [];
+          for (const t of r.unresolved) {
+            const k = P.titleAlias.get(norm(unq(t)));
+            if (k == null) un.push(t);
+            else idx.add(k);
+          }
+          return { ...r, indexes: idx, unresolved: un };
+        };
+      }
       // [3.39.2] each name once: Bandcamp adds its album's artist to the release's, mostly the same – a line "With …" (S061) then
       // went to "one of the release's artists" and its words to ask were not recognized (collected item 187)
       P.artistNames = P.artistNames0.filter((n, i, all) => n && all.findIndex((x) => norm(x) === norm(n)) === i);
@@ -28385,6 +28571,12 @@
       if (S.overlay) renderDates();
     }
     // [D023] (3.31.7) dates in the titles: placed when switched on, the suggestions taken back when switched off
+    // [F-TITLECOMPOSER] (3.318.0, S869) the years of the composers in brackets: placed when switched on, taken back when switched off
+    if (what === 'S869' && S.mbTracks.length) {
+      if (ruleOn('S869')) placeTitleCompDates({ force: true });
+      else removeTitleCompDates();
+      if (S.overlay) renderDates();
+    }
     if (what === 'D023' && S.mbTracks.length) {
       if ((ruleOn('S450') && ruleOn('D023'))) placeTitleDates({ force: true });
       else removeTitleDates();
@@ -31010,7 +31202,7 @@
   const QUICK_SWITCHES = MAP.QUICK_SWITCHES;
   // [Z-QSCAT] (3.105.0) the groups of the quick switches, in this order (a switch of none: at the end)
   const QUICK_GROUPS = [['dates', ['D022', 'D035', 'D045', 'D026', 'S450', 'D034', 'S264']], ['performers', ['S046', 'S078', 'S170', 'S339', 'S155', 'S114']], ['credits', ['S021', 'S031', 'S245', 'S263', 'S313']],
-    ['works', ['S160', 'S045', 'S222', 'S343']], ['companies', ['S007', 'S297']]];
+    ['works', ['S160', 'S045', 'S222', 'S343', 'S869']], ['companies', ['S007', 'S297']]];
   /**
    * [Z-VIDEOCREW] (3.147.0, S263) "mappings" at its quick switch: a small window to fold out – every video credit of VIDEO_CREDITS and where
    * it goes; what the switch leaves out marked.
@@ -31034,7 +31226,7 @@
   // release's rights societies, which are taken only with S160
   const QS_NEEDS = { S045: 'S160' };
   // ticks inside a switch: (3.161.0) date groups of D035; [Z-TITLEINFO] (3.217.0, S450) what "Read from titles" reads
-  const QS_TICKS = { D035: ['S319', 'S779', 'S780', 'S826'], S339: ['S830'], S450: ['D023', 'S451', 'S088', 'S455', 'S452'] };
+  const QS_TICKS = { D035: ['S319', 'S779', 'S780', 'S826'], S339: ['S830'], S450: ['D023', 'S451', 'S455', 'S452'] };
 
   /** [F-JOINDATES] (3.310.0, D045) The number of "Listed dates → periods": single up to n listed dates (0: all of them). */
   const joinDatesNumHtml = (on) => `<label class="dci-qperm dci-qsub dci-qnum" title="${esc(tr('quick.num.D045Title'))}"><span>${esc(tr('quick.num.D045'))}</span><input type="number" min="0" max="99" step="1" inputmode="numeric" data-qs-num="D045" value="${joinDatesN()}"${on ? '' : ' disabled'} aria-describedby="dci-qnum-d045"><span class="dci-sub" id="dci-qnum-d045">${esc(tr('quick.num.D045Zero'))}</span></label>`;
@@ -38709,6 +38901,7 @@
     const tracks = mbTracksAsSource();
     return {
       tracks, input: S.textInput, sig: textSig, isRole: (x) => isKnownRole(x), isCompanyRole: isTextCompanyRole, httpGet,
+      trackTitles: tracks.map((t) => t.title || ''), // [F-TITLEFUZZY] (3.318.0, S871)
       isRoleExact: (x) => isKnownRole(x, true), // ([F-NAMEINSTAND] 3.294.0, S758, S759) an instrument known by itself, not by its last word
       plResolve, // [Z-PLDECL] (3.259.0, S689, S690)
       // [Z-EXC] (3.49.0) how many tracks ("All … by X except:" – the others)
@@ -40741,6 +40934,7 @@
       }
 
       titleLineup(rel, source); // [Z-TITLEINFO] (3.217.0, S451)
+      titleComposers(rel); // [F-TITLECOMPOSER] (3.318.0, S869)
       // [Z-DGEXCL] (3.134.0) nothing twice in the texts of a source (its credits and about text …), places of one name one place
       if (source !== DISCOGS) textDedupe(rel);
       // [S026] entries whose credits were all left out for a medium the release does not have
@@ -40800,6 +40994,7 @@
       placeCopyrightYear(); // [Z-PCYEARAUTO] (3.221.0, S478)
       // [D023] (3.31.7) dates in the titles of the tracks (off until switched on)
       placeTitleDates();
+      placeTitleCompDates(); // [F-TITLECOMPOSER] (3.318.0, S869)
       // [145b] (3.35.6) the works of the source as track groups (or out of the pool with the setting off)
       applyWorkGroups({ quiet: true });
       // [3.32.1] suggestions waiting for "Apply" (collected item 109): the dashboard opens (if it is closed) and "Dates & tracks" with
@@ -40929,7 +41124,7 @@
           for (const a of [...S.artists.values()]) {
             if (a.insts || a.instsNo || entrySkipped(a) || uniq(instsRows(a).map(lineKeyOf)).length < INSTS_SUGGEST || instsOneTrack(a) || instsKeepPairs(a) || instsVocalOne(a)) continue;
             // ([F-VOCALSSTAY] 3.311.0, S830) with the tick "vocals stay on the tracks": the instruments only
-            instsSet(a, instsVocalsCan(a) && ruleOn('S830') ? 'instonly' : 'release');
+            instsSet(a, instsVocalsCan(a) && ruleOn('S830') ? 'instonly' : 'release', true);
             if (a.insts === 'release') a.instsAutoSet = true;
             if (a.insts === 'release') nAuto += 1;
           }
@@ -42361,6 +42556,53 @@
   }
 
   // --- [F-TITLECITY] (3.308.0, S805, S806) a live release whose track titles name the city of each concert ("Facing Atlas (Berlin)")
+  /**
+   * [F-TITLECOMPOSER] (3.318.0, S869) The brackets after a title of the source's tracks as composers – "Essay (1975 · Luca Lombardi)", "Memo I (Bernard Rands,
+   * 1971)", "Bonu (Oliver Lake)": { names, year } or null. A name of one word only as one of the release's (`known`); no words of a version ("live",
+   * "remix" …), no role, no rights society.
+   */
+  const TCOMP_PARTICLE = /^(?:von|van|der|den|de|da|di|del|della|du|la|le|dos|das|ten|ter|bin|ibn|al)$/i;
+  function titleCompParse(inside, known = []) {
+    const x = String(inside || '').replace(/\s+/g, ' ').trim();
+    if (!x || x.length > 90) return null;
+    const ys = titleCompYearSplit(x);
+    const rest = ys ? ys.rest : x;
+    if (!rest || /\d/.test(rest)) return null;
+    const kn = new Set(known.filter(Boolean).map(norm));
+    const parts = rest.split(/\s*(?:,|\/|\+|;|~|\||•|·)\s*|\s+[-–—]\s+|\s+(?:&|and|und|et|y)\s+/u).map((p) => p.trim()).filter(Boolean);
+    if (!parts.length || parts.length > 4) return null;
+    const ok = (nm) => {
+      const ws = nm.split(/\s+/);
+      if (ws.length > 5 || SOCIETY_LINE.test(nm) || ws.some((w) => TITLE_NOT_CITY.test(w)) || isKnownRole(nm)) return false;
+      if (!ws.every((w, k) => /^\p{Lu}[\p{L}'’.-]*$/u.test(w) || (k > 0 && k < ws.length - 1 && TCOMP_PARTICLE.test(w)))) return false;
+      return ws.length >= 2 || kn.has(norm(nm));
+    };
+    return parts.every(ok) ? { names: parts, year: ys ? ys.year : null } : null;
+  }
+  /** [F-TITLECOMPOSER] (3.318.0, S869) The composers in brackets of the source's titles (MusicBrainz's too with S452): credits of those tracks. */
+  function titleComposers(rel) {
+    if (!ruleOn('S869') || !rel || !Array.isArray(rel.tracks)) return 0;
+    const known = uniq([...(rel.credits || []).map((c) => c.who && c.who.name), ...(S.releaseCredit || []).flatMap((p) => [p.name, p.artistName])].filter(Boolean));
+    let n = 0;
+    for (let i = 0; i < Math.max(rel.tracks.length, ruleOn('S452') ? (S.mbTracks || []).length : 0); i++) {
+      const titles = uniq([String((rel.tracks[i] || {}).title || ''), ...(ruleOn('S452') ? [String(((S.mbTracks || [])[i] || {}).title || '')] : [])].filter(Boolean));
+      for (const t of titles) {
+        const m = t.match(/^(.*\S)\s*\(([^()]+)\)\s*$/u);
+        const got = m ? titleCompParse(m[2], known) : null;
+        if (!got) continue;
+        for (const name of got.names) {
+          if ((rel.credits || []).some((c) => c.titleComposer && c.who && norm(c.who.name) === norm(name) && ((c.tracks || {}).indexes || []).includes(i))) continue;
+          const who = ((rel.credits || []).find((c) => c.who && norm(c.who.name) === norm(name)) || {}).who || { id: 0, name, rawName: name, links: [] };
+          rel.credits.push({ who: { ...who }, role: 'Written-By', base: 'Written-By', details: [], credited: '', tracks: { indexes: [i], position: (rel.tracks[i] || {}).position || String(i + 1) },
+            fromTitle: true, titleComposer: true });
+          n++;
+        }
+        break;
+      }
+    }
+    if (n) log('info', 'titleComposers', { n });
+    return n;
+  }
   const TITLE_NOT_CITY = /^(?:live|remix|re-?mix|mix|edit|radio\s+edit|version|demo|remaster(?:ed)?|instrumental|acoustic|reprise|bonus(?:\s+track)?|single|extended|original|interlude|intro|outro|alternate|alt|mono|stereo|unplugged|session|rehearsal|dub|cover|rework(?:ed)?)$/i;
   /**
    * The tracks whose titles end with a city in brackets: { cities: [{ city, idxs, offers }], base: Map(title → title without it) } – null with
@@ -42368,6 +42610,7 @@
    */
   function titleCitiesOf() {
     const by = new Map();
+    const personNames = new Set([...S.artists.values()].filter((a) => !a.company && !a.other).flatMap((a) => [a.name, a.mbName]).filter(Boolean).map(norm));
     const base = new Map();
     const tracks = S.mbTracks || [];
     for (const t of tracks) {
@@ -42376,6 +42619,8 @@
         const m = title.match(/^(.*\S)\s*\(([^()]+)\)$/u);
         const x = m ? m[2].trim() : '';
         if (!x || /\d/.test(x) || x.split(/\s+/).some((w) => TITLE_NOT_CITY.test(w)) || !/^\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){0,2}$/u.test(x)) continue;
+        // [F-TITLECITYNAME] (3.318.0, S870) a person of the release or a composer read from the brackets (S869) is no city
+        if (ruleOn('S870') && (personNames.has(norm(x)) || (ruleOn('S869') && titleCompParse(x, [...personNames])))) continue;
         city = city || x;
         base.set(norm(title), m[1].trim());
       }
@@ -42402,6 +42647,19 @@
     if (!ruleOn('S805')) return;
     const tc = titleCitiesOf();
     if (!tc || !releaseLive()) return;
+    // [F-TITLECITYNAME] (3.318.0, S870) a city only where MusicBrainz has an area of that name ("Essay (Luca Lombardi)" is none)
+    if (ruleOn('S870')) {
+      const keep = [];
+      for (const c of tc.cities) {
+        let data = null;
+        try { data = await mbWs(`area?query=${encodeURIComponent(`area:${lucenePhrase(c.city)} OR alias:${lucenePhrase(c.city)}`)}&limit=10`, { background: true }); } catch (e) { data = null; }
+        if (seq !== importSeq) return;
+        if (((data && data.areas) || []).some((x) => [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(c.city)))) keep.push(c);
+        else log('info', 'titleCityNone', { name: c.city });
+      }
+      if (!keep.length || keep.reduce((k, c) => k + c.idxs.length, 0) < 2) return;
+      tc.cities = keep;
+    }
     S.titleCities = tc;
     S.titleCityBase = tc.base;
     tc.searching = ruleOn('S806');
@@ -42461,6 +42719,22 @@
     tc.searching = false;
     log('info', 'titleCityEvents', { n, none: tc.cities.filter((c) => !c.offers.length).map((c) => c.city).join(', ') || '–' });
     renderSource();
+  }
+  /**
+   * [F-TITLECOMPOSER] (3.318.0, S869) The quick switch off and titles of the tracks with names (and a year) in brackets: a hint above the lines left out –
+   * there may be composers – with a button that switches it on and reads the release again.
+   */
+  function titleCompHintHtml(ign = []) {
+    if (!ruleOn('S088') || ruleOn('S869')) return '';
+    // (the lines of a text's track list with names in brackets, left out with the switch off)
+    const lines = ign.filter((x) => x && x.why === 'trackTitleComposer').map((x) => String(x.text || '').trim().replace(/^(?:track\s*)?[A-Za-z]?\d{1,3}[.):]?\s+/i, '')).filter(Boolean);
+    if (!(S.mbTracks || []).length && !lines.length) return '';
+    const known = uniq((S.releaseCredit || []).flatMap((p) => [p.name, p.artistName]).filter(Boolean));
+    const hits = selTracks().map((t) => uniq([String(((S.srcTracks || [])[t.idx] || {}).title || ''), String(t.title || '')].filter(Boolean))
+      .find((title) => { const mm = title.match(/^(.*\S)\s*\(([^()]+)\)\s*$/u); return mm && titleCompParse(mm[2], known); })).filter(Boolean).concat(lines);
+    if (!hits.length) return '';
+    return `<div class="dci-hint dci-tcomp-hint" role="note" data-el="tcomp-hint"><p>${esc(tr('tcomp.hint', { n: hits.length, ex: hits[0], name: tr('quick.name.S869') }))}
+      <button type="button" class="dci-small" data-act="tcomp-on">${esc(tr('tcomp.on'))}</button></p></div>`;
   }
   function titleCityHtml() {
     const tc = S.titleCities;
@@ -42526,6 +42800,14 @@
     row.tracks = new Set(selIdx());
     row.suggested = new Set(row.tracks);
     S.rows.push(row);
+    // [F-HANDROWDATE] (3.318.0, S865) among the rows now, with its tracks: the date matrix gives its date (split as "Apply" would)
+    if (row.mxLater) {
+      delete row.mxLater;
+      if (!hasDateInput(row.date)) {
+        row.date = null;
+        autoGroupDate(row);
+      }
+    }
     renderGroups();
     log('info', 'manualAdded', { name: e.name, role: rowPhrase(row) || row.raw || '–' });
     $('toolbar').hidden = false;
@@ -44356,7 +44638,7 @@
         ${ruleOn('S706') ? `<p class="dci-ask2-undo">${esc(tr('ask.undo'))}</p>` : ''}<div class="dci-mbdate-tools"><button type="button" class="${ask2Btn('red', 'dci-small')}" data-act="forget-do">${esc(tr('forget.do'))}</button>
           <button type="button" class="${ask2Btn('quiet', 'dci-textbtn')}" data-act="forget-cancel">${esc(tr('common.cancel'))}</button></div></div>` : ''}
       ${S.srcOrderOpen ? sourceOrderHtml() : ''}${S.bcOpen ? bandcampSettingsHtml() : ''}
-      ${suppOpen ? suppBarHtml() : ''}${festHtml}${liveHeadHtml()}${titleCityHtml()}${labelHintHtml(rel)}${wikiLangsHtml(rel)}${playsHtml()}${dgLineupHtml()}${rmdAskHtml()}${lcNoteHtml()}${unrecHtml}${ignHtml}${textForm}`;
+      ${suppOpen ? suppBarHtml() : ''}${festHtml}${liveHeadHtml()}${titleCityHtml()}${labelHintHtml(rel)}${wikiLangsHtml(rel)}${playsHtml()}${dgLineupHtml()}${rmdAskHtml()}${lcNoteHtml()}${unrecHtml}${titleCompHintHtml(ign)}${ignHtml}${textForm}`;
     panels.hidden = !panels.textContent.trim() && !panels.querySelector('input, textarea, button');
   }
 
@@ -51274,6 +51556,71 @@
     return said;
   }
 
+  /**
+   * [F-TITLECOMPOSER] (3.318.0, S869) The years beside the composers in brackets – the source's titles, MusicBrainz's, the track list of the source's
+   * text ("1. Essay (1975 · Luca Lombardi)") – each a date of Composition with its tracks, placed in the date matrix as a suggestion.
+   */
+  function placeTitleCompDates({ force = false } = {}) {
+    if (!ruleOn('S869')) return 0;
+    const m = dm();
+    const known = uniq((S.releaseCredit || []).flatMap((p) => [p.name, p.artistName]).filter(Boolean));
+    const byYear = new Map();
+    const put = (year, i) => {
+      if (!byYear.has(year)) byYear.set(year, new Set());
+      byYear.get(year).add(i);
+    };
+    for (const t of selTracks()) {
+      for (const title of uniq([String(((S.srcTracks || [])[t.idx] || {}).title || ''), String(t.title || '')].filter(Boolean))) {
+        const mm = title.match(/^(.*\S)\s*\(([^()]+)\)\s*$/u);
+        const got = mm ? titleCompParse(mm[2], known) : null;
+        if (got && got.year) {
+          put(got.year, t.idx);
+          break;
+        }
+      }
+    }
+    const notes = String((S.release && S.release.notes) || '');
+    for (const line of notes.split(/\r?\n/)) {
+      const mm = line.trim().match(/^(?:[A-Za-z]?\d{1,3}[.):]?\s+)?(\S.*?)\s*\(([^()]+)\)\s*\.?$/u);
+      const ys = mm ? titleCompYearSplit(mm[2]) : null;
+      if (!ys || !titleCompParse(mm[2], known)) continue;
+      const res = tracksByTitles([mm[1].replace(/^["“”'‘’„«»]+|["“”'‘’„«»]+$/gu, '')], mbTracksAsSource(), { prefix: false });
+      if (res && res.indexes && res.indexes.size === 1 && !(res.unresolved || []).length) put(ys.year, [...res.indexes][0]);
+    }
+    const sig = `${srcReleaseId() || ''}|${[...byYear].map(([y, set]) => `${y}:${[...set].join('.')}`).join('|')}`;
+    if (!force && m.titleCompFound === sig) return 0;
+    m.titleCompFound = sig;
+    const group = DATE_GROUPS.find((g) => g.key === 'composition');
+    let placed = 0;
+    for (const [year, set] of byYear) {
+      const e = poolDateFor({ begin: { year } }, group, `notes:titlecomp:${year}`, String(year));
+      const tg = ensureTrackGroup(set, `${year} · ${trackListLabel(set)}`, { found: true });
+      tg.title = true;
+      if (m.cells.some((c) => c.date === e.id && c.col === group.key)) continue;
+      m.cells.push({ id: newCellId(), col: group.key, date: e.id, tgs: [tg.id], studios: [], auto: true, title: true });
+      placed++;
+    }
+    savePool();
+    saveTrackPool();
+    if (placed) {
+      m.dirty = true;
+      log('info', 'titleCompDates', { n: placed, list: [...byYear.keys()].join(', ') });
+    }
+    saveMatrix();
+    return placed;
+  }
+  /** [F-TITLECOMPOSER] (3.318.0, S869) Switched off: its suggestions not applied yet go (as removeTitleDates). */
+  function removeTitleCompDates() {
+    const m = dm();
+    const ids = new Set(S.datePool.filter((d) => String(d.found || '').startsWith('notes:titlecomp:')).map((d) => d.id));
+    m.cells = m.cells.filter((c) => !(c.title && c.auto && ids.has(c.date)));
+    const used = new Set([...S.rows.map((r) => r.date && r.date.poolId), ...m.cells.map((c) => c.date)].filter(Boolean));
+    S.datePool = S.datePool.filter((d) => !ids.has(d.id) || used.has(d.id));
+    m.titleCompFound = null;
+    m.dirty = true;
+    savePool();
+    saveMatrix();
+  }
   function placeTitleDates({ force = false } = {}) {
     if (!(ruleOn('S450') && ruleOn('D023'))) return 0;
     const m = dm();
@@ -55886,7 +56233,7 @@
   }
   /** [Z-TCP] (3.60.0) The switch above the works matrix while there are names in brackets after titles. */
   function titleComposerBarHtml() {
-    if (!(ruleOn('S450') && ruleOn('S088'))) return '';
+    if (!tcpOn()) return '';
     const rows = S.rows.filter((r) => r.titleComposer && r.level !== 'skip');
     if (!rows.length) return '';
     const g = S.tcpDefault || titleComposerGenre();
@@ -56675,7 +57022,7 @@
    */
   async function searchTitleComposerWorks(seq) {
     // ((review) as the other work look-ups: not while they rest ("Skip works", "Not now", asked first), one run at a time
-    if (!(ruleOn('S450') && ruleOn('S088')) || !worksLookupsAllowed() || S.tcpRunning || seq !== importSeq) return;
+    if (!tcpOn() || !worksLookupsAllowed() || S.tcpRunning || seq !== importSeq) return;
     const byTrack = new Map();
     for (const row of S.rows) {
       // ([Z-TCP2] 3.63.0) a single word without its own entry: only its works are looked for
@@ -57204,7 +57551,10 @@
           if (!of.some((x) => !x.size)) {
             const named = new Set(of.flatMap((x) => [...x]));
             if (saysLive(ex.general)) S.mbTracks.forEach((t) => { if (!named.has(t.idx)) out.add(t.idx); });
-            ex.parts.forEach((p, k) => { if (saysLive(p.text)) of[k].forEach((i) => out.add(i)); });
+            // [F-APARTLIVE] (3.318.0, S868) a part taken out of a live sentence is taken out of its date and place, not of "live" – unless it says it is not
+            // ("Live recordings from the seventies apart from “Memo I” recorded on August 1, 2000, …": Memo I live too; until 3.317.0 not live)
+            const stays = (t) => ruleOn('S868') && saysLive(ex.general) && !/\bstudio\b|\bnot\s+live\b|\bnicht\s+live\b|\bno\s+en\s+vivo\b|\bpas\s+en\s+public\b/i.test(t);
+            ex.parts.forEach((p, k) => { if (saysLive(p.text) || stays(p.text)) of[k].forEach((i) => out.add(i)); });
             continue;
           }
         }
@@ -57259,6 +57609,12 @@
   }
 
   /** [3.32.9] A date as the seed script writes it: "2004‐03‐23" (U+2010), a period "2004‐03‐23–2004‐03‐28"; '' without a year. */
+  /** [F-LIVECOMDATE] (3.318.0, S867) The dates the date matrix gives the recording of track i (its column of the recording session; no cell of the release level). */
+  function liveMatrixDates(i) {
+    const list = dmClean().cells.filter((c) => c.col === 'performance' && !c.alt && !c.rel && cellEntry(c) && (() => { const t = cellTracks(c); return !t || t.has(i); })())
+      .map(cellEntry).filter(Boolean);
+    return list.filter((e, k) => list.findIndex((x) => x.id === e.id) === k);
+  }
   function liveDateText(v) {
     if (!v || !v.begin || !v.begin.year) return '';
     const one = (d) => [String(d.year).padStart(4, '0'), d.month ? String(d.month).padStart(2, '0') : '', d.month && d.day ? String(d.day).padStart(2, '0') : '']
@@ -57386,6 +57742,16 @@
         if (!dates.length) {
           if (concert === undefined) concert = concertDate();
           if (concert) hint = tr('livecom.dateUnstaged', { date: formatDateValue(concert) });
+        }
+      }
+      // [F-LIVECOMDATE] (3.318.0, S867) no date of a relationship yet: the date the date matrix gives the recordings of this track (its column of the
+      // recording session, a cell of the track, not "release level only") – "live, 2003" for Anaklasis; a period only where the recordings get it
+      // (the answer of the date question, S836/S837: "None – release level only" no date here either)
+      if (!dates.length && ruleOn('S867')) {
+        const mx = liveMatrixDates(i);
+        if (mx.length === 1) {
+          dates = [liveDateText(mx[0])];
+          hint = '';
         }
       }
       if (dates.length > 1) warn.push(tr('livecom.dates', { list: dates.join(' · ') }));
@@ -58978,7 +59344,7 @@
   function instsRows(a) {
     // [Z-INSTSSECTION] (3.240.0, S600) also those whose tracks are only their section's (a split release)
     return S.rows.filter((r) => r.artistKey === a.key && !r.instsAuto && !r.instsCopy && !r.instsCommon && !r.manual
-      && (r.instsPrev || (r.level === 'recording' && (r.dAllTracks || (r.secTracks && ruleOn('S600'))))) && instsKind(r));
+      && (r.instsPrev || (r.level === 'recording' && (r.dAllTracks || (r.secTracks && ruleOn('S600'))) && !(ruleOn('S866') && r.dglTracks))) && instsKind(r));
   }
   /**
    * [Z-INSTSALWAYS] (3.242.0, S609) The instruments of a person for the switch "⑃ on the release": also those the source gives tracks for
@@ -59174,7 +59540,7 @@
    * vocals beside instruments to stay there.
    */
   const instsVocalsCan = (a) => ruleOn('S828') && (() => { const rows = instsRowsAll(a); return rows.some((r) => instsKind(r) === 'vocal') && rows.some((r) => instsKind(r) !== 'vocal'); })();
-  function instsSet(a, mode0) {
+  function instsSet(a, mode0, auto = false) {
     // ([F-VOCALSSTAY] 3.311.0, S828) "⑃ …, vocals on the tracks": on the release without the vocals – from any state, and back (each state at once)
     const stay = mode0 === 'instonly';
     const mode = stay ? 'release' : mode0;
@@ -59183,7 +59549,8 @@
     else delete a.instsVocalsStay;
     if (mode === 'release' && instsOneTrack(a)) return; // [Z-INSTSONETRACK] (3.200.0, S382)
     // [Z-INSTSALWAYS] (3.242.0, S609) at the switch: all its instruments, also those with their own tracks
-    if (mode === 'release' && ruleOn('S609')) a.instsAll = true;
+    // ([F-LINEUPINSTSAUTO] 3.318.0, S866: not the quick switch by itself – it moves only what has no tracks)
+    if (mode === 'release' && ruleOn('S609') && !(auto && ruleOn('S866'))) a.instsAll = true;
     if (mode === 'release') instsToRelease(a);
     else {
       instsToTrack(a);
@@ -60265,6 +60632,9 @@
       }
     }
     S.rows.filter((r) => q.snap.has(r.id)).forEach((r) => refreshRowDetails(r));
+    // [F-LINEUPINSTSAUTO] (3.318.0, S866) the instruments whose tracks the answer gives ("Keep as proposed", "Only what the tracks say"): no
+    // instruments "without tracks" for the quick switch "Instruments → release level" (S339) – the rows stay as the question's list says
+    S.rows.filter((r) => q.snap.has(r.id)).forEach((r) => { if (choice !== 'lineup') r.dglTracks = true; else delete r.dglTracks; });
     // ((review) what this answer set: a field still so is the answer's (else changed by hand since)
     q.set = new Map(S.rows.filter((r) => q.snap.has(r.id)).map((r) => [r.id, { tracks: tracksSig(r.tracks), primaryText: r.primaryText, credit: r.credit }]));
     q.choice = choice;
@@ -65767,7 +66137,7 @@
       return [...m.entries()].sort((x, y) => y[1] - x[1]).map(([k]) => k)[0] || '';
     };
     const own = count(S.rows.filter((r) => r.artistKey === a.key));
-    let name = own || count(S.rows.filter((r) => r.level === 'work')) || ((ruleOn('S450') && ruleOn('S088')) ? titleComposerRole() : 'composer');
+    let name = own || count(S.rows.filter((r) => r.level === 'work')) || (tcpOn() ? titleComposerRole() : 'composer');
     // the works of the matrix: their types and lyrics languages (planned new ones by their options; not those it cannot get)
     const works = matrixRows().filter((m) => !workLocked(m.work) && !creditsSkipped(m.i)).map((m) => {
       if (m.work && !isPending(m.work.gid)) return { type: norm(m.work.type || ''), langs: (m.work.languages || []).map(String) };
@@ -68091,6 +68461,18 @@
     const group = dateGroupOf(row);
     if (!group) return;
     // [Z-PCHANDDATE] (3.213.0, S427) the dates of its column of the date matrix first – its tracks, its level (as "Apply" would)
+    // [F-HANDROWDATE] (3.318.0, S865) the column of the date matrix has cells for its tracks: it alone decides – a row not yet among the
+    // rows waits for it (addEntryByMbid), no date of the group instead ("＋ Another role" double bass on all tracks: until 3.317.0 the date most
+    // rows had – 2000-08-01 of track 4 – also on tracks 1–3, 5, whose cell says "None – release level only")
+    const mxHas = ruleOn('S865') && ruleOn('S427') && (() => {
+      const own = row.tracks && row.tracks.size ? row.tracks : null;
+      return dmClean().cells.some((c) => c.col === group.key && !c.alt && (cellEntry(c) || c.rel) && (group.key !== 'artwork' || artFits(c, row))
+        && (() => { const t = cellTracks(c); return !t || !own || [...t].some((i) => own.has(i)); })());
+    })();
+    if (mxHas && !S.rows.includes(row)) {
+      row.mxLater = true;
+      return;
+    }
     if (ruleOn('S427') && S.rows.includes(row)) {
       const entry = matrixEntryFor(row, group);
       if (entry === 'split') {
@@ -68104,6 +68486,7 @@
         return;
       }
       row.date = null;
+      if (mxHas) return; // (S865) its cells give no date for it
     }
     // ([Z-CPI] 3.73.0, review) of the artwork: only the dates of its kind (a row's own, a cell of the column that fits it)
     const art = group.key === 'artwork' && ruleOn('D025');
@@ -72292,6 +72675,11 @@
         break;
       case 'add-manual':
         addManualEntry();
+        break;
+      case 'tcomp-on': // [F-TITLECOMPOSER] (3.318.0, S869) the hint's button: the quick switch on (as at its button), the release read again
+        qsFlip('S869', true);
+        applyRulesChange('S869');
+        repeatImport(true);
         break;
       case 'head-shrink': // [Z-HEADSHRINK] (3.232.0, S567) "Slim head" in "More" of the head: as the setting in ⚙ Settings → Appearance
         setHeadShrink(!S.headShrink);

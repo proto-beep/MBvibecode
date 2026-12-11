@@ -2170,7 +2170,7 @@ def case_instsgroupdays3307():
     main0 = H.MAIN
     H.MAIN = (H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
               .replace('  function applyMatrix() {', '  window.__applyMatrix = () => applyMatrix();\n  function applyMatrix() {', 1)
-              .replace('  function instsSet(a, mode0) {', '  window.__instsSet = (n, m) => instsSet([...window.__S.artists.values()].find((a) => a.name === n), m);\n  function instsSet(a, mode0) {', 1))  # ([3.311.0] mode0)
+              .replace('  function instsSet(a, mode0, auto = false) {', '  window.__instsSet = (n, m) => instsSet([...window.__S.artists.values()].find((a) => a.name === n), m);\n  function instsSet(a, mode0, auto = false) {', 1))  # ([3.311.0] mode0)
     AW = """(() => { const S = window.__S; const f = (p) => p && p.year ? [p.year, p.month, p.day].filter(Boolean).join('-') : '';
       const d = (r) => !r.date ? '' : f({ year: r.date.by, month: r.date.bm, day: r.date.bd }) + (r.date.ey && (r.date.ey !== r.date.by || r.date.em !== r.date.bm || r.date.ed !== r.date.bd) ? '/' + f({ year: r.date.ey, month: r.date.em, day: r.date.ed }) : '');
       return S.rows.filter(r => (S.artists.get(r.artistKey) || {}).name === 'Anna Webber' && r.level !== 'skip' && (r.instsPrev || r.instsCopy || r.instsAuto || r.level === 'release'))

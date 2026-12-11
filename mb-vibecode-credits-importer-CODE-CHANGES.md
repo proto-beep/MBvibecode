@@ -22,6 +22,17 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.318.0 · 2026-12-11
+
+- S865: `autoGroupDate` (`mxHas`, `row.mxLater`), `addEntryByMbid` (the date after the row is among the rows).
+- S866: `dgLineupApply` (`row.dglTracks`), `instsRows`, `instsSet(a, mode, auto)` (no `instsAll` by itself).
+- S867: `liveMatrixDates`, `liveProposals`. S868: `liveNotesTracks` (`stays`).
+- S869: mapping (`QUICK_SWITCHES`, `DEFAULT_OFF_RULES`), `QUICK_GROUPS`, `QS_TICKS` (S088 no tick of S450), `tcpOn`, `titleCompYearSplit`, `titleCompParse`, `titleComposers` (after `titleLineup`), `placeTitleCompDates`, `removeTitleCompDates`, `titleCompHintHtml` (also the lines of a text's track list left out), TEXT.parse (the line of the track list left out as `trackTitleComposer` while the switch is off), action `tcomp-on`; texts `quick.name.S869`, `quick.S869`, `tcomp.*`, `ignored.why.trackTitleComposer`, log `titleComposers`, `titleCompDates`.
+- S870: `titleCitiesOf` (`personNames`), `findTitleCities` (an area search first; log `titleCityNone`).
+- S871: `sourceContext` (`trackTitles`), `TEXT.parse` (`P.titleAlias`, `P.titleSpelled`, `P.resolveTitles` with the second titles), text `ignored.why.trackTitleSpelled`.
+- S872: `exceptByLines318`, `EXCEPT_BY_WORD` (before `freeTextFacts316`). S873: `moreTextLine` (before S453). S874: `tidyLines`.
+- Tests `lineupauto3318`, `bgdates3318`, `titlecomp3318`, `winterboogie3318` (t_sources_bandcamp), `credits3318`, `quoteline3318` (t_text_lists), `romaoff3318` (t_text_places).
+
 ## Import 3.317.0 · 2026-12-10
 
 - S858 – S862: `colonLines317`, `colonSeg`, `colonParts`, `colonFacts`, `colonOut`, `colonActs` and the tables `COLON_ACTS`, `COLON_VERB`, `COLON_ROLE`, `COLON_PLACE_HEAD`, `COLON_DATE_HEAD`, `COLON_PRODUCER`, `COLON_PARTICIPLE`, `BROADCASTERS`, `TOWN_PREFIX` in `TEXT.parse` (`freeTextPre`, after `freeTextFacts316`): a line read as the sentences the reader knows ("Recorded at …", "Recorded in …", "<Role> – <Name>"); `P.proseSugg` (S859: a person without a word of a role – `c.promo`), `P.bcNames` (S861: `c.bcName`), `P.subjectOf` (S860: `c.subjectOf` of a company – `rel.companies`, the group's roles, `row.subjectOf`); `placeByWords`, `PLACE_WORD_STRONG`, `PLACE_WORD_WEAK`, `PLACE_QUALIFIERS` (module level); `colonLabels` of the Discogs notes (`addNotesCompanies`: the labels of the release, no persons), `colonJoinedRoles`.

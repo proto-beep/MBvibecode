@@ -1615,6 +1615,7 @@ def case_tcpread():
     node = NODE.replace("resolveTracks: trackSet(c.tracks || 14),", "resolveTracks: trackSet(c.tracks || 14), trackCount: c.count || 0, resolveTitles: c.titles ? ((ts) => { const ix = new Set(); const un = []; ts.forEach((t) => { const k = c.titles.findIndex((x) => x.toLowerCase() === t.toLowerCase()); if (k >= 0) ix.add(k); else un.push(t); }); return { indexes: ix, unresolved: un }; }) : null,")
     node = node.replace("credits: r.credits.map((x) => [x.who.name, x.role, ...(x.tracks && x.tracks.spec ? [x.tracks.spec] : [])]),",
                         "credits: r.credits.map((x) => [x.who.name, x.role, x.tracks && x.tracks.indexes ? x.tracks.indexes.join(',') : 'all', !!x.titleComposer]),")
+    node = node.replace('getItem: () => null,', 'getItem: (k) => (k === "dci-rules-off" ? \'["+S869"]\' : null),', 1)  # [3.318.0] (S869) a quick switch, off by default
     js = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps([{'text': text, 'titles': titles, 'count': 4}])], capture_output=True, text=True)
     if js.returncode:
         print(js.stderr[-1500:])
@@ -1640,6 +1641,7 @@ def case_tcpread2():
     node = NODE.replace("resolveTracks: trackSet(c.tracks || 14),", "resolveTracks: trackSet(c.tracks || 14), trackCount: c.count || 0, resolveTitles: c.titles ? ((ts) => { const ix = new Set(); const un = []; ts.forEach((t) => { const k = c.titles.findIndex((x) => x.toLowerCase() === t.toLowerCase()); if (k >= 0) ix.add(k); else un.push(t); }); return { indexes: ix, unresolved: un }; }) : null,")
     node = node.replace("credits: r.credits.map((x) => [x.who.name, x.role, ...(x.tracks && x.tracks.spec ? [x.tracks.spec] : [])]),",
                         "credits: r.credits.map((x) => [x.who.name, x.tracks && x.tracks.indexes ? x.tracks.indexes.join(',') : 'all', !!x.titleComposer]),")
+    node = node.replace('getItem: () => null,', 'getItem: (k) => (k === "dci-rules-off" ? \'["+S869"]\' : null),', 1)  # [3.318.0] (S869) a quick switch, off by default
     js = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'),
                          json.dumps([{'text': t, 'titles': titles, 'count': 5, 'artists': ['Tarbaby']} for t in cases])], capture_output=True, text=True)
     if js.returncode:
@@ -1672,6 +1674,7 @@ def case_tcplabel3117():
                         "credits: r.credits.map((x) => [x.who.name, x.tracks && x.tracks.indexes ? x.tracks.indexes.map((i) => i + 1).join(',') : x.tracks && x.tracks.set ? [...x.tracks.set].map((i) => i + 1).join(',') : 'all']),")
     base = {'titles': titles, 'count': len(titles), 'releaseTitle': 'You Ain’t No Friend of Mine!'}
     cases = [dict(base, text=a), dict(base, text=b), dict(base, text=c)]
+    node = node.replace('getItem: () => null,', 'getItem: (k) => (k === "dci-rules-off" ? \'["+S869"]\' : null),', 1)  # [3.318.0] (S869) a quick switch, off by default
     js = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(cases)], capture_output=True, text=True)
     if js.returncode:
         print(js.stderr[-1500:])
@@ -3965,6 +3968,128 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((c) => {
     first = run([d['lines'][0], next(c for c in d['lines'] if c['id'] == 'x7')], off=['S857', 'S858', 'S859', 'S860', 'S861', 'S862'])
     print('B)', first)
     results.append(first is not None and sorted(c[0] for c in first[0]['credits']) == ['Italy', "Madonna dell'uva secca", 'September 30', 'Sotto il Mare Studio Recording'] and not first[1]['ignored'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_credits3318():
+    """Credits Importer 3.318.0 (collected items F-TITLEFUZZY, F-EXCEPTBY, F-QUOTESLINE, F-LAYOUTSPACE; rules S871 – S874; decided 2026-12-11) – in Node, the
+    tracks of "Winter Boogie" (MusicBrainz: "Swing It Wide", "Trincle Tincle"):
+    A) The credits of Bandcamp: "6. Trinkle Tinkle" left out with MusicBrainz's spelling; "All Music by A (GEMA) and B (TONO) except “Trinkle Tinkle” by
+       Thelonious Monk.": A and B on tracks 1 – 5, Monk on 6, no rights society; the quotation line left out as a quotation (two of it: track 1 "Green
+       Chimneys", track 3 "Reflections", both by Thelonious Monk); "Cover and lay out by": cover, layout.
+    B) More forms: "except “T” (Name)", "…, except “T” composed by Name", "except track 6 by Name", "apart from", "save for"; "lay-out"; "“Song” quotes “X”
+       (Name)".
+    C) The rules off: as 3.317.0 – the first name on all tracks, the others lost; the lines not recognized."""
+    TITLES = ['Winter Boogie Part 1', 'Winter Boogie Part 2', 'What Time Do We Meet?', 'Swing It Wide', 'Sweeping Tongues', 'Trincle Tincle']
+    WB = ('1. Winter Boogie part 1\n2. Winter Boogie part 2\n3. What time do we meet?\n4. Swing it wide!\n5. Sweeping Tongues\n6. Trinkle Tinkle\n\n'
+          'All Music by Alexander von Schlippenbach (GEMA) and Paal Nilssen-Love (TONO) except “Trinkle Tinkle” by Thelonious Monk.\n'
+          'Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk.\nCover and lay out by Lasse Marhaug')
+    js = r"""
+const off = JSON.parse(process.argv[3]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated; };
+const isCompanyRole = (role) => /copyright|phonographic|published|rights society|recorded at|recorded in/i.test(role) && !!m.mapCompanyRole(role).rule;
+const T = JSON.parse(process.argv[4]);
+const trackSet = (spec) => { const set = new Set(); for (const part of String(spec).replace(/\b(?:tracks?)\b/gi, '').trim().split(/\s*(?:,|&|\band\b)\s*/)) { const n = Number(part); if (!n || n > T.length) return null; set.add(n - 1); } return set.size ? set : null; };
+const resolveTitles = (ts) => { const ix = new Set(); const un = []; ts.forEach((t) => { const k = T.findIndex((x) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() === String(t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()); if (k >= 0) ix.add(k); else un.push(t); }); return { indexes: ix, unresolved: un }; };
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((text) => {
+  const r = m.SOURCES.text.parse(text, { isRole, isCompanyRole, resolveTracks: trackSet, trackCount: T.length, artistNames: [], titleNames: T, trackTitles: T, resolveTitles });
+  return { credits: r.credits.map((x) => [x.who.name, x.role, x.tracks && x.tracks.indexes ? x.tracks.indexes.map((i) => i + 1).join(',') : 'all']),
+    companies: r.companies.map((x) => x.who.name), unrec: r.unrecognized, ignored: r.ignored.map((i) => [i.why, i.text, ...(i.mb ? [i.mb] : [])]),
+    quotes: (r.quotes || []).map((q) => [q.work, q.by, [...q.scope.set].map((i) => i + 1).join(',')]) };
+})));"""
+
+    def run(texts, off=()):
+        out = subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts), json.dumps(list(off)), json.dumps(TITLES)], capture_output=True, text=True)
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    MORE = ['All compositions by John Doe except “Swing It Wide” (Thelonious Monk).', 'All tracks composed by John Doe, except “Swing It Wide” composed by Thelonious Monk',
+            'Music by Jane Roe and John Doe, except track 6 by Thelonious Monk.', 'Music by Jane Roe apart from “Swing It Wide” by Thelonious Monk',
+            'Music by Jane Roe save for “Swing It Wide” by Thelonious Monk', 'Cover and lay-out by Lasse Marhaug', '“Sweeping Tongues” quotes “Green Chimneys” (Thelonious Monk).']
+    got = run([WB] + MORE)
+    results = []
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    a = got[0]
+    print('A)', a['credits'], a['companies'], a['unrec'], '\n  ', a['ignored'], a['quotes'])
+    results.append(sorted(a['credits']) == sorted([['Alexander von Schlippenbach', 'Music By', '1,2,3,4,5'], ['Paal Nilssen-Love', 'Music By', '1,2,3,4,5'], ['Thelonious Monk', 'Music By', '6'],
+                                                    ['Lasse Marhaug', 'Cover By', 'all'], ['Lasse Marhaug', 'Layout', 'all']])
+                   and not a['companies'] and not a['unrec'] and ['trackTitleSpelled', '6. Trinkle Tinkle', 'Trincle Tincle'] in a['ignored']
+                   and a['quotes'] == [['Green Chimneys', 'Thelonious Monk', '1'], ['Reflections', 'Thelonious Monk', '3']])
+    want = [[['John Doe', 'Compositions', '1,2,3,5,6'], ['Thelonious Monk', 'Compositions', '4']], [['John Doe', 'Composed By', '1,2,3,5,6'], ['Thelonious Monk', 'Composed By', '4']],
+            [['Jane Roe', 'Music By', '1,2,3,4,5'], ['John Doe', 'Music By', '1,2,3,4,5'], ['Thelonious Monk', 'Music By', '6']],
+            [['Jane Roe', 'Music By', '1,2,3,5,6'], ['Thelonious Monk', 'Music By', '4']], [['Jane Roe', 'Music By', '1,2,3,5,6'], ['Thelonious Monk', 'Music By', '4']],
+            [['Lasse Marhaug', 'Cover By', 'all'], ['Lasse Marhaug', 'Layout', 'all']], []]
+    print('B)', [g['credits'] for g in got[1:]], got[-1]['quotes'])
+    results.append([g['credits'] for g in got[1:]] == want and got[-1]['quotes'] == [['Green Chimneys', 'Thelonious Monk', '5']] and not any(g['unrec'] for g in got[1:]))
+    c = run([WB], off=['S871', 'S872', 'S873', 'S874'])[0]
+    print('C)', c['credits'], c['unrec'])
+    results.append([x for x in c['credits'] if x[0] != 'Lasse Marhaug'] == [['Alexander von Schlippenbach', 'All Music By', 'all']] and '6. Trinkle Tinkle' in c['unrec']
+                   and 'Cover and lay out by Lasse Marhaug' in c['unrec'] and any(u.startswith('Track 1 has quotes') for u in c['unrec']))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_quoteline3318():
+    """Credits Importer 3.318.0 (collected item F-QUOTESLINE; rule S873; S453; decided 2026-12-11): a pasted text – "Track 1 has quotes from “Elegie” and
+    “Hommage à J.S.B.”; both by György Kurtág." Track 1 is linked to a work in MusicBrainz; MusicBrainz has Kurtág's Elegie once and two works "Hommage à J.S.B.".
+    A) At track 1 of the works matrix "quotes music from" Elegie and Hommage à J.S.B. (two to choose from); no entry György Kurtág (until 3.317.0 the line
+       not recognized).
+    B) S873 off: nothing of it, the line not recognized."""
+    KURTAG = H.uid('5a5a5a5a', 30)
+    EL, H1, H2 = H.uid('cccccccc', 130), H.uid('cccccccc', 131), H.uid('cccccccc', 132)
+    lts0 = dict(H.LTS)
+    H.lt(1050, 'c8283596-6ad1-4e09-8d49-3a7f7a1b1050', 'musical quotation', 'work', 'work', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    k = lambda: [{'target-type': 'artist', 'type': 'composer', 'artist': {'id': KURTAG, 'name': 'György Kurtág'}}]  # noqa: E731
+    ws0 = list(H.WORK_SEARCH)
+    H.WORK_SEARCH[:] = [{'id': EL, 'title': 'Elegie', 'aliases': [], 'relations': k()},
+                        {'id': H1, 'title': 'Hommage à J.S.B.', 'disambiguation': 'Játékok I', 'aliases': [], 'relations': k()},
+                        {'id': H2, 'title': 'Hommage à J.S.B.', 'disambiguation': 'Játékok III', 'aliases': [], 'relations': k()}]
+    H.JS_WORKS.update({EL: (7130, 'Elegie'), H1: (7131, 'Hommage à J.S.B.'), H2: (7132, 'Hommage à J.S.B.')})
+    TEXT = 'Piano: Ann Key\n\nTrack 1 has quotes from “Elegie” and “Hommage à J.S.B.”; both by György Kurtág.'
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    SUGG = "(w) => [...document.querySelectorAll(`tr[data-work=\"${w}\"] .dci-mx-arrsugg`)].map(n => [n.textContent.replace(/\\s+/g, ' ').trim(), n.querySelectorAll('select option').length])"
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', TEXT)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, f"{LOGS}.filter(x => /Import complete/.test(x)).length >= 2", 60)
+        H.settle(pg, 3000)
+        out = {'s0': pg.evaluate(f"({SUGG})(0)"), 's1': pg.evaluate(f"({SUGG})(1)"),
+               'all': pg.evaluate("[...document.querySelectorAll('.dci-mx-arrsugg')].map(n => [(n.closest('tr') || {dataset: {}}).dataset.work, (n.closest('tr') || {dataset: {}}).dataset.track, n.textContent.replace(/\\s+/g, ' ').trim()])"),
+               'names': pg.evaluate("[...document.querySelectorAll('section.dci-group .dci-gname strong')].map(s => s.textContent.trim())"),
+               'unrec': pg.evaluate("(window.__S && window.__S.release && window.__S.release.unrecognized) || []") if False else pg.evaluate("[...document.querySelectorAll('[data-el=unrec] li, .dci-unrec li')].map(l => l.textContent)"), 'errs': errs}
+        b.close()
+        return out
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p)
+            print('A)', a['all'], a['s0'], a['s1'], [n for n in a['names'] if 'Kurt' in n], a['errs'])
+            results.append(len(a['s0']) == 2 and any('Elegie' in x[0] for x in a['s0']) and any(x[1] == 2 for x in a['s0']) and not [n for n in a['names'] if 'Kurt' in n] and not a['errs'])
+            b = run(p, off=['S873'])
+            print('B)', b['s0'], b['s1'], [u[:40] for u in b['unrec']])
+            results.append(not b['s0'] and not b['s1'] and any('quotes from' in u for u in b['unrec']))
+    finally:
+        H.WORK_SEARCH[:] = ws0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED['link_type'] = {str(k2): v for k2, v in H.LTS.items()}
+        H.RULES_OFF = []
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
