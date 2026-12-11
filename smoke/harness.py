@@ -1270,8 +1270,10 @@ def install_routes(ctx):
                 + [{'target-type': 'url', 'type': 'official homepage', 'url': {'resource': x}} for x in ENTITY_URLS.get(a, [])]
                 # [3.153.0] (Z-HOMESTUDIO) places of the artist (ARTIST_PLACES: mbid → [(place gid, name, type)])
                 + [{'target-type': 'place', 'type': ty, 'direction': 'forward', 'place': {'id': g, 'name': n}} for g, n, ty in ARTIST_PLACES.get(a, [])]
-                # [3.154.0] (Z-FIRSTNAME) other relationships between artists (ARTIST_RELS: mbid → [(type, direction, gid, name)])
-                + [{'target-type': 'artist', 'type': ty, 'direction': d, 'artist': {'id': g, 'name': n}} for ty, d, g, n in ARTIST_RELS.get(a, [])]})
+                # [3.154.0] (Z-FIRSTNAME) other relationships between artists (ARTIST_RELS: mbid → [(type, direction, gid, name)]; 3.321.0: a fifth
+                # element True – the relationship ended, a former member)
+                + [{'target-type': 'artist', 'type': t[0], 'direction': t[1], 'artist': {'id': t[2], 'name': t[3]}, 'ended': bool(t[4]) if len(t) > 4 else False}
+                   for t in ARTIST_RELS.get(a, [])]})
         m = re.match(r'/ws/2/work/([0-9a-f-]{36})', p)
         if m:
             return json_route(route, ws_work(m.group(1)))

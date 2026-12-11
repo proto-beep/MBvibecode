@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.320.0
+// @version      3.321.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.320.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.320.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.321.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.321.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.320.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.321.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1254,6 +1254,12 @@
       "yh.pubTitle": "Publisher {name}, {year}",
       "yh.pub": "Publisher",
       "log.yearHolder": "{name}: {role} {year}",
+      "memberFirst.of": "member of {group}",
+      "memberFirst.ofFormer": "former member of {group}",
+      "memberOf.addAttrs": "{list} to “member of {group}”",
+      "memberOf.addAttrsTitle": "MusicBrainz has “member of {group}” already – add {list} to it at the artist’s page (no second relationship)",
+      "log.createDiscogsLink": "{name}: the Discogs profile of its link read for “Create artist”",
+      "log.memberFirst": "{name}: {member}, member of {group} in MusicBrainz – offered first",
       "log.titleCityEvents": "Events of the release’s artist in the cities of the titles: {n} found; none for {none}",
       "log.titleCityAdded": "{city}: {name} and its place “recorded at” tracks {tracks}",
       "live.hint": "“{song}” at {event} · {venue} · {date}",
@@ -6878,7 +6884,7 @@
     { id: 'S345', where: 'TEXT.parse (shopLines; SHOP_MORE_LINES, SHOP_MADE)', note: 'Texts (3.194.0; collected item Z-SHOPMORE): more of what a shop writes is left out as "shop" – another shop of the label ("Also available on our webstore: …"), its shipping policy ("PLEASE SEE OUR SHIPPING POLICY … TRACKING NUMBER AND INSURANCE"), the wait for the pressing plant, the size of the edition ("This is an exclusive bandcamp edition of 180 copies." – as "edition", like "Limited to 100 copies."), a format as the name of the edition ("2 x 12" Vinyl"), "For international orders:", "Some rights reserved …", how the edition was made ("Uses a recycled 10-minute cassette tape … D.I.Y."), and a line just below one of them that goes on talking ("And I\'m keeping two of them for the CiS archive.")' },
     { id: 'S346', where: 'TEXT.parse (commissionLine)', note: 'Texts (3.194.0; collected item Z-COMMISSIONED): "… a suite that was commissioned by Roadburn Festival for the 2024 outing in Tilburg, Netherlands" – what follows "for the …" is no second commissioner (until 3.193.0 "Netherlands" became one, with a role credit of the start of the sentence); a sentence of the prose like this one gives way to the line of the same commission that names its tracks ("All tracks except \'Heavy Industry\' and \'Industrial Unrest\' were composed and commissioned for the 2025 Roadburn Festival": the commissioning company on those tracks); a year before the name is that of the event, no date of the commission' },
     { id: 'S347', where: 'TEXT.parse (tidyLines; PKG_DESIGN_LINE)', note: 'Texts (3.194.0; collected item Z-PACKAGEDESIGN): "Glass mastered CD edition of "Industrial Growth" housed in our six panel digisleeve designed by Gordon Chapman-Fox." – the description of the edition is no role credit: "Design by Gordon Chapman-Fox" (in the text of an edition: for the release of its medium)' },
-    { id: 'S348', where: 'TEXT.parse (improvAll, tidyLines, placeOf, trackListLine)', note: 'Texts (3.194.0; collected item Z-KIRAMEKI): "all music is improvised" without names – the players of the text ("Name : guitar") are the composers of the works, marked as improvisations (S222); a heading with ornaments and its name in another script ("☆Kirameki Melody☆ (⭐︎きらめきメロディ⭐︎) :") is the heading of the group; a place with a digit in its name ("environment 0g", "Studio 54") and a date right after it without "on" ("(Osaka ) 5th Aug. 2025"); a line of a track list with the title in another script or a note in brackets after it ("Dosukoi Alley (どすこい横丁)", "(Remastered)", "(Bonustrack, only on CD)") is left out as such' },
+    { id: 'S348', where: 'TEXT.parse (improvAll, tidyLines, placeOf, trackListLine)', note: 'Texts (3.194.0; collected item Z-KIRAMEKI): "all music is improvised" without names – the players of the text ("Name : guitar") are the composers of the works, marked as improvisations (S222); a heading with ornaments and its name in another script ("☆Kirameki Melody☆ (⭐︎きらめきメロディ⭐︎) :") is the heading of the group; a place with a digit in its name ("environment 0g", "Studio 54") and a date right after it without "on" ("(Osaka ) 5th Aug. 2025"); a line of a track list with the title in another script or a note in brackets after it ("Dosukoi Alley (どすこい横丁)", "(Remastered)", "(Bonustrack, only on CD)") is left out as such. Since 3.321.0 in every language of the word lists and with every form of the players\' lines (S887)' },
     { id: 'S349', where: 'TEXT.parse (tidyLines; BY_NAME_DATE), shopLines, mergeMoreCredits, labelHintHtml', note: 'Texts and Bandcamp (3.194.0; collected item Z-BCWHAT): "Recorded and mixed by Frank Diedrich November 2024 - June 2025" – the name ends before the date (until 3.193.0 the whole line was not recognized); "Label:" with the label\'s website below it or after it – no credit; the instruments of a person two texts of the page give differently ("bass and fx" in the text of the vinyl edition, "bass and synth" in "about") – those only one of them names are suggestions (held on Skip), and a hint above the entries names every such difference. "fx" is effects, credited as written' },
     { id: 'S350', where: 'parseRoleNotation', note: 'Roles (3.194.0; collected item Z-LITTLEINST): Discogs "Instruments [Little Instruments]" – the detail says which instruments: other instruments, credited "little instruments" (R117)' },
     { id: 'S351', where: 'statRecords, statRecordsHtml, statExtras, globalCoreParts, globalRecords, globalStatsClean', note: 'Statistics (3.195.0; collected item Z-STATTOP; the dumps: stats/global_stats.py): a card "Records" – the release with the most relationships, the recording with the most relationships, the release with the most artists, the longest time on a release, the most works created at once, the day with the most relationships; releases and recordings with a link to MusicBrainz. "Global": the same from the dumps where they tell it (no time on a release; the works created by one editor at most 30 minutes apart), no editors' },
@@ -7142,7 +7148,7 @@
     { id: 'S628', where: 'addCredit (shapeRes: notName)', note: 'Texts (3.248.0; collected item Z-NOTRACKNAME): a "name" that is only tracks – "en 5 y 7", "on tracks 3", "En Todas Las Canciones", "all tracks" – is never an entry: the line is not recognized. Switched off: such words could become an entry' },
     { id: 'S629', where: 'TEXT.parse (shapes3248: dashLine)', note: 'Texts (3.248.0; collected item Z-DASHTIGHT; S298): a hyphen only after a name – "Raúl Ponce Ramírez- Batería y sintetizador", "Jerónimo García Elizondo-Guitarra" – reads as "Name - Role" when everything after it is roles; written tight ("Name-Role") the name has two words at least ("Co-Producer" is a role), with a space after it one ("Jonás®- Voz"); a name with a hyphen of its own keeps it ("Jean-Pierre Durand-Guitar"). Switched off: not recognized, or the hyphen kept in the name ("Andrés Lupone-")' },
     { id: 'S630', where: 'TEXT.parse (shapes3248: dotLine)', note: 'Texts (3.248.0; collected item Z-ROLEDOT): a full stop between roles in brackets – "Zac Anderson (guitar. vocals)" – is a comma: guitar and vocals. Only when every part is roles ("(acc. guitar)" stays). Switched off: the line not recognized' },
-    { id: 'S631', where: 'addCredit', note: 'Names (3.248.0; collected item Z-TMSIGN): the sign of a trade mark at a name – "Jonás®", "Name™" – is no part of the name the dashboard searches; the credit keeps it ("credited as Jonás®"). Switched off: the name with the sign' },
+    { id: 'S631', where: 'addCredit', note: 'Names (3.248.0; collected item Z-TMSIGN): the sign of a trade mark at a name – "Jonás®", "Name™" – is no part of the name the dashboard searches; the credit keeps it ("credited as Jonás®"). Switched off: the name with the sign. Since 3.321.0 a new artist keeps the sign (S890); the members of the release\'s groups are compared first (S889)' },
     { id: 'S632', where: 'TEXT.parse (finishPlaces)', note: 'Names (3.248.0; collected item Z-ACCENTNAME): one name written with and without its accents in the same text – "Mateo Sanchez Galán" (Grabación) and "Mateo Sánchez Galán" (Producido y mezclado) – is one entry: the spelling with the most accents its name, the other credited as written. Switched off: two entries' },
     { id: 'S633', where: 'TEXT.parse (shapes3248: foreignBy, foreignLines; SENT_VERB, SENT_NOUN), mapRole (ROLE_TERMS)', note: 'Texts (3.249.0; collected item Z-ROLESES; T039): roles in Spanish, German, French, Italian and Portuguese – "Portada", "Mezcla", "Máster", "Grabación", "Producción", "Letra", "Diseño", "Ingeniero de sonido", "Gemischt von", "Aufgenommen von", "Mixé par", "Pochette", "Paroles", "Prodotto da", "Copertina", "Testi", "Gravado por", "Capa" … (and "Master" alone) – are the English roles of the register (a translation: no role credit, S032); a sentence of them – "Producido por X", "Mezcla y Masterización por X", "Portada digital por X", "Todas las canciones fueron compuestas y ejecutadas por" / "Diles que no me maten." – is read as the same sentence in English ("Mixed and mastered by X", "Digital artwork by X", "All songs were composed and performed by …"; a line that ends with "por", "von", "par", "da" with the next one). Words that differ by language are asked as before (Q006). Switched off: such sentences not recognized (the words of a role alone are S032\'s, with the table T039)' },
     { id: 'S634', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs, sentenceAlt, TEXT.parse (shapeRes)', note: 'Texts (3.249.0; collected item Z-LANGTAGS; T069): the words of a sentence – "and", "by", "on" (tracks), the words for tracks, "the", "all", "except", "were", "additional" – are a table of the mapping file, each spelling with its language (y@es, e@it,pt, por@es,pt, canciones@es …; the search field filters "@es"), as the roles and instruments. A text reads the words of the languages it has – English and each language of its words of four letters or more that a table has ("Sintetizador", "canciones" → Spanish) –, so short words of one language ("e", "en", "da", "su", "em") do not read an English text. Switched off: every language for every text' },
@@ -7396,6 +7402,11 @@
     { id: 'S884', where: 'LEFTOUT_TABLE (noReprint, r3320), shopLines', note: 'Texts (3.320.0; collected item F-PROMOLAST, decided 2026-12-11; Steve Roach; S271, S320, S485, S517): a sentence that says the edition will not be made again – "There will be no other physical release on any medium once they are gone.", "will not be repressed", "one-time pressing", "no second edition", "once they\'re gone, they\'re gone", "keine Nachpressung", "edición única", "pas de réédition", "nessuna ristampa" – is left out ("no reprint"). "Reissue of the 1975 album", "second pressing" stay what they are' },
     { id: 'S885', where: 'TEXT.parse (readLine: a year, a name and a society; the society after a holder), yhOf, yhHtml, yhAnswer', note: 'Texts (3.320.0; collected item F-YEARPUBSOC, decided 2026-12-11; Steve Roach; S043, S045, S777, T045): a line of a year, a name and a rights society without a sign – "2026 Soundquest Music BMI" – asks at the entry: "©", "℗" or "Publisher"; the year goes to the relationship chosen (its date), the society is the release\'s rights society (T045), never part of the name – after ℗ or © too ("℗ 2026 Soundquest Music BMI": ℗ Soundquest Music, BMI). Neighbours: "Soundquest Music (BMI)" (publisher, as before), "Soundquest Music-BMI", "℗ & © 2026 X" (S777). Until 3.319.0 not recognized, or "BMI" part of the name' },
     { id: 'S886', where: 'mediumOfRow (PHYSICAL_PARTS), leftOutForMedium', note: 'Editions (3.320.0; collected item F-PHYSICALPART, decided 2026-12-11; Steve Roach; S037, S293, S026; T074): a credit for a part of a physical edition – "Insert card design by Nathan Youngblood" (insert card, inlay, tray card, sleeve, obi, disc label, jewel case, booklet) – on a release without a physical medium (all "Digital Media") is left out "for a physical edition" (listed so); a booklet only where the page names no digital booklet. On a CD: design credited "insert card design" (S037)' },
+    { id: 'S887', where: 'TEXT.parse (IMPROV_ALL_LANG, IMPROV_PARTS_BY, improvNoName; finishPlayers), BANDCAMP.toRelease (albumPlayers)', note: 'Texts (3.321.0; collected item F-IMPROVALLLANG, decided 2026-12-11; Diles que no me maten; S348, S650, S222, S634): "all improvised" in every language of the word lists – "Esta canción fue improvisada en su totalidad", "Toda la música es improvisada", "Komplett improvisiert", "Entièrement improvisé", "Interamente improvvisato", "All music was completely improvised." – and nobody writing: the players of the text (any form of their lines, "Name- instrument" too) are the composers of the tracks, marked as improvisations (S222); said in "about", the players of the credits (marked as from "about"). "I, II, III por el diablo y todos sus amigos" (parts, "by", no name) left out with it. Neighbours: "Improvisations by A and B" (only these), "Partly improvised", "Improvised solos" (no composers), a text that names a composer. Until 3.320.0 only English with "Name: instrument" lines' },
+    { id: 'S888', where: 'startArtistCreate (discogsArtistIdOf, lookupUrls with the key of Discogs), webProfile (T032)', note: 'Artists (3.321.0; collected item F-CREATEDISCOGSALL, decided 2026-12-11; Âmes bleues, Omertà, Bandcamp; S239, S426, S213, S238, Z-ALIAS): "Create artist" of an entry with a link to an artist of Discogs loads its Discogs profile whatever the source (until 3.320.0 only the Discogs source): the groups and members MusicBrainz has by their Discogs links as "member of band" without instruments (S239: the group of this release with the instruments of here), the aliases ("performs as"), born / died; its Discogs page among the URLs. The page of an artist on Discogs after a name in a text ("Ann Lee – guitar" and her page on Discogs) is a link of the entry (T032). The access to Discogs stays where it is' },
+    { id: 'S889', where: 'suggestByName (releaseMembers)', note: 'Artists (3.321.0; collected item F-MEMBERFIRST, decided 2026-12-11; Diles que no me maten; S283, S213, S239, S631): a person is compared first with the members of the release\'s groups in MusicBrainz ("member of band", former members too) – the same name, also without a sign of a trade mark ("Jonás®" – Jonás) – and that member offered first ("member of …"); only without one the search by name' },
+    { id: 'S890', where: 'startArtistCreate (createName)', note: 'Artists (3.321.0; collected item F-TMSIGNCREATE, decided 2026-12-11; Diles que no me maten; S631): a new artist is named as the text writes it, with the sign of a trade mark ("Jonás®"); searched without the sign (S631), an artist "Jonás" of MusicBrainz offered, the credit "Jonás®"' },
+    { id: 'S891', where: 'startArtistCreate (exMo, exBand), memberOfHtml, memberHadHtml, checkGroupOf (S.memberHad)', note: 'Artists (3.321.0; collected item F-MEMBERMERGE, decided 2026-12-11; Omertà; S213, S426): one "member of band" per group – the instruments of here added to the one there is: in the form of "Create artist" to the group the Discogs profile gave; for a linked member MusicBrainz has already (a group the text names) "＋ drums to “member of …”" names the instruments its relationships lack (added at the artist\'s page) instead of a second relationship (Romain de Ferron had five, one instrument each)' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -12277,6 +12288,13 @@
         const parent = data && data.parent_label;
         return parent && parent.id ? { id: parent.id, name: parent.name, links: [labelUrl(parent.id)] } : null;
       },
+      /** [F-CREATEDISCOGSALL] (3.321.0, S888) The page of an artist on Discogs (with a language before "artist" too): its id, or ''. */
+      artistIdOf(u) {
+        const m = String(u || '').match(/^https?:\/\/(?:www\.)?discogs\.com\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?artist\/(\d+)/i);
+        return m ? m[1] : '';
+      },
+      /** (3.321.0, S888) The page of an artist on Discogs by its id. */
+      artistUrl,
     };
   })();
 
@@ -12665,6 +12683,9 @@
       let url;
       try { url = new URL(u); } catch (e) { return ''; }
       const host = url.hostname.toLowerCase().replace(/^(?:www|m|mobile)\./, '');
+      // ([F-CREATEDISCOGSALL] 3.321.0, S888) the page of an artist on Discogs after a name: a link of the entry (its profile for "Create artist")
+      const dgA = ruleOn('S888') && host === 'discogs.com' ? url.pathname.match(/^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?artist\/(\d+)/i) : null;
+      if (dgA) return `https://www.discogs.com/artist/${dgA[1]}`;
       if (!SOCIAL_HOSTS.test(host)) return '';
       const p = url.pathname.split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
       const one = p.length === 1 ? p[0] : '';
@@ -16097,9 +16118,25 @@
       // S650: the whole improvised, no one named – "Esta canción fue improvisada en su totalidad", "This album was entirely improvised": every track
       // marked "improvisation" (improvOf), the line left out
       const IMPROV_NONAME = /^(?:(?:this|the|esta|este|la|el|dieses|das|cet|ce|questo|este)\s+)?(?:(?:song|album|record|music|piece|canción|cancion|disco|álbum|música|musica|pieza|tema|stück|musik|morceau|musique|brano|canzone)\s+)?(?:(?:was|were|is|fue|fueron|es|wurde|ist|a\s+été|est|è\s+stat[oa]|foi)\s+)?(?:(?:entirely|completely|totally|fully|completamente|totalmente|enteramente|vollständig|entièrement|interamente)\s+)?(?:improvis(?:ed|ada|ado|adas|ados|iert|é|ée|ées|és|ata|ato|ate|ati))(?:\s+(?:en\s+su\s+totalidad|in\s+its\s+entirety|entirely|completely|vollständig|entièrement|interamente|por\s+completo|na\s+íntegra))?\s*[.!]?$/iu;
+      // ([F-IMPROVALLLANG] 3.321.0, S887) in every language of the word lists – "toda la música es improvisada", "komplett improvisiert",
+      // "entièrement improvisé", "interamente improvvisato", "All music was completely improvised." … – never "partly improvised", "improvised solos"
+      const IMPROV_ALL_LANG = new RegExp(`^(?:(?:all|the|this|these|esta|este|estas|estos|toda|todas|todo|todos|la|las|el|los|alles|die|das|dieses|diese|toute|toutes|tout|tous|la|le|les|cet|cette|ce|ces|tutta|tutte|tutto|tutti|questo|questa|questi|il|lo|a|o|as|os|al|de|het|alle|hele|all|wszystkie|cała|gli|i(?=\\s+(?:bran[oi]|canzon[ei]|pezzi)\\b))\\s+)*`
+        + `(?:(?:music|tracks?|pieces?|songs?|compositions?|recordings?|material|album|record|canci[oó]n(?:es)?|discos?|álbum|m[uú]sicas?|piezas?|temas?|stücke?|musikk?|aufnahmen|morceaux?|musique|enregistrements?|bran[oi]|canzon[ei]|faixas?|muziek|nummers?|låtar|låtene|utwory|muzyka)\\s+)?`
+        + `(?:(?:here\\s+)?(?:is|are|was|were|has\\s+been|have\\s+been|fue|fueron|es|son|ha\\s+sido|han\\s+sido|wurde|wurden|ist|sind|a\\s+été|ont\\s+été|est|sont|è|sono|è\\s+stat[oa]|sono\\s+stat[ie]|foi|foram|é|são|is|zijn|werd|werden|är|var|er|ble|blev|jest|są|był[aoy]?|zostały?)\\s+)?`
+        + `(?:(?:totally|freely|fully|entirely|completely|spontaneously|completamente|totalmente|enteramente|íntegramente|libremente|vollständig|komplett|ganz|frei|entièrement|totalement|complètement|librement|interamente|liberamente|integralmente|livremente|helemaal|volledig|vrij|helt|fritt|fuldstændig|całkowicie|w\\s+całości)\\s+)?`
+        + `(?:improvi[sz]ed|improvisad[oa]s?|improvisiert|improvisé(?:e|es|s)?|improvv?isat[oaie]|ge[iï]mproviseerd|improviserad[e]?|improvisert|improviseret|improwizowan[aey])`
+        + `(?:\\s+(?:en\\s+su\\s+totalidad|in\\s+its\\s+entirety|entirely|completely|vollständig|komplett|entièrement|interamente|por\\s+completo|na\\s+íntegra|dans\\s+son\\s+intégralité|nella\\s+sua\\s+interezza|in\\s+zijn\\s+geheel|w\\s+całości))?\\s*[.!]?$`, 'iu');
+      // (the parts of a piece "by" no name below such a line – "I, II, III por el diablo y todos sus amigos": no person, a word of the improvisation)
+      const IMPROV_PARTS_BY = /^(?:[IVXLC]{1,5}|\d{1,2})(?:\s*(?:,|&|\+|y|and|und|et|e|i)\s*(?:[IVXLC]{1,5}|\d{1,2}))*\s+(?:por|by|von|par|di|da|de|door|av|przez)\s+\p{Ll}[\p{L}\s,'’]*[.!]?$/u;
+      const improvAny = (x) => IMPROV_NONAME.test(x) || (ruleOn('S887') && IMPROV_ALL_LANG.test(x) && !/^(?:partly|partially|mostly|some|parcialmente|teilweise|partiellement|parzialmente)\b/i.test(x));
+      const improvHere = ruleOn('S887') && lines.some((l) => improvAny(String(l || '').trim()));
       const improvNoName = (ls) => ls.filter((l) => {
         const t = clean(String(l));
-        if (!t || !IMPROV_NONAME.test(String(l).trim())) return true;
+        if (t && improvHere && IMPROV_PARTS_BY.test(String(l).trim())) {
+          P.ignored.push({ text: String(P.rawOf.get(l) || l).trim(), why: 'improvisations' });
+          return false;
+        }
+        if (!t || !improvAny(String(l).trim())) return true;
         if (!P.improvAll) P.improvAll = String(P.rawOf.get(l) || l).trim();
         P.ignored.push({ text: String(P.rawOf.get(l) || l).trim(), why: 'improvisations' });
         return false;
@@ -21540,6 +21577,19 @@
       }
       // ([Z-SEI2] 3.96.0, review) the players of the text: names with an instrument or a voice
       P.playersOut = () => uniq(P.credits.filter((c) => c.who && c.who.name && !c.who.placeholder && playable(P, c.role)).map((c) => norm(c.who.name)));
+      // [F-IMPROVALLLANG] (3.321.0, S887) "all improvised" in any language (S650) and nobody writing: the players are the composers – read as
+      // "Composed by A, B", marked as improvisations (S222), its line the one that says so (said in a text of its own – "about": BANDCAMP)
+      if (ruleOn('S887')) {
+        P.playerNames = uniq(P.credits.filter((c) => c.who && c.who.name && !c.who.placeholder && playable(P, c.role)).map((c) => c.who.name));
+        P.hasWriters = P.credits.some((c) => /^(?:composed|composition|written|writer|music\b|songwriter|improvis|lyrics|words|arrang)/i.test(String(c.base || c.role || '').trim()));
+        if (P.improvAll && !P.hasWriters && P.playerNames.length) {
+          const t = `Composed by ${P.playerNames.join(', ')}`;
+          P.rawOf.set(t, P.improvAll);
+          P.improvLines.add(String(P.improvAll).trim());
+          readLine(P, t);
+          P.hasWriters = true;
+        }
+      }
       // [Z-AMP] (3.96.0, S151) the amplifiers and effects: the person in brackets, else the one player of the text (guitar; bass; keys),
       // else a credit without a name ("guitar amplifier – Jane Doe / John Roe?": the entry to be given)
       if (P.ampLines.length) {
@@ -23123,6 +23173,14 @@
       const narrower = (c) => ruleOn('S507') && !c.members && credits.some((x) => x.who && c.who && norm(x.who.name) === norm(c.who.name)
         && norm(x.base || x.role) === norm(c.base || c.role) && x.tracks && !x.tracks.all);
       credits.push(...aboutRes.credits.filter((c) => (aboutAll || c.members) && !narrower(c)).map((c) => (c.members ? c : { ...c, fromAbout: true })));
+      // [F-IMPROVALLLANG] (3.321.0, S887) "all improvised" said in "about" ("Esta canción fue improvisada en su totalidad"), the players in the
+      // credits, nobody writing: the players are the composers (marked as from "about": left out with it)
+      const albumPlayers = ruleOn('S887') ? uniq((album.credits || []).filter((c) => c.who && c.who.name && (album.players || []).includes(norm(c.who.name))).map((c) => c.who.name)) : [];
+      const writes = (cs) => (cs || []).some((c) => /^(?:composed|composition|written|writer|music\b|songwriter|improvis|lyrics|words|arrang)/i.test(String(c.base || c.role || '').trim()));
+      if (ruleOn('S887') && aboutRes.improvAll && !album.improvAll && albumPlayers.length && !writes(album.credits) && !writes(aboutRes.credits)) {
+        const imp = TEXT.parse(`All music was improvised by ${albumPlayers.join(', ')}`, albumCtx);
+        credits.push(...imp.credits.map((c) => ({ ...c, line: aboutRes.improvAll, part: aboutRes.improvAll, ...(c.improv ? { improv: aboutRes.improvAll } : {}), fromAbout: true })));
+      }
       // [S058] (3.38.12) the other reading of the "about" text too, taken the same way
       stackAlt.push(...(aboutRes.stackAlt || []).filter((c) => aboutAll || c.members).map((c) => (c.members ? c : { ...c, fromAbout: true })));
       companies.push(...aboutRes.companies.filter((c) => aboutAll || /\b(?:at|in)$/i.test(c.role))
@@ -41035,6 +41093,7 @@
       clearMessages();
       setBusy(source === DISCOGS ? 'busy.discogs' : 'busy.source', { id, source: source.name });
       S.titleAliases = new Map(); // [F-SPELLWORKSEARCH] (3.319.0, S877) of this import: filled while the source is read
+      S.relMembers = null; // [F-MEMBERFIRST] (3.321.0, S889) the members of this release's groups
       const rel = await source.release(id, sourceContext());
       if (source === TEXT) coverLayout(rel, (S.textInput && S.textInput.text) || String(rel.notes || '')); // [Z-COVERLAYOUT] (3.236.0, S581)
       // [146] (3.36.0) what is remembered of the import before is stored first – (3.43.2, review) with the media choice and the works
@@ -41801,6 +41860,21 @@
     }
     return null;
   }
+  /** [F-MEMBERFIRST] (3.321.0, S889) The members of the release's groups in MusicBrainz (former ones too), once per import. */
+  async function releaseMembers() {
+    if (S.relMembers) return S.relMembers;
+    const out = [];
+    for (const p of (S.releaseCredit || []).filter((x) => x.mbid)) {
+      let d = null;
+      try { d = await mbWs(`artist/${p.mbid}?inc=artist-rels`); } catch (e) { d = null; }
+      if (!d || !/^(?:group|orchestra|choir)$/i.test(String(d.type || ''))) continue;
+      for (const r of d.relations || []) {
+        if (norm(r.type) === 'member of band' && r.direction === 'backward' && r.artist && r.artist.id) out.push({ mbid: r.artist.id, name: r.artist.name || '', group: d.name || p.name, ended: !!r.ended });
+      }
+    }
+    S.relMembers = out;
+    return out;
+  }
   async function suggestByName(list) {
     for (const a of list) {
       // [3.14.0] an artist of the release offered for a credit without a name: that artist is the suggestion
@@ -41811,6 +41885,17 @@
       }
       // [Z-UNA] (3.42.4) a series named in a text (words not recognized given an entry): MusicBrainz's series of that name
       const type = a.company ? (a.entityType || companyTypes(a)[0] || 'label') : a.entityType === 'series' ? 'series' : 'artist';
+      // [F-MEMBERFIRST] (3.321.0, S889) a person: first the members of the release's groups in MusicBrainz ("member of band", former ones too) – the
+      // same name, also without a sign of a trade mark ("Jonás®"); only without one the search by name
+      if (ruleOn('S889') && type === 'artist' && !a.company && !a.mbid && !a.other) {
+        const plain = (x) => nameKey(String(x || '').replace(/[®™]/g, ' '));
+        const mem = (await releaseMembers()).find((m) => plain(m.name) === plain(a.name) || plain(m.name) === plain(a.rawName));
+        if (mem) {
+          a.nameHits = [{ mbid: mem.mbid, name: mem.name, entityType: 'artist', similar: false, disambiguation: tr(mem.ended ? 'memberFirst.ofFormer' : 'memberFirst.of', { group: mem.group }), memberOf: mem.group }];
+          log('info', 'memberFirst', { name: a.name, member: mem.name, group: mem.group });
+          continue;
+        }
+      }
       try {
         // [F-PLACESLASHCITY] (3.309.0, S824) "Recorded at naTo/Leipzig": a city of MusicBrainz after "/" is the place's town – the place naTo in
         // Leipzig (as "naTo, Leipzig", S483); "Studio A / Studio B", "Abbey Road/Olympic" stay as they are (no city)
@@ -55507,11 +55592,20 @@
     const aliasGroup = [];
     const aliasAsk = [];
     // [Z-SUPPLINK] (3.241.0, S604) an entry linked by a supplement: the data of that source
-    const psrc = (ruleOn('S604') && artist.linkSrc) || S.source;
-    if (artist.dId && psrc.person) {
+    const psrc0 = (ruleOn('S604') && artist.linkSrc) || S.source;
+    // [F-CREATEDISCOGSALL] (3.321.0, S888) an entry with a link to an artist of Discogs – whatever the source (Bandcamp, a text, the companion): its
+    // profile too – the groups and members MusicBrainz has by their Discogs links ("member of band", without instruments; S239: those of this
+    // release's group with them), aliases, dates. The access to Discogs stays where it is (never in an export, the log or the statistics)
+    const dgLink = !(artist.dId && psrc0.person) && ruleOn('S888') && DISCOGS.person ? discogsArtistIdOf(artist) : '';
+    const psrc = dgLink ? DISCOGS : psrc0;
+    const pid = dgLink || artist.dId;
+    if (dgLink) log('info', 'createDiscogsLink', { name: artist.name });
+    if (pid && psrc.person) {
       try {
         setBusy('busy.discogsArtist', { name: artist.name });
-        person = await psrc.person(artist.dId);
+        person = await psrc.person(pid);
+        // (its Discogs page one of its URLs – the source's page is another site)
+        if (dgLink && person) person = { ...person, urls: uniq([...(person.urls || []), DISCOGS.artistUrl(dgLink)]) };
         if (artist.textLinks && person) person = { ...person, urls: uniq([...(person.urls || []), ...artist.textLinks]) };
         // Members (for a group) or groups (for a person) that already exist in MB
         const related = person.related || [];
@@ -55519,7 +55613,7 @@
           const found = new Map();
           const urls = related.map((r) => r.links[0]);
           for (let i = 0; i < urls.length; i += 50) {
-            (await lookupUrls(urls.slice(i, i + 50), 'artist')).forEach((v, k) => found.set(k, v));
+            (await lookupUrls(urls.slice(i, i + 50), 'artist', psrc.urlKey || S.source.urlKey)).forEach((v, k) => found.set(k, v));
           }
           for (const r of related) {
             const matches = found.get(r.links[0]) || [];
@@ -55543,7 +55637,7 @@
           const found = new Map();
           const urls = aliases.map((r) => r.links[0]);
           for (let i = 0; i < urls.length; i += 50) {
-            (await lookupUrls(urls.slice(i, i + 50), 'artist')).forEach((v, k) => found.set(k, v));
+            (await lookupUrls(urls.slice(i, i + 50), 'artist', psrc.urlKey || S.source.urlKey)).forEach((v, k) => found.set(k, v));
           }
           const real = norm(person.realname || '');
           for (const al of aliases) {
@@ -55564,6 +55658,9 @@
     }
     // [Z-MEMBERCREATE] (3.129.0, S213) a member of a group the text names ("X are A and B", "X:" with its members below): "member of band"
     const mo = memberOfOffer(artist);
+    // [F-MEMBERMERGE] (3.321.0, S891) the group in the form already (by its Discogs link): its instruments added to that relationship
+    const exMo = mo && ruleOn('S891') ? rels.find((r) => r.mbid === mo.gid && r.linkTypeId === x.memberLtId && !r.backward) : null;
+    if (exMo) exMo.attrs = uniq([...(exMo.attrs || []), ...memberAttrIds(artist)]);
     if (mo && !rels.some((r) => r.mbid === mo.gid)) {
       rels.push({ mbid: mo.gid, name: mo.group, linkTypeId: x.memberLtId, backward: false, attrs: memberAttrIds(artist) });
       (mo.created = mo.created || new Set()).add(artist.key);
@@ -55574,6 +55671,11 @@
     // a guest; the dialog says so (it can be taken out of the form)
     let memberNote = '';
     const band = !mo && !(person && person.type === 'group') ? releaseBandOf(artist) : null;
+    const exBand = band && ruleOn('S891') ? rels.find((r) => r.mbid === band.mbid && r.linkTypeId === x.memberLtId && !r.backward) : null;
+    if (exBand) {
+      exBand.attrs = uniq([...(exBand.attrs || []), ...memberAttrIds(artist)]);
+      memberNote = tr('memberOf.prefilled', { group: band.name });
+    }
     if (band && !rels.some((r) => r.mbid === band.mbid)) {
       rels.push({ mbid: band.mbid, name: band.name, linkTypeId: x.memberLtId, backward: false, attrs: memberAttrIds(artist) });
       memberNote = tr('memberOf.prefilled', { group: band.name });
@@ -55586,8 +55688,11 @@
     const web = !artist.dId && !person ? (artist.links || []).filter((u) => /^https?:\/\//i.test(u)) : [];
     // ([Z-ALIAS] 3.108.0) the answers of the dialog to "who is the person?" – the form opened again with them
     const asked = new Map();
+    // [F-TMSIGNCREATE] (3.321.0, S890) the name as the text writes it, with the sign of a trade mark ("Jonás®"; searched without it, S631)
+    const tmName = ruleOn('S890') ? ((S.rows.find((r) => r.artistKey === artist.key && /[®™]/.test(String(r.anv || ''))) || {}).anv || '') : '';
+    const createName = tmName && nameKey(tmName.replace(/[®™]/g, ' ')) === nameKey(artist.name) ? tmName.trim() : artist.name;
     const seed = () => buildArtistSeed({
-      name: artist.name,
+      name: createName,
       sortName: artist.latin && ruleOn('S750') ? artist.latin : '',
       sourceUrl: srcUrlOf(artist),
       person: person || (web.length ? { urls: web } : null),
@@ -55602,7 +55707,7 @@
     const displayName = (person && person.name) || artist.name;
     const prefilled = [tr('part.name')];
     if (type) prefilled.push(tr('part.type', { type: tr(`type.${type}`) }));
-    if (urlCount) prefilled.push(tr(web.length && !srcUrlOf(artist) ? 'part.webUrls' : 'part.urls', { n: urlCount }));
+    if (urlCount) prefilled.push(tr(web.length && !srcUrlOf(artist) ? 'part.webUrls' : 'part.urls', { n: urlCount, ...(dgLink ? { src: DISCOGS.name } : {}) }));
     if (dates) {
       const day = (d) => (d ? [d.year, d.month, d.day].filter((v) => v != null).map((v, i) => String(v).padStart(i ? 2 : 4, '0')).join('-') : '?');
       prefilled.push(tr(dates.end ? 'part.dates' : 'part.dateBegin', { begin: day(dates.begin), end: day(dates.end) }));
@@ -57362,6 +57467,7 @@
     const groups = ((rel && rel.groups) || []).filter((g) => g.members && g.members.length);
     // ([Z-MEMBERINST] 3.141.0, S239) asked again for a group linked later: the offers of the others stay
     if (!again || !S.memberOffers) S.memberOffers = new Map(); // [Z-MEMBERCREATE] (3.129.0)
+    if (!again) S.memberHad = new Map(); // [F-MEMBERMERGE] (3.321.0, S891)
     if (!again) S.memberMissed = new Set();
     // ((review) the offers of S213 also with the info of S087 off
     if (!(ruleOn('S087') || ruleOn('S213')) || !groups.length) return;
@@ -57423,6 +57529,15 @@
     if (seq !== importSeq) return;
     if (!rels) return;
     const ids = new Set(rels.map((r) => r.artist.id));
+    // [F-MEMBERMERGE] (3.321.0, S891) the members MusicBrainz has, with the instruments of all their relationships with the group
+    if (ruleOn('S891')) {
+      if (!S.memberHad) S.memberHad = new Map();
+      rels.forEach((r) => {
+        const x = S.memberHad.get(r.artist.id) || { group: g.name, gid, attrs: [] };
+        x.attrs = uniq([...x.attrs, ...(r.attributes || [])]);
+        S.memberHad.set(r.artist.id, x);
+      });
+    }
     const names = new Set(rels.flatMap((r) => [r.artist.name, r['target-credit']].filter(Boolean).map(norm)));
     // ((review) by MBID, or – a name not linked yet – by the name MusicBrainz has for a member
     const missing = g.members.filter((nm) => { const id = groupMbidOf(nm); return !(id && ids.has(id)) && !names.has(norm(nm)); });
@@ -57431,6 +57546,20 @@
     log('info', 'groupMembers', { group: g.name, names: missing.join(', ') });
     // [Z-MEMBERCREATE] (3.129.0, S213) each of them: "member of band" offered at its entry (create, or the edit of a linked one)
     if (ruleOn('S213')) missing.forEach((nm) => S.memberOffers.set(norm(nm), { group: g.name, gid, ids }));
+  }
+  /**
+   * [F-MEMBERMERGE] (3.321.0, S891) A linked member MusicBrainz has already ("member of band" of a group the text names): no second relationship –
+   * the instruments of here its relationship lacks (all of its relationships with that group together: Romain de Ferron had five, one
+   * instrument each), to add to it at the artist's page; '' when none lacks.
+   */
+  function memberHadHtml(a) {
+    const had = a && a.mbid && S.memberHad && S.memberHad.get(a.mbid);
+    if (!had || a.company || a.other) return '';
+    const have = new Set(had.attrs.map(norm));
+    const ats = idx().atById;
+    const missing = uniq(memberAttrIds(a).map((id) => (ats.get(id) || {}).name).filter((n) => n && !have.has(norm(n))));
+    if (!missing.length) return '';
+    return ` <a class="dci-textbtn dci-memberof" data-el="memberof-add" href="/artist/${esc(a.mbid)}/edit" target="_blank" rel="noopener" title="${esc(tr('memberOf.addAttrsTitle', { group: had.group, list: missing.join(', ') }))}">＋ ${esc(tr('memberOf.addAttrs', { group: had.group, list: missing.join(', ') }))} ↗</a>`;
   }
   /** [Z-MEMBERCREATE] (3.129.0, S213) The group the text makes this entry a member of (not in MusicBrainz yet): { group, gid } or null. */
   function memberOfOffer(a) {
@@ -57475,6 +57604,8 @@
     }
     return ids;
   }
+  /** [F-CREATEDISCOGSALL] (3.321.0, S888) The Discogs id of an artist the entry links to (its page on Discogs, asked of the adapter), or ''. */
+  const discogsArtistIdOf = (a) => [...((a && a.links) || []), ...((a && a.textLinks) || [])].map((u) => DISCOGS.artistIdOf(u)).find(Boolean) || '';
   /** At the entry: "＋ member of X ↗" – the edit of the linked artist with the relationship filled in; for one not linked "Create artist" adds it. */
   /** [Z-STATMEMBER] (3.258.0, S686) "member of band" filled in a form of "Create artist" ('filled'), "＋ member of" opened ('opened'). */
   function statMemberCount(k) {
@@ -57483,7 +57614,7 @@
   }
   function memberOfHtml(a) {
     const mo = memberOfOffer(a);
-    if (!mo) return '';
+    if (!mo) return ruleOn('S891') ? memberHadHtml(a) : '';
     if (!a.mbid) return ` <span class="dci-sub dci-memberof" data-el="memberof" title="${esc(tr('memberOf.createTitle', { group: mo.group }))}">${esc(tr('memberOf.onCreate', { group: mo.group }))}</span>`;
     const q = buildArtistSeed({ name: a.mbName || a.name, rels: [{ mbid: mo.gid, linkTypeId: idx().memberLtId, backward: false, attrs: memberAttrIds(a) }] }).filter(([k]) => /^rels\./.test(k));
     q.push(...editPageNote('artist')); // [Z-EDITNOTESRC] (3.184.0)
