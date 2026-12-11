@@ -4169,4 +4169,55 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((text) => {
     return all(results)
 
 
+def case_improv3321():
+    """Credits Importer 3.321.0 (collected item F-IMPROVALLLANG, rule S887; S348, S650, S222) – in Node: "all improvised" in the languages of the word
+    lists, the players of any form of line the composers (marked as improvisations).
+    A) "Esta canción fue improvisada en su totalidad" with "Name- instrument" lines; "I, II, III por el diablo y todos sus amigos" left out with it.
+    B) "All music is improvised." (colon lines), "All music was completely improvised." (dash lines), "Komplett improvisiert.", "Entièrement improvisé.",
+       "Interamente improvvisato.", "Toda la música es improvisada.", Portuguese, Italian ("Tutti i brani …"), Dutch, Swedish, Norwegian, Polish – the
+       players composers.
+    C) Neighbours: "Partly improvised.", "Improvised solos.", "I improvised the intro." – no composers (not recognized as before); "Improvisations by A and B" – only those; a text
+       that names a composer ("Music by Ann Lee") – nobody more.
+    D) S887 off: the Spanish line left out without composers, the dash lines' text not recognized (as until 3.320.0)."""
+    node = NODE.replace("credits: r.credits.map((x) => [x.who.name, x.role, ...(x.tracks && x.tracks.spec ? [x.tracks.spec] : [])]),",
+                        "credits: r.credits.map((x) => [x.who.name, x.role, x.improv ? 'improv' : '']),").replace(
+        "global.localStorage = { getItem: () => null,", "global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null),", 1)
+
+    def run(texts, off=()):
+        out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps([{'text': t} for t in texts])],
+                             capture_output=True, text=True, env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return [{'comp': [[c[0], c[2]] for c in r['credits'] if c[1].lower().startswith(('composed', 'music'))], 'unrec': r['unrecognized'], 'ignored': [x[0] if isinstance(x, list) else x for x in r.get('ignored', [])]}
+                for r in json.loads(out.stdout)]
+    DILES = 'Raúl Ponce Ramírez- Batería y sintetizador\nJerónimo García Elizondo-Guitarra\n\nEsta canción fue improvisada en su totalidad\nI, II, III por el diablo y todos sus amigos'
+    B = ['Ann Lee: guitar\nBo Rae: drums\n\nAll music is improvised.', 'Ann Lee - guitar\nBo Rae - drums\nAll music was completely improvised.',
+         'Ann Lee: Gitarre\nBo Rae: Schlagzeug\nKomplett improvisiert.', 'Ann Lee: guitare\nBo Rae: batterie\nEntièrement improvisé.',
+         'Ann Lee: chitarra\nBo Rae: batteria\nInteramente improvvisato.', 'Ann Lee: guitarra\nBo Rae: batería\nToda la música es improvisada.',
+         'Ann Lee: guitar\nBo Rae: drums\nTodas as músicas foram totalmente improvisadas.', 'Ann Lee: guitar\nBo Rae: drums\nTutti i brani sono stati improvvisati.',
+         'Ann Lee: guitar\nBo Rae: drums\nAlle nummers zijn volledig geïmproviseerd.', 'Ann Lee: guitar\nBo Rae: drums\nAll musik är helt improviserad.',
+         'Ann Lee: guitar\nBo Rae: drums\nAll musikk er fritt improvisert.', 'Ann Lee: guitar\nBo Rae: drums\nWszystkie utwory zostały w całości improwizowane.']
+    C = ['Ann Lee: guitar\nBo Rae: drums\nPartly improvised.\nImprovised solos.\nI improvised the intro.', 'Improvisations by Ann Lee and Bo Rae\nCy Dee: piano', 'Ann Lee: guitar\nMusic by Ann Lee\nAll music is improvised.']
+    got = run([DILES] + B + C)
+    results = []
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    print('A)', got[0])
+    results.append(got[0]['comp'] == [['Raúl Ponce Ramírez', 'improv'], ['Jerónimo García Elizondo', 'improv']] and not got[0]['unrec'] and got[0]['ignored'] == ['improvisations', 'improvisations'])
+    nb = len(B) + 1
+    print('B)', [g['comp'] for g in got[1:nb]], [g['unrec'] for g in got[1:nb]])
+    results.append(all(g['comp'] == [['Ann Lee', 'improv'], ['Bo Rae', 'improv']] and not g['unrec'] for g in got[1:nb]))
+    c = got[nb:]
+    print('C)', c)
+    results.append(c[0]['comp'] == [] and c[0]['unrec'] == ['Partly improvised.', 'Improvised solos.', 'I improvised the intro.'] and c[1]['comp'] == [['Ann Lee', 'improv'], ['Bo Rae', 'improv']]
+                   and c[2]['comp'] == [['Ann Lee', '']])
+    d = run([DILES, B[1]], off=['S887'])
+    print('D)', d)
+    results.append(d[0]['comp'] == [] and 'I, II, III por el diablo y todos sus amigos' in d[0]['unrec'] and d[1]['comp'] == [] and 'All music was completely improvised.' in d[1]['unrec'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

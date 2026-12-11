@@ -22,6 +22,16 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.321.0 · 2026-12-11
+
+- S887: `IMPROV_ALL_LANG`, `IMPROV_PARTS_BY`, `improvNoName` (S650: every language, the parts "by" no name), `finishPlayers` (the players read as "Composed by …" of the line that says so, marked as improvisations), `BANDCAMP.toRelease` (`albumPlayers`; said in "about": "All music was improvised by …" of the credits' players, from "about").
+- S888: `startArtistCreate` (`discogsArtistIdOf` – new –, the person of DISCOGS, `lookupUrls` with the key of the source of the person, its Discogs page among the URLs), `webProfile` (a Discogs artist page after a name); log `createDiscogsLink`.
+- S889: `releaseMembers` (new), `suggestByName` (the members first; `S.relMembers` reset per import); texts `memberFirst.of`, `memberFirst.ofFormer`, log `memberFirst`.
+- S890: `startArtistCreate` (`createName`).
+- S891: `startArtistCreate` (`exMo`, `exBand`), `checkGroupOf` (`S.memberHad`), `memberOfHtml`, `memberHadHtml` (new); texts `memberOf.addAttrs`, `memberOf.addAttrsTitle`.
+- Register: S887 – S891; the notes of S348, S631.
+- Tests `improvall3321`, `memberfirst3321`, `membermerge3321`, `createdg3321` (t_sources_bandcamp), `improv3321` (t_text_lists); `smoke/harness.py`: `ARTIST_RELS` takes a fifth element, the relationship ended.
+
 ## Import 3.320.0 · 2026-12-11
 
 - S881: `placeOf` (`yearTail`).

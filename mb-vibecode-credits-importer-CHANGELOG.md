@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-11 | 3.318.0 – 3.320.0 | – |
+| 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
 | 2026-12-08 | 3.309.0 – 3.312.0 | – |
@@ -191,6 +191,17 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-11
+
+### Import 3.321.0
+
+Artists and languages, after "Âmes bleues" (Omertà, Bandcamp) and "Diles que no me maten" (Bandcamp).
+
+- **"All improvised" in every language** (F-IMPROVALLLANG; S887): "Esta canción fue improvisada en su totalidad" in "about", the players in the credits ("Raúl Ponce Ramírez- Batería y sintetizador" …) – every player a composer of the tracks, marked as improvisations; also "Toda la música es improvisada", "Komplett improvisiert", "Entièrement improvisé", "Interamente improvvisato", "Todas as músicas foram totalmente improvisadas", "Alle nummers zijn volledig geïmproviseerd", "All musik är helt improviserad", "Wszystkie utwory zostały w całości improwizowane", "All music was completely improvised." with any form of the players' lines. "I, II, III por el diablo y todos sus amigos" left out with it. Not for "Partly improvised", "Improvised solos", nor where a composer is named.
+- **The Discogs profile for "Create artist", whatever the source** (F-CREATEDISCOGSALL; S888): an entry with a link to an artist of Discogs (a text's "Name – guitar https://www.discogs.com/artist/…" is one now) – the groups and members MusicBrainz has by their Discogs links as "member of band" without instruments (those of this release's group with them, S239), aliases, dates, the Discogs page among the URLs. Until now only with the Discogs source.
+- **The members of the release's groups first** (F-MEMBERFIRST; S889): "Jonás®" – the member Jonás of Diles que no me maten in MusicBrainz offered first ("member of …"); only without one the search by name.
+- **A new artist as the text writes it** (F-TMSIGNCREATE; S890): "Create artist" of "Jonás®" names the artist "Jonás®" (searched without the sign, S631).
+- **One "member of band" per group** (F-MEMBERMERGE; S891): a linked member MusicBrainz has already – "＋ piano to “member of Tarbaby” ↗" (the instruments its relationships lack, added at the artist's page) instead of a second relationship; in the form of "Create artist" the instruments added to the group the Discogs profile gave.
+- Tests: `improvall3321`, `memberfirst3321` (with a former member, and a member of another name), `membermerge3321`, `createdg3321` (with the release's group: S239, S891), `improv3321` (t_text_lists, Node) – each fails on 3.320.0. The test harness knows ended relationships between artists (a former member). Older case: `about3251` – Andrés Lupone of the credits a composer of the tracks too, his marks quoting the sentence of "about".
 
 ### Import 3.320.0
 

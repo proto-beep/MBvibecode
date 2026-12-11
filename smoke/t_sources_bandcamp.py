@@ -3652,7 +3652,8 @@ def case_about3251():
     A) "Sun": "Originally written and recorded in Brisbane, Australia 2012" – Brisbane written in (the works) and recorded in (the recordings), the
        row "From the “about” text" with ⓘ – the sentence.
     B) "La vida de alguien más": "Este Disco lo compusimos en Xalapa y lo grabamos durante la neonormalidad. …" – Xalapa composed in.
-    C) "Cayó de su gloria el diablo": "Esta canción fue improvisada en su totalidad" – each of the three tracks marked "improvisation".
+    C) "Cayó de su gloria el diablo": "Esta canción fue improvisada en su totalidad" – each of the three tracks marked "improvisation" (since 3.321.0,
+       S887, Andrés Lupone of the credits a composer of the tracks too – his marks quote the same sentence).
     D) S648 – S651 off: no Brisbane, no Xalapa, no mark."""
     import json as _json
     sun = _json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'sun3250.json'), encoding='utf-8'))
@@ -3675,7 +3676,7 @@ def case_about3251():
         c = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', 'Andrés Lupone - Bajo', CAYO,
                    titles=['Cayó de su Gloria el Diablo I', 'Cayó de su Gloria el Diablo II', 'Cayó de su Gloria el Diablo III'], band=BAND, page=BAND, act=IMPROV)
         print('C)', c['act'])
-        results.append(len(c['act']) == 3 and all('improvisada en su totalidad' in t for t in c['act']) and not c['errs'])
+        results.append(len(c['act']) >= 3 and all('improvisada en su totalidad' in t for t in c['act']) and not c['errs'])
         off = ['S648', 'S649', 'S650', 'S651']
         d1 = bc3222(p, sun['url'], 'Zac Anderson (guitar, vocals)', sun['about'], titles=sun['titles'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime', off=off)
         d2 = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/la-vida-de-alguien-m-s-2', 'Bajo - Mabe Fratti', VIDA, titles=[f'T{i}' for i in range(1, 10)], band=BAND, page=BAND, off=off)
@@ -5839,6 +5840,239 @@ def case_physparts3320():
     results.append(cr.get('Ann Lee') == 'tray card design' and cr.get('Bo Rae') == 'obi strip design' and 'Cy Dee' in cr and cr.get('Di Eve') == 'booklet design' and cr.get('Ed Fox') == 'cover design')
     print('C)', names(c))
     results.append(names(c) == ['Ann Lee', 'Bo Rae', 'Cy Dee', 'Di Eve', 'Ed Fox'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+DILES3321_CREDITS = '''Raúl Ponce Ramírez- Batería y sintetizador
+Jonás®- Voz y sintetizador
+Jerónimo García Elizondo-Guitarra
+Andrés Lupone- Bajo
+
+Frida Enciso- Portada'''
+DILES3321_ABOUT = 'Esta canción fue improvisada en su totalidad\nI, II, III por el diablo y todos sus amigos'
+DILES3321_GROUP = H.uid('dddddddd', 3995)
+DILES3321_JONAS = H.uid('dddddddd', 3996)
+
+
+def diles3321(p, act=None, off=(), about=DILES3321_ABOUT, rels=()):
+    """Diles que no me maten "Cayó de su Gloria el Diablo" (Bandcamp): the group in MusicBrainz with its member Jonás; MusicBrainz's aliases of
+    the instruments."""
+    keep = (list(H.RELEASE_AC), dict(H.ARTIST_INFO), dict(H.ARTIST_RELS))
+    H.RELEASE_AC[:] = [(DILES3321_GROUP, 'Diles que no me maten', 'Diles que no me maten', '', 'Group')]
+    H.ARTIST_INFO[DILES3321_GROUP] = {'name': 'Diles que no me maten', 'type': 'Group'}
+    H.ARTIST_RELS[DILES3321_GROUP] = [('member of band', 'backward', DILES3321_JONAS, 'Jonás')] + list(rels)
+    undo = H.mb_aliases()
+    try:
+        return bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', DILES3321_CREDITS, about,
+                      titles=['Cayó de su Gloria el Diablo I', 'Cayó de su Gloria el Diablo II', 'Cayó de su Gloria el Diablo III'], band='Diles que no me maten',
+                      off=list(off), act=act)
+    finally:
+        undo()
+        H.RELEASE_AC[:] = keep[0]
+        H.ARTIST_INFO.clear(); H.ARTIST_INFO.update(keep[1])
+        H.ARTIST_RELS.clear(); H.ARTIST_RELS.update(keep[2])
+
+
+def case_improvall3321():
+    """Credits Importer 3.321.0 (collected item F-IMPROVALLLANG, rule S887; S650, S222, S348; Diles que no me maten): "about" says "Esta canción fue
+    improvisada en su totalidad" (and "I, II, III por el diablo y todos sus amigos"), the credits name the players ("Name- instrument").
+    A) Every player is a composer of the three tracks, marked "improvisation" – Raúl Ponce Ramírez, Jonás, Jerónimo García Elizondo, Andrés Lupone;
+       not Frida Enciso (the cover); the lines of the players as before.
+    B) S887 off: no composers (as until 3.320.0)."""
+    def act(pg):
+        H.settle(pg, 2500)
+        return pg.evaluate("window.__S.rows.filter(r => r.level !== 'skip' && (r.types || []).includes('composer')).map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.level, !!r.improv, [...r.tracks].length]).sort()")
+    results = []
+    with sync_playwright() as p:
+        a = diles3321(p, act)
+        b = diles3321(p, act, off=['S887'])
+    print('A)', a['act'], a['unrec'])
+    results.append([x[0] for x in a['act']] == ['Andrés Lupone', 'Jerónimo García Elizondo', 'Jonás', 'Raúl Ponce Ramírez'] and all(x[1] == 'work' and x[3] == 3 for x in a['act'])
+                   and not a['unrec'] and not a['errs'])
+    print('B)', b['act'])
+    results.append(b['act'] == [])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_memberfirst3321():
+    """Credits Importer 3.321.0 (collected items F-MEMBERFIRST, F-TMSIGNCREATE; rules S889, S890; S631; Diles que no me maten): the group of the release
+    has the member "Jonás" in MusicBrainz; the credits write "Jonás®".
+    A) The entry Jonás offers the member first ("member of Diles que no me maten"), before any search by name; credited "Jonás®".
+    B) "Create artist" of the entry: the new artist named "Jonás®", as the text writes it.
+    C) S889, S890 off: no member offered (the search by name finds none here); the new artist "Jonás".
+    D) A former member: MusicBrainz has Andrés Lupone as a member of the group until some time ago – offered first, "former member of Diles que no
+       me maten". Neighbour: the member "Jerónimo García" of MusicBrainz is not "Jerónimo García Elizondo" of the credits – not offered."""
+    def act(pg):
+        H.settle(pg, 2500)
+        out = {'hits': pg.evaluate("[...window.__S.artists.values()].filter(a => a.name === 'Jonás').map(a => (a.nameHits || []).map(h => [h.mbid, h.name, h.disambiguation || '']))"),
+               'credit': pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Jonás').map(r => r.anv || '')")}
+        key = pg.evaluate("[...window.__S.artists.values()].find(a => a.name === 'Jonás').key")
+        btn = pg.locator(f'section[data-group="{key}"] [data-act=artist-create]')
+        out['create'] = ''
+        if btn.count():
+            btn.first.click()
+            pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
+            url = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
+            out['create'] = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(url).query)).get('edit-artist.name', '')
+            pg.click('[data-act=sub-close]')
+        return out
+    ANDRES = H.uid('dddddddd', 3997)
+    JERO = H.uid('dddddddd', 3998)
+
+    def act_d(pg):
+        H.settle(pg, 2500)
+        return pg.evaluate("Object.fromEntries([...window.__S.artists.values()].filter(a => ['Andrés Lupone', 'Jerónimo García Elizondo'].includes(a.name))"
+                           ".map(a => [a.name, (a.nameHits || []).map(h => [h.mbid, h.name, h.disambiguation || ''])]))")
+    results = []
+    with sync_playwright() as p:
+        a = diles3321(p, act)
+        c = diles3321(p, act, off=['S889', 'S890'])
+        d = diles3321(p, act_d, rels=[('member of band', 'backward', ANDRES, 'Andrés Lupone', True), ('member of band', 'backward', JERO, 'Jerónimo García')])
+    print('A)', a['act']['hits'], a['act']['credit'])
+    results.append(a['act']['hits'] == [[[DILES3321_JONAS, 'Jonás', 'member of Diles que no me maten']]] and 'Jonás®' in a['act']['credit'] and not a['errs'])
+    print('B)', a['act']['create'])
+    results.append(a['act']['create'] == 'Jonás®')
+    print('C)', c['act']['hits'], c['act']['create'])
+    results.append(c['act']['hits'] == [[]] and c['act']['create'] == 'Jonás')
+    print('D)', d['act'])
+    results.append(d['act'].get('Andrés Lupone') == [[ANDRES, 'Andrés Lupone', 'former member of Diles que no me maten']]
+                   and not any(h[0] == JERO for h in d['act'].get('Jerónimo García Elizondo', [])) and not d['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_membermerge3321():
+    """Credits Importer 3.321.0 (collected item F-MEMBERMERGE, rule S891; S213, S239): "Tarbaby are" / "Orrin Evans piano" / "Nasheet Waits drums" on the
+    Bandcamp page of Tarbaby – MusicBrainz has Orrin Evans as a member of Tarbaby already, with organ.
+    A) Orrin Evans (linked): "＋ piano to “member of Tarbaby” ↗" – his edit page, no second relationship (until 3.320.0 nothing).
+    B) His membership has piano already: nothing to add, nothing said.
+    C) S891 off: nothing (as until 3.320.0)."""
+    PAGE = 'https://tarbaby.bandcamp.com/'
+    ALBUM = PAGE + 'album/members3321'
+    TITLES = ['One', 'Two', 'Three', 'Four']
+    TB = H.uid('dddddddd', 3610)
+    ORRIN = H.uid('dddddddd', 3611)
+    keep = (list(H.TITLES), list(H.RELEASE_AC), H.MB_SEARCH.get('artist'), dict(H.BAND_MEMBERS), dict(H.MEMBER_ATTRS), H.ws_release)
+    H.TITLES[:] = TITLES
+    H.RELEASE_AC[:] = [(TB, 'Tarbaby', 'Tarbaby', '')]
+    H.MB_SEARCH['artist'] = [{'id': g, 'name': n, 'disambiguation': '', 'score': 100} for n, g in [('Tarbaby', TB), ('Orrin Evans', ORRIN)]]
+    H.BAND_MEMBERS[TB] = [ORRIN]
+    CREDITS = 'Tarbaby are\n\nOrrin Evans piano\nNasheet Waits drums'
+    H.BC_PAGES[ALBUM] = H.bc_page({'artist': 'Tarbaby', 'current': {'title': 'Members', 'credits': CREDITS, 'about': '', 'release_date': '17 Jun 2022 00:00:00 GMT'},
+                                   'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 300.0} for i, t in enumerate(TITLES)]})
+    orig_ws = H.ws_release
+
+    def ws(full=False):
+        d = orig_ws(full)
+        d['relations'] = [{'target-type': 'url', 'type': 'purchase for download', 'url': {'resource': ALBUM}}]
+        for m in d['media']:
+            m['format'] = 'Digital Media'
+        return d
+    H.ws_release = ws
+    sec = "[...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === 'Orrin Evans')"
+
+    def run(p, attrs, off=()):
+        H.MEMBER_ATTRS[(TB, ORRIN)] = attrs
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        pg, errs = H.open_mb_edit(H.new_context(b), companion=False, gm_xhr=True)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        H.settle(pg, 1500)
+        nb = pg.locator(f"section.dci-group:has(.dci-gname strong:text-is('Orrin Evans')) [data-act=name-use][data-mbid=\"{ORRIN}\"]")
+        if nb.count():
+            nb.first.click()
+            H.settle(pg, 1500)
+        out = pg.evaluate(f"(() => {{ const g = {sec}; const e = g && g.querySelector('[data-el=memberof-add], [data-el=memberof]'); return e ? [e.dataset.el, e.getAttribute('href') || '', e.textContent.trim()] : null; }})()")
+        b.close()
+        H.RULES_OFF = []
+        return out, errs
+    results = []
+    try:
+        with sync_playwright() as p:
+            a, errs = run(p, ['organ'])
+            bb, _ = run(p, ['piano'])
+            c, _ = run(p, ['organ'], off=['S891'])
+    finally:
+        H.TITLES[:] = keep[0]
+        H.RELEASE_AC[:] = keep[1]
+        if keep[2] is None:
+            H.MB_SEARCH.pop('artist', None)
+        else:
+            H.MB_SEARCH['artist'] = keep[2]
+        H.BAND_MEMBERS.clear(); H.BAND_MEMBERS.update(keep[3])
+        H.MEMBER_ATTRS.clear(); H.MEMBER_ATTRS.update(keep[4])
+        H.ws_release = keep[5]
+    print('A)', a)
+    results.append(bool(a) and a[0] == 'memberof-add' and a[1] == f'/artist/{ORRIN}/edit' and 'piano' in a[2] and 'Tarbaby' in a[2] and not errs)
+    print('B)', bb)
+    results.append(bb is None)
+    print('C)', c)
+    results.append(c is None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_createdg3321():
+    """Credits Importer 3.321.0 (collected item F-CREATEDISCOGSALL, rule S888; S239, S426; T032): Bandcamp credits "Ann Lee – guitar" with her Discogs link
+    after the name (a link of the entry since 3.321.0); Discogs has her in the group Omertà, which MusicBrainz knows by its Discogs link.
+    A) "Create artist" of Ann Lee (not in MusicBrainz) reads her Discogs profile though the source is Bandcamp: "member of band" Omertà, without
+       instruments (Omertà is no group of this release); her Discogs link among the URLs.
+    B) S888 off: no relationship (as until 3.320.0).
+    C) The release is Omertà's (a group of MusicBrainz): one "member of band" Omertà with guitar – the group of this release with the instruments
+       of here (S239), the band of the release not a second time (S426).
+    D) S239 off: guitar all the same – added to the relationship of the Discogs profile (S891).
+    E) S239 and S891 off: Omertà without instruments, no second relationship."""
+    OMERTA = H.uid('dddddddd', 3620)
+    keep = (dict(H.DG_API), dict(H.ARTISTS), list(H.RELEASE_AC), dict(H.ARTIST_INFO))
+    H.DG_API['/artists/3040'] = {'id': 3040, 'name': 'Ann Lee', 'aliases': [], 'urls': [], 'groups': [{'id': 3041, 'name': 'Omertà', 'active': True}]}
+    H.ARTISTS[3041] = (OMERTA, 'Omertà')  # (MusicBrainz has Omertà by its Discogs link)
+
+    def act(pg):
+        H.settle(pg, 2000)
+        out = {'links': pg.evaluate("[...window.__S.artists.values()].filter(a => a.name === 'Ann Lee').map(a => [...(a.links || []), ...(a.textLinks || [])])")}
+        key = pg.evaluate("([...window.__S.artists.values()].find(a => a.name === 'Ann Lee') || {}).key")
+        btn = pg.locator(f'section[data-group="{key}"] [data-act=artist-create]')
+        out['q'] = {}
+        if btn.count():
+            btn.first.click()
+            pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
+            url = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
+            out['q'] = {k: v for k, v in urllib.parse.parse_qsl(urllib.parse.urlparse(url).query) if k.startswith('rels.') or k.startswith('edit-artist.url') or k == 'edit-artist.name'}
+            out['info'] = pg.evaluate("document.querySelector('[data-el=sub-info]').textContent.replace(/\\s+/g, ' ').trim().slice(0, 300)")
+            out['log'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /Discogs|Ann Lee/.test(t)).slice(-5)")
+            pg.click('[data-act=sub-close]')
+        return out
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://example.bandcamp.com/album/dg', 'Ann Lee – guitar https://www.discogs.com/artist/3040-Ann-Lee\nBo Rae – drums', '', act=act)
+            b = bc3222(p, 'https://example.bandcamp.com/album/dg', 'Ann Lee – guitar https://www.discogs.com/artist/3040-Ann-Lee\nBo Rae – drums', '', act=act, off=['S888'])
+            H.RELEASE_AC[:] = [(OMERTA, 'Omertà', 'Omertà', '', 'Group')]
+            H.ARTIST_INFO[OMERTA] = {'name': 'Omertà', 'type': 'Group'}
+            c, d, e = [bc3222(p, 'https://omerta.bandcamp.com/album/dg', 'Ann Lee – guitar https://www.discogs.com/artist/3040-Ann-Lee\nBo Rae – drums', '',
+                              band='Omertà', act=act, off=off) for off in ([], ['S239'], ['S239', 'S891'])]
+    finally:
+        H.DG_API.clear(); H.DG_API.update(keep[0])
+        H.ARTISTS.clear(); H.ARTISTS.update(keep[1])
+        H.RELEASE_AC[:] = keep[2]
+        H.ARTIST_INFO.clear(); H.ARTIST_INFO.update(keep[3])
+    q = a['act']['q']
+    print('A)', a['act']['links'], q, a['act'].get('info'), a['act'].get('log'))
+    results.append(q.get('rels.0.target') == OMERTA and not any(k.startswith('rels.0.attributes') for k in q) and 'rels.1.target' not in q
+                   and 'including the Discogs link' in a['act'].get('info', '')
+                   and any('discogs.com/artist/3040' in v for k, v in q.items() if k.startswith('edit-artist.url')) and not a['errs'])
+    print('B)', b['act']['q'])
+    results.append('rels.0.target' not in b['act']['q'])
+    attrs = lambda q: sorted(v for k, v in q.items() if k.startswith('rels.0.attributes'))  # noqa: E731
+    for tag, x, want in (('C', c, True), ('D', d, True), ('E', e, False)):
+        q = x['act']['q']
+        print(f'{tag})', {k: v for k, v in q.items() if k.startswith('rels.')})
+        results.append(q.get('rels.0.target') == OMERTA and 'rels.1.target' not in q and bool(attrs(q)) == want and not x['errs'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
