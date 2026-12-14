@@ -816,7 +816,8 @@ def case_twoscripts3287():
     B) Labels: "Beats Arrangement (Track 4): X" – arrangement on track 4; "Arrangement: COLD DEW (except Track 3, arranged by Y & Z)" –
        COLD DEW on 1, 2, 4, Y and Z on 3; "Recording Studios: 112F Recording Studio、One PeeR Studio" – two places recorded at; "Vocal
        Recording Studio: 慕桑音樂 MoodSun Music Studio" – recorded at MoodSun Music Studio (its other spelling kept); "Mixing & Mastering
-       Studio: Sentient Sound Labs" – mixed at and mastered at; "Booklet Photography", "Cover & Inner Page Illustration".
+       Studio: Sentient Sound Labs" – mixed at and mastered at; "Booklet Photography" (since 3.322.0 photography credited "booklet photography", S894),
+       "Cover & Inner Page Illustration".
     C) In the dashboard: the Latin form beside the name; the message "2 names are given in their own script …" with three choices, "its own
        script" chosen; "Latin letters": the bass player's row credited "Tsai Yu-Cheng"; "both, as printed": "蔡瑀晟 Tsai Yu-Cheng"; back: no credit.
     D) S750 – S752 off: the lines not recognized (as until 3.286.0)."""
@@ -863,7 +864,7 @@ def case_twoscripts3287():
                                       ['林哲安', 'Guitar', 'all', 'Lin Che-An'], ['吳征鴻', 'Drums', 'all', 'Wu Cheng-Hung'], ['吳征鴻', 'Percussion', 'all', 'Wu Cheng-Hung']] and not a['un'])
             print('B)', bb)
             results.append(bb['c'] == [['吳征鴻', 'Arrangement', '4', 'Wu Cheng-Hung'], ['COLD DEW', 'Arrangement', '1,2,4', ''], ['林哲安', 'Arrangement', '3', 'Lin Che-An'],
-                                       ['吳征峻', 'Arrangement', '3', 'Wu Cheng-Chun'], ['朱旻修', 'Photography', 'all', 'Chu Min Hsiu'], ['林哲安', 'Illustration', 'all', 'Lin Che-An']]
+                                       ['吳征峻', 'Arrangement', '3', 'Wu Cheng-Chun'], ['朱旻修', 'Booklet Photography', 'all', 'Chu Min Hsiu'], ['林哲安', 'Illustration', 'all', 'Lin Che-An']]
                            and bb['co'] == [['112F Recording Studio', 'Recorded At', ''], ['One PeeR Studio', 'Recorded At', ''], ['MoodSun Music Studio', 'Recorded At', '慕桑音樂'],
                                             ['Sentient Sound Labs', 'Mixed At', ''], ['Sentient Sound Labs', 'Mastered At', '']] and not bb['un'])
             H.src_menu(pg, 'text-open')

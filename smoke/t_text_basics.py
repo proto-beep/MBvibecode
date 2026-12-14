@@ -2965,4 +2965,32 @@ def case_igngroup3217():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_srcbutton3322():
+    """Credits Importer 3.322.0 (F-SRCBUTTON): the toolbar names the source it was read from – "as on Discogs" after the release of Discogs, "as in the
+    text" after a pasted text (until 3.321.0 always "as on Discogs": the toolbar was built before the source was known)."""
+    TB = "[...document.querySelectorAll('[data-act=bulk-credit][data-mode=discogs]')].map(b => b.textContent.trim())"
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+        H.settle(pg, 500)
+        dg = pg.evaluate(TB)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', 'Ann Lee – guitar')
+        pg.fill('[data-f=text-origin]', 'Booklet')
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
+        H.settle(pg, 500)
+        tx = pg.evaluate(TB)
+        b.close()
+    print('Discogs:', dg, '· text:', tx, errs)
+    ok = dg == ['as on Discogs', 'as on Discogs'] and tx == ['as in the text', 'as in the text'] and not errs
+    print('Ergebnis:', 'OK' if ok else 'FEHLER')
+    return ok
+
+
 run_cases(globals())
