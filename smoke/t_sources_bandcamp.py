@@ -6077,4 +6077,169 @@ def case_createdg3321():
     return all(results)
 
 
+CF3322_ABOUT = '''Cecil Taylor - piano, voice
+Tony Oxley - percussion
+
+Recorded at BIMHUIS, Amsterdam, 28 November 2003
+
+Mixed and mastered by Rupert Clervaux
+
+Cover painting, 'Cecil Taylor and Tony Oxley', by Tony Oxley
+
+Special thanks to Tutta Oxley and the personal estate of Tony Oxley
+
+Design by Matthew Brandi
+Procuded by Mark Wastell
+
+Confront Recordings
+core 69'''
+CF3322_PKG = [{'type_name': 'Compact Disc (CD)', 'title': 'Limited Edition Double Compact Disc // 500 copies',
+               'description': 'Factory pressed two CD set with full colour on-disc labels, in a double digipack.\n\n****PLEASE NOTE - PHYSICAL COPIES OF THE CD ARE EN ROUTE FROM OUR MANUFACTURER. ORDERS PLACED NOW WILL START SHIPPING ON OR AROUND 15th DECEMBER****'}]
+CF3322_LABEL = H.uid('eeeeeeee', 3322)
+
+
+def cf3322(p, act=None, off=(), catnos=('core 67', 'core 68', 'core 70'), fmt='CD'):
+    """Confront Recordings – Cecil Taylor & Tony Oxley "Singular Derivation" (Bandcamp, the label's page; its CD edition)."""
+    keep = (list(H.MB_SEARCH.get('label', [])), dict(H.LABEL_CATNOS))
+    H.MB_SEARCH['label'] = keep[0] + [{'id': CF3322_LABEL, 'name': 'Confront Recordings', 'aliases': []}]
+    H.LABEL_CATNOS[CF3322_LABEL] = list(catnos)
+    try:
+        return bc3222(p, 'https://confrontrecordings.bandcamp.com/album/singular-derivation', '', CF3322_ABOUT, packages=CF3322_PKG, media_format=fmt,
+                      titles=['Singular Derivation: set one', 'Encore', 'Singular Derivation: set two', 'Encore'], band='Cecil Taylor & Tony Oxley',
+                      page='Confront Recordings', off=list(off), act=act)
+    finally:
+        H.MB_SEARCH['label'] = keep[0]
+        H.LABEL_CATNOS.clear(); H.LABEL_CATNOS.update(keep[1])
+
+
+def case_confront3322():
+    """Credits Importer 3.322.0 (collected items F-SRCBUTTON, F-READTOOZERO, F-TYPOSWAP2, F-PKGWORDS, F-CATNONEXTLINE; rules S892, S893, S895; Confront
+    Recordings "Singular Derivation", Bandcamp, the label's page, a CD):
+    A) The toolbar says "as on Bandcamp" (until 3.321.0 "as on Discogs"); "Procuded by Mark Wastell" – producer, "Read as “Produced”"; the CD's text
+       "Factory pressed two CD set … double digipack." left out as the package; "Read too: … “Compact Disc (CD)” – nothing relevant for the credits"
+       (no zeros); "core 69" below "Confront Recordings" (its numbers in MusicBrainz: core 67, core 68, core 70) asked – Yes: the hint for the
+       release editor (its link), the line left out as the catalogue number.
+    B) No: "core 69" among the lines not recognized.
+    C) The label's numbers another pattern ("CFR 12", "CFR 13"): not asked, not recognized.
+    D) S892, S893, S895 off: "Procuded …", the CD's text and "core 69" not recognized, nothing asked."""
+    def act_for(answer):
+        def act(pg):
+            H.settle(pg, 2500)
+            out = {
+                'tb': pg.evaluate("[...document.querySelectorAll('[data-act=bulk-credit][data-mode=discogs]')].map(b => b.textContent.trim())"),
+                'hint': pg.evaluate("(document.querySelector('[data-el=label-hint]') || {}).innerText || ''"),
+                'ask': pg.evaluate("(document.querySelector('[data-el=catno-ask]') || {}).innerText || ''"),
+                'typo': pg.evaluate("[...window.__S.rows].filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Mark Wastell').map(r => [(r.types || [])[0], (r.typos || []).map(t => t.written + '>' + t.read).join(',')])"),
+            }
+            b = pg.locator(f'[data-act=catno-{answer}]')
+            if answer and b.count():
+                b.first.click()
+                H.settle(pg, 800)
+                out['after'] = pg.evaluate("(document.querySelector('[data-el=catno-taken]') || {}).innerText || ''")
+                out['href'] = pg.evaluate("(document.querySelector('[data-el=catno-taken] a') || { getAttribute: () => '' }).getAttribute('href')")
+            out['unrec'] = pg.evaluate("(window.__S.release || {}).unrecognized || []")
+            out['ign'] = pg.evaluate("((window.__S.release || {}).ignored || []).map(x => [x.text, x.why])")
+            out['log'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /core 69/.test(t))")
+            return out
+        return act
+    results = []
+    with sync_playwright() as p:
+        a = cf3322(p, act_for('yes'))
+        b = cf3322(p, act_for('no'))
+        c = cf3322(p, act_for(''), catnos=('CFR 12', 'CFR 13'))
+        d = cf3322(p, act_for(''), off=['S892', 'S893', 'S895'])
+    x = a['act']
+    print('A)', x['tb'], x['typo'], x['ask'][:160], '|', x.get('after', '')[:200], x.get('href'), '|', [i for i in x['ign'] if i[1] in ('package', 'catnoTaken')], x['unrec'])
+    print('   hint:', x['hint'][:400].replace('\n', ' / '))
+    results.append(x['tb'] == ['as on Bandcamp', 'as on Bandcamp'] and x['typo'] == [['producer', 'Procuded>Produced']]
+                   and 'core 69' in x['ask'] and 'Confront Recordings' in x['ask'] and 'core 69' in x.get('after', '') and str(x.get('href', '')).endswith(f'/release/{H.REL}/edit')
+                   and ['Factory pressed two CD set with full colour on-disc labels, in a double digipack.', 'package'] in [[i[0].split(': ', 1)[-1], i[1]] for i in x['ign']]
+                   and ['core 69', 'catnoTaken'] in x['ign'] and 'core 69' not in x['unrec'] and 'nothing relevant for the credits' in x['hint'] and ' 0 new' not in x['hint']
+                   and not a['errs'])
+    y = b['act']
+    print('B)', y['unrec'], y['log'])
+    results.append('core 69' in y['unrec'] and not any(i[1].startswith('catno') for i in y['ign']) and not b['errs'])
+    z = c['act']
+    print('C)', z['ask'], z['unrec'])
+    results.append(not z['ask'] and 'core 69' in z['unrec'] and not c['errs'])
+    w = d['act']
+    print('D)', w['unrec'], w['ask'])
+    results.append('Procuded by Mark Wastell' in w['unrec'] and 'core 69' in w['unrec'] and not w['ask']
+                   and any('Factory pressed two CD set' in u for u in w['unrec']) and not d['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_partrole3322():
+    """Credits Importer 3.322.0 (collected item F-PARTROLE, rule S894; S886, S293; T074): a part of a physical edition before a role, or alone.
+    A) A digital release: "Booklet photography by Bo Rae", "Tray card by Cy Dee", "Inlay photography by Di Fe" – left out "for a physical edition".
+    B) "Includes a digital booklet (PDF)." on the page: the booklet photography taken (photography, "booklet photography"); the others left out.
+    C) "Digitales Booklet inklusive." (German): the same.
+    D) A CD: all three taken – photography "booklet photography", design "tray card", photography "inlay photography".
+    E) S894 off: the three lines not recognized (as until 3.321.0)."""
+    CR = 'Ann Lee - guitar\nBooklet photography by Bo Rae\nTray card by Cy Dee\nInlay photography by Di Fe'
+
+    def rows(o):
+        return sorted([r[0], r[2].split('/')[0], r[6]] for r in o['rows'] if r[0] in ('Bo Rae', 'Cy Dee', 'Di Fe'))
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://example.bandcamp.com/album/pr', CR, '')
+        b = bc3222(p, 'https://example.bandcamp.com/album/pr', CR, 'Includes a digital booklet (PDF).')
+        c = bc3222(p, 'https://example.bandcamp.com/album/pr', CR, 'Digitales Booklet inklusive.')
+        d = bc3222(p, 'https://example.bandcamp.com/album/pr', CR, '', media_format='CD')
+        e = bc3222(p, 'https://example.bandcamp.com/album/pr', CR, '', off=['S894'])
+    phys = lambda o: sorted(i[0] for i in o['ign'] if i[1] == 'physical')  # noqa: E731
+    print('A)', rows(a), phys(a))
+    results.append(rows(a) == [] and phys(a) == ['Booklet photography by Bo Rae', 'Inlay photography by Di Fe', 'Tray card by Cy Dee'] and not a['errs'])
+    print('B)', rows(b), phys(b))
+    results.append(rows(b) == [['Bo Rae', 'photography', 'booklet photography']] and phys(b) == ['Inlay photography by Di Fe', 'Tray card by Cy Dee'] and not b['errs'])
+    print('C)', rows(c), phys(c))
+    results.append(rows(c) == rows(b) and phys(c) == phys(b) and not c['errs'])
+    print('D)', rows(d), phys(d))
+    results.append(rows(d) == [['Bo Rae', 'photography', 'booklet photography'], ['Cy Dee', 'design', 'tray card'], ['Di Fe', 'photography', 'inlay photography']] and not d['errs'])
+    print('E)', e['unrec'])
+    results.append(sorted(e['unrec']) == ['Booklet photography by Bo Rae', 'Inlay photography by Di Fe', 'Tray card by Cy Dee'] and not e['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_yearname3322():
+    """Credits Importer 3.322.0 (collected item F-YEARNAMEONLY, rule S896; S885; Steve Roach): "2026 Soundquest Music" – a year and a name only.
+    A) MusicBrainz has the label Soundquest Music: asked at the entry ("©, ℗ or the publisher?", its "why" names a label of MusicBrainz) – ℗: phonographic
+       copyright, 2026 its date.
+    B) No such label: "2026 Soundquest Music" not recognized, no entry.
+    C) S896 off: not recognized (as until 3.321.0)."""
+    SQ = H.uid('eeeeeeee', 3323)
+    CR = 'Ann Lee - guitar\n2026 Soundquest Music'
+
+    def act(pg):
+        H.settle(pg, 2000)
+        q = pg.evaluate("(document.querySelector('[data-el=yearholder]') || {}).textContent || ''")
+        why = pg.evaluate("((document.querySelector('[data-el=yearholder] [title], [data-el=yearholder] [data-why]') || {}).title || (document.querySelector('[data-el=yearholder] [data-why]') || {dataset: {}}).dataset.why || '')")
+        b = pg.locator('[data-act=yh-p]')
+        if b.count():
+            b.first.click()
+            H.settle(pg, 800)
+        rows = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Soundquest Music' && r.level !== 'skip').map(r => [(r.types || [])[0], r.date ? r.date.by + '–' + r.date.ey : ''])")
+        return {'q': ' '.join(q.split()), 'why': why, 'rows': rows}
+    keep = list(H.MB_SEARCH.get('label', []))
+    results = []
+    with sync_playwright() as p:
+        H.MB_SEARCH['label'] = keep + [{'id': SQ, 'name': 'Soundquest Music', 'aliases': []}]
+        try:
+            a = bc3222(p, 'https://example.bandcamp.com/album/yn', CR, '', act=act)
+        finally:
+            H.MB_SEARCH['label'] = keep
+        b = bc3222(p, 'https://example.bandcamp.com/album/yn', CR, '')
+        c = bc3222(p, 'https://example.bandcamp.com/album/yn', CR, '', off=['S896'])
+    print('A)', a['act'], a['unrec'])
+    results.append('2026 Soundquest Music' in a['act']['q'] and a['act']['rows'] == [['phonographic copyright', '2026–2026']] and '2026 Soundquest Music' not in a['unrec'] and not a['errs'])
+    print('B)', b['unrec'], [r for r in b['rows'] if r[0] == 'Soundquest Music'])
+    results.append('2026 Soundquest Music' in b['unrec'] and not [r for r in b['rows'] if r[0] == 'Soundquest Music'] and not b['errs'])
+    print('C)', c['unrec'])
+    results.append('2026 Soundquest Music' in c['unrec'] and not c['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

@@ -4108,7 +4108,7 @@ def case_credits3320():
        Canvas Cover Artwork by Ann Lee" as before; "℗ 2026 Soundquest Music BMI" – ℗ Soundquest Music, BMI; "Soundquest Music (BMI)" – the publisher
        as before; "2019 Bar Songs-ASCAP" – asked as A; "℗ & © 2026 Soundquest Music BMI" – ℗ and © Soundquest Music (S777), BMI; "Soundquest
        Music-BMI" – the publisher as before.
-    E) The rules off: as 3.319.0 – the lines not recognized."""
+    E) The rules off (and S896 of 3.322.0, which reads a year and a name too): as 3.319.0 – the lines not recognized."""
     js = r"""
 const off = JSON.parse(process.argv[3]);
 global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
@@ -4161,7 +4161,7 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((text) => {
             ([], [['Soundquest Music', 'Phonographic Copyright (p)'], ['Soundquest Music', 'Copyright (c)'], ['BMI', 'Rights Society']]),
             ([], [['Soundquest Music', 'Published By'], ['BMI', 'Rights Society']])]
     results.append([(g['credits'], sorted(g['companies'])) for g in d] == [(x, sorted(y)) for x, y in want] and not any(g['unrec'] for g in d))
-    e = run([CREDITS, ABOUT, CD, 'Recorded at Studio 2 2019', '℗ 2026 Soundquest Music BMI'], off=['S881', 'S882', 'S884', 'S885'])
+    e = run([CREDITS, ABOUT, CD, 'Recorded at Studio 2 2019', '℗ 2026 Soundquest Music BMI'], off=['S881', 'S882', 'S884', 'S885', 'S896'])
     print('E)', [g['unrec'] for g in e], e[4]['companies'])
     results.append({'Recorded at the Timehouse 2026,', 'Original art on each cover (300) by Steve', '2026 Soundquest Music BMI'} <= set(e[0]['unrec'])
                    and CD in e[2]['unrec'] and 'Recorded at Studio 2 2019' in e[3]['unrec'] and ['Soundquest Music BMI', 'Phonographic Copyright (p)'] in e[4]['companies'])
@@ -4216,6 +4216,91 @@ def case_improv3321():
     d = run([DILES, B[1]], off=['S887'])
     print('D)', d)
     results.append(d[0]['comp'] == [] and 'I, II, III por el diablo y todos sus amigos' in d[0]['unrec'] and d[1]['comp'] == [] and 'All music was completely improvised.' in d[1]['unrec'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_parts3322():
+    """Credits Importer 3.322.0 (collected items F-PKGWORDS, F-TYPOSWAP2, F-PARTROLE, F-YEARNAMEONLY, F-CATNONEXTLINE; rules S892 – S896) – in Node,
+    reading the text (the checks with MusicBrainz: t_sources_bandcamp confront3322).
+    A) S893: "Compact Disc (CD): Factory pressed two CD set with full colour on-disc labels, in a double digipack.", "Compact Disc (CD): Double
+       digipak", "2CD set in a 6-panel digipak", "Compact Disc (CD): Two CD set.", "Full colour on-disc labels.", "Factory pressed CD.",
+       "Doppel-CD im Digipak, werkseitig gepresst.", "Double CD en digipack.", "CD doble en digipak con etiquetas impresas.", "Doppio CD in digipak."
+       – about the package. Neighbours: "Two CD set by Ann Lee" (a name: not recognized, as before), "Digipak design by Ann Lee" (design, as before).
+    B) S892: "Procuded by Mark Wastell" – Produced By, the typo said; "Prodcued by Ann Lee", "Mastred by Bo Rae" as before; "Lycirs by Cy Dee" (six
+       letters, one between) not recognized.
+    C) S894: "Booklet photography by Bo Rae" – photography credited "booklet photography"; "Inlay photography by Di Fe", "Booklet notes by Ed Gu"
+       (liner notes, "booklet notes"), "Tray card by Cy Dee" (design, "tray card"), "Insert card by Fa Ho"; "Booklet by Gi Ja" stays the booklet
+       editor, "Sleeve notes by Ka Le" the liner notes, "Inlay design by Lo Mu" design credited "inlay design" (as before).
+    D) S896: "2026 Soundquest Music" – a company asked (labelOnly, the year its date); "2026 Tour", "2026 Remaster" not recognized; "2026 Soundquest
+       Music BMI" as before (S885).
+    E) S895: "Confront Recordings" (a label of the release) / "core 69" – a candidate ("catnoCand"); "core 69" below another line, "Track 1" below
+       the label – not; the release's own number below the label – "catno" as before (S196).
+    F) S892 – S896 off: as until 3.321.0 (the package lines, "Procuded", the part roles, "2026 Soundquest Music", "core 69" not recognized)."""
+    node = NODE.replace("global.localStorage = { getItem: () => null,", "global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null),", 1).replace(
+        "const r = m.SOURCES.text.parse(c.text, { isRole, isCompanyRole, resolveTracks: trackSet(c.tracks || 14), artistNames: c.artists || [], titleNames: c.titles || [] });",
+        "const r = m.SOURCES.text.parse(c.text, { isRole, isCompanyRole, resolveTracks: trackSet(c.tracks || 14), artistNames: c.artists || [], titleNames: c.titles || [], labelNames: c.labels || [], catnos: c.catnos || [] });").replace(
+        "return { credits: r.credits.map((x) => [x.who.name, x.role, ...(x.tracks && x.tracks.spec ? [x.tracks.spec] : [])]),",
+        "const mr = (role) => { const p = m.parseRoleNotation(role)[0] || { base: role, mods: [] }; const q = m.mapRole(p.base, p.mods); return [(q.types || [])[0] || '', q.credit || '']; };\n"
+        "  return { credits: r.credits.map((x) => [x.who.name, x.role, ...mr(x.role), (x.typos || []).map((t) => t.written + '>' + t.read).join(',')]),").replace(
+        "companies: r.companies.map((x) => [x.who.name, x.role, ...(x.entity ? [x.entity] : [])]), unrecognized: r.unrecognized, ignored: r.ignored.map((i) => [i.why, i.text]) };",
+        "companies: r.companies.map((x) => [x.who.name, x.role, x.yhAsk ? `${x.yhAsk.year}${x.yhAsk.labelOnly ? ' label' : ''}` : '']), unrecognized: r.unrecognized, ignored: r.ignored.map((i) => [i.why, i.text, i.catno || '', i.label || '']) };")
+
+    def run(cases, off=()):
+        out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(cases)],
+                             capture_output=True, text=True, env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    PKG = ['Compact Disc (CD): Factory pressed two CD set with full colour on-disc labels, in a double digipack.', 'Compact Disc (CD): Double digipak',
+           '2CD set in a 6-panel digipak', 'Compact Disc (CD): Two CD set.', 'Full colour on-disc labels.', 'Factory pressed CD.',
+           'Doppel-CD im Digipak, werkseitig gepresst.', 'Double CD en digipack.', 'CD doble en digipak con etiquetas impresas.', 'Doppio CD in digipak.']
+    TYPO = ['Procuded by Mark Wastell', 'Prodcued by Ann Lee', 'Mastred by Bo Rae', 'Lycirs by Cy Dee']
+    PART = ['Booklet photography by Bo Rae', 'Inlay photography by Di Fe', 'Booklet notes by Ed Gu', 'Tray card by Cy Dee', 'Insert card by Fa Ho',
+            'Booklet by Gi Ja', 'Sleeve notes by Ka Le', 'Inlay design by Lo Mu']
+    YEAR = ['2026 Soundquest Music', '2026 Tour', '2026 Remaster', '2026 Soundquest Music BMI']
+    CAT = [{'text': 'Confront Recordings\ncore 69', 'labels': ['Confront Recordings']}, {'text': 'Thanks to everyone\ncore 69', 'labels': ['Confront Recordings']},
+           {'text': 'Confront Recordings\nTrack 1', 'labels': ['Confront Recordings']}, {'text': 'Confront Recordings\ncore 69', 'labels': ['Confront Recordings'], 'catnos': ['core 69']}]
+    cases = [{'text': t} for t in PKG + ['Two CD set by Ann Lee', 'Digipak design by Ann Lee'] + TYPO + PART + YEAR] + CAT
+    results = []
+    on, off = run(cases), run(cases, off=['S892', 'S893', 'S894', 'S895', 'S896'])
+    if on is None or off is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    k = 0
+    a = on[k:k + len(PKG) + 2]
+    k += len(PKG) + 2
+    print('A)', [x['ignored'] for x in a[:len(PKG)]], a[-2:])
+    results.append(all(x['ignored'] and x['ignored'][0][0] == 'package' and not x['unrecognized'] and not x['credits'] for x in a[:len(PKG)])
+                   and a[-2]['unrecognized'] == ['Two CD set by Ann Lee'] and a[-1]['credits'][0][:4] == ['Ann Lee', 'Digipak design By', 'design', 'digipak design'])
+    b = on[k:k + len(TYPO)]
+    k += len(TYPO)
+    print('B)', [x['credits'] for x in b], [x['unrecognized'] for x in b])
+    results.append(b[0]['credits'] == [['Mark Wastell', 'Produced By', 'producer', '', 'Procuded>Produced']] and b[1]['credits'][0][:2] == ['Ann Lee', 'Produced By']
+                   and b[2]['credits'][0][:2] == ['Bo Rae', 'Mastered By'] and b[3]['unrecognized'] == ['Lycirs by Cy Dee'])
+    c = on[k:k + len(PART)]
+    k += len(PART)
+    print('C)', [x['credits'] for x in c])
+    want = [['Bo Rae', 'photography', 'booklet photography'], ['Di Fe', 'photography', 'inlay photography'], ['Ed Gu', 'liner notes', 'booklet notes'],
+            ['Cy Dee', 'design', 'tray card'], ['Fa Ho', 'design', 'insert card'], ['Gi Ja', 'booklet editor', ''], ['Ka Le', 'liner notes', ''],
+            ['Lo Mu', 'design', 'inlay design']]
+    results.append([[x['credits'][0][0], x['credits'][0][2], x['credits'][0][3]] if x['credits'] else None for x in c] == want)
+    d = on[k:k + len(YEAR)]
+    k += len(YEAR)
+    print('D)', [x['companies'] for x in d], [x['unrecognized'] for x in d])
+    results.append(d[0]['companies'] == [['Soundquest Music', 'Published By', '2026 label']] and d[1]['unrecognized'] == ['2026 Tour']
+                   and d[2]['unrecognized'] == ['2026 Remaster'] and d[3]['companies'][0] == ['Soundquest Music', 'Published By', '2026'])
+    e = on[k:k + len(CAT)]
+    print('E)', [x['ignored'] for x in e], [x['unrecognized'] for x in e])
+    results.append(['catnoCand', 'core 69', 'core 69', 'Confront Recordings'] in e[0]['ignored'] and not e[0]['unrecognized']
+                   and 'core 69' in e[1]['unrecognized'] and not any(i[0] == 'catnoCand' for x in e[1:3] for i in x['ignored'])
+                   and any(i[0] == 'catno' and i[1] == 'core 69' for i in e[3]['ignored']))
+    f = off
+    print('F)', [x['unrecognized'] for x in f[:1]], f[len(PKG) + 2]['unrecognized'], f[len(PKG) + 2 + len(TYPO)]['unrecognized'], f[-len(CAT) - len(YEAR)]['unrecognized'], f[-len(CAT)]['unrecognized'])
+    results.append(f[0]['unrecognized'] == [PKG[0]] and f[len(PKG) + 2]['unrecognized'] == ['Procuded by Mark Wastell']
+                   and f[len(PKG) + 2 + len(TYPO)]['unrecognized'] == ['Booklet photography by Bo Rae'] and f[-len(CAT) - len(YEAR)]['unrecognized'] == ['2026 Soundquest Music']
+                   and f[-len(CAT)]['unrecognized'] == ['core 69'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

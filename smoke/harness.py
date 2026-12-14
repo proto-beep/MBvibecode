@@ -717,6 +717,8 @@ WIKI_QIDS = {}
 WIKI_HTML = {}
 # [3.150.0] (Z-QUICKFILL2) other releases of the release group: mbid → the release as the web service gives it
 GROUP_RELEASES = {}
+# [3.322.0] (F-CATNONEXTLINE) the catalogue numbers of a label's releases: label mbid → [catalogue number]
+LABEL_CATNOS = {}
 # [3.214.0] (Z-RGSOURCES) more releases of the group in the browse of the release group, as MusicBrainz gives them (url-rels, labels, media)
 RG_BROWSE = []
 # [3.273.0] (Z-OTHERISSUES) other releases looked up by their MBID (release/<mbid>?inc=recordings): mbid → the web service's answer
@@ -1240,6 +1242,11 @@ def install_routes(ctx):
             yr = re.search(r'date:\[(\d{4}) TO (\d{4})\]', q)
             hits = [r for r in RELEASE_SEARCH if r[2] == ar and (not yr or int(yr.group(1)) <= r[1] <= int(yr.group(2)))]
             return json_route(route, {'releases': [{'id': g, 'date': str(y), 'release-group': {'id': g}} for g, y, _ in hits], 'count': len(hits)})
+        # [3.322.0] (F-CATNONEXTLINE) the releases of a label, browsed, with their catalogue numbers (LABEL_CATNOS: label mbid → [catalogue number])
+        if p == '/ws/2/release' and 'label=' in u.query:
+            lab = urllib.parse.parse_qs(u.query).get('label', [''])[0]
+            return json_route(route, {'releases': [{'id': uid('99999994', k), 'label-info': [{'catalog-number': c, 'label': {'id': lab, 'name': ''}}]}
+                                                   for k, c in enumerate(LABEL_CATNOS.get(lab, []))], 'release-count': len(LABEL_CATNOS.get(lab, []))})
         if p == '/ws/2/release' and 'release-group=' in u.query:
             return json_route(route, {'releases': [{'id': REL}] + [{'id': k} for k in GROUP_RELEASES] + RG_BROWSE})
         if p.startswith('/ws/2/release/') and p[len('/ws/2/release/'):] in OTHER_RELEASES:

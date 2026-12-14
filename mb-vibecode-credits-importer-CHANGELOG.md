@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-14 | 3.322.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
@@ -189,6 +190,21 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-14
+
+### Import 3.322.0
+
+Texts, packages and labels, after "Singular Derivation" (Confront Recordings, Bandcamp), "La vida de alguien más" (Diles que no me maten, Bandcamp) and "Sounds From Where" (Steve Roach).
+
+- **The toolbar names the source** (F-SRCBUTTON): "Role credits / Artist credits: as on Bandcamp", "as in the text" – until now always "as on Discogs" (the toolbar was built before the source was known).
+- **"Read too" without zeros** (F-READTOOZERO; S289): "Read too: the text of the Bandcamp edition “Vinyl LP” – nothing relevant for the credits"; only the numbers there are ("1 new · 2 more precise there").
+- **Two letters with one between them swapped** (F-TYPOSWAP2; S892, S050): "Procuded by Mark Wastell" – Produced By, "Read as “Produced” (written “Procuded”)"; only role words of seven letters or more, never names.
+- **The words of a package and its pressing** (F-PKGWORDS; S893, S389): "Factory pressed two CD set with full colour on-disc labels, in a double digipack.", "Double digipak", "2CD set in a 6-panel digipak", "Doppel-CD im Digipak, werkseitig gepresst.", "Double CD en digipack." … – left out as the package (with the hint where MusicBrainz has no packaging). A name or a role in the line: as before.
+- **A part of an edition before a role, or alone** (F-PARTROLE; S894, S886): "Booklet photography by X" – photography credited "booklet photography" (also inlay, sleeve, gatefold … with photography, painting, artwork, layout, notes); "Tray card by X", "Insert card", "Inlay" – design credited with the part. On a digital release left out for the physical edition; a booklet stays where the page names a PDF or a digital booklet – now in every language of the word lists ("digitales Booklet", "livret numérique", "librillo digital" …) and Discogs's format "PDF".
+- **A catalogue number below its label, asked** (F-CATNONEXTLINE; S895, S249): "Confront Recordings" / "core 69" – "Is “core 69” the catalogue number of Confront Recordings?" only when the label's catalogue numbers in MusicBrainz follow the same pattern ("core 67", "core 68" – in the question); Yes: a hint with a link to the release editor (labels are set there); No, or no such numbers: not recognized as before.
+- **A year and a label** (F-YEARNAMEONLY; S896, S885): "2026 Soundquest Music" – "©, ℗ or the publisher?" (the year its date) only when MusicBrainz has a label of that name; otherwise not recognized as before.
+- Tests: `confront3322`, `partrole3322`, `yearname3322` (t_sources_bandcamp), `srcbutton3322` (t_text_basics), `parts3322` (t_text_lists, Node) – each fails on 3.321.0. The test harness answers the releases of a label with their catalogue numbers. Older cases: `twoscripts3287` ("Booklet Photography: X" photography credited "booklet photography", S894), `credits3320` E (its rules off with S896 too).
 
 ## 2026-12-11
 

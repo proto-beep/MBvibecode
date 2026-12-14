@@ -22,6 +22,18 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.322.0 · 2026-12-14
+
+- F-SRCBUTTON: `srcAsOn`, `sourceTexts` (new; called in `loadRelease` once the source is known), the buttons of `toolbarOldHtml` and `toolbarTidyHtml` (`data-srctext`); text `toolbar.asInText`.
+- F-READTOOZERO: `labelHintHtml` (S289: only the numbers there are); texts `hint.bcPkgSome`, `hint.bcPkgNone`, `hint.bcPkgAdded`, `hint.bcPkgSame`, `hint.bcPkgBetter`.
+- S892: `oneEditApart`.
+- S893: `pkgWordsLine` (new; `PKG_W_FORMAT`, `PKG_W_WORDS`, `PKG_W_CORE`), `TEXT.parse` (readUnit).
+- S894: `partRole` (new; `PART_ROLE_WORDS`), `mapRole`, `DESIGN_RULE_TYPES`, `PKG_DIGITAL_MORE` (`BANDCAMP.toRelease`, `leftOutForMedium`).
+- S895: `TEXT.parse` (freeTextMarks: `CATNO_LOOSE`, `CATNO_NOT`, the left-out reason `catnoCand`), `catnoCandCheck`, `catnoLabelOf`, `labelCatnos`, `catnoLike`, `catnoAskHtml` (new), `labelHintHtml`, the actions `catno-yes`, `catno-no`; texts `catnoAsk.*`, `ignored.why.catnoCand`, `ignored.why.catnoAsk`, `ignored.why.catnoTaken`, logs `catnoAsk`, `catnoTaken`, `catnoNo`.
+- S896: `TEXT.parse` (readLine: `YEAR_NAME_NOT`, `yhAsk.labelOnly`), `yearLabelCheck` (new), `yhHtml`; texts `yh.whyLabel`, log `yearLabel`.
+- Register: S892 – S896; the notes of S050, S249, S289, S389, S885, S886.
+- Tests `confront3322`, `partrole3322`, `yearname3322` (t_sources_bandcamp), `srcbutton3322` (t_text_basics), `parts3322` (t_text_lists); `smoke/harness.py`: `LABEL_CATNOS`, the browse of a label's releases; `twoscripts3287`, `credits3320` (older cases).
+
 ## Import 3.321.0 · 2026-12-11
 
 - S887: `IMPROV_ALL_LANG`, `IMPROV_PARTS_BY`, `improvNoName` (S650: every language, the parts "by" no name), `finishPlayers` (the players read as "Composed by …" of the line that says so, marked as improvisations), `BANDCAMP.toRelease` (`albumPlayers`; said in "about": "All music was improvised by …" of the credits' players, from "about").
