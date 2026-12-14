@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-14 | 3.322.0 – 3.324.0 | – |
+| 2026-12-14 | 3.322.0 – 3.325.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
@@ -192,6 +192,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-14
+
+### Import 3.325.0
+
+The titles of a release as a source, after "Bouncing Off the Walls: The Green Mind Tour 1991" (Dinosaur Jr.) – four concerts, no link to import from, everything in the titles.
+
+- **Only the titles of this release (MusicBrainz)** (F-TITLESOURCE; S912, S021, S663): when a title says something of its recording – in brackets at its end or after a dash: "The Lung (live, Maxwell’s, Hoboken, NJ, 17 January 1991)", "The Lung - Live, Maxwell's, …" (the recording's title when the track's says nothing), "(Live at …)", "(live in Boston, 1991)", "(live)", also "(en vivo, …)", "(ao vivo no …)", "(dal vivo, …)" –, "Source ▾" offers to read only that, and a release without a link to import from says so at the start with the same button. Each run of tracks that say the same becomes a line – "Recorded live at Citi Club, Boston, on 1991-05-18 (tracks 2-1 to 2-3)" – read as a pasted text: the place and its city, the date of the recordings on those tracks, live on their links to works ("(live, …)" counts as "(live at …)"); the live comments follow from them. The edit note names "the track titles of this release in MusicBrainz". Words after "live" that are no place ("(live acoustic)") are not read; a city's name is no month ("Rio de Janeiro, 1998").
+- **A venue MusicBrainz does not have: the city** (F-TITLEVENUE; S913): the venue of a title is looked for in its city – found: recorded at the place; not found: recorded in the city, the venue named in the log ("Maxwell’s: no place of MusicBrainz in Hoboken, NJ – recorded in Hoboken, NJ").
+- Tests: `titlesource3325`, `titlelang3325` (t_sources) – each fails on 3.324.0.
 
 ### Import 3.324.0
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.324.0
+// @version      3.325.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.324.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.324.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.325.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.325.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.324.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.325.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -556,6 +556,9 @@
       "log.bcTest": "Bandcamp test: {text}",
       "source.text": "Paste text …",
       "source.textTitle": "Credits from a text: Bandcamp credits, a booklet, liner notes, a list of musicians",
+      "source.titles": "Only the titles of this release (MusicBrainz)",
+      "source.titlesTitle": "The titles of this release in MusicBrainz say where and when their recordings were made (“The Lung (live, Maxwell’s, Hoboken, NJ, 17 January 1991)”): read only that – the places or cities, the dates, live",
+      "msg.titlesNone": "The titles of this release say nothing of their recordings.",
       "source.currentText": "Text: {title}",
       "source.textNoTitle": "pasted",
       "textsrc.title": "Credits from a text",
@@ -1611,6 +1614,8 @@
       "log.start": "Dashboard opened for release {mbid}",
       "log.mbLoaded.one": "MusicBrainz loaded: {n} track ({works} with a work), linked sources: {links}",
       "log.mbLoaded.other": "MusicBrainz loaded: {n} tracks ({works} with a work), linked sources: {links}",
+      "log.titlesRead": "The titles of this release read as a text ({n} lines) – rule S912",
+      "log.titleVenueIn": "{venue}: no place of MusicBrainz in {city} – recorded in {city} (S913)",
       "log.tracksDiffer": "Tracks differ from MusicBrainz: {src} – {what}{list}",
       "log.subTracksSplit.one": "{n} index track of {source}: its sub-tracks are tracks of their own in MusicBrainz – read as such",
       "log.subTracksSplit.other": "{n} index tracks of {source}: their sub-tracks are tracks of their own in MusicBrainz – read as such",
@@ -6726,7 +6731,7 @@
     { id: 'S017', where: 'wordingCredit', note: 'A Discogs spelling that differs from the MusicBrainz instrument only in spaces or hyphens is no role credit ("Flugel Horn" → flugelhorn, "Hand Claps" → handclaps)' },
     { id: 'S018', where: 'splitEngineerTasks', note: 'An engineer with several tasks is one role per task: "Engineer [Mix, Recording]" → mix and recording (each with the other details, e.g. "Assistant"); Z-ENGRR (3.111.0) also joined in one detail: "Engineer [Recording & Remix]" → recording and remixer' },
     { id: 'S020', where: 'applySongDefault', note: 'Music and lyrics in one credit (R098): new works of these tracks get the work type "Song" (the default for all new works when the credit is for the whole release); a type chosen by hand stays' },
-    { id: 'S021', where: 'applyLiveDefault, linkAttrsOf, liveHint', note: '"live" is preselected on new links recording → work (a new work, or a work linked here) when the release group is marked Live in MusicBrainz, Discogs calls the release live (format, "recorded live" in the notes), or the track title says so ("(live)", "[live]", "(live at …)", "– live"), or a "Live Recording By" credit names the track (the whole release without track list); unticking takes it back. Links that exist in MusicBrainz keep their attributes: "live" is only offered there ("li?")' },
+    { id: 'S021', where: 'applyLiveDefault, linkAttrsOf, liveHint', note: '"live" is preselected on new links recording → work (a new work, or a work linked here) when the release group is marked Live in MusicBrainz, Discogs calls the release live (format, "recorded live" in the notes), or the track title says so ("(live)", "[live]", "(live at …)", "– live"), or a "Live Recording By" credit names the track (the whole release without track list); unticking takes it back. Links that exist in MusicBrainz keep their attributes: "live" is only offered there ("li?"). Since 3.325.0 also a title "(live, Maxwell’s, Hoboken, NJ, 17 January 1991)" or "- Live, …" (S912)' },
     { id: 'S022', where: 'notesTrackCredits, matchEntry, applyNotesTrackCredits', note: 'Track lists in the Discogs notes ("XYZ Publishing (1, 4, 6)", "Published by X (tracks 1–3)", "Written by Y (2, 5)", "Tracks 1, 4 & 6 published by Z"): a track group in the pool; when the name is an entry of the dashboard (compared generously: case, accents, spaces, hyphens, punctuation, "&"/"and", Ltd./GmbH/Inc. …, one typo; as a last step without generic words like Publishing, Music, Verlag – marked "similar"), its work-level roles get these tracks as a suggestion (dashed, ✓ keeps, × takes out), ahead of the personal publisher evidence (S014). Credits Discogs gives on these tracks already are left alone; unknown names only give the track group' },
     { id: 'S023', where: 'dropTracksOnMatrix', note: 'A track group dropped onto the works matrix: onto an attribute in the head of the track column (the links of these tracks get it, the others lose it), onto a role of a column (that role only for the works of these tracks) or onto a column head (all its roles); with Shift added instead. Relationships and attributes already in MusicBrainz stay' },
     { id: 'S024', where: 'suggestCommissioned', note: '"Commissioned By" (R099, C037) without a track list: "commissioned" is suggested on all works (dashed, yellow; ✓ keeps it, × takes it out, it is staged like the others). With a track list it is set on the works of those tracks' },
@@ -7466,6 +7471,8 @@
     { id: 'S909', where: 'suggestByName (memberByPart)', note: 'Artists (3.324.0; collected item F-MEMBERNAMEREV, decided 2026-12-14; Diles que no me maten: "Jerónimo García Elizondo"; S900, S889): S900 the other way too – the credited name begins with the member\'s, two whole words of the member\'s name at least ("Jerónimo García Elizondo" – the member Jerónimo García): exactly one such member (of both ways together) is offered first, the offer naming it ("member of … – in MusicBrainz “Jerónimo García”"); several or none: the search by name. One word alone ("Jerónimo") is not enough. Off: as until 3.323.0' },
     { id: 'S910', where: 'emEventTicks (the action em-evtrack)', note: 'Dates & tracks (3.324.0; collected item F-EVLASTTICK, decided 2026-12-14; S901): the last box of an event\'s tracks taken off one by one is a draft, as "None" – the rows keep their tracks until a track is ticked, then they get the ticked ones; the panel says so while none is ticked; closing it without a tick changes nothing. Until 3.323.0 the last box stayed (the log: an event on recordings needs a track). Off: as until 3.323.0' },
     { id: 'S911', where: 'roleRules (R051)', note: 'Roles (3.324.0; collected item F-ARRCHIP, decided 2026-12-14; S906): the instrument of an arrangement named in the singular – "String arrangement", "Arranged By [String]" – is also looked for in the plural after it: MusicBrainz names the group so ("strings"; the chip "strings arranger"). A word MusicBrainz has in the singular ("Horn arrangement" – horn) stays as it was. Until 3.323.0 an instrument "string" MusicBrainz does not have. Off: as until 3.323.0' },
+    { id: 'S912', where: 'titleFacts, titlesSay, titlesText, titlesLoad, renderSource (the menu "Source ▾": titles-load), startImport (msg.noSourceLink), applyLiveDefault (title)', note: 'Sources (3.325.0; collected item F-TITLESOURCE, decided 2026-12-14; Dinosaur Jr. "Bouncing Off the Walls: The Green Mind Tour 1991" – no link to import from): the titles of the release in MusicBrainz as a source. When a title says something of its recording – in brackets at its end or after a dash: "The Lung (live, Maxwell’s, Hoboken, NJ, 17 January 1991)", "The Lung - Live, Maxwell\'s, …" (the recording\'s title when the track\'s says nothing), "(Live at …)", "(live in Boston, 1991)", "(live)" –, "Source ▾" has "Only the titles of this release (MusicBrainz)", and a release without a link to import from says so at the start with the same button. Read: a line for each run of tracks that say the same – "Recorded live at Maxwell’s, Hoboken, NJ, on 1991-01-17 (tracks 1-1 to 1-5)" – as a pasted text: the place and its city (recorded at, the city its area; S913), the date of the recordings (Performance n, on those tracks), live on their links to works (S021: "(live, …)" as "(live at …)"); the live comments of the recordings follow from them (when proposed). The edit note names "the track titles of this release in MusicBrainz". Words after "live" that are no place – "(live acoustic)", "(live, recorded during a storm)" – are not read; "(Live Version)" is live only. Off: nothing read from the titles (as until 3.324.0)' },
+    { id: 'S913', where: 'titleVenueFound, titlesText', note: 'Sources (3.325.0; collected item F-TITLEVENUE, decided 2026-12-14; S912): the venue of a title is looked for in MusicBrainz in its city ("place:Maxwell’s AND area:Hoboken") – found: recorded at the place; not found: recorded in the city (its area), the venue named in the log ("Maxwell’s: no place of MusicBrainz in Hoboken, NJ – recorded in Hoboken, NJ"). MusicBrainz not answering: the place, looked for as an entry. Off: always the place (a new one when MusicBrainz has none)' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -8031,7 +8038,7 @@
       show: () => ({ pairs: DATE_HINTS.map(([group, re]) => [group, re]) }) },
     { id: 'T016', where: 'DATE_GROUPS', note: 'Date groups: the MusicBrainz relationships that share a column of the date matrix',
       show: () => ({ pairs: DATE_GROUPS.map((g) => [g.label, g.types.join(', ') + (g.onlyNote ? ` (${g.onlyNote})` : '') + (g.releaseOnly ? ' – release level only' : '')]) }) },
-    { id: 'T017', where: 'LIVE_TITLE', note: 'Track titles that say "live": "(Live)", "(Live at …)", "[Live]", "– Live" (S021)', show: () => ({ pattern: LIVE_TITLE }) },
+    { id: 'T017', where: 'LIVE_TITLE', note: 'Track titles that say "live": "(Live)", "(Live at …)", "[Live]", "– Live" (S021). Since 3.325.0 also "(live, <place>, <date>)" and "- Live, …" (S912, titleFacts)', show: () => ({ pattern: LIVE_TITLE }) },
     { id: 'T018', where: 'NOTE_ROLES', note: 'Roles named with a track list in the notes ("XYZ Publishing (1, 4, 6)", "Written by Y (2, 5)") (S022)',
       show: () => ({ pairs: NOTE_ROLES.map(([re, type]) => [re, type]) }) },
     { id: 'T019', where: 'NOT_A_PLACE', note: 'Texts: what follows "at" without being a place ("at the same time", "at last", "at night", "at the end of …")',
@@ -8323,6 +8330,129 @@
       || place.split(/\s+/).length > 12) return null;
     return { line: `Recorded live ${m[1].toLowerCase()} ${place}, ${d.text}`, rest };
   }
+  /**
+   * [F-TITLESOURCE] (3.325.0, S912) What a title says of its recording, in brackets at its end or after a dash: "The Lung (live, Maxwell’s, Hoboken,
+   * NJ, 17 January 1991)", "The Lung - Live, Maxwell's, Hoboken, NJ, 17 January 1991", "(Live at Maxwell’s, Hoboken, NJ, 17 January 1991)", "(live in
+   * Boston, 18 May 1991)", "(live)", in the languages of the word lists too ("(en vivo, …)", "(ao vivo no …)", "(dal vivo, …)"): { live: true, venue,
+   * city, date } – the venue the first of the parts before the date (none after "in", or with one part only: that is the city), the city the others
+   * ("Hoboken, NJ"), the date as MusicBrainz writes it. null when the title says nothing of it, or when what follows "live" is no place and date (a
+   * sentence, words without capitals).
+   */
+  function titleFacts(title) {
+    if (!ruleOn('S912')) return null;
+    const t = String(title || '').trim();
+    // (the words of the word lists for "live" – "en vivo", "en directo", "ao vivo", "dal vivo", "en public", "na żywo" – and their words before a place)
+    const LW = String.raw`(?:recorded\s+)?(?:live|en\s+vivo|en\s+directo|ao\s+vivo|dal\s+vivo|en\s+public|en\s+concert|na\s+żywo)(?![\p{L}])`;
+    const PREP = '(?:at|in|from|en|à|au|aux|a|al|em|no|na|im|aus|op|på|w)';
+    const m = t.match(new RegExp(String.raw`\(\s*(${LW}[^()]*)\)\s*$`, 'iu')) || t.match(new RegExp(String.raw`\[\s*(${LW}[^[\]]*)\]\s*$`, 'iu'))
+      || t.match(new RegExp(String.raw`\s[-–—]\s+(${LW}(?:[,:]|\s+${PREP}\s|$).*)$`, 'iu'));
+    if (!m) return null;
+    let rest = m[1].replace(new RegExp(String.raw`^${LW}\s*`, 'iu'), '');
+    // (words right after "live" that are no place: "(Live Version)", "(live take)" – live only; anything else without a comma, "at", "in": not read)
+    if (rest && !new RegExp(String.raw`^(?:[,:]|${PREP}\s)`, 'iu').test(rest)) return /^(?:version|take|recording|edit|mix|session|performance|track)s?$/iu.test(rest.trim()) ? { live: true, venue: '', city: '', date: '' } : null;
+    const how = ((rest.match(new RegExp(String.raw`^(${PREP})\s+`, 'iu')) || [])[1] || '').toLowerCase();
+    rest = rest.replace(new RegExp(String.raw`^(?:[,:]\s*|${PREP}\s+)`, 'iu'), '').trim();
+    if (!rest) return { live: true, venue: '', city: '', date: '' };
+    let d = findDates(rest).filter((x) => x.text && x.text.length >= 4).pop();
+    // (a date is its own part, after a comma: "Rio de Janeiro, 1998" – "Janeiro" there is the city's, the year alone the date)
+    if (d && !/(?:^|[,;]\s*)$/u.test(rest.slice(0, rest.lastIndexOf(d.text)))) {
+      const y = rest.match(/,\s*((?:1[89]|20)\d{2})\s*$/u);
+      d = y ? { text: y[1] } : null;
+    }
+    const at = d ? rest.lastIndexOf(d.text) : -1;
+    const place = (at >= 0 ? rest.slice(0, at) : rest).replace(/[\s,;:–—-]+$/u, '').trim();
+    const after = at >= 0 ? rest.slice(at + d.text.length).replace(/^[\s.,;]+/u, '') : '';
+    if (after) return null;
+    // (names: every word with a capital – but the small words of names – or a digit; no more than twelve words)
+    const small = /^(?:the|of|de|di|da|du|del|della|des|der|den|la|le|las|los|el|y|e|et|and|und|&|am|an|im|in|at|on|op|van|von)$/iu;
+    if (place.split(/[\s,;]+/u).filter(Boolean).some((w) => !/^[\p{Lu}\d]/u.test(w) && !small.test(w) && !/^(?:d|l|dell|dall|nell|sull|all)['’]\p{Lu}/u.test(w))
+      || place.split(/\s+/).length > 12) return null;
+    const parts = place.split(/\s*,\s*/u).filter(Boolean);
+    const venue = how !== 'in' && parts.length > 1 ? parts[0] : '';
+    // (the date as MusicBrainz writes it – "1991-01-17", "1998", a period "1991-01-17 – 1991-01-18" – for the text: no month word of a city's name next to it)
+    const iso = (x) => (x ? [x.year, x.month, x.day].filter((y) => y != null).map((y, k) => (k ? String(y).padStart(2, '0') : String(y))).join('-') : '');
+    const v = d && d.value;
+    const date = !d ? '' : !v ? d.text : iso(v.end) && iso(v.end) !== iso(v.begin) ? `${iso(v.begin)} – ${iso(v.end)}` : iso(v.begin);
+    return { live: true, venue, city: (venue ? parts.slice(1) : parts).join(', '), date };
+  }
+
+  /** [F-TITLESOURCE] (3.325.0, S912) The titles of this release say something of their recordings: the source "Only the titles of this release" is offered. */
+  const titlesSay = () => ruleOn('S912') && (S.mbTracks || []).some((t) => titleFacts(t.title) || titleFacts(t.recordingTitle));
+  /** [F-TITLESOURCE] (3.325.0, S912) What the source is called in the edit note and the head (English: the edit note is). */
+  const TITLES_ORIGIN = 'the track titles of this release in MusicBrainz';
+  /**
+   * [F-TITLEVENUE] (3.325.0, S913) MusicBrainz has a place of that name in that city (its first part: "Hoboken" of "Hoboken, NJ"): true – also when
+   * MusicBrainz does not answer (the place is looked for again as an entry then).
+   */
+  async function titleVenueFound(venue, city) {
+    const words = luceneWords(venue);
+    const area = luceneWords(String(city).split(/\s*,\s*/)[0]);
+    if (!words || !area) return true;
+    try {
+      const d = await mbWs(`place?query=${encodeURIComponent(`place:(${words}) AND area:(${area})`)}&limit=25`);
+      return ((d && d.places) || []).some((x) => nameFit(x.name, venue));
+    } catch (e) {
+      return true;
+    }
+  }
+  /**
+   * [F-TITLESOURCE] (3.325.0, S912) The titles of this release in MusicBrainz as a text: what each says of its recording (titleFacts – the track's
+   * title, else its recording's), one line for each run of tracks that say the same – "Recorded live at Maxwell’s, Hoboken, NJ, on 1991-01-17
+   * (tracks 1-1 to 1-5)" –, read as a pasted text. [F-TITLEVENUE] (S913) a venue MusicBrainz has no place of in that city: recorded in the city
+   * ("Recorded live in Hoboken, NJ, on 1991-01-17 (…)"), said in the log. '' when no title says anything.
+   */
+  async function titlesText() {
+    const facts = S.mbTracks.map((t) => titleFacts(t.title) || titleFacts(t.recordingTitle));
+    if (!facts.some(Boolean)) return '';
+    const multi = new Set(S.mbTracks.map((t) => t.medium)).size > 1;
+    const pos = (t) => (multi ? `${t.medium}-${t.number}` : String(t.number));
+    const runs = [];
+    facts.forEach((f, i) => {
+      if (!f) return;
+      const key = [f.venue, f.city, f.date].map(nameKey).join('|');
+      const last = runs[runs.length - 1];
+      if (last && last.key === key && last.to === i - 1) last.to = i;
+      else runs.push({ key, f, from: i, to: i });
+    });
+    const found = new Map();
+    const lines = [];
+    for (const r of runs) {
+      const { venue, city, date } = r.f;
+      let at = venue;
+      if (venue && city && ruleOn('S913')) {
+        const k = `${nameKey(venue)}|${nameKey(city)}`;
+        if (!found.has(k)) {
+          found.set(k, await titleVenueFound(venue, city));
+          if (!found.get(k)) log('info', 'titleVenueIn', { venue, city });
+        }
+        if (!found.get(k)) at = '';
+      }
+      const where = at ? ` at ${[at, city].filter(Boolean).join(', ')}` : city ? ` in ${city}` : '';
+      const a = S.mbTracks[r.from];
+      const b = S.mbTracks[r.to];
+      lines.push(`Recorded live${where}${date ? `${where ? ',' : ''} on ${date}` : ''} (${r.from === r.to ? `track ${pos(a)}` : `tracks ${pos(a)} to ${pos(b)}`})`);
+    }
+    return lines.join('\n');
+  }
+  /** [F-TITLESOURCE] (3.325.0, S912) "Only the titles of this release (MusicBrainz)": their text read as a pasted text. */
+  async function titlesLoad() {
+    S.srcMenuOpen = false;
+    try {
+      const text = await titlesText();
+      if (!text) {
+        showMessage('info', 'msg.titlesNone');
+        renderSource();
+        return;
+      }
+      S.textForm = null;
+      S.textInput = { text, origin: TITLES_ORIGIN, titles: true };
+      log('info', 'titlesRead', { n: text.split('\n').length });
+      await loadRelease(textSig(text), { source: TEXT });
+    } catch (e) {
+      showError(e);
+    }
+  }
+
   /**
    * [Z-LIVEATTRACKS] (3.254.0, S663) A line that is only "Live at <place>" (in, from) – its place and town, its date maybe, a sentence after the
    * date –, not a sentence ("Live In Mexico City is a … album") nor a heading ("Live at Montreux 1985:"): true.
@@ -25067,6 +25197,7 @@
       sourceCreditFor, withoutAreaTail, versionOfHeader, // [Z-PCR] [Z-VER] (3.51.0)
       remixParts, // [Z-RMXTITLE] (3.126.0, review)
       liveNotesSay, // [Z-LANGALL] (3.257.0, S683)
+      titleFacts, // [F-TITLESOURCE] (3.325.0, S912)
     };
     return;
   }
@@ -36881,6 +37012,7 @@
           medium: m.position,
           number: track.number || String(track.position),
           title: track.title,
+          recordingTitle: (track.recording && track.recording.title) || '', // [F-TITLESOURCE] (3.325.0, S912)
           length: track.length || (track.recording && track.recording.length) || null, // [Z-OCRTRACKCHECK] (3.154.0)
           recordingGid: track.recording && track.recording.id,
           // [3.32.9] its disambiguation comment (live comments, item 113)
@@ -37251,7 +37383,8 @@
       }
     } else {
       srcTabFor(null);
-      showMessage('info', 'msg.noSourceLink');
+      // ([F-TITLESOURCE] 3.325.0, S912) the titles say something of their recordings: read them, one click
+      showMessage('info', 'msg.noSourceLink', {}, titlesSay() ? { action: { act: 'titles-load', label: 'source.titles' } } : {});
     }
   }
 
@@ -45333,6 +45466,7 @@
           <button type="button" data-act="discogs-load">${esc(tr('source.load'))}</button>
         </div>
         ${item('text-open', esc(tr('source.text')), `aria-expanded="${!!f && !f.supp}"`, tr('source.textTitle'))}
+        ${titlesSay() ? item('titles-load', esc(tr('source.titles')), '', tr('source.titlesTitle')) : ''}
         ${S.ocrOn ? item('ocr-open', esc(tr('ocr.menu')), '', tr('ocr.menuTitle')) : ''}
         ${item('srcorder-toggle', `${S.srcOrderOpen ? '▾' : '▸'} ${esc(tr('srcorder.toggle'))}`, `aria-expanded="${S.srcOrderOpen}"`)}
         ${item('bc-toggle', `${S.bcOpen ? '▾' : '▸'} ${esc(tr('srcmenu.bcSettings'))}`, `aria-expanded="${S.bcOpen}"`)}
@@ -58984,7 +59118,8 @@
     }
     S.mbTracks.forEach((t) => {
       const dt = (S.srcTracks || [])[t.idx];
-      if (LIVE_TITLE.test(t.title || '') || (dt && LIVE_TITLE.test(dt.title || ''))) reasons.tracks.set(t.idx, 'title');
+      // ([F-TITLESOURCE] 3.325.0, S912) "(live, Maxwell’s, Hoboken, NJ, 17 January 1991)", "- Live, …" as "(live at …)"
+      if (LIVE_TITLE.test(t.title || '') || (dt && LIVE_TITLE.test(dt.title || '')) || (titleFacts(t.title) || titleFacts(t.recordingTitle) || {}).live) reasons.tracks.set(t.idx, 'title');
     });
     // "Live Recording By", "Recorded Live By" … (R031)
     for (const r of S.rows) {
@@ -74147,6 +74282,9 @@
       case 'text-cancel':
         S.textForm = null;
         renderSource();
+        break;
+      case 'titles-load':
+        titlesLoad(); // [F-TITLESOURCE] (3.325.0, S912)
         break;
       // [Z-ETC] (3.42.5) the kind of an entry not linked tried as the next one
       case 'kind-cycle':
