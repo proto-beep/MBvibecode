@@ -628,7 +628,9 @@ def ws_browse(kind, query):
         for a, recs in ARTIST_RECORDINGS.items():
             for r in recs if isinstance(recs, list) else []:
                 if (r.get('work') or {}).get('id') == wid:
-                    found.append({'id': uid('99999995', len(found)), 'title': r['title'], 'artist-credit': [{'name': '', 'joinphrase': '', 'artist': {'id': a, 'name': ''}}]})
+                    # ([3.323.0] F-COVEROLDER) with its first date ('date' of the recording, if any)
+                    found.append({'id': uid('99999995', len(found)), 'title': r['title'], 'artist-credit': [{'name': '', 'joinphrase': '', 'artist': {'id': a, 'name': ''}}],
+                                  **({'first-release-date': r['date']} if r.get('date') else {})})
         for x in MB_EXTRA.get(wid, []):
             if x.get('target-type') == 'recording' and x.get('recording'):
                 found.append({'id': x['recording']['id'], 'title': x['recording'].get('title', ''), 'artist-credit': []})

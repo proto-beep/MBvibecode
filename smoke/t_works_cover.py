@@ -57,6 +57,9 @@ def case_coverworks():
         return d
 
     H.discogs_release = rel
+    # ([3.323.0] F-COVEROLDER, S897) an older recording of Monk's work by another artist in MusicBrainz (1960): "cover" by itself stays
+    H.ARTIST_RECORDINGS[H.uid('dddddddd', 3419)] = [{'title': 'Variants on a Theme of Thelonious Monk (Criss-Cross)', 'date': '1960-12-20',
+                                                      'work': {'id': W6, 'title': 'Variants on a Theme of Thelonious Monk (Criss-Cross)'}}]
     LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
     SAME = """(i) => { const tr = document.querySelector(`tr[data-work="${i}"]`); const s = tr && tr.querySelector('.dci-same');
       return s ? [...s.querySelectorAll('li')].map(li => [li.querySelector('[data-act=work-pick]').dataset.gid, li.querySelector('.dci-sub').textContent.trim()]) : null; }"""
@@ -97,8 +100,8 @@ def case_coverworks():
         H.settle(pg, 300)
         pg.locator('tr[data-work="3"] .dci-wpill[data-attr=cover]').click(); H.settle(pg, 300)
         b1 = pg.evaluate(f"({PILL})(3)")
-        # the credited writer's own work of the same title, the writer performing nothing: "cover" by itself since 3.319.0 (S878; until 3.318.0 none –
-        # "a songwriter's song is no cover")
+        # the credited writer's own work of the same title, the writer performing nothing: "cover" by itself in 3.319.0 – 3.322.0 (S878); since 3.323.0
+        # only "co?" – MusicBrainz knows no older recording of it by another artist (S897: a songwriter's song for the band is no cover)
         pg.locator('tr[data-work="1"] [data-act=mx-works]').click(); H.settle(pg, 300)
         pg.locator(f'tr[data-work="1"] .dci-mx-wlist [data-act=work-pick][data-gid="{W11}"]').click(); H.settle(pg, 500)
         b2 = pg.evaluate(f"({PILL})(1)")
@@ -108,7 +111,7 @@ def case_coverworks():
         # [Z-CV] (3.40.17) set by itself (until 3.40.16 offered: "co?", a click set it)
         results.append(b0 and b0[0] == 'auto' and b0[1] == 'co' and staged == [[567]] and b0[2].startswith('Cover – set by itself: the composer (Thelonious Monk) is none of the performers')
                        and b1 and b1[0] == 'hint' and b1[1] == 'co?' and b1[2].startswith('Cover? The composer (Thelonious Monk) is none of the performers')
-                       and b1b and b1b[0] == 'on' and b2 and b2[0] == 'auto' and b2[2].startswith('Cover – set by itself: the composer (Writer W)'))
+                       and b1b and b1b[0] == 'on' and b2 and b2[0] == 'hint' and b2[1] == 'co?')
         print('Fehler:', errs)
         results.append(not errs)
 

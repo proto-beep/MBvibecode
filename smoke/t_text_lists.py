@@ -4305,4 +4305,56 @@ def case_parts3322():
     return all(results)
 
 
+def case_parts3323():
+    """Credits Importer 3.323.0 (collected item F-FEATTRACKPAGE, rule S899; S872 with T032) – in Node, reading the text (Bandcamp's track pages and the
+    cover rules: t_sources_bandcamp feattrack3323, coverformer3323).
+    A) The text of one track (a track page): "Feat Mabe Fratti", "Feat. Mabe Fratti", "ft. Mabe Fratti & Ana Pérez", "Featuring Mabe Fratti", "With Mabe
+       Fratti" – guests of that track, no credit and no line not recognized (left out as read, "trackGuest"); "Feat. Lu Gómez (voz)" – Lu Gómez with
+       "voz" (until 3.322.0 the name "Feat. Lu Gómez"). A text of the release: "Track 2: feat. Ana Pérez" – a guest of track 2.
+       Neighbours: "with love to everyone" (a track page) and "Feat Mabe Fratti" in a text of the release without a track – as before.
+    B) S872 and T032: "All Music by Ann Lee and Bo Rae except “Song Four” by Cy Dee https://www.discogs.com/artist/3050-Cy-Dee" – Cy Dee on "Song Four",
+       his Discogs page his link (until 3.322.0 the names "Cy Dee https" and "artist").
+    C) S899 off: "Feat Mabe Fratti" of a track page not recognized, "Feat. Lu Gómez (voz)" as until 3.322.0."""
+    node = NODE.replace("global.localStorage = { getItem: () => null,", "global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null),", 1).replace(
+        "const r = m.SOURCES.text.parse(c.text, { isRole, isCompanyRole, resolveTracks: trackSet(c.tracks || 14), artistNames: c.artists || [], titleNames: c.titles || [] });",
+        "const r = m.SOURCES.text.parse(c.text, { isRole, isCompanyRole, resolveTracks: trackSet(c.tracks || 14), artistNames: c.artists || [], titleNames: c.titles || [], oneTrack: !!c.one, "
+        "trackCount: c.count || 0, resolveTitles: c.titles ? ((ts) => { const ix = new Set(); const un = []; ts.forEach((t) => { const k = c.titles.findIndex((x) => x.toLowerCase() === t.toLowerCase()); if (k >= 0) ix.add(k); else un.push(t); }); return { indexes: ix, unresolved: un }; }) : null });").replace(
+        "return { credits: r.credits.map((x) => [x.who.name, x.role, ...(x.tracks && x.tracks.spec ? [x.tracks.spec] : [])]),",
+        "return { guests: (r.trackGuests || []).map((g) => [g.name, g.tracks && g.tracks.indexes ? [...g.tracks.indexes].join(',') : '']),\n"
+        "    credits: r.credits.map((x) => [x.who.name, x.role, x.tracks && x.tracks.indexes ? [...x.tracks.indexes].join(',') : '', (x.who.links || []).join(' ')]),")
+
+    def run(cases, off=()):
+        out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(cases)],
+                             capture_output=True, text=True, env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    FEAT = ['Feat Mabe Fratti', 'Feat. Mabe Fratti', 'ft. Mabe Fratti & Ana Pérez', 'Featuring Mabe Fratti', 'With Mabe Fratti']
+    cases = ([{'text': t, 'one': True} for t in FEAT] + [{'text': 'Feat. Lu Gómez (voz)', 'one': True}, {'text': 'Track 2: feat. Ana Pérez', 'tracks': 4},
+             {'text': 'with love to everyone', 'one': True}, {'text': 'Feat Mabe Fratti'},
+             {'text': 'All Music by Ann Lee and Bo Rae except “Song Four” by Cy Dee https://www.discogs.com/artist/3050-Cy-Dee', 'titles': ['Song One', 'Song Two', 'Song Three', 'Song Four'], 'count': 4}])
+    results = []
+    on, off = run(cases), run(cases, off=['S899'])
+    if on is None or off is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    a = on[:len(FEAT)]
+    print('A)', [(x['guests'], x['credits'], x['unrecognized'], [i[0] for i in x['ignored']]) for x in a])
+    results.append([x['guests'] for x in a] == [[['Mabe Fratti', '']], [['Mabe Fratti', '']], [['Mabe Fratti', ''], ['Ana Pérez', '']], [['Mabe Fratti', '']], [['Mabe Fratti', '']]]
+                   and all(not x['credits'] and not x['unrecognized'] and [i[0] for i in x['ignored']] == ['trackGuest'] for x in a))
+    lu, t2, love, alb, ex = on[len(FEAT):]
+    print('A2)', lu['credits'], lu['unrecognized'], '|', t2['guests'], t2['unrecognized'], '|', love, '|', alb)
+    results.append(lu['credits'] == [['Lu Gómez', 'voz', '', '']] and not lu['unrecognized'] and t2['guests'] == [['Ana Pérez', '1']] and not t2['unrecognized'])
+    lu0, t20, love0, alb0, ex0 = off[len(FEAT):]
+    results.append(love == love0 and alb == alb0 and not love['guests'] and not alb['guests'])
+    print('B)', ex['credits'], ex['unrecognized'])
+    results.append(ex['credits'] == [['Ann Lee', 'Music By', '0,1,2', ''], ['Bo Rae', 'Music By', '0,1,2', ''], ['Cy Dee', 'Music By', '3', 'https://www.discogs.com/artist/3050']]
+                   and not ex['unrecognized'])
+    print('C)', off[0]['unrecognized'], off[0]['guests'], lu0['credits'], t20['unrecognized'])
+    results.append(off[0]['unrecognized'] == ['Feat Mabe Fratti'] and not off[0]['guests'] and lu0['credits'] == [['Feat. Lu Gómez', 'voz', '', '']] and not t20['guests'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

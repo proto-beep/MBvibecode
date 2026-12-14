@@ -22,6 +22,21 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.323.0 · 2026-12-14
+
+- S897: `coverAutoNow`, `olderOther`, `workRecs`, `workRecordingsOf` (new), `awCountLoad` (S621: the same request).
+- S898: `coverCandidates`, `memberByDiscogs`, `memberByText`, `hereNames` (new; `FORMER_MEMBER_WORDS`, `FORMER_MEMBER_OF`, `FORMER_BAND_WORDS`).
+- S899: `TEXT.parse` (readLine: `trackGuests`, the left-out reason `trackGuest`), `trackGuestCredits` (new), `BANDCAMP.toRelease`, the text source's release (`trackGuests`), `pageGuestTracks` (new), `applyTrackArtistTracks` (`tarPage`); texts `role.tarPage`, `log.tarPage`, `ignored.why.trackGuest`.
+- S900: `memberByPart` (new), `suggestByName`; texts `memberFirst.ofAs`, `memberFirst.ofFormerAs`, `memberPart.longer`, `memberPart.alias`, log `memberPart`.
+- S901: `emEventHtml`, `emEventTicks`, `emEvDraftOf` (new), the actions `em-evnone`, `em-evinvert`, `em-evtrack`, `em-evopen`; texts `em.evDraft`, log `emEvDraft`.
+- S902: `arrAsks` (new), `yellItems`, `arrUnconfirmed`, `workNotesHtml`; texts `wnote.musicFrom`, `wnote.notFoundSugg`.
+- S903: `placeTitleCompDates`.
+- S904: `yhHtml`, `yhAnswer`, the action `yh-cp`; texts `yh.qBoth`, `yh.both`, `yh.bothTitle`.
+- S905: `yellPaint` (the class `dci-gautoskip`), `renderGroup` (classes kept), CSS.
+- S872: `exceptByLines318` (`takeUrls`, `giveLinks`).
+- Register: S897 – S905; the notes of S322, S453, S621, S869, S872, S878, S885, S889.
+- Tests `coverolder3323`, `coverformer3323`, `feattrack3323`, `memberpart3323`, `hiddenq3323`, `titlepool3323`, `yhboth3323`, `allskip3323` (t_sources_bandcamp), `parts3323` (t_text_lists), `evnone3323` (t_entries); `smoke/harness.py`: the first date of a recording of a work; `wb3319` (Monk's recording), `diles3321` (credits, the members' data), `coverworks` (an older recording of the work by another artist).
+
 ## Import 3.322.0 · 2026-12-14
 
 - F-SRCBUTTON: `srcAsOn`, `sourceTexts` (new; called in `loadRelease` once the source is known), the buttons of `toolbarOldHtml` and `toolbarTidyHtml` (`data-srctext`); text `toolbar.asInText`.
