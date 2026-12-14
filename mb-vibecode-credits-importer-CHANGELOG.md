@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-14 | 3.322.0 – 3.325.0 | – |
+| 2026-12-14 | 3.322.0 – 3.326.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
@@ -192,6 +192,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-14
+
+### Import 3.326.0
+
+A missing letter, a year of the about text and the size of a painting, after "Five Fizzles for Samuel Beckett" (Barry Guy, NoBusiness, Bandcamp).
+
+- **A role word without its first letter** (F-MISSINGFIRST; S914, S050): "ixed and mastered by Arūnas Zujus at MAMAstudios" – mixed and mastered by Arūnas Zujus, at MAMAstudios; S050 looked at words of five letters or more only. Another letter missing in a word of four ("Mxed") stays as it is.
+- **A year of prose against the day of the credits** (F-ABOUTYEAR; S915, S494): the credits "Recorded 11th January 2009 in Vilnius", the about text "… a concert in Vilnius …, in 2011, …" – 2011 is neither in the pool nor in the matrix (until 3.325.0 a second recording session), the log says why. Another town or the same year: as before.
+- **The size and technique of a painting are no names** (F-ARTDIMS; S916): "Painting by Albert Irvin, BRADY 1986, acrylic on canvas, 60 x 72 in / 152.4 x 182.9 cm" – Albert Irvin only (until 3.325.0 also an entry "60 x 72 in").
+- Tests: `fizzles3326` (t_sources_bandcamp), `artlines3326` (t_text_lists, Node) – each fails on 3.325.0.
 
 ### Import 3.325.0
 
