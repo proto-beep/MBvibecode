@@ -710,7 +710,7 @@ def case_evhead():
        (here Recording only – the test's MusicBrainz has instruments on recordings only – and [3.44.0] Skip), the date field, the dates of the
        pool, the tracks with track 2 ticked; the head marked.
     B) Track 3 ticked: ② on tracks 2–3, still open, the focus on the box; both boxes taken off one after the other – the last
-       one stays with a message (an event needs a track).
+       one stays with a message (an event needs a track) – since 3.324.0 (S910) none ticked, a draft as "None": the event keeps track 3, no message.
     C) "All": piano on all 4 tracks – the same event as electric guitar (①): one event, the opened one follows (2 rows).
     D) A date typed ("2024-03"): both rows have it, a date of the pool; "no date": without; the date of the pool chosen: with it.
     E) Level Man ("Producer" on the recordings ①, "Mastered By" on the release ②): ① to Release – the producer joins
@@ -759,7 +759,8 @@ def case_evhead():
             b2 = pg.evaluate(EVEDIT, 'Part Man')
             msg = pg.evaluate("[...document.querySelectorAll('.dci-msg')].map(m => m.textContent).join(' | ')")
             print('B) Track 3:', b1['tracks'] if b1 else None, '| Fokus:', focus, '| letzter:', b2['tracks'] if b2 else None, '| Meldung:', 'at least one track' in msg)
-            results.append(bool(b1) and b1['tracks'] == [1, 2] and focus == 'em-evtrack:2' and bool(b2) and b2['tracks'] == [2] and 'at least one track' in msg)
+            results.append(bool(b1) and b1['tracks'] == [1, 2] and focus == 'em-evtrack:2' and bool(b2) and b2['tracks'] == [] and b2['open'] == ['② Recording track 3']
+                           and 'at least one track' not in msg)
             pg.click(f'{part} .dci-em-evedit [data-act=em-evall]')
             H.settle(pg, 400)
             c1 = pg.evaluate(EVEDIT, 'Part Man')
@@ -8100,6 +8101,73 @@ def case_evnone3323():
                 d1 = pg.evaluate(EVEDIT, 'Part Man')
                 print('D)', d1['tracks'] if d1 else None, '|', pg.evaluate(hint, part))
                 results.append(bool(d1) and d1['tracks'] == [0, 1, 2] and not pg.evaluate(hint, part))
+                print('Fehler:', errs)
+                results.append(not errs)
+                ctx.close()
+        finally:
+            H.RULES_OFF = []
+            H.ENTRIES_VIEW = 'legacy'
+            H.discogs_release = orig
+            b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_evlasttick3324():
+    """Credits Importer 3.324.0 (collected item F-EVLASTTICK, rule S910; S901, AE-3): the tracks of an event opened below its block ("by event") – Part
+    Man's piano (②, track 2) – the last box taken off one by one.
+    A) None ticked, a draft as "None": the panel says so ("No track ticked – … keep their tracks until you tick one"), the event keeps track 2, no message
+       (until 3.323.0 the box stayed, "… needs at least one track").
+    B) Track 4 ticked: the event on track 4, the hint gone.
+    C) Its box taken off again, the panel closed and opened: track 4 as before, no hint.
+    D) S910 off: the last box stays with the message (as until 3.323.0)."""
+    orig, rel0 = join_release()
+    H.discogs_release = rel0
+    results = []
+    hint = "(sel) => (document.querySelector(sel + ' .dci-em-evedit [data-el=em-evdraft]') || { textContent: '' }).textContent.trim()"
+    msg = "[...document.querySelectorAll('.dci-msg')].map(m => m.textContent).join(' | ')"
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            H.ENTRIES_VIEW = 'matrix'
+            for off in ([], ['S910']):
+                H.RULES_OFF = list(off)
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.settle(pg, 1500)
+                part = sec_sel(pg, 'Part Man')
+                pg.click(f'{part} th.dci-em-ev >> nth=1 >> [data-act=em-evopen]')
+                H.settle(pg, 400)
+                pg.click(f'{part} .dci-em-evedit [data-f=em-evtrack][data-i="1"]')
+                H.settle(pg, 400)
+                a1 = pg.evaluate(EVEDIT, 'Part Man')
+                h1 = pg.evaluate(hint, part)
+                m1 = pg.evaluate(msg)
+                if off:
+                    print('D) aus:', a1['tracks'] if a1 else None, '| Meldung:', 'at least one track' in m1)
+                    results.append(bool(a1) and a1['tracks'] == [1] and 'at least one track' in m1 and not h1)
+                    ctx.close()
+                    continue
+                print('A)', a1['tracks'] if a1 else None, a1['open'] if a1 else None, '|', h1, '|', m1)
+                results.append(bool(a1) and a1['tracks'] == [] and a1['open'] == ['② Recording track 2'] and h1.startswith('No track ticked') and 'at least one track' not in m1)
+                pg.click(f'{part} .dci-em-evedit [data-f=em-evtrack][data-i="3"]')
+                H.settle(pg, 400)
+                b1 = pg.evaluate(EVEDIT, 'Part Man')
+                print('B)', b1['tracks'] if b1 else None, b1['open'] if b1 else None, '|', pg.evaluate(hint, part))
+                results.append(bool(b1) and b1['tracks'] == [3] and b1['open'] == ['② Recording track 4'] and not pg.evaluate(hint, part))
+                pg.click(f'{part} .dci-em-evedit [data-f=em-evtrack][data-i="3"]')
+                H.settle(pg, 400)
+                pg.click(f'{part} .dci-em-evedit [data-act=em-evopen]')
+                H.settle(pg, 400)
+                pg.click(f'{part} th.dci-em-ev >> nth=1 >> [data-act=em-evopen]')
+                H.settle(pg, 400)
+                c1 = pg.evaluate(EVEDIT, 'Part Man')
+                print('C)', c1['tracks'] if c1 else None, '|', pg.evaluate(hint, part), '|', pg.evaluate(msg))
+                results.append(bool(c1) and c1['tracks'] == [3] and not pg.evaluate(hint, part) and 'at least one track' not in pg.evaluate(msg))
                 print('Fehler:', errs)
                 results.append(not errs)
                 ctx.close()

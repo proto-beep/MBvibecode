@@ -566,8 +566,10 @@ def case_gondola():
                            and mg['horn'][2] == 'horns'
                            and prim('Raymond Joseph') == [('bass', '6'), ('synthesizer', '6')] and prim('Rich Ruth') == [('synthesizer', '2')]
                            and prim('Juan Solorzano') == [('guitar', '2,7'), ('zither', '7')]
-                           and sorted(rm) == ['bass', 'drums (drum set)', 'guitar', 'percussion', 'piano', 'programming', 'sampler', 'synthesizer']
-                           and [rm['programming'][3], rm['drums (drum set)'][3], rm['sampler'][3], rm['synthesizer'][3], rm['percussion'][3], rm['piano'][3], rm['bass'][3], rm['guitar'][3]]
+                           # ([3.324.0] S907: "drum programming" a drum machine credited "drum programming" – until 3.323.0 programming)
+                           and sorted(rm) == ['bass', 'drum machine', 'drums (drum set)', 'guitar', 'percussion', 'piano', 'sampler', 'synthesizer']
+                           and rm['drum machine'][2] == 'drum programming'
+                           and [rm['drum machine'][3], rm['drums (drum set)'][3], rm['sampler'][3], rm['synthesizer'][3], rm['percussion'][3], rm['piano'][3], rm['bass'][3], rm['guitar'][3]]
                            == ['1,3,8', '2', '3', '1,3,4,6,7,8,9', '4,5', '5', '8', '9'])
             results.append([r[0] for r in keep.get('Dylan Alledridge', [])] == ['mix'] and not any('all songs' in r[2].lower() for r in keep.get('Dylan Alledridge', []))
                            and [r[0] for r in keep.get('Trevor Richardson', [])] == ['mastering'] and [r[0] for r in keep.get('Micah Mathewson', [])] == ['artwork']

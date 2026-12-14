@@ -2981,7 +2981,8 @@ def case_lb3222():
     (*) written with Adrian Quesada and Sinkane, (**) …"; "Assisted by …" below "Engineered by …"; "Additional production by …"; "Recorded at 5db,
     London, Dooboire Studios, London and our collaborators studios around the world"; "(c) (p) 2026 GREAT! Records in association with !K7 Music".
     A) The players on their tracks: Serra Petale vocals 3, 5, 7, 9, guitar 1–8; Josefine Jonsson bass guitar 1–7; Agustina Ruiz piano 3, 4 and
-       Wurlitzer 4; Merve Erdem vocals 2; Kit Martin additional programming and darbuka 2.
+       Wurlitzer 4; Merve Erdem vocals 2; Kit Martin additional programming and darbuka 2 (since 3.324.0, S907: "Additional Synthesizer Programming" a synthesizer
+       credited "synthesizer programming", additional).
     B) "Conexiones": each player with their own instrument on track 8 (Joshua Camp keyboard, Oliver Conan cuatro, Neil Ochoa conga) – not "Drums".
     C) Writers: Serra Petale on all tracks; Adrian Quesada and Sinkane 1, Kit Sebastian 2, Ambrose Kenny-Smith 4, Simon Burke 6, Chicha Libre 8.
     D) Kostas Michaloudis and David Haynes assistant engineers; Alejandro Lovera additional producer on the recordings (as the producers); the places 5db
@@ -2995,7 +2996,8 @@ def case_lb3222():
         print('A)', sp, _rows(o, 'Josefine Jonsson')[:1], _rows(o, 'Agustina Ruiz'), _rows(o, 'Kit Martin'))
         results.append(sp.get('Vocals') == '3,5,7,9' and sp.get('Guitar') == '1,2,3,4,5,6,7,8' and {r[1]: r[4] for r in _rows(o, 'Josefine Jonsson')}.get('Bass Guitar') == '1,2,3,4,5,6,7'
                        and {r[1]: r[4] for r in _rows(o, 'Agustina Ruiz')} == {'Synthesizer': '1', 'Piano': '3,4', 'Wurly': '4'}
-                       and {r[1]: r[4] for r in _rows(o, 'Merve Erdem')} == {'Vocals': '2'} and {r[1]: r[4] for r in _rows(o, 'Kit Martin')} == {'Programming [Additional]': '2', 'Darbuka': '2'})
+                       and {r[1]: r[4] for r in _rows(o, 'Merve Erdem')} == {'Vocals': '2'} and {r[1]: r[4] for r in _rows(o, 'Kit Martin')} == {'Additional Synthesizer Programming': '2', 'Darbuka': '2'}
+                       and [r[5:7] for r in _rows(o, 'Kit Martin') if r[1] == 'Additional Synthesizer Programming'] == [['synthesizer', 'synthesizer programming']])
         cx = {n: [(r[5], r[4]) for r in _rows(o, n)] for n in ('Joshua Camp', 'Oliver Conan', 'Neil Ochoa')}
         print('B)', cx)
         results.append(cx['Joshua Camp'] == [('keyboard', '8')] and ('cuatro', '8') in cx['Oliver Conan'] and cx['Neil Ochoa'] == [('conga', '8')])
@@ -5909,7 +5911,8 @@ def case_memberfirst3321():
     B) "Create artist" of the entry: the new artist named "Jonás®", as the text writes it.
     C) S889, S890 off: no member offered (the search by name finds none here); the new artist "Jonás".
     D) A former member: MusicBrainz has Andrés Lupone as a member of the group until some time ago – offered first, "former member of Diles que no
-       me maten". Neighbour: the member "Jerónimo García" of MusicBrainz is not "Jerónimo García Elizondo" of the credits – not offered."""
+       me maten". Neighbour: the member "Jerónimo García" of MusicBrainz is not "Jerónimo García Elizondo" of the credits – not offered (since
+       3.324.0 only with S909 off: S909 offers him – memberrev3324)."""
     def act(pg):
         H.settle(pg, 2500)
         out = {'hits': pg.evaluate("[...window.__S.artists.values()].filter(a => a.name === 'Jonás').map(a => (a.nameHits || []).map(h => [h.mbid, h.name, h.disambiguation || '']))"),
@@ -5935,7 +5938,7 @@ def case_memberfirst3321():
     with sync_playwright() as p:
         a = diles3321(p, act)
         c = diles3321(p, act, off=['S889', 'S890'])
-        d = diles3321(p, act_d, rels=[('member of band', 'backward', ANDRES, 'Andrés Lupone', True), ('member of band', 'backward', JERO, 'Jerónimo García')])
+        d = diles3321(p, act_d, rels=[('member of band', 'backward', ANDRES, 'Andrés Lupone', True), ('member of band', 'backward', JERO, 'Jerónimo García')], off=['S909'])
     print('A)', a['act']['hits'], a['act']['credit'])
     results.append(a['act']['hits'] == [[[DILES3321_JONAS, 'Jonás', 'member of Diles que no me maten']]] and 'Jonás®' in a['act']['credit'] and not a['errs'])
     print('B)', a['act']['create'])
@@ -6634,6 +6637,142 @@ def case_allskip3323():
                    and not x.get('Ann Lee', [True])[0] and not a['errs'])
     print('B)', b['act'])
     results.append(not any(v[0] for v in b['act'].values()))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+CHIPS3324 = """(() => Object.fromEntries([...document.querySelectorAll('section.dci-group[data-group]')].map(s => [s.querySelector('.dci-gname strong').textContent.trim(),
+  [...s.querySelectorAll('.dci-em-chip[data-rows]')].map(c => (c.querySelector('.dci-em-chip-name') || c).textContent.replace(/\\s+/g, ' ').trim())]).filter(x => x[1].length)))()"""
+
+
+def arr3324(p, credits, off=(), answer=None):
+    """Bandcamp credits (by event, MusicBrainz's types that carry an instrument or a voice): the chips of the compact view; answer: (entry, label) given
+    in the full view first."""
+    undo = H.carrier_types()
+    H.ENTRIES_VIEW = 'matrix'
+
+    def act(pg):
+        H.settle(pg, 2500)
+        if answer:
+            pg.evaluate("""([n, l]) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === n);
+              const b = g && [...g.querySelectorAll('[data-act=type-pick]')].find(b => b.textContent.replace(/\\s+/g, ' ').trim().startsWith(l)); if (b) b.click(); }""", list(answer))
+            H.settle(pg, 800)
+        pg.click('.dci-head [data-act=view-toggle]')
+        H.settle(pg, 1500)
+        return pg.evaluate(CHIPS3324)
+    try:
+        return bc3222(p, 'https://testband.bandcamp.com/album/chips', credits, '', off=list(off), act=act)
+    finally:
+        H.ENTRIES_VIEW = 'legacy'
+        undo()
+
+
+def case_arrchip3324():
+    """Credits Importer 3.324.0 (collected item F-ARRCHIP, rule S906; S598, S776; Diles que no me maten "Arreglo de vientos"): the chips of the compact view
+    (by event) name a relationship that carries an instrument or a voice and is not "instrument" or "vocal" by MusicBrainz's phrase, as the heads of the
+    full view do.
+    A) "Arreglo de vientos" – "wind instruments arranger" (until 3.323.0 "wind instruments", as if played); "guitar technician" (until 3.323.0 "guitar");
+       "String arrangement" – "strings arranger" (S911: MusicBrainz's strings; until 3.323.0 "string"); "Vocal producer" – "lead vocals producer" (the voice before the phrase, which lacks it); the place of
+       "Lead vocals recorded at Studio Eins" – "lead vocals recorded at" (until 3.323.0 "recorded at"); "Drum programming" answered programming of the
+       drums – "drums (drum set) programming".
+    B) Neighbours as before: "guitar" – "guitar", "lead vocals" – "lead vocals", "Producer" – "producer", "drum machine" of "Drum programming" – "drum
+       machine".
+    C) S906, S911 off: as until 3.323.0 – "wind instruments", "guitar" for the technician, "string"."""
+    CR = ('Andrés Lupone - Arreglo de vientos\nBo Rae - guitar technician\nCy Dee - String arrangement\nDi Eve - Drum programming\nEd Fox - Vocal producer\n'
+          'Fay Gee - guitar\nGus Ho - lead vocals\nIda Jo - Producer\nJo Ka - Drum programming\nLead vocals recorded at Studio Eins')
+    results = []
+    with sync_playwright() as p:
+        a = arr3324(p, CR, answer=('Di Eve', 'programming (drums)'))
+        c = arr3324(p, CR, off=['S906', 'S911'])
+    x = a['act']
+    print('A)', x, a['unrec'])
+    # (the chip's name: without its role credit, its controls and the mark of a guess)
+    name = lambda o, k: re.sub(r'^\? ', '', re.split(r' “|▾|✕', (o.get(k) or [''])[0])[0]).strip()  # noqa: E731
+    results.append(name(x, 'Andrés Lupone') == 'wind instruments arranger' and name(x, 'Bo Rae') == 'guitar technician' and name(x, 'Cy Dee') == 'strings arranger'
+                   and name(x, 'Ed Fox') == 'lead vocals producer' and name(x, 'Studio Eins') == 'lead vocals recorded at'
+                   and name(x, 'Di Eve') == 'drums (drum set) programming' and not a['unrec'] and not a['errs'])
+    results.append(name(x, 'Fay Gee') == 'guitar' and name(x, 'Gus Ho') == 'lead vocals' and name(x, 'Ida Jo') == 'producer' and name(x, 'Jo Ka') == 'drum machine')
+    y = c['act']
+    print('C) aus:', y)
+    results.append(name(y, 'Andrés Lupone') == 'wind instruments' and name(y, 'Bo Rae') == 'guitar' and name(y, 'Fay Gee') == 'guitar' and name(y, 'Cy Dee') == 'string')
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_progtext3324():
+    """Credits Importer 3.324.0 (collected items F-PROGINST, F-VOCALPRODUCER; rules S907, S908, R145 – R147; T039): the roles of texts (Bandcamp) as Discogs'
+    (proginst3324, vocalprod3324), in the languages of the word lists.
+    A) "Drum programming", "programmed drums", "Programación de batería", "Schlagzeugprogrammierung", "Programmation batterie", "Programación de batería: X":
+       a drum machine credited "drum programming"; "Synth programming", "Programación de sintetizadores": a synthesizer credited "synthesizer programming";
+       "Vocal producer", "Vocals produced by X", "Producción vocal", "Gesangsproduktion", "Production vocale": producer with lead vocals – each with its
+       question (until 3.323.0 programming, an instrument "programming", or not recognized).
+    B) Neighbours as before: "Programming" – programming; "Producer" – producer without a voice; "Bass programming" as until 3.323.0.
+    C) S907, S908 off: as until 3.323.0."""
+    CR = ('Ann Lee - Drum programming\nAl Bo - programmed drums\nBo Rae - Programación de batería\nCy Dee - Schlagzeugprogrammierung\nDi Eve - Programmation batterie\n'
+          'Programación de batería: Ed Fox\nFay Gee - Synth programming\nGus Ho - Programación de sintetizadores\nIda Jo - Vocal producer\nVocals produced by Jo Ka\n'
+          'Kai Lu - Producción vocal\nLeo Ma - Gesangsproduktion\nMia Ne - Production vocale\nNed Ov - Programming\nOla Pe - Producer\nPia Qu - Bass programming')
+    ROWS = "window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), r.primaryText || '', r.roleCredit || '', r.ruleId || '', r.typeAnswer != null && !!typeQ(r)])"
+    undo = H.carrier_types()
+    keep = H.MAIN
+    H.MAIN = H.MAIN.replace('  function askTranslation(row) {', '  window.__typeQ = (r) => !!typeQuestionFor(r);\n  function askTranslation(row) {', 1)
+    act = lambda pg: pg.evaluate(ROWS.replace('typeQ(r)', 'window.__typeQ(r)'))  # noqa: E731
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://testband.bandcamp.com/album/prog', CR, act=act)
+            c = bc3222(p, 'https://testband.bandcamp.com/album/prog', CR, act=act, off=['S907', 'S908'])
+    finally:
+        H.MAIN = keep
+        undo()
+    rows = lambda o: {r[0]: r[1:] for r in o['act']}  # noqa: E731
+    x = rows(a)
+    for k, v in x.items():
+        print('  ', k, v)
+    print('A) nicht erkannt:', a['unrec'])
+    DM = ['instrument', 'drum machine', 'drum programming', 'R145', True]
+    SY = ['instrument', 'synthesizer', 'synthesizer programming', 'R146', True]
+    VP = ['producer', 'lead vocals', '', 'R147', True]
+    results.append(all(x.get(k) == DM for k in ('Ann Lee', 'Al Bo', 'Bo Rae', 'Cy Dee', 'Di Eve', 'Ed Fox')) and all(x.get(k) == SY for k in ('Fay Gee', 'Gus Ho'))
+                   and all(x.get(k) == VP for k in ('Ida Jo', 'Jo Ka', 'Kai Lu', 'Leo Ma', 'Mia Ne')) and not a['unrec'] and not a['errs'])
+    y = rows(c)
+    print('B)', x.get('Ned Ov'), x.get('Ola Pe'), x.get('Pia Qu'), '| aus:', y.get('Pia Qu'))
+    results.append(x.get('Ned Ov', [''])[0] == 'programming' and x.get('Ola Pe', ['', 'x'])[:2] == ['producer', ''] and x.get('Pia Qu') == y.get('Pia Qu'))
+    print('C) aus:', {k: y.get(k) for k in ('Ann Lee', 'Fay Gee', 'Ida Jo', 'Bo Rae')}, c['unrec'])
+    results.append(y.get('Ann Lee', [''])[0] == 'programming' and y.get('Ann Lee', ['', '', '', '', False])[4] is False
+                   and 'Ida Jo - Vocal producer' in c['unrec'] and not y.get('Ida Jo'))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+DILES3324_JERO = H.uid('dddddddd', 3341)
+
+
+def case_memberrev3324():
+    """Credits Importer 3.324.0 (collected item F-MEMBERNAMEREV, rule S909; S900, S889; Diles que no me maten): the credits write "Jerónimo García Elizondo";
+    MusicBrainz has the member "Jerónimo García" of the group (S900 the other way).
+    A) Offered first – "member of Diles que no me maten – in MusicBrainz “Jerónimo García”" (until 3.323.0 only the search by name); the log says why
+       ("the name credited here begins with it").
+    B) Neighbours: the member "Jerónimo" (one word) – not offered; two members "Jerónimo García" and "Jerónimo García Elizondo Ruiz" (one each way) – none.
+    C) S909 off: none offered."""
+    JERO2 = H.uid('dddddddd', 3342)
+
+    def act(pg):
+        H.settle(pg, 2500)
+        return {'hits': pg.evaluate("[...window.__S.artists.values()].filter(a => a.name === 'Jerónimo García Elizondo').map(a => (a.nameHits || []).map(h => [h.mbid, h.name, h.disambiguation || '']))"),
+                'log': pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /Jerónimo García Elizondo: Jerónimo García,/.test(t))")}
+    results = []
+    with sync_playwright() as p:
+        a = diles3321(p, act, rels=[('member of band', 'backward', DILES3324_JERO, 'Jerónimo García')])
+        b = diles3321(p, act, rels=[('member of band', 'backward', DILES3324_JERO, 'Jerónimo')])
+        b2 = diles3321(p, act, rels=[('member of band', 'backward', DILES3324_JERO, 'Jerónimo García'), ('member of band', 'backward', JERO2, 'Jerónimo García Elizondo Ruiz')])
+        c = diles3321(p, act, rels=[('member of band', 'backward', DILES3324_JERO, 'Jerónimo García')], off=['S909'])
+    print('A)', a['act'])
+    results.append(a['act']['hits'] == [[[DILES3324_JERO, 'Jerónimo García', 'member of Diles que no me maten – in MusicBrainz “Jerónimo García”']]]
+                   and any('the name credited here begins with it' in t for t in a['act']['log']) and not a['errs'])
+    print('B)', b['act']['hits'], b2['act']['hits'])
+    results.append(not any(h[0] == DILES3324_JERO for h in (b['act']['hits'] or [[]])[0]) and not any(h[0] in (DILES3324_JERO, JERO2) for h in (b2['act']['hits'] or [[]])[0]))
+    print('C) aus:', c['act']['hits'])
+    results.append(not any(h[0] == DILES3324_JERO for h in (c['act']['hits'] or [[]])[0]))
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

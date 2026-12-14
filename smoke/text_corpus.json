@@ -2649,11 +2649,14 @@
     {
       "text": "Vocal production: Jane Roe",
       "expect": {
-        "credits": [],
-        "companies": [],
-        "unrecognized": [
-          "Vocal production: Jane Roe"
+        "credits": [
+          [
+            "Jane Roe",
+            "Vocal production"
+          ]
         ],
+        "companies": [],
+        "unrecognized": [],
         "ignored": []
       }
     },

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.323.0
+// @version      3.324.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.323.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.323.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.324.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.324.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.323.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.324.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1287,6 +1287,7 @@
       "memberFirst.ofFormerAs": "former member of {group} – in MusicBrainz “{name}”",
       "memberPart.longer": "its name there begins so",
       "memberPart.alias": "an alias of it",
+      "memberPart.shorter": "the name credited here begins with it",
       "log.memberPart": "{name}: {member}, member of {group} in MusicBrainz ({how}) – offered first",
       "yh.qBoth": "“{year} {name}”: ©, ℗, both or the publisher?",
       "yh.both": "© & ℗",
@@ -5922,6 +5923,9 @@
       "typeAsk.askVoice": "“{role}”: plain vocals (without a role credit), or other vocals or lead vocals credited “voice”?",
       "typeAsk.pendingVoice": "Stays vocals without a role credit until you choose.",
       "typeAsk.askChant": "“{role}”: vocals, or other vocals – each credited “chant”?",
+      "typeAsk.askProgDrums": "“{role}”: a drum machine (credited “drum programming”), or programming of the drums?",
+      "typeAsk.askProgSynth": "“{role}”: a synthesizer (credited “synthesizer programming”), or programming of the synthesizer?",
+      "typeAsk.askVocalProducer": "“{role}”: the producer of which vocals – lead, background, choir, other – or a producer without a voice?",
       "typeAsk.pendingChant": "Stays vocals credited “chant” until you choose.",
       "nameBand.member": "member of {band}",
       "ignored.why.townAlone": "a town and its country alone – what it says of the release is unclear",
@@ -7150,7 +7154,7 @@
     { id: 'S595', where: 'matrixHtml (.dci-dm-colsplit)', note: 'Layout (3.239.0; collected item Z-MASTERONE): Mastering and Remastering one column of the date matrix, halved – "Mastering" above, "↻ Remastering" below, both always there; a date dropped into a half is for that kind. Switched off: two columns (as until 3.238.0)' },
     { id: 'S596', where: 'formPopHtml, fitFormPop, poolsOpen, the Escape key', note: 'Layout (3.239.0; collected item Z-DATEFORMPOP): the form of a date (name, begin, end, ended; Save, Delete, Cancel) and of a track group a small window at the chip or the button it was opened from ("＋ New", a date of a row …), with ✕; Esc cancels it. "Dates & tracks" folded stays folded. Switched off: the form opens below the pool (and opens "Dates & tracks")' },
     { id: 'S597', where: 'infoTipHtml, infoTipShow, matrixHtml, poolFormHtml', note: 'Layout (3.239.0; collected item Z-INFOTIP): the help behind an ⓘ a tooltip of its own – at once on hovering, on the keyboard\'s focus or a tap (a tap again or Esc closes it), in paragraphs: the help of the date matrix (S583) and of the date form (until 3.238.0 a paragraph below the form). Switched off: the help of the matrix below its line on a click, that of the form below it' },
-    { id: 'S598', where: 'emChipHtml, emChipLevelMenuHtml, emChipLevel', note: 'Entries (3.240.0; collected item Z-EVLEVELMENU): a role in the matrix of an entry by event has its own level – ▾ at its chip (shown on hovering or the keyboard\'s focus; on a touch screen always), between its name and ↗: "Level of “producer”" – Recording ✓ now · Release → ② (into the event of that level the entry has, else a new one) · a level MusicBrainz has no such relationship on grey · Skip. A chip with an open question has the levels in its ▾ below the answers. A click on the name opens the entry as before. Switched off: one role alone to another level only by dragging its chip onto another event' },
+    { id: 'S598', where: 'emChipHtml, emChipLevelMenuHtml, emChipLevel', note: 'Entries (3.240.0; collected item Z-EVLEVELMENU): a role in the matrix of an entry by event has its own level – ▾ at its chip (shown on hovering or the keyboard\'s focus; on a touch screen always), between its name and ↗: "Level of “producer”" – Recording ✓ now · Release → ② (into the event of that level the entry has, else a new one) · a level MusicBrainz has no such relationship on grey · Skip. A chip with an open question has the levels in its ▾ below the answers. A click on the name opens the entry as before. Switched off: one role alone to another level only by dragging its chip onto another event. Since 3.324.0 a chip of a relationship with an instrument or voice that is not "instrument" or "vocal" names it by MusicBrainz\'s phrase ("wind instruments arranger", S906)' },
     { id: 'S599', where: 'evLevelBtn, evLevelMenuHtml, settings (Appearance → Entries)', note: 'Entries (3.240.0; collected item Z-EVLEVELMENU): ⚙ Appearance → Entries → "Level of an event: click through | menu" – "menu": the level button of an event opens a menu of the levels ("Level of these 8 roles": Recording ✓ now, Release all 8, Release group none can …, Skip) instead of the next level at each click. Default: click through (as before). Switched off: the setting is not offered, always click through' },
     { id: 'S600', where: 'coverLines3223 (P.secLines), finishMarks, addCreditRows (secTracks), instsRows', note: 'Instruments (3.240.0; collected item Z-INSTSSECTION; S169, S339, S499, S533): instruments whose tracks come only from their section of a split release (the lineup of a band holds for its tracks) count as named without tracks – "⑃ on the release level + instrument family on the tracks" is offered (and the quick switch S339 does it): the instruments on the release, the family on the recordings of the section only. Switched off: such instruments count as given per track, nothing is offered' },
     { id: 'S601', where: 'overallRange, DISCOGS.parseTrackSpec, tracksInText, overallCheck, roleCell', note: 'Tracks (3.241.0; collected item Z-TRACKOVERALL): a number or range of tracks that is no position of the track list, on a release numbered by medium or side ("1-1", "A1") – "Producer – Aad Bos (tracks: 16 to 21)" on two CDs of 11 and 10 tracks – is counted through all media: 16 to 21 = 2-5 to 2-10 (also in a text: "tracks 16–21"). Not when the track list has a position "16" or the number is beyond the last track ("Not matched" as before). Checked in the background: confirmed silently when the notes name that range ("2-5 to 2-10 recorded November 9, 1964 …") or it is a whole medium or side (the log says so); else taken all the same and the row marked yellow, "Counted through: 16 to 21 = 2-5 to 2-10 – please check". Switched off: "Not matched" as before' },
@@ -7450,12 +7454,18 @@
     { id: 'S897', where: 'coverAutoNow (olderOther, workRecs, workRecordingsOf)', note: 'Works (3.323.0; collected item F-COVEROLDER, decided 2026-12-14; Winter Boogie; S878, Z-CV, S621): "cover" set by itself for a writer who does not play – on a work of MusicBrainz only when MusicBrainz knows an older recording of it by another artist (none of the release\'s artists nor those performing on the track; older than the release\'s date) – the recordings of the work in one request, shared with S621; on a new work (none in MusicBrainz yet) only when the composer is named for a part of the tracks ("… except “Trinkle Tinkle” by Thelonious Monk"). A songwriter who wrote the song for the band (its first recording here): no cover. "co?" is offered as before. Off: as until 3.322.0' },
     { id: 'S898', where: 'coverCandidates (memberByDiscogs, memberByText, hereNames; FORMER_MEMBER_WORDS, FORMER_MEMBER_OF, FORMER_BAND_WORDS)', note: 'Works (3.323.0; collected item F-COVERFORMER, decided 2026-12-12/14; S878, 3.39.9): a (former) member of a group performing here who wrote the song – no cover, also when MusicBrainz does not know the membership: Discogs names the group among the composer\'s groups (also no longer active), or a text names the composer a (former) member ("former member", "ex-member", "founding member", "ehemaliges Mitglied", "ancien membre", "exmiembro" … in every language of the word lists, in the same sentence; a group named after it – "of …", "der …", "de …" – one performing here or a word for the band: "a former member of Other Band" is none). The membership goes first: an older recording of another artist does not make it a cover then' },
     { id: 'S899', where: 'TEXT.parse (readLine: trackGuests), trackGuestCredits, BANDCAMP.toRelease, pageGuestTracks, applyTrackArtistTracks', note: 'Tracks (3.323.0; collected item F-FEATTRACKPAGE, decided 2026-12-14; Diles que no me maten; S322, T053, R019): "Feat Mabe Fratti", "Feat. Mabe Fratti", "ft. X & Y", "featuring X", "with X" alone in a text of one track (a Bandcamp track page) or for named tracks – guests of that track: their roles without tracks go there ("Chelo - Mabe Fratti" on tracks 1 and 8), as a guest in a title (S322); a guest without a role performs there; "Feat. Lu Gómez (voz)" on a track page – Lu Gómez with that role there (until 3.322.0 the name "Feat. Lu Gómez"). Until 3.322.0 not recognized (the cello on all tracks)' },
-    { id: 'S900', where: 'suggestByName (memberByPart)', note: 'Artists (3.323.0; collected item F-MEMBERNAMEPART, decided 2026-12-14; Diles que no me maten; S889): a person compared with the members of the release\'s groups also when MusicBrainz names the member longer – the name begins with the credited one, two whole words at least ("Raúl Ponce" – "Raúl Ponce Ramírez") – or has it as an alias (looked up for the members of the same first name): exactly one such member is offered first, the offer naming it ("member of … – in MusicBrainz “Raúl Ponce Ramírez”"); several or none: the search by name' },
-    { id: 'S901', where: 'emEventHtml, emEventTicks, emEvDraftOf (the actions em-evnone, em-evinvert, em-evtrack)', note: 'Dates & tracks (3.323.0; collected item F-EVTRACKSNONE, decided 2026-12-14; Barry Guy, "Kraków 2018"; AE-3, S400): the tracks of an event opened below its block ("by event") have "None" and "Invert" beside "All", as the tracks of a row. "None" takes the ticks of the panel only – a draft: the rows keep their tracks until a track is ticked, then they get the ticked ones; the panel says so while none is ticked; closing it without a tick changes nothing. "Invert" ticks the others (all ticked: as "None"). The last box taken off one by one stays, as before (an event on recordings needs a track). Off: "All" only, as until 3.322.0' },
+    { id: 'S900', where: 'suggestByName (memberByPart)', note: 'Artists (3.323.0; collected item F-MEMBERNAMEPART, decided 2026-12-14; Diles que no me maten; S889): a person compared with the members of the release\'s groups also when MusicBrainz names the member longer – the name begins with the credited one, two whole words at least ("Raúl Ponce" – "Raúl Ponce Ramírez") – or has it as an alias (looked up for the members of the same first name): exactly one such member is offered first, the offer naming it ("member of … – in MusicBrainz “Raúl Ponce Ramírez”"); several or none: the search by name. Since 3.324.0 the other way too: a credited name that begins with the member\'s (S909)' },
+    { id: 'S901', where: 'emEventHtml, emEventTicks, emEvDraftOf (the actions em-evnone, em-evinvert, em-evtrack)', note: 'Dates & tracks (3.323.0; collected item F-EVTRACKSNONE, decided 2026-12-14; Barry Guy, "Kraków 2018"; AE-3, S400): the tracks of an event opened below its block ("by event") have "None" and "Invert" beside "All", as the tracks of a row. "None" takes the ticks of the panel only – a draft: the rows keep their tracks until a track is ticked, then they get the ticked ones; the panel says so while none is ticked; closing it without a tick changes nothing. "Invert" ticks the others (all ticked: as "None"). The last box taken off one by one stays, as before (an event on recordings needs a track). Off: "All" only, as until 3.322.0. Since 3.324.0 the last box taken off one by one is a draft too, as "None" (S910)' },
     { id: 'S902', where: 'yellItems, arrUnconfirmed, arrAsks, workNotesHtml', note: 'Works (3.323.0; collected item F-HIDDENQUESTIONS, found 2026-12-14; Barry Guy and Friends "Kraków 2018": "György Kurtág\'s miniatures as they appear within “For To End Yet Again”: “Elegie”, “Calmo Sognando” …"; S453, Z-WNEW, Z-YELL, S653): a suggestion of a work relationship to confirm ("quotes music from", "arrangement of") is a question – in the footer, at "Stage" – only when it can be answered: its work found in MusicBrainz (its ✓ shown). One not found (or still searched) is shown below the track as the other marks ("Quotes → Elegie · not found in MusicBrainz · search"), no question. Until 3.322.0 counted but shown nowhere ("8 questions", none on the page). Off: as until 3.322.0' },
     { id: 'S903', where: 'placeTitleCompDates', note: 'Dates & tracks (3.323.0; collected item F-TITLECOMPPOOL, found 2026-12-14; Barry Guy "Plays"; S869, S592): the dates of composition read from the titles ("Essay (1975 · Luca Lombardi)") are named after their group – "Composition 1", 🎼 in the chips of the pool with ⚙ Appearance → "Symbols: Emojis" – and are the year itself (begin and end 1975). Until 3.322.0 named after the year ("1975 · 1975 –": no symbol, and from 1975 on, without an end). Off: as until 3.322.0' },
     { id: 'S904', where: 'yhHtml, yhAnswer (the action yh-cp)', note: 'Companies (3.323.0; collected item F-YHBOTH, 2026-12-14; Steve Roach "2026 Soundquest Music"; S885, S896): the question of a year and a name without a sign ("2026 Soundquest Music": "©, ℗, both or the publisher?") has the answer "© & ℗" too – a copyright and a phonographic copyright of it, the year the date of both. Until 3.322.0 ©, ℗ or Publisher only. Off: as until 3.322.0' },
     { id: 'S905', where: 'yellPaint (dci-gautoskip), CSS', note: 'Entries (3.323.0; collected item F-ALLSKIPGREY, 2026-12-14; "BMI" – rights society on Skip; Z-SK): an entry whose rows are all on Skip – by themselves or one by one – and that has nothing open to answer is greyed as an entry skipped as a whole (its head\'s "Skip" and its controls stay; a row taken lifts it). An entry with a question open (rows held on Skip until answered) stays as it is. Until 3.322.0 only the head lighter. Off: as until 3.322.0' },
+    { id: 'S906', where: 'emChipHtml (rowPhrase)', note: 'Entries (3.324.0; collected item F-ARRCHIP, decided 2026-12-14; Diles que no me maten: "Arreglo de vientos"; S598, S776): the chip of a role in the matrix of an entry by event names its relationship as the full view\'s heads do – MusicBrainz\'s phrase – when the relationship carries an instrument or a voice and is not "instrument" or "vocal": "wind instruments arranger", "guitar technician", "drums programming", "lead vocals producer", "co-arranger", "lead vocals recorded at"; the instrument or voice is added where the phrase lacks it. A played instrument and a sung voice stay as they were ("guitar", "lead vocals"). Until 3.323.0 the instrument alone – an arranger of the winds looked like one who plays them. Off: as until 3.323.0' },
+    { id: 'S907', where: 'roleRules (R145, R146: progOf), askTranslation; Q035, Q036', note: 'Roles (3.324.0; collected item F-PROGINST, decided 2026-12-14; R045, R128): drums or a synthesizer programmed – "Drum programming", "Drum Programmer", "Programmed By [Drums]", "Drums [Programming]", "programmed drums" (R145); "Synth programming", "Synthesizer [Programming]", "Programmed By [Synthesizer]" (R146), in the languages of the word lists too ("Programación de batería", "Schlagzeugprogrammierung", "Programmation batterie", "Programación de sintetizadores" – T039) – the instrument drum machine credited "drum programming", or synthesizer credited "synthesizer programming", taken at once as a suggestion; the question beside it (Q035, Q036) offers programming with the instrument drums (credited "drums", as S245), or synthesizer, instead. The programming of other instruments ("Bass programming", "Programmed By [Strings]"), of several in one detail ("Programmed By [Drums, Synthesizer]") and "Programming" alone stay as they were (R045). Until 3.323.0 programming without an instrument ("Drum programming") or the synthesizer credited "programming". Off: as until 3.323.0' },
+    { id: 'S908', where: 'roleRules (R147: vocalProd), askTranslation; Q037', note: 'Roles (3.324.0; collected item F-VOCALPRODUCER, decided 2026-12-14; R026): the producer of the vocals – "Vocal producer", "Vocal production", "Vocals produced by", "Producer [Vocals]", "Producer [Lead Vocals]", in the languages of the word lists too ("Producción vocal", "Gesangsproduktion", "Production vocale" – T039) – producer with lead vocals (MusicBrainz\'s producer carries a voice; "Co-producer [Vocals]" with the attribute co), no role credit, taken at once as a suggestion; the question beside it (Q037) offers background, choir or other vocals, or producer without a voice. "Producer" alone, "Producer [Strings]" and "Producer [Vocals, Strings]" stay as they were. Until 3.323.0 not recognized (an instrument "vocal producer" MusicBrainz does not have). Off: as until 3.323.0' },
+    { id: 'S909', where: 'suggestByName (memberByPart)', note: 'Artists (3.324.0; collected item F-MEMBERNAMEREV, decided 2026-12-14; Diles que no me maten: "Jerónimo García Elizondo"; S900, S889): S900 the other way too – the credited name begins with the member\'s, two whole words of the member\'s name at least ("Jerónimo García Elizondo" – the member Jerónimo García): exactly one such member (of both ways together) is offered first, the offer naming it ("member of … – in MusicBrainz “Jerónimo García”"); several or none: the search by name. One word alone ("Jerónimo") is not enough. Off: as until 3.323.0' },
+    { id: 'S910', where: 'emEventTicks (the action em-evtrack)', note: 'Dates & tracks (3.324.0; collected item F-EVLASTTICK, decided 2026-12-14; S901): the last box of an event\'s tracks taken off one by one is a draft, as "None" – the rows keep their tracks until a track is ticked, then they get the ticked ones; the panel says so while none is ticked; closing it without a tick changes nothing. Until 3.323.0 the last box stayed (the log: an event on recordings needs a track). Off: as until 3.323.0' },
+    { id: 'S911', where: 'roleRules (R051)', note: 'Roles (3.324.0; collected item F-ARRCHIP, decided 2026-12-14; S906): the instrument of an arrangement named in the singular – "String arrangement", "Arranged By [String]" – is also looked for in the plural after it: MusicBrainz names the group so ("strings"; the chip "strings arranger"). A word MusicBrainz has in the singular ("Horn arrangement" – horn) stays as it was. Until 3.323.0 an instrument "string" MusicBrainz does not have. Off: as until 3.323.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -7697,6 +7707,37 @@
     const rel = { level: 'release' };
     const designTypes = DESIGN_TYPES;
     const allWords = [b, ...ms].join(' ');
+    // [F-PROGINST] (3.324.0, S907) what is programmed: drums or a synthesizer – in the role ("drum programming", "programmed synths") or in a detail
+    // ("Programmed By [Drums]", "Synthesizer [Programming]"); the detail read is taken
+    const PROG_W = /^(?:programm(?:ing|ed|ed by|er|ers)|sequenc(?:ing|ed by))$/;
+    const PROG_DRUM = /^(?:drums?|drum machines?|drum kit)$/;
+    const PROG_SYNTH = /^(?:synths?|synthesi[sz]ers?)$/;
+    const progOf = () => {
+      const m = b.match(/^(drums?|drum machines?|synths?|synthesi[sz]ers?)\s+(?:programming|programmed(?: by)?|programmers?)$/) || b.match(/^programmed\s+(drums?|synths?|synthesi[sz]ers?)(?: by)?$/);
+      let inst = m ? m[1] : '';
+      if (!inst && PROG_W.test(b)) {
+        // (one detail only: "Programmed By [Drums, Synthesizer]", "[Drums, Bass]" stay programming, as before)
+        inst = ms.length === 1 && (PROG_DRUM.test(ms[0]) || PROG_SYNTH.test(ms[0])) ? ms[0] : '';
+        if (inst) consumed.add(inst);
+      }
+      if (!inst && (PROG_DRUM.test(b) || PROG_SYNTH.test(b))) {
+        const d = ms.length === 1 && /^programm(?:ing|ed)$/.test(ms[0]) ? ms[0] : '';
+        if (d) {
+          inst = b;
+          consumed.add(d);
+        }
+      }
+      return !inst ? '' : /^drum/.test(inst) ? 'drums' : 'synth';
+    };
+    // [F-VOCALPRODUCER] (3.324.0, S908) the producer of the vocals: "Vocal producer", "Vocals produced by", "Vocal production", "Producer [Vocals]"
+    // ("Co-producer [Vocals]": with the attribute co, as R020)
+    const vocalProd = () => {
+      if (/^(?:vocals? produc(?:er|ers|tion|ed by|ed))$/.test(b)) return 'plain';
+      const m = b.match(/^(co-?)?(?:producer|produced by|produced|production)$/);
+      if (!m || ms.length !== 1 || !/^(?:lead )?vocals?$/.test(ms[0])) return '';
+      consumed.add(ms[0]);
+      return m[1] ? 'co' : 'plain';
+    };
     // What goes with a simple rule (ROLE_RULE_DATA) when it applies
     const extraOf = (r) => {
       const e = {};
@@ -7789,9 +7830,11 @@
       const left = ms.filter((m) => !consumed.has(m));
       if (has('vocals', 'vocal', 'choir', 'backing vocals')) return out(['vocal arranger'], { flags: arrFlags });
       if (left.length) {
+        // [F-ARRCHIP] (3.324.0, S911) an instrument named in the singular ("String arrangement", "Arranged By [String]"): its plural after it – MusicBrainz
+        // names the group so ("strings"); a word MusicBrainz has in the singular ("horn", "guitar") stays first
         return out(['instrument arranger', 'arranger'], {
           flags: arrFlags,
-          primaryCands: uniq(left.flatMap((m) => instrumentCandidates(m, []))),
+          primaryCands: uniq(left.flatMap((m) => [...instrumentCandidates(m, []), ...(ruleOn('S911') && /[^s]$/.test(m) ? instrumentCandidates(`${m}s`, [], { head: false }) : [])])),
         });
       }
       return out(['arranger'], { flags: arrFlags });
@@ -7929,6 +7972,17 @@
       // acoustic, electronic …) – a drum, not the drum set: MusicBrainz's instrument of that name if it has one (talking drum, frame drum),
       // else "membranophone" (its word for drums of any kind), credited as written; the dashboard asks (Q033)
       // ((review) not two capitalised words or more before a small "drums": "Nasheet Waits drums" is a name and the drums)
+      // [F-PROGINST] (3.324.0, S907) drums programmed – "Drum programming", "Programmed By [Drums]", "Drums [Programming]": a drum machine credited
+      // "drum programming", taken at once as the suggestion of Q035 – the other answer programming with the instrument drums (until 3.323.0
+      // programming without an instrument)
+      R145: { test: () => ruleOn('S907') && progOf() === 'drums', run: () => out(['instrument'], { primaryCands: ['drum machine'], credit: 'drum programming' }) },
+      // ("Synthesizer [Programming]", "Synth programming": a synthesizer credited "synthesizer programming" – Q036: or programming with the
+      // instrument synthesizer; until 3.323.0 the synthesizer, its credit "programming")
+      R146: { test: () => ruleOn('S907') && progOf() === 'synth', run: () => out(['instrument'], { primaryCands: ['synthesizer'], credit: 'synthesizer programming' }) },
+      // [F-VOCALPRODUCER] (3.324.0, S908) "Vocal producer", "Vocals produced by", "Producer [Vocals]": producer with lead vocals, taken at once as the
+      // suggestion of Q037 – the other answers background, choir or other vocals, or producer without a voice (until 3.323.0 not recognized, or
+      // an instrument "vocal producer" not known)
+      R147: { test: () => ruleOn('S908') && !!vocalProd(), run: () => out(['producer'], { primaryCands: ['lead vocals'], ...(vocalProd() === 'co' ? { flags: withFlags('co') } : {}) }) },
       R138: { test: () => /^(?:\S+\s+){1,3}drums?$/.test(b) && !DRUMSET_BEFORE.test(b) && !aliasesFor(b).length && !/^(?:\p{Lu}\S*\s+){2,}drums?$/u.test(String(c.baseIn || '').trim()), run: () => out(['instrument'], { primaryCands: [...instrumentCandidates(b, ms, { head: false }), 'membranophone'], credit: true }) },
       R096: { test: () => true, run: () => {
         // [Z-ACBASS] (3.266.0, S702) "Bass [Acoustic]": the detail is part of the word a question asks about ("acoustic bass", Q029) – used by it
@@ -8024,7 +8078,7 @@
       show: () => ({ pairs: [['verb before “by”', PROSE_FILLER_VERB], ['before the name', PROSE_FILLER_BEFORE_NAME]] }) },
     { id: 'T043', where: 'TEXT_MEMBERS, TEXT_BAND_SELF', note: 'Texts (3.30.7): the members of a band – the release\'s artist (or the band named by itself: "the band", "the trio", "we") before "are", "is", "consists of" …, then the names (S041)',
       show: () => ({ pairs: [['the sentence', TEXT_MEMBERS], ['the band by itself', TEXT_BAND_SELF]] }) },
-    { id: 'T039', where: 'ROLE_TERMS, ROLE_INDEX, foldWord', note: 'All sources (3.28.2): roles in Norwegian, Swedish and Danish (3.249.0, S633: also in German, Spanish, French, Italian and Portuguese; 3.257.0, S678: Dutch and Polish), each spelling with its language (word@no, word@sv, word@da, word@de, word@es, word@fr, word@it, word@pt; the search field filters "@no") → the English role the register maps; in a Discogs bracket or as a role of a text, a translation gets no role credit (S032)',
+    { id: 'T039', where: 'ROLE_TERMS, ROLE_INDEX, foldWord', note: 'All sources (3.28.2): roles in Norwegian, Swedish and Danish (3.249.0, S633: also in German, Spanish, French, Italian and Portuguese; 3.257.0, S678: Dutch and Polish), each spelling with its language (word@no, word@sv, word@da, word@de, word@es, word@fr, word@it, word@pt; the search field filters "@no") → the English role the register maps; in a Discogs bracket or as a role of a text, a translation gets no role credit (S032). Since 3.324.0 also drum and synthesizer programming and the production of vocals (S907, S908)',
       show: () => ({ pairs: ROLE_TERMS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T069', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs', note: 'Texts (3.249.0; S634; 3.257.0, S678: Dutch, Swedish, Polish – en, och, oraz, door, av, przez, op, på, w …): the words of a sentence by language – "and" (y, und, et, e), "by" (por, von, par, da), "on" for tracks (en, auf, sur, su, em), the words for tracks (canciones, Stücke, morceaux, brani, faixas …), "the", "all" (todas las, alle, tous les …), "except", "were" (fueron, wurden, ont été …), "additional" (adicional, zusätzlich …): each spelling with its language (word@es, word@it,pt; the search field filters "@es"); a spelling without accents counts too',
       show: () => ({ pairs: SENTENCE_WORDS.map(([kind, cell]) => [kind, cell.split(/\s*;\s*/).join(' · ')]) }) },
@@ -28463,6 +28517,10 @@
     // [W001–W003] A wording rule of the register wins (e.g. "Bass [Upright]" → "upright bass")
     const wr = wordingRuleFor(row);
     if (wr) return wr.credit;
+    // [F-PROGINST] [F-VOCALPRODUCER] (3.324.0, S907, S908) R145 – R147 answered (the suggestion taken at once too): the credit of the answer only –
+    // "drum programming", "synthesizer programming"; programming of the drums: "drums" (as S245); a producer with a voice: none (the words of the
+    // role – "vocal producer", "vocals produced by" – say no more than the relationship)
+    if (['R145', 'R146', 'R147'].includes(row.ruleId) && row.typeAnswer != null) return row.creditFromRole || (ruleOn('S245') && norm(row.primaryText) === 'drums (drum set)' ? 'drums' : '');
     // [Z-HAMMOND] (3.273.0, S719) a Hammond organ: its model as written ("Hammond B3 Organ"), none without one
     if (row.ruleId === 'S719') {
       const ham = hammondPhrase(row.base, row.mods);
@@ -38152,7 +38210,8 @@
     // (3.183.0: also "loops", "drones" – Q025, Q026 – and "original artwork" – Q027)
     // ([Z-TEXTROLE] 3.224.0, S527: "Text" / "Texts" – liner notes, lyricist one click away – R100)
     // ([3.276.0] "Chorus" – Q030 – and "EVI" – Q031)
-    if ((['R118', 'R128', 'R129', 'R130', 'R134', 'R135'].includes(row.ruleId) || (row.ruleId === 'R100' && ruleOn('S527'))) && !row.company) {
+    // ([F-PROGINST] [F-VOCALPRODUCER] 3.324.0: "Drum programming" – Q035, "Synthesizer [Programming]" – Q036, "Vocal producer" – Q037)
+    if ((['R118', 'R128', 'R129', 'R130', 'R134', 'R135', 'R145', 'R146', 'R147'].includes(row.ruleId) || (row.ruleId === 'R100' && ruleOn('S527'))) && !row.company) {
       const q = typeQuestionFor(row);
       if (q && q.presetAnswer != null && row.typeAnswer == null && q.options[q.presetAnswer]) {
         const touched = !!row.levelTouched;
@@ -39380,8 +39439,13 @@
     const names = uniq([a.name, a.rawName].filter(Boolean).map(plain)).filter(Boolean);
     if (!names.length || !mems.length) return null;
     const longer = mems.filter((m) => names.some((n) => n.split(' ').length >= 2 && plain(m.name).startsWith(`${n} `)));
-    if (longer.length === 1) return longer[0];
-    if (longer.length > 1) return null;
+    // [F-MEMBERNAMEREV] (3.324.0, S909) the other way too: the credited name begins with the member's ("Jerónimo García Elizondo" – the member
+    // Jerónimo García; two whole words at least) – exactly one of both ways
+    const shorter = ruleOn('S909') ? mems.filter((m) => { const pm = plain(m.name); return pm.split(' ').length >= 2 && names.some((n) => n.startsWith(`${pm} `)); })
+      .filter((m) => !longer.includes(m)).map((m) => ({ ...m, shorter: true })) : [];
+    const both = [...longer, ...shorter];
+    if (both.length === 1) return both[0];
+    if (both.length > 1) return null;
     const first = (x) => x.split(' ')[0];
     const cands = mems.filter((m) => names.some((n) => first(plain(m.name)) === first(n)));
     const byAlias = [];
@@ -42218,7 +42282,7 @@
         const part = ruleOn('S900') ? await memberByPart(mems, a, plain) : null;
         if (part) {
           a.nameHits = [{ mbid: part.mbid, name: part.name, entityType: 'artist', similar: true, disambiguation: tr(part.ended ? 'memberFirst.ofFormerAs' : 'memberFirst.ofAs', { group: part.group, name: part.name }), memberOf: part.group }];
-          log('info', 'memberPart', { name: a.name, member: part.name, group: part.group, how: tr(part.byAlias ? 'memberPart.alias' : 'memberPart.longer') });
+          log('info', 'memberPart', { name: a.name, member: part.name, group: part.group, how: tr(part.byAlias ? 'memberPart.alias' : part.shorter ? 'memberPart.shorter' : 'memberPart.longer') });
           continue;
         }
       }
@@ -47723,8 +47787,19 @@
     const ask = (!!answers.length && !answers.preset) || chipNotesOpen(l);
     // a word MusicBrainz does not know: as written ("? Chaims")
     // [177] (3.38.10) not an instrument: MusicBrainz's name of the relationship
-    const name = (ask && r.instrGuess && !(primaryIsValid(r) && norm(r.primaryText)) ? r.instrGuess.word : root ? r.primaryText || rowPhrase(r) || r.raw : rowPhrase(r) || r.raw) || '–';
-    const flags = [...r.flags].filter((f) => ['additional', 'guest', 'solo'].includes(f)).map((f) => tr(`em.flag.${f}`));
+    // [F-ARRCHIP] (3.324.0, S906) a relationship with an instrument or voice that is not "instrument" or "vocal" – instrument arranger,
+    // instrument technician, programming, a producer's or a place's voice: MusicBrainz's phrase of it ("wind instruments arranger", "guitar
+    // technician"), the instrument or voice added where the phrase lacks it (until 3.323.0 the instrument alone – "wind instruments", as if played)
+    const s906 = ruleOn('S906') && !!root && !!lt && !['instrument', 'vocal'].includes(lt.name);
+    let ph906 = s906 ? rowPhrase(r) : '';
+    if (ph906) {
+      const lack = uniq([r.primaryText, r.vocalText].map((x) => String(x || '').trim()).filter((x) => norm(x) && !norm(ph906).includes(norm(x))));
+      // (as MusicBrainz writes an instrument into its phrases: before the task, after the words of the attributes – "lead vocals producer", "lead vocals recorded at")
+      const lead = ph906.match(/^((?:(?:additional(?:ly)?|assistant|associate|executive|guest|solo)\s+)*)([\s\S]*)$/);
+      if (lack.length) ph906 = `${lead[1]}${lack.join(', ')} ${lead[2]}`;
+    }
+    const name = (ask && r.instrGuess && !(primaryIsValid(r) && norm(r.primaryText)) ? r.instrGuess.word : ph906 || (root ? r.primaryText || rowPhrase(r) || r.raw : rowPhrase(r) || r.raw)) || '–';
+    const flags = [...r.flags].filter((f) => ['additional', 'guest', 'solo'].includes(f) && !(ph906 && norm(ph906).includes(f))).map((f) => tr(`em.flag.${f}`));
     const credit = String(r.roleCredit || '').trim();
     // [Z-SAMEROLECREDIT] (3.188.0) one relationship with other rows of the same instrument: the role credit it is staged with
     const joinedCredit = credit ? msynShown(r) : '';
@@ -48015,7 +48090,8 @@
       if (draft && next.size) {
         S.emEvDraft.delete(`${a.key}|${el.dataset.ev}`);
         emEventTracks(a, el.dataset.ev, next);
-      } else if (!draft) emEventTracks(a, el.dataset.ev, next);
+      } else if (!draft && !next.size && ruleOn('S910')) emEventTicks(a, el.dataset.ev, next); // [F-EVLASTTICK] (3.324.0, S910) the last tick taken off: as "None"
+      else if (!draft) emEventTracks(a, el.dataset.ev, next);
       return true;
     }
     if (f === 'em-addev') {
