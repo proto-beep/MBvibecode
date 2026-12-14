@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-14 | 3.322.0 | – |
+| 2026-12-14 | 3.322.0 – 3.323.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
@@ -192,6 +192,22 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-14
+
+### Import 3.323.0
+
+Covers, members and guests, after "Winter Boogie" (Alexander von Schlippenbach / Paal Nilssen-Love, Bandcamp), "La vida de alguien más" (Diles que no me maten, Bandcamp) and "Kraków 2018" (Barry Guy and Friends).
+
+- **"cover" on a work of MusicBrainz only with an older recording of another artist** (F-COVEROLDER; S897, S878, S621): the writer who plays nothing here gets "cover" by itself only when MusicBrainz knows a recording of the work by another artist (none of the release's artists, none performing on the track) older than the release – a songwriter who wrote the song for the band gets none. A new work (none in MusicBrainz yet): only when the composer is named for a part of the tracks ("… except “Trinkle Tinkle” by Thelonious Monk"), not when the credits name the composer for every track. The recordings of a work are asked once, the same request as the count of S621.
+- **A former member is no cover** (F-COVERFORMER; S898): the writer a member of a group performing here by Discogs (its groups of the writer, also those no longer active – the writer's Discogs page from the source or after the name in a text) or by a text ("Cy Dee, a former member of Test Band, …", "ehemaliges Mitglied der Band", "exmiembro de la banda", "ancien membre du groupe" … in every language of the word lists, in the same sentence; "a former member of Other Band" is none). The membership goes first: an older recording of another artist does not make it a cover then.
+- **Guests of a track** (F-FEATTRACKPAGE; S899, S322): "Feat Mabe Fratti", "Feat. Mabe Fratti", "ft. X & Y", "featuring X", "with X" alone in a text of one track (a Bandcamp track page) or for named tracks ("Track 2: feat. Ana Pérez") – guests there: their roles without tracks go to those tracks ("Mabe Fratti - Cello" on tracks 1 and 4), a guest without a role performs there; "Feat. Lu Gómez (voz)" on a track page – Lu Gómez with "voz" there. Until 3.322.0 not recognized and the roles on every track.
+- **A member named longer in MusicBrainz** (F-MEMBERNAMEPART; S900, S889): "Raúl Ponce" of the credits and the member "Raúl Ponce Ramírez" of the release's group (two whole words at least), or a member with that alias – exactly one: offered first, "member of Diles que no me maten – in MusicBrainz “Raúl Ponce Ramírez”"; several: the search by name as before.
+- **"None" and "Invert" for the tracks of an event** (F-EVTRACKSNONE; S901, AE-3): the tracks of an event opened below its block ("by event") have "None" and "Invert" beside "All", as the tracks of a row. "None" takes the panel's ticks only – the rows keep their tracks until a track is ticked, then they get the ticked ones ("No track ticked – the rows of this event keep their tracks until you tick one"); closed without a tick nothing changes. The last box taken off one by one stays, as before.
+- **No hidden questions** (F-HIDDENQUESTIONS; S902, S453): a suggestion of a work relationship to confirm ("quotes music from", "arrangement of") is a question – in the footer and at "Stage" – only when it can be answered: its work found in MusicBrainz, its ✓ shown. One not found is a mark below the track like the others ("Quotes → Elegie · not found in MusicBrainz · search"). Until 3.322.0 Kurtág's eight miniatures "as they appear within" a track were "8 questions" shown nowhere.
+- **Composition dates from titles with 🎼** (F-TITLECOMPPOOL; S903, S869, S592): the years of "Essay (1975 · Luca Lombardi)" … are named after their group – "Composition 1", 🎼 in the chips of the pool – and are the year itself (begin and end). Until 3.322.0 the chip "1975 · 1975 –": no symbol, from 1975 on.
+- **"© & ℗" as an answer** (F-YHBOTH; S904, S885, S896): "2026 Soundquest Music" – "©, ℗, both or the publisher?": "© & ℗" gives a copyright and a phonographic copyright, the year the date of both.
+- **An entry all on Skip is greyed** (F-ALLSKIPGREY; S905, Z-SK): an entry whose rows are all on Skip – by themselves or one by one – and that has nothing open to answer looks like an entry skipped as a whole ("BMI", its rights society on Skip); its controls stay, a row taken lifts it. An entry with a question open stays as it is.
+- Fix (S872, T032): a web address in a line "… by A and B except “T” by C" is never part of a name – a profile the link of the name before it (until 3.322.0 the names "C https" and "artist").
+- Tests: `coverolder3323`, `coverformer3323`, `feattrack3323`, `memberpart3323` (t_sources_bandcamp), `hiddenq3323`, `titlepool3323`, `yhboth3323`, `allskip3323` (t_sources_bandcamp), `parts3323` (t_text_lists, Node), `evnone3323` (t_entries) – each fails on 3.322.0. The test harness gives the recordings of a work their first dates; Winter Boogie has Monk's own recording of "Trinkle Tinkle" (1952), as MusicBrainz.
 
 ### Import 3.322.0
 

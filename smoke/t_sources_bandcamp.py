@@ -5513,12 +5513,16 @@ def case_andlastword3319():
     return all(results)
 
 
-def wb3319(p, act, off=(), credits=None, about=''):
-    """Winter Boogie (as winterboogie3318) with Thelonious Monk and his works in MusicBrainz."""
+def wb3319(p, act, off=(), credits=None, about='', monk_rec=True):
+    """Winter Boogie (as winterboogie3318) with Thelonious Monk and his works in MusicBrainz ([3.323.0] and his own recording of "Trinkle Tinkle",
+    1952 – monk_rec False: none)."""
     MB = ['Winter Boogie Part 1', 'Winter Boogie Part 2', 'What Time Do We Meet?', 'Swing It Wide', 'Sweeping Tongues', 'Trincle Tincle']
     MONK, AVS, PNL = H.uid('dddddddd', 3991), H.uid('dddddddd', 3992), H.uid('dddddddd', 3993)
     keep = (dict(H.ARTISTS), list(H.RELEASE_AC), dict(H.ARTIST_WORKS), H.MAIN, dict(H.LTS[278]), dict(H.ATTRS), dict(H.LINKED['link_type']), dict(H.LINKED['link_attribute_type']),
-            list(H.WORK_SEARCH))
+            list(H.WORK_SEARCH), dict(H.ARTIST_RECORDINGS))
+    # ([3.323.0] F-COVEROLDER) Monk's own recording of "Trinkle Tinkle" (1952), as in MusicBrainz – an older recording of another artist (S897)
+    if monk_rec:
+        H.ARTIST_RECORDINGS[MONK] = [{'title': 'Trinkle Tinkle', 'work': {'id': WB3319_WT, 'title': 'Trinkle Tinkle'}, 'date': '1952-11-21'}]
     # Monk's work in MusicBrainz's search of works too (with its composer), as in MusicBrainz
     H.WORK_SEARCH.append({'id': WB3319_WT, 'title': 'Trinkle Tinkle', 'type': 'Song', 'aliases': [],
                           'relations': [{'target-type': 'artist', 'type': 'composer', 'artist': {'id': MONK, 'name': 'Thelonious Monk'}}]})
@@ -5547,6 +5551,7 @@ def wb3319(p, act, off=(), credits=None, about=''):
         H.LINKED['link_type'] = keep[6]
         H.LINKED['link_attribute_type'] = keep[7]
         H.WORK_SEARCH[:] = keep[8]
+        H.ARTIST_RECORDINGS.clear(); H.ARTIST_RECORDINGS.update(keep[9])
 
 
 WB3319_WT = H.uid('99999991', 1)
@@ -5855,7 +5860,7 @@ DILES3321_GROUP = H.uid('dddddddd', 3995)
 DILES3321_JONAS = H.uid('dddddddd', 3996)
 
 
-def diles3321(p, act=None, off=(), about=DILES3321_ABOUT, rels=()):
+def diles3321(p, act=None, off=(), about=DILES3321_ABOUT, rels=(), credits=None, info=None):
     """Diles que no me maten "Cayó de su Gloria el Diablo" (Bandcamp): the group in MusicBrainz with its member Jonás; MusicBrainz's aliases of
     the instruments."""
     keep = (list(H.RELEASE_AC), dict(H.ARTIST_INFO), dict(H.ARTIST_RELS))
@@ -5864,7 +5869,8 @@ def diles3321(p, act=None, off=(), about=DILES3321_ABOUT, rels=()):
     H.ARTIST_RELS[DILES3321_GROUP] = [('member of band', 'backward', DILES3321_JONAS, 'Jonás')] + list(rels)
     undo = H.mb_aliases()
     try:
-        return bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', DILES3321_CREDITS, about,
+        H.ARTIST_INFO.update(info or {})  # ([3.323.0] the members' data – their aliases)
+        return bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/cay-de-su-gloria-el-diablo', credits or DILES3321_CREDITS, about,
                       titles=['Cayó de su Gloria el Diablo I', 'Cayó de su Gloria el Diablo II', 'Cayó de su Gloria el Diablo III'], band='Diles que no me maten',
                       off=list(off), act=act)
     finally:
@@ -6238,6 +6244,396 @@ def case_yearname3322():
     results.append('2026 Soundquest Music' in b['unrec'] and not [r for r in b['rows'] if r[0] == 'Soundquest Music'] and not b['errs'])
     print('C)', c['unrec'])
     results.append('2026 Soundquest Music' in c['unrec'] and not c['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def cov3323_act(track=5, use=(WB3319_MONK,), gid=WB3319_WT):
+    """The composers taken (their names found in MusicBrainz), the work of MusicBrainz taken for the track (if offered), then a new work instead
+    ("＋ New"): the works of the track with their attributes ([title, origin, attributes]) and the requests for the recordings of the work."""
+    def act(pg):
+        H.settle(pg, 3000)
+        for mbid in use:
+            m = pg.locator(f'[data-act=name-use][data-mbid="{mbid}"]')
+            if m.count():
+                m.first.evaluate('x => x.click()')
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                H.settle(pg, 2000)
+        out = {'picked': None}
+        b = pg.locator(f'tr[data-work="{track}"] [data-act=work-pick][data-gid="{gid}"]') if gid else None
+        if b is not None and b.count():
+            b.first.evaluate('x => x.click()')
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            H.settle(pg, 3000)
+            out['picked'] = pg.evaluate(f"window.__wft({track})")
+        pg.evaluate(f"window.__S.workPlan.delete({track}); window.__ppw({track})")
+        H.settle(pg, 3000)
+        out['new'] = pg.evaluate(f"window.__wft({track})")
+        return out
+    return act
+
+
+def _cover(works, title=None, origin=None):
+    """"cover" on the link of the work (of that title or origin)."""
+    return any('cover' in w[2] for w in (works or []) if (title is None or w[0] == title) and (origin is None or w[1] == origin))
+
+
+def case_coverolder3323():
+    """Credits Importer 3.323.0 (collected item F-COVEROLDER, rule S897; S878, S621; Winter Boogie): "cover" set by itself for Thelonious Monk's
+    "Trinkle Tinkle" (he writes, plays nothing here).
+    A) MusicBrainz has Monk's own recording of the work (1952): the work of MusicBrainz taken – "cover"; a new work instead – "cover" too (Monk is named
+       for one track of six, "… except “Trinkle Tinkle” by Thelonious Monk"). The recordings of the work asked once.
+    B) No recording of the work in MusicBrainz: the work of MusicBrainz – no "cover" (until 3.322.0 "cover"); a new work – "cover".
+    C) Neighbours: only a recording of one of the release's artists (Alexander von Schlippenbach, older) and one of another artist after the release
+       (2015; the release 2001): no "cover".
+    D) "All Music by Thelonious Monk." – the composer of every track: a new work no "cover" (a band's own song); the work of MusicBrainz with his
+       older recording – "cover".
+    E) S897 off: as until 3.322.0 – the work of MusicBrainz without a recording "cover"."""
+    AVS = H.uid('dddddddd', 3992)
+    OTHER = H.uid('dddddddd', 3323)
+    results = []
+    with sync_playwright() as p:
+        n0 = sum(1 for x in H.BROWSES if x[0] == 'recording-of-work' and x[1] == WB3319_WT)
+        a = wb3319(p, cov3323_act())
+        n1 = sum(1 for x in H.BROWSES if x[0] == 'recording-of-work' and x[1] == WB3319_WT)
+        b = wb3319(p, cov3323_act(), monk_rec=False)
+        keep = dict(H.ARTIST_RECORDINGS)
+        H.ARTIST_RECORDINGS[AVS] = [{'title': 'Trinkle Tinkle', 'work': {'id': WB3319_WT, 'title': 'Trinkle Tinkle'}, 'date': '1999-03-01'}]
+        H.ARTIST_RECORDINGS[OTHER] = [{'title': 'Trinkle Tinkle', 'work': {'id': WB3319_WT, 'title': 'Trinkle Tinkle'}, 'date': '2015-05-01'}]
+        try:
+            c = wb3319(p, cov3323_act(), monk_rec=False)
+        finally:
+            H.ARTIST_RECORDINGS.clear(); H.ARTIST_RECORDINGS.update(keep)
+        d = wb3319(p, cov3323_act(), credits=WB_CREDITS318.replace('All Music by Alexander von Schlippenbach (GEMA) and Paal Nilssen-Love (TONO) except “Trinkle Tinkle” by Thelonious Monk.',
+                                                                    'All Music by Thelonious Monk.'))
+        e = wb3319(p, cov3323_act(), monk_rec=False, off=['S897'])
+    x = a['act']
+    print('A)', x['picked'], x['new'], n1 - n0)
+    results.append(_cover(x['picked'], 'Trinkle Tinkle') and _cover(x['new'], origin='pending') and n1 - n0 == 1 and not a['errs'])
+    print('B)', b['act']['picked'], b['act']['new'])
+    results.append(b['act']['picked'] is not None and not _cover(b['act']['picked'], 'Trinkle Tinkle') and _cover(b['act']['new'], origin='pending') and not b['errs'])
+    print('C)', c['act']['picked'])
+    results.append(c['act']['picked'] is not None and not _cover(c['act']['picked'], 'Trinkle Tinkle'))
+    print('D)', d['act']['picked'], d['act']['new'])
+    results.append(_cover(d['act']['picked'], 'Trinkle Tinkle') and d['act']['new'] and not _cover(d['act']['new'], origin='pending') and not d['errs'])
+    print('E)', e['act']['picked'])
+    results.append(_cover(e['act']['picked'], 'Trinkle Tinkle'))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+CVF3323_TB = H.uid('dddddddd', 3324)
+CVF3323_CY, CVF3323_DI, CVF3323_ED = H.uid('dddddddd', 3325), H.uid('dddddddd', 3326), H.uid('dddddddd', 3327)
+
+
+def cvf3323(p, act, credits, about='', off=(), dg=None):
+    """A release of the group Test Band (Bandcamp) whose credits name the writers of some tracks (Cy Dee, Di Eve, Ed Fox, in MusicBrainz); dg: their
+    profiles on Discogs (id → [(group, active)])."""
+    keep = (list(H.RELEASE_AC), dict(H.ARTIST_INFO), H.MB_SEARCH.get('artist'), dict(H.DG_API), H.MAIN, dict(H.LTS[278]), dict(H.ATTRS),
+            dict(H.LINKED['link_type']), dict(H.LINKED['link_attribute_type']))
+    H.RELEASE_AC[:] = [(CVF3323_TB, 'Test Band', 'Test Band', '', 'Group')]
+    H.ARTIST_INFO[CVF3323_TB] = {'name': 'Test Band', 'type': 'Group'}
+    H.MB_SEARCH['artist'] = (keep[2] or []) + [{'id': g, 'name': n, 'disambiguation': '', 'score': 100} for n, g in
+                                               [('Cy Dee', CVF3323_CY), ('Di Eve', CVF3323_DI), ('Ed Fox', CVF3323_ED)]]
+    names = {3050: 'Cy Dee', 3052: 'Di Eve'}
+    for k, groups in (dg or {}).items():
+        H.DG_API[f'/artists/{k}'] = {'id': k, 'name': names.get(k, ''), 'aliases': [], 'urls': [],
+                                     'groups': [{'id': 3060 + n, 'name': g, 'active': on} for n, (g, on) in enumerate(groups)]}
+    # the attributes of "performance" as in MusicBrainz (cover, live, medley)
+    for i, n in [(567, 'cover'), (578, 'live'), (750, 'medley')]:
+        H.attr(i, n, i)
+    H.lt(278, H.LTS[278]['gid'], 'performance', 'recording', 'work', (567, 578, 750))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.MAIN = (H.MAIN.replace('  function linkAttrsOf(i, work) {', '  window.__wft = (i) => worksForTrack(i).map((w) => [w.title, w.origin || "", [...linkAttrsOf(i, w)]]);\n  function linkAttrsOf(i, work) {', 1)
+              .replace('  function planPendingWork(i) {', '  window.__ppw = (i) => { planPendingWork(i); renderWorks(); };\n  function planPendingWork(i) {', 1))
+    try:
+        return bc3222(p, 'https://testband.bandcamp.com/album/songs', credits, about, off=list(off), act=act)
+    finally:
+        H.RELEASE_AC[:] = keep[0]
+        H.ARTIST_INFO.clear(); H.ARTIST_INFO.update(keep[1])
+        if keep[2] is None:
+            H.MB_SEARCH.pop('artist', None)
+        else:
+            H.MB_SEARCH['artist'] = keep[2]
+        H.DG_API.clear(); H.DG_API.update(keep[3])
+        H.MAIN = keep[4]
+        H.LTS[278] = keep[5]
+        H.ATTRS.clear(); H.ATTRS.update(keep[6])
+        H.LINKED['link_type'] = keep[7]
+        H.LINKED['link_attribute_type'] = keep[8]
+
+
+def cvf3323_act(tracks):
+    """The writers taken (found in MusicBrainz), a new work for each of the tracks: track → "cover" on its link."""
+    def act(pg):
+        H.settle(pg, 3000)
+        for mbid in (CVF3323_CY, CVF3323_DI, CVF3323_ED):
+            m = pg.locator(f'[data-act=name-use][data-mbid="{mbid}"]')
+            if m.count():
+                m.first.evaluate('x => x.click()')
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                H.settle(pg, 1500)
+        for t in tracks:
+            pg.evaluate(f"window.__S.workPlan.delete({t}); window.__ppw({t})")
+        H.settle(pg, 3500)
+        return {t + 1: _cover(pg.evaluate(f"window.__wft({t})"), origin='pending') for t in tracks}
+    return act
+
+
+def case_coverformer3323():
+    """Credits Importer 3.323.0 (collected item F-COVERFORMER, rule S898; S878, S897; decided 2026-12-12/14): a writer who was a member of the group of
+    the release – no "cover", also when MusicBrainz does not know it.
+    A) Discogs: "Track 4 written by Cy Dee" with his Discogs page – Discogs has him in the group Test Band (no longer active): no "cover" on a new work of
+       track 4 (until 3.322.0 "cover"); neighbour "Track 3 written by Di Eve" – Discogs has her in Other Band: "cover".
+    B) S898 off: both "cover".
+    C) The text names the writer a former member, in English and German: "Cy Dee, a former member of Test Band, …", "Di Eve ist ein ehemaliges Mitglied
+       der Band." – no "cover"; neighbour "Ed Fox is a former member of Other Band." – "cover".
+    D) The same in Spanish and French ("exmiembro de la banda", "ancien membre du groupe"); neighbour: another one of the sentence a former member
+       ("Bo Rae, an ex-member of Test Band, plays drums; Ed Fox wrote the fourth song." – two sentences) – "cover".
+    E) The membership first (Winter Boogie): "Thelonious Monk, a former member of the band, …" – the work of MusicBrainz with his older recording no
+       "cover" (S897 alone: "cover", coverolder3323 A)."""
+    DG = ('Ann Lee – guitar, vocals\nBo Rae – drums\nTrack 3 written by Di Eve https://www.discogs.com/artist/3052-Di-Eve\n'
+          'Track 4 written by Cy Dee https://www.discogs.com/artist/3050-Cy-Dee')
+    TX = 'Ann Lee – guitar, vocals\nBo Rae – drums\nTrack 2 written by Cy Dee\nTrack 3 written by Di Eve\nTrack 4 written by Ed Fox'
+    groups = {3050: [('Test Band', False), ('Foo Trio', True)], 3052: [('Other Band', True)]}
+    results = []
+    with sync_playwright() as p:
+        a = cvf3323(p, cvf3323_act([2, 3]), DG, dg=groups)
+        b = cvf3323(p, cvf3323_act([2, 3]), DG, dg=groups, off=['S898'])
+        c = cvf3323(p, cvf3323_act([1, 2, 3]), TX, 'Cy Dee, a former member of Test Band, wrote the second song for this record.\n'
+                    'Di Eve ist ein ehemaliges Mitglied der Band.\nEd Fox is a former member of Other Band.')
+        d = cvf3323(p, cvf3323_act([1, 2, 3]), TX, 'Cy Dee, exmiembro de la banda, escribió la segunda canción. Di Eve, ancien membre du groupe, a écrit la troisième.\n'
+                    'Bo Rae, an ex-member of Test Band, plays drums. Ed Fox wrote the fourth song.')
+        e = wb3319(p, cov3323_act(), about='Thelonious Monk, a former member of the band, wrote “Trinkle Tinkle” in 1952.')
+    print('A)', a['act'], '| aus:', b['act'])
+    results.append(a['act'] == {3: True, 4: False} and not a['errs'])
+    results.append(b['act'] == {3: True, 4: True})
+    print('C)', c['act'], '| D)', d['act'])
+    results.append(c['act'] == {2: False, 3: False, 4: True} and d['act'] == {2: False, 3: False, 4: True} and not c['errs'] and not d['errs'])
+    print('E)', e['act']['picked'])
+    results.append(e['act']['picked'] is not None and not _cover(e['act']['picked'], 'Trinkle Tinkle') and not e['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+FT3323_URL = 'https://dilesquenomematen.bandcamp.com'
+FT3323_TITLES = ['Primera', 'Segunda', 'Tercera', 'Cuarta']
+
+
+def ft3323(p, pages, credits, off=()):
+    """Diles que no me maten on Bandcamp (four tracks), each with its own page and its credits there."""
+    info = [{'track_num': i + 1, 'title': t, 'title_link': f'/track/t{i + 1}', 'duration': 200.0} for i, t in enumerate(FT3323_TITLES)]
+    keep = dict(H.BC_PAGES)
+    H.attr(9820, 'cello', 14, 14)  # (MusicBrainz's cello)
+    for t, text in zip(info, pages):
+        H.BC_PAGES[f'{FT3323_URL}{t["title_link"]}'] = H.bc_page({'artist': 'Diles que no me maten', 'current': {'title': t['title'], 'credits': text}, 'trackinfo': [t]})
+    try:
+        return bc3222(p, f'{FT3323_URL}/album/la-vida-de-alguien-mas', credits, '', titles=FT3323_TITLES, band='Diles que no me maten', off=list(off), extra={'trackinfo': info})
+    finally:
+        H.BC_PAGES.clear(); H.BC_PAGES.update(keep)
+        H.ATTRS.pop(9820, None)
+
+
+def case_feattrack3323():
+    """Credits Importer 3.323.0 (collected item F-FEATTRACKPAGE, rule S899; S322; Diles que no me maten): the credits of the album name "Mabe Fratti - Cello",
+    the pages of tracks 1 and 4 "Feat Mabe Fratti", that of track 3 "Ft. Lu Gómez (voz)"; the credits of the album "Track 2: feat. Ana Pérez".
+    A) Mabe Fratti's cello on tracks 1 and 4 only (until 3.322.0 on all, "1, 4: Feat Mabe Fratti" not recognized); Ana Pérez – no role – performer on
+       track 2; Lu Gómez with "voz" on track 3; no line not recognized, the lines left out as read ("1, 4: Feat Mabe Fratti" – the same line of two pages).
+    B) S899 off: as until 3.322.0 – the cello on every track, the lines of the guests not recognized."""
+    pages = ['Feat Mabe Fratti', '', 'Ft. Lu Gómez (voz)', 'Feat Mabe Fratti']
+    credits = 'Raúl Ponce Ramírez - drums\nMabe Fratti - Cello\nTrack 2: feat. Ana Pérez'
+    results = []
+    with sync_playwright() as p:
+        a = ft3323(p, pages, credits)
+        b = ft3323(p, pages, credits, off=['S899'])
+    rows = lambda o, n: sorted((r[1], r[4]) for r in o['rows'] if r[0] == n)  # noqa: E731
+    print('A)', rows(a, 'Mabe Fratti'), rows(a, 'Ana Pérez'), rows(a, 'Lu Gómez'), a['unrec'], [x for x in a['ign'] if x[1] == 'trackGuest'])
+    results.append(rows(a, 'Mabe Fratti') == [('Cello', '1,4')] and rows(a, 'Ana Pérez') == [('Performer', '2')] and [x[1] for x in rows(a, 'Lu Gómez')] == ['3']
+                   and rows(a, 'Raúl Ponce Ramírez') == [('drums', '1,2,3,4')] and not a['unrec']
+                   and sorted(x[0] for x in a['ign'] if x[1] == 'trackGuest') == ['1, 4: Feat Mabe Fratti', 'Track 2: feat. Ana Pérez'] and not a['errs'])
+    print('B)', rows(b, 'Mabe Fratti'), b['unrec'])
+    results.append(rows(b, 'Mabe Fratti') == [('Cello', '1,2,3,4')] and '1, 4: Feat Mabe Fratti' in b['unrec'] and not rows(b, 'Ana Pérez'))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+DILES3323_RAUL = H.uid('dddddddd', 3328)
+
+
+def case_memberpart3323():
+    """Credits Importer 3.323.0 (collected item F-MEMBERNAMEPART, rule S900; S889; Diles que no me maten): the credits write "Raúl Ponce- Batería y
+    sintetizador".
+    A) MusicBrainz has the member "Raúl Ponce Ramírez" of the group: offered first – "member of Diles que no me maten – in MusicBrainz “Raúl Ponce Ramírez”"
+       (until 3.322.0 only the search by name).
+    B) The member "Raúl P. Ramírez" with the alias "Raúl Ponce": offered so as well.
+    C) Neighbours: two members whose names begin so ("Raúl Ponce Ramírez", "Raúl Ponce Díaz") – none offered; "Raúl Poncelet" (no whole word) – none.
+    D) S900 off: none offered."""
+    credits = DILES3321_CREDITS.replace('Raúl Ponce Ramírez- Batería y sintetizador', 'Raúl Ponce- Batería y sintetizador')
+    RAUL2 = H.uid('dddddddd', 3329)
+
+    def act(pg):
+        H.settle(pg, 2500)
+        return pg.evaluate("[...window.__S.artists.values()].filter(a => a.name === 'Raúl Ponce').map(a => (a.nameHits || []).map(h => [h.mbid, h.name, h.disambiguation || '']))")
+    results = []
+    with sync_playwright() as p:
+        a = diles3321(p, act, credits=credits, rels=[('member of band', 'backward', DILES3323_RAUL, 'Raúl Ponce Ramírez')])
+        b = diles3321(p, act, credits=credits, rels=[('member of band', 'backward', DILES3323_RAUL, 'Raúl P. Ramírez')],
+                      info={DILES3323_RAUL: {'name': 'Raúl P. Ramírez', 'type': 'Person', 'aliases': [{'name': 'Raúl Ponce', 'locale': None, 'primary': None, 'type': 'Artist name'}]}})
+        c = diles3321(p, act, credits=credits, rels=[('member of band', 'backward', DILES3323_RAUL, 'Raúl Ponce Ramírez'), ('member of band', 'backward', RAUL2, 'Raúl Ponce Díaz')])
+        c2 = diles3321(p, act, credits=credits, rels=[('member of band', 'backward', DILES3323_RAUL, 'Raúl Poncelet')])
+        d = diles3321(p, act, credits=credits, rels=[('member of band', 'backward', DILES3323_RAUL, 'Raúl Ponce Ramírez')], off=['S900'])
+    print('A)', a['act'])
+    results.append(a['act'] == [[[DILES3323_RAUL, 'Raúl Ponce Ramírez', 'member of Diles que no me maten – in MusicBrainz “Raúl Ponce Ramírez”']]] and not a['errs'])
+    print('B)', b['act'])
+    results.append(b['act'] == [[[DILES3323_RAUL, 'Raúl P. Ramírez', 'member of Diles que no me maten – in MusicBrainz “Raúl P. Ramírez”']]] and not b['errs'])
+    print('C)', c['act'], c2['act'])
+    results.append(not any(h[0] in (DILES3323_RAUL, RAUL2) for h in (c['act'] or [[]])[0]) and not any(h[0] == DILES3323_RAUL for h in (c2['act'] or [[]])[0]))
+    print('D)', d['act'])
+    results.append(not any(h[0] == DILES3323_RAUL for h in (d['act'] or [[]])[0]))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+HQ3323_KURTAG = H.uid('dddddddd', 3330)
+
+
+def case_hiddenq3323():
+    """Credits Importer 3.323.0 (collected item F-HIDDENQUESTIONS, rule S902; S453, Z-YELL; Barry Guy and Friends "Kraków 2018"): the notes "György Kurtág's
+    miniatures as they appear within “For To End Yet Again”: “Elegie”, “Doloroso”, “Perpetuum Mobile”." – three quotations of track 2 to confirm; MusicBrainz
+    has only Kurtág's "Doloroso".
+    A) One question ("quotes music from Doloroso?" with ✓) – the footer counts 1; "Elegie" and "Perpetuum Mobile" below the track as marks "not found",
+       no questions (until 3.322.0: 3 questions counted, 2 of them shown nowhere – "8 questions", none on the page).
+    B) S902 off: 3 counted, the two not found not shown (as until 3.322.0)."""
+    credits = ('Track 2 composed by Barry Guy\n\nGyörgy Kurtág\'s miniatures as they appear within “For To End Yet Again”:\n'
+               '“Elegie”, “Doloroso”, “Perpetuum Mobile”.')
+    keep = (list(H.WORK_SEARCH), H.MAIN)
+    H.WORK_SEARCH.append({'id': H.uid('99999991', 3330), 'title': 'Doloroso', 'type': 'Song', 'aliases': [],
+                          'relations': [{'target-type': 'artist', 'type': 'composer', 'artist': {'id': HQ3323_KURTAG, 'name': 'György Kurtág'}}]})
+    H.MAIN = H.MAIN.replace('  function planPendingWork(i) {', '  window.__ppw = (i) => { planPendingWork(i); renderWorks(); };\n  function planPendingWork(i) {', 1)
+
+    def act(pg):
+        H.settle(pg, 2000)
+        pg.evaluate("window.__ppw(1)")
+        H.settle(pg, 3500)
+        return {'asks': pg.evaluate("(window.__S.yellList || []).filter(x => x.kind === 'arr' && !x.done).length"),
+                'ok': pg.evaluate("document.querySelectorAll('tr[data-work=\"1\"] [data-act=arr-ok]').length"),
+                'marks': pg.evaluate("[...document.querySelectorAll('tr[data-work=\"1\"] [data-wnote=music]')].map(x => [x.dataset.wstate, x.textContent.replace(/\\s+/g, ' ').trim()])"),
+                'foot': pg.evaluate("(document.querySelector('[data-act=stage]') || { dataset: {} }).dataset.must || ''")}
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://example.bandcamp.com/album/krakow', credits, '', titles=['Improv 1', 'For To End Yet Again'], act=act)
+            b = bc3222(p, 'https://example.bandcamp.com/album/krakow', credits, '', titles=['Improv 1', 'For To End Yet Again'], act=act, off=['S902'])
+    finally:
+        H.WORK_SEARCH[:] = keep[0]
+        H.MAIN = keep[1]
+    print('A)', a['act'], a['unrec'])
+    x = a['act']
+    results.append(x['asks'] == 1 and x['ok'] == 1 and sorted(m[0] for m in x['marks']) == ['none', 'none']
+                   and any('Elegie' in m[1] for m in x['marks']) and any('Perpetuum Mobile' in m[1] for m in x['marks']) and not a['errs'])
+    print('B)', b['act'])
+    results.append(b['act']['asks'] == 3 and b['act']['ok'] == 1 and not b['act']['marks'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_titlepool3323():
+    """Credits Importer 3.323.0 (collected item F-TITLECOMPPOOL, rule S903; S869, S592; Barry Guy "Plays", "Composers from titles" on): the years of the titles
+    ("Essay (1975 · Luca Lombardi)" …) in the date pool.
+    A) Named after their group – "Composition 1" … "Composition 6" –, the chip with 🎼 ("Symbols: Emojis"), each the year itself (1975, begin and end; until
+       3.322.0 the chip "1975 · 1975 –": no symbol, from 1975 on); the date matrix applied: the writers' rows with begin and end the year (MusicBrainz "in 1975";
+       until 3.322.0 "from 1975 to present").
+    B) S903 off: as until 3.322.0."""
+    BR = ['Essay (1975 · Luca Lombardi)', 'Ausdrücke - Rondo für einen Clown (1978 · Hubert Stuppner)', 'Theraps (1976 · Iannis Xenakis)', 'Memo I (1971 · Bernard Rands)',
+          'Voicings (1977 · John Anthony Celona)', 'Anaklasis (2002 · Barry Guy)']
+    PLAIN = [t.split(' (')[0] for t in BR]
+    POOL = """(() => { const S = window.__S; const f = (x) => x ? [x.year, x.month, x.day].filter(Boolean).join('-') : '';
+      return S.datePool.filter(d => /^notes:titlecomp:/.test(d.found || '')).map(d => { const b = document.querySelector('[data-act=pool-edit][data-id="' + d.id + '"]');
+        return [d.name, f(d.begin), f(d.end), b ? !!b.querySelector('.dci-pemo') && b.querySelector('.dci-pemo').textContent : null]; }).sort((a, b) => a[1] < b[1] ? -1 : 1); })()"""
+
+    def act(pg):
+        H.settle(pg, 2500)
+        out = {'pool': pg.evaluate(POOL)}
+        # the date matrix applied: the writers' rows of the works with the year – begin and end (MusicBrainz: "in 1975", not "from 1975 to present")
+        pg.click('[data-act=dm-apply]')
+        H.settle(pg, 1500)
+        out['rows'] = pg.evaluate("""window.__S.rows.filter(r => r.level === 'work' && r.date).map(r => [r.date.by || '', r.date.ey || '', !!r.date.ended]).sort()""")
+        return out
+    keep = (H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES)
+    results = []
+    try:
+        H.LEFTOUT_LOOK = H.DM_COLS = H.DATE_WHOLE = H.JOIN_DATES = None
+        with sync_playwright() as p:
+            a = bg318(p, act, titles=PLAIN, bc_titles=BR, off=['+S869'])
+            b = bg318(p, act, titles=PLAIN, bc_titles=BR, off=['+S869', 'S903'])
+    finally:
+        H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES = keep
+    print('A)', a['act'])
+    years = ['1971', '1975', '1976', '1977', '1978', '2002']
+    x = a['act']['pool']
+    results.append(len(x) == 6 and all(y[0].startswith('Composition ') for y in x) and [y[1] for y in x] == years
+                   and all(y[1] == y[2] for y in x) and all(y[3] == '🎼' for y in x) and not a['errs'])
+    results.append(len(a['act']['rows']) == 6 and all(str(r[0]) == str(r[1]) and r[0] for r in a['act']['rows']))
+    print('B)', b['act'])
+    results.append([y[0] for y in b['act']['pool']] == years and all(y[2] == '' for y in b['act']['pool']) and all(not r[1] for r in b['act']['rows']))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_yhboth3323():
+    """Credits Importer 3.323.0 (collected item F-YHBOTH, rule S904; S885, S896; Steve Roach): "2026 Soundquest Music BMI" – the question "“2026 Soundquest Music”:
+    ©, ℗, both or the publisher?" has "© & ℗" too.
+    A) "© & ℗": copyright and phonographic copyright of Soundquest Music, both with the date 2026 (until 3.322.0 ©, ℗ or Publisher only).
+    B) S904 off: three answers, the question as before."""
+    CR = 'Ann Lee - guitar\n2026 Soundquest Music BMI'
+
+    def act(pg):
+        H.settle(pg, 2000)
+        q = ' '.join(pg.evaluate("(document.querySelector('[data-el=yearholder]') || {}).textContent || ''").split())
+        acts = pg.evaluate("[...document.querySelectorAll('[data-el=yearholder] button[data-act]')].map(b => b.dataset.act)")
+        b = pg.locator('[data-act=yh-cp]')
+        if b.count():
+            b.first.click()
+            H.settle(pg, 800)
+        rows = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Soundquest Music' && r.level !== 'skip').map(r => [(r.types || [])[0], r.date ? r.date.by + '–' + r.date.ey : '']).sort()")
+        return {'q': q, 'acts': acts, 'rows': rows}
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://example.bandcamp.com/album/yb', CR, '', act=act)
+        b = bc3222(p, 'https://example.bandcamp.com/album/yb', CR, '', act=act, off=['S904'])
+    print('A)', a['act'])
+    results.append('©, ℗, both or the publisher?' in a['act']['q'] and [x for x in a['act']['acts'] if x.startswith('yh-')] == ['yh-c', 'yh-p', 'yh-cp', 'yh-pub']
+                   and a['act']['rows'] == [['copyright', '2026–2026'], ['phonographic copyright', '2026–2026']] and not a['errs'])
+    print('B)', b['act'])
+    results.append('©, ℗ or the publisher?' in b['act']['q'] and [x for x in b['act']['acts'] if x.startswith('yh-')] == ['yh-c', 'yh-p', 'yh-pub'] and not b['act']['rows'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_allskip3323():
+    """Credits Importer 3.323.0 (collected item F-ALLSKIPGREY, rule S905; Z-SK): "2026 Soundquest Music BMI" – the entry BMI with its only row (rights society) on Skip
+    by itself.
+    A) BMI greyed as an entry skipped as a whole (until 3.322.0 only its head lighter); Soundquest Music (its question open, its row held on Skip) and Ann Lee
+       not; the head of BMI keeps "Skip".
+    B) S905 off: none greyed."""
+    CR = 'Ann Lee - guitar\n2026 Soundquest Music BMI'
+    GREY = """(() => Object.fromEntries([...document.querySelectorAll('section.dci-group[data-group]')].map(s => [s.querySelector('.dci-gname strong').textContent.trim(),
+      [s.classList.contains('dci-gautoskip'), getComputedStyle(s.querySelector(':scope > :not(.dci-ghead)') || s).opacity, (s.querySelector('.dci-ghead-r .dci-gskip') || {}).dataset ? s.querySelector('.dci-ghead-r .dci-gskip').dataset.act : '']])))()"""
+
+    def act(pg):
+        H.settle(pg, 2500)
+        return pg.evaluate(GREY)
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://example.bandcamp.com/album/as', CR, '', act=act)
+        b = bc3222(p, 'https://example.bandcamp.com/album/as', CR, '', act=act, off=['S905'])
+    print('A)', a['act'])
+    x = a['act']
+    results.append(x.get('BMI', [False])[0] and x['BMI'][1] == '0.45' and x['BMI'][2] == 'entry-skip' and not x.get('Soundquest Music', [True])[0]
+                   and not x.get('Ann Lee', [True])[0] and not a['errs'])
+    print('B)', b['act'])
+    results.append(not any(v[0] for v in b['act'].values()))
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

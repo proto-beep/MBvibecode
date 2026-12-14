@@ -8038,4 +8038,78 @@ def case_translator3311():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_evnone3323():
+    """Credits Importer 3.323.0 (collected item F-EVTRACKSNONE, rule S901; AE-3): the tracks of an event opened below its block ("by event") – Part Man's
+    piano (②, track 2).
+    A) "None" beside "All" and "Invert": the panel ticks none and says so ("No track ticked – … keep their tracks until you tick one"); the event keeps
+       track 2 (its head "② Recording track 2"), no message (until 3.322.0 there was no "None").
+    B) Track 4 ticked: the event on track 4, the hint gone.
+    C) "Invert": tracks 1–3.
+    D) "None", then the panel closed and opened again: tracks 1–3 as before, no hint.
+    E) S901 off: "All" only (as until 3.322.0)."""
+    orig, rel0 = join_release()
+    H.discogs_release = rel0
+    results = []
+    with sync_playwright() as p:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            H.ENTRIES_VIEW = 'matrix'
+            for off in ([], ['S901']):
+                H.RULES_OFF = list(off)
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.settle(pg, 1500)
+                part = sec_sel(pg, 'Part Man')
+                pg.click(f'{part} th.dci-em-ev >> nth=1 >> [data-act=em-evopen]')
+                H.settle(pg, 400)
+                btns = pg.evaluate("(sel) => [...document.querySelectorAll(sel + ' .dci-em-evedit .dci-picker-actions button')].map(b => b.dataset.act)", part)
+                hint = "(sel) => (document.querySelector(sel + ' .dci-em-evedit [data-el=em-evdraft]') || { textContent: '' }).textContent.trim()"
+                msg = "[...document.querySelectorAll('.dci-msg')].map(m => m.textContent).join(' | ')"
+                if off:
+                    print('E) aus:', btns)
+                    results.append(btns == ['em-evall'])
+                    ctx.close()
+                    continue
+                pg.click(f'{part} .dci-em-evedit [data-act=em-evnone]')
+                H.settle(pg, 400)
+                a1 = pg.evaluate(EVEDIT, 'Part Man')
+                h1 = pg.evaluate(hint, part)
+                print('A)', btns, a1['tracks'] if a1 else None, a1['open'] if a1 else None, '|', h1, '|', pg.evaluate(msg))
+                results.append(btns[:3] == ['em-evall', 'em-evnone', 'em-evinvert'] and bool(a1) and a1['tracks'] == [] and a1['open'] == ['② Recording track 2']
+                               and h1.startswith('No track ticked') and 'at least one track' not in pg.evaluate(msg))
+                pg.click(f'{part} .dci-em-evedit [data-f=em-evtrack][data-i="3"]')
+                H.settle(pg, 400)
+                b1 = pg.evaluate(EVEDIT, 'Part Man')
+                print('B)', b1['tracks'] if b1 else None, b1['open'] if b1 else None, '|', pg.evaluate(hint, part))
+                results.append(bool(b1) and b1['tracks'] == [3] and b1['open'] == ['② Recording track 4'] and not pg.evaluate(hint, part))
+                pg.click(f'{part} .dci-em-evedit [data-act=em-evinvert]')
+                H.settle(pg, 400)
+                c1 = pg.evaluate(EVEDIT, 'Part Man')
+                print('C)', c1['tracks'] if c1 else None, c1['open'] if c1 else None)
+                results.append(bool(c1) and c1['tracks'] == [0, 1, 2])
+                pg.click(f'{part} .dci-em-evedit [data-act=em-evnone]')
+                H.settle(pg, 400)
+                pg.click(f'{part} .dci-em-evedit [data-act=em-evopen]')
+                H.settle(pg, 400)
+                pg.click(f'{part} th.dci-em-ev >> nth=1 >> [data-act=em-evopen]')
+                H.settle(pg, 400)
+                d1 = pg.evaluate(EVEDIT, 'Part Man')
+                print('D)', d1['tracks'] if d1 else None, '|', pg.evaluate(hint, part))
+                results.append(bool(d1) and d1['tracks'] == [0, 1, 2] and not pg.evaluate(hint, part))
+                print('Fehler:', errs)
+                results.append(not errs)
+                ctx.close()
+        finally:
+            H.RULES_OFF = []
+            H.ENTRIES_VIEW = 'legacy'
+            H.discogs_release = orig
+            b.close()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
