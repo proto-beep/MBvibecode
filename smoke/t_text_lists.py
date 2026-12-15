@@ -4555,4 +4555,57 @@ def case_catnoorigin3328():
     return all(results)
 
 
+WP3329 = r"""
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated; };
+const isCompanyRole = (role) => /copyright|phonographic|published|rights society|distributed|recorded at|mixed at|mastered at/i.test(role) && !!m.mapCompanyRole(role).rule;
+const out = JSON.parse(process.argv[2]).map((t) => { const r = m.SOURCES.text.parse(t, { isRole, isCompanyRole, resolveTracks: () => null, artistNames: [], titleNames: [] });
+  return { credits: r.credits.map((x) => x.who.name), pubs: r.companies.filter((x) => x.role === 'Published By').map((x) => [x.who.name, x.pubOf || '']),
+    socs: r.companies.filter((x) => x.role === 'Rights Society').map((x) => x.who.name), ign: r.ignored.map((x) => [x.why, x.parts || '']) }; });
+console.log(JSON.stringify(out));
+"""
+
+
+def case_writerbracket3329():
+    """Credits Importer 3.329.0 (collected item F-WRITERPUB; rule S925; S045, S161) – in Node, reading the text: a writer's bracket with a rights society.
+    A) "All compositions by Daniel Carter, Sabir Mateen (Ribas, BMI), William Parker (Centering Music BMI) and Lou Grassi (Elgee, BMI)" – Ribas the
+       publisher of Sabir Mateen, Centering Music of William Parker, Elgee of Lou Grassi; BMI the society (until 3.328.0 the publishers went without a word).
+    B) The other ways and languages: "(Ek Music-GEMA)", "(Day Tunes / SOCAN)", "Música: Ana Ruiz (Editorial Sur, SGAE)", "Musik: Jan Berg (Berg Verlag,
+       GEMA)", "Paroles : Léa Roux (Éditions Roux, SACEM)"; "All compositions by Barry Guy (PRS, MCPS)" – both societies (until 3.328.0 none).
+    C) What is not read of such a bracket among the lines left out: "(Lee Songs/Admin by Sony, ASCAP)" – Lee Songs, "Admin by Sony" left out.
+    D) Neighbours as before: "Composed by Tom Ray (BMI)" the society; "Composed by Tom Ray (USA)" no publisher.
+    E) S925 off: as until 3.328.0."""
+    texts = ['All compositions by Daniel Carter, Sabir Mateen (Ribas, BMI), William Parker (Centering Music BMI) and Lou Grassi (Elgee, BMI)',
+             'Composed by Bo Ek (Ek Music-GEMA)', 'Written by Kim Day (Day Tunes / SOCAN)', 'Música: Ana Ruiz (Editorial Sur, SGAE)', 'Musik: Jan Berg (Berg Verlag, GEMA)',
+             'Paroles : Léa Roux (Éditions Roux, SACEM)', 'All compositions by Barry Guy (PRS, MCPS)', 'Music by Ann Lee (Lee Songs/Admin by Sony, ASCAP)',
+             'Composed by Tom Ray (BMI)', 'Composed by Tom Ray (USA)']
+
+    def run(off=()):
+        r = subprocess.run(['node', '-e', WP3329, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts)], capture_output=True, text=True,
+                           env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+        if r.returncode:
+            print(r.stderr[-1500:])
+            return None
+        return json.loads(r.stdout)
+    on, off = run(), run(['S925'])
+    results = []
+    if not on or not off:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for t, r in zip(texts, on):
+        print('  ', t, '→', r)
+    results.append(on[0]['pubs'] == [['Ribas', 'Sabir Mateen'], ['Centering Music', 'William Parker'], ['Elgee', 'Lou Grassi']] and set(on[0]['socs']) == {'BMI'}
+                   and on[0]['credits'] == ['Daniel Carter', 'Sabir Mateen', 'William Parker', 'Lou Grassi'])
+    results.append(on[1]['pubs'] == [['Ek Music', 'Bo Ek']] and on[2]['pubs'] == [['Day Tunes', 'Kim Day']] and on[3]['pubs'] == [['Editorial Sur', 'Ana Ruiz']]
+                   and on[4]['pubs'] == [['Berg Verlag', 'Jan Berg']] and on[5]['pubs'] == [['Éditions Roux', 'Léa Roux']] and on[6]['socs'] == ['PRS', 'MCPS'] and not on[6]['pubs'])
+    results.append(on[7]['pubs'] == [['Lee Songs', 'Ann Lee']] and ['writerBracket', 'Admin by Sony'] in on[7]['ign'])
+    results.append(on[8]['socs'] == ['BMI'] and not on[8]['pubs'] and not on[9]['pubs'] and on[9]['credits'] == ['Tom Ray'])
+    print('E) aus:', off[0], off[3], off[6])
+    results.append(not off[0]['pubs'] and not off[3]['pubs'] and not off[6]['socs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

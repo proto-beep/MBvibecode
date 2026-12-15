@@ -1678,6 +1678,7 @@ def case_stackflip():
             pg.wait_for_timeout(1000)
             c0 = rows(pg)
             pg.click('.dci-stack-note [data-act=stack-flip]')
+            H.wait_ok(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 30)
             pg.wait_for_timeout(1500)
             c1 = rows(pg)
             print('C) Notizen:', {k: v for k, v in c0.items() if k in ('Jane Roe', 'John Doe')}, '→ ⇅:', {k: v for k, v in c1.items() if k in ('Jane Roe', 'John Doe')})

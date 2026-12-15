@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.328.0
+// @version      3.329.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.328.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.328.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.329.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.329.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.328.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.329.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1694,10 +1694,15 @@
       "match.createLabel": "Create label …",
       "match.createPlace": "Create place …",
       "match.areaNoCreate": "Areas are added by MusicBrainz's area editors only – choose one that was found, or enter its MBID.",
+      "dgProfile.title": "Discogs profile",
+      "dgProfile.loading": "reading the page of the label on Discogs …",
+      "dgProfile.none": "Discogs has no profile of this label.",
+      "dgProfile.founded": "founded {year}",
       "msg.notCompany": "This MBID is not an artist, and not a label or place that fits these roles.",
       "companyDlg.titleLabel": "Create label: {name}",
       "companyDlg.titlePlace": "Create place: {name}",
       "companyDlg.prefilled": "Prefilled from {src}: name and {src} link.",
+      "companyDlg.founded": "Begin {year}: founded then, says its profile on Discogs.",
       "companyDlg.checkLabel": "Check the form, add type and area if you know them, and click “Enter edit” at the bottom yourself. The dashboard then picks up the new label automatically.",
       "companyDlg.checkPlace": "Check the form, add the place type (e.g. studio) and the area, and click “Enter edit” at the bottom yourself. The dashboard then picks up the new place automatically.",
       "companyDlg.done": "“{name}” has been created and is assigned in the dashboard.",
@@ -2310,6 +2315,8 @@
       "supptip.more": "… and {n} more",
       "supptip.aria": "{name} added – what came from it",
       "level.copyHint": "Ctrl/⌘ + click: a second row on the next level (this one stays)",
+      "level.copyHintKey": "Ctrl/⌘ + click or Ctrl/⌘ + Enter: a second row on the next level (this one stays)",
+      "level.copyTitleKey": "Ctrl/⌘ + click or Ctrl/⌘ + Enter: a second row on “{level}” (this one stays)",
       "level.copyTitle": "Ctrl/⌘ + click: a second row on “{level}” (this one stays)",
       "msg.levelCopyThere": "{name} has this role on “{level}” already – no second row.",
       "msg.levelCopyNone": "MusicBrainz has no such relationship on “{level}” – no second row for {name}.",
@@ -2339,6 +2346,7 @@
       "ignored.why.engStudio": "the studio of the engineer – the release names the places it was recorded at; the studio keeps mixed at / mastered at",
       "ignored.why.personCompany": "the company of the person named before it – no relationship of its own (“＋ To the dashboard” takes it as the place)",
       "ignored.why.personCompanyFor": "the company the person named before it worked for – no relationship of its own (“＋ To the dashboard” takes it with the person’s role)",
+      "ignored.why.writerBracket": "of a writer’s bracket not read: {parts}",
       "ignored.why.generalBesideTracks": "the same credit names its tracks elsewhere in this text – without tracks it adds nothing",
       "ignored.why.society": "a rights society – no holder of the ℗ (⚙ quick switch “Take rights societies”: as a rights society of the release)",
       "log.coverLayout": "The layout of the text (the back of a box): {n} credits on their tracks – {media} media headings, groups: {groups}",
@@ -3277,6 +3285,7 @@
       "lc.extra": "＋ also fills in: {list}",
       "lc.hq": "headquarters in {area}",
       "log.lcExtras": "{name}: Discogs’s page of the label also gives – {list} (filled in with ＋ at the label code)",
+      "log.labelFounded": "{name}: founded {year}, says its profile on Discogs – the begin of “Create label” (S926)",
       "lc.other": "Label code: Discogs gives LC {code} – {name} has LC {other} on MusicBrainz",
       "lc.none": "Label code: Discogs gives LC {code} – no label of this release on MusicBrainz has it (which label it belongs to is not clear)",
       "lc.addTitle": "Edit {name} on MusicBrainz with the label code {code} filled in (you check and save it)",
@@ -3762,6 +3771,7 @@
       "timing.f.discogsPerson": "members and groups",
       "timing.f.discogsAliases": "aliases",
       "timing.f.discogsImages": "images of the release",
+      "timing.f.discogsLabel": "the page of a label",
       "head.fastWord": "Fast",
       "settings.h.fast": "Import",
       "settings.fast": "⚡ Fast import",
@@ -6772,7 +6782,7 @@
     { id: 'S044', where: 'mergePersonPublishers, computePublisherEvidence, roleCell', note: 'A person as publisher: a publisher with the name of a person of the dashboard ("Published By – Tomas Fujiwara", "Tomas Fujiwara-BMI : tracks 1, 6, 8") is no company – its publishing becomes a role of the person (artist–work "publishing", MusicBrainz\'s "published / publisher"), in the person\'s column of the works matrix next to writer or composer; the company entry is left out, the row says that Discogs lists it as a company; without tracks of its own, the works the person writes are suggested (3.31.5; 3.31.0–3.31.4: a part of the person\'s column with a label of its own)' },
     { id: 'S048', where: 'personLikeName, suggestByName, matchHtmlInner, startCompanyCreate', note: 'A publisher with the name of a person and no entry of the dashboard (two to four words with capitals, no word of a company such as "Music", "Publishing", "Songs", no legal form – T044): MusicBrainz\'s artists of that name are offered first and "Create artist …"; when MusicBrainz has an artist of exactly that name, a label of that name only when its type is "Publisher", and no "Create label …" (otherwise both, as the name may be a company\'s: "Pub House") (3.31.5)' },
     // [3.32.0] collected item 97
-    { id: 'S045', where: 'TEXT.parse (WRITER_WORDS_IN, stripWriterSocieties)', note: 'A rights society after the name of a writer ("Composed by Tomas Fujiwara (BMI)", "Music: Jane Doe-ASCAP", "Lyrics by Ann Poe / GEMA" – composer, lyricist, writer, arranger, librettist, translator): the society is the release\'s rights society (once each, T045), the name is taken without it. In pasted texts, Bandcamp credits and the Discogs notes (3.32.0)' },
+    { id: 'S045', where: 'TEXT.parse (WRITER_WORDS_IN, stripWriterSocieties)', note: 'A rights society after the name of a writer ("Composed by Tomas Fujiwara (BMI)", "Music: Jane Doe-ASCAP", "Lyrics by Ann Poe / GEMA" – composer, lyricist, writer, arranger, librettist, translator): the society is the release\'s rights society (once each, T045), the name is taken without it. In pasted texts, Bandcamp credits and the Discogs notes (3.32.0). Since 3.329.0 a publisher in the bracket too ("(Ribas, BMI)"): the writer\'s own (S925)' },
     // [3.31.8] collected item 111
     { id: 'S046', where: 'applyPerformerTracks', note: 'Performers on tracks, instruments for the release: a person credited "Performer" on some tracks only and with instruments or voices for the whole release only ("Performer – Barry Guy" on 4-3 and 4-5, "Bass – Barry Guy" for the release) gets the instruments on the tracks of the "Performer" credits, across all media; the "performer" rows go (they would say the same). Someone without an instrument keeps "performer"; instruments without a "Performer" credit stay on all tracks. Who plays which of several instruments where, Discogs does not say: all of them on all of these tracks. Off until switched on (3.31.8)' },
     { id: 'S047', where: 'mapRoleInner', note: 'The kind of engineer said twice: "Engineer [Recording Engineer]" is read as "Engineer [Recording]" – recording without role credit; "[Mix Engineer]" mix, "[Mastering Engineer]" mastering, "[Assistant Engineer]" engineer with "assistant", "[Sound Engineer]" sound engineer (3.31.3)' },
@@ -6831,7 +6841,7 @@
     { id: 'S137', where: 'festivalHtml, festivalInMb', note: 'Festivals (3.88.0; collected item Z-EVR): MusicBrainz already has the festival\'s event for the release or all its recordings – a message where the hint was (and in the log) instead of the hint; for some recordings: the message names them, the hint stays for the others' },
     { id: 'S140', where: 'profileUrlOf (TEXT.parse, readLine)', note: 'Texts (3.89.0; collected item Z-FBH): a line of a profile alone below a name – "fb: x" (Facebook), "ig: x" / "insta: x" (Instagram), "tw: x" / "twitter: x" / "x: x", "sc: x" / "soundcloud: x", "yt: x" / "youtube: x", "bandcamp: x", a bare "@x" (Instagram) – is a web link of that name\'s entry (the last name of the line above), only in the background (for "Create …" and the search by links); the line is left out as such' },
     { id: 'S141', where: 'plateNone (refresh); R114, C046', note: 'Roles (3.89.0; collected item Z-PLT): "Plated By" is miscellaneous support with the task "vinyl plating" on the release, only for vinyl (else left out, S026); a company only as an artist of MusicBrainz – none of that name: left out on purpose (Skip, said at the row)' },
-    { id: 'S142', where: 'ppsSync (refresh), ppsWriters, ppsLoadRels, ppsHandSet', note: 'Works matrix (3.90.0; collected item Z-PPS): a publisher that MusicBrainz has as the personal publisher of writers (S014) follows their writing credits at every change, not only at the import – on where one of them writes (one is enough), off where none does; a cell of it set by hand stays, a source that names its tracks keeps them; no other personal publisher by itself' },
+    { id: 'S142', where: 'ppsSync (refresh), ppsWriters, ppsLoadRels, ppsHandSet', note: 'Works matrix (3.90.0; collected item Z-PPS): a publisher that MusicBrainz has as the personal publisher of writers (S014) follows their writing credits at every change, not only at the import – on where one of them writes (one is enough), off where none does; a cell of it set by hand stays, a source that names its tracks keeps them; no other personal publisher by itself. Since 3.329.0 also a publisher a source names a writer\'s ("Sabir Mateen (Ribas, BMI)", S925)' },
     { id: 'S144', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.92.0; collected items Z-FWC, Z-NCL, Z-WRAP): before a text is read – the Japanese colon "：" (and brackets) as ":"; a name of the "Name: roles" lines of the text without its colon ("Shoei Ikeda Saxophone, …") and two such lines in one ("…, Sampring from Records Shoei Ikeda: Wurlitzer …") read as two (only after a list of roles: "Mary Jane Doe: piano" stays); a line broken in a list ("…, Field" / "Recording") joined when both words make a role (not a role and its name below: "…, bass" / "Drums" / "Bob Roe"); the marks of the companion keep the line as written' },
     { id: 'S145', where: 'readLine0 (trackBlock), posIndex', note: 'Texts (3.92.0; collected item Z-TBL): a track\'s title alone – in quotation marks, with its position ("A1") above or before it and its length after it ("”Vanishing Waves” (3:19)", ""Approach"") – makes the lines below its credits, up to the next title, a line for all tracks ("All …") or any line that is no "Name: roles" ("Mixed by …"); the title decides, else its position in the order of the positions of the text (A1 … B4: tracks 1 … 8). A title next to another one is a line of a track list (no block); without quotation marks and position only its exact title, in a text of two such blocks at least ("Black Sabbath" above its members: none)' },
     { id: 'S146', where: 'withModels (tidyLines), addCredit (R113)', note: 'Texts (3.92.0; collected item Z-IMD): "Synthesizer (JUNO 6)", "Rhythm Maschine (TR 8S)", "Electric Organ(YAMAHA YC-45D)" – the model in brackets is the role (R113: MusicBrainz\'s instrument of the model, else its kind; the model the role credit); two models ("JUNO 6 & Multipoly") two relationships; another instrument played on a model ("Wurlitzer (Nord stage2)", also "Organ (Nord Electro)": a model of another kind): the model, credited as written' },
@@ -7195,7 +7205,7 @@
     { id: 'S616', where: 'tidyLines (BK_ART_TECH)', note: 'Texts (3.245.0; collected item Z-WOODBLOCK2): a technique of a picture before "artwork by" ("Woodblock printing album artwork by RYOCK", "Linocut cover artwork by …") is read as such (S486) also where a word of it is an instrument of MusicBrainz – "wood block" made the line one not recognized on musicbrainz.org. Switched off: as until 3.244.0' },
     { id: 'S617', where: 'buildOverlay (manual-open .dci-me-only, .dci-manual-keep), CSS', note: 'Layout (3.245.0; collected item Z-ENTRYMB): "＋ Entry" is "＋ MB" (the mark of the links to MusicBrainz entries: from 3.265.0 the MusicBrainz logo, S701) in every view, not only with the pools in one line (S606) – "Entry" in its tooltip and for screen readers; it stays in the slim head while the entries are scrolled down (S567 hid it); ([Z-MBTIP] 3.266.0) its tooltip shows always – the button is only signs, "＋" and the logo –, not only with "Help" (head → More), like that of any button of a symbol. Switched off: "＋ Entry", hidden in the slim head, its tooltip only with "Help"' },
     { id: 'S618', where: 'suppTipText, suppItemLine, suppBarHtml (chip dci-infotip), applySupplement (sp.taken), infoTipShow', note: 'Sources (3.245.0; collected item Z-SUPPTIP): the chip "✓ added" of an added source has a tooltip of its own (as S597: at once on hovering, on the keyboard\'s focus or a tap) with what came from it – of Wikipedia the articles read and the values of their infobox (recorded, studio, venue, producer, label, genres) –, what was taken over (each line: name, relationship, tracks), how many rows it confirmed, what still waits in its table, how many lines were not recognized. Switched off: no tooltip' },
-    { id: 'S619', where: 'levelCopy, levelCopyAfter, evCopyLevel, levelCopyKey, levelCell, compact line (level-next), evLevelBtn, the menus of the levels (em-evlevel-pick, em-chiplevel)', note: 'Entries (3.245.0; collected item Z-LEVELCTRL): Ctrl + click (Mac: ⌘ + click) on a level leaves the row where it is and adds a copy on that level – in the compact line the next level the row can have (Skip left out), in the full row the level clicked, at the level of an event (by event) all its roles on the next level (a new event), in the menus of the levels the level clicked. The copy is a role of its own there (compared with MusicBrainz, its date, its tracks, staged with the others). A role the level has already (the same person, type and instrument) is not doubled; a level without such a relationship is said. Switched off: Ctrl + click is a click' },
+    { id: 'S619', where: 'levelCopy, levelCopyAfter, evCopyLevel, levelCopyKey, levelCell, compact line (level-next), evLevelBtn, the menus of the levels (em-evlevel-pick, em-chiplevel)', note: 'Entries (3.245.0; collected item Z-LEVELCTRL): Ctrl + click (Mac: ⌘ + click) on a level leaves the row where it is and adds a copy on that level – in the compact line the next level the row can have (Skip left out), in the full row the level clicked, at the level of an event (by event) all its roles on the next level (a new event), in the menus of the levels the level clicked. The copy is a role of its own there (compared with MusicBrainz, its date, its tracks, staged with the others). A role the level has already (the same person, type and instrument) is not doubled; a level without such a relationship is said. Switched off: Ctrl + click is a click. Since 3.329.0 by the keyboard too: Ctrl/⌘ + Enter (S927)' },
     { id: 'S620', where: 'wikiEarlyStart, wikiInImport, wikiBackground, loadSupplement (pre, prio), lookupUrls (prio), loadRelease (the order of the background)', note: 'Import (3.246.0; collected item Z-ORDER): Wikipedia in the background (Z-WIKIBG) is read at the start of the import, beside the source (other servers – no time of MusicBrainz\'s queue), and compared within the import, before "Import complete": its names are looked up right after those of the source, ahead of the steps in the background (it waits for the reading at most 5 s, else after the import as before). With "⚡ Fast" the import does not wait: compared after it, still first. The background then: events, the works of the tracks, the sources of the other editions and the home studio, the works of the artists last. Switched off: Wikipedia read and compared after "Import complete", its look-ups behind those of the other steps – as until 3.245.0' },
     { id: 'S621', where: 'loadArtistWorks (worksOnly), awDupPick, awCountLoad (S.awRecMine), matchArtistWorks (works.viaRecordedBy), runArtistWorks (messages), the settings (Works)', note: 'Works of the artists (3.247.0; collected item Z-AWNOREC): only MusicBrainz\'s list of an artist\'s works is read ("work?artist=", as the tab "Works" – it has the works of the artist\'s recordings too), with the relationships of the artists: a work this artist has a relationship to is "linked" (written, arranged …), any other "recorded by" (without the title of the recording); the recordings of the artist are not read any more (until 3.246.0 page by page after the works: "906 recordings, 100 read so far"). The limit of the setting and "a large catalogue" count works. Several works of exactly a track\'s title (S496, S538): of each, one request for its recordings – those by the release\'s artists and the artists read decide first, then how many MusicBrainz links. Switched off: the recordings read after the works, as until 3.246.0. Since 3.323.0 its request shared with S897' },
     { id: 'S622', where: 'TEXT.parse (namesScoped, bandPair), BANDCAMP.toRelease (bandPage, linkBand)', note: 'Texts (3.247.0; collected item Z-BANDSPLIT; S077, S489): the name of the release\'s artists that is a pair of artists, not a band ("Written, recorded, and produced by zakè and bvdub" – Bandcamp\'s band "zakè & bvdub") is two names when MusicBrainz\'s credit of the release has each part as an artist of its own, when the Bandcamp page is one part\'s ("zakè"), or when a part is named alone in the text ("design by zakè"; not as the start of a longer name: "Zakè Drone Recordings"); the page\'s link goes to the part whose page it is. A name MusicBrainz has as one artist ("Simon & Garfunkel") stays whole. Switched off: one entry "zakè & bvdub" with the page\'s link' },
@@ -7499,6 +7509,9 @@
     { id: 'S922', where: 'looseName, saintFold, saintKey, saintVariants, suppEntryFor, suggestByName', note: 'Names (3.328.0; collected item F-SAINTMATCH, decided 2026-12-14; T046, S043): a saint before a name written another way – "St.", "St", "Saint", "Sankt", "San", "Santa", "Santo", "São", "Sainte", "Ste.", "Sv.", "Św." (a word with a capital after it) – is the same in comparisons of names: an added source\'s "Saint Catherine\'s Church, Vilnius" (a town after a comma or not) is the entry "St. Catherine’s Church" when only one fits; MusicBrainz is searched by the other spelling too ("Saint Catherine’s Church" for "St. Catherine’s Church" and back) and such a hit counts as similar. Places, labels and the other companies; different saints stay different. Until 3.327.0 two entries. Off: as until 3.327.0' },
     { id: 'S923', where: 'TEXT.parse (freeTextMarks: CATNO_MAYBE, CATNO_NOT), ignLineAsk, catnoAskHtml, catno-yes, catno-no', note: 'Labels (3.328.0; collected item F-CATNOSHORT, decided 2026-12-14; S895, S196, S249, S165): a line that may be a catalogue number – capitals and a number of one or two digits ("NBEP 2", "ABC-12") – that is neither the release\'s own number in MusicBrainz (left out, S196) nor below its label (asked above the entries, S895): left out and asked at the line among the lines left out ("A catalogue number?") – Yes: a hint above the entries to add it in the release editor (with what MusicBrainz has); No: among the lines not recognized. Only a number named as such is said to be one; a word that is none ("CD 2", "VOL 3", "SIDE 1", "PART 2") stays as it was. Until 3.327.0 not recognized. Off: as until 3.327.0' },
     { id: 'S924', where: 'TEXT.parse (S790: originOf, area), ignLineAsk, origin-area, buildArtistSeed (area)', note: 'Texts (3.328.0; collected item F-NAMESLASHAREA, decided 2026-12-14; S790): where a name comes from – "… by Dask / UK, Tyldesley, Greater Manchester." – stays left out (no relationship of the release), with "＋ As the area of Dask" at its line: the town (the part that is neither a country nor a region – "Tyldesley" –, else the region) is the area of "Create artist" for that entry (MusicBrainz\'s form searches it; the dialog says so); taken: "✓ area of Dask: Tyldesley". Only for an entry not in MusicBrainz. Until 3.327.0 only left out. Off: as until 3.327.0' },
+    { id: 'S925', where: 'TEXT.parse (writerPubsOf, writerPubsAdd), groupCompanies, addCompanyEntry (pubOfNames), ppsWriters, ppsSync', note: 'Publishers (3.329.0; collected item F-WRITERPUB, decided 2026-12-14; S014, S142, S045, S161, T045): a writer\'s bracket with a rights society in a line of writers – "All compositions by Daniel Carter, Sabir Mateen (Ribas, BMI), William Parker (Centering Music BMI) and Lou Grassi (Elgee, BMI)", "(Lee Songs-ASCAP)", "(Lee Songs / ASCAP)", "Musik: Jan Berg (Berg Verlag, GEMA)" – names his own publisher: publishing on every work the writer has a credit on, following his writing credits at every change (as S142 for a personal publisher of MusicBrainz – here the source says it, before the publisher is linked too); the society is the release\'s (S045), once; "(PRS, MCPS)" both societies. What of such a bracket is not read ("administered by …") is among the lines left out with its reason – until 3.328.0 the publisher went without a word. A bracket without a society stays as it was. Off: as until 3.328.0' },
+    { id: 'S926', where: 'DISCOGS.labelInfo (profile), dgLabelPageFor, dgLabelFetch, dgProfileHtml, labelFoundedYear, startCompanyCreate, company-create, dg-profile-open', note: 'Labels (3.329.0; decided 2026-12-14; S335): the Discogs page of a label MusicBrainz does not have (it was asked) – its profile folded at its entry ("Discogs profile"), read when it is opened ("Discogs profile · founded 1999"); the year it names the label was founded ("founded in 1999", "established 2003", "gegründet 1999", "fundada en 1999", "fondé en 1999", "opgericht in 1999" …) the begin of "Create label" – the page read first, the dialog says so. Read once per entry and only when wanted, not in the background (it would take Discogs\'s turn from the requests of the import or of a click). Off: as until 3.328.0' },
+    { id: 'S927', where: 'keydown (LEVEL_COPY_ACTS), levelCopyHint', note: 'Entries (3.329.0; decided 2026-12-14; S619): Ctrl/⌘ + Enter (or Space) on a level does what Ctrl/⌘ + click does – a copy of the row on that level, the row stays (in the full row, the compact line, at an event and in the menus of the levels); the tooltip of a level names both. Off: the keyboard as until 3.328.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -7628,7 +7641,7 @@
     { id: 'S164', where: 'TEXT.parse (readLine0), loadSeries, seriesLinked', note: 'Texts (3.101.0; collected item Z-CIMP): "Spirit Room Series Vol.247", "Series: X No. 12" – the release part of that series with its number; MusicBrainz\'s series of that name suggested (no "Create series" – a series named in a text only), the row taken once one is chosen or its MBID given' },
     { id: 'S163', where: 'TEXT.parse (readLine0)', note: 'Texts (3.101.0; collected item Z-CIMP): "Cover art: The Weight by Kara D. Rusch" – the artist of the cover (artwork credited "cover art"), the title of the picture left out' },
     { id: 'S162', where: 'TEXT.parse (readLine0, ensembles), soloAskHtml, soloAnswer', note: 'Texts (3.101.0; collected item Z-CIMP): "track 2 DUO: K.Filiano (b) + N.Wooley (tpt)", TRIO, QUARTET … – only the people named play on those tracks: the lineup without tracks loses them for everyone else, a name in short is the person of the lineup it stands for, the instrument in brackets the one played there; "track 7 SOLO: X" is asked at the person – only this person on the track, the attribute "solo" there, or nothing' },
-    { id: 'S161', where: 'joinWriterLines, TEXT.parse (readLine0)', note: 'Texts (3.101.0; collected item Z-CIMP): the writers below a track title – "Ken Filiano (FlizmoMusic-BMI) / Nate Wooley (4WordSeaMusic-BMI)", broken over two lines too – each a writer of that track (as Z-TCP), the publisher in the bracket that track\'s, the society the release\'s (S160); the release\'s title above a list whose first track has that title is left out. 3.107.0 (Z-CIMP2, listLine): a cover\'s list as read – the length after a title, "9.... Title", a society misread ("-BM!)", "-BMI}"); a title with its writers below is their block whatever is above it; a numbered title of the release alone is left out as a title; a writer with the publisher in a bracket is never a publisher' },
+    { id: 'S161', where: 'joinWriterLines, TEXT.parse (readLine0)', note: 'Texts (3.101.0; collected item Z-CIMP): the writers below a track title – "Ken Filiano (FlizmoMusic-BMI) / Nate Wooley (4WordSeaMusic-BMI)", broken over two lines too – each a writer of that track (as Z-TCP), the publisher in the bracket that track\'s, the society the release\'s (S160); the release\'s title above a list whose first track has that title is left out. 3.107.0 (Z-CIMP2, listLine): a cover\'s list as read – the length after a title, "9.... Title", a society misread ("-BM!)", "-BMI}"); a title with its writers below is their block whatever is above it; a numbered title of the release alone is left out as a title; a writer with the publisher in a bracket is never a publisher. Since 3.329.0 in a line of writers too, the publisher following the writer\'s credits (S925)' },
     { id: 'S160', where: 'addCompanyEntry', note: 'Rights societies (3.101.0; collected item Z-RSOC; off by default, a quick switch): "Take rights societies" – BMI, GEMA … of the source (Discogs, texts, notes) as label–release "rights society"; off: their entry on Skip, with a note' },
     { id: 'S159', where: 'artlEvidence, artlApply, artlToLabel, artlToArtist, artlNoteHtml', note: 'Entries (3.100.0; collected item Z-ARTL): a name credited only for the artwork of the release (art direction, artwork, design, graphic design, illustration, photography) that is beyond doubt a label – the label whose Bandcamp page the album is on, a label of the release in MusicBrainz, a label or company Discogs lists for the release – becomes that label: its rows the label–release relationships of the same name, linked at once to MusicBrainz\'s label when it is known; "As an artist instead" takes it back (and again "As the label") (3.134.0, Z-DGEXCL: for a text also a label or company it names – ℗ / ©, catalogue lines – when MusicBrainz has a label of that name)' },
     { id: 'S158', where: 'arrComProposals, renderArrComments, arrComFor (pendingWorkEntity), arrNotice', note: 'Arrangement works (3.98.0; collected item Z-ARRDIS): the new works of tracks whose writer is [traditional] and that have arrangers get the disambiguation "<arrangers> arrangement" ("The Bothy Band arrangement", "A & B arrangement") – offered in the footer left of the live comments (✓ takes it, its text can be changed), set when the new works are staged; afterwards a small box on the page names the works. Only new works; other arrangements (classical music …) not yet' },
@@ -12741,7 +12754,9 @@
       async labelInfo(id) {
         // [Z-DGAUTH] (3.264.0, S695) as the other requests: with the access, else the page when allowed – at their pace ((until 3.263.0 without it)
         const data = await getJson(`labels/${id}`, { as: 'discogsLabel' }).catch(() => null);
-        return data ? { urls: (data.urls || []).map((u) => String(u || '').trim()).filter((u) => /^https?:\/\//i.test(u)), contact: String(data.contact_info || '') } : null;
+        // ([F-LABELPAGE] 3.329.0, S926) its profile too
+        return data ? { urls: (data.urls || []).map((u) => String(u || '').trim()).filter((u) => /^https?:\/\//i.test(u)), contact: String(data.contact_info || ''),
+          profile: String(data.profile || '') } : null;
       },
       /** The label a series belongs to ("Parent Label"), as "who"; null if none. */
       async seriesParent(id) {
@@ -20287,8 +20302,73 @@
       return true;
     };
 
+    /**
+     * [F-WRITERPUB] (3.329.0, S925) A writer's bracket with a rights society in a line of writers – "Sabir Mateen (Ribas, BMI)", "William Parker
+     * (Centering Music BMI)", "Ann Lee (Lee Songs-ASCAP)", "Barry Guy (PRS, MCPS)": its publisher (the writer's own) and its societies. The text
+     * without the brackets read, and the brackets kept with where they stood ({ text, items: [{ at, pubs, socs, rest }] }); a bracket without a
+     * society stays as it is.
+     */
+    const writerPubsOf = (P, t) => {
+      // (a line of a publisher itself – "Published by Z Songs (ASCAP)" – is S043's)
+      if (!ruleOn('S925') || !(WRITER_WORDS_IN.test(t) || WRITER_WORDS_ALL.test(t)) || /^\s*(?:published|publishing|publisher|verlegt|verlag|editad[oa]|[ée]dit[ée]e?|edizioni|uitgegeven)\b/i.test(t)) return null;
+      const items = [];
+      let out = '';
+      let last = 0;
+      for (const m of String(t).matchAll(/\s*\(([^()]{2,90})\)/gu)) {
+        const inner = clean(m[1]);
+        const parts = inner.split(/\s*[,;/&]\s*/).map(clean).filter(Boolean);
+        const soc = (x) => new RegExp(`^(?:${SOCIETY_ALT})$`, 'u').test(x);
+        const pubs = [];
+        const socs = [];
+        const rest = [];
+        for (const x of parts) {
+          if (soc(x)) {
+            socs.push(x);
+            continue;
+          }
+          const sm = x.match(new RegExp(`^(.*?\\p{L}[\\p{L}\\p{N}.'’)]*)\\s*[-–—]?\\s*(${SOCIETY_ALT})$`, 'u'));
+          const name = sm ? clean(sm[1]) : x;
+          if (sm) socs.push(sm[2]);
+          if (/^[\p{Lu}\p{N}]/u.test(name) && looksLikeName(name) && !/\b(?:by|admin(?:istered)?|c\/o|for|tracks?)\b/i.test(name)) pubs.push(name);
+          else rest.push(x);
+        }
+        if (!socs.length) continue;
+        out += t.slice(last, m.index);
+        items.push({ at: out.length, pubs, socs, rest, text: m[0].trim() });
+        last = m.index + m[0].length;
+      }
+      if (!items.length) return null;
+      return { text: out + t.slice(last), items };
+    };
+    /** (S925) The writer of each bracket – the credit of this sentence whose name stands right before it: the publisher his, on his tracks. */
+    const writerPubsAdd = (P, wp, c0) => {
+      const cs = P.credits.slice(c0);
+      for (const it of wp.items) {
+        let best = null;
+        for (const c of cs) {
+          const n = c.who && c.who.name;
+          const at = n ? wp.text.lastIndexOf(n, it.at) : -1;
+          if (at >= 0 && at + n.length <= it.at + 1 && (!best || at > best.at)) best = { c, at };
+        }
+        it.socs.forEach((x) => addSociety(P, societyName(x)));
+        if (best && isCompanyRole(P, 'Published By')) {
+          it.pubs.forEach((n) => {
+            if (!P.companies.some((x) => x.pubOf === best.c.who.name && norm(x.who.name) === norm(n))) {
+              P.companies.push({ who: who(P, n), role: 'Published By', catno: '', tracks: best.c.tracks || null, ...at(P), pubOf: best.c.who.name });
+            }
+          });
+        }
+        // what of the bracket is not read: among the lines left out (until 3.328.0 it went without a word)
+        const lost = [...it.rest, ...(best ? [] : it.pubs)];
+        if (lost.length) P.ignored.push({ text: it.text, why: 'writerBracket', parts: lost.join(', ') });
+      }
+    };
+
+    /** (S925) The words of writers in every language of the word lists, in the plural too ("All compositions by", "Música:", "Musik:", "Paroles :"). */
+    const WRITER_WORDS_ALL = new RegExp(`(?<![\\p{L}])(?:compos(?:ed|ers?|itions?)|written|(?:song)?writers?|music|lyrics?|lyricists?|words|arrang(?:ed|ers?|ements?)|librett(?:o|i|ists?)|translat(?:ed|ors?|ions?)|songs|musik|komponiert|komponist(?:in|en)?|kompositionen?|texte?|m[úu]sica|letras?|compuest[oa]s?|composici(?:[óo]n|ones)|compositor(?:es|a)?|musique|paroles|compos[ée]e?s?|compositeurs?|musica|testi|testo|composizion[ei]|compost[oaie]|compositori|muziek|tekst(?:en)?|gecomponeerd|musik|texter|kompositioner|muzyka|s[łl]owa|kompozycje)(?![\\p{L}])`, 'iu');
+
     const stripWriterSocieties = (P, t) => {
-      if (!ruleOn('S045') || !WRITER_WORDS_IN.test(t)) return t;
+      if (!ruleOn('S045') || !(WRITER_WORDS_IN.test(t) || (ruleOn('S925') && WRITER_WORDS_ALL.test(t)))) return t;
       return t.replace(P.SOC_AFTER, (all, w, a, b2, c) => {
         addSociety(P, societyName(a || b2 || c));
         return w;
@@ -21716,7 +21796,9 @@
         }
         const c0 = P.credits.length;
         const k0 = P.companies.length;
-        const r = readUnit(P, stripWriterSocieties(P, web.text), scope, pi);
+        const wp = writerPubsOf(P, web.text); // [F-WRITERPUB] (3.329.0, S925)
+        const r = readUnit(P, stripWriterSocieties(P, wp ? wp.text : web.text), scope, pi);
+        if (wp) writerPubsAdd(P, wp, c0);
         pi += r.parts;
         found += r.found;
         unknownParts.push(...r.unknown);
@@ -24767,7 +24849,7 @@
       // [3.21.3] a name without an id: the web profiles found next to it (T032)
       if (!who.id && (who.links || []).length) g.links = uniq([...g.links, ...who.links]);
       const same = g.roles.find((r) => norm(r.role) === norm(c.role));
-      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.personCo ? { personCo: c.personCo, ...(c.forCo ? { forCo: true } : {}) } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.placeVoice ? { placeVoice: c.placeVoice } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
+      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.personCo ? { personCo: c.personCo, ...(c.forCo ? { forCo: true } : {}) } : {}), ...(c.pubOf ? { pubOf: c.pubOf } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.placeVoice ? { placeVoice: c.placeVoice } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
         ...(c.pcGuess ? { pcGuess: c.pcGuess } : {}), // [F-CPAND] (3.294.0, S760) one of two holders of a line, not sure
         ...(c.yhAsk ? { yhAsk: c.yhAsk } : {}), // [F-YEARPUBSOC] (3.320.0, S885) ©, ℗ or the publisher – asked
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
@@ -40122,6 +40204,7 @@
       const alt = (d) => { if (d.who.name !== c.who.name && !(d.who.altNames || []).includes(c.who.name)) d.who.altNames = [...(d.who.altNames || []), c.who.name]; };
       if (sameRole) {
         placeCredit(sameRole);
+        if (ruleOn('S925') && c.pubOf && !sameRole.pubOf) sameRole.pubOf = c.pubOf; // ([F-WRITERPUB] 3.329.0) the writer's own publisher
         // ([Z-PUBYEAR] 3.212.0, S422) the year the notes give a publisher ("Published by X 2023"): the date of Discogs's entry of it
         if (ruleOn('S422') && c.date && !sameRole.date) sameRole.date = c.date;
         // [S043] Discogs names the publisher for the whole release ("Published By – Flizmo Music"): the tracks the notes give
@@ -40151,7 +40234,7 @@
       const anv = (byPlace || (same.length && spelt(same[0]))) && norm(c.who.name) !== norm(same[0].who.name) ? c.who.name : '';
       rel.companies.push({ who, role: c.role, catno: '', tracks: c.tracks || null, fromNotes: true, line: c.line, ...(anv ? { anv } : {}), ...(c.date ? { date: c.date } : {}), ...(c.partScope ? { partScope: c.partScope } : {}), ...((c.pubBlock || ruleOn('S053')) && someTracks(c.tracks) ? { notesLine: c.line } : {}),
         ...(c.medium ? { medium: c.medium } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.renamedOf ? { renamedOf: c.renamedOf } : {}),
-        ...(c.subjectOf ? { subjectOf: c.subjectOf } : {}) }); // ([F-RECHEADDATE] 3.317.0, S860) the place of a person's tracks // ([Z-DRAGONAUT] 3.215.0) the medium the text gives it (a pressing: vinyl); ([Z-OVERDUBAT] 3.216.0) its credit
+        ...(c.subjectOf ? { subjectOf: c.subjectOf } : {}), ...(c.pubOf && ruleOn('S925') ? { pubOf: c.pubOf } : {}) }); // ([F-RECHEADDATE] 3.317.0, S860) the place of a person's tracks // ([Z-DRAGONAUT] 3.215.0) the medium the text gives it (a pressing: vinyl); ([Z-OVERDUBAT] 3.216.0) its credit
       added.push(`${c.who.name} (${c.role})`);
     }
     if (added.length) log('info', 'notesCompanies', { n: added.length, list: added.join(', ') });
@@ -41754,6 +41837,8 @@
         }
         edHold(row, r.fromPkg);
       }
+      // [F-WRITERPUB] (3.329.0, S925) the writer whose publisher it is (his bracket): the publisher follows his writing credits (S142)
+      if (ruleOn('S925') && r.pubOf) company.pubOfNames = uniq([...(company.pubOfNames || []), r.pubOf]);
       // [Z-NAMEDASHCOMPANY] (3.283.0, S735) the company of a person ("… by Frank Jacobsen – SFJ Productions"), no studio by its name:
       // held on Skip with "Take anyway", its line among those left out with "＋ To the dashboard"
       if (ruleOn('S735') && r.personCo && row.level !== 'skip') {
@@ -46313,6 +46398,7 @@
       ? (personPublisher(a) ? `<button type="button"${miss} data-act="company-create" data-et="artist">${esc(tr('match.create'))}</button> ` : '')
         + (personPublisher(a) && a.personHit ? '' : companyTypes(a).filter((et) => et !== 'area').map((et) => `<button type="button"${miss} data-act="company-create" data-et="${et}">${esc(tr(et === 'place' ? 'match.createPlace' : 'match.createLabel'))}</button>`).join(' '))
         + (companyTypes(a).includes('area') ? `<span class="dci-sub">${esc(tr('match.areaNoCreate'))}</span>` : '')
+        + dgProfileHtml(a) // [F-LABELPAGE] (3.329.0, S926)
       : `<button type="button"${miss} data-act="artist-create">${esc(tr('match.create'))}</button>`;
     // ([Z-ENTRYHEADLOOK3] 3.297.0, S763) below the question "Which … is it?" the field alone: its reason is behind "Why?", "not assigned yet" not said twice
     const editor = (labelKey) => `
@@ -50123,8 +50209,10 @@
    * row of its own as a role added there (compared with MusicBrainz, its date, its tracks, staged with the others). A row the level has
    * already (the same person, type and instrument) is not copied; a level its type does not have is said.
    */
-  const levelCopyHint = () => (ruleOn('S619') ? ` · ${tr('level.copyHint')}` : '');
+  const levelCopyHint = () => (ruleOn('S619') ? ` · ${tr(ruleOn('S927') ? 'level.copyHintKey' : 'level.copyHint')}` : '');
   const levelCopyKey = (e) => ruleOn('S619') && !!e && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey;
+  /** [F-LEVELKEY] (3.329.0, S927) The buttons of a level that Ctrl/⌘ + click copies to (S619) – Ctrl/⌘ + Enter alike. */
+  const LEVEL_COPY_ACTS = ['level', 'level-next', 'em-evlevel-next', 'em-evlevel-pick', 'em-chiplevel'];
   /** [Z-LEVELCTRL] (S619) The level a copy of the row goes to: the next of its levels after its own (Skip left out). */
   function levelCopyAfter(row) {
     const list = (isPoemRow(row) ? POEM_LEVELS : rowLevels(row).levels).filter((l) => !workLevelOff(row, l));
@@ -50180,7 +50268,7 @@
   function levelCell(row) {
     const off = (level) => (workLevelOff(row, level) ? ` disabled title="${esc(tr('level.workSkipped'))}"` : '');
     // ([Z-LEVELCTRL] 3.245.0, S619) Ctrl/⌘ + click: a second row on that level – said in the tooltip
-    const copyT = (level) => (level !== 'skip' && level !== row.level && ruleOn('S619') && !workLevelOff(row, level) ? ` title="${esc(tr('level.copyTitle', { level: tr(`level.${level}`) }))}"` : '');
+    const copyT = (level) => (level !== 'skip' && level !== row.level && ruleOn('S619') && !workLevelOff(row, level) ? ` title="${esc(tr(ruleOn('S927') ? 'level.copyTitleKey' : 'level.copyTitle', { level: tr(`level.${level}`) }))}"` : '');
     const btn = (level) => `<button type="button" data-act="level" data-level="${level}" aria-pressed="${row.level === level}"${off(level) || copyT(level)}>${esc(tr(`level.${level}`))}</button>`;
     const { levels, names } = rowLevels(row);
     // [3.15.1] one level only (mastering: MusicBrainz has it on the release only) – the button says so on mouse-over
@@ -56676,8 +56764,62 @@
     });
   }
 
+  /**
+   * [F-LABELPAGE] (3.329.0, S926) The Discogs page of a label not in MusicBrainz: its profile (shown folded at the entry) and the year it was
+   * founded that the profile names ("founded in 1999", "established 2003", "gegründet 1999", "fundada en 1999", "fondé en 1999") – the begin of
+   * "Create label". Read once per entry, in the background.
+   */
+  const LABEL_FOUNDED = /\b(?:founded|established|formed|started|launched|created|set\s+up|gegr[üu]ndet|ins\s+leben\s+gerufen|fundad[ao]|creada?|fond[ée]e?|cr[ée]{2}e?|fondata|nata|opgericht|grundat|grundlagt|stiftet|za[łl]o[żz]on[aey])\s+(?:in\s+|im\s+(?:jahr(?:e)?\s+)?|en\s+(?:el\s+(?:año\s+)?)?|em\s+|nel\s+|in\s+het\s+jaar\s+|i\s+|w\s+(?:roku\s+)?|(?:back\s+)?in\s+)?(?:\p{L}+\s+)?((?:19|20)\d{2})\b/iu;
+  const labelFoundedYear = (text) => {
+    const m = String(text || '').match(LABEL_FOUNDED);
+    const y = m ? Number(m[1]) : 0;
+    return y >= 1880 && y <= new Date().getFullYear() ? y : 0;
+  };
+  /** [F-LABELPAGE] (S926) The profile as plain text: Discogs's markup ("[a=Name]", "[l=Name]", "[url=…]…[/url]") as its words. */
+  const dgProfileText = (t) => String(t || '').replace(/\[(?:a|l|m|r)=([^\]]+)\]/g, '$1').replace(/\[url=[^\]]*\]([^[]*)\[\/url\]/g, '$1')
+    .replace(/\[\/?[biu]\]/g, '').replace(/\[[almr]\d+\]/g, '').replace(/\r/g, '').trim();
+  /** [F-LABELPAGE] (S926) A label of Discogs that MusicBrainz does not have (it was asked): its page may be read. */
+  const dgLabelPageFor = (a) => ruleOn('S926') && !!a && !!a.company && !!a.dId && !a.mbid && ['missing', 'ambiguous'].includes(a.status)
+    && !!S.source && !!S.source.labelInfo && companyTypes(a).includes('label');
+  /**
+   * (S926) Its page read once, when it is wanted – its profile opened, "Create label" –, not in the background: it would take Discogs's turn
+   * from the requests of the import or of a click (Discogs answers at its pace). → a promise of { profile, founded }
+   */
+  function dgLabelFetch(a) {
+    if (a.dgPage && a.dgPage.wait) return a.dgPage.wait;
+    if (a.dgPage) return Promise.resolve(a.dgPage);
+    const seq = importSeq;
+    const wait = S.source.labelInfo(a.dId).then((info) => {
+      const profile = dgProfileText(info && info.profile);
+      a.dgPage = { profile, founded: labelFoundedYear(profile) };
+      if (seq !== importSeq) return a.dgPage;
+      if (a.dgPage.founded) log('info', 'labelFounded', { name: a.name, year: a.dgPage.founded });
+      // (into its place at the entry, open – the entry is not drawn anew)
+      const box = S.overlay && S.overlay.querySelector(`[data-el="dg-profile"][data-key="${window.CSS && CSS.escape ? CSS.escape(a.key) : a.key}"]`);
+      if (box) box.outerHTML = dgProfileHtml(a, true);
+      return a.dgPage;
+    }, () => {
+      a.dgPage = { profile: '', founded: 0 };
+      return a.dgPage;
+    });
+    a.dgPage = { loading: true, wait };
+    return wait;
+  }
+  /** (S926) The profile of the label's Discogs page, folded at its entry – read when it is opened. */
+  function dgProfileHtml(a, open = false) {
+    if (!dgLabelPageFor(a)) return '';
+    const pg = a.dgPage;
+    const body = !pg || pg.loading ? esc(tr('dgProfile.loading')) : pg.profile ? esc(pg.profile.length > 1200 ? `${pg.profile.slice(0, 1200)}…` : pg.profile).replace(/\n/g, '<br>')
+      : esc(tr('dgProfile.none'));
+    return `<details class="dci-dgprofile" data-el="dg-profile" data-key="${esc(a.key)}"${open ? ' open' : ''}><summary class="dci-textbtn" data-act="dg-profile-open" data-key="${esc(a.key)}">${esc(tr('dgProfile.title'))}${pg && pg.founded ? ` · ${esc(tr('dgProfile.founded', { year: pg.founded }))}` : ''}</summary>
+      <p class="dci-sub">${body}</p></details>`;
+  }
+
   function startCompanyCreate(company, entityType) {
     const params = [[`edit-${entityType}.name`, company.name]];
+    // [F-LABELPAGE] (3.329.0, S926) the year Discogs's profile says the label was founded: its begin
+    const founded = ruleOn('S926') && entityType === 'label' && company.dgPage && company.dgPage.founded;
+    if (founded) params.push([`edit-${entityType}.period.begin_date.year`, String(founded)]);
     // [S048] (3.31.5) a person as publisher: the artist form, without the source's page of a label
     const person = entityType === 'artist';
     if (srcUrlOf(company) && !person) {
@@ -56690,8 +56832,9 @@
     const companyNote = formEditNote(createNoteSources(company), prefilledBy(true));
     if (companyNote) params.push([`edit-${entityType}.edit_note`, companyNote]);
     // [3.21.3] without a link of the source (a text): the name and the web links found next to it
-    const what = srcUrlOf(company) && !person ? tr('companyDlg.prefilled')
+    const what0 = srcUrlOf(company) && !person ? tr('companyDlg.prefilled')
       : tr('artistDlg.prefilled', { list: [tr('part.name'), ...(web.length ? [tr('part.webUrls', { n: web.length })] : [])].join(', ') });
+    const what = founded ? `${what0} ${tr('companyDlg.founded', { year: founded })}` : what0;
     const info = `<p>${esc(what)}</p><p>${esc(tr(person ? 'artistDlg.check' : entityType === 'place' ? 'companyDlg.checkPlace' : 'companyDlg.checkLabel'))}</p>`;
     log('info', 'companyForm', { name: company.name, type: tr(`entity.${entityType}`) });
     openCreateDialog({
@@ -62610,6 +62753,7 @@
       if (m.work && r.excluded && r.excluded.has(`${m.i}|${m.work.gid}`)) continue;
       const a = S.artists.get(r.artistKey);
       if (a && a.mbid) ids.add(a.mbid);
+      if (a) ids.add(`key:${a.key}`); // ([F-WRITERPUB] 3.329.0, S925) the writer's entry, for a publisher a source names his
     }
     const rels = !m.work ? [] : !m.work.planned ? m.work.rels || [] : m.work.origin === 'search' ? foundRelsOf(m.work.gid) : [];
     rels.filter((x) => WRITER_TYPES.includes(norm(x.type || ''))).forEach((x) => ids.add(x.mbid));
@@ -62628,19 +62772,26 @@
   }
   function ppsSync() {
     if (!ruleOn('S142') || !ruleOn('S014') || !S.rows.length || !S.pubRels || !S.mbTracks) return [];
+    const ownLabelPub = ruleOn('S425');
     const changed = [];
     let mrows = null;
     const writers = new Map();
     for (const pc of matrixColumns()) {
-      if (pc.mbOnly || !pc.mbid || pc.entityType !== 'label' || !isPublisherCol(pc)) continue;
-      if (!S.pubRels.has(pc.mbid)) {
+      // [F-WRITERPUB] (3.329.0, S925) a publisher the source names a writer's ("Sabir Mateen (Ribas, BMI)"): his, whatever MusicBrainz says – also
+      // before it is linked
+      const own = ruleOn('S925') && pc.artist && (pc.artist.pubOfNames || []).length
+        ? [...S.artists.values()].filter((x) => !x.company && pc.artist.pubOfNames.some((n) => [x.name, x.rawName, x.mbName].some((y) => y && nameKey(y) === nameKey(n))))
+          .map((x) => ({ mbid: `key:${x.key}`, name: x.mbName || x.name, begin: '', end: '' })) : [];
+      if (pc.mbOnly || (!pc.mbid && !own.length) || pc.entityType !== 'label' || !isPublisherCol(pc)) continue;
+      if (pc.mbid && !S.pubRels.has(pc.mbid) && !own.length) {
         ppsLoadRels(pc.mbid);
         continue;
       }
-      const rels = S.pubRels.get(pc.mbid).filter(periodFits);
+      const rels = [...own, ...(pc.mbid && S.pubRels.has(pc.mbid) ? S.pubRels.get(pc.mbid).filter(periodFits) : [])];
       if (!rels.length) continue;
       const rows = defaultRowsOf(pc).filter(isPublishingRow);
-      if (!rows.length || pc.rows.some((r) => isPublishingRow(r) && (r.notesTracks || r.dAllTracks === false))) continue;
+      // ((S925) a writer's own publisher named with his tracks follows him all the same)
+      if (!rows.length || (!own.length && pc.rows.some((r) => isPublishingRow(r) && (r.notesTracks || r.dAllTracks === false)))) continue;
       mrows = mrows || matrixRows();
       const keep = rows[0];
       const before = keep.ppsOn instanceof Set ? keep.ppsOn : null;
@@ -62649,7 +62800,7 @@
       let did = false;
       const ev = pc.artist && pc.artist.pubEvidence && pc.artist.pubEvidence.evidence;
       // ([Z-PUBLABEL] 3.212.0, S425) a label of the release: its new works stay ticked without a personal publisher
-      const labelPub = ruleOn('S425') && (S.releaseLabels || []).includes(pc.mbid);
+      const labelPub = ownLabelPub && !!pc.mbid && (S.releaseLabels || []).includes(pc.mbid);
       for (const m of mrows) {
         const k = ppsKey(m, mrows);
         const st = cellState(pc, m);
@@ -73314,8 +73465,18 @@
       }
 
       case 'company-create':
-        if (artist) startCompanyCreate(artist, btn.dataset.et);
+        // ([F-LABELPAGE] 3.329.0, S926) a label of Discogs not in MusicBrainz: its page read first (the year it was founded)
+        if (artist && btn.dataset.et === 'label' && dgLabelPageFor(artist) && !(artist.dgPage && !artist.dgPage.loading)) {
+          const who = artist;
+          dgLabelFetch(who).then(() => startCompanyCreate(who, 'label'));
+        } else if (artist) startCompanyCreate(artist, btn.dataset.et);
         break;
+      // [F-LABELPAGE] (3.329.0, S926) the Discogs profile of a label opened: its page read (the box opens as always)
+      case 'dg-profile-open': {
+        const a = S.artists.get(btn.dataset.key);
+        if (a && dgLabelPageFor(a) && !a.dgPage) dgLabelFetch(a);
+        break;
+      }
       // Date fields of a row
       case 'date-open':
         row.dateOpen = true;
@@ -82550,6 +82711,15 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
   // [146] (3.36.0) what is remembered for the release is stored when the page goes
   window.addEventListener('pagehide', () => saveRememberNow());
   document.addEventListener('keydown', (e) => {
+    // [F-LEVELKEY] (3.329.0, S927) Ctrl/⌘ + Enter (or Space) on a level – as Ctrl/⌘ + click (S619): a copy of the row on that level
+    if (ruleOn('S927') && ruleOn('S619') && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'Enter' || e.key === ' ')) {
+      const b = e.target && e.target.closest && e.target.closest('button[data-act]');
+      if (b && S.overlay && S.overlay.contains(b) && LEVEL_COPY_ACTS.includes(b.dataset.act) && !b.disabled) {
+        e.preventDefault();
+        b.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: e.ctrlKey, metaKey: e.metaKey }));
+        return;
+      }
+    }
     // Alt+Shift+D (Option+Shift+D on a Mac) shows the dashboard or sends it to the background.
     // Ctrl+D is not used: browsers bookmark the page with it.
     if (e.altKey && e.shiftKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyD') {

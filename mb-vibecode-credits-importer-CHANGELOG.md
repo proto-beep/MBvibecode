@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-15 | 3.328.0 | – |
+| 2026-12-15 | 3.328.0 – 3.329.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -193,6 +193,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-15
+
+### Import 3.329.0
+
+Publishers and labels – after "Keeping It In Context" (Daniel Carter, Sabir Mateen, William Parker, Lou Grassi) and the decisions of 2026-12-14.
+
+- **The publisher in a writer's bracket** (F-WRITERPUB; S925, S142, S045, S161): "Sabir Mateen (Ribas, BMI)", "William Parker (Centering Music BMI)", "(Lee Songs-ASCAP)", "Musik: Jan Berg (Berg Verlag, GEMA)" – the writer's own publisher: publishing on every work he has a credit on, following his writing credits (as S142 for MusicBrainz's personal publishers); the society the release's; "(PRS, MCPS)" both societies; in every language of the word lists and the plural ("All compositions by"). What of such a bracket is not read is among the lines left out (until 3.328.0 it went without a word).
+- **The Discogs page of a label not in MusicBrainz** (S926): its profile folded at the entry ("Discogs profile"), read when it is opened ("Discogs profile · founded 1999") or when "Create label" is clicked – never in the background, so it takes no turn from the other Discogs requests; the year it was founded the begin of "Create label".
+- **Ctrl/⌘ + Enter on a level** (S927, S619): as Ctrl/⌘ + click – a copy of the row on that level; the tooltip names both.
+- Tests: `writerbracket3329` (t_text_lists, Node), `writerpub3329` (t_works_matrix), `labelpage3329` (t_notes_companies), `levelkey3329` (t_ui_head) – each fails on 3.328.0.
 
 ### Import 3.328.0
 

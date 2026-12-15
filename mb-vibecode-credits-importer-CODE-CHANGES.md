@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.329.0 · 2026-12-15
+
+- S925: `writerPubsOf`, `writerPubsAdd`, `WRITER_WORDS_ALL` (TEXT.parse), `stripWriterSocieties`; `groupCompanies`, `addNotesCompanies` and `addCompanyEntry` (`pubOf`, `pubOfNames`); `ppsWriters` (the writer's entry), `ppsSync` (the source's own publisher).
+- S926: `DISCOGS.labelInfo` (`profile`), `dgLabelPageFor`, `dgLabelFetch` (on demand: `dg-profile-open`, `company-create`; one request per label and import), `dgProfileHtml`, `labelFoundedYear`, `dgProfileText`; `startCompanyCreate` (`edit-label.period.begin_date.year`); timing field `discogsLabel`.
+- S927: `keydown` (`LEVEL_COPY_ACTS`), `levelCopyHint`, the title of a level (`level.copyTitleKey`).
+- Register: S925 – S927; the notes of S045, S142, S161, S619. Texts of S925 – S927.
+- Tests `writerbracket3329` (t_text_lists), `writerpub3329` (t_works_matrix), `labelpage3329` (t_notes_companies), `levelkey3329` (t_ui_head).
+
 ## Import 3.328.0 · 2026-12-15
 
 - D055: `DATE_MATCHERS` (`M_NC`, `MONTH_LIST`, `monthTokens`).
