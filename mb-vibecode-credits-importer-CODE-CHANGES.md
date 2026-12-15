@@ -22,6 +22,12 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.334.0 · 2026-12-15
+
+- S936: `WIKIPEDIA.personnelOf`, `readArticle` (`personnel`), `release` (the longest section, an article without an infobox, its links, `wikiProse`); `WIKI_INFOBOX.personnel` (mapping file); `sourceContext` (`settings.wikiProse`); `WIKI_PROSE_KEY` (`dci-wiki-prose`, in `SETTINGS_KEYS`), ⚙ Settings → Sources (`wiki-prose`), `loadSupplement` (`log.wikiProse`).
+- Register: S936; the note of T068. Texts of S936.
+- Test `wikiprose3334` (t_sources).
+
 ## Import 3.333.0 · 2026-12-15
 
 - S935: `linkOnlyPlan` (`roles`, `more` by `suppRowWords` / `suppWordKey`), `linkOnlyHtml` (`shortLine`, `shortBody`, `diffOf`; `link-sure`, `link-unsure`, `link-rest`, `link-diff`), the action `link-compare` (`compareSupplement`, the row of the name in view).

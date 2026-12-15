@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-15 | 3.328.0 – 3.333.0 | – |
+| 2026-12-15 | 3.328.0 – 3.334.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -193,6 +193,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-15
+
+### Import 3.334.0
+
+Wikipedia's "Personnel" (F-WIKIPROSE) – the decisions of 2026-12-14.
+
+- **The section of the players beside the infobox** (S936; T068): "Personnel", "Besetzung", "Musiciens", "Personal", "Músicos", "Formazione", "Bezetting", "Medverkande", "Skład", "パーソネル" … (`WIKI_INFOBOX.personnel` of the mapping file; also a heading that begins or ends with one of them – "Credits and personnel") read as a pasted text; a heading inside it a line "Production:"; up to the next heading of its level. Of several languages the longest section; an article without an infobox read for it too; its links found by their Wikidata items. The log says which section was read.
+- **A setting of its own** – ⚙ Settings → Sources → Wikipedia: "Wikipedia: also read the section “Personnel”" (on at first), apart from "Wikipedia in the background"; switched off, the infobox only.
+- Tests: `wikiprose3334` (t_sources) – fails on 3.333.0.
 
 ### Import 3.333.0
 
