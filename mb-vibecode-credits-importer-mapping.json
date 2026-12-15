@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.334.0",
+  "version": "3.335.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343","S779","S780","S826","S830","S869"]},
   "CHECKBOX_DETAILS": [
@@ -1309,6 +1309,9 @@
   "TEXT_PC_SIGNS": {"$re":"^(©\\s*©|(?:℗|Ⓟ|\\(p\\)|p)\\s*(?:\\+|&|\\/|,|and|und|et|y)?\\s*(?:©|\\(c\\))|(?:©|\\(c\\))\\s*(?:\\+|&|\\/|,|and|und|et|y)?\\s*(?:℗|Ⓟ|\\(p\\))|℗|Ⓟ|\\(p\\)|©|\\(c\\))\\s*(?:(?:19|20)\\d{2}(?:\\s*[-–/,&]\\s*(?:19|20)?\\d{2,4})*\\s*)?(.+)$","$flags":"i"},
   "TEXT_PC_STRIP": {"$re":"\\s+[·|•]\\s+.*$|\\s+[–—]\\s+[A-Z]{2,}[\\s-]?\\d+.*$|\\s+(?:AAD|ADD|DDD|DAD)\\b|[,.]?\\s*(?:[Aa]ll\\s+[Rr]ights\\s+[Rr]eserved|ALL\\s+RIGHTS\\s+RESERVED).*$|[,\\s]+(?:19|20)\\d{2}(?:\\s*[-–/&,]\\s*(?:19|20)?\\d{2,4})*\\s*\\.?$","$flags":"g"},
   "COMPANY_FORM": {"$re":"[\\s,]+(?:oyj?|ab|asa?|a\\/s|aps|ltd\\.?|limited|gmbh|kg|ohg|ag|inc\\.?|incorporated|llc|l\\.l\\.c\\.|corp\\.?|corporation|co\\.?|plc|pty\\.?|s\\.?a\\.?|s\\.?l\\.?|s\\.?r\\.?l\\.?|b\\.?v\\.?|n\\.?v\\.?|sas|sarl|e\\.\\s?k\\.?|s\\.?p\\.?a\\.?|k\\.?k\\.?|sp\\.?\\s?z\\s?o\\.?\\s?o\\.?)$","$flags":"i"},
+  "PUBLISHER_NAME_WORDS": [
+    ["publisher","music@en; musik@de,sv,no,da; musique@fr; música@es,pt; musica@it; muziek@nl; muzyka@pl; publishing@en; publishers@en; publications@en; publication@en; songs@en; tunes@en; edition@en,de; editions@en; verlag@de; musikverlag@de; éditions@fr; éditions musicales@fr; ediciones@es; ediciones musicales@es; editorial@es; edizioni@it; edizioni musicali@it; editora@pt; edições@pt; edições musicais@pt; uitgeverij@nl; muziekuitgeverij@nl; förlag@sv; musikförlag@sv; forlag@no,da; musikforlag@no,da; wydawnictwo@pl; wydawnictwo muzyczne@pl"]
+  ],
   "RIGHTS_SOCIETIES": [
     ["BMI","Broadcast Music, Inc. – USA"],
     ["ASCAP","American Society of Composers, Authors and Publishers – USA"],

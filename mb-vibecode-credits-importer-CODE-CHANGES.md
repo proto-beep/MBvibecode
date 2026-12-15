@@ -22,6 +22,17 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.335.0 · 2026-12-15
+
+- S937: `writerPubsLink` (in `loadRelease` before `computePublisherEvidence`), `writerPubRels` (`S.writerPubRels`; also `pubSuggest` of `computePublisherEvidence`), `pubCore`, `PUB_NAME_RE` (`PUBLISHER_NAME_WORDS` of the mapping file), `viaWriterPubOf` (`matchHtmlInner`, `statLinkOf`), `suggestByName` (`pubC`: similar), `startCompanyCreate` (`LABEL_TYPE_PUBLISHER`, `edit-label.type_id`, `edit-label.comment`).
+- F-PUBHANDRESET (S142): `computePublisherEvidence` drops `ppsOn` where it resets a publisher's tracks; `ppsHandClean` after `finishRemember`; `pubTouched` set by `track`, `tracks-all`, `tracks-medium`, `tracks-none`, `tracks-invert` of a publishing row.
+- S938: `instsAutoFits`, `instsAutoPut`, `instsAutoTake`, `instsAutoAgain`, `instsQuiet` (`instsToTrack`, `instsToRelease` without their log line), `rememberedSnap`, `instsEarly` (after `rememberFresh`), `instsEarlyUndo` / `instsEarlyRedo` (around `applyTrackArtistTracks` after the lookups), `instsAutoRefresh` (`applySupplement`); the block of S339 in `loadRelease` uses `instsAutoFits` / `instsAutoPut`.
+- S939: `FOREIGN_AMBIG`, `langAskFor` (`addCreditRows`, `suppRow`), `langAskList`; `abbrAsk.langs` in `abbrAskText`, `abbrAskHtml`, the issue `issue.langAsk`.
+- S940: `BONUS_PICK_KEY` (`dci-bonus-pick:<MBID>`, in `REL_PREFIXES`), read in `loadRelease`, written by `supp-bonus-pick`; `supp-bonus-change`; `suppBonusTitles` (`sp.bonus.picked`); forgotten in the "Delete stored import" and `freshForget`.
+- Milestone 3.333.0 (`MILESTONES`, `ms.3.333.0`).
+- Register: S937 – S940; the notes of S142, S925, S339, S931, T034, T044. Texts of S937 – S940.
+- Harness: `PHRASE_IN_NAME`. Tests `writerpub3335`, `instsearly3335`, `nlwords3335` (t_sources_bandcamp), `bonuskeep3335` (t_twosources).
+
 ## Import 3.334.0 · 2026-12-15
 
 - S936: `WIKIPEDIA.personnelOf`, `readArticle` (`personnel`), `release` (the longest section, an article without an infobox, its links, `wikiProse`); `WIKI_INFOBOX.personnel` (mapping file); `sourceContext` (`settings.wikiProse`); `WIKI_PROSE_KEY` (`dci-wiki-prose`, in `SETTINGS_KEYS`), ⚙ Settings → Sources (`wiki-prose`), `loadSupplement` (`log.wikiProse`).

@@ -3348,11 +3348,11 @@ def case_insts3103():
             H.wait_for(pg3, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
             H.wait_still(pg3, "document.body.innerHTML", 10, 300)
             g1, g2 = pg3.evaluate(ENT, 'Jane Roe'), pg3.evaluate(ENT, 'Sax Two')
-            glog = [x[9:] for x in pg3.locator('#dci-log li').all_inner_texts() if 'by themselves' in x]
+            glog = [x[9:] for x in pg3.locator('#dci-log li').all_inner_texts() if 'by themselves' in x]  # ((3.335.0, S938) as soon as the source was read)
             quick = pg3.evaluate("!!document.querySelector('[data-rule-on=\"S339\"], [data-quick=\"S339\"], [data-rule=\"S339\"]')")
             print('G)', g1 and [g1['sugg'], g1['seg'], len([r for r in g1['rows'] if r[1] == 'release'])], g2 and [g2['sugg'], g2['seg']], glog, quick)
             results.append(bool(g1) and not g1['sugg'] and g1['seg'] == ['release'] and len([r for r in g1['rows'] if r[1] == 'release']) == 5
-                           and bool(g2) and g2['seg'] == ['release'] and glog == ['Instruments on the release level + instrument family on the tracks by themselves: 2 entries (quick switch “Instruments → release level”)'] and not errs3)
+                           and bool(g2) and g2['seg'] == ['release'] and glog == ['Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: 2 entries (quick switch “Instruments → release level”, S938)'] and not errs3)
             b.close()
     finally:
         H.discogs_release = orig
