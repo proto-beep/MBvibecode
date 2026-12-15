@@ -4399,4 +4399,75 @@ def case_artlines3326():
     return all(results)
 
 
+def node3327(cases, off=()):
+    """The cases through the text adapter in Node, with these rules switched off."""
+    node = NODE.replace("global.localStorage = { getItem: () => null,", "global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null),", 1)
+    out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(cases)],
+                         capture_output=True, text=True, env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+    if out.returncode:
+        print(out.stderr[-1500:])
+        return None
+    return json.loads(out.stdout)
+
+
+def case_thanksintro3327():
+    """Credits Importer 3.327.0 (collected item F-THANKSINTRO; rule S919; T030) – in Node, reading the text: a sentence that thanks the names below it,
+    with a colon at its end.
+    A) "For their patience and good company we want to thank:" and the line of names below it – both left out as thanks, up to the empty line (until 3.326.0
+       both not recognized); the line after the empty line is read ("Mixed by Sam Pike").
+    B) In the languages of the word lists: "Wir danken:", "Queremos agradecer a:", "Nous tenons à remercier :", "Vorremmo ringraziare:", "Vi vill tacka:",
+       "Dziękujemy:", "Wij willen graag bedanken:" – each with its names left out as thanks.
+    C) Neighbours as before: "Thanks:" and "Special thanks to:" with names below – the names not left out as thanks (they may be the players).
+    D) S919 off: as until 3.326.0."""
+    intro = 'For their patience and good company we want to thank:\nAnn Lee, Bo Ek, and the whole studio crew; our families.\n\nMixed by Sam Pike'
+    langs = ['Wir danken:\nAnn Lee und Bo Ek', 'Queremos agradecer a:\nAnn Lee y Bo Ek', 'Nous tenons à remercier :\nAnn Lee et Bo Ek',
+             'Vorremmo ringraziare:\nAnn Lee e Bo Ek', 'Vi vill tacka:\nAnn Lee och Bo Ek', 'Dziękujemy:\nAnn Lee i Bo Ek', 'Wij willen graag bedanken:\nAnn Lee en Bo Ek']
+    nb = ['Thanks:\nAnn Lee\nBo Ek', 'Special thanks to:\nAnn Lee, Bo Ek']
+    cases = [{'text': t} for t in [intro, *langs, *nb]]
+    on, off = node3327(cases), node3327(cases[:1], off=['S919'])
+    results = []
+    if not on or not off:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for c, r in zip(cases, on):
+        print('  ', c['text'].replace('\n', ' / '), '→', r['credits'], r['unrecognized'], r['ignored'])
+    thanks = lambda r: [t for w, t in r['ignored'] if w == 'thanks']  # noqa: E731
+    results.append(thanks(on[0]) == intro.split('\n')[:2] and on[0]['credits'] == [['Sam Pike', 'Mixed By']] and not on[0]['unrecognized'])
+    results.append(all(thanks(r) == t.split('\n') and not r['unrecognized'] for r, t in zip(on[1:8], langs)))
+    results.append(all(not any(x in thanks(r) for x in ('Ann Lee', 'Bo Ek', 'Ann Lee, Bo Ek')) for r in on[8:10]))
+    print('D) aus:', off[0]['unrecognized'], thanks(off[0]))
+    results.append(intro.split('\n')[0] in off[0]['unrecognized'] and not thanks(off[0]))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_forcompany3327():
+    """Credits Importer 3.327.0 (collected item F-FORCOMPANY; rule S920; S735, S188) – in Node, reading the text: the company a person worked for.
+    A) "Art direction and design by Jordan Butcher for Studio Workhorse" – Jordan Butcher art direction and design; Studio Workhorse the studio of the art
+       (a label) with the same roles, marked as the person's company (until 3.326.0 one name "Jordan Butcher for Studio Workhorse").
+    B) "Mastered by Ann Lee for ECM" – Ann Lee, ECM mastered at; "Gemischt von Sam Pike für Tonstudio Nord" – Sam Pike, Tonstudio Nord mixed at.
+    C) Neighbours as before: "Photography by Kim Day for the vinyl edition", "Lyrics by Ann Lee for Maria".
+    D) S920 off: as until 3.326.0."""
+    texts = ['Art direction and design by Jordan Butcher for Studio Workhorse', 'Mastered by Ann Lee for ECM', 'Gemischt von Sam Pike für Tonstudio Nord',
+             'Photography by Kim Day for the vinyl edition', 'Lyrics by Ann Lee for Maria']
+    cases = [{'text': t} for t in texts]
+    on, off = node3327(cases), node3327(cases, off=['S920'])
+    results = []
+    if not on or not off:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for t, r in zip(texts, on):
+        print('  ', t, '→', r['credits'], r['companies'], r['unrecognized'])
+    results.append(on[0]['credits'] == [['Jordan Butcher', 'Art direction'], ['Jordan Butcher', 'Design By']]
+                   and on[0]['companies'] == [['Studio Workhorse', 'Art Direction By', 'label'], ['Studio Workhorse', 'Designed By', 'label']])
+    results.append(on[1]['credits'] == [['Ann Lee', 'Mastered By']] and on[1]['companies'] == [['ECM', 'Mastered At']]
+                   and on[2]['credits'] == [['Sam Pike', 'Mixed By']] and on[2]['companies'] == [['Tonstudio Nord', 'Mixed At']])
+    print('C)', on[3], on[4])
+    results.append(on[3] == off[3] and on[4] == off[4] and [x[0] for x in on[4]['credits']] == ['Ann Lee for Maria'])
+    print('D) aus:', off[0]['credits'], off[1]['credits'])
+    results.append([x[0] for x in off[0]['credits']] == ['Jordan Butcher for Studio Workhorse'] * 2 and not off[0]['companies'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

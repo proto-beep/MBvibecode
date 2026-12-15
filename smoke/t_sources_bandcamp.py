@@ -6842,4 +6842,81 @@ def case_fizzles3326():
     return all(results)
 
 
+UT3327_CREDITS = '''Released September 1, 2017
+
+Recorded at Studio G Brooklyn during July and August of 2017
+Produced by Francisco Botero and Rosetta
+Lead engineer: Francisco Botero
+Assistant engineer: Alexis Berthelot
+Mixed by Francisco Botero
+Mastered by Carl Saff
+Art direction and design by Jordan Butcher for Studio Workhorse
+
+For their patience and good company we want to thank:
+Francisco, Alexis, and the whole studio crew; Jordan; Carl; our families.'''
+# (the about text in our own words: the band's sixth album; its players)
+UT3327_ABOUT = '''The sixth album of the band, released by themselves.
+
+Players:
+Mike Armine - vocals, electronics
+Dave Grossman - bass, vocals'''
+
+
+def ut3327(p, off=(), act=None):
+    """Rosetta "Utopioid" (Bandcamp), nine tracks; MusicBrainz's engineer and mix with their task, as on musicbrainz.org."""
+    mb = {t['id']: t for t in json.load(open(H.ROOT / 'smoke' / 'mb_link_types.json', encoding='utf-8'))['types'].values()
+          if t.get('type0') == 'artist' and t.get('type1') == 'recording'}
+    keep = (dict(H.LTS), dict(H.LINKED['link_type']))
+    for i in (138, 143):
+        H.lt(i, mb[i]['gid'], mb[i]['name'], 'artist', 'recording', (1, 526, 1150))
+        H.LTS[i].update({k: mb[i][k] for k in ('link_phrase', 'reverse_link_phrase', 'long_link_phrase')})
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    try:
+        return bc3222(p, 'https://theanaesthete.bandcamp.com/album/utopioid', UT3327_CREDITS, UT3327_ABOUT,
+                      titles=['Amnion', 'Intrapartum', 'Neophyte Visionary', 'King Ivory Tower', '54543', 'Détente', 'Hypnagogic', 'Qohelet', 'Intramortem'],
+                      band='Rosetta', off=list(off), act=act)
+    finally:
+        H.LTS.clear()
+        H.LTS.update(keep[0])
+        H.LINKED['link_type'] = keep[1]
+
+
+def case_utopioid3327():
+    """Credits Importer 3.327.0 (collected items F-LEADENGINEER, F-THANKSINTRO, F-FORCOMPANY; rules S918 – S920; S735, S707): Rosetta "Utopioid" (Bandcamp) –
+    "Lead engineer: Francisco Botero", "Art direction and design by Jordan Butcher for Studio Workhorse", a sentence of thanks with its names below it.
+    A) Francisco Botero engineer credited "lead engineer" (until 3.326.0 the line not recognized); Jordan Butcher art direction and design (until 3.326.0 one
+       artist "Jordan Butcher for Studio Workhorse"); Studio Workhorse held on Skip, its line once among the lines left out ("the company the person …
+       worked for") with "＋ To the dashboard"; the sentence of thanks and its names left out as thanks (until 3.326.0 not recognized); nothing not
+       recognized.
+    B) "＋ To the dashboard" at the line: both rows of Studio Workhorse taken (no longer on Skip).
+    C) S918, S919, S920 off: as until 3.326.0."""
+    def act(pg):
+        out = {'btn': pg.evaluate("[...document.querySelectorAll('[data-act=uncr-take][data-el=ign-take]')].length")}
+        pg.evaluate("(() => { const b = document.querySelector('[data-act=uncr-take][data-el=ign-take]'); if (b) b.click(); })()")
+        H.settle(pg, 800)
+        out['taken'] = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Studio Workhorse').map(r => [r.raw, r.level])")
+        return out
+    results = []
+    with sync_playwright() as p:
+        a = ut3327(p, act=act)
+        c = ut3327(p, off=['S918', 'S919', 'S920'])
+    rows = lambda o, n: sorted((r[2], r[6]) for r in o['rows'] if r[0] == n)  # noqa: E731
+    print('A)', rows(a, 'Francisco Botero'), rows(a, 'Jordan Butcher'), rows(a, 'Studio Workhorse'))
+    print('   unrec', a['unrec'])
+    print('   ign', [x for x in a['ign'] if x[1] in ('thanks', 'personCompanyFor')])
+    results.append(('engineer', 'lead engineer') in rows(a, 'Francisco Botero') and [t.split('/')[0] for t, _c in rows(a, 'Jordan Butcher')] == ['art direction', 'design']
+                   and not rows(a, 'Studio Workhorse') and not a['unrec'])
+    results.append([x[0] for x in a['ign'] if x[1] == 'personCompanyFor'] == ['Art direction and design by Jordan Butcher for Studio Workhorse']
+                   and [x[0] for x in a['ign'] if x[1] == 'thanks'] == UT3327_CREDITS.split('\n')[-2:] and a['act']['btn'] >= 1)
+    print('B)', a['act']['taken'])
+    results.append(len(a['act']['taken']) == 2 and all(lv != 'skip' for _r, lv in a['act']['taken']))
+    print('C) aus:', c['unrec'], sorted(set(r[0] for r in c['rows'] if 'Jordan' in str(r[0]))))
+    results.append('Lead engineer: Francisco Botero' in c['unrec'] and UT3327_CREDITS.split('\n')[-2] in c['unrec']
+                   and 'Jordan Butcher for Studio Workhorse' in [r[0] for r in c['rows']])
+    print('Fehler:', a['errs'], c['errs'])
+    results.append(not a['errs'] and not c['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
