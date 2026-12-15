@@ -22,6 +22,16 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.328.0 · 2026-12-15
+
+- D055: `DATE_MATCHERS` (`M_NC`, `MONTH_LIST`, `monthTokens`).
+- S921: `placeOf` (`cityAfter`, `tail.short`), `studioCityCheck` (log `studioShortNone`).
+- S922: `SAINT_WORD`, `saintFold`, `saintKey`, `saintVariants`; `looseName`, `suppEntryFor`, `suggestByName`.
+- S923: `CATNO_MAYBE` (freeTextMarks), `ignLineAsk`, `catnoAskHtml`, `catno-yes` / `catno-no`.
+- S924: `freeTextRewrite` (S790: `originOf`, `area`), `ignLineAsk`, `origin-area`, `buildArtistSeed` (`area`).
+- Register: D055, S921 – S924; the notes of D045, S232, S790, S879, S895. Texts of S921 – S924.
+- Tests `monthlist3328`, `catnoorigin3328` (t_text_lists), `studiocity3328`, `catnoshort3328`, `namearea3328`, `saintmatch3328` (t_sources_bandcamp); `studioarea3319` follows.
+
 ## Import 3.327.0 · 2026-12-14
 
 - S908: mapping Q037 (three answers: producer – lead vocals, vocals – lead vocals, producer without a voice).

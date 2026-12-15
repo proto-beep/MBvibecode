@@ -4470,4 +4470,89 @@ def case_forcompany3327():
     return all(results)
 
 
+DATES3328 = r"""
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : k === 'dci-join-dates-n' ? process.env.DCI_JOIN || null : null),
+  setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const ym = (d) => (d ? [d.year, d.month].join('-') : '');
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => m.findDates(t).map((x) => [x.text, x.multi ? x.multi.map((y) => ym(y.begin)) : [ym(x.value.begin), ym(x.value.end)]]))));
+"""
+
+
+def dates3328(texts, off=(), join=0):
+    """The dates found in each text (Node): [text found, the months of a list – or begin and end]."""
+    out = subprocess.run(['node', '-e', DATES3328, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts)], capture_output=True, text=True,
+                         env={**os.environ, 'DCI_OFF': json.dumps(list(off)), 'DCI_JOIN': json.dumps(join)})
+    if out.returncode:
+        print(out.stderr[-1500:])
+        return None
+    return json.loads(out.stdout)
+
+
+def case_monthlist3328():
+    """Credits Importer 3.328.0 (collected item F-MONTHSPAN; rule D055; D045, D007) – in Node, the date finder: months listed before a year.
+    A) "Recorded … during July and August of 2017" – July and August 2017 (until 3.327.0 the year alone); "June, July and August 2017" – June, July
+       and August (until 3.327.0 June dropped); "julio y agosto de 2017", "luglio e agosto 2017", "juli en augustus 2017", "juli och augusti 2017" – both
+       months (until 3.327.0 "e", "en", "och" no "and": August alone).
+    B) D045 decides as before: its number 2 – "June, July and August 2017" one period June – August, two months still single.
+    C) Neighbours as before: "July–August 2017", "from July to August 2017", "between July and August 2017" one period; "July 2017 and August 2018" two
+       dates; "September 30 and October 1, 2023" two days.
+    D) D055 off: as until 3.327.0."""
+    texts = ['Recorded at Studio G Brooklyn during July and August of 2017', 'June, July and August 2017', 'julio y agosto de 2017', 'luglio e agosto 2017',
+             'juli en augustus 2017', 'juli och augusti 2017', 'July–August 2017', 'from July to August 2017', 'between July and August 2017',
+             'July 2017 and August 2018', 'September 30 and October 1, 2023']
+    on, two, off = dates3328(texts), dates3328(texts[:2], join=2), dates3328(texts[:4], off=['D055'])
+    results = []
+    if not on or not two or not off:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for t, r in zip(texts, on):
+        print('  ', t, '→', r)
+    results.append(on[0] == [['July and August of 2017', ['2017-7', '2017-8']]] and on[1] == [['June, July and August 2017', ['2017-6', '2017-7', '2017-8']]]
+                   and all(r[0][1] == ['2017-7', '2017-8'] for r in on[2:6]))
+    print('B)', two)
+    results.append(two[0][0][1] == ['2017-7', '2017-8'] and two[1][0][1] == ['2017-6', '2017-8'])
+    results.append(all(r == [[r[0][0], ['2017-7', '2017-8']]] for r in on[6:9]) and [x[1] for x in on[9]] == [['2017-7', '2017-7'], ['2018-8', '2018-8']]
+                   and len(on[10]) == 1)
+    print('D) aus:', off)
+    results.append(off[0][0][0] == '2017' and off[1][0][0] == 'July and August 2017' and off[3][0][0] == 'agosto 2017')
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_catnoorigin3328():
+    """Credits Importer 3.328.0 (collected items F-CATNOSHORT, F-NAMESLASHAREA; rules S923, S924; S895, S790) – in Node, reading the text.
+    A) "NBEP 2", "ABC-12" – a line that may be a catalogue number: left out, to be asked (until 3.327.0 not recognized).
+    B) Neighbours as before: "CD 2", "VOL 3", "PART 2", "core 69" (no label above it) not recognized; "SIDE 1" a heading.
+    C) "Written and produced by Dask / UK, Tyldesley, Greater Manchester." – where Dask comes from, left out as before, with Dask and the town Tyldesley.
+    D) S923, S924 off: as until 3.327.0."""
+    cases = [{'text': 'NBEP 2\nMixed by Sam Pike'}, {'text': 'ABC-12'}, {'text': 'CD 2\nVOL 3\nPART 2\ncore 69\nSIDE 1'},
+             {'text': 'Written and produced by Dask / UK, Tyldesley, Greater Manchester.'}]
+    node = NODE.replace("ignored: r.ignored.map((i) => [i.why, i.text])", "ignored: r.ignored.map((i) => [i.why, i.text, i.originOf || '', i.area || ''])", 1)
+    node = node.replace("global.localStorage = { getItem: () => null,", "global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null),", 1)
+
+    def run(off=()):
+        out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(cases)], capture_output=True, text=True,
+                             env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    on, off = run(), run(['S923', 'S924'])
+    results = []
+    if not on or not off:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for c, r in zip(cases, on):
+        print('  ', c['text'].replace('\n', ' / '), '→', r['credits'], r['unrecognized'], r['ignored'])
+    results.append(['catnoMaybe', 'NBEP 2', '', ''] in on[0]['ignored'] and not on[0]['unrecognized'] and on[0]['credits'] == [['Sam Pike', 'Mixed By']]
+                   and ['catnoMaybe', 'ABC-12', '', ''] in on[1]['ignored'])
+    results.append(on[2]['unrecognized'] == ['CD 2', 'VOL 3', 'PART 2', 'core 69'] and not any(x[0] == 'catnoMaybe' for x in on[2]['ignored']))
+    results.append(['origin', '/ UK, Tyldesley, Greater Manchester', 'Dask', 'Tyldesley'] in on[3]['ignored'])
+    print('D) aus:', off[0]['unrecognized'], off[3]['ignored'])
+    results.append(off[0]['unrecognized'] == ['NBEP 2'] and ['origin', '/ UK, Tyldesley, Greater Manchester', '', ''] in off[3]['ignored'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
