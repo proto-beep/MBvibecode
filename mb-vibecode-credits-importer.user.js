@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.330.0
+// @version      3.331.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.330.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.330.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.331.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.331.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.330.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.331.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -415,6 +415,12 @@
       "supp.sameAsLoaded": "That is the source loaded already.",
       "supp.textTitle": "Paste a text (booklet, liner notes …) and add it as a second source",
       "supp.hint": "The loaded source stays decisive. What only the second one has is a suggestion; nothing is used by itself.",
+      "supp.hintLink": "Only link: nothing of the added source is taken but its links – the dashboard's entries of its names linked to MusicBrainz's entries of those links.",
+      "supp.modeAria": "How the source is added",
+      "supp.modeCompare": "Compare",
+      "supp.modeCompareTitle": "Compares the credits of both sources and offers what the added one has more (as before)",
+      "supp.modeLink": "Only link",
+      "supp.modeLinkTitle": "Takes nothing of the added source but its links: the entries of its names linked to MusicBrainz's entries of those links",
       "supp.on": "added",
       "supp.remove": "remove",
       "supp.title": "From the added source: {name}",
@@ -464,6 +470,23 @@
       "supp.nSelected": "{n} selected",
       "supp.apply": "Use selected",
       "supp.discard": "Discard all",
+      "link.title": "Only link – {name}",
+      "link.summary": "{sure} to link · {already} linked · {other} not sure or not in MusicBrainz",
+      "link.all": "Link all sure ones ({n})",
+      "link.one": "Link",
+      "link.undo": "↶ Undo the links ({n})",
+      "link.via": "by its {name} link",
+      "link.st.sure": "to link: {list}",
+      "link.st.linked": "✓ linked: {list}",
+      "link.st.already": "✓ linked already",
+      "link.st.differ": "≠ linked to another entry: {list} – left as it is",
+      "link.st.many": "not sure: {n} entries of MusicBrainz have this link",
+      "link.st.none": "not in MusicBrainz by this link",
+      "link.st.noEntry": "no entry of this name in the dashboard",
+      "link.st.otherKind": "MusicBrainz has this link for another kind of entry – not linked",
+      "link.empty": "{name} has no name with a link – nothing to link.",
+      "link.hint": "Nothing of its roles, tracks or dates is taken. Every entry of the name is linked – also as credited (ANV) or as an alias.",
+      "link.msg": "Only link – {name}: {sure} to link, {already} linked, {other} not sure or not in MusicBrainz.",
       "supp.applyHint": "What is used goes into the entries, marked {short}.",
       "supp.empty": "Nothing left to use. Rows {name} confirms are marked {short}.",
       "supp.mismatch": "{name} has {n} tracks, MusicBrainz {m}: check the track numbers.",
@@ -5568,6 +5591,9 @@
       "dm.autoPlaced.other": "{n} dates from the notes were placed in the date matrix as suggestions (dashed, yellow). Check them and click “Apply” to put them on the rows.",
       "log.poolsOpened": "Suggestions in the date matrix wait for “Apply”: “Dates & tracks” is open for this import",
       "log.unknownTracksOff": "Credits without tracks taken off the “[unknown]” tracks the source does not list: {list}",
+      "log.linkOnlyLoaded": "Only link – {name}: {sure} to link, {already} linked, {other} not sure or not in MusicBrainz (S933)",
+      "log.linkOnlyLinked": "Linked by its {src} link: {name} → {mb} (S933)",
+      "log.linkOnlyUndone": "Links of “Only link” undone: {n} (S933)",
       "log.suppBonus": "{name}: {n} bonus tracks ({titles}) – its tracks by their titles; roles only on them left aside: {dropped} (S931)",
       "log.suppBonusPicked": "{name}: “{title}” of this release is its track {pos} (S931)",
       "log.unknownTracksKept": "Credits without tracks taken off the “[unknown]” tracks again, as answered before for this release: {list} (S929)",
@@ -7199,7 +7225,7 @@
     { id: 'S601', where: 'overallRange, DISCOGS.parseTrackSpec, tracksInText, overallCheck, roleCell', note: 'Tracks (3.241.0; collected item Z-TRACKOVERALL): a number or range of tracks that is no position of the track list, on a release numbered by medium or side ("1-1", "A1") – "Producer – Aad Bos (tracks: 16 to 21)" on two CDs of 11 and 10 tracks – is counted through all media: 16 to 21 = 2-5 to 2-10 (also in a text: "tracks 16–21"). Not when the track list has a position "16" or the number is beyond the last track ("Not matched" as before). Checked in the background: confirmed silently when the notes name that range ("2-5 to 2-10 recorded November 9, 1964 …") or it is a whole medium or side (the log says so); else taken all the same and the row marked yellow, "Counted through: 16 to 21 = 2-5 to 2-10 – please check". Switched off: "Not matched" as before' },
     { id: 'S602', where: 'partWithoutPrefix, suitePartName (PART_ONLY)', note: 'Works (3.241.0; collected item Z-SUITEPARTCOMMA; S353, S358, Z-SUITEPREFIX): a part of a suite that has no name of its own, only "Part 2" ("Part", "Pt.", "Teil", "Parte", "Partie", "Book", "Act", "Chapter" … and a number) – the suite "Nyoto", its tracks "Nyoto, Part 1", "Nyoto, Part 2" – is named "Nyoto, Part 2" with a comma, whatever the setting (also "the part only"); the suite\'s name before a comma, a space, a bracket or a dash is taken off the track\'s title as before a colon (it was "Nyoto: Nyoto, Part 2"). Parts with a name keep the setting ("Bosque de niebla, Part I: Entre helechos"). Switched off: as before' },
     { id: 'S603', where: 'renumberPool, poolDateFor, savePoolForm (named), datePoolHtml (poolSorted), placeSeparateDays', note: 'Date pool (3.241.0; collected item Z-POOLORDER; D013, D022, D035): the numbers of a date group follow its dates – "Performance 1" the earliest, numbered anew when a date is added (a name typed by hand stays); its periods and months follow their days ("Performance 1–3", not "2–1"). The chips of the pool are sorted by group, then by date. Days found in a further text of which one is a day of the group already (from another source or a saved import – "Recorded live … on 4 October 2022", then "three concerts … on 1, 2 and 4 October 2022") belong to it and are suggested as at an import: what they have in common (the month) for the recordings, the days for the release (D022, D035) – the script\'s own suggestion of the day before is replaced (one touched by hand stays). Switched off: as before (numbered in the order found; no suggestion when one of the days was placed before)' },
-    { id: 'S604', where: 'compareSupplement (suppLinkEntry), applySupplement (name), startArtistCreate, linkSource', note: 'Supplement (3.241.0; collected item Z-SUPPLINK): a free text supplemented by a source with entries of its own (Discogs) – a name of the text without an entry of MusicBrainz, the same name with its entry at the added source: the dashboard\'s entry takes it (its link, its id; no line of the table for it). Found in MusicBrainz by that link: "found via Discogs link"; else "Create artist" fills in the source\'s data – its link, its other web addresses, groups and members, "performs as", born/died. A name written otherwise (initials, a slip of reading) is joined by hand as before (the line "look up the fuller name" takes the link too). Switched off: only "join entries" by hand takes the link' },
+    { id: 'S604', where: 'compareSupplement (suppLinkEntry), applySupplement (name), startArtistCreate, linkSource', note: 'Supplement (3.241.0; collected item Z-SUPPLINK): a free text supplemented by a source with entries of its own (Discogs) – a name of the text without an entry of MusicBrainz, the same name with its entry at the added source: the dashboard\'s entry takes it (its link, its id; no line of the table for it). Found in MusicBrainz by that link: "found via Discogs link"; else "Create artist" fills in the source\'s data – its link, its other web addresses, groups and members, "performs as", born/died. A name written otherwise (initials, a slip of reading) is joined by hand as before (the line "look up the fuller name" takes the link too). Switched off: only "join entries" by hand takes the link. Since 3.331.0 also "Only link" (S933): the links of the added source alone, for all entries of that name' },
     { id: 'S605', where: 'makeRow, videoCopyFor, videoCopyTracks (levelOf), DATE_GROUPS (copyright), PC_TYPES', note: 'Copyright (3.241.0; collected item Z-VIDEOCOPY; C002, R090, S296, S460): MusicBrainz has "holds copyright (©) for video" / "video copyrighted (©) by" on recordings only (artist and label). A © on a release with video recordings goes onto the video recordings as "video copyright" – there only, not on the release as well; so does an explicit video copyright ("Video ©", "Film ©", "© … (video)", "audiovisual ©") where the release is a video. Videos as for video credits (S296, S460): a medium of video (DVD, Blu-ray, VHS …), MusicBrainz\'s flag or the title of the track, a video at the source. The level button and its menu: Release – copyright (©), Recording – video copyright (the video tracks). Its date is the ℗/© column\'s. Switched off: © on the release as before; the recording level not offered' },
     { id: 'S606', where: 'datePoolHtml, trackPoolHtml (oneLine), oneLineBarHtml, fitOneLine, oneLineToggleHtml, settings (dci-pool-oneline)', note: 'Pools (3.242.0; collected item Z-POOLONELINE, variant B): the pools kept beside "Dates & tracks" folded can be one line – ⇕ at its front switches (remembered): 📅 the dates, as many chips as fit, those in use first, the rest behind "+N ▾" (a small window; its chips are dragged as the others), ＋ a new date; 💿 the track groups the same way; "Dates & tracks 7 · 4 · 6" at the right. The words of the labels in their tooltips. Switched off: two lines as before' },
     { id: 'S607', where: 'entryPopHtml, entryPopAdd, afterManualAdd, arqPick (epBlank)', note: 'Entries (3.242.0; collected item Z-ENTRYPOP): "＋ Entry" (in the line of the pools; with the pools in one line "＋" and the MusicBrainz logo) opens a small window with one field – "URL or MBID of a MusicBrainz entry" –, Add (or Enter), ✕ (or Esc) and "?" with the search links. No role field: once the entry is there, "＋ Another role for <name>" opens at once with its search focused ("Type a role yourself" is there too); the empty line of the entry goes once a role is chosen. Both views. Switched off: the line with its two fields as before' },
@@ -7526,6 +7552,7 @@
     { id: 'S930', where: 'loadSupplement (knownNames), TEXT.parse (S510, namesGuessed)', note: 'Two sources (3.330.0; collected item F-NAMEOTHERSRC, decided 2026-12-14; S510, S759): an added source knows the names of the dashboard\'s people – "jane doe – bass" written small in it is Jane Doe of the source imported (until 3.329.0 not recognized or a new entry "jane doe"). Off: as until 3.329.0' },
     { id: 'S931', where: 'compareSupplement (suppBonusTitles), renderSupp (supp-bonus), loadSupplement, tracksInText (beyond)', note: 'Two sources (3.330.0; collected item F-BONUSTITLES, decided 2026-12-14; S714, S447): an added source of an edition with more tracks whose titles hold all of this release\'s, in their order (bonus tracks between them or after them) – its tracks by their titles: what it says of its own track numbers ("Drums on 3, 7") is said of the tracks of those titles here; a role only on its bonus tracks is not for this release (said above its list, with the roles left aside); its numbers after this release\'s count are read for it (Bandcamp, a text; Discogs read them always). The same title as written first, else without its version words ("(remastered)", "(demo)"); a title twice: in their order, unless the length (5 s) says the other; versions of a title not told apart by the length: asked ("which track of Bandcamp is it?" – the source read again with the answer). Not every title found: as before (by position, "check the track numbers"; a number beyond this release\'s tracks not read, a line of none of them not recognized). Off: as until 3.329.0' },
     { id: 'S932', where: 'compareSupplement (compare: info.all), applySupplement (narrow), srcMarksHtml (allSaidBy)', note: 'Two sources (3.330.0; collected item F-GENERALVSTRACKS, decided 2026-12-14; S575): the same person with the same role – one source names tracks, the other "all tracks": the tracks named win (as S575), and the row says that the other source names all ("BC: all", its tooltip names the source). Off: without the mark, as until 3.329.0' },
+    { id: 'S933', where: 'the bar of "＋ Add a source" (supp-mode), loadSupplement (linkOnly), linkOnlyPlan, linkOnlyApply, linkOnlyUndo, linkOnlyHtml', note: 'Two sources (3.331.0; collected item F-LINKONLY, step 1, decided 2026-12-14; S604, S729): "＋ Add a source" in two modes – "Compare" (as before) and "Only link": the added source read for its links alone, nothing of its roles, tracks or dates taken. Each name it has with a link (its Discogs artist or label, a Bandcamp page, a Wikidata item) and MusicBrainz\'s entry of that link (stage 1): sure when it is one, of the kind of the dashboard\'s entries – a person an artist, a label or a place a label or a place its rows can take; never across kinds. "Link all sure ones" links every entry of the dashboard of that name not linked yet – also as the added source credits it (Discogs\'s ANV) or as MusicBrainz\'s entry is called in its aliases (asked only when an entry of that kind is left that no name fits); an entry linked to another entry stays as it is (said). Each link in the log; "↶ Undo the links" takes them all back. Not in the background (Wikipedia beside the import), not for the text from images. Off: no mode, as until 3.330.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -38142,12 +38169,14 @@
       // of a supplement read before)
       // ([Z-WIKI] 3.149.0, review) the badge's link one address (Wikipedia: its first article); the edit note names them all
       S.supp = { source, id, rel, open: true, items: [], url: (source === WIKIPEDIA ? rel.url : rel.noteSource || rel.url) || '', typed, ocr: !!(input && input.ocr), rg: S.suppRgNext || null, prio,
+        // [F-LINKONLY] (3.331.0, S933) "Only link": its links alone (not in the background, not the text from images)
+        linkOnly: ruleOn('S933') && S.suppMode === 'link' && !quiet && !(input && input.ocr),
         again: { input, typed }, // ([F-BONUSTITLES] 3.330.0, S931) to be loaded again with an answer
         ...(issue ? { issue: { id: issue.id, label: issue.label, miss: issueMiss } } : {}) };
       S.suppRgNext = null;
       // [Z-SUPPGROUPS] (3.225.0, S536) the groups of the added source's text ("Dreamtime is:" with its members): with those of the source
       // imported – checked again, so "＋ member of …" and "Create artist" fill in the group and the instruments from it too
-      if (ruleOn('S536') && (rel.groups || []).some((g) => (g.members || []).length)) {
+      if (ruleOn('S536') && !S.supp.linkOnly && (rel.groups || []).some((g) => (g.members || []).length)) {
         const base = S.workNotesRel || (S.workNotesRel = { groups: [] });
         const have = new Map((base.groups || []).map((g) => [norm(g.name), g]));
         for (const g of rel.groups) {
@@ -38161,7 +38190,7 @@
       }
       // [Z-PCYEARSUPP] (3.220.0, S470) the ℗/© years of the added source's notes: suggestions of the date pool too (until 3.219.0 only those
       // of the source imported)
-      if (ruleOn('S470')) {
+      if (ruleOn('S470') && !S.supp.linkOnly) {
         const have = new Set((S.dateSuggestions || []).map((x) => x.begin.year));
         const add = dateSuggestions(rel).filter((x) => !have.has(x.begin.year)).map((x) => ({ ...x, source: 'copyrightSupp', name: source.name }));
         if (add.length) {
@@ -38184,7 +38213,8 @@
       if (ruleOn('S579') && source === DISCOGS) addNotesCompanies(rel);
       S.suppSources.set(source.short, { name: source.noteName, url: rel.noteSource || S.supp.url, ocr: !!S.supp.ocr, ...(input && input.text ? { text: input.text, origin: input.origin || '' } : {}),
         ...(issue ? { issue: { id: issue.id, label: issue.label } } : {}) });
-      await compareSupplement();
+      if (S.supp.linkOnly) await linkOnlyPlan(); // [F-LINKONLY] (3.331.0, S933)
+      else await compareSupplement();
       // [Z-WIKIBG] (3.149.0) two languages of Wikipedia that contradict each other: said, both offered
       (rel.wikiConflicts || []).forEach((c) => {
         showMessage('warn', 'wiki.conflict', { list: c.values.join(' · ') });
@@ -38193,15 +38223,22 @@
       if (rel.wikiRead) S.suppSources.get(source.short).langs = rel.wikiRead.map((x) => x.lang); // [Z-WIKISTATS] (3.149.0)
       // ([Z-WIKI] 3.149.0, review) its dates: placed as the notes' are
       // ([Z-OCRDATES] 3.225.0, S535: so are those of a text from images, typed or pasted, or of a Bandcamp page)
-      if (source === WIKIPEDIA || (ruleOn('S535') && (S.supp.ocr || source === TEXT || source === BANDCAMP)) || (ruleOn('S579') && source === DISCOGS)) {
-        autoPlaceFoundDates({ force: true });
-        renderDates();
+      if (S.supp.linkOnly) {
+        // ([F-LINKONLY] 3.331.0, S933) nothing of it placed: what it would link, said
+        const c = linkOnlyCounts(S.supp);
+        log('info', 'linkOnlyLoaded', { name: source.name, ...c });
+        showMessage('info', 'raw', { text: tr('link.msg', { name: source.name, ...c }) });
+      } else {
+        if (source === WIKIPEDIA || (ruleOn('S535') && (S.supp.ocr || source === TEXT || source === BANDCAMP)) || (ruleOn('S579') && source === DISCOGS)) {
+          autoPlaceFoundDates({ force: true });
+          renderDates();
+        }
+        const n = (kind) => S.supp.items.filter((it) => it.kind === kind).length;
+        // ((3.148.0, review) the more precise ones and the names to check counted too
+        const more = { precise: n('precise') + n('name'), spell: n('spell') };
+        log('info', more.precise || more.spell ? 'suppLoadedMore' : 'suppLoaded', { name: source.name, confirmed: S.supp.confirmed, added: n('role') + n('entry'), differ: n('differ'), unrec: n('unrec'), ...more });
+        suppSummary();
       }
-      const n = (kind) => S.supp.items.filter((it) => it.kind === kind).length;
-      // ((3.148.0, review) the more precise ones and the names to check counted too
-      const more = { precise: n('precise') + n('name'), spell: n('spell') };
-      log('info', more.precise || more.spell ? 'suppLoadedMore' : 'suppLoaded', { name: source.name, confirmed: S.supp.confirmed, added: n('role') + n('entry'), differ: n('differ'), unrec: n('unrec'), ...more });
-      suppSummary();
       setBusy('');
     } catch (e) {
       if (quiet) {
@@ -38351,6 +38388,167 @@
     }
     try { updateGroupHeader(a); } catch (e) { /* drawn with the next render */ }
     return true;
+  }
+
+  /**
+   * [F-LINKONLY] (3.331.0, S933) "Only link" – a mode of "＋ Add a source": the added source read for its links alone, nothing of its roles, tracks
+   * or dates taken. Each name it has with a link (a Discogs artist or label, a Bandcamp page, a Wikidata item) and the entry MusicBrainz has of
+   * that link (stage 1): sure when it is one and of the kind of the dashboard's entries (a person an artist; a label or a place a label or a
+   * place its rows can take) – never a person for a label or a place, nor the other way round. Its entries: all of the dashboard's of that name,
+   * also as the added source credits it (Discogs's ANV) or as MusicBrainz's entry is called in its aliases (asked only when an entry of that kind
+   * is left without a match). → sp.links [{ i, name, company, url, found, mb, names, todo, already, differ, state }]
+   */
+  async function linkOnlyPlan() {
+    const sp = S.supp;
+    sp.items = [];
+    sp.confirmed = 0;
+    sp.linkUndo = [];
+    const rolesOf = (g) => (g.roles instanceof Map ? [...g.roles.values()] : g.roles || []);
+    const people = groupCredits(placeholderCredits(sp.rel.credits)).filter((g) => (g.links || [])[0]);
+    const companies = groupCompanies(sp.rel.companies).filter((g) => (g.links || [])[0]);
+    const found = { artist: new Map(), label: new Map() };
+    for (const [kind, list] of [['artist', people], ['label', companies]]) {
+      const pre = urlPreTake(kind, uniq(list.map((g) => g.links[0])), sp.source);
+      pre.hit.forEach((v, k) => found[kind].set(k, v));
+      for (let i = 0; i < pre.rest.length; i += 50) {
+        try {
+          (await lookupUrls(pre.rest.slice(i, i + 50), kind, sp.source.urlKey, { prio: true })).forEach((v, k) => found[kind].set(k, v));
+        } catch (e) {
+          console.warn('[Credits-Importer] only link', e);
+        }
+      }
+    }
+    const entries = [...S.artists.values()].filter((a) => !a.other && S.rows.some((r) => r.artistKey === a.key));
+    const keysOf = (a) => [a.name, a.rawName, a.mbName, ...(a.anvs || []), ...(a.dAliases || [])].filter(Boolean).map(nameKey);
+    const usable = (a) => new Set(S.rows.filter((r) => r.artistKey === a.key).flatMap((r) => Object.keys(r.typeOptions || {})));
+    const items = [];
+    const add = (g, company) => {
+      const all = found[company ? 'label' : 'artist'].get(g.links[0]) || [];
+      const fit = all.filter((c) => (company ? c.entityType === 'label' || c.entityType === 'place' : c.entityType === 'artist'));
+      const names = uniq([g.name, g.rawName, ...rolesOf(g).map((c) => c && c.anv)].filter(Boolean));
+      items.push({ i: items.length, name: g.name, company, url: g.links[0], found: fit, other: all.length - fit.length, mb: fit.length === 1 ? fit[0] : null, names });
+    };
+    people.forEach((g) => add(g, false));
+    companies.forEach((g) => add(g, true));
+    // MusicBrainz's aliases of the entries found – only when an entry of that kind is left that no name of the source fits
+    const left = entries.filter((a) => !items.some((it) => it.company === !!a.company && it.names.map(nameKey).some((k) => keysOf(a).includes(k))));
+    const aliasOf = new Map();
+    if (left.length) {
+      for (const [et, field, key] of [['artist', 'arid', 'artists'], ['label', 'laid', 'labels'], ['place', 'pid', 'places']]) {
+        if (!left.some((a) => (et === 'artist') === !a.company)) continue;
+        const ids = uniq(items.filter((it) => it.mb && it.mb.entityType === et).map((it) => it.mb.mbid));
+        for (let i = 0; i < ids.length; i += 25) {
+          try {
+            const data = await mbWs(`${et}?query=${encodeURIComponent(ids.slice(i, i + 25).map((x) => `${field}:${x}`).join(' OR '))}&limit=100`, { prio: true });
+            ((data && data[key]) || []).forEach((e) => aliasOf.set(e.id, ((e.aliases || []).map((x) => x && x.name)).filter(Boolean)));
+          } catch (e) {
+            console.warn('[Credits-Importer] only link: aliases', e);
+          }
+        }
+      }
+    }
+    for (const it of items) {
+      const ks = new Set([...it.names, ...(it.mb ? [it.mb.name, ...(aliasOf.get(it.mb.mbid) || [])] : [])].map(nameKey).filter(Boolean));
+      const own = entries.filter((a) => !!a.company === it.company && keysOf(a).some((k) => ks.has(k)));
+      it.targets = own.map((a) => a.key);
+      if (!it.mb) {
+        it.state = it.found.length > 1 ? 'many' : it.other ? 'otherKind' : 'none';
+        continue;
+      }
+      const fits = own.filter((a) => !it.company || usable(a).has(it.mb.entityType));
+      it.already = fits.filter((a) => a.mbid === it.mb.mbid).map((a) => a.key);
+      it.differ = fits.filter((a) => a.mbid && a.mbid !== it.mb.mbid).map((a) => ({ key: a.key, mb: a.mbName || a.mbid }));
+      it.todo = fits.filter((a) => !a.mbid).map((a) => a.key);
+      it.state = !own.length ? 'noEntry' : it.todo.length ? 'sure' : it.already.length ? 'already' : it.differ.length ? 'differ' : 'otherKind';
+    }
+    sp.links = items;
+  }
+
+  /** ([F-LINKONLY] 3.331.0, S933) What "Only link" found: { sure, already, other }. */
+  function linkOnlyCounts(sp) {
+    const list = sp.links || [];
+    const n = (f) => list.filter(f).length;
+    return { sure: n((it) => it.state === 'sure'), already: n((it) => it.state === 'already' || it.state === 'linked'), other: n((it) => !['sure', 'already', 'linked'].includes(it.state)) };
+  }
+
+  const LINK_KEEP = ['status', 'mbid', 'mbName', 'mbComment', 'candidates', 'nameHits', 'error', 'matchTouched', 'linkOnly', 'entityType'];
+  /** ([F-LINKONLY] 3.331.0, S933) The entries of these names linked to MusicBrainz's entry of their link; each one in the log, all of them undone with one click. */
+  function linkOnlyApply(list) {
+    const sp = S.supp;
+    if (!sp || !list.length) return;
+    for (const it of list) {
+      const mb = it.mb;
+      for (const key of it.todo || []) {
+        const a = S.artists.get(key);
+        if (!a || a.mbid) continue;
+        sp.linkUndo.push({ key, i: it.i, was: Object.fromEntries(LINK_KEEP.map((k) => [k, a[k]])) });
+        Object.assign(a, { status: 'linked', mbid: mb.mbid, mbName: mb.name, mbComment: mb.disambiguation || '', candidates: [mb], nameHits: null, error: '', matchTouched: true,
+          linkOnly: { short: sp.source.short, name: sp.source.name, url: it.url } });
+        if (a.company) setCompanyEntityType(a, mb.entityType);
+        log('ok', 'linkOnlyLinked', { name: a.name, mb: mb.name, src: sp.source.name });
+      }
+      it.state = 'linked';
+    }
+    renderSupp();
+    renderGroups();
+    refresh();
+    const u = S.overlay && S.overlay.querySelector('[data-act="link-undo"]');
+    if (u) u.focus();
+  }
+
+  /** ([F-LINKONLY] 3.331.0, S933) The links of "Only link" undone: the entries as they were. */
+  function linkOnlyUndo() {
+    const sp = S.supp;
+    if (!sp || !(sp.linkUndo || []).length) return;
+    const n = sp.linkUndo.length;
+    for (const u of [...sp.linkUndo].reverse()) {
+      const a = S.artists.get(u.key);
+      if (!a) continue;
+      Object.assign(a, u.was);
+      if (a.company && u.was.entityType) setCompanyEntityType(a, u.was.entityType);
+      const it = sp.links[u.i];
+      if (it) it.state = 'sure';
+    }
+    sp.linkUndo = [];
+    log('info', 'linkOnlyUndone', { n });
+    renderSupp();
+    renderGroups();
+    refresh();
+  }
+
+  /** ([F-LINKONLY] 3.331.0, S933) The panel of "Only link": a line per name with a link – what MusicBrainz has of it, what the dashboard has of that name. */
+  function linkOnlyHtml(sp) {
+    const name = sp.source.name;
+    const c = linkOnlyCounts(sp);
+    const entryNames = (keys) => (keys || []).map((k) => (S.artists.get(k) || {}).name).filter(Boolean).join(', ');
+    const line = (it) => {
+      const mb = it.mb ? `<a href="${esc(`/${it.mb.entityType}/${it.mb.mbid}`)}" target="_blank" rel="noopener">${esc(it.mb.name)}</a>${it.mb.disambiguation ? ` <span class="dci-sub">(${esc(it.mb.disambiguation)})</span>` : ''}` : '–';
+      const st = {
+        sure: tr('link.st.sure', { list: entryNames(it.todo) }),
+        linked: tr('link.st.linked', { list: entryNames(it.todo) }),
+        already: tr('link.st.already'),
+        differ: tr('link.st.differ', { list: (it.differ || []).map((d) => `${(S.artists.get(d.key) || {}).name} → ${d.mb}`).join(', ') }),
+        many: tr('link.st.many', { n: it.found.length }),
+        none: tr('link.st.none'),
+        noEntry: tr('link.st.noEntry'),
+        otherKind: tr('link.st.otherKind'),
+      }[it.state] || '';
+      const btn = it.state === 'sure' ? ` <button type="button" class="dci-small" data-act="link-one" data-i="${it.i}">${esc(tr('link.one'))}</button>` : '';
+      return `<li class="dci-link-item dci-link-${it.state}" data-el="link-item" data-state="${it.state}" data-name="${esc(it.name)}"><strong>${esc(it.name)}</strong> → ${mb}
+        <span class="dci-sub">· ${esc(tr('link.via', { name }))} · ${esc(st)}</span>${btn}</li>`;
+    };
+    const list = sp.links || [];
+    return `<div class="dci-supp-head" data-el="link-only">
+        <button type="button" class="dci-textbtn dci-supp-fold" data-act="supp-fold" aria-expanded="${sp.open}">${sp.open ? '▾' : '▸'} ${esc(tr('link.title', { name }))}</button>
+        <span>${esc(tr('link.summary', c))}</span>
+        <button type="button" class="dci-textbtn dci-ruleid" data-act="rule-goto" data-rule="S933" title="${esc(tr('rules.gotoTitle'))}">S933</button>
+      </div>
+      ${sp.open ? `${list.length ? `<ul class="dci-link-list" data-el="link-list">${list.map(line).join('')}</ul>` : `<p class="dci-sub">${esc(tr('link.empty', { name }))}</p>`}
+      <div class="dci-supp-foot">
+        <button type="button" class="dci-apply dci-small" data-act="link-all" ${c.sure ? '' : 'disabled'}>${esc(tr('link.all', { n: c.sure }))}</button>
+        ${(sp.linkUndo || []).length ? `<button type="button" class="dci-small" data-act="link-undo">${esc(tr('link.undo', { n: sp.linkUndo.length }))}</button>` : ''}
+        <button type="button" data-act="supp-discard">${esc(tr('supp.discard'))}</button>
+        <span class="dci-sub">${esc(tr('link.hint'))}</span></div>` : ''}`;
   }
 
   async function compareSupplement() {
@@ -39306,6 +39504,7 @@
     if (!sp) return;
     log('info', 'suppDiscarded', { name: sp.source.name, n: sp.items.filter((it) => it.kind !== 'unrec' && it.kind !== 'spell').length });
     sp.items = [];
+    if (sp.linkOnly) sp.links = []; // ([F-LINKONLY] 3.331.0, S933) what was linked stays (↶ before)
     for (const r of S.rows) {
       if (r.differ && r.differ.short === sp.source.short) r.differ = null;
       if (r.allSaidBy) r.allSaidBy = r.allSaidBy.filter((sh) => sh !== sp.source.short); // ([F-GENERALVSTRACKS] 3.330.0, S932)
@@ -39423,11 +39622,15 @@
     const rg = !rgl.length ? '' : `<button type="button" class="dci-supp-btn dci-supp-rgbtn" data-act="rg-src-toggle" aria-expanded="${!!S.rgOpen}" title="${esc(tr('rgsrc.title'))}">＋ ${esc(tr('rgsrc.button', { n: rgl.length }))}</button>`;
     const rgList = !rgl.length || !S.rgOpen ? '' : `<div class="dci-supp-rg" role="group" aria-label="${esc(tr('rgsrc.title'))}">${rgShown.map((l) => `<button type="button" class="dci-supp-btn" data-act="supp-load" data-rg="1" data-link="${esc(`${l.source}|${l.id}`)}">＋ ${ico(SRC_OF_LINK[l.source])}${esc(rgLinkLabel(l))}</button>`).join(' ')}
       ${rgl.length > rgShown.length ? `<button type="button" class="dci-textbtn" data-act="rg-src-all">${esc(tr('rgsrc.more', { n: rgl.length - rgShown.length }))}</button>` : ''}</div>`;
-    return `<div class="dci-suppbar" role="group" aria-label="${esc(tr('supp.withAria'))}"><strong>${esc(tr('supp.with'))}</strong>
+    // [F-LINKONLY] (3.331.0, S933) the mode: compare (as before) or only link
+    const lm = ruleOn('S933') && S.suppMode === 'link';
+    const modeBtn = (m, on) => `<button type="button" class="dci-small" data-act="supp-mode" data-mode="${m}" aria-pressed="${on}" title="${esc(tr(m === 'link' ? 'supp.modeLinkTitle' : 'supp.modeCompareTitle'))}">${esc(tr(m === 'link' ? 'supp.modeLink' : 'supp.modeCompare'))}</button>`;
+    const mode = ruleOn('S933') ? `<span class="dci-supp-mode" role="group" aria-label="${esc(tr('supp.modeAria'))}" data-el="supp-mode">${modeBtn('compare', !lm)}${modeBtn('link', lm)}</span>` : '';
+    return `<div class="dci-suppbar" role="group" aria-label="${esc(tr('supp.withAria'))}"><strong>${esc(tr('supp.with'))}</strong> ${mode}
       ${links.join(' ')} ${wikis.join(' ')} ${typedOn}${wikiTyped} ${text} ${images} ${rg}${rgList}
       <span class="dci-supp-url"><input type="text" data-f="supp-url" value="${esc((S.srcDraft || {}).supp || '')}" placeholder="${esc(tr('supp.urlPh'))}" aria-label="${esc(tr('supp.urlPh'))}">
         <button type="button" data-act="supp-url">${esc(tr('supp.urlLoad'))}</button></span>
-      <span class="dci-sub">${esc(tr('supp.hint'))}</span></div>`;
+      <span class="dci-sub">${esc(tr(lm ? 'supp.hintLink' : 'supp.hint'))}</span></div>`;
   }
 
   /**
@@ -39443,6 +39646,11 @@
     el.hidden = !sp;
     if (!sp) {
       el.innerHTML = '';
+      return;
+    }
+    // [F-LINKONLY] (3.331.0, S933) only the links
+    if (sp.linkOnly) {
+      el.innerHTML = linkOnlyHtml(sp);
       return;
     }
     const name = sp.source.name;
@@ -74787,6 +74995,26 @@
       case 'rg-src-all':
         S.rgAll = true;
         renderSource();
+        break;
+      // [F-LINKONLY] (3.331.0, S933) compare or only link – for the sources added from now on
+      case 'supp-mode':
+        S.suppMode = btn.dataset.mode === 'link' ? 'link' : 'compare';
+        renderSource();
+        (() => { const b = S.overlay.querySelector(`[data-act="supp-mode"][data-mode="${S.suppMode}"]`); if (b) b.focus(); })();
+        break;
+      case 'link-all': {
+        const sp = S.supp;
+        if (sp && sp.linkOnly) linkOnlyApply(sp.links.filter((it) => it.state === 'sure'));
+        break;
+      }
+      case 'link-one': {
+        const sp = S.supp;
+        const it = sp && sp.linkOnly ? sp.links[Number(btn.dataset.i)] : null;
+        if (it && it.state === 'sure') linkOnlyApply([it]);
+        break;
+      }
+      case 'link-undo':
+        linkOnlyUndo();
         break;
       case 'supp-url': {
         const input = S.overlay.querySelector('[data-f="supp-url"]');

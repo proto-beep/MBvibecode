@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-15 | 3.328.0 – 3.330.0 | – |
+| 2026-12-15 | 3.328.0 – 3.331.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -193,6 +193,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-15
+
+### Import 3.331.0
+
+"Only link", step 1 (F-LINKONLY) – the decisions of 2026-12-14.
+
+- **"＋ Add a source" in two modes** (S933; S604, S729): "Compare" (as before) and "Only link" – the added source read for its links alone, nothing of its roles, tracks or dates taken. A line per name with a link (its Discogs artist or label, a Bandcamp page, a Wikidata item) and MusicBrainz's entry of that link: sure when it is one and of the entry's kind (a person an artist; a label or a place a label or a place its rows can take – never across kinds). "Link all sure ones" links every entry of the dashboard of that name not linked yet – also as Discogs credits it (ANV) or as MusicBrainz's entry is called in its aliases; an entry linked to another entry stays as it is (said). Each link in the log; "↶ Undo the links" takes them back.
+- Tests: `linkonly3331` (t_sources_bandcamp) – fails on 3.330.0. The test setup answers MusicBrainz's search by MBID with aliases (`ALIASES`).
 
 ### Import 3.330.0
 

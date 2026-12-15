@@ -605,6 +605,8 @@ def ws_work(gid):
 
 # MB search answers beyond ARTISTS / COMPANIES for a test: kind → [{'id', 'name', 'disambiguation', 'aliases'}]
 MB_SEARCH = {}
+# [3.331.0] (F-LINKONLY) the aliases MusicBrainz has of an artist, label or place: mbid → [names] (the search by MBID gives them)
+ALIASES = {}
 # works the MusicBrainz work search finds (3.12.1): {'id', 'title', 'aliases': [{'name'}], 'relations': [artist rels]};
 # a work is found when one of its artists is named in the query (arid:…)
 WORK_SEARCH = []
@@ -711,6 +713,13 @@ def ws_search(kind, query):
         ids = set(re.findall(r'arid:([0-9a-f-]{36})', q))
         hits = [x for x in MB_SEARCH.get('event', []) if ids & set(x.get('arids', []))]
         return {'events': hits, 'count': len(hits)}
+    # [3.331.0] (F-LINKONLY) entries by their MBIDs ("arid:<mbid> OR arid:<mbid>", "laid:", "pid:") with their aliases (ALIASES)
+    by_id = set(re.findall(r'\b(?:arid|laid|pid):([0-9a-f-]{36})', q))
+    if by_id and kind in ('artist', 'label', 'place'):
+        pool = list(ARTISTS.values()) if kind == 'artist' else [(g, n) for et, g, n in COMPANIES.values() if et == kind]
+        pool += [(x['id'], x['name']) for x in MB_SEARCH.get(kind, [])]
+        hits = [{'id': g, 'name': n, 'score': 100, 'aliases': [{'name': a} for a in ALIASES.get(g, [])]} for g, n in pool if g in by_id]
+        return {kind + 's': hits, 'count': len(hits)}
     words = re.search(r':\(([^)]*)\)', q)
     if words:
         need = [fold(w) for w in words.group(1).split(' AND ') if w.strip()]
