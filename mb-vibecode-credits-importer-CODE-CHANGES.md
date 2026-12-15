@@ -22,6 +22,12 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.333.0 · 2026-12-15
+
+- S935: `linkOnlyPlan` (`roles`, `more` by `suppRowWords` / `suppWordKey`), `linkOnlyHtml` (`shortLine`, `shortBody`, `diffOf`; `link-sure`, `link-unsure`, `link-rest`, `link-diff`), the action `link-compare` (`compareSupplement`, the row of the name in view).
+- Register: S935; the note of S933. Texts of S935.
+- Test `linkshort3333` (t_sources_bandcamp).
+
 ## Import 3.332.0 · 2026-12-15
 
 - S934: `linkOnlyPlan` (every name of the added source; `noLink`), `linkOnlyStages` (the group's releases, the lookups `artist|label|place/<mbid>?inc=…-rels`, the evidence `release`, `group`, `label`, `artist`, `member`, `country`, `only`, `spelling`, `link`), `linkOnlyApply` (`picked`; the logs `linkOnlyLinked2`, `linkOnlyPicked`), `linkOnlyUndo`, `linkOnlyHtml` (`link-cands`, `link-st`), the action `link-cand`.
