@@ -4357,4 +4357,46 @@ def case_parts3323():
     return all(results)
 
 
+def case_artlines3326():
+    """Credits Importer 3.326.0 (collected items F-MISSINGFIRST, F-ARTDIMS; rules S914, S916; S050) – in Node, reading the text (Barry Guy "Five Fizzles for
+    Samuel Beckett", NoBusiness, Bandcamp).
+    A) "ixed and mastered by Arūnas Zujus at MAMAstudios" – the first letter missing: mixed and mastered by Arūnas Zujus, at MAMAstudios (until 3.325.0 not
+       recognized); "ixed by Jane Roe" – mixed.
+    B) "Painting by Albert Irvin, BRADY 1986, acrylic on canvas, 60 x 72 in / 152.4 x 182.9 cm" – Albert Irvin only (until 3.325.0 also "60 x 72 in");
+       "Painting by Jane Roe, Oil on Canvas, 30 x 40 ft", "… 60 × 72 cm" – Jane Roe only.
+    C) Neighbours as before: "Mxed and mastered by …" (another letter missing in four) not recognized; "astered by Jane Roe" (S050 as before) mastered;
+       "Painting by Jane Roe and Studio 54" – both names.
+    D) S914, S916 off: as until 3.325.0."""
+    cases = [{'text': 'ixed and mastered by Arūnas Zujus at MAMAstudios'}, {'text': 'ixed by Jane Roe'},
+             {'text': 'Painting by Albert Irvin, BRADY 1986, acrylic on canvas, 60 x 72 in / 152.4 x 182.9 cm'}, {'text': 'Painting by Jane Roe, Oil on Canvas, 30 x 40 ft'},
+             {'text': 'Painting by Jane Roe, 60 × 72 cm'},
+             {'text': 'Mxed and mastered by Arūnas Zujus at MAMAstudios'}, {'text': 'astered by Jane Roe'}, {'text': 'Painting by Jane Roe and Studio 54'}]
+    node = NODE.replace("global.localStorage = { getItem: () => null,", "global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null),", 1)
+
+    def run(off=()):
+        out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(cases)],
+                             capture_output=True, text=True, env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    on, off = run(), run(['S914', 'S916'])
+    results = []
+    if not on or not off:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for c, r in zip(cases, on):
+        print('  ', c['text'], '→', r['credits'], r['companies'], r['unrecognized'])
+    names = lambda r: [x[0] for x in r['credits']]  # noqa: E731
+    results.append(on[0]['credits'] == [['Arūnas Zujus', 'Mixed By'], ['Arūnas Zujus', 'Mastered By']] and on[0]['companies'] == [['MAMAstudios', 'Mixed At'], ['MAMAstudios', 'Mastered At']]
+                   and not on[0]['unrecognized'] and on[1]['credits'] == [['Jane Roe', 'Mixed By']])
+    results.append(names(on[2]) == ['Albert Irvin'] and names(on[3]) == ['Jane Roe'] and names(on[4]) == ['Jane Roe'])
+    results.append(on[5]['unrecognized'] == ['Mxed and mastered by Arūnas Zujus at MAMAstudios'] and on[6]['credits'] == [['Jane Roe', 'Mastered By']]
+                   and names(on[7]) == ['Jane Roe', 'Studio 54'])
+    print('D) aus:', off[0]['unrecognized'], names(off[2]), names(off[4]))
+    results.append(off[0]['unrecognized'] == ['ixed and mastered by Arūnas Zujus at MAMAstudios'] and names(off[2]) == ['Albert Irvin', '60 x 72 in'] and names(off[4]) == ['Jane Roe', '60 × 72 cm'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

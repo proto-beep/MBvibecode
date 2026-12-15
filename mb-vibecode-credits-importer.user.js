@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.325.0
+// @version      3.326.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.325.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.325.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.326.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.326.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.325.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.326.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -5856,6 +5856,7 @@
       "log.partOnly": "Played on a part only (the source names no tracks): on the release level – {names} ({n} rows)",
       "log.dmAuto": "{n} dates from the notes placed in the matrix as suggestions",
       "log.wikiCoarse": "Wikipedia’s date “{date}” only says “{more}” of the notes less precisely: in the pool, not placed in the date matrix",
+      "log.yearOther": "“{year}” not taken as a date of the recordings: {date} of another sentence names the same town (S915)",
       "dm.nested": "Lies within {date} – not used (one relationship with the more precise date)",
       "log.dmAutoSwitch": "Apply matrix automatically: {state}",
       "log.dmFoldSwitch": "Fold bar after Apply: {state}",
@@ -6764,7 +6765,7 @@
     // [3.32.6] collected item 115
     { id: 'S049', where: 'BANDCAMP.toRelease (aboutRes), linerNotes, artistSignature', note: 'Credits in Bandcamp\'s "about" text: every credit line of it is read like those of the credits field ("Music and cover art by j4vaman" → composer, cover art) – also when the credits field has credits; prose gives nothing, its lines are not listed as not recognized; the rows say "from the about text" and go with "Leave out the about text". Before only its places and areas, the members of the band (S041) and the liner notes. Switch also in ⚙ Settings → Texts' },
     // [3.32.5] collected item 115
-    { id: 'S050', where: 'TEXT.parse (typoMode, readRole), fixRoleTypo, roleVocab, roleCell', note: 'Typos in role words: a part of a text that gives nothing is read again with each unknown word of five letters or more that is one letter off a role word (T048) – a letter swapped, missing, too many or wrong – read as that word, when the role is known then ("Muisc and cover art by X" → Music By, cover art); only role words, never names; the row says "Read as “Music” (written “Muisc”)". All texts (pasted, Bandcamp, Discogs notes); switch also in ⚙ Settings → Texts. Since 3.322.0 also two letters with one between them swapped, in words of seven letters or more (S892)' },
+    { id: 'S050', where: 'TEXT.parse (typoMode, readRole), fixRoleTypo, roleVocab, roleCell', note: 'Typos in role words: a part of a text that gives nothing is read again with each unknown word of five letters or more that is one letter off a role word (T048) – a letter swapped, missing, too many or wrong – read as that word, when the role is known then ("Muisc and cover art by X" → Music By, cover art); only role words, never names; the row says "Read as “Music” (written “Muisc”)". All texts (pasted, Bandcamp, Discogs notes); switch also in ⚙ Settings → Texts. Since 3.322.0 also two letters with one between them swapped, in words of seven letters or more (S892). Since 3.326.0 also a word of four letters at the start of the role without its first letter ("ixed", S914)' },
     // [3.34.19] collected item 137a
     { id: 'S051', where: 'TEXT.parse (roleBlock, readBlock, linkOf, chainOf, playedList, PLAYS_LIST)', note: 'Instruments and the name they are played by: lines that are only instruments or voices (one or several each, empty lines between them), then a line "are played, mixed and produced by X" (also "played by X", "All instruments played by X"): each instrument a row of X, the other verbs roles of their own ("Mixed By", "Produced By"), "played" none (T049). In one line too: "Electric guitar, drums and piano are played by X", "X plays guitar, bass and drums". Lines without an instrument before the first one are read as usual; words that are no instrument MusicBrainz knows are listed as not recognized. Words like "are", "is", "were" before a verb are never a part of the role (T050: "are played by X" is "Played By", before "Played By [Are]")' },
     { id: 'S052', where: 'lowerCredit, lowerWord, roleCreditFor, guessCredit, guessTask, roleCreditOptions (creditCasing), caseNoteHtml, caseKeep, caseAlways', note: 'Role credits and tasks in lower case, proper names keep their capitals: only the proper names of MusicBrainz\'s instruments ("Hammond", "Rhodes") and models with digits ("TR-808") stay as written. So the role credit of "other instruments" for a word MusicBrainz does not know ("Chaims" → chaims, "Sticks-And-Stones" → sticks-and-stones), the task of miscellaneous support and of other text attributes ("Tour Manager" → tour manager) and the suggestions of the role credit field, which are written like the role credit (S011; before: as written on Discogs). From 3.34.28 also the words of Discogs brackets and wordings MusicBrainz does not know ("Guitar [Gibson Les Paul]" → Gibson les paul) and the proper names of the register keep theirs (T052: "Buddha machine"); a word of an unknown role or instrument or of a bracket written small says so at the row – "Written small – unknown to MusicBrainz: Les → les · keep “Les” · always write “Les”" (always: into T052). Off: tasks all in lower case, "other instruments" credited as written and the brackets as S011 says, as before' },
@@ -7055,7 +7056,7 @@
     { id: 'S491', where: 'trackPlaceRewrite, tidyLines', note: 'Texts (3.222.0; collected item Z-RDE-MEDIA; S312): "Track 1-10 / CD1:" – the tracks of the lines below it, up to the next such heading; "Recordings from the Northern Excavation Tour 2025" below it – the year of the days without one (only with recordings)' },
     { id: 'S492', where: 'trackPlaceRewrite, tidyLines, notesForDates (foundDateText)', note: 'Texts and dates (3.222.0; collected item Z-RDE-TRACKPLACES): "Track 1, 3-6 MS Stubnitz/Hamburg/Germany Oct 7" – recorded at MS Stubnitz (Hamburg, Germany) on track 1 and tracks 3 to 6 (the numbers as the text counts them, not medium 3 track 6), the day a date of these tracks (its year from the heading); "and Ambientalika V/KIC/Zagreb/Croatia Apr 11, 2026" – another place and day of the same tracks (four parts: the event first)' },
     { id: 'S493', where: 'trackPlaceRewrite, finishMarks, notesFromHtml, findFestivals', note: 'Texts (3.222.0; collected item Z-RDE-PLACETRACKS; S056): below a heading of tracks, "at The Alte Feuerwache Loschwitz, Dresden, Germany." is the place of those tracks (until 3.221.0 of all) and "August 2, 2025." their day; "Recording from Rituals Over Limburg III Festival" above "at Nieuwe Nor, Heerlen, The Netherlands." – the event said at the place ("Event: … – MusicBrainz prefers the event"), and with its day MusicBrainz\'s events of that name are offered (S056)' },
-    { id: 'S494', where: 'autoPlaceFoundDates', note: 'Dates (3.222.0; collected item Z-RDE-ABOUTDATES): a year alone without tracks ("… during 2025 and subsequent performances in 2026") is not placed in the matrix where the notes give days with their tracks – it stays in the pool (to drag where wanted)' },
+    { id: 'S494', where: 'autoPlaceFoundDates', note: 'Dates (3.222.0; collected item Z-RDE-ABOUTDATES): a year alone without tracks ("… during 2025 and subsequent performances in 2026") is not placed in the matrix where the notes give days with their tracks – it stays in the pool (to drag where wanted). Since 3.326.0 a year of prose against the day of the credits in the same town not taken at all (S915)' },
     { id: 'S495', where: 'finishMarks (COUNTRY_NAMES)', note: 'Texts (3.222.0; collected item Z-IZ-JACKETS): "Pressed by Les Disques Garcia, France" – a country after a company in the same line is where it is (its area), no company of its own (until 3.221.0 "France" was a pressing plant)' },
     { id: 'S496', where: 'awDupPick, magicPlan (pickFor), loadArtistWorks (recs), awPack, awUnpack, matchArtistWorks (AW_VERSION_DISAMB)', note: 'Works (3.223.0; collected item Z-AWDUP): several works of exactly a track\'s title (MusicBrainz has "Spirits" twice): "✨ Answer all" (from "balanced") takes the one written by an artist of the release or a writer of the track (on its page), then the one recorded most by the artists read; a disambiguation naming a version (mapping AW_VERSION_DISAMB: "second variation", "alternate version" …) is not the work of the plain title while one without remains. Still a tie: not answered (S498). Switched off: such tracks are not answered, as until 3.222.0' },
     { id: 'S497', where: 'magicPlan (pickFor)', note: 'Works (3.223.0; collected item Z-AWNEAR): a work of exactly the track\'s title (or alias) wins over one only a letter apart ("Spirit" for "Spirits", "Angel" for "Angels"): both are offered in the row, "✨ Answer all" counts only the exact one. Switched off: a tie, as until 3.222.0' },
@@ -7473,6 +7474,9 @@
     { id: 'S911', where: 'roleRules (R051)', note: 'Roles (3.324.0; collected item F-ARRCHIP, decided 2026-12-14; S906): the instrument of an arrangement named in the singular – "String arrangement", "Arranged By [String]" – is also looked for in the plural after it: MusicBrainz names the group so ("strings"; the chip "strings arranger"). A word MusicBrainz has in the singular ("Horn arrangement" – horn) stays as it was. Until 3.323.0 an instrument "string" MusicBrainz does not have. Off: as until 3.323.0' },
     { id: 'S912', where: 'titleFacts, titlesSay, titlesText, titlesLoad, renderSource (the menu "Source ▾": titles-load), startImport (msg.noSourceLink), applyLiveDefault (title)', note: 'Sources (3.325.0; collected item F-TITLESOURCE, decided 2026-12-14; Dinosaur Jr. "Bouncing Off the Walls: The Green Mind Tour 1991" – no link to import from): the titles of the release in MusicBrainz as a source. When a title says something of its recording – in brackets at its end or after a dash: "The Lung (live, Maxwell’s, Hoboken, NJ, 17 January 1991)", "The Lung - Live, Maxwell\'s, …" (the recording\'s title when the track\'s says nothing), "(Live at …)", "(live in Boston, 1991)", "(live)" –, "Source ▾" has "Only the titles of this release (MusicBrainz)", and a release without a link to import from says so at the start with the same button. Read: a line for each run of tracks that say the same – "Recorded live at Maxwell’s, Hoboken, NJ, on 1991-01-17 (tracks 1-1 to 1-5)" – as a pasted text: the place and its city (recorded at, the city its area; S913), the date of the recordings (Performance n, on those tracks), live on their links to works (S021: "(live, …)" as "(live at …)"); the live comments of the recordings follow from them (when proposed). The edit note names "the track titles of this release in MusicBrainz". Words after "live" that are no place – "(live acoustic)", "(live, recorded during a storm)" – are not read; "(Live Version)" is live only. Off: nothing read from the titles (as until 3.324.0)' },
     { id: 'S913', where: 'titleVenueFound, titlesText', note: 'Sources (3.325.0; collected item F-TITLEVENUE, decided 2026-12-14; S912): the venue of a title is looked for in MusicBrainz in its city ("place:Maxwell’s AND area:Hoboken") – found: recorded at the place; not found: recorded in the city (its area), the venue named in the log ("Maxwell’s: no place of MusicBrainz in Hoboken, NJ – recorded in Hoboken, NJ"). MusicBrainz not answering: the place, looked for as an entry. Off: always the place (a new one when MusicBrainz has none)' },
+    { id: 'S914', where: 'fixRoleTypo', note: 'Texts (3.326.0; collected item F-MISSINGFIRST, decided 2026-12-14; Barry Guy "Five Fizzles for Samuel Beckett": "ixed and mastered by Arūnas Zujus at MAMAstudios"; S050, T048): a word of four letters that begins the role and is a role word of five without its first letter – "ixed" (Mixed) – is read as that word, the row saying what was written; S050 looked at words of five letters or more only. Another letter missing in a word of four ("Mxed") stays as it is; only role words, never names; every free text. Off: as until 3.325.0' },
+    { id: 'S915', where: 'autoPlaceFoundDates (otherDay)', note: 'Dates (3.326.0; collected item F-ABOUTYEAR, decided 2026-12-14; Five Fizzles: "Recorded 11th January 2009 in Vilnius, at St. Catherine’s Church" – the about text "… a concert in Vilnius, the Lithuanian capital, in 2011, …"; S494): a year alone of the recordings without tracks, where another sentence gives a day of the recordings in another year and names the same town, is not taken – neither in the pool nor in the matrix; the log says so ("2011 … not taken: 2009-01-11 says the day"). The town: a word with a capital of four letters or more, no month, not the first of its sentence, in both. Another town or the same year: as before. Off: as until 3.325.0 (a second recording session with the year)' },
+    { id: 'S916', where: 'TEXT.parse (looksLikeName: ART_SIZE, ART_TECHNIQUE)', note: 'Texts (3.326.0; collected item F-ARTDIMS, decided 2026-12-14; Five Fizzles: "Painting by Albert Irvin, BRADY 1986, acrylic on canvas, 60 x 72 in / 152.4 x 182.9 cm"): the size of a work of art – "60 x 72 in", "30 × 40 × 5 cm", "60 x 72 inches", "40 x 50 Zoll" – and its technique – "acrylic on canvas", "Oil on Canvas", "mixed media" – are no names. Until 3.325.0 "60 x 72 in" was an entry of the painting. Off: as until 3.325.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -8947,8 +8951,11 @@
     const slots = [];
     for (const m of text.matchAll(/\p{L}+/gu)) {
       const low = m[0].toLowerCase();
-      if (low.length < 5 || vocab.set.has(low)) continue;
-      const cands = vocab.list.filter((v) => oneEditApart(low, v));
+      // [F-MISSINGFIRST] (3.326.0, S914) a word of four letters that begins the phrase and is a role word of five without its first letter – "ixed and
+      // mastered by …" (Mixed); other words of four letters stay as they are ("Mxed")
+      const first = ruleOn('S914') && low.length === 4 && m.index === 0 && !vocab.set.has(low);
+      if ((low.length < 5 && !first) || vocab.set.has(low)) continue;
+      const cands = first ? vocab.list.filter((v) => v.length === 5 && v.slice(1) === low) : vocab.list.filter((v) => oneEditApart(low, v));
       // (null: the word stays as it is – another unknown word of the role may be the typo)
       if (cands.length) slots.push({ w: m[0], at: m.index, cands: [null, ...cands] });
     }
@@ -12788,7 +12795,12 @@
     // ([Z-POETICS2] 3.205.0, S396) an "@" in an artist's name ("sPl@t!") – not an address of mail or a handle ("@name")
     // ([F-STUDIONUMBER] 3.287.0, S752) a studio with a number in its name ("112F Recording Studio", "Studio 301") – no year, no long number
     const studioNumber = (n) => ruleOn('S752') && /\bstudios?\b/i.test(n) && !/(?<![\p{L}\d])(?:1[89]|20)\d{2}(?![\p{L}\d])/u.test(n) && !/\d{5,}/.test(n);
-    const looksLikeName = (n) => !!n && n.length <= 60 && n.split(' ').length <= 6 && !/https?:|www\./.test(n) && (!/\d{3,}/.test(n) || studioNumber(n)) && (ruleOn('S396') ? !/@[\w-]+\.\w|^@|\s@/.test(n) : !/@/.test(n)) && /\p{L}/u.test(n);
+    // [F-ARTDIMS] (3.326.0, S916) the size of a work of art – "60 x 72 in", "152.4 x 182.9 cm", "30 × 40 × 5 cm", "60 x 72 inches" – and its technique
+    // – "acrylic on canvas", "Oil on Canvas", "mixed media" – are no names (until 3.325.0 "60 x 72 in" an entry of "Painting by …")
+    const ART_SIZE = /^\d+(?:[.,]\d+)?\s*(?:x|×|by)\s*\d+(?:[.,]\d+)?(?:\s*(?:x|×|by)\s*\d+(?:[.,]\d+)?)?\s*(?:cm|mm|m|in|inch|inches|ft|feet|zoll|pulgadas|pouces|pollici|polegadas|"|”|″)?\.?$/iu;
+    const ART_TECHNIQUE = /^(?:acrylics?|oils?|oil paint|watercolou?rs?|gouache|ink|indian ink|pencil|graphite|charcoal|tempera|pastels?|mixed media|collage|photograph|c-print|giclée|screenprint|lithograph|etching|woodcut)(?:\s+(?:and|&)\s+\p{L}+)?(?:\s+on\s+(?:canvas|paper|board|wood|linen|panel|card|cardboard))?\.?$/iu;
+    const artPart = (n) => ruleOn('S916') && (ART_SIZE.test(String(n).trim()) || ART_TECHNIQUE.test(String(n).trim()));
+    const looksLikeName = (n) => !!n && !artPart(n) && n.length <= 60 && n.split(' ').length <= 6 && !/https?:|www\./.test(n) && (!/\d{3,}/.test(n) || studioNumber(n)) && (ruleOn('S396') ? !/@[\w-]+\.\w|^@|\s@/.test(n) : !/@/.test(n)) && /\p{L}/u.test(n);
 
     /**
      * [3.7.0] A place and its area: "Loft in Cologne, june 16/17 2018" and "Loft, Cologne" → { name: 'Loft',
@@ -52131,6 +52143,19 @@
     const spanOf = (x) => { const vs = x.multi ? x.multi.map((y) => y.value || y) : [x.value]; const b = vs[0] && vs[0].begin; const e = vs[vs.length - 1] && (vs[vs.length - 1].end || vs[vs.length - 1].begin);
       return b && e ? [dateKeyLow(b), dateKeyHigh(e)] : null; };
     const hintsOf = (x) => [x.hint, ...(x.hints || [])].filter(Boolean);
+    // [F-ABOUTYEAR] (3.326.0, S915) a year alone of the recordings, without tracks ("… a concert in Vilnius, the Lithuanian capital, in 2011, …"), where
+    // another sentence gives a day of the recordings in another year and names the same town ("Recorded 11th January 2009 in Vilnius"): that day is the
+    // date – the year neither in the pool nor in the matrix (said in the log). The town: a word with a capital, four letters or more, no month's name,
+    // not the first of its sentence, in both
+    const months = new Set(Object.values(MONTH_NAMES || {}).flat().map((w) => String(w).toLowerCase()));
+    const townWords = (t) => new Set(String(t || '').split(/[\s,;:.()“”"]+/u).slice(1).filter((w) => /^\p{Lu}\p{L}{3,}$/u.test(w) && !months.has(w.toLowerCase())));
+    const otherDay = (x) => {
+      if (!ruleOn('S915') || (x.tracks && x.tracks.size) || x.multi || !x.value || !x.value.begin || x.value.begin.month || !hintsOf(x).includes('performance')) return null;
+      const mine = townWords(x.sentence);
+      if (!mine.size) return null;
+      return finds.find((y) => y !== x && y.value && y.value.begin && y.value.begin.day && y.value.begin.year !== x.value.begin.year && hintsOf(y).includes('performance')
+        && String(y.sentence || '') !== String(x.sentence || '') && [...townWords(y.sentence)].some((w) => mine.has(w))) || null;
+    };
     const coarser = (x) => {
       if (wikiAt < 0 || x.index < wikiAt || (x.tracks && x.tracks.size)) return null;
       const a = spanOf(x);
@@ -52143,6 +52168,11 @@
       if (finer) log('info', 'wikiCoarse', { date: x0.text, more: finer.text });
       const noCell = yearOnly(x0) || !!finer; // [Z-RDE-ABOUTDATES] (3.222.0, S494) in the pool only ((3.314.0, D049) so a coarser date of Wikipedia)
       if (S.aboutOff && fromAboutText(x0)) return; // [3.16.1]
+      const day0 = otherDay(x0);
+      if (day0) {
+        log('info', 'yearOther', { year: x0.text, date: day0.text });
+        return;
+      }
       if (summedUp(x0)) return; // [Z-WIKISEMI] (3.187.0, D038)
       // Media choice: dates only for tracks of media not chosen stay out; the others keep the chosen tracks
       let x = dayFindAs(x0, key); // ([Z-DAYLIST] 3.178.0: as switched in the date finder)

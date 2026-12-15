@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.326.0 · 2026-12-14
+
+- S914: `fixRoleTypo` (a word of four letters at the start).
+- S915: `autoPlaceFoundDates` (`townWords`, `otherDay`); log `yearOther`.
+- S916: `TEXT.parse` (`looksLikeName`: `ART_SIZE`, `ART_TECHNIQUE`, `artPart`).
+- Register: S914 – S916; the notes of S050, S494.
+- Tests `fizzles3326` (t_sources_bandcamp), `artlines3326` (t_text_lists).
+
 ## Import 3.325.0 · 2026-12-14
 
 - S912: `titleFacts`, `titlesSay`, `titlesText`, `titlesLoad` (new; `TITLES_ORIGIN`), the menu "Source ▾" (`titles-load`), `startImport` (the button at `msg.noSourceLink`), `applyLiveDefault` (a title's live), `S.mbTracks` (`recordingTitle`); texts `source.titles`, `source.titlesTitle`, `msg.titlesNone`, log `titlesRead`.

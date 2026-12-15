@@ -6777,4 +6777,69 @@ def case_memberrev3324():
     return all(results)
 
 
+FZ3326_CREDITS = '''released November 1, 2014
+NBEP 2
+All compositions by Barry Guy (PRS, MCPS)
+Recorded 11th January 2009 in Vilnius, at St. Catherine’s Church
+ixed and mastered by Arūnas Zujus at MAMAstudios
+Design by Oskaras Anosovas
+Painting by Albert Irvin, BRADY 1986, acrylic on canvas, 60 x 72 in / 152.4 x 182.9 cm
+Barry Guy plays exclusively on Thomastik Bass strings
+SIDE A
+1. FIZZLE I
+2. FIZZLE II
+3. FIZZLE III
+SIDE B
+1. FIZZLE IV
+2. FIZZLE V
+Barry Guy - bass'''
+# (the about text in our own words: five short pieces for solo bass; the concert's town and a year)
+FZ3326_ABOUT = ('Five short pieces for solo bass after the prose of Samuel Beckett.\n'
+                'A close recording of a concert in Vilnius, the Lithuanian capital, in 2011, lets every nuance of his playing come through.')
+
+
+def fz3326(p, about=FZ3326_ABOUT, off=()):
+    """Barry Guy "Five Fizzles for Samuel Beckett" (NoBusiness, Bandcamp), five tracks; MusicBrainz has its label with the catalogue number NBEP 2."""
+    def act(pg):
+        H.settle(pg, 2500)
+        return {'log': pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /2011/.test(t))")}
+    keep = list(H.RELEASE_LABELS)
+    H.RELEASE_LABELS[:] = [(H.uid('abababab', 3326), 'NoBusiness Records', 'NBEP 2')]
+    try:
+        return bc3222(p, 'https://nobusinessrecords.bandcamp.com/album/five-fizzles-for-samuel-beckett', FZ3326_CREDITS, about,
+                      titles=['FIZZLE I', 'FIZZLE II', 'FIZZLE III', 'FIZZLE IV', 'FIZZLE V'], band='NoBusiness Records', off=list(off), act=act)
+    finally:
+        H.RELEASE_LABELS[:] = keep
+
+
+def case_fizzles3326():
+    """Credits Importer 3.326.0 (collected items F-MISSINGFIRST, F-ABOUTYEAR, F-ARTDIMS; rules S914, S915, S916; S050, S494): Barry Guy "Five Fizzles for Samuel
+    Beckett" – the credits "Recorded 11th January 2009 in Vilnius, at St. Catherine’s Church", "ixed and mastered by Arūnas Zujus at MAMAstudios", "Painting by
+    Albert Irvin, BRADY 1986, acrylic on canvas, 60 x 72 in / 152.4 x 182.9 cm"; the about text a concert in Vilnius "in 2011".
+    A) Arūnas Zujus mixed and mastered, MAMAstudios mixed and mastered at (until 3.325.0 the line not recognized); Albert Irvin the only entry of the painting
+       (until 3.325.0 "60 x 72 in" too); the dates 2009-01-11 (Performance) and 1986 – 2011 neither in the pool nor in the matrix, said in the log (until
+       3.325.0 Performance 2 · 2011, a second recording session).
+    B) Neighbours: the about text's concert in another town ("in Kaunas … in 2011") – 2011 as before; the same year ("in Vilnius … in 2009") – as before.
+    C) S914, S915, S916 off: as until 3.325.0."""
+    results = []
+    with sync_playwright() as p:
+        a = fz3326(p)
+        b = fz3326(p, about=FZ3326_ABOUT.replace('Vilnius, the Lithuanian capital', 'Kaunas'))
+        b2 = fz3326(p, about=FZ3326_ABOUT.replace('2011', '2009'))
+        b2off = fz3326(p, about=FZ3326_ABOUT.replace('2011', '2009'), off=['S915'])
+        c = fz3326(p, off=['S914', 'S915', 'S916'])
+    rows = lambda o, n: sorted(r[2] for r in o['rows'] if r[0] == n)  # noqa: E731
+    years = lambda o: sorted(x[0] for x in o['pool'])  # noqa: E731
+    print('A)', rows(a, 'Arūnas Zujus'), rows(a, 'MAMAstudios'), [r[0] for r in a['rows'] if r[1] == 'Painting'], years(a), a['act']['log'], a['unrec'])
+    results.append(rows(a, 'Arūnas Zujus') == ['mastering', 'mix'] and rows(a, 'MAMAstudios') == ['mastered at', 'mixed at'] and not a['unrec']
+                   and [r[0] for r in a['rows'] if r[1] == 'Painting'] == ['Albert Irvin'] and years(a) == ['1986--', '2009-1-11']
+                   and any('2011' in t and '2009' in t and 'S915' in t for t in a['act']['log']) and not a['errs'])
+    print('B)', years(b), years(b2), years(b2off))
+    results.append('2011--' in years(b) and years(b2) == years(b2off))
+    print('C) aus:', c['unrec'], [r[0] for r in c['rows'] if r[1] == 'Painting'], years(c))
+    results.append(c['unrec'] == ['ixed and mastered by Arūnas Zujus at MAMAstudios'] and '60 x 72 in' in [r[0] for r in c['rows'] if r[1] == 'Painting'] and '2011--' in years(c))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
