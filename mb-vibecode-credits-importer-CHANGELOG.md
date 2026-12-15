@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-14 | 3.322.0 – 3.323.0 | – |
+| 2026-12-14 | 3.322.0 – 3.324.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
@@ -192,6 +192,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-14
+
+### Import 3.324.0
+
+Programmed instruments, producers of the vocals and the chips of the compact view, after "Cayó de su Gloria el Diablo" (Diles que no me maten, Bandcamp).
+
+- **The chips name the relationship** (F-ARRCHIP; S906, S598, S776): in the compact view ("by event") a role whose relationship carries an instrument or a voice and is not "instrument" or "vocal" is named by MusicBrainz's phrase, as the heads of the full view: "Arreglo de vientos" – "wind instruments arranger", "guitar technician", "strings arranger", "drums (drum set) programming", "lead vocals producer", the place of "Lead vocals recorded at …" – "lead vocals recorded at". A played instrument and a sung voice stay as they were. Until 3.323.0 the instrument alone – an arranger of the winds looked like one who plays them.
+- **"String arrangement" – strings** (S911, R051): an arrangement's instrument named in the singular is looked for in the plural too, MusicBrainz's group ("strings"); a word MusicBrainz has in the singular ("horn") stays.
+- **Drums and synthesizers programmed** (F-PROGINST; S907, R145, R146, Q035, Q036; T039): "Drum programming", "Drum Programmer", "Programmed By [Drums]", "Drums [Programming]", "programmed drums" – the instrument drum machine credited "drum programming"; "Synth programming", "Synthesizer [Programming]", "Programmed By [Synth]" – synthesizer credited "synthesizer programming"; taken at once as a suggestion, the question beside it offers programming with the instrument drums (credited "drums") or synthesizer. Also in the languages of the word lists ("Programación de batería", "Schlagzeugprogrammierung", "Programmation batterie", "Programación de sintetizadores"). The programming of other instruments, of several in one detail and "Programming" alone stay as they were.
+- **The producer of the vocals** (F-VOCALPRODUCER; S908, R147, Q037; T039): "Vocal producer", "Vocal production", "Vocals produced by", "Producer [Vocals]", "Producer [Lead Vocals]", "Producción vocal", "Gesangsproduktion", "Production vocale" – producer with lead vocals, no role credit ("Co-producer [Vocals]" with co), taken at once as a suggestion; the question offers background, choir or other vocals or a producer without a voice. Until 3.323.0 not recognized (an instrument "vocal producer").
+- **A member named shorter in MusicBrainz** (F-MEMBERNAMEREV; S909, S900): "Jerónimo García Elizondo" of the credits and the member "Jerónimo García" of the release's group (two whole words at least) – offered first when exactly one member fits, either way; the log says "the name credited here begins with it".
+- **The last tick of an event's tracks** (F-EVLASTTICK; S910, S901): taking off the last box one by one is a draft, as "None" – the rows keep their tracks until a track is ticked; until 3.323.0 the box stayed ("… needs at least one track").
+- Tests: `arrchip3324`, `progtext3324`, `memberrev3324` (t_sources_bandcamp), `proginst3324`, `vocalprod3324`, `arrco3324` (t_mapping, staged relationships and the chips of an arranger's attributes), `evlasttick3324` (t_entries) – each fails on 3.323.0. `smoke/harness.py`: `carrier_types()` – MusicBrainz's programming, instrument arranger, vocal arranger, instrument technician and producer with a voice, with their phrases. Older cases as decided: `gondola` (t_text_languages: "drum programming" a drum machine), `lb3222` (t_sources_bandcamp: "Additional Synthesizer Programming" a synthesizer credited "synthesizer programming"), `memberfirst3321` (its neighbour "Jerónimo García" with S909 off), `evhead` (t_entries: the last box a draft); the readings of the text corpus and the parse golden ("Vocal production: Jane Roe" read).
 
 ### Import 3.323.0
 

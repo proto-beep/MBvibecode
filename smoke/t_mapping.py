@@ -2092,4 +2092,194 @@ def case_plural3238():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+ROWS3324 = """(() => Object.fromEntries([...document.querySelectorAll('section.dci-group')].map(g => [g.querySelector('.dci-gname strong').textContent.trim(),
+  [...g.querySelectorAll('tr.dci-row')].map(r => ({ type: ((r.querySelector('[data-f=type]') || {}).selectedOptions || [])[0]?.dataset.name || '',
+    flags: [...r.querySelectorAll('input[data-f=flag]:checked')].map(x => x.value), credit: (r.querySelector('[data-f=role-credit]') || {}).value ?? null,
+    prim: (r.querySelector('[data-f=primary]') || {}).value || '',
+    ask: [...r.querySelectorAll('[data-act=type-pick]')].map(b => b.textContent.replace(/\\s+/g, ' ').trim()) }))])))()"""
+STAGED3324 = """(() => MB.relationshipEditor.state.added.map((r) => [(r.entity0 || {}).name || '', r.linkTypeID,
+  ((r.attributes && r.attributes.__tree) || []).map((x) => x.typeName + (x.credited_as ? ' [' + x.credited_as + ']' : '')).sort().join(', ')]).sort())()"""
+
+
+def dg3324(credits, act, off=()):
+    """A Discogs release with these credits ([(name, role, id)]); act(pg) after the import."""
+    for n, _r, i in credits:
+        H.ARTISTS[i] = (H.uid('dddddddd', i - 30000), n)
+    orig = H.discogs_release
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': n, 'anv': '', 'role': r, 'tracks': '', 'id': i, 'join': ''} for n, r, i in credits]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    undo = H.carrier_types()
+    H.RULES_OFF = list(off)
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.settle(pg, 1000)
+            pg.evaluate("[...document.querySelectorAll('tr.dci-row [data-act=row-open], tr.dci-row .dci-row-open')].forEach(b => b.click())")
+            H.settle(pg, 400)
+            out = act(pg)
+            out['errs'] = errs
+            b.close()
+            return out
+    finally:
+        H.discogs_release = orig
+        H.RULES_OFF = []
+        undo()
+
+
+def pick3324(pg, name, label):
+    """The answer of that label at the entry of that name."""
+    pg.evaluate("""([n, l]) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === n);
+      const b = g && [...g.querySelectorAll('[data-act=type-pick]')].find(b => b.textContent.replace(/\\s+/g, ' ').trim().startsWith(l)); if (b) b.click(); }""", [name, label])
+    H.settle(pg, 500)
+
+
+def case_proginst3324():
+    """Credits Importer 3.324.0 (collected item F-PROGINST, rule S907, R145, R146, Q035, Q036; R045): drums or a synthesizer programmed (Discogs).
+    A) "Drum Programming", "Programmed By [Drums]", "Drums [Programming]", "Drum Programmer": the instrument drum machine credited "drum programming",
+       a suggestion – the question offers programming with the instrument drums; "Synthesizer [Programming]", "Programmed By [Synth]": synthesizer credited
+       "synthesizer programming" (until 3.323.0 programming without an instrument, or an instrument "programming drums"); staged so.
+    B) The other answers: programming with drums (drum set) credited "drums" (as S245), programming with synthesizer without a role credit; staged so.
+    C) Neighbours as before: "Programmed By" alone, "Programmed By [Strings]", "Programmed By [Drums, Synthesizer]" – programming without an instrument;
+       "Drums" alone – drums (drum set), no question.
+    D) S907 off: as until 3.323.0 – "Drum Programming" programming, no question."""
+    CR = [('Dp One', 'Drum Programming', 33241), ('Dp Two', 'Programmed By [Drums]', 33242), ('Dp Three', 'Drums [Programming]', 33243),
+          ('Dp Four', 'Drum Programmer', 33244), ('Sp One', 'Synthesizer [Programming]', 33245), ('Sp Two', 'Programmed By [Synth]', 33246),
+          ('Pr Plain', 'Programmed By', 33247), ('Pr Strings', 'Programmed By [Strings]', 33248), ('Pr Both', 'Programmed By [Drums, Synthesizer]', 33249),
+          ('Dr Plain', 'Drums', 33250)]
+
+    def act(pg):
+        out = {'a': pg.evaluate(ROWS3324)}
+        H.stage(pg)
+        out['a_staged'] = pg.evaluate(STAGED3324)
+        pick3324(pg, 'Dp Two', 'programming (drums)')
+        pick3324(pg, 'Sp One', 'programming (synthesizer)')
+        out['b'] = pg.evaluate(ROWS3324)
+        H.stage(pg)
+        out['b_staged'] = pg.evaluate(STAGED3324)
+        return out
+    results = []
+    a = dg3324(CR, act)
+    d = dg3324(CR[:1], lambda pg: {'a': pg.evaluate(ROWS3324)}, off=['S907'])
+    one = lambda o, k: (o.get(k) or [{}])[0]  # noqa: E731
+    g = a['a']
+    for k in [c[0] for c in CR]:
+        print('  ', k, g.get(k))
+    print('A) staged:', a['a_staged'])
+    dm = [one(g, k) for k in ('Dp One', 'Dp Two', 'Dp Three', 'Dp Four')]
+    results.append(all(x.get('type') == 'instrument' and x.get('prim') == 'drum machine' and x.get('credit') == 'drum programming'
+                       and x.get('ask') == ['drum machine (credited “drum programming”) suggested', 'programming (drums)'] for x in dm))
+    sy = [one(g, k) for k in ('Sp One', 'Sp Two')]
+    results.append(all(x.get('type') == 'instrument' and x.get('prim') == 'synthesizer' and x.get('credit') == 'synthesizer programming'
+                       and x.get('ask') == ['synthesizer (credited “synthesizer programming”) suggested', 'programming (synthesizer)'] for x in sy))
+    st = {x[0]: x for x in a['a_staged']}
+    results.append(st.get('Dp One', [None, None, ''])[1:] == [148, 'drum machine [drum programming]'] and st.get('Sp Two', [None, None, ''])[1:] == [148, 'synthesizer [synthesizer programming]'])
+    print('B)', one(a['b'], 'Dp Two'), one(a['b'], 'Sp One'), [x for x in a['b_staged'] if x[0] in ('Dp Two', 'Sp One')])
+    st = {x[0]: x for x in a['b_staged']}
+    results.append(one(a['b'], 'Dp Two').get('type') == 'programming' and one(a['b'], 'Dp Two').get('prim') == 'drums (drum set)' and one(a['b'], 'Dp Two').get('credit') == 'drums'
+                   and one(a['b'], 'Sp One').get('type') == 'programming' and one(a['b'], 'Sp One').get('prim') == 'synthesizer'
+                   and st.get('Dp Two', [None, None, ''])[1:] == [132, 'drums (drum set) [drums]'] and st.get('Sp One', [None, None, ''])[1:] == [132, 'synthesizer']
+                   and not one(a['b'], 'Sp One').get('credit'))
+    print('C)', [one(g, k) for k in ('Pr Plain', 'Pr Strings', 'Pr Both', 'Dr Plain')])
+    results.append(all(one(g, k).get('type') == 'programming' and not one(g, k).get('prim') and not one(g, k).get('ask') for k in ('Pr Plain', 'Pr Strings', 'Pr Both'))
+                   and one(g, 'Dr Plain').get('prim') == 'drums (drum set)' and not one(g, 'Dr Plain').get('ask'))
+    print('D) aus:', one(d['a'], 'Dp One'))
+    results.append(one(d['a'], 'Dp One').get('type') == 'programming' and not one(d['a'], 'Dp One').get('ask'))
+    print('Fehler:', a['errs'], d['errs'])
+    results.append(not a['errs'] and not d['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_vocalprod3324():
+    """Credits Importer 3.324.0 (collected item F-VOCALPRODUCER, rule S908, R147, Q037; R026, R020): the producer of the vocals (Discogs).
+    A) "Vocal Producer", "Vocals Produced By", "Producer [Vocals]", "Producer [Lead Vocals]": producer with lead vocals, a suggestion – the question offers
+       background, choir or other vocals or no voice (until 3.323.0 an instrument "vocal producer", or producer without a voice); "Co-producer [Vocals]"
+       with the attribute co; staged so.
+    B) The other answers: choir vocals; no voice.
+    C) Neighbours as before: "Producer" alone, "Producer [Strings]", "Producer [Vocals, Strings]" – producer without a voice, no question.
+    D) S908 off: as until 3.323.0."""
+    CR = [('Vp One', 'Vocal Producer', 33261), ('Vp Two', 'Vocals Produced By', 33262), ('Vp Three', 'Producer [Vocals]', 33263),
+          ('Vp Four', 'Producer [Lead Vocals]', 33264), ('Vp Co', 'Co-producer [Vocals]', 33265),
+          ('Pd Plain', 'Producer', 33266), ('Pd Strings', 'Producer [Strings]', 33267), ('Pd Two', 'Producer [Vocals, Strings]', 33268)]
+    ASK = ['producer – lead vocals suggested', 'producer – background vocals', 'producer – choir vocals', 'producer – other vocals', 'producer (no voice)']
+
+    def act(pg):
+        out = {'a': pg.evaluate(ROWS3324)}
+        H.stage(pg)
+        out['a_staged'] = pg.evaluate(STAGED3324)
+        pick3324(pg, 'Vp Two', 'producer – choir vocals')
+        pick3324(pg, 'Vp Three', 'producer (no voice)')
+        out['b'] = pg.evaluate(ROWS3324)
+        H.stage(pg)
+        out['b_staged'] = pg.evaluate(STAGED3324)
+        return out
+    results = []
+    a = dg3324(CR, act)
+    d = dg3324(CR[:3], lambda pg: {'a': pg.evaluate(ROWS3324)}, off=['S908'])
+    one = lambda o, k: (o.get(k) or [{}])[0]  # noqa: E731
+    g = a['a']
+    for k in [c[0] for c in CR]:
+        print('  ', k, g.get(k))
+    print('A) staged:', a['a_staged'])
+    vp = [one(g, k) for k in ('Vp One', 'Vp Two', 'Vp Three', 'Vp Four', 'Vp Co')]
+    results.append(all(x.get('type') == 'producer' and x.get('prim') == 'lead vocals' and x.get('ask') == ASK for x in vp) and one(g, 'Vp Co').get('flags') == ['co'])
+    st = {x[0]: x for x in a['a_staged']}
+    results.append(st.get('Vp One', [None, None, ''])[1:] == [141, 'lead vocals'] and st.get('Vp Co', [None, None, ''])[1:] == [141, 'co, lead vocals'])
+    st = {x[0]: x for x in a['b_staged']}
+    print('B)', one(a['b'], 'Vp Two'), one(a['b'], 'Vp Three'), st.get('Vp Two'), st.get('Vp Three'))
+    results.append(one(a['b'], 'Vp Two').get('prim') == 'choir vocals' and one(a['b'], 'Vp Three').get('type') == 'producer' and not one(a['b'], 'Vp Three').get('prim')
+                   and st.get('Vp Two', [None, None, ''])[1:] == [141, 'choir vocals'] and st.get('Vp Three', [None, None, 'x'])[1:] == [141, ''])
+    print('C)', [one(g, k) for k in ('Pd Plain', 'Pd Strings', 'Pd Two')])
+    results.append(all(one(g, k).get('type') == 'producer' and not one(g, k).get('prim') and not one(g, k).get('ask') for k in ('Pd Plain', 'Pd Strings', 'Pd Two')))
+    print('D) aus:', [one(d['a'], k) for k in ('Vp One', 'Vp Three')])
+    results.append(one(d['a'], 'Vp One').get('type') != 'producer' and one(d['a'], 'Vp Three').get('type') == 'producer' and not one(d['a'], 'Vp Three').get('prim'))
+    print('Fehler:', a['errs'], d['errs'])
+    results.append(not a['errs'] and not d['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_arrco3324():
+    """Credits Importer 3.324.0 (collected item F-ARRCHIP, rule S906): the attributes of an arranger in the chips of the compact view (Discogs) – MusicBrainz's
+    phrase names them.
+    A) "Arranged By [Strings, Co]" – "strings co-arranger"; "Arranged By [Strings, Associate]" – "associate strings arranger"; "Guitar [Additional]" –
+       "guitar · add." as before (a played instrument, its flag beside it).
+    B) S906 off: "strings" for both (as until 3.323.0)."""
+    CR = [('Co Arr', 'Arranged By [Strings, Co]', 33271), ('As Arr', 'Arranged By [Strings, Associate]', 33272), ('Gt Add', 'Guitar [Additional]', 33273)]
+    CHIPS = """(() => Object.fromEntries([...document.querySelectorAll('section.dci-group[data-group]')].map(s => [s.querySelector('.dci-gname strong').textContent.trim(),
+      [...s.querySelectorAll('.dci-em-chip[data-rows]')].map(c => c.textContent.replace(/\\s+/g, ' ').trim().split(/ “|▾|✕/)[0].trim())]).filter(x => x[1].length)))()"""
+
+    def act(pg):
+        pg.click('.dci-head [data-act=view-toggle]')
+        H.settle(pg, 1500)
+        return {'chips': pg.evaluate(CHIPS)}
+    results = []
+    H.ENTRIES_VIEW = 'matrix'
+    try:
+        a = dg3324(CR, act)
+        b = dg3324(CR, act, off=['S906'])
+    finally:
+        H.ENTRIES_VIEW = 'legacy'
+    print('A)', a['chips'])
+    results.append(a['chips'].get('Co Arr') == ['strings co-arranger'] and a['chips'].get('As Arr') == ['associate strings arranger']
+                   and a['chips'].get('Gt Add', [''])[0].lstrip('? ') == 'guitar · add.' and a['chips'].get('Gt Add') == b['chips'].get('Gt Add') and not a['errs'])
+    print('B) aus:', b['chips'])
+    results.append(b['chips'].get('Co Arr') == ['strings'] and b['chips'].get('As Arr') == ['strings'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

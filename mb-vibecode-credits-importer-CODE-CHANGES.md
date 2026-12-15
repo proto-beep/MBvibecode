@@ -22,6 +22,17 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.324.0 · 2026-12-14
+
+- S906: `emChipHtml` (the phrase of `rowPhrase`, the instrument or voice before it where it lacks it; the flags it names not twice).
+- S907: `roleRules` (R145, R146; `progOf`), `askTranslation` (R145, R146), `roleCreditForInner` (the answer's credit); mapping: R145, R146, Q035, Q036, `ROLE_TERMS` ("Drum Programming", "Synth Programming"); texts `typeAsk.askProgDrums`, `typeAsk.askProgSynth`.
+- S908: `roleRules` (R147; `vocalProd`), `askTranslation` (R147), `roleCreditForInner`; mapping: R147, Q037, `ROLE_TERMS` ("Vocal Production"); text `typeAsk.askVocalProducer`.
+- S909: `memberByPart` (`shorter`), `suggestByName` (log); text `memberPart.shorter`.
+- S910: the action `em-evtrack` (`emEventTicks` for the last box).
+- S911: `roleRules` (R051: the plural of an arrangement's instrument).
+- Register: S906 – S911; the notes of S598, S900, S901, T039.
+- Tests `arrchip3324`, `progtext3324`, `memberrev3324` (t_sources_bandcamp), `proginst3324`, `vocalprod3324`, `arrco3324` (t_mapping), `evlasttick3324` (t_entries); `smoke/harness.py`: `carrier_types()`; `gondola`, `lb3222`, `memberfirst3321`, `evhead` as decided; `smoke/text_corpus.json`, `smoke/parse_golden.json` written anew.
+
 ## Import 3.323.0 · 2026-12-14
 
 - S897: `coverAutoNow`, `olderOther`, `workRecs`, `workRecordingsOf` (new), `awCountLoad` (S621: the same request).

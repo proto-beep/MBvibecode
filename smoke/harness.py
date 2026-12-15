@@ -263,6 +263,38 @@ lt(180, '04a5b104-a4c2-4bac-99a1-7b837c37d9e4', 'discogs', 'artist', 'url', (), 
 lt(217, '5b987f87-25bc-4a2d-b3f1-3618795b8207', 'discogs', 'label', 'url', (), False)
 lt(705, '1c140ac8-8dc2-449e-92cb-52c90d525640', 'discogs', 'place', 'url', (), False)
 
+
+
+def carrier_types():
+    """[3.324.0] (F-ARRCHIP, F-PROGINST, F-VOCALPRODUCER) MusicBrainz's types of a recording that carry an instrument or a voice – programming,
+    instrument arranger, vocal arranger, instrument technician; producer with a voice – with MusicBrainz's phrases (mb_link_types.json; the
+    technician's as on musicbrainz.org, the test's own id), and the instruments and voices their answers name; gives back what to call to undo it."""
+    mb = {t['id']: t for t in json.load(open(ROOT / 'smoke' / 'mb_link_types.json', encoding='utf-8'))['types'].values()
+          if t.get('type0') == 'artist' and t.get('type1') == 'recording'}
+    keep = (dict(LTS), dict(ATTRS), dict(LINKED['link_type']), dict(LINKED['link_attribute_type']))
+    for i, n in [(527, 'associate'), (424, 'co')]:
+        attr(i, n, i)
+    for i, n in [(13, 'choir vocals'), (461, 'other vocals')]:
+        attr(i, n, 3, 3)
+    for i, n in [(9620, 'drum machine'), (9621, 'wind instruments'), (9622, 'strings')]:
+        attr(i, n, 14, 14)
+    for i, attrs in [(132, (1, 526, 527, 14)), (158, (1, 527, 14, 424)), (298, (1, 527, 3, 424)), (141, (1, 526, 424, 3))]:
+        lt(i, mb[i]['gid'], mb[i]['name'], 'artist', 'recording', attrs)
+        LTS[i].update({k: mb[i][k] for k in ('link_phrase', 'reverse_link_phrase', 'long_link_phrase')})
+    lt(9623, uid('1a1a1a1a', 9623), 'instrument technician', 'artist', 'recording', (14,))
+    LTS[9623].update({'link_phrase': '{instrument:%|instruments} technician for', 'reverse_link_phrase': '{instrument:%|instruments} technician',
+                      'long_link_phrase': 'was the {instrument:%|instruments} technician for'})
+    LINKED['link_type'] = {str(k): v for k, v in LTS.items()}
+    LINKED['link_attribute_type'] = {str(k): v for k, v in ATTRS.items()}
+
+    def undo():
+        LTS.clear(); LTS.update(keep[0])
+        ATTRS.clear(); ATTRS.update(keep[1])
+        LINKED['link_type'] = keep[2]
+        LINKED['link_attribute_type'] = keep[3]
+    return undo
+
+
 LINKED = {
     'link_type': {str(k): v for k, v in LTS.items()},
     'link_attribute_type': {str(k): v for k, v in ATTRS.items()},
