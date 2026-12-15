@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-15 | 3.328.0 – 3.336.0 | – |
+| 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -194,6 +194,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-15
+
+### Import 3.337.0
+
+Rows back on their level keep the dates of the date matrix – one step for every way back (decided 2026-12-15: all of them, by hand comes first).
+
+- **Fixed: instruments lost their date on the way back** (F-INSTSDATELOST, F-ROWSBACK; S948; S339, S938): "Instruments → release level" puts a person's instruments on the release as soon as the source is read (3.335.0; until then at the end of the import) – before any date is on the rows; "Apply" of the date matrix came later, and "as given" brought the rows back as they were before the switch: without a date (guitar and keyboard in an event "no date", the vocals – on their tracks – with it). "Skip" of an entry → "Apply" → "↺ Take again" lost it the same way. Now every way back – ⑃ ("as given", "Keep them on the tracks"), "Skip" of an entry, a scope, a source switched off, "about", the Discogs notes, uncredited, a level chosen by hand – goes through one step after the action: the rows that come back get the date of the matrix as it was last applied (the matrix keeps its last "Apply"; a change after it that is not applied does not come with). A date of the row's own (typed, dropped from the pool, given in the source's line) stays. The matrix never applied: the date ⑃'s row of the recordings had for their tracks. Said in the log ("3 rows back on their level: the dates of the date matrix as last applied").
+- Test: `rowsback3337` (t_sources_bandcamp) – the owner's way, a date typed by hand, "Skip" of an entry, a change of the matrix not applied, a matrix never applied, a row by hand, the "about" text; fails on 3.336.0.
 
 ### Import 3.336.0
 

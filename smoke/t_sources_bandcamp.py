@@ -7942,4 +7942,145 @@ def case_insts3rd3336():
     return all(results)
 
 
+RB3337_CREDITS = 'Eric Roe - guitars, vocals, keyboards\nBo Lund - drums, percussion, vocals\nRecorded at Studio G Brooklyn during July and August of 2017'
+RB3337_ROWS = """(name) => window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === name && !r.instsAuto && !r.instsCopy && r.level !== 'skip')
+  .map(r => [r.primaryText || r.raw, r.level, r.date && (r.date.by || r.date.ey) ? [r.date.by, r.date.bm, r.date.ey, r.date.em].join('/') + (r.date.mx ? ' mx' : '') : ''])"""
+RB3337_CLICK = """(sel) => { const b = document.querySelector(sel); if (b) b.click(); return !!b; }"""
+RB3337_INSTS = """(v) => { const g = [...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === 'Eric Roe');
+  const b = g && g.querySelector(`[data-act=insts-set][data-insts=${v}]`); if (b) b.click(); return !!b; }"""
+
+
+def rb3337_types():
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.lt(60, H.uid('1aaa0000', 60), 'vocal', 'artist', 'release', (3, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+
+
+def rb3337_still(pg):
+    H.wait_still(pg, "document.body.innerHTML", 10, 400)
+
+
+def case_rowsback3337():
+    """Credits Importer 3.337.0 (collected items F-ROWSBACK, F-INSTSDATELOST, decided 2026-12-15; rule S948; S339, S938, S794) – Bandcamp "Eric Roe -
+    guitars, vocals, keyboards / Bo Lund - drums, percussion, vocals / Recorded at Studio G Brooklyn during July and August of 2017", the quick switch
+    "Instruments → release level" on (Eric Roe put there as soon as the source is read; Bo Lund not: drums and percussion are a pair):
+    A) The owner's way: "Apply" in the date matrix, then "as given" at Eric Roe – his guitar, vocals, keyboard on the recordings with the date of the
+       matrix ("2017", as Bo Lund's) – until 3.336.0 without a date.
+    B) A date typed in a row (Eric Roe's guitar: 2015) before ⑃: after ⑃ → "Apply" → "as given" it stays; the other rows get the matrix's.
+    C) "Skip" of Bo Lund, "Apply", "↺ Take again": his rows with the date of the matrix – no second "Apply" (until 3.336.0 none).
+    D) "Apply", then the matrix changed and not applied (its cells taken out): "as given" gives the date of the last "Apply"; the matrix still waits.
+    E) The matrix never applied: "as given" gives the date ⑃'s row on the recordings had ("2017").
+    F) S948 off: A as until 3.336.0 (no date).
+    G) One row by hand: Bo Lund's drums on "Skip", "Apply", "Recording" again – the date of the matrix.
+    H) The "about" text switched off ("Ann Lee - piano" there), "Apply", switched on again: Ann Lee's piano with the date of the matrix."""
+    rb3337_types()
+
+    def a_act(pg):
+        pg.evaluate(RB3337_CLICK, '[data-act=dm-apply]')
+        rb3337_still(pg)
+        bo = pg.evaluate(RB3337_ROWS, 'Bo Lund')
+        pg.evaluate(RB3337_INSTS, 'track')
+        rb3337_still(pg)
+        return {'eric': pg.evaluate(RB3337_ROWS, 'Eric Roe'), 'bo': bo, 'log': pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /back on (?:its|their) level/.test(t)).length")}
+
+    def b_act(pg):
+        pg.evaluate(RB3337_INSTS, 'track')
+        rb3337_still(pg)
+        pg.evaluate("""window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Eric Roe' && r.primaryText === 'guitar' && !r.instsAuto)
+          .forEach(r => { r.date = { by: '2015', bm: '', bd: '', ey: '', em: '', ed: '', ended: false, poolId: null }; r.dateOpen = true; })""")
+        pg.evaluate(RB3337_INSTS, 'release')
+        rb3337_still(pg)
+        pg.evaluate(RB3337_CLICK, '[data-act=dm-apply]')
+        rb3337_still(pg)
+        pg.evaluate(RB3337_INSTS, 'track')
+        rb3337_still(pg)
+        return {'eric': pg.evaluate(RB3337_ROWS, 'Eric Roe')}
+
+    def c_act(pg):
+        key = pg.evaluate("[...window.__S.artists.values()].find(a => a.name === 'Bo Lund').key")
+        pg.evaluate(RB3337_CLICK, f'[data-act=entry-skip][data-skipkey="{key}"]')
+        rb3337_still(pg)
+        pg.evaluate(RB3337_CLICK, '[data-act=dm-apply]')
+        rb3337_still(pg)
+        skipped = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Bo Lund').map(r => r.level)")
+        pg.evaluate(RB3337_CLICK, f'[data-act=entry-unskip][data-skipkey="{key}"]')
+        rb3337_still(pg)
+        return {'bo': pg.evaluate(RB3337_ROWS, 'Bo Lund'), 'skipped': skipped}
+
+    def d_act(pg):
+        pg.evaluate(RB3337_CLICK, '[data-act=dm-apply]')
+        rb3337_still(pg)
+        pg.evaluate("(() => { const m = window.__S.dm; m.cells = []; m.dirty = true; })()")
+        pg.evaluate(RB3337_INSTS, 'track')
+        rb3337_still(pg)
+        return {'eric': pg.evaluate(RB3337_ROWS, 'Eric Roe'), 'dirty': pg.evaluate('!!window.__S.dm.dirty'), 'cells': pg.evaluate('window.__S.dm.cells.length')}
+
+    def e_act(pg):
+        auto = pg.evaluate("window.__S.rows.filter(r => r.instsAuto).map(r => r.date ? [r.date.by, r.date.bm, r.date.ey, r.date.em].join('/') : '')")
+        pg.evaluate(RB3337_INSTS, 'track')
+        rb3337_still(pg)
+        return {'eric': pg.evaluate(RB3337_ROWS, 'Eric Roe'), 'auto': auto, 'applied': pg.evaluate('!!(window.__S.dm || {}).applied')}
+    def g_act(pg):
+        rid = pg.evaluate("window.__S.rows.find(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Bo Lund' && r.primaryText === 'drums (drum set)').id")
+        pg.evaluate(RB3337_CLICK, f'[data-row="{rid}"] [data-act=level][data-level=skip]')
+        rb3337_still(pg)
+        pg.evaluate(RB3337_CLICK, '[data-act=dm-apply]')
+        rb3337_still(pg)
+        lv = pg.evaluate(f"window.__S.rows.find(r => r.id === '{rid}').level")
+        pg.evaluate(RB3337_CLICK, f'[data-row="{rid}"] [data-act=level][data-level=recording]')
+        rb3337_still(pg)
+        return {'lv': lv, 'bo': pg.evaluate(RB3337_ROWS, 'Bo Lund')}
+
+    def about(pg, on):
+        if not pg.evaluate("!!document.querySelector('[data-f=about-off]')"):
+            pg.evaluate(RB3337_CLICK, '[data-act=srcmenu]')
+            rb3337_still(pg)
+        pg.evaluate("(on) => { const b = document.querySelector('[data-f=about-off]'); if (b && b.checked !== on) b.click(); }", on)
+        rb3337_still(pg)
+
+    def h_act(pg):
+        about(pg, True)
+        hidden = pg.evaluate("window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Ann Lee').map(r => r.level)")
+        pg.evaluate(RB3337_CLICK, '[data-act=dm-apply]')
+        rb3337_still(pg)
+        about(pg, False)
+        return {'hidden': hidden, 'ann': pg.evaluate(RB3337_ROWS, 'Ann Lee')}
+    results = []
+    url = 'https://ericroe.bandcamp.com/album/rowsback'
+    kw = {'titles': ['One', 'Two', 'Three']}
+    with sync_playwright() as p:
+        a = bc3222(p, url, RB3337_CREDITS, off=['+S339'], act=a_act, **kw)
+        b = bc3222(p, url, RB3337_CREDITS, off=['+S339'], act=b_act, **kw)
+        c = bc3222(p, url, RB3337_CREDITS, off=['+S339'], act=c_act, **kw)
+        d = bc3222(p, url, RB3337_CREDITS, off=['+S339'], act=d_act, **kw)
+        e = bc3222(p, url, RB3337_CREDITS, off=['+S339'], act=e_act, **kw)
+        f = bc3222(p, url, RB3337_CREDITS, off=['+S339', 'S948'], act=a_act, **kw)
+        g = bc3222(p, url, RB3337_CREDITS, off=['+S339'], act=g_act, **kw)
+        h = bc3222(p, url, RB3337_CREDITS, 'Personnel:\nAnn Lee - piano\nMixed by Ann Lee', off=['+S339'], act=h_act, **kw)
+    y2017 = lambda rows: bool(rows) and all(lv == 'recording' and d.startswith('2017/') for _, lv, d in rows)  # noqa: E731
+    print('A)', a['act'])
+    results.append(len(a['act']['eric']) == 3 and y2017(a['act']['eric']) and y2017(a['act']['bo']) and a['act']['log'] == 1)
+    print('B)', b['act'])
+    bd = {t: d for t, _, d in b['act']['eric']}
+    results.append(bd.get('guitar', '').startswith('2015/') and 'mx' not in bd.get('guitar', '') and bd.get('keyboard', '').startswith('2017/')
+                   and bd.get('vocals', '').startswith('2017/'))
+    print('C)', c['act'])
+    results.append(set(c['act']['skipped']) == {'skip'} and y2017(c['act']['bo']))
+    print('D)', d['act'])
+    results.append(y2017(d['act']['eric']) and d['act']['dirty'] and d['act']['cells'] == 0)
+    print('E)', e['act'])
+    results.append(not e['act']['applied'] and any(x.startswith('2017/') for x in e['act']['auto']) and y2017(e['act']['eric']))
+    print('F) aus:', f['act'])
+    results.append(len(f['act']['eric']) == 3 and all(d == '' for _, _, d in f['act']['eric']) and y2017(f['act']['bo']) and f['act']['log'] == 0)
+    print('G)', g['act'])
+    results.append(g['act']['lv'] == 'skip' and y2017([x for x in g['act']['bo'] if x[0] == 'drums (drum set)']))
+    print('H)', h['act'])
+    results.append(bool(h['act']['hidden']) and set(h['act']['hidden']) == {'skip'} and y2017([x for x in h['act']['ann'] if x[0] == 'piano']))
+    errs = [x['errs'] for x in (a, b, c, d, e, f, g, h)]
+    print('Fehler:', errs)
+    results.append(not any(errs))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
