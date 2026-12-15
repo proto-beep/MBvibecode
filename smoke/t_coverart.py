@@ -2633,4 +2633,84 @@ def case_ocrlink3306():
         H.MAIN = main0
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_dgonce3330():
+    """Credits Importer 3.330.0 (decided 2026-12-14; rule S928; S695, S696): the release on Discogs read once per import.
+    A) Discogs imported (one request for /releases/1234), then "Load Discogs images" (text from cover art): its images from what the import read –
+       no second request; the log says so ("read once already in this import"). Until 3.329.0 a second request.
+    B) "↻ Repeat import": the release read afresh (one more request); its images asked again take that one (no further request).
+    C) S928 off: "Load Discogs images" asks Discogs again, as until 3.329.0."""
+    rel = H.DISCOGS_ID
+    orig = H.discogs_release
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  DISCOGS.setHooks({ ask: dgAskPages, note: dgNote });', '  DISCOGS.setHooks({ ask: dgAskPages, note: dgNote });\n  window.__dg = DISCOGS;', 1)
+
+    def dgrel():
+        d = orig()
+        d['images'] = [{'type': 'primary', 'uri': discogs_image(rel, k, 1200), 'width': 1200, 'height': 1200} for k in (1, 2)]
+        return d
+    calls = lambda: len([c for c in H.DG_API_CALLS if c[0] == f'/releases/{rel}'])  # noqa: E731
+
+    def images(pg):
+        H.src_menu(pg, 'ocr-open')
+        pg.wait_for_selector('#dci-ocr [data-ocr-discogs]', timeout=15000)
+        pg.click('#dci-ocr [data-ocr-discogs]')
+        H.wait_for(pg, "document.querySelectorAll('#dci-ocr .dci-ocr-owncard').length >= 2", 20)
+        H.settle(pg, 300)
+        n = pg.evaluate("document.querySelectorAll('#dci-ocr .dci-ocr-owncard').length")
+        pg.evaluate("(() => { const x = document.querySelector('#dci-ocr [data-ocr=close]') || document.querySelector('#dci-ocr .dci-ocr-close'); if (x) x.click(); })()")
+        H.settle(pg, 300)
+        return n
+
+    def run(p, off=()):
+        H.DG_API_CALLS.clear()
+        H.RULES_OFF = list(off)
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            ctx.route('https://i.discogs.com/**', lambda r: r.fulfill(body=H.png_of(600, 600), content_type='image/png', headers={'Access-Control-Allow-Origin': '*'}))
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        out = {'import': calls()}
+        out['cards'] = images(pg)
+        out['after'] = calls()
+        out['log'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /read once already/.test(t)).length")
+        if not off:
+            pg.click('[data-el=source] [data-act=repeat-open]')
+            H.settle(pg, 200)
+            pg.click('[data-el=repeat] [data-act=repeat-do]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['repeat'] = calls()
+            out['cards2'] = pg.evaluate("window.__dg.pageImages('%s').then(l => l.length)" % rel)
+            out['after2'] = calls()
+        out['errs'] = errs
+        b.close()
+        return out
+    results = []
+    H.discogs_release = dgrel
+    try:
+        with sync_playwright() as p:
+            a = run(p)
+            print('A)', a)
+            results.append(a['import'] == 1 and a['cards'] == 2 and a['after'] == 1 and a['log'] >= 1)
+            print('B)', a.get('repeat'), a.get('cards2'), a.get('after2'))
+            results.append(a.get('repeat') == 2 and a.get('cards2') == 2 and a.get('after2') == 2)
+            c = run(p, off=['S928'])
+            print('C)', c)
+            results.append(c['import'] == 1 and c['cards'] == 2 and c['after'] == 2 and c['log'] == 0)
+            print('Fehler:', a['errs'], c['errs'])
+            results.append(not a['errs'] and not c['errs'])
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

@@ -275,4 +275,234 @@ def case_cover3236():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_nameothersrc3330():
+    """Credits Importer 3.330.0 (collected item F-NAMEOTHERSRC; rules S930, S759, S510): an added text knows the names of the dashboard's people.
+    A) Discogs imported (Ann Rep among its people), "＋ Text" with "ann rep saxophone" – written small, a name and its instrument: Ann Rep of the
+       dashboard (the line read, no new entry "Ann Rep"); until 3.329.0 the line not recognized.
+    B) The reader inside the page, with the names of the dashboard: "jane doe bass" / "max mold drums" below each other – both persons, sure (no
+       mark); without them both persons marked as written small (S759 as before).
+    C) A line written small that is a name and its instrument below "Jane Doe - bass": a person of its own (with the name known: Max Mold, drums;
+       unknown: not recognized) – not the roles "max mold drums" of Jane Doe (until 3.329.0). Neighbours: "double bass, upright bass" below it
+       stay her roles.
+    D) S930 off: A as until 3.329.0 (not recognized)."""
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  function sourceContext() {', '  window.__dci = { get SOURCES() { return SOURCES; }, ctx: () => sourceContext() };\n  function sourceContext() {', 1)
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    READ = """([text, known]) => { const r = window.__dci.SOURCES.text.toRelease({ text }, { ...window.__dci.ctx(), knownNames: known });
+      return { c: r.credits.map(c => [c.who.name, c.role, c.nameGuess ? c.nameGuess.kind : '']), un: r.unrecognized }; }"""
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        reads = None
+        if not off:
+            reads = [pg.evaluate(READ, [t, k]) for t, k in (
+                ('jane doe bass\nmax mold drums', ['Jane Doe', 'Max Mold']), ('jane doe bass\nmax mold drums', []),
+                ('Jane Doe - bass\nmax mold drums', ['Jane Doe', 'Max Mold']), ('Jane Doe - bass\nmax mold drums', []),
+                ('Jane Doe - bass\ndouble bass, upright bass', ['Jane Doe', 'Max Mold']))]
+        H.open_supp(pg)
+        pg.click('[data-act=supp-text]')
+        H.settle(pg, 300)
+        pg.fill('[data-f=text-src]', 'ann rep saxophone')
+        pg.click('[data-act=supp-text-load]')
+        H.wait_for(pg, "!!(window.__S.supp && window.__S.supp.rel)", 30)
+        H.settle(pg, 1500)
+        sp = pg.evaluate("(() => { const sp = window.__S.supp; return { c: (sp.rel.credits || []).map(c => [c.who.name, c.role]), un: sp.rel.unrecognized || [],"
+                         " items: (sp.items || []).map(it => [it.kind, it.name || (it.who && it.who.name) || '']) }; })()")
+        table = pg.evaluate("[...document.querySelectorAll('[data-el=supp] tr')].map(tr => tr.innerText.replace(/\\s+/g, ' ').trim()).filter(t => /^(new entry|new role|more tracks)/.test(t)).map(t => t.slice(0, 50))")
+        b.close()
+        return reads, sp, table, errs
+    results = []
+    try:
+        with sync_playwright() as p:
+            reads, sp, table, errs = run(p)
+            print('A)', sp, table)
+            results.append(sp['c'] == [['Ann Rep', 'saxophone']] and not sp['un'] and not any(t.startswith('new entry') for t in table) and any('Ann Rep' in t for t in table))
+            print('B)', reads[0], reads[1])
+            results.append(reads[0]['c'] == [['Jane Doe', 'bass', ''], ['Max Mold', 'drums', '']] and not reads[0]['un']
+                           and reads[1]['c'] == [['Jane Doe', 'bass', 'small'], ['Max Mold', 'drums', 'small']] and not reads[1]['un'])
+            print('C)', reads[2], reads[3], reads[4])
+            results.append(reads[2]['c'] == [['Jane Doe', 'bass', ''], ['Max Mold', 'drums', '']] and reads[3]['c'] == [['Jane Doe', 'bass', '']] and reads[3]['un'] == ['max mold drums']
+                           and reads[4]['c'] == [['Jane Doe', 'bass', ''], ['Jane Doe', 'double bass', ''], ['Jane Doe', 'upright bass', '']])
+            _, sp2, table2, errs2 = run(p, off=['S930'])
+            print('D)', sp2, table2)
+            results.append(not sp2['c'] and sp2['un'] == ['ann rep saxophone'])
+            print('Fehler:', errs, errs2)
+            results.append(not errs and not errs2)
+    finally:
+        H.MAIN = main0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def ts3330_run(p, album, credits, titles, rel=None, off=(), apply=False, secs=None, mb_len=None, pick=None):
+    """Discogs imported (its release changed by `rel`), Bandcamp (`titles`, `credits`, the lengths `secs`) added: the supplement's items, its notes,
+    the marks of the rows; MusicBrainz's tracks `mb_len` ms long; `pick`: the button of the question clicked (its position), then read again."""
+    orig, ws0 = H.discogs_release, H.ws_release
+    H.BC_PAGES[album] = H.bc_page({'artist': 'Test Band', 'current': {'title': 'Testalbum', 'credits': credits, 'about': ''},
+                                   'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': (secs or {}).get(i, 180.0)} for i, t in enumerate(titles)]})
+    if rel:
+        H.discogs_release = lambda: rel(orig())
+    if mb_len:
+        def ws(full=False):
+            d = ws0(full)
+            for m in d.get('media', []):
+                for t in m.get('tracks', []):
+                    t['length'] = mb_len
+            return d
+        H.ws_release = ws
+    H.RULES_OFF = list(off)
+    try:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False, gm_xhr=True)
+    finally:
+        H.RULES_OFF = []
+    try:
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.open_supp(pg)
+        pg.fill('[data-f=supp-url]', album)
+        pg.click('[data-act=supp-url]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Bandcamp/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        state = lambda: {  # noqa: E731
+            'items': pg.evaluate("(window.__S.supp.items || []).filter(it => it.kind !== 'unrec').map(it => [it.kind, it.name || '', (it.tracks || []).map(i => i + 1).join(','), !!it.narrow])"),
+            'bonus': pg.evaluate("(() => { const x = document.querySelector('[data-el=supp-bonus]'); return x ? x.textContent.trim() : null; })()"),
+            'warn': pg.evaluate("[...document.querySelectorAll('[data-el=supp] .dci-warn')].map(x => x.textContent.trim()).filter(t => /check the track/i.test(t))"),
+            'log': pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /bonus tracks/.test(t))"),
+        }
+        out = state()
+        out['ask'] = pg.evaluate("[...document.querySelectorAll('[data-el=supp-bonus-ask] [data-act=supp-bonus-pick]')].map(b => b.textContent.trim())")
+        if pick:
+            pg.evaluate("(p) => [...document.querySelectorAll('[data-act=supp-bonus-pick]')].find(b => b.textContent.trim().startsWith(p + ' ·')).click()", pick)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Added source: Bandcamp/.test(li.textContent)).length >= 2", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['picked'] = state()
+        MARKS = ("[...new Set([...document.querySelectorAll('.dci-srcmark-all')].map(m => { const h = m.closest('[data-row],[data-rows]'); const id = h ? (h.dataset.row || h.dataset.rows.split(',')[0]) : '';"
+                 " const r = window.__S.rows.find(x => String(x.id) === id); return JSON.stringify([r ? (window.__S.artists.get(r.artistKey) || {}).name : '', m.textContent.trim(), m.title]); }))].map(x => JSON.parse(x))")
+        out['marks'] = pg.evaluate(MARKS)
+        if apply:
+            pg.evaluate("(() => { const x = document.querySelector('[data-act=supp-apply]'); if (x && !x.disabled) x.click(); })()")
+            H.wait_still(pg, "document.body.innerHTML", 15, 500)
+            out['marks2'] = pg.evaluate(MARKS)
+            out['rows'] = pg.evaluate("window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.raw, [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(','), r.allSaidBy || []])")
+        out['errs'] = errs
+        b.close()
+        return out
+    finally:
+        H.discogs_release, H.ws_release = orig, ws0
+
+
+def case_bonustitles3330():
+    """Credits Importer 3.330.0 (collected item F-BONUSTITLES, decided 2026-12-14; rule S931; S714, S447): an added source of an edition with bonus tracks,
+    its tracks by their titles.
+    A) Discogs imported (4 tracks), Bandcamp added with 6 – "Song One", "Bonus A", "Song Two", "Song Three", "Song Four", "Bonus B": Jane Roe's drums
+       on its tracks 3 and 4 are on tracks 2 and 3 here; the piano only on "Bonus A" and the saxophone only on "Bonus B" are left aside (said
+       above the list, with the roles); the synthesizer without tracks on all 4; the guitar on its tracks 3 and 6 on track 2 here. No "check the
+       track numbers"; the log says it.
+    B) A title of this release missing at the added source: as before (by position, with the warning; a number beyond this release's tracks not
+       read – the saxophone on track 6 not recognized, the guitar on track 3).
+    C) S931 off: by position, with the warning, as until 3.329.0.
+    D) Two versions of a title ("Song Two (Remastered)", "Song Two (Live)"), the length no help: asked ("which track of Bandcamp is it?"), as before
+       meanwhile; the answer "3 · Song Two (Live)" – read again by the titles with it (drums on its 3, 4 → 2, 3 here).
+    E) A title twice as written – "Song Two (Demo)" before "Song Two": the one as written (its 3), the demo a bonus track (drums on its 2, 3 → 2).
+    F) The length decides: "Song Two (Remastered)" 3:00 as MusicBrainz's track, "Song Two (Live)" 4:10 – no question, the remastered one."""
+    album = 'https://bonustest.bandcamp.com/album/testalbum'
+    titles = ['Song One', 'Bonus A', 'Song Two', 'Song Three', 'Song Four', 'Bonus B']
+    credits = 'Jane Roe – drums (tracks 3, 4)\nMax Mold – piano (track 2)\nBob Bonus – saxophone (track 6)\nAnn Lee – synthesizer\nCy Twin – guitar (tracks 3, 6)'
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = ts3330_run(p, album, credits, titles)
+            print('A)', a['items'], '|', a['bonus'], '|', a['warn'], a['log'])
+            it = {x[1]: x for x in a['items']}
+            results.append(it.get('Jane Roe', [None, None, ''])[2] == '2,3' and 'Max Mold' not in it and 'Bob Bonus' not in it and it.get('Ann Lee', [None, None, ''])[2] == '1,2,3,4'
+                           and a['bonus'] and 'Bonus A, Bonus B' in a['bonus'] and 'Max Mold – piano' in a['bonus'] and 'Bob Bonus – saxophone' in a['bonus']
+                           and it.get('Cy Twin', [None, None, ''])[2] == '2' and not a['warn'] and bool(a['log']))
+            b = ts3330_run(p, album, credits, ['Song One', 'Bonus A', 'Song Two', 'Song Tree', 'Song Four', 'Bonus B'])
+            print('B)', b['items'], '|', b['bonus'], '|', b['warn'])
+            itb = {x[1]: x for x in b['items']}
+            results.append(b['bonus'] is None and bool(b['warn']) and itb.get('Jane Roe', [None, None, ''])[2] == '3,4' and 'Max Mold' in itb and 'Bob Bonus' not in itb
+                           and itb.get('Cy Twin', [None, None, ''])[2] == '3')
+            c = ts3330_run(p, album, credits, titles, off=['S931'])
+            print('C)', c['items'], '|', c['bonus'], '|', c['warn'])
+            itc = {x[1]: x for x in c['items']}
+            results.append(c['bonus'] is None and bool(c['warn']) and itc.get('Jane Roe', [None, None, ''])[2] == '3,4' and itc.get('Cy Twin', [None, None, ''])[2] == '3')
+            two = ['Song One', 'Song Two (Remastered)', 'Song Two (Live)', 'Song Three', 'Song Four', 'Bonus B']
+            d = ts3330_run(p, album, 'Jane Roe – drums (tracks 3, 4)', two, pick='3')
+            print('D)', d['ask'], d['bonus'], d['items'], '| danach:', d.get('picked'))
+            dp = d.get('picked') or {}
+            results.append(d['ask'] == ['2 · Song Two (Remastered) (3:00)', '3 · Song Two (Live) (3:00)'] and d['bonus'] is None and bool(d['warn'])
+                           and dp.get('bonus') and 'Song Two (Remastered), Bonus B' in dp['bonus'] and [x[2] for x in dp.get('items', []) if x[1] == 'Jane Roe'] == ['2,3'])
+            e = ts3330_run(p, album, 'Jane Roe – drums (tracks 2, 3)', ['Song One', 'Song Two (Demo)', 'Song Two', 'Song Three', 'Song Four', 'Bonus B'])
+            print('E)', e['ask'], e['bonus'], e['items'])
+            results.append(not e['ask'] and e['bonus'] and 'Song Two (Demo), Bonus B' in e['bonus'] and [x[2] for x in e['items'] if x[1] == 'Jane Roe'] == ['2'])
+            f = ts3330_run(p, album, 'Jane Roe – drums (tracks 2, 3)', two, secs={2: 250.0}, mb_len=180000)
+            print('F)', f['ask'], f['bonus'], f['items'])
+            results.append(not f['ask'] and f['bonus'] and 'Song Two (Live), Bonus B' in f['bonus'] and [x[2] for x in f['items'] if x[1] == 'Jane Roe'] == ['2'])
+            print('Fehler:', a['errs'], b['errs'], c['errs'], d['errs'], e['errs'], f['errs'])
+            results.append(not any(x['errs'] for x in (a, b, c, d, e, f)))
+    finally:
+        H.MAIN = main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_allsaid3330():
+    """Credits Importer 3.330.0 (collected item F-GENERALVSTRACKS, decided 2026-12-14; rule S932; S575): the tracks named win over "all tracks" –
+    and the row says that the other source names all.
+    A) Discogs names Bass Man's bass on tracks 1, 2; Bandcamp names "Bass Man – bass" without tracks: confirmed (as before), the row keeps 1, 2 and
+       is marked "BC: all" (its tooltip: Bandcamp names all tracks for it).
+    B) Discogs names Guitar Guy's guitar without tracks; Bandcamp on tracks 2, 3: narrowed (as before); taken over, the row marked "DG: all".
+    C) A role both name on all tracks: no mark.
+    D) S932 off: no marks, the rows as in A and B."""
+    album = 'https://allsaid.bandcamp.com/album/testalbum'
+    credits = 'Bass Man – bass\nGuitar Guy – guitar (tracks 2, 3)\nDrum Guy – drums'
+
+    def rel(d):
+        for e in d['extraartists']:
+            if e['name'] == 'Bass Man':
+                e['tracks'] = '1, 2'
+        return d
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = ts3330_run(p, album, credits, list(H.TITLES), rel=rel, apply=True)
+            print('A)', a['marks'], '| Punkte:', a['items'])
+            results.append(['Bass Man', 'BC: all', 'Bandcamp names all tracks for it – the tracks named here count'] in a['marks'])
+            rows = {x[0]: x for x in a['rows']}
+            print('B)', a['marks2'], rows.get('Guitar Guy'), rows.get('Bass Man'))
+            results.append(['Guitar Guy', 'DG: all', 'Discogs names all tracks for it – the tracks named here count'] in a['marks2'] and rows.get('Guitar Guy', [0, 0, ''])[2] == '2,3'
+                           and rows.get('Bass Man', [0, 0, ''])[2] == '1,2')
+            print('C)', [m for m in a['marks2'] if m[0] == 'Drum Guy'])
+            results.append(not any(m[0] == 'Drum Guy' for m in a['marks2']) and len(a['marks2']) == 2)
+            d = ts3330_run(p, album, credits, list(H.TITLES), rel=rel, apply=True, off=['S932'])
+            rows_d = {x[0]: x for x in d['rows']}
+            print('D)', d['marks'], d['marks2'], rows_d.get('Guitar Guy'), rows_d.get('Bass Man'))
+            results.append(not d['marks'] and not d['marks2'] and rows_d.get('Guitar Guy', [0, 0, ''])[2] == '2,3' and rows_d.get('Bass Man', [0, 0, ''])[2] == '1,2')
+            print('Fehler:', a['errs'], d['errs'])
+            results.append(not a['errs'] and not d['errs'])
+    finally:
+        H.MAIN = main0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

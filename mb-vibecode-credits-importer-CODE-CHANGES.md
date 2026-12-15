@@ -22,6 +22,16 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.330.0 · 2026-12-15
+
+- S928: `DISCOGS.getJson` (`readOnce`, `onceGen`), `DISCOGS.newImport`, `DISCOGS.forgetRead` (called by `loadRelease` for the other sources); `dgVia.again`.
+- S929: `UNK_OFF_KEY` (`REL_PREFIXES`: `unk-off`), the actions `unk-off` / `unk-on`, `loadRelease` (taken off again, `log.unknownTracksKept`).
+- S930: `loadSupplement` (`ctx.knownNames`), `namesGuessed`; S759 in `readLine` (S070: not a line `nameInstParts` reads as written small).
+- S931: `suppBonusTitles` (`sp.bonus`, `sp.rel.bonusMapped`), `tracksInText` (`beyond`), `loadSupplement` (`ctx.beyondRead`), `renderSupp` (`supp-bonus`), `sp.mismatch`.
+- S932: `compareSupplement` (`info.all`), `applySupplement` (`it.narrow`), `srcMarksHtml` and the row marks (`allSaidBy`; not stored, gone with the supplement's marks).
+- Register: S928 – S932; the notes of S070, S510, S575, S696, S731, S759. Texts of S928 – S932.
+- Tests `dgonce3330` (t_coverart), `unkoffkeep3330` (t_sources_bandcamp), `nameothersrc3330`, `bonustitles3330`, `allsaid3330` (t_twosources).
+
 ## Import 3.329.0 · 2026-12-15
 
 - S925: `writerPubsOf`, `writerPubsAdd`, `WRITER_WORDS_ALL` (TEXT.parse), `stripWriterSocieties`; `groupCompanies`, `addNotesCompanies` and `addCompanyEntry` (`pubOf`, `pubOfNames`); `ppsWriters` (the writer's entry), `ppsSync` (the source's own publisher).
