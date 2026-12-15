@@ -7298,4 +7298,109 @@ def case_linkonly3331():
     return all(results)
 
 
+def case_linkstages3332():
+    """Credits Importer 3.332.0 (collected item F-LINKONLY, step 2; rule S934; S933, S889, S242): "Only link" for the names without a sure link.
+    Bandcamp imported (Jane Roe, Max Mold, Ann Lee, Bob Ray, Cy Twin – suggestions of their names only), Discogs added "only to link" (its artists
+    not in MusicBrainz by their links):
+    A) Jane Roe – two entries of the name in MusicBrainz, one of them on another release of the release group: sure (stage 2), "by what surrounds it".
+    B) Max Mold – the only one of the name, from the release's country (stage 4); Ann Lee – a member of the release's group (stage 3); Bob Ray –
+       MusicBrainz's "Robert Ray" by its alias (stage 5): not sure, each entry offered with what speaks for it; Cy Twin – nothing.
+    C) "Link all sure ones": only Jane Roe (the entry of the group's release) – the log says by what; the others stay.
+    D) "Link to this one" at Max Mold: linked as chosen; "↶ Undo the links": both as before.
+    E) S934 off: the names without a link in MusicBrainz as 3.331.0 ("not in MusicBrainz by this link"), nothing sure."""
+    titles = ['Song One', 'Song Two', 'Song Three', 'Song Four']
+    credits = 'Jane Roe – drums\nMax Mold – bass\nAnn Lee – piano\nBob Ray – guitar\nCy Twin – saxophone'
+    g = {k: H.uid('76666666', k) for k in range(1, 9)}
+    band, other_rel = g[8], H.uid('75555555', 1)
+    H.MB_SEARCH.setdefault('artist', []).extend([
+        {'id': g[1], 'name': 'Jane Roe', 'disambiguation': 'drummer', 'score': 100}, {'id': g[2], 'name': 'Jane Roe', 'disambiguation': 'painter', 'score': 100},
+        {'id': g[3], 'name': 'Max Mold', 'disambiguation': '', 'score': 100},
+        {'id': g[5], 'name': 'Robert Ray', 'disambiguation': '', 'score': 90, 'aliases': [{'name': 'Bob Ray'}]}])
+    H.ARTIST_RELEASES[g[1]] = [other_rel]
+    H.GROUP_RELEASES[other_rel] = {'id': other_rel, 'title': 'Testalbum (Deluxe)'}
+    H.ARTIST_INFO[g[3]] = {'country': 'XE'}
+    H.ARTIST_INFO[band] = {'type': 'Group'}
+    H.ARTIST_RELS[band] = [('member of band', 'backward', g[4], 'Ann Lee')]
+    H.ARTIST_RELS[g[4]] = [('member of band', 'forward', band, 'Test Band')]
+    H.RELEASE_AC[:] = [(band, 'Test Band', 'Test Band', '', 'Group')]
+    ws0 = H.ws_release
+
+    def ws(full=False):
+        d = ws0(full)
+        d['country'] = 'XE'
+        return d
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+
+    def dg():
+        return {'id': H.DISCOGS_ID, 'title': 'Testalbum', 'country': 'US', 'year': 2026, 'notes': '',
+                'artists': [{'name': 'Test Band', 'id': 2999, 'anv': '', 'role': '', 'join': ''}], 'genres': [], 'styles': [], 'labels': [], 'companies': [],
+                'extraartists': [ex('Jane Roe', 'Drums', 7201), ex('Max Mold', 'Bass', 7202), ex('Ann Lee', 'Piano', 7203), ex('Bob Ray', 'Guitar', 7204), ex('Cy Twin', 'Saxophone', 7205)],
+                'tracklist': [{'position': str(i + 1), 'title': t, 'type_': 'track', 'duration': '3:00', 'extraartists': []} for i, t in enumerate(titles)]}
+    ENT = "Object.fromEntries([...window.__S.artists.values()].filter(a => window.__S.rows.some(r => r.artistKey === a.key)).map(a => [a.name, a.mbid || '']))"
+    LINES = ("[...document.querySelectorAll('[data-el=link-item]')].map(li => [li.dataset.name, li.dataset.state, li.querySelector('[data-el=link-st]').textContent.replace(/\\s+/g, ' ').trim(),"
+             " [...li.querySelectorAll('[data-el=link-cand]')].map(c => [c.dataset.mbid, c.querySelector('[data-el=link-ev]').textContent.trim()])])")
+
+    def load(pg):
+        H.open_supp(pg)
+        if pg.query_selector('[data-act=supp-mode][data-mode=link]'):
+            pg.click('[data-act=supp-mode][data-mode=link]')
+            H.settle(pg, 200)
+        pg.fill('[data-f=supp-url]', f'https://www.discogs.com/release/{H.DISCOGS_ID}')
+        pg.click('[data-act=supp-url]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Only link – Discogs/.test(li.textContent))", 120)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+
+    def act_on(pg):
+        out = {'before': pg.evaluate(ENT)}
+        load(pg)
+        out['lines'] = pg.evaluate(LINES)
+        pg.click('[data-act=link-all]')
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['after'] = pg.evaluate(ENT)
+        out['log'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /\\(S934\\)/.test(t))")
+        pg.click(f'[data-act=link-cand][data-mbid="{g[3]}"]')
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['picked'] = pg.evaluate(ENT)
+        out['log2'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /Linked as chosen/.test(t))")
+        pg.click('[data-act=link-undo]')
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['undone'] = pg.evaluate(ENT)
+        return out
+
+    def act_off(pg):
+        load(pg)
+        return {'lines': pg.evaluate(LINES)}
+    results = []
+    orig = H.discogs_release
+    H.discogs_release, H.ws_release = dg, ws
+    try:
+        with sync_playwright() as p:
+            on = bc3222(p, 'https://linkstages.bandcamp.com/album/testalbum', credits, titles=titles, act=act_on)
+            a = on['act']
+            st = {x[0]: x for x in a['lines']}
+            print('A)', a['before'], '\n  ', st.get('Jane Roe'))
+            results.append(st.get('Jane Roe', [0, ''])[1] == 'sure' and 'on another release of the group' in st['Jane Roe'][2] and not any(a['before'].values()))
+            print('B)', st.get('Max Mold'), st.get('Ann Lee'), st.get('Bob Ray'), st.get('Cy Twin'))
+            ev = lambda n: {m: e for m, e in st.get(n, [0, 0, 0, []])[3]}  # noqa: E731
+            results.append(st.get('Max Mold', [0, ''])[1] == 'unsure' and 'the only one of the name' in ev('Max Mold').get(g[3], '') and 'from the release’s country' in ev('Max Mold').get(g[3], '')
+                           and st.get('Ann Lee', [0, ''])[1] == 'unsure' and 'a member of the release’s group' in ev('Ann Lee').get(g[4], '')
+                           and st.get('Bob Ray', [0, ''])[1] == 'unsure' and 'written “Robert Ray”' in ev('Bob Ray').get(g[5], '')
+                           and st.get('Cy Twin', [0, ''])[1] in ('none', 'noLink'))
+            print('C)', a['after'], a['log'])
+            results.append(a['after'].get('Jane Roe') == g[1] and not a['after'].get('Max Mold') and not a['after'].get('Ann Lee')
+                           and any('Linked by what surrounds it (on another release of the group): Jane Roe → Jane Roe' in x for x in a['log']))
+            print('D)', a['picked'], a['log2'], a['undone'])
+            results.append(a['picked'].get('Max Mold') == g[3] and len(a['log2']) == 1 and not any(a['undone'].values()))
+            off = bc3222(p, 'https://linkstages.bandcamp.com/album/testalbum', credits, titles=titles, act=act_off, off=['S934'])
+            sto = {x[0]: x[1] for x in off['act']['lines']}
+            print('E)', sto)
+            results.append(sto and all(v == 'none' for v in sto.values()))
+            print('Fehler:', on['errs'], off['errs'])
+            results.append(not on['errs'] and not off['errs'])
+    finally:
+        H.discogs_release, H.ws_release = orig, ws0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

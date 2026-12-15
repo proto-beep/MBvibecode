@@ -623,6 +623,8 @@ ARTIST_RELS = {}
 RELEASE_SEARCH = []
 # [3.54.0] /ws/2/artist/<gid>: what MusicBrainz has of an artist (gid → fields of the answer) and the lookups made (gid, query)
 ARTIST_INFO = {}
+# [3.332.0] (F-LINKONLY) an artist's relationships to releases: mbid → [release mbid] (the lookup with release-rels gives them)
+ARTIST_RELEASES = {}
 ARTIST_LOOKUPS = []
 ARTIST_RECORDINGS = {}
 BROWSES = []
@@ -1323,7 +1325,8 @@ def install_routes(ctx):
                 # [3.154.0] (Z-FIRSTNAME) other relationships between artists (ARTIST_RELS: mbid → [(type, direction, gid, name)]; 3.321.0: a fifth
                 # element True – the relationship ended, a former member)
                 + [{'target-type': 'artist', 'type': t[0], 'direction': t[1], 'artist': {'id': t[2], 'name': t[3]}, 'ended': bool(t[4]) if len(t) > 4 else False}
-                   for t in ARTIST_RELS.get(a, [])]})
+                   for t in ARTIST_RELS.get(a, [])]
+                + [{'target-type': 'release', 'type': 'instrument', 'direction': 'forward', 'release': {'id': r, 'title': ''}} for r in ARTIST_RELEASES.get(a, [])]})
         m = re.match(r'/ws/2/work/([0-9a-f-]{36})', p)
         if m:
             return json_route(route, ws_work(m.group(1)))

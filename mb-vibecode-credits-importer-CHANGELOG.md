@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-15 | 3.328.0 – 3.331.0 | – |
+| 2026-12-15 | 3.328.0 – 3.332.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -193,6 +193,13 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-15
+
+### Import 3.332.0
+
+"Only link", step 2 (F-LINKONLY) – the decisions of 2026-12-14.
+
+- **The names without a sure link** (S934; S933, S242, S889, S900, S909): also those without a link, those whose link MusicBrainz does not have and those whose link several entries have. The entries MusicBrainz has of them – the suggestions of the import for the dashboard's entries of the name, the entries of the link – looked up once each (four a name at most) and weighed: stage 2, linked in what surrounds the release (this release, another release of its group, its label, its artist); stage 3, a member of the release's groups; stage 4, the only one of the name, from the release's country; stage 5, another spelling. Sure only stage 2 with the same name, one entry so – "Link all sure ones" links it, the log says by what. Else not sure: the entries offered with what speaks for them, "Link to this one" for all entries of the name; never linked by themselves.
+- Tests: `linkstages3332` (t_sources_bandcamp) – fails on 3.331.0. The test setup gives an artist's relationships to releases (`ARTIST_RELEASES`).
 
 ### Import 3.331.0
 
