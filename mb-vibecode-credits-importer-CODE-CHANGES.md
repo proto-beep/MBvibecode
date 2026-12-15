@@ -22,6 +22,12 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.332.0 · 2026-12-15
+
+- S934: `linkOnlyPlan` (every name of the added source; `noLink`), `linkOnlyStages` (the group's releases, the lookups `artist|label|place/<mbid>?inc=…-rels`, the evidence `release`, `group`, `label`, `artist`, `member`, `country`, `only`, `spelling`, `link`), `linkOnlyApply` (`picked`; the logs `linkOnlyLinked2`, `linkOnlyPicked`), `linkOnlyUndo`, `linkOnlyHtml` (`link-cands`, `link-st`), the action `link-cand`.
+- Register: S934; the notes of S242, S889, S933. Texts of S934.
+- Test `linkstages3332` (t_sources_bandcamp); harness: `ARTIST_RELEASES`.
+
 ## Import 3.331.0 · 2026-12-15
 
 - S933: the bar of "＋ Add a source" (`supp-mode`, `S.suppMode`), `loadSupplement` (`linkOnly`: no groups, ℗/© years or found dates of it), `linkOnlyPlan` (`lookupUrls` of people and companies, the aliases by `arid:` / `laid:` / `pid:`), `linkOnlyCounts`, `linkOnlyApply` (`LINK_KEEP`, `setCompanyEntityType`), `linkOnlyUndo`, `linkOnlyHtml`, `renderSupp`, `discardSupplement`; the actions `link-all`, `link-one`, `link-undo`.
