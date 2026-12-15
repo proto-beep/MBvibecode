@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-14 | 3.322.0 – 3.326.0 | – |
+| 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
 | 2026-12-09 | 3.313.0 – 3.314.0 | – |
@@ -192,6 +192,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-14
+
+### Import 3.327.0
+
+Roles and questions, after "Utopioid" (Rosetta, Bandcamp) and the decisions of 2026-12-14.
+
+- **The answers of "Vocal producer"** (F-VOCALPRODQ; S908, Q037): producer of the lead vocals (the suggestion), the vocals themselves – the person sings the lead vocals, no role credit – or producer without a voice. Until 3.326.0 background, choir or other vocals of the producer instead of the vocals.
+- **Another instrument programmed** (F-PROGOTHER; S917, R148, Q038): "Bass programming", "Programmed By [Strings]", "Strings [Programming]" – programming with the instrument (the suggestion), or the instrument itself credited "bass programming". Drums and synthesizers stay as in 3.324.0 (S907). "Programmed By [Bass, Strings]" and "Beat programming" as before.
+- **Programming in other languages** (F-PROGLANG; S917, T039): "Programmierung", "Programación", "Programmation", "Programmazione", "Programação", "Programmering", "Programmeren", "Programowanie" – programming; with an instrument ("Programación de bajo", "Programmation des cordes", "Bassprogrammierung") as "Programmed By [Bass]".
+- **Lead, chief, head engineer** (F-LEADENGINEER; S918, S065): engineer credited "lead engineer" (MusicBrainz's task); "Lead recording engineer" – recording engineer without a role credit (that type takes none); "Lead mixing engineer" – mix credited so.
+- **A sentence that thanks the names below it** (F-THANKSINTRO; S919): "… we'd like to thank:", "Wir danken:", "Queremos agradecer a:", "Nous tenons à remercier :", "Dziękujemy:" … and its lines up to an empty line are left out as thanks. A line of names below "Thanks" without such a sentence is read as before.
+- **The company a person worked for** (F-FORCOMPANY; S920, S735): "Art direction and design by Jordan Butcher for Studio Workhorse" – Jordan Butcher has the roles; Studio Workhorse is held on Skip with them, its line among the lines left out with its reason and "＋ To the dashboard". "for the vinyl edition", "for track 3" as before.
+- Tests: `progother3327`, `leadeng3327`, `vocalprodq3327` (t_mapping), `thanksintro3327`, `forcompany3327` (t_text_lists, Node), `utopioid3327` (t_sources_bandcamp) – each fails on 3.326.0; `proginst3324` and `vocalprod3324` follow the decisions.
 
 ### Import 3.326.0
 

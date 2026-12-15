@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.326.0
+// @version      3.327.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.326.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.326.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.327.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.327.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.326.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.327.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2326,6 +2326,7 @@
       "livecom.sameArea": "Places in the same area: {list} – the area in the comment",
       "ignored.why.engStudio": "the studio of the engineer – the release names the places it was recorded at; the studio keeps mixed at / mastered at",
       "ignored.why.personCompany": "the company of the person named before it – no relationship of its own (“＋ To the dashboard” takes it as the place)",
+      "ignored.why.personCompanyFor": "the company the person named before it worked for – no relationship of its own (“＋ To the dashboard” takes it with the person’s role)",
       "ignored.why.generalBesideTracks": "the same credit names its tracks elsewhere in this text – without tracks it adds nothing",
       "ignored.why.society": "a rights society – no holder of the ℗ (⚙ quick switch “Take rights societies”: as a rights society of the release)",
       "log.coverLayout": "The layout of the text (the back of a box): {n} credits on their tracks – {media} media headings, groups: {groups}",
@@ -5931,7 +5932,8 @@
       "typeAsk.askChant": "“{role}”: vocals, or other vocals – each credited “chant”?",
       "typeAsk.askProgDrums": "“{role}”: a drum machine (credited “drum programming”), or programming of the drums?",
       "typeAsk.askProgSynth": "“{role}”: a synthesizer (credited “synthesizer programming”), or programming of the synthesizer?",
-      "typeAsk.askVocalProducer": "“{role}”: the producer of which vocals – lead, background, choir, other – or a producer without a voice?",
+      "typeAsk.askProgOther": "“{role}”: programming with the instrument (as MusicBrainz says it), or the instrument itself credited as programming?",
+      "typeAsk.askVocalProducer": "“{role}”: the producer of the lead vocals, the vocals themselves (the person sings), or a producer without a voice?",
       "typeAsk.pendingChant": "Stays vocals credited “chant” until you choose.",
       "nameBand.member": "member of {band}",
       "ignored.why.townAlone": "a town and its country alone – what it says of the release is unclear",
@@ -7297,7 +7299,7 @@
     { id: 'S732', where: 'tracksByTitles (key), TEXT.parse (markedTitle)', note: 'Texts (3.279.0; collected item F-TITLEMARKS): a title of a track named in a text is compared without its accents – also when a letter is written in two signs (a "c" and a cedilla after it, as some pages write "El Pençe") or without its accent ("El Pence"). Until 3.278.0 the mark of two signs became a space ("pen c e") and the line "El Pençe (**)" above its players was not recognized. Switched off: as before' },
     { id: 'S733', where: 'itreeFamilyParents, itreeClean (derived), itreePump (der), instsGroup', note: 'Instruments (3.283.0; collected item F-ITREEORPHAN; S170): the instrument family for the tracks ("on the release level + instrument family on the tracks") also for instruments MusicBrainz gives no "type of" – 223 of 1,063 in November 2026, among them bass flute, alto flute, bass guitar, double bass, prepared piano: what the instrument is "derived from" (in the file of the instruments\' tree from 3.283.0 on, and in MusicBrainz\'s answer for one it does not have), else the instrument its name ends in ("bass flute" – flute; not "violoncello piccolo", "pipe and tabor"). Tenor saxophone, flute and bass flute are woodwind on the tracks – until 3.282.0 the plain "instrument". Switched off: only "type of", as before' },
     { id: 'S734', where: 'placeWindow, geomOf (the windows on "resize": want, fitted)', note: 'Layout (3.283.0; collected item F-PANELGROW): a window of the script (the dashboard, the log, the rules, the text from cover art) that was fitted into a browser window made smaller goes back to the place and size it had before when the browser window grows again; until 3.282.0 a browser window made narrow and wide again left the dashboard at the narrow width. Moved or sized by hand in between: that place and size count. Switched off: as before' },
-    { id: 'S735', where: 'TEXT.parse (addCredit: dashCo, PERSON_CO), addCompanyEntry (coAsk), uncrHtml', note: 'Texts (3.283.0; collected item Z-NAMEDASHCOMPANY; S262, S707): "Mixed and Mastered by Frank Jacobsen – SFJ Productions" – the person before the dash has the roles; what follows and ends like a company (Productions, Studio, Mastering, Audio, Sound, Records, Recordings, Music, Media, GmbH, Ltd, Inc …) is their company: a studio by its name is the place of the role ("mixed at", as a company in brackets, S262); another one is held on Skip – "the company of Frank Jacobsen", with "Take anyway" at the entry and "＋ To the dashboard" among the lines left out. Until 3.282.0 one artist "Frank Jacobsen – SFJ Productions". Switched off: as before' },
+    { id: 'S735', where: 'TEXT.parse (addCredit: dashCo, PERSON_CO), addCompanyEntry (coAsk), uncrHtml', note: 'Texts (3.283.0; collected item Z-NAMEDASHCOMPANY; S262, S707): "Mixed and Mastered by Frank Jacobsen – SFJ Productions" – the person before the dash has the roles; what follows and ends like a company (Productions, Studio, Mastering, Audio, Sound, Records, Recordings, Music, Media, GmbH, Ltd, Inc …) is their company: a studio by its name is the place of the role ("mixed at", as a company in brackets, S262); another one is held on Skip – "the company of Frank Jacobsen", with "Take anyway" at the entry and "＋ To the dashboard" among the lines left out. Until 3.282.0 one artist "Frank Jacobsen – SFJ Productions". Switched off: as before. Since 3.327.0 also the company after "for" ("… by Jordan Butcher for Studio Workhorse", S920)' },
     { id: 'S736', where: 'findDedications (DED_MADE_FOR)', note: 'Dedications (3.283.0; collected item F-DEDSESSION; S107): "for X" in a sentence right after a word that names what was made – "This live recording session for Morphic Resonance 81 was an extended track …", "a mix for NTS", "our set for Boiler Room" – is no dedication: session, recording, performance, set, show, concert, gig, mix, mixtape, remix, edit, broadcast, podcast, episode, programme, residency, commission, soundtrack, score, jingle, demo, audition (German: Aufnahme, Mitschnitt, Konzert, Sendung, Auftritt). "This record is for Peter Kowald" and a line "For Peter Kowald" stay dedications. Switched off: a dedication is suggested as until 3.282.0' },
     { id: 'S737', where: 'lineShapes', note: 'Texts (3.285.0; collected item F-NAMEDASHROLE; S085): "Performed by Aidan Girt - Drums & Eric Quach - Guitar" – after "Performed by" / "Played by" (or a heading "Personnel:", "Line-up:" in the same line) names each with a dash and their instruments, joined by "&", "and", ";": each name with its instruments, as in a lineup of lines; until 3.284.0 performers named "Aidan Girt - Drums". Only when every part is a name with known roles. Switched off: as before' },
     { id: 'S738', where: 'lineShapes', note: 'Texts (3.285.0; collected item F-PERSONNELLINE; S257): the names in the line of the heading of a lineup – "Personnel: Oxgoat & Sikander Louse", "Musicians: A, B and C" – are performers, as the names in the lines below such a heading; until 3.284.0 the line was not recognized. Switched off: as before' },
@@ -7467,8 +7469,8 @@
     { id: 'S904', where: 'yhHtml, yhAnswer (the action yh-cp)', note: 'Companies (3.323.0; collected item F-YHBOTH, 2026-12-14; Steve Roach "2026 Soundquest Music"; S885, S896): the question of a year and a name without a sign ("2026 Soundquest Music": "©, ℗, both or the publisher?") has the answer "© & ℗" too – a copyright and a phonographic copyright of it, the year the date of both. Until 3.322.0 ©, ℗ or Publisher only. Off: as until 3.322.0' },
     { id: 'S905', where: 'yellPaint (dci-gautoskip), CSS', note: 'Entries (3.323.0; collected item F-ALLSKIPGREY, 2026-12-14; "BMI" – rights society on Skip; Z-SK): an entry whose rows are all on Skip – by themselves or one by one – and that has nothing open to answer is greyed as an entry skipped as a whole (its head\'s "Skip" and its controls stay; a row taken lifts it). An entry with a question open (rows held on Skip until answered) stays as it is. Until 3.322.0 only the head lighter. Off: as until 3.322.0' },
     { id: 'S906', where: 'emChipHtml (rowPhrase)', note: 'Entries (3.324.0; collected item F-ARRCHIP, decided 2026-12-14; Diles que no me maten: "Arreglo de vientos"; S598, S776): the chip of a role in the matrix of an entry by event names its relationship as the full view\'s heads do – MusicBrainz\'s phrase – when the relationship carries an instrument or a voice and is not "instrument" or "vocal": "wind instruments arranger", "guitar technician", "drums programming", "lead vocals producer", "co-arranger", "lead vocals recorded at"; the instrument or voice is added where the phrase lacks it. A played instrument and a sung voice stay as they were ("guitar", "lead vocals"). Until 3.323.0 the instrument alone – an arranger of the winds looked like one who plays them. Off: as until 3.323.0' },
-    { id: 'S907', where: 'roleRules (R145, R146: progOf), askTranslation; Q035, Q036', note: 'Roles (3.324.0; collected item F-PROGINST, decided 2026-12-14; R045, R128): drums or a synthesizer programmed – "Drum programming", "Drum Programmer", "Programmed By [Drums]", "Drums [Programming]", "programmed drums" (R145); "Synth programming", "Synthesizer [Programming]", "Programmed By [Synthesizer]" (R146), in the languages of the word lists too ("Programación de batería", "Schlagzeugprogrammierung", "Programmation batterie", "Programación de sintetizadores" – T039) – the instrument drum machine credited "drum programming", or synthesizer credited "synthesizer programming", taken at once as a suggestion; the question beside it (Q035, Q036) offers programming with the instrument drums (credited "drums", as S245), or synthesizer, instead. The programming of other instruments ("Bass programming", "Programmed By [Strings]"), of several in one detail ("Programmed By [Drums, Synthesizer]") and "Programming" alone stay as they were (R045). Until 3.323.0 programming without an instrument ("Drum programming") or the synthesizer credited "programming". Off: as until 3.323.0' },
-    { id: 'S908', where: 'roleRules (R147: vocalProd), askTranslation; Q037', note: 'Roles (3.324.0; collected item F-VOCALPRODUCER, decided 2026-12-14; R026): the producer of the vocals – "Vocal producer", "Vocal production", "Vocals produced by", "Producer [Vocals]", "Producer [Lead Vocals]", in the languages of the word lists too ("Producción vocal", "Gesangsproduktion", "Production vocale" – T039) – producer with lead vocals (MusicBrainz\'s producer carries a voice; "Co-producer [Vocals]" with the attribute co), no role credit, taken at once as a suggestion; the question beside it (Q037) offers background, choir or other vocals, or producer without a voice. "Producer" alone, "Producer [Strings]" and "Producer [Vocals, Strings]" stay as they were. Until 3.323.0 not recognized (an instrument "vocal producer" MusicBrainz does not have). Off: as until 3.323.0' },
+    { id: 'S907', where: 'roleRules (R145, R146: progOf), askTranslation; Q035, Q036', note: 'Roles (3.324.0; collected item F-PROGINST, decided 2026-12-14; R045, R128): drums or a synthesizer programmed – "Drum programming", "Drum Programmer", "Programmed By [Drums]", "Drums [Programming]", "programmed drums" (R145); "Synth programming", "Synthesizer [Programming]", "Programmed By [Synthesizer]" (R146), in the languages of the word lists too ("Programación de batería", "Schlagzeugprogrammierung", "Programmation batterie", "Programación de sintetizadores" – T039) – the instrument drum machine credited "drum programming", or synthesizer credited "synthesizer programming", taken at once as a suggestion; the question beside it (Q035, Q036) offers programming with the instrument drums (credited "drums", as S245), or synthesizer, instead. The programming of other instruments ("Bass programming", "Programmed By [Strings]"), of several in one detail ("Programmed By [Drums, Synthesizer]") and "Programming" alone stay as they were (R045). Until 3.323.0 programming without an instrument ("Drum programming") or the synthesizer credited "programming". Off: as until 3.323.0. Since 3.327.0 another instrument programmed ("Bass programming") is programming with the instrument (S917)' },
+    { id: 'S908', where: 'roleRules (R147: vocalProd), askTranslation; Q037', note: 'Roles (3.324.0; collected item F-VOCALPRODUCER, decided 2026-12-14; R026): the producer of the vocals – "Vocal producer", "Vocal production", "Vocals produced by", "Producer [Vocals]", "Producer [Lead Vocals]", in the languages of the word lists too ("Producción vocal", "Gesangsproduktion", "Production vocale" – T039) – producer with lead vocals (MusicBrainz\'s producer carries a voice; "Co-producer [Vocals]" with the attribute co), no role credit, taken at once as a suggestion; the question beside it (Q037) offers the vocals themselves – the person sings the lead vocals, no role credit (3.327.0; collected item F-VOCALPRODQ; until 3.326.0 background, choir or other vocals of the producer) – or producer without a voice. "Producer" alone, "Producer [Strings]" and "Producer [Vocals, Strings]" stay as they were. Until 3.323.0 not recognized (an instrument "vocal producer" MusicBrainz does not have). Off: as until 3.323.0' },
     { id: 'S909', where: 'suggestByName (memberByPart)', note: 'Artists (3.324.0; collected item F-MEMBERNAMEREV, decided 2026-12-14; Diles que no me maten: "Jerónimo García Elizondo"; S900, S889): S900 the other way too – the credited name begins with the member\'s, two whole words of the member\'s name at least ("Jerónimo García Elizondo" – the member Jerónimo García): exactly one such member (of both ways together) is offered first, the offer naming it ("member of … – in MusicBrainz “Jerónimo García”"); several or none: the search by name. One word alone ("Jerónimo") is not enough. Off: as until 3.323.0' },
     { id: 'S910', where: 'emEventTicks (the action em-evtrack)', note: 'Dates & tracks (3.324.0; collected item F-EVLASTTICK, decided 2026-12-14; S901): the last box of an event\'s tracks taken off one by one is a draft, as "None" – the rows keep their tracks until a track is ticked, then they get the ticked ones; the panel says so while none is ticked; closing it without a tick changes nothing. Until 3.323.0 the last box stayed (the log: an event on recordings needs a track). Off: as until 3.323.0' },
     { id: 'S911', where: 'roleRules (R051)', note: 'Roles (3.324.0; collected item F-ARRCHIP, decided 2026-12-14; S906): the instrument of an arrangement named in the singular – "String arrangement", "Arranged By [String]" – is also looked for in the plural after it: MusicBrainz names the group so ("strings"; the chip "strings arranger"). A word MusicBrainz has in the singular ("Horn arrangement" – horn) stays as it was. Until 3.323.0 an instrument "string" MusicBrainz does not have. Off: as until 3.323.0' },
@@ -7477,6 +7479,10 @@
     { id: 'S914', where: 'fixRoleTypo', note: 'Texts (3.326.0; collected item F-MISSINGFIRST, decided 2026-12-14; Barry Guy "Five Fizzles for Samuel Beckett": "ixed and mastered by Arūnas Zujus at MAMAstudios"; S050, T048): a word of four letters that begins the role and is a role word of five without its first letter – "ixed" (Mixed) – is read as that word, the row saying what was written; S050 looked at words of five letters or more only. Another letter missing in a word of four ("Mxed") stays as it is; only role words, never names; every free text. Off: as until 3.325.0' },
     { id: 'S915', where: 'autoPlaceFoundDates (otherDay)', note: 'Dates (3.326.0; collected item F-ABOUTYEAR, decided 2026-12-14; Five Fizzles: "Recorded 11th January 2009 in Vilnius, at St. Catherine’s Church" – the about text "… a concert in Vilnius, the Lithuanian capital, in 2011, …"; S494): a year alone of the recordings without tracks, where another sentence gives a day of the recordings in another year and names the same town, is not taken – neither in the pool nor in the matrix; the log says so ("2011 … not taken: 2009-01-11 says the day"). The town: a word with a capital of four letters or more, no month, not the first of its sentence, in both. Another town or the same year: as before. Off: as until 3.325.0 (a second recording session with the year)' },
     { id: 'S916', where: 'TEXT.parse (looksLikeName: ART_SIZE, ART_TECHNIQUE)', note: 'Texts (3.326.0; collected item F-ARTDIMS, decided 2026-12-14; Five Fizzles: "Painting by Albert Irvin, BRADY 1986, acrylic on canvas, 60 x 72 in / 152.4 x 182.9 cm"): the size of a work of art – "60 x 72 in", "30 × 40 × 5 cm", "60 x 72 inches", "40 x 50 Zoll" – and its technique – "acrylic on canvas", "Oil on Canvas", "mixed media" – are no names. Until 3.325.0 "60 x 72 in" was an entry of the painting. Off: as until 3.325.0' },
+    { id: 'S917', where: 'roleRules (R148: progOther, progKnown), mapRole (PROG_OF_RE, PROG_AFTER_RE), typeQuestionFor (fill, progWordOf), askTranslation; Q038, T039', note: 'Roles (3.327.0; collected items F-PROGOTHER, F-PROGLANG, decided 2026-12-14; S907, R045, T039): another instrument programmed – "Bass programming", "Programmed By [Strings]", "Strings [Programming]", "programmed bass" – programming with the instrument (bass, strings), taken at once as the suggestion of Q038; the other answer the instrument itself, credited as written ("bass programming"). Drums and synthesizers are known by their programming and stay S907\'s (an instrument credited "drum programming"); a word that is no instrument ("Beat programming") or a voice, and two instruments in one bracket ("Programmed By [Bass, Strings]": programming without an instrument) stay as they were. In the languages of the word lists too: "Programmierung", "Programación", "Programmation", "Programmazione", "Programação", "Programmering", "Programmeren", "Programowanie" alone are programming (T039, a translation: no role credit); with an instrument – "Programación de bajo", "Programmation des cordes", "Programmazione archi", "Bassprogrammierung", "Streicher-Programmierung", "Basprogrammering" – as "Programmed By [Bass]". Polish declines the instrument ("Programowanie basu") and is read only where the table has the word. Until 3.326.0 programming without an instrument, or a line not recognized ("Bass programming" an instrument MusicBrainz does not have). Off: as until 3.326.0' },
+    { id: 'S918', where: 'mapRole (LEAD_ENG_TYPES), applyDetailFlags, roleCreditForInner', note: 'Roles (3.327.0; collected item F-LEADENGINEER, decided 2026-12-14; S065): "Lead engineer", "Chief Engineer", "Head engineer" – engineer with the role credit "lead engineer", "chief engineer", "head engineer" (MusicBrainz has no attribute for it); before another role of the engineering the same, the credit only where its type takes one: "Lead recording engineer" – recording engineer without a role credit (none there). Other roles after the word ("Lead vocals", "Lead guitar") as before. Until 3.326.0 not recognized. Off: as until 3.326.0' },
+    { id: 'S919', where: 'TEXT.parse (readLine, stageRead: thanksIntro, thanksIntroLine; TEXT_THANKS_INTRO)', note: 'Texts (3.327.0; collected item F-THANKSINTRO, decided 2026-12-14; T030): a sentence that thanks the names below it, with a colon at its end – "For their generosity, good work, and camaraderie, we\'d like to thank:", "We would like to thank:", "Our thanks go to:", "Wir danken:", "Unser Dank gilt:", "Queremos agradecer a:", "Nous tenons à remercier :", "Vorremmo ringraziare:", "Wij willen bedanken:", "Vi vill tacka:", "Dziękujemy:" – and the lines below it up to an empty line are left out as thanks. A line of names below "Thanks" or "Special thanks to:" without such a sentence is read as before (they may be the players). Every free text. Until 3.326.0 the sentence and its names not recognized. Off: as until 3.326.0' },
+    { id: 'S920', where: 'TEXT.parse (addCredit: forCo, FOR_CO_WORD, FOR_CO_NOT), groupCompanies, addCompanyEntry', note: 'Texts (3.327.0; collected item F-FORCOMPANY, decided 2026-12-14; S735, S188, S191): "Art direction and design by Jordan Butcher for Studio Workhorse" – the person after "by" has the roles; the company they worked for ("for", "für", "para", "pour", "per", "voor", "för", "dla" – a name written like a company: Studio, Design, Agency, Productions, Records, Ltd … or capitals only) is held on Skip with the person\'s role – the art as the studio\'s (a label), the engineering as its place ("mixed at"), a production as "produced for" – "the company of Jordan Butcher" with "Take anyway" at the entry, its line among the lines left out with its reason and "＋ To the dashboard". "for the vinyl edition", "for track 3", "for Maria" stay as they were. Until 3.326.0 one artist "Jordan Butcher for Studio Workhorse". Off: as until 3.326.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -7634,7 +7640,7 @@
     { id: 'S068', where: 'TEXT.parse (readLine)', note: 'Texts (3.39.8): a line that is only the name of the release\'s artist (the title line of a booklet, "Nordlicht Quartett") is left out ("the release\'s artist") – no credit, not named as not recognized' },
     { id: 'S067', where: 'TEXT.parse (headingLists, readHeading)', note: 'Texts (3.39.8): a heading with several names below it – "VIOLIN / Anna Berg / Clara Stein / Ben Holt" (instruments or voices; a role ending in "by" or with a colon: "RECORDED BY / Jonas Kerr", "Strings:") – each name gets the heading\'s roles; empty lines between the names allowed (as text read from a booklet has them); one name below an instrument stays a pair of lines (S058)' },
     { id: 'S066', where: 'mapRole (PERSON_AT_ROLE, PERSON_COMPANY_SKIP)', note: 'Roles (3.39.6): a role of "Companies, etc." Discogs gives a person – "Recorded At", "Mixed At", "Mastered At", "Engineered At", "Produced At", "Remixed At": what the person did ("Mixed By"; a person linked on Discogs is always a person, no place); "Pressed By", "Manufactured By", "Distributed By", "Printed By", "Licensed To": no relationship of MusicBrainz for a person – left out (Skip), the row says so ("Licensed From" stays licensor, R093)' },
-    { id: 'S065', where: 'mapRole, applyDetailFlags, roleCreditForInner', note: 'Roles (3.39.4): a word before a role – "Assistant Engineer", "Asst. Mixing Engineer", "Associate Producer", "Co-Arranger": the role after it with MusicBrainz\'s attribute assistant, associate or co where its type has it; else the word with the role as role credit ("assistant arranger"), only in the edit note where the type has no role credit (the row says so). Roles the register knows with the word ("Assistant Producer", "Co-Producer") keep their rule' },
+    { id: 'S065', where: 'mapRole, applyDetailFlags, roleCreditForInner', note: 'Roles (3.39.4): a word before a role – "Assistant Engineer", "Asst. Mixing Engineer", "Associate Producer", "Co-Arranger": the role after it with MusicBrainz\'s attribute assistant, associate or co where its type has it; else the word with the role as role credit ("assistant arranger"), only in the edit note where the type has no role credit (the row says so). Roles the register knows with the word ("Assistant Producer", "Co-Producer") keep their rule. Since 3.327.0 "Lead", "Chief", "Head" before a role of the engineering: the role credit only where the type takes one (S918)' },
     { id: 'S064', where: 'TEXT.parse (readClause)', note: 'Texts (3.38.18): "Cover © X", "Cover art © X", "Cover image © X", "Artwork © X" – X\'s artwork credited "cover", no ℗ / © of a label; "Photo © X", "Photos © X" – photography credited "photo"; "detail used with permission" and the like after it are left out. Off: as before ("© X" a name, the line not recognized)' },
     { id: 'S063', where: 'TEXT.parse (initialsOf), groupCredits, entryNameHtml', note: 'Texts (3.38.18): initials as a name – two to four capitals ("RR", "R.R.", "HRG") that are the initials of one release artist or of one name of the text: that artist, credited as the initials, and the head of the entry says "RR = Robert Rich (initials)"; the initials of several names: not set, the head names them. Off: the initials are a name of their own (looked up in MusicBrainz)' },
     { id: 'S062', where: 'TEXT.parse (readClause; TEXT_FIELD_KINDS)', note: 'Texts (3.38.18): "<kind> recordings by X" with a kind of T057 ("Ambisonic recordings by RR 2022-2025 Pacific coast") – X field recordist, a year or two after the name the period of the relationship; what follows that is an area ("Big Sur, California") is "recorded in", anything else ("Pacific coast") is named as not recognized. "Recorded by X" stays recording engineer. Off: "Field recordings by X" by its role rule (R085), other kinds not recognized' },
@@ -7748,6 +7754,35 @@
       if (!m || ms.length !== 1 || !/^(?:lead )?vocals?$/.test(ms[0])) return '';
       consumed.add(ms[0]);
       return m[1] ? 'co' : 'plain';
+    };
+    // [F-PROGOTHER] (3.327.0, S917) another instrument programmed – "Bass programming", "Programmed By [Strings]", "Strings [Programming]",
+    // "programmed bass": the instrument as written (one only; drums and synthesizers are R145, R146); a word that is no instrument ("Beat
+    // programming") or a voice stays as before
+    const progKnown = (x) => {
+      const w = norm(x);
+      if (!w || PROG_DRUM.test(w) || PROG_SYNTH.test(w) || /\b(?:vocals?|voices?|choir|beats?|loops?)\b/.test(w)) return false;
+      const one = w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : '';
+      if ([w, one, `${w}s`].some((v) => v && (FOREIGN_TERM_EN.has(v) || INSTRUMENT_ALIASES[v] || ARR_FAMILY.test(v)))) return true;
+      try {
+        const voc = instrumentVocabulary();
+        return [w, one].some((v) => v && voc.set.has(v));
+      } catch (e) {
+        return false;
+      }
+    };
+    const progOther = () => {
+      if (PROG_W.test(b)) {
+        if (ms.length !== 1 || !progKnown(ms[0])) return '';
+        consumed.add(ms[0]);
+        return ms[0];
+      }
+      const m = b.match(/^(.+?)\s+(?:programming|programmed(?: by)?|programmers?)$/) || b.match(/^programmed\s+(.+?)(?: by)?$/);
+      if (m) return progKnown(m[1]) ? m[1] : '';
+      if (ms.length === 1 && /^programm(?:ing|ed)$/.test(ms[0]) && progKnown(b)) {
+        consumed.add(ms[0]);
+        return b;
+      }
+      return '';
     };
     // What goes with a simple rule (ROLE_RULE_DATA) when it applies
     const extraOf = (r) => {
@@ -7994,6 +8029,14 @@
       // suggestion of Q037 – the other answers background, choir or other vocals, or producer without a voice (until 3.323.0 not recognized, or
       // an instrument "vocal producer" not known)
       R147: { test: () => ruleOn('S908') && !!vocalProd(), run: () => out(['producer'], { primaryCands: ['lead vocals'], ...(vocalProd() === 'co' ? { flags: withFlags('co') } : {}) }) },
+      // [F-PROGOTHER] (3.327.0, S917) "Bass programming", "Programmed By [Strings]": programming with the instrument, taken at once as the suggestion
+      // of Q038 – the other answer the instrument itself, credited "bass programming" (until 3.326.0 programming without an instrument, or the line
+      // an instrument "bass programming" MusicBrainz does not have)
+      // ((a word in the singular – "String programming": its plural after it, as S911 – MusicBrainz names the group so)
+      R148: { test: () => ruleOn('S917') && !!progOther(), run: () => {
+        const w = progOther() || b;
+        return out(['programming'], { primaryCands: uniq([...instrumentCandidates(w, [], { head: false }), ...(FOREIGN_TERM_EN.has(`${w}s`) ? [`${w}s`] : [])]) });
+      } },
       R138: { test: () => /^(?:\S+\s+){1,3}drums?$/.test(b) && !DRUMSET_BEFORE.test(b) && !aliasesFor(b).length && !/^(?:\p{Lu}\S*\s+){2,}drums?$/u.test(String(c.baseIn || '').trim()), run: () => out(['instrument'], { primaryCands: [...instrumentCandidates(b, ms, { head: false }), 'membranophone'], credit: true }) },
       R096: { test: () => true, run: () => {
         // [Z-ACBASS] (3.266.0, S702) "Bass [Acoustic]": the detail is part of the word a question asks about ("acoustic bass", Q029) – used by it
@@ -8089,7 +8132,7 @@
       show: () => ({ pairs: [['verb before “by”', PROSE_FILLER_VERB], ['before the name', PROSE_FILLER_BEFORE_NAME]] }) },
     { id: 'T043', where: 'TEXT_MEMBERS, TEXT_BAND_SELF', note: 'Texts (3.30.7): the members of a band – the release\'s artist (or the band named by itself: "the band", "the trio", "we") before "are", "is", "consists of" …, then the names (S041)',
       show: () => ({ pairs: [['the sentence', TEXT_MEMBERS], ['the band by itself', TEXT_BAND_SELF]] }) },
-    { id: 'T039', where: 'ROLE_TERMS, ROLE_INDEX, foldWord', note: 'All sources (3.28.2): roles in Norwegian, Swedish and Danish (3.249.0, S633: also in German, Spanish, French, Italian and Portuguese; 3.257.0, S678: Dutch and Polish), each spelling with its language (word@no, word@sv, word@da, word@de, word@es, word@fr, word@it, word@pt; the search field filters "@no") → the English role the register maps; in a Discogs bracket or as a role of a text, a translation gets no role credit (S032). Since 3.324.0 also drum and synthesizer programming and the production of vocals (S907, S908)',
+    { id: 'T039', where: 'ROLE_TERMS, ROLE_INDEX, foldWord', note: 'All sources (3.28.2): roles in Norwegian, Swedish and Danish (3.249.0, S633: also in German, Spanish, French, Italian and Portuguese; 3.257.0, S678: Dutch and Polish), each spelling with its language (word@no, word@sv, word@da, word@de, word@es, word@fr, word@it, word@pt; the search field filters "@no") → the English role the register maps; in a Discogs bracket or as a role of a text, a translation gets no role credit (S032). Since 3.324.0 also drum and synthesizer programming and the production of vocals (S907, S908); since 3.327.0 "Programming" and "Programmed By" (S917)',
       show: () => ({ pairs: ROLE_TERMS.map(([term, cell]) => [term, cell.split(/\s*;\s*/).join(' · ')]) }) },
     { id: 'T069', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs', note: 'Texts (3.249.0; S634; 3.257.0, S678: Dutch, Swedish, Polish – en, och, oraz, door, av, przez, op, på, w …): the words of a sentence by language – "and" (y, und, et, e), "by" (por, von, par, da), "on" for tracks (en, auf, sur, su, em), the words for tracks (canciones, Stücke, morceaux, brani, faixas …), "the", "all" (todas las, alle, tous les …), "except", "were" (fueron, wurden, ont été …), "additional" (adicional, zusätzlich …): each spelling with its language (word@es, word@it,pt; the search field filters "@es"); a spelling without accents counts too',
       show: () => ({ pairs: SENTENCE_WORDS.map(([kind, cell]) => [kind, cell.split(/\s*;\s*/).join(' · ')]) }) },
@@ -8254,6 +8297,8 @@
     return map;
   };
   const ROLE_INDEX = termIndex(ROLE_TERMS);
+  /** [F-PROGOTHER] (3.327.0, S917) The English terms of the table of instruments (T034), by their spelling in small letters. */
+  const FOREIGN_TERM_EN = new Map(FOREIGN_TERMS.map(([t]) => [norm(t), t]));
   const ART_TASK_INDEX = termIndex(ART_TASKS);
   // [Z-LANGTAGS] (3.249.0, S634, T069) the words of a sentence by language – "and", "by", "on" (tracks), the words for tracks, "the", "all",
   // "except", "were", "additional": each spelling with its language (word@es, word@it,pt; the search field filters "@es"), as the tables of
@@ -8998,6 +9043,10 @@
   // [T030] Texts (3.21.0): lines left out on purpose – thanks, endorsements, "appears courtesy of"
   // [3.21.4] which kind of line was left out on purpose: thanks, a note of courtesy, else a maker's (endorsement) note
   const TEXT_THANKS = MAP.TEXT_THANKS;
+  // [F-THANKSINTRO] (3.327.0, S919) a sentence that thanks the names below it, with a colon at its end – "… we'd like to thank:", "Wir danken:",
+  // "Queremos agradecer a:", "Nous tenons à remercier :", "Vorremmo ringraziare:", "Vi vill tacka:"
+  const TEXT_THANKS_INTRO = MAP.TEXT_THANKS_INTRO;
+  const thanksIntroLine = (raw) => TEXT_THANKS_INTRO.test(String(raw || '').replace(/\s+/g, ' ').trim());
   const TEXT_COURTESY_LINE = MAP.TEXT_COURTESY_LINE;
 
   // [T035] Texts and all sources (3.21.4): words for a medium in a role ("Vinyl LP mastering", "Mastered for vinyl",
@@ -9843,6 +9892,9 @@
   // a company that is a studio: "(StudioMASS)", "(Abbey Road Studios)", "(Sterling Sound)" – the place of a studio's role
   // [Z-NAMEDASHCOMPANY] (3.283.0, S735) a name that ends like a company (after "Name – ")
   const PERSON_CO = /\b(?:productions?|studios?|mastering|audio|sound|recordings?|records|music|labs?|media|entertainment|tonstudio|gmbh|ltd\.?|inc\.?|llc)\s*$/i;
+  /** [F-FORCOMPANY] (3.327.0, S920) The words of a company after "for" (anywhere in its name) and what after "for" is none. */
+  const FOR_CO_WORD = /\b(?:studios?|tonstudios?|estudios?|estúdios?|design|designs|diseño|creative|agency|agencia|agência|agence|agenzia|agentur|bureau|büro|productions?|records|recordings?|label|music|media|entertainment|group|collective|company|works|workshop|labs?|gmbh|ltd\.?|inc\.?|llc|s\.?a\.?|s\.?l\.?|b\.?v\.?|ab)\b/i;
+  const FOR_CO_NOT = /^(?:tracks?|side|sides|disc|discs|cd|lp|ep|vinyl|cassette|tape|digital|the|this|these|all|both|part|parts|songs?|edition|release)\b/i;
   const AFFIL_STUDIO = /\b(?:[Ss]tudios?|STUDIOS?|[Mm]astering|MASTERING|[Ss]ound|SOUND|[Aa]udio|AUDIO|[Ll]abs?|[Rr]ecordings?|[Tt]onstudio)\b|\p{Ll}\p{Lu}/u;
 
   /**
@@ -10046,8 +10098,26 @@
     : (typeof o.credit === 'string' ? (o.credit === 'voice' && ruleOn('S815') && norm(row.base) === 'voices' ? 'voices' : o.credit) : ''));
 
   // [3.32.7] a question may name several rules (`rules`) and be for one level only (`level`: Q010, poems on the release)
-  const typeQuestionFor = (row) => (row.company ? null : TYPE_QUESTIONS.find((q) => ruleOn(q.id) && (q.rules ? q.rules.includes(row.ruleId) : row.ruleId === q.rule)
+  const typeQuestionFor0 = (row) => (row.company ? null : TYPE_QUESTIONS.find((q) => ruleOn(q.id) && (q.rules ? q.rules.includes(row.ruleId) : row.ruleId === q.rule)
     && (!q.flag || row[q.flag]) && (!q.unless || !row[q.unless]) && (!q.level || row.level === q.level)) || null);
+  // [F-PROGOTHER] (3.327.0, S917) a question whose answers name the row's instrument (`fill`: Q038) – "{inst}" MusicBrainz's instrument of the row,
+  // "{word}" the instrument as the source wrote it, in English ("bass programming")
+  const filledQuestions = new WeakMap();
+  const progWordOf = (row) => norm(String(row.translatedBase || [row.dBase || row.base || '', ...(row.mods || [])].join(' ')).replace(/[[\]]/g, ' '))
+    .replace(/\b(?:programm(?:ing|ed|er|ers)|sequenc(?:ing|ed)|by|of|the|for|additional|assistant|associate)\b/g, ' ').replace(/\s+/g, ' ').trim();
+  const typeQuestionFor = (row) => {
+    const q = typeQuestionFor0(row);
+    if (!q || !q.fill) return q;
+    const word = progWordOf(row);
+    const inst = norm(row.primaryText || (row.primaryCands || [])[0] || word);
+    const key = `${q.id}|${inst}|${word}`;
+    const had = filledQuestions.get(row);
+    if (had && had.key === key) return had.q;
+    const fill = (x) => (typeof x === 'string' ? x.replace(/\{inst\}/g, inst).replace(/\{word\}/g, word) : x);
+    const filled = { ...q, options: q.options.map((o) => ({ ...o, label: fill(o.label), credit: fill(o.credit) })) };
+    filledQuestions.set(row, { key, q: filled });
+    return filled;
+  };
 
   /** [3.21.4] A question that only some rows get (Q007): until it is answered the row has no type, on the first option's level. */
   function blankForQuestion(row) {
@@ -10235,6 +10305,12 @@
   const ARR_OF_RE = /^(?:arreglos?|arranjos?|arrangiament[oi]|arrangements?)\s+(?:de|di|des|du|of|for|für|para|per)\s+(?:(?:los|las|la|el|lo|i|gli|le|les|os|as|the)\s+)?(.+)$/i;
   const ARR_AFTER_RE = /^(.+?)\s+arrangements?$/i;
   const ARR_FAMILY = /^(?:strings?|horns?|winds?|brass|woodwinds?|reeds?|wind instruments|vocals?|choir|percussion|keyboards?|guitars?)$/i;
+  // [F-PROGLANG] (3.327.0, S917) the programming of an instrument in the languages of the word lists – "Programación de bajo", "Programmation des
+  // cordes", "Programmazione archi", "Programação de cordas" (the word before it) and "Bassprogrammierung", "Streicher-Programmierung", "Basprogrammering"
+  // (the word after it)
+  const PROG_OF_RE = /^(?:programaci[oó]n|programmation|programmazione|programa[cç][aã]o|programowanie|programmering|programmierung|programming)\s+(?:(?:de|di|des|du|del|della|delle|dello|dei|degli|do|da|dos|das|der|van|av|af|of|for)\s+)?(?:(?:los|las|la|el|lo|il|i|gli|le|les|os|as|o|a|the)\s+|l['’]\s*)?(\p{L}.*)$/iu;
+  const PROG_AFTER_RE = /^(\p{L}.*?)(?:\s*-\s*|\s+)?(?:programmierung|programmering|programmeren)$/iu;
+  const PROG_WORD_LANGS = { programmierung: 'de', programacion: 'es', programmation: 'fr', programmazione: 'it', programacao: 'pt', programowanie: 'pl', programmering: 'no,sv,da,nl', programmeren: 'nl' };
   // [Z-ITSAXRANGE] (3.253.0, S658) the range of an instrument in Italian – "tenore saxophone", "sax tenore", "sassofono contralto", "clarinetto
   // basso", "flauto contralto": the English instrument (one Italian word in it at least – "soprano sax" is English)
   const IT_RANGE = { tenore: 'tenor', contralto: 'alto', baritono: 'baritone', basso: 'bass', sopranino: 'sopranino', soprano: 'soprano' };
@@ -10285,6 +10361,22 @@
         const res = mapRole('Arranged By', [...(modsIn || []), itr ? itr.term : inst], { noTranslation: true });
         const foreign = !!itr || !/^(?:arrangements?)\b/i.test(b0) && !/\barrangements?$/i.test(b0);
         return { ...res, base: b0, ...(foreign ? { translated: b0, translatedBase: `Arranged By [${itr ? itr.term : inst}]`, langs: itr ? itr.langs : [] } : {}) };
+      }
+    }
+    // [F-PROGLANG] (3.327.0, S917) "Programación de bajo", "Bassprogrammierung": programmed by, with the instrument in English – as "Programmed By
+    // [Bass]" (R148; drums R145, a synthesizer R146), a translation (no role credit, S032)
+    if (ruleOn('S917') && !noTranslation) {
+      const b0 = String(baseIn || '').trim();
+      const pm = b0.match(PROG_OF_RE) || b0.match(PROG_AFTER_RE);
+      const inst = pm ? pm[1].trim() : '';
+      const itr = inst && FOREIGN_INDEX.get(foldWord(inst));
+      const term = itr ? itr.term : inst ? FOREIGN_TERM_EN.get(norm(inst)) || '' : '';
+      if (term) {
+        const res = mapRole('Programmed By', [...(modsIn || []), term], { noTranslation: true });
+        // (English – "Programming of the strings" – no translation; the languages: of the instrument's word, else of the word for programming)
+        const pw = foldWord(b0.match(/programm\p{L}*|programa\p{L}*/iu)[0]);
+        const langs = itr ? itr.langs : (PROG_WORD_LANGS[pw] || '').split(',').filter(Boolean);
+        if (['R145', 'R146', 'R148'].includes(res.rule)) return { ...res, base: b0, ...(pw !== 'programming' ? { translated: b0, translatedBase: `Programmed By [${term}]`, langs } : {}) };
       }
     }
     // [Z-HONORARY] (3.187.0, S323) "Producer [Honorary]", "Honorary Producer": a title of honour says nothing of single tracks – the role
@@ -10356,6 +10448,17 @@
         return { ...rest, base: String(baseIn).trim(), flags: uniq([...(rest.flags || []), flag]), prefix: { flag, word, rest: pre[2].trim() } };
       }
     }
+    // [F-LEADENGINEER] (3.327.0, S918) "Lead engineer", "Chief Engineer", "Head engineer", "Lead recording engineer": the engineer's role after the word
+    // (engineer, recording, mix, mastering, sound …) – the word with the role its role credit where the type takes one ("lead engineer"), none where
+    // it does not (recording); MusicBrainz has no attribute for it. Other roles after the word ("Lead vocals", "Lead guitar") as before
+    const lead = ruleOn('S918') && (res.fallback || res.rule === 'R096') && String(baseIn || '').match(/^\s*(lead|chief|head)\s+(\S.*)$/i);
+    if (lead) {
+      const rest = mapRole(lead[2], modsIn, { noTranslation });
+      if (rest.rule && rest.rule !== 'R096' && !rest.fallback && (rest.types || []).some((t) => LEAD_ENG_TYPES.has(norm(t)))) {
+        const word = lead[1].toLowerCase();
+        return { ...rest, base: String(baseIn).trim(), prefix: { flag: word, word, rest: lead[2].trim(), creditOnly: true } };
+      }
+    }
     // [S066] (3.39.6) a role of "Companies, etc." Discogs gives a person (collected item K-6): "Mixed At" what the person did – read as
     // "Mixed By" –, "Pressed By", "Distributed By", "Licensed To" … left out (no relationship of MusicBrainz for a person; "Licensed From"
     // is licensor, R093)
@@ -10420,6 +10523,8 @@
    * [S065] (3.39.4) The role credit of a word before a role whose type has no attribute for it: "assistant arranger", "co-composer";
    * (3.39.6, review) without a "by" at the end ("Co-Written By" → "co-written"), of the task where the row has one ("co-director").
    */
+  /** [F-LEADENGINEER] (3.327.0, S918) The types of the engineering a "Lead", "Chief" or "Head" may come before. */
+  const LEAD_ENG_TYPES = new Set(['engineer', 'recording', 'mix', 'mastering', 'sound', 'audio', 'balance', 'editor']);
   const prefixCredit = (p, rest = p.rest) => {
     const r = String(rest || '').replace(/\s+by$/i, '').trim();
     return (p.word.endsWith('-') ? `${p.word}${r}` : `${p.word} ${r}`).toLowerCase();
@@ -13160,6 +13265,18 @@
           dashCo = clean(mm[2]);
         }
       }
+      // [F-FORCOMPANY] (3.327.0, S920) "… by Jordan Butcher for Studio Workhorse" (für, para, pour, per, voor, för, dla): the person has the roles, the
+      // company they worked for is held on Skip (see below). A name after "for" is a company when it is written like one (Studio, Design, Productions,
+      // Records, Agency, Ltd … or capitals only); "for the vinyl edition", "for track 3", "for Maria" stay as they were
+      let forCo = '';
+      if (!dashCo && ruleOn('S920')) {
+        const fm = String(name0 || '').match(/^(.{3,60}?)\s+(?:for|für|fuer|para|pour|per|voor|för|dla)\s+(\p{Lu}.{1,60}?)\.?$/u);
+        const co = fm ? clean(fm[2]) : '';
+        if (co && FOR_CO_NOT.test(co) === false && (PERSON_CO.test(co) || FOR_CO_WORD.test(co) || /^\p{Lu}{2,6}$/u.test(co)) && !PERSON_CO.test(fm[1].trim()) && looksLikeName(clean(fm[1]))) {
+          name0 = fm[1].trim();
+          forCo = co;
+        }
+      }
       // [Z-TMSIGN] (3.248.0, S631) "Jonás®": the name without the sign of a trade mark (searched so), credited as written
       const tm = ruleOn('S631') && /[®™]/.test(String(name0 || '')) ? String(name0).replace(/\s*[®™]\s*/g, ' ').replace(/\s+/g, ' ').trim() : '';
       // [Z-PREPNAME] (3.254.0, S664) the word for "by" of another language left before the name ("Cover von Kim Kroll", "Notas por …", "Foto av …")
@@ -13242,6 +13359,17 @@
         if (verb && isCompanyRole(P, `${verb} At`) && !P.companies.some((x) => norm(x.who.name) === norm(dashCo) && x.role === `${verb} At`)) {
           P.companies.push({ who: who(P, dashCo), role: `${verb} At`, catno: '', tracks: scope ? tracksOf(P, scope) : null, ...at(P), affilOf: name, ...(AFFIL_STUDIO.test(dashCo) ? {} : { personCo: clean(name) }) });
         }
+      }
+      // [F-FORCOMPANY] (3.327.0, S920) the company a person worked for, with the person's role, held on Skip: the art as the studio's (a label, as S188),
+      // the engineering as its place ("mixed at", as S735), a production as "produced for" (S191); another role: only left out
+      if (forCo) {
+        const b = String(p.base || p.raw).toLowerCase();
+        const art = (STUDIO_ART_ROLES.find(([re]) => re.test([String(p.base || p.raw).replace(/\s+by$/i, '').replace(STUDIO_ART_PART, '').trim(), ...(p.mods || [])].join(' '))) || [])[1] || '';
+        const verb = /^(?:master)/.test(b) ? 'Mastered' : /^(?:mix)/.test(b) ? 'Mixed' : /^(?:record)/.test(b) ? 'Recorded' : /^(?:engineer)/.test(b) ? 'Engineered' : '';
+        const crole = art || (verb && isCompanyRole(P, `${verb} At`) ? `${verb} At` : /^(?:co-?)?produc/.test(b) && isCompanyRole(P, 'Produced For') ? 'Produced For' : '');
+        if (crole && !P.companies.some((x) => norm(x.who.name) === norm(forCo) && x.role === crole)) {
+          P.companies.push({ who: who(P, forCo), role: crole, catno: '', tracks: scope ? tracksOf(P, scope) : null, ...at(P), affilOf: name, personCo: clean(name), forCo: true, ...(art ? { entity: 'label' } : {}) });
+        } else if (!crole && !P.ignored.some((x) => x.why === 'personCompanyFor' && x.text === forCo)) P.ignored.push({ text: forCo, why: 'personCompanyFor' });
       }
       // [Z-RAD] (3.81.0, S121, T066) a broadcaster that recorded it ("recorded by Norwegian State radio"): a label – recording, and
       // broadcast too (a person who recorded it stays a person)
@@ -20211,6 +20339,18 @@
      */
     const readLine = (P, raw) => {
       [P.nipWas, P.nipPrev] = [!!P.nipPrev, false]; // ([F-NAMEINSTAND] 3.294.0, S759) the line before: names written small with their instruments
+      // [F-THANKSINTRO] (3.327.0, S919) a sentence that thanks the names below it ("For their generosity …, we'd like to thank:"): it and the lines
+      // below it, up to an empty line, are left out as thanks – before a heading of a group or of members ("Dziękujemy:" is none). A line of names
+      // below "Thanks" without such a sentence is read as before (they may be the players)
+      if (ruleOn('S919')) {
+        if (!clean(raw)) P.thanksIntro = false;
+        else if (P.thanksIntro || thanksIntroLine(raw)) {
+          startLine(P, raw);
+          P.thanksIntro = true;
+          P.ignored.push({ text: P.line0, why: 'thanks' });
+          return;
+        }
+      }
       const c0 = P.credits.length;
       const k0 = P.companies.length;
       const u0 = P.unrecognized.length;
@@ -21690,8 +21830,21 @@
     /** Stage 3, reading: line by line – headings of names, pairs of lines, blocks of roles, a line of its own. */
     function stageRead(P) {
       // [S067] (3.39.8) headings with several names first; their lines are no pairs of S058
-      P.heads = headingLists(P, P.allLines);
-      const stacks = stackPairs(P, P.allLines.map((l, i) => (P.heads.has(i) ? '' : l)));
+      // ([F-THANKSINTRO] 3.327.0, S919) the lines of a sentence of thanks and its names below it: neither a heading of names nor a pair of lines
+      const thanksAt = new Set();
+      if (ruleOn('S919')) {
+        let on = false;
+        P.allLines.forEach((l, i) => {
+          if (!clean(l)) on = false;
+          else if (on || thanksIntroLine(l)) {
+            on = true;
+            thanksAt.add(i);
+          }
+        });
+      }
+      const lines0 = thanksAt.size ? P.allLines.map((l, i) => (thanksAt.has(i) ? '' : l)) : P.allLines;
+      P.heads = headingLists(P, lines0);
+      const stacks = stackPairs(P, lines0.map((l, i) => (P.heads.has(i) ? '' : l)));
       for (const [li, raw] of P.allLines.entries()) {
         P.curLi = li; // ([Z-TBL] 3.92.0: the lines next to a title)
         // ((3.92.0, review) a heading of names or a pair of lines ends the block of a track)
@@ -22877,6 +23030,7 @@
       // society and its tracks; outside a block a line with a society after the name does too. The society is the release's rights
       // society (T045), once each.
       P.pubBlock = null;
+      P.thanksIntro = false; // [F-THANKSINTRO] (3.327.0, S919)
       // [S070] (3.42.3) the name of the line above ("Name — roles") whose roles go on in lines of roles only, until an empty line;
       // [S071] the "by" credits of the line above ({ verb, roles, scope, line, ignored }) a line may go on (a studio, "and Name");
       // lineLead: the name such a line gives (readClause)
@@ -24562,7 +24716,7 @@
       // [3.21.3] a name without an id: the web profiles found next to it (T032)
       if (!who.id && (who.links || []).length) g.links = uniq([...g.links, ...who.links]);
       const same = g.roles.find((r) => norm(r.role) === norm(c.role));
-      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.personCo ? { personCo: c.personCo } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.placeVoice ? { placeVoice: c.placeVoice } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
+      if (!same) g.roles.push({ role: c.role, catno: c.catno || '', tracks: c.tracks || null, ...(c.line ? { line: c.line } : {}), ...(c.personCo ? { personCo: c.personCo, ...(c.forCo ? { forCo: true } : {}) } : {}), ...(c.fromAbout ? { fromAbout: true } : {}), ...(c.fromNotes ? { fromNotes: true } : {}), ...(c.medium ? { medium: c.medium } : {}), ...(c.media ? { media: c.media } : {}), ...(c.pkgBound ? { pkgBound: true, fromPkg: c.fromPkg || '' } : {}), /* ([Z-RELDIST] 3.271.0, S707) its edition */ ...(c.placeInsts ? { placeInsts: c.placeInsts } : {}), ...(c.placeVoice ? { placeVoice: c.placeVoice } : {}), ...(c.additional ? { additional: true } : {}), ...(c.headingOf ? { headingOf: c.headingOf } : {}), /* ([Z-PLACEINST] [Z-DRONEPLACE] 3.272.0) */
         ...(c.pcGuess ? { pcGuess: c.pcGuess } : {}), // [F-CPAND] (3.294.0, S760) one of two holders of a line, not sure
         ...(c.yhAsk ? { yhAsk: c.yhAsk } : {}), // [F-YEARPUBSOC] (3.320.0, S885) ©, ℗ or the publisher – asked
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
@@ -28424,7 +28578,9 @@
     row.flagMods = new Set();
     const allowed = new Set(lt ? allowedRoots(lt).filter((r) => !r.hasChildren && !r.attr.free_text).map((r) => norm(r.attr.name)) : []);
     // [S065] (3.39.4) "Assistant Arranger": MusicBrainz's attribute where the type has it, else the word with the role as role credit
-    if (row.prefix && lt) {
+    // ([F-LEADENGINEER] 3.327.0, S918) a word MusicBrainz has as no attribute ("lead"): the role credit where the type takes one, else nothing
+    if (row.prefix && lt && row.prefix.creditOnly) row.prefixCredit = canRoleCredit(lt);
+    else if (row.prefix && lt) {
       row.prefixCredit = !allowed.has(row.prefix.flag);
       if (row.prefixCredit) row.flags.delete(row.prefix.flag);
       else row.flags.add(row.prefix.flag);
@@ -28663,7 +28819,7 @@
     // [F-PROGINST] [F-VOCALPRODUCER] (3.324.0, S907, S908) R145 – R147 answered (the suggestion taken at once too): the credit of the answer only –
     // "drum programming", "synthesizer programming"; programming of the drums: "drums" (as S245); a producer with a voice: none (the words of the
     // role – "vocal producer", "vocals produced by" – say no more than the relationship)
-    if (['R145', 'R146', 'R147'].includes(row.ruleId) && row.typeAnswer != null) return row.creditFromRole || (ruleOn('S245') && norm(row.primaryText) === 'drums (drum set)' ? 'drums' : '');
+    if (['R145', 'R146', 'R147', 'R148'].includes(row.ruleId) && row.typeAnswer != null) return row.creditFromRole || (ruleOn('S245') && norm(row.primaryText) === 'drums (drum set)' ? 'drums' : '');
     // [Z-HAMMOND] (3.273.0, S719) a Hammond organ: its model as written ("Hammond B3 Organ"), none without one
     if (row.ruleId === 'S719') {
       const ham = hammondPhrase(row.base, row.mods);
@@ -38356,7 +38512,8 @@
     // ([Z-TEXTROLE] 3.224.0, S527: "Text" / "Texts" – liner notes, lyricist one click away – R100)
     // ([3.276.0] "Chorus" – Q030 – and "EVI" – Q031)
     // ([F-PROGINST] [F-VOCALPRODUCER] 3.324.0: "Drum programming" – Q035, "Synthesizer [Programming]" – Q036, "Vocal producer" – Q037)
-    if ((['R118', 'R128', 'R129', 'R130', 'R134', 'R135', 'R145', 'R146', 'R147'].includes(row.ruleId) || (row.ruleId === 'R100' && ruleOn('S527'))) && !row.company) {
+    // ([F-PROGOTHER] 3.327.0: "Bass programming" – Q038)
+    if ((['R118', 'R128', 'R129', 'R130', 'R134', 'R135', 'R145', 'R146', 'R147', 'R148'].includes(row.ruleId) || (row.ruleId === 'R100' && ruleOn('S527'))) && !row.company) {
       const q = typeQuestionFor(row);
       if (q && q.presetAnswer != null && row.typeAnswer == null && q.options[q.presetAnswer]) {
         const touched = !!row.levelTouched;
@@ -41539,9 +41696,11 @@
       if (ruleOn('S735') && r.personCo && row.level !== 'skip') {
         Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: r.personCo, coAsk: r.personCo });
         rel.ignored = rel.ignored || [];
-        const text = `${g.name} – ${r.role}`;
-        let x = rel.ignored.find((y) => y.why === 'personCompany' && y.text === text);
-        if (!x) rel.ignored.push(x = { text, why: 'personCompany' });
+        // ([F-FORCOMPANY] 3.327.0, S920) the company a person worked for: said so, at the line as written (one "＋" takes all its roles)
+        const text = r.forCo && r.line ? r.line : `${g.name} – ${r.role}`;
+        const why = r.forCo ? 'personCompanyFor' : 'personCompany';
+        let x = rel.ignored.find((y) => y.why === why && y.text === text);
+        if (!x) rel.ignored.push(x = { text, why });
         x.rows = uniq([...(x.rows || []), String(row.id)]);
       }
       // A company for some tracks only (a text: "Published by X (1, 3)"), otherwise for all of them

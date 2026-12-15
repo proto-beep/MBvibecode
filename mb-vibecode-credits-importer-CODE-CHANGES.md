@@ -22,6 +22,16 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.327.0 · 2026-12-14
+
+- S908: mapping Q037 (three answers: producer – lead vocals, vocals – lead vocals, producer without a voice).
+- S917: `roleRules` (`progKnown`, `progOther`, R148), `mapRole` (`PROG_OF_RE`, `PROG_AFTER_RE`, `PROG_WORD_LANGS`), `FOREIGN_TERM_EN`, `typeQuestionFor` (`fill`: `typeQuestionFor0`, `progWordOf`), `askTranslation`, `roleCreditForInner`; mapping R148, Q038, ROLE_TERMS "Programming", "Programmed By".
+- S918: `mapRole` (`LEAD_ENG_TYPES`, `prefix.creditOnly`), `applyDetailFlags`.
+- S919: `readLine`, `stageRead` (`thanksIntro`, `thanksIntroLine`); mapping `TEXT_THANKS_INTRO`.
+- S920: `addCredit` (`forCo`, `FOR_CO_WORD`, `FOR_CO_NOT`), `groupCompanies`, `addCompanyEntry` (`personCompanyFor`).
+- Register: S917 – S920; the notes of S065, S735, S907, S908, T039. Texts `typeAsk.askProgOther`, `ignored.why.personCompanyFor`; `typeAsk.askVocalProducer` anew.
+- Tests `progother3327`, `leadeng3327`, `vocalprodq3327` (t_mapping), `thanksintro3327`, `forcompany3327` (t_text_lists), `utopioid3327` (t_sources_bandcamp); `proginst3324`, `vocalprod3324` follow.
+
 ## Import 3.326.0 · 2026-12-14
 
 - S914: `fixRoleTypo` (a word of four letters at the start).
