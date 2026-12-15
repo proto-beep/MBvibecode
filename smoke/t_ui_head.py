@@ -2758,4 +2758,98 @@ def case_levelkey3329():
     return all(results)
 
 
+def case_namesroles3336():
+    """Credits Importer 3.336.0 (collected items F-INITIALSCAPS, F-ENGTASKS, F-LANGNOCREDIT, F-NOCREDITSHOWN, decided 2026-12-15; rules S941 – S944;
+    S060, S063, S018, S318) – Discogs credits (own test data; liner notes as on MusicBrainz: no field for a role credit):
+    A) Credited as initials in capitals stay as written: "BSC" (Beatrix Schlepp-Conway), "GS" (Greta Sholl), "SOC" (Sean O'Carroll), "P.D.L." (Paula
+       de Lima), "AJ" (Alan Jarvis); "LAKE" (Olaf Lake) is written "Lake" as before (until 3.335.0 "Soc", "Aj").
+    B) "Engineer [Recording & Mixing Engineer]" (Jon Vandenberg) and "Engineer [Recording Engineer, Mixing Engineer]" (Bo Lund): a row of recording and
+       one of mix each, no role credit (until 3.335.0 one engineer credited "recording & mixing engineer"); "Engineer [Assistant]" (Di Hart) one row.
+    C) "Liner Notes [English]", "Vocals [German]" (Ann Field): no role credit; "Guitar [Spanish]" (Cy Moor) keeps "spanish" (an instrument).
+    D) "Liner Notes [Interview]" (Ed Ross): its chip (entries as a matrix, compact) and its short line (legacy, compact) show no role credit –
+       MusicBrainz's liner notes take none (until 3.335.0 “interview”); the row keeps the detail of the source; "Guitar [Spanish]" shows “spanish”.
+    E) S941 – S944 off: as until 3.335.0."""
+    orig = H.discogs_release
+    ex = lambda name, role, i, anv='': {'name': name, 'anv': anv, 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+    attrs0 = dict(H.LTS[24].get('attributes') or {})
+    H.LTS[24]['attributes'] = {'1': {'min': 0, 'max': None}}  # liner notes as on MusicBrainz: "additional", no task
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Beatrix Schlepp-Conway', 'Liner Notes [English]', 3361, 'BSC'), ex('Greta Sholl', 'Liner Notes [English]', 3362, 'GS'),
+                             ex("Sean O'Carroll", 'Liner Notes [English]', 3363, 'SOC'), ex('Paula de Lima', 'Liner Notes [English]', 3364, 'P.D.L.'),
+                             ex('Alan Jarvis', 'Photography By', 3365, 'AJ'), ex('Olaf Lake', 'Saxophone', 3366, 'LAKE'),
+                             ex('Jon Vandenberg', 'Engineer [Recording & Mixing Engineer]', 3367), ex('Bo Lund', 'Engineer [Recording Engineer, Mixing Engineer]', 3368),
+                             ex('Di Hart', 'Engineer [Assistant]', 3369), ex('Ann Field', 'Vocals [German]', 3370), ex('Cy Moor', 'Guitar [Spanish]', 3371),
+                             ex('Ed Ross', 'Liner Notes [Interview]', 3372)]
+        return d
+    ROWS = """(() => { const S = window.__S; return S.rows.filter(r => !r.company && r.level !== 'skip').map(r => [(S.artists.get(r.artistKey) || {}).name, r.raw,
+      (r.types || []).join('/'), r.roleCredit || '', r.credit || '']); })()"""
+    CHIP = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(s => [...s.querySelectorAll('.dci-gname strong')].some(st => [st.dataset.name,
+      st.textContent.trim()].includes(name))); return g ? [...g.querySelectorAll('.dci-em-chipname em, .dci-cl-credit')].map(e => e.textContent.trim()) : null; }"""
+
+    def run(p, off=(), entries='matrix', view='full'):
+        main0, ev0 = H.MAIN, H.ENTRIES_VIEW
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+        H.RULES_OFF = list(off)
+        H.ENTRIES_VIEW = entries
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False, view=view)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out = {'rows': pg.evaluate(ROWS), 'chip': pg.evaluate(CHIP, 'Ed Ross'), 'chipCy': pg.evaluate(CHIP, 'Cy Moor'), 'errs': errs}
+            b.close()
+            return out
+        finally:
+            H.RULES_OFF = []
+            H.MAIN, H.ENTRIES_VIEW = main0, ev0
+    results = []
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            on = run(p, view='compact')
+            onc = run(p, entries='legacy', view='compact')
+            off = run(p, ('S941', 'S942', 'S943', 'S944'), view='compact')
+            offc = run(p, ('S941', 'S942', 'S943', 'S944'), entries='legacy', view='compact')
+    finally:
+        H.discogs_release = orig
+        H.LTS[24]['attributes'] = attrs0
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    by = lambda o, n: [r for r in o['rows'] if r[0] == n]  # noqa: E731
+    credit = lambda o, n: sorted({r[4] for r in by(o, n)})  # noqa: E731
+    a = {n: credit(on, n) for n in ('Beatrix Schlepp-Conway', 'Greta Sholl', "Sean O'Carroll", 'Paula de Lima', 'Alan Jarvis', 'Olaf Lake')}
+    print('A)', a)
+    results.append(a == {'Beatrix Schlepp-Conway': ['BSC'], 'Greta Sholl': ['GS'], "Sean O'Carroll": ['SOC'], 'Paula de Lima': ['P.D.L.'], 'Alan Jarvis': ['AJ'],
+                         'Olaf Lake': ['Lake']})
+    jv, bl, dh = by(on, 'Jon Vandenberg'), by(on, 'Bo Lund'), by(on, 'Di Hart')
+    print('B)', jv, '|', bl, '|', dh)
+    kinds = lambda rows: sorted('mix' if 'mix' in r[2].split('/') else 'recording' if 'recording' in r[2].split('/') else r[2] for r in rows)  # noqa: E731
+    results.append(kinds(jv) == ['mix', 'recording'] and kinds(bl) == ['mix', 'recording'] and all(not r[3] for r in jv + bl) and len(dh) == 1)
+    ln = [r for r in on['rows'] if 'Liner Notes [English]' in r[1]]
+    af, cm = by(on, 'Ann Field'), by(on, 'Cy Moor')
+    print('C)', [(r[0], r[3]) for r in ln], af, cm)
+    results.append(len(ln) == 4 and all(not r[3] for r in ln) and len(af) == 1 and not af[0][3] and len(cm) == 1 and 'spanish' in cm[0][3].lower())
+    er = by(on, 'Ed Ross')
+    print('D)', er, 'Chip:', on['chip'], on['chipCy'], '| Kurzzeile:', onc['chip'], onc['chipCy'])
+    results.append(len(er) == 1 and er[0][3].lower() == 'interview' and on['chip'] is not None and not any('interview' in t.lower() for t in on['chip'])
+                   and any('spanish' in t.lower() for t in (on['chipCy'] or [])) and onc['chip'] is not None and not any('interview' in t.lower() for t in onc['chip'])
+                   and any('spanish' in t.lower() for t in (onc['chipCy'] or [])))
+    e = {'soc': credit(off, "Sean O'Carroll"), 'aj': credit(off, 'Alan Jarvis'), 'jv': [(r[2], r[3]) for r in by(off, 'Jon Vandenberg')],
+         'ln': sorted({r[3].lower() for r in off['rows'] if 'Liner Notes [English]' in r[1]}), 'chip': off['chip'], 'cl': offc['chip']}
+    print('E) aus:', e)
+    results.append(e['soc'] == ['Soc'] and e['aj'] == ['Aj'] and len(e['jv']) == 1 and 'recording & mixing engineer' in e['jv'][0][1].lower()
+                   and e['ln'] == ['english'] and any('interview' in t.lower() for t in (e['chip'] or [])) and any('interview' in t.lower() for t in (e['cl'] or [])))
+    errs = [x['errs'] for x in (on, onc, off, offc)]
+    print('Fehler:', errs)
+    results.append(not any(errs))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

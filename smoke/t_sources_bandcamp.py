@@ -7746,4 +7746,200 @@ def case_nlwords3335():
     return all(results)
 
 
+ED3336_PKGS = [
+    {'type_name': 'Compact Disc (CD)', 'title': 'Utopioid CD', 'description': 'Slim CD wallet'},
+    {'type_name': 'Cassette', 'title': 'Utopioid Cassette Tape', 'description': 'Cassette Tape'},
+    {'type_name': 'Vinyl LP', 'title': 'Utopioid 2xLP',
+     'description': 'Deluxe gatefold double vinyl version of Utopioid. This is the North American version pressed by Hidden Deity Records.\nedition of 500'},
+    {'type_name': 'Vinyl LP', 'title': 'Utopioid black vinyl', 'description': 'Doppel-LP im Klappcover.'},
+    {'type_name': 'Vinyl LP', 'title': 'Utopioid box', 'description': 'Triple LP box with booklet'},
+    {'type_name': 'Vinyl LP', 'title': 'Utopioid 12" Vinyl', 'description': '180g black vinyl'},
+    {'type_name': 'Compact Disc (CD)', 'title': 'Utopioid 2CD', 'description': 'Double CD'},
+]
+
+
+def case_editions3336():
+    """Credits Importer 3.336.0 (collected items F-MEDIACOUNT, F-THISISVERSION, F-PKGSLIM, F-VERSIONOF, decided 2026-12-15; rules S945 – S947; S293,
+    S517, S893) – a Bandcamp album with seven editions (own test data in the shape of a real page), MusicBrainz's release "Utopioid":
+    A) One vinyl medium: "Slim CD wallet", "Triple LP box with booklet" left out as the package, "Deluxe gatefold double vinyl version of Utopioid" and "This is the North American
+       version" as the edition; Hidden Deity Records pressed – no "[This is the North American version]" (until 3.335.0).
+    B) The hint: the editions "Utopioid 2xLP" (2), "Utopioid black vinyl" (Doppel-LP: 2), "Utopioid box" (Triple LP: 3) against one vinyl medium in
+       MusicBrainz – not "Utopioid 12" Vinyl" (no number), not the CD editions (another format).
+    C) Two vinyl media: the hint only for "Utopioid box" (3).
+    D) A CD release: the hint only for the CD edition "Utopioid 2CD" (Double CD: 2) – the vinyl editions are other editions; Hidden Deity Records left out
+       for this medium (S293, as before).
+    E) S945 – S947 off: no hint, "Pressed By [This is the North American version]", "Slim CD wallet" not recognized (as until 3.335.0)."""
+    titles = ['Song One', 'Song Two', 'Song Three', 'Song Four']
+    t0 = H.REL_TITLE
+    H.REL_TITLE = 'Utopioid'
+    HINT = "[...document.querySelectorAll('[data-el=label-hint] p')].map(p => p.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /names \\d+ media/.test(t))"
+    COMP = "window.__S.rows.filter(r => /Hidden Deity/.test((window.__S.artists.get(r.artistKey) || {}).name || '')).map(r => [r.raw, r.level])"
+
+    def act(pg):
+        return {'hint': pg.evaluate(HINT), 'comp': pg.evaluate(COMP)}
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://utopioid.bandcamp.com/album/utopioid', 'Ann Field - guitars', packages=ED3336_PKGS, titles=titles, media_format='12" Vinyl', act=act)
+            c = bc3222(p, 'https://utopioid.bandcamp.com/album/utopioid', 'Ann Field - guitars', packages=ED3336_PKGS, titles=titles, media=[2, 2],
+                       media_format='12" Vinyl', act=act)
+            d = bc3222(p, 'https://utopioid.bandcamp.com/album/utopioid', 'Ann Field - guitars', packages=ED3336_PKGS, titles=titles, media_format='CD', act=act)
+            e = bc3222(p, 'https://utopioid.bandcamp.com/album/utopioid', 'Ann Field - guitars', packages=ED3336_PKGS, titles=titles, media_format='12" Vinyl',
+                       off=['S945', 'S946', 'S947'], act=act)
+    finally:
+        H.REL_TITLE = t0
+    ign = {t.split(': ', 1)[-1]: w for t, w in a['ign']}
+    print('A)', a['unrec'], {k: v for k, v in ign.items() if v in ('package', 'edition')}, a['act']['comp'])
+    results.append(ign.get('Slim CD wallet') == 'package' and ign.get('Deluxe gatefold double vinyl version of Utopioid') == 'edition'
+                   and ign.get('This is the North American version') == 'edition' and ign.get('Triple LP box with booklet') == 'package' and not a['unrec']
+                   and a['act']['comp'] and all(r[0] == 'Pressed By' for r in a['act']['comp']))
+    print('B)', a['act']['hint'])
+    h = a['act']['hint']
+    results.append(len(h) == 3 and any('“Utopioid 2xLP” names 2 media (“2xLP”)' in t and '1 vinyl medium' in t for t in h)
+                   and any('“Utopioid black vinyl” names 2 media' in t for t in h) and any('“Utopioid box” names 3 media' in t for t in h))
+    print('C)', c['act']['hint'])
+    results.append(len(c['act']['hint']) == 1 and '“Utopioid box” names 3 media' in c['act']['hint'][0] and '2 vinyl media' in c['act']['hint'][0])
+    dign = {t.split(': ', 1)[-1]: w for t, w in d['ign']}
+    print('D)', d['act']['hint'], d['act']['comp'], [k for k in dign if 'Hidden' in k])
+    results.append(len(d['act']['hint']) == 1 and '“Utopioid 2CD” names 2 media (“2CD”)' in d['act']['hint'][0] and '1 CD medium' in d['act']['hint'][0]
+                   and not [r for r in d['act']['comp'] if r[1] != 'skip'])
+    print('E) aus:', e['act'], [u for u in e['unrec'] if 'wallet' in u])
+    results.append(not e['act']['hint'] and any('This is the North American version' in r[0] for r in e['act']['comp']) and any('wallet' in u for u in e['unrec']))
+    errs = [x['errs'] for x in (a, c, d, e)]
+    print('Fehler:', errs)
+    results.append(not any(errs))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+ED3336_TEXT = '''Utopioid CD
+Compact Disc (CD) + Digital Album
+Slim CD wallet
+Send as Gift
+Utopioid Cassette Tape
+Utopioid 2xLP
+Deluxe gatefold double vinyl version of Utopioid. This is the North American version pressed by Hidden Deity Records.
+edition of 500  51 remaining
+(50 copies sent to Europe for direct distribution - see the shop link below
+Als Geschenk senden
+Enviar como regalo
+Envoyer en cadeau
+The European version
+Die europäische Version
+La versión norteamericana.
+La version européenne
+LP sleeve
+Slimline jewel case
+The vinyl edition pressed by Pallas
+Additional vocals recorded by Ann Field
+Utopioid Remix by Bo Lund
+Remastered version of Utopioid by Cy Moor
+Sleeve design by Di Hart
+50 copies were signed by Ed Ross'''
+
+
+def case_editionlines3336():
+    """Credits Importer 3.336.0 (collected items F-EDITIONTITLE, F-SENDGIFT, F-COPIESSENT, F-THISISVERSION, F-PKGSLIM, F-VERSIONOF; rules S946, S947;
+    S181, S517, S893) – a pasted text (a Bandcamp page copied, own test data) read with the release's title "Utopioid", in Node:
+    A) The titles of the editions ("Utopioid CD", "Utopioid Cassette Tape", "Utopioid 2xLP") left out as the edition; "Send as Gift" and its other
+       languages as the shop; "(50 copies sent to Europe …" as the edition; a version for a region alone (English, German, Spanish, French) as the
+       edition; "LP sleeve", "Slimline jewel case", "Slim CD wallet" as the package; "… version of Utopioid" as the edition.
+    B) "This is the North American version pressed by Hidden Deity Records": pressed by Hidden Deity Records; "The vinyl edition pressed by Pallas":
+       pressed by Pallas – the subject left out as the edition.
+    C) Neighbours: "Additional vocals recorded by Ann Field" (recorded, additional vocals), "Sleeve design by Di Hart" (a credit); "Utopioid Remix by Bo
+       Lund", "Remastered version of Utopioid by Cy Moor", "50 copies were signed by Ed Ross" are no lines of an edition (not recognized, as before).
+    D) S946, S947 off: the lines as until 3.335.0."""
+    import json
+    import os
+    import subprocess
+    script = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'mb-vibecode-credits-importer.user.js')
+    node = r"""
+const off = JSON.parse(process.argv[3]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated; };
+const isCompanyRole = (role) => /pressed|manufactured|distributed/i.test(role) && !!m.mapCompanyRole(role).rule;
+const r = m.SOURCES.text.parse(process.argv[2], { isRole, isCompanyRole, resolveTracks: () => null, artistNames: [], titleNames: ['Utopioid'], releaseTitle: 'Utopioid' });
+console.log(JSON.stringify({ c: r.credits.map((x) => [x.who.name, x.role]), co: r.companies.map((x) => [x.who.name, x.role]), un: r.unrecognized, ig: (r.ignored || []).map((x) => [x.text, x.why]) }));
+"""
+
+    def read(off):
+        js = subprocess.run(['node', '-e', node, script, ED3336_TEXT, json.dumps(off)], capture_output=True, text=True)
+        if js.returncode:
+            print(js.stderr[-600:])
+            return None
+        return json.loads(js.stdout)
+    on, off = read([]), read(['S946', 'S947'])
+    results = [on is not None and off is not None]
+    if not all(results):
+        print('Ergebnis: FEHLER', results)
+        return False
+    ig = {t: w for t, w in on['ig']}
+    want = {'Utopioid CD': 'edition', 'Utopioid Cassette Tape': 'edition', 'Utopioid 2xLP': 'edition', 'Send as Gift': 'shop', 'Als Geschenk senden': 'shop',
+            'Enviar como regalo': 'shop', 'Envoyer en cadeau': 'shop', '(50 copies sent to Europe for direct distribution - see the shop link below': 'edition',
+            'The European version': 'edition', 'Die europäische Version': 'edition', 'La versión norteamericana.': 'edition', 'La version européenne': 'edition',
+            'Slimline jewel case': 'package', 'Slim CD wallet': 'package', 'Deluxe gatefold double vinyl version of Utopioid': 'edition',
+            'This is the North American version': 'edition', 'The vinyl edition': 'edition'}
+    miss = {k: ig.get(k) for k, v in want.items() if ig.get(k) != v}
+    print('A)', miss or 'alle', '| LP sleeve:', ig.get('LP sleeve'), '| nicht erkannt:', on['un'])
+    results.append(not miss and ig.get('LP sleeve') in ('package', 'shop')
+                   and sorted(on['un']) == ['50 copies were signed by Ed Ross', 'Remastered version of Utopioid by Cy Moor', 'Utopioid Remix by Bo Lund'])
+    print('B)', on['co'])
+    results.append(['Hidden Deity Records', 'Pressed By'] in on['co'] and ['Pallas', 'Pressed By'] in on['co'])
+    print('C)', on['c'])
+    results.append(['Ann Field', 'Recorded By [Additional vocals]'] in on['c'] and any(x[0] == 'Di Hart' for x in on['c'])
+                   and not [t for t in ig if 'Bo Lund' in t or 'Cy Moor' in t or 'Ed Ross' in t])
+    oig = {t: w for t, w in off['ig']}
+    print('D) aus:', off['co'], [u for u in off['un'] if 'Utopioid' in u or 'Gift' in u or 'copies' in u or 'version' in u.lower()])
+    results.append(['Hidden Deity Records', 'Pressed By [This is the North American version]'] in off['co'] and 'Utopioid CD' in off['un']
+                   and 'Send as Gift' in off['un'] and oig.get('Slim CD wallet') != 'package')
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_insts3rd3336():
+    """Credits Importer 3.336.0 (collected item F-INSTSTHIRD, decided 2026-12-15; S828, S339, S938) – Bandcamp "Eric Roe - guitars, vocals, keyboards",
+    the quick switch on (S339), MusicBrainz's instrument and vocal relationships of the release level as on MusicBrainz:
+    A) Put on the release level as soon as the source is read: the switch shows three buttons – "as given", "⑃ on the release level …" (pressed) and
+       "⑃ …, vocals on the tracks".
+    B) "⑃ …, vocals on the tracks" from there: the vocals back on the recordings, the instruments stay on the release; the three buttons still there.
+    C) "as given": all on the recordings, three buttons."""
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.lt(60, H.uid('1aaa0000', 60), 'vocal', 'artist', 'release', (3, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    SEG = """(() => { const g = [...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === 'Eric Roe');
+      return g ? [...g.querySelectorAll('[data-act=insts-set]')].map(b => [b.dataset.insts, b.getAttribute('aria-pressed')]) : null; })()"""
+    LV = "window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === 'Eric Roe' && !r.instsAuto && r.level !== 'skip').map(r => [r.raw, r.level])"
+    CLICK = """(v) => { const g = [...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === 'Eric Roe');
+      const b = g && g.querySelector(`[data-act=insts-set][data-insts=${v}]`); if (b) b.click(); return !!b; }"""
+
+    def act(pg):
+        out = {'a': pg.evaluate(SEG), 'alv': pg.evaluate(LV)}
+        pg.evaluate(CLICK, 'instonly')
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['b'], out['blv'] = pg.evaluate(SEG), pg.evaluate(LV)
+        pg.evaluate(CLICK, 'track')
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['c'], out['clv'] = pg.evaluate(SEG), pg.evaluate(LV)
+        return out
+    results = []
+    with sync_playwright() as p:
+        o = bc3222(p, 'https://ericroe.bandcamp.com/album/third', 'Eric Roe - guitars, vocals, keyboards\nBo Lund - drums', titles=['One', 'Two', 'Three'],
+                   off=['+S339'], act=act)
+    a = o['act']
+    print('A)', a['a'], a['alv'])
+    results.append(a['a'] == [['track', 'false'], ['release', 'true'], ['instonly', 'false']] and all(lv == 'release' for _, lv in a['alv']))
+    print('B)', a['b'], a['blv'])
+    lv = dict(a['blv'])
+    results.append(a['b'] == [['track', 'false'], ['release', 'false'], ['instonly', 'true']] and lv.get('vocals') == 'recording'
+                   and lv.get('guitars') == 'release' and lv.get('keyboards') == 'release')
+    print('C)', a['c'], a['clv'])
+    results.append(a['c'] == [['track', 'true'], ['release', 'false'], ['instonly', 'false']] and all(lv == 'recording' for _, lv in a['clv']))
+    print('Fehler:', o['errs'])
+    results.append(not o['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

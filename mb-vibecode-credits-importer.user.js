@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.335.0
+// @version      3.336.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.335.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.335.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.336.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.336.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.335.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.336.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1326,6 +1326,12 @@
       "toolbar.asInText": "as in the text",
       "hint.bcPkgSome": "Read too: the text of the Bandcamp edition “{name}” – {parts}",
       "hint.bcPkgNone": "Read too: the text of the Bandcamp edition “{name}” – nothing relevant for the credits",
+      "hint.mediaCount.one": "The Bandcamp edition “{name}” names {count} media (“{said}”) – this release has {n} {kind} medium in MusicBrainz",
+      "hint.mediaCount.other": "The Bandcamp edition “{name}” names {count} media (“{said}”) – this release has {n} {kind} media in MusicBrainz",
+      "hint.kind.vinyl": "vinyl",
+      "hint.kind.cd": "CD",
+      "hint.kind.cassette": "cassette",
+      "hint.kind.other": "other",
       "hint.bcPkgAdded": "{n} new",
       "hint.bcPkgSame": "{n} the same as in the credits (one entry)",
       "hint.bcPkgBetter": "{n} more precise there (taken)",
@@ -6615,13 +6621,16 @@
    */
   function splitEngineerTasks(role0) {
     if (!/^(engineer|engineered by|engineering)$/i.test(role0.base) || !ruleOn('S018')) return [role0];
+    // [F-ENGTASKS] (3.336.0, S942) a task with the word of engineers after it is that task – "Mixing Engineer", "Recording Engineering"; the
+    // word after the last part goes to each ("Recording & Mixing Engineer": Recording Engineer + Mixing Engineer)
+    const taskOf = (x) => (ruleOn('S942') ? String(x).trim().replace(/\s+engineer(?:s|ing|ed)?$/i, '') : String(x).trim());
     // [Z-ENGRR] (3.111.0) tasks joined in one detail: "Engineer [Recording & Remix]", "[Mix and Mastering]", "[Recording / Mix]"
     const mods = role0.mods.flatMap((m) => {
       const parts = String(m).split(/\s*[&+/]\s*|\s+and\s+/i).map((x) => x.trim()).filter(Boolean);
-      return parts.length > 1 && parts.every((x) => ENGINEER_TASK_RE.test(x)) ? parts : [m];
+      return parts.length > 1 && parts.every((x) => ENGINEER_TASK_RE.test(taskOf(x))) ? parts : [m];
     });
     const role = mods.length === role0.mods.length ? role0 : { ...role0, mods };
-    const tasks = role.mods.filter((m) => ENGINEER_TASK_RE.test(m.trim()));
+    const tasks = role.mods.filter((m) => ENGINEER_TASK_RE.test(taskOf(m)));
     if (tasks.length < 2) return [role];
     const rest = role.mods.filter((m) => !tasks.includes(m));
     return tasks.map((t) => {
@@ -6840,7 +6849,7 @@
     { id: 'S015', where: 'tracksInText, applyMatrixColumn, applyDateToTracks (date dropped onto a row)', note: 'Track groups: a date whose sentence names tracks ("Tracks 1 to 5 recorded …", "tracks 6, 8 and 10", "A1 to A3", "side B", "CD2, tracks 1–5", "Disc 2" for the whole medium) goes into the date matrix with that track group and only onto those tracks; rows covering more tracks are split, rows with a date of their own stay' },
     { id: 'S016', where: 'studiosInText, applyMatrixColumn', note: 'A studio of "Companies, etc." named in the same sentence gets exactly these tracks and this date; other studios are left alone by that date' },
     { id: 'S017', where: 'wordingCredit', note: 'A Discogs spelling that differs from the MusicBrainz instrument only in spaces or hyphens is no role credit ("Flugel Horn" → flugelhorn, "Hand Claps" → handclaps)' },
-    { id: 'S018', where: 'splitEngineerTasks', note: 'An engineer with several tasks is one role per task: "Engineer [Mix, Recording]" → mix and recording (each with the other details, e.g. "Assistant"); Z-ENGRR (3.111.0) also joined in one detail: "Engineer [Recording & Remix]" → recording and remixer' },
+    { id: 'S018', where: 'splitEngineerTasks', note: 'An engineer with several tasks is one role per task: "Engineer [Mix, Recording]" → mix and recording (each with the other details, e.g. "Assistant"); Z-ENGRR (3.111.0) also joined in one detail: "Engineer [Recording & Remix]" → recording and remixer; since 3.336.0 also a task with the word "Engineer" after it ("Recording & Mixing Engineer" – S942)' },
     { id: 'S020', where: 'applySongDefault', note: 'Music and lyrics in one credit (R098): new works of these tracks get the work type "Song" (the default for all new works when the credit is for the whole release); a type chosen by hand stays' },
     { id: 'S021', where: 'applyLiveDefault, linkAttrsOf, liveHint', note: '"live" is preselected on new links recording → work (a new work, or a work linked here) when the release group is marked Live in MusicBrainz, Discogs calls the release live (format, "recorded live" in the notes), or the track title says so ("(live)", "[live]", "(live at …)", "– live"), or a "Live Recording By" credit names the track (the whole release without track list); unticking takes it back. Links that exist in MusicBrainz keep their attributes: "live" is only offered there ("li?"). Since 3.325.0 also a title "(live, Maxwell’s, Hoboken, NJ, 17 January 1991)" or "- Live, …" (S912)' },
     { id: 'S022', where: 'notesTrackCredits, matchEntry, applyNotesTrackCredits', note: 'Track lists in the Discogs notes ("XYZ Publishing (1, 4, 6)", "Published by X (tracks 1–3)", "Written by Y (2, 5)", "Tracks 1, 4 & 6 published by Z"): a track group in the pool; when the name is an entry of the dashboard (compared generously: case, accents, spaces, hyphens, punctuation, "&"/"and", Ltd./GmbH/Inc. …, one typo; as a last step without generic words like Publishing, Music, Verlag – marked "similar"), its work-level roles get these tracks as a suggestion (dashed, ✓ keeps, × takes out), ahead of the personal publisher evidence (S014). Credits Discogs gives on these tracks already are left alone; unknown names only give the track group' },
@@ -7009,7 +7018,7 @@
     { id: 'S315', where: 'classicalLines (CL_BASED), addWorkNotes, planWorkLinks, arrSuggHtml', note: 'Works (3.180.0; collected item Z-BASEDON): what a text says a work is based on – below the heading of a work in a classical track list a line "Comedy by Edmond Haraucourt, after Shakespeare", "Poem by …", "after …", "nach …", "d\'après …" – is looked up in MusicBrainz: a work of the heading\'s title (without its opus) by that author. Only when it is found, "based on" that work is suggested below the first of the heading\'s tracks in the works matrix, yellow, and staged only once confirmed with ✓ – for the suite of the heading when it is one (once MusicBrainz has the suite), else for the track\'s new work. Nothing is created for the work it is based on; a suggestion not confirmed is no open point' },
     { id: 'S316', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.183.0; collected item Z-BYBREAK): a line that ends with "by" (von, par, por) is read as one line with the next line that is not empty – "All music composed and recorded by" above "Stefano Musso in Spring 2023."; not when the line below has a colon or a "by" of its own' },
     { id: 'S317', where: 'tidyLines (BK_ORIG_ART, BK_ART_TECH), R130, Q027', note: 'Texts (3.183.0; collected item Z-ARTWORKLINE): "Original artwork - Albert Irvin, COMET, 1988 / Screenprint with woodblock, edition of 75, Advanced Graphics, London" – the name after the heading is the artist of the picture ("Original artwork": artwork suggested, illustration to choose – Q027); the title and year of the picture, its technique, edition and printer – in the line or in the lines below – are left out ("the picture on the cover"). Until 3.182.0 the heading became a name and "woodblock" an instrument. Since 3.320.0 also "Original art on each cover (300) by X" (S882)' },
-    { id: 'S318', where: 'creditHasNoField, roleCreditFor, editNoteBlock', note: 'Role credits (3.183.0; collected item Z-NOCREDITTYPE): a detail of a type that has no field for a role credit in MusicBrainz – "Liner Notes [Spanish]": liner notes take neither "credited as" nor a task – is left out: the relationship is staged without it, its spelling is not asked ("Written small …"), and it is no line "Not stored in MB" of the edit note (the preview of the staging says "left out"). Off: as until 3.182.0' },
+    { id: 'S318', where: 'creditHasNoField, roleCreditFor, editNoteBlock', note: 'Role credits (3.183.0; collected item Z-NOCREDITTYPE): a detail of a type that has no field for a role credit in MusicBrainz – "Liner Notes [Spanish]": liner notes take neither "credited as" nor a task – is left out: the relationship is staged without it, its spelling is not asked ("Written small …"), and it is no line "Not stored in MB" of the edit note (the preview of the staging says "left out"). Off: as until 3.182.0; since 3.336.0 no role credit shown either, in the chip of an event and the short line of a row (S944); a language alone is no role credit of any role (S943)' },
     { id: 'S319', where: 'instsToRelease, instsGroupPlan (a tick in the quick switch D035)', note: 'Instruments on the release (3.186.0; collected item Z-RELGROUPDATES): "Put them on the release level" / "⑃ on the release level + instrument family on the tracks" for a person whose instruments stand in several date groups – "CD 1–4: recorded November 27-29, 2016", "CD 5: recorded November 30, 2016" – keeps every group: on the recordings a row for each group with its tracks and its date (the group of the instruments on tracks 1–4 in November 2016, on the tracks of CD 5 on November 30), on the release the dates of all groups – days that follow one another as one period (2016-11-27 – 2016-11-30), groups with a gap between them as a row each (until 3.306.0; from 3.307.0, S794: the groups of the date matrix, each date as the pool has it – 2016-11-27 – 2016-11-29 and 2016-11-30). Off (the tick "date groups" in the quick switch "Days → release level"): as until 3.185.0 – one row on the recordings with all tracks and the first date, the release with the first date of the release level' },
     { id: 'S320', where: 'TEXT.parse (promoLines, promoFacts; SALE_HEAD, CONDITION_LINE, ENDORSE_LINE, EDITION_NAME, MARKETING, PROMO_FACTS), promoAskSkip', note: 'Texts (3.187.0; collected items Z-BCPROMO, Z-BCCONDITION, Z-BCEDITION): what a shop writes to sell an edition is left out with its reason – a call to buy and prices ("Buy all three new piano/bass duos: …, and save the money!!!!!", "Special price!!!!!!": advertising), the condition of the item ("CD, wrapped as new"), what someone plays on ("Barry Guy plays exclusively on Thomastik Springs"), the name of the edition as a line ("Artist - Title - Deluxe 2-LP set with Gatefold sleeve"), a headline all in capitals (3.223.0, S503: only with words that sell – capitals alone never), a list of selling points ("- Legendary … officially released for the 1st time") and sentences that sell ("… is proud to present the first official release …"). The credits such descriptions name – "new liner notes by Jason Weiss", "unseen concert pictures by Keith Hodkinson", "Remastered from the original Masters by Colorsound Studio" – are suggestions: on Skip with "Take" (and "Take all from descriptions"), never taken by themselves; what a credit line of the text says already is no suggestion' },
     { id: 'S321', where: 'TEXT.parse (editionLines)', note: 'Texts (3.187.0; collected items Z-BCEDITION, Z-LINERNOTE, Z-FORLABEL, Z-TITLEGUEST): credit lines written another way are read – several people in one line ("Glen Moore: Bass - Paul McCandless: Bass Clarinet, Flute - Ralph Towner: Guitar": each their own); "Mastered by David Hachour Colorsound Studio, Paris" (the engineer, and the studio as the place); "All concert photos courtesy of Keith Hodkinson" (photography); "Mandala (Front cover) by Moki Cherry courtesy of the Moki Cherry Estate" (cover art by Moki Cherry; the title of the picture and "courtesy of the … Estate" left out); "Liner Note: X" (the singular) and "Liner Note translation: X"; "Produced by X for Y" (X the producer, Y a label it was produced for – until 3.186.0 a person "X for Y")' },
@@ -7189,7 +7198,7 @@
     { id: 'S514', where: 'coverLines3223 (two instruments)', note: 'Instruments (3.223.0; collected item Z-DT-DRUMSPERC): two instruments without a comma between them in a lineup ("Tara Wardrop - Drums Percussion, Vocals"): two – when both words are instruments and not one together ("Bass Guitar" stays one)' },
     { id: 'S515', where: 'INSTRUMENT_ALIASES', note: 'Instruments (3.223.0; collected item Z-DT-SHAHIBAAJA): "Shahi Baaja" (a banjo zither) – bulbul tarang, credited as written (an alias of the mapping; until 3.222.0 a name of fantasy)' },
     { id: 'S516', where: 'coverLines3223 (who they are)', note: 'Texts (3.223.0; collected item Z-DT-ABOUTART): "… artwork by Indonesian artist Riandy Karuniawan" – the name without who they are (a nationality, "artist", "painter", "photographer" …)' },
-    { id: 'S517', where: 'LEFTOUT_TABLE (mapping), shopLines', note: 'Texts (3.223.0; collected item Z-LEFTOUT-TABLE; S485): the lines left out on purpose as one table of the mapping, group by group – edition ("REPRESSING 250 WORLDWIDE", "edition of 500", "34 remaining", "LTD TO 90 COPIES", signed copies, test pressings), package, shop ("USA - Sky Lantern Records SOLD OUT", "ALSO AVAILABLE THROUGH …", "ships out within 7 days", "Cardinal Fuzz also has Cd\'s for UK/EU fans", pre-orders, bundles, shipping), download and streaming, merchandise, description, labels ("… co-production", "… are thrilled to present"), contact, headings – each with its reason; a line with "<role> by <Name>" is a credit in any group. The size of an edition is named nowhere else (MusicBrainz keeps none)' },
+    { id: 'S517', where: 'LEFTOUT_TABLE (mapping), shopLines', note: 'Texts (3.223.0; collected item Z-LEFTOUT-TABLE; S485): the lines left out on purpose as one table of the mapping, group by group – edition ("REPRESSING 250 WORLDWIDE", "edition of 500", "34 remaining", "LTD TO 90 COPIES", signed copies, test pressings), package, shop ("USA - Sky Lantern Records SOLD OUT", "ALSO AVAILABLE THROUGH …", "ships out within 7 days", "Cardinal Fuzz also has Cd\'s for UK/EU fans", pre-orders, bundles, shipping), download and streaming, merchandise, description, labels ("… co-production", "… are thrilled to present"), contact, headings – each with its reason; a line with "<role> by <Name>" is a credit in any group. The size of an edition is named nowhere else (MusicBrainz keeps none); since 3.336.0 also "Send as Gift", a part of the edition sent somewhere, a version for one region (S946, S947)' },
     { id: 'S518', where: 'BANDCAMP (packages; MERCH_PACKAGE_TYPES)', note: 'Texts (3.223.0; collected item Z-DT-MERCH): a Bandcamp edition of merchandise ("T-Shirt/Apparel", posters, bags, buttons …): no credits – its lines left out as merchandise (a line "<role> by <Name>" kept)' },
     { id: 'S519', where: 'renderSource (pkgHint)', note: 'Texts (3.223.0; collected item Z-LEFTOUT-TABLE): a line about the package left out ("Gatefold …") on a physical release MusicBrainz has no packaging for: a hint at the line ("MusicBrainz has no packaging for this release yet") – nothing more, nowhere else' },
     { id: 'S520', where: 'addNotesCompanies', note: 'Texts (3.223.0; collected items Z-DT-HANDMADE, Z-LEFTOUT-TABLE): the lines of the Discogs notes left out as an edition, a shop, a package, merchandise, about the labels or as a footnote are listed with their reason (until 3.222.0 gone silently: "LTD TO 90 COPIES WORLDWIDE - 40 FOR EUROPE.")' },
@@ -7563,7 +7572,7 @@
     { id: 'S890', where: 'startArtistCreate (createName)', note: 'Artists (3.321.0; collected item F-TMSIGNCREATE, decided 2026-12-11; Diles que no me maten; S631): a new artist is named as the text writes it, with the sign of a trade mark ("Jonás®"); searched without the sign (S631), an artist "Jonás" of MusicBrainz offered, the credit "Jonás®"' },
     { id: 'S891', where: 'startArtistCreate (exMo, exBand), memberOfHtml, memberHadHtml, checkGroupOf (S.memberHad)', note: 'Artists (3.321.0; collected item F-MEMBERMERGE, decided 2026-12-11; Omertà; S213, S426): one "member of band" per group – the instruments of here added to the one there is: in the form of "Create artist" to the group the Discogs profile gave; for a linked member MusicBrainz has already (a group the text names) "＋ drums to “member of …”" names the instruments its relationships lack (added at the artist\'s page) instead of a second relationship (Romain de Ferron had five, one instrument each)' },
     { id: 'S892', where: 'oneEditApart (fixRoleTypo)', note: 'Texts (3.322.0; collected item F-TYPOSWAP2, decided 2026-12-14; Confront Recordings; S050, T048): in a word of seven letters or more two letters with one between them swapped – "Procuded by Mark Wastell" – is one slip too: read as the role word ("Produced", the row says what was written). Only role words, never names; every free text. Neighbours: "Prodcued", "Mastred" (S050 as before)' },
-    { id: 'S893', where: 'TEXT.parse (readUnit; pkgWordsLine: PKG_W_FORMAT, PKG_W_WORDS, PKG_W_CORE)', note: 'Texts (3.322.0; collected item F-PKGWORDS, decided 2026-12-14; Confront Recordings; S389, S781, S519): a line only of the words of a package and of its pressing – "Compact Disc (CD): Factory pressed two CD set with full colour on-disc labels, in a double digipack.", "Double digipak", "2CD set in a 6-panel digipak", "Doppel-CD im Digipak, werkseitig gepresst.", "Double CD en digipack.", "CD doble en digipak con etiquetas impresas.", "Doppio CD in digipak." – is about the package (left out, S519\'s hint where MusicBrainz has no packaging); every word one of the package, at least one naming a package, a set of discs, a disc\'s print or a pressing. A name or a role in the line: as before ("Two CD set by Ann Lee", "Double bass – Ann Lee"). Every free text' },
+    { id: 'S893', where: 'TEXT.parse (readUnit; pkgWordsLine: PKG_W_FORMAT, PKG_W_WORDS, PKG_W_CORE)', note: 'Texts (3.322.0; collected item F-PKGWORDS, decided 2026-12-14; Confront Recordings; S389, S781, S519): a line only of the words of a package and of its pressing – "Compact Disc (CD): Factory pressed two CD set with full colour on-disc labels, in a double digipack.", "Double digipak", "2CD set in a 6-panel digipak", "Doppel-CD im Digipak, werkseitig gepresst.", "Double CD en digipack.", "CD doble en digipak con etiquetas impresas.", "Doppio CD in digipak." – is about the package (left out, S519\'s hint where MusicBrainz has no packaging); every word one of the package, at least one naming a package, a set of discs, a disc\'s print or a pressing. A name or a role in the line: as before ("Two CD set by Ann Lee", "Double bass – Ann Lee"). Every free text; since 3.336.0 also the words of slim packages and of what comes inside ("Slim CD wallet", "slimline jewel case", "with booklet") – S947' },
     { id: 'S894', where: 'partRole (PART_ROLE_WORDS; PHYSICAL_PARTS), leftOutForMedium, BANDCAMP.toRelease (PKG_DIGITAL_MORE)', note: 'Roles (3.322.0; collected item F-PARTROLE, decided 2026-12-14; S037, S886, S293; T074): a part of a physical edition before a role of the artwork – "Booklet photography by X", "Inlay photography", "Sleeve photography", "Booklet artwork", "Booklet notes", "Gatefold painting" – is that role credited with both words ("booklet photography"); the part alone – "Tray card by X", "Insert card", "Inlay", "Obi" – its design credited with the part ("Booklet" alone stays the booklet editor, "Sleeve" its design). On a release without a physical medium both are left out (S886); a booklet stays where the source names a PDF or a digital booklet – also in German, French, Spanish, Italian, Portuguese, Dutch, the Nordic languages and Polish ("digitales Booklet", "livret numérique", "librillo digital", "booklet digitale", "encarte digital"), and Discogs\'s format "PDF". Until 3.321.0 not recognized' },
     { id: 'S895', where: 'TEXT.parse (freeTextMarks: CATNO_LOOSE, CATNO_NOT), catnoCandCheck (catnoLabelOf, labelCatnos, catnoLike), catnoAskHtml', note: 'Labels (3.322.0; collected item F-CATNONEXTLINE, decided 2026-12-14; Confront Recordings; S249, S196, S790): the line right below a label of the release (in MusicBrainz, or the label of the page) that looks like a catalogue number – "Confront Recordings" / "core 69" – is asked above the entries ("Is “core 69” the catalogue number of Confront Recordings?") only when the catalogue numbers of that label in MusicBrainz follow the same pattern (the same letters before a number: "core 67", "core 68" – named in the question; one request); Yes: a hint to add it in the release editor (labels are set there, not in the relationship editor); No, or no such numbers: not recognized, as until 3.321.0. The release\'s own number is left out as before (S196). Since 3.328.0 a line that may be a catalogue number without its label above: asked at the line among those left out (S923)' },
     { id: 'S896', where: 'TEXT.parse (readLine: YEAR_NAME_NOT), yearLabelCheck, yhHtml', note: 'Companies (3.322.0; collected item F-YEARNAMEONLY, decided 2026-12-14; Steve Roach; S885): "2026 Soundquest Music" – a year and a name only, without a sign or a rights society – is asked as S885 ("©, ℗ or the publisher?", the year its date) only when MusicBrainz has a label of exactly that name (or alias); otherwise not recognized, as until 3.321.0. Not after a year: "2026 Tour", "2026 Remaster", "2026 Live Recording"' },
@@ -7611,6 +7620,13 @@
     { id: 'S938', where: 'instsEarly, instsEarlyUndo, instsEarlyRedo, instsAutoRefresh, instsAutoFits, instsAutoPut, rememberedSnap, loadRelease, applySupplement', note: 'Instruments (3.335.0; collected item F-INSTSEARLY, decided 2026-12-15; S339, S830, S490, S537, S382, S217): the quick switch "Instruments → release level" (S339) as soon as the source is read – before the entries are looked up in MusicBrainz (until 3.334.0 at the end of the import). After the lookups those put early are taken back for the track artists of MusicBrainz (S078) and put again when they still fit – in one go, nothing drawn in between; one that does not fit any more stays on its tracks (said in the log). Not a person with instruments of the source on tracks of their own besides (the lineup of Discogs against its single tracks, asked later – S217): at the end as before; not when an import stored for the release comes back (its answers first, as before). An added source ("＋ Add a source", what is taken over) that changes a person\'s instruments: the switch for that person again, as the settings say (S830). Chosen by hand stays. Off: at the end of the import only, as until 3.334.0' },
     { id: 'S939', where: 'FOREIGN_AMBIG, langAskFor, langAskList, abbrAskHtml, abbrAskText, addCreditRows, suppRow', note: 'Texts (3.335.0; collected item F-NLWORDS, decided 2026-12-15; T034, S025, S634, S678, S166): the words of instruments of every language of the word lists count in every text, whatever its language ("Jane Roe – slagwerk", "trummor", "perkusja" alone in a line – as since 3.257.0). A word that is another instrument in another language – "gaita": Spanish bagpipes, Portuguese harmonica (the only one of the table) – is the instrument of the language of the text (its other words, T069: "gaita, bajo" Spanish); in neither or in both it is asked at the row as an abbreviation is (S166), its languages named ("Spanish: bagpipes · Portuguese: harmonica"). Off: always the last of the table (bagpipes), as until 3.334.0' },
     { id: 'S940', where: 'BONUS_PICK_KEY, supp-bonus-pick, supp-bonus-change, suppBonusTitles (picked), loadRelease, freshForget', note: 'Sources together (3.335.0; collected item F-BONUSPICKKEEP, decided 2026-12-15; S931, S929): the answer to "which track of … is it?" (S931) is kept with the import of the release while ⚙ Settings → Remember is on ("Remember changes and import settings per release" – no setting of its own); the source shows each track decided so ("“Blue” of this release = track 5 of Bandcamp (your answer)") with "change": the answer forgotten, the source read again, the question again. Forgotten with "↻ Repeat afresh" and "Delete stored import …" (of all releases: "Forget all remembered releases …"); "↻ Repeat, keeping my changes" keeps it. Off: only while the dashboard is open, as until 3.334.0' },
+    { id: 'S941', where: 'nameInitials, initialsFit, groupCredits, TEXT.parse (initialsOf)', note: 'Names (3.336.0; collected item F-INITIALSCAPS, decided 2026-12-15; S060, S063): a spelling in capitals that is the initials of the person\'s name stays as written – "SOC" of Sean O\'Carroll, "BSC" of Beatrix Schlepp-Conway, "GS", "AJ", "S.O.C." (until 3.335.0 S060 wrote "Soc", "Aj": a word of three letters with a vowel). The initials of a name: the first letter of each word and of each part after a hyphen or an apostrophe, both forms ("O\'Carroll" → O or OC), a particle between the names may be left out ("Paula de Lima" → PL, PDL). The same initials in a text name their person (S063: "BSC", "SOC" – until 3.335.0 only "GS"). A name in capitals that is no initials ("LAKE", "TORBEN SNEKKESTAD") as before. Every source. Off: as until 3.335.0' },
+    { id: 'S942', where: 'splitEngineerTasks (taskOf)', note: 'Roles (3.336.0; collected item F-ENGTASKS, decided 2026-12-15; S018, Z-ENGRR, T008): a task with the word of engineers after it is that task – "Engineer [Recording & Mixing Engineer]" and "Engineer [Recording Engineer, Mixing Engineer]" are recording and mix, a row each without a role credit, as "Engineer [Mix, Recording]" (until 3.335.0 one engineer credited "recording & mixing engineer", with the question about its capitals); the word after the last part goes to each. "Engineer [Assistant]", "Engineer [Sound & Light]" as before. Off: as until 3.335.0' },
+    { id: 'S943', where: 'roleCreditForInner (langOnly), langDetail, LANG_NAMES_MORE, TRANSLATION_LANG', note: 'Role credits (3.336.0; collected item F-LANGNOCREDIT, decided 2026-12-15; Z-ENGTR, S318): a detail that only names a language – "Liner Notes [English]", "Vocals [German]", "[English Version]", "[en español]", the names of languages in every language of the word lists – is the role credit of no role (as "Translated By [English]" since 3.109.0); an instrument keeps it ("Guitar [Spanish]", "Horn [English]" name instruments). Off: as until 3.335.0' },
+    { id: 'S944', where: 'emChipHtml, clineHtml (creditHasNoField)', note: 'Role credits (3.336.0; collected item F-NOCREDITSHOWN, decided 2026-12-15; S318): a type MusicBrainz has no field for a role credit on ("liner notes": neither "credited as" nor a task) shows none – not in the chip of an event, not in the short line of a row (until 3.335.0 “interview” was shown there though it is not entered); the detail of the source stays in the row and in the tooltip of its role. Off: as until 3.335.0' },
+    { id: 'S945', where: 'pkgMediaCount (PKG_COUNT_WORDS, PKG_COUNT_MEDIA), BANDCAMP.toRelease (bcPkgArts: count), label hint (hint.mediaCount)', note: 'Editions (3.336.0; collected item F-MEDIACOUNT, decided 2026-12-15; S293): an edition on Bandcamp that names a number of media – "2xLP", "2 x CD", "2LP", "double vinyl", "Triple LP", "Doppel-LP", "doble vinilo", "double vinyle", "doppio vinile", "vinil duplo", "dubbel-LP", "podwójny winyl" – in its title, its kind or its text, of the release\'s format, while MusicBrainz has another number of media of that format: a hint below the sources ("The Bandcamp edition “Utopioid 2xLP” names 2 media (“2xLP”) – this release has 1 vinyl medium in MusicBrainz"). An edition of another format is another edition: nothing. Off: no hint' },
+    { id: 'S946', where: 'ED_SUBJECT (readClause), LEFTOUT_TABLE (r3336v)', note: 'Editions (3.336.0; collected item F-THISISVERSION, decided 2026-12-15; S293, S517): the edition as the subject before "<verb> by" – "This is the North American version pressed by Hidden Deity Records.", "The vinyl edition pressed by …", "This is the European version, mixed by …" – is no part of the credit (until 3.335.0 "Pressed By [This is the North American version]"): the company pressed (S293 binds it to the edition\'s medium), the subject left out as the edition. A version for one region alone – "The European version", "US pressing", "Die europäische Version", "La versión norteamericana", "La version européenne", "versione europea", "Europese versie" … in every language of the word lists – left out as the edition, no hint of a country. Off: as until 3.335.0' },
+    { id: 'S947', where: 'versionOfLine (ED_VERSION_OF), editionTitleLine (ED_TITLE_FMT), pkgWordsLine (PKG_W_MORE), LEFTOUT_TABLE (r3336)', note: 'Editions (3.336.0; collected items F-PKGSLIM, F-VERSIONOF, F-EDITIONTITLE, F-SENDGIFT, F-COPIESSENT, decided 2026-12-15; S893, S517, S181): lines of an edition left out with their reason instead of "not recognized" – "Slim CD wallet", "Slimline jewel case", "Triple LP box with booklet" (the package, S519\'s hint; no comparison with MusicBrainz\'s packaging: Bandcamp\'s words are not standardized); "Deluxe gatefold double vinyl version of Utopioid" (… version / edition / pressing of the release\'s title, in every language of the word lists: the edition); "Utopioid CD", "Utopioid Cassette Tape", "Utopioid 2xLP" (the release\'s title and a format: the title of an edition); "Send as Gift" and its other languages (Bandcamp\'s button: the shop); "(50 copies sent to Europe for direct distribution …" (a part of the edition sent somewhere: the edition, no offer of the distributor). A credit in the line stays one ("Remastered version of Utopioid by …"). Off: as until 3.335.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -7637,7 +7653,7 @@
     { id: 'S296', where: 'videoLevelWant, videoLevelFor, VIDEO_RULES, R033 (mapRole), rgIsDjMix, Q022', note: 'Video credits and DJ mixes (3.164.0; proposals F-VIDEOLEVEL, F-DJMIX of review run 2): every credit of a video – video director, camera work, cinematographer and the table of video credits (R076, R110, R119) – is on the recordings when its tracks are videos – from 3.169.0 on the videos only when just some of its tracks are (Z-VIDEOTRACKS; until then such a credit went to the release) – and on the release when none is, where MusicBrainz has the type there (the cinematographer and the camera work were always on the recordings, the others on the release). "Mixed By [DJ Mix]" is the DJ-mix of the release, not the mix engineer; on a release group of the type DJ-mix "Mixed By" asks which of the two (Q022)' },
     { id: 'S297', where: 'mapCompanyRole (C001)', note: 'Companies (3.164.0; proposal F-PRECLEVEL of review run 3; a quick switch, off): ℗ – phonographic copyright – on the release instead of the recordings. MusicBrainz has the relationship on both levels; where to put it is debated in the community (the recordings: the copyright of the sound recording itself; the release: what the cover says, and one relationship instead of one per track). Off: on the recordings as before; the level of each row can be changed at the row' },
     { id: 'S295', where: 'textExtras, addNotesCompanies, BANDCAMP.toRelease', note: 'Every free text alike (3.163.0; proposals F-NOTESRESULTS and F-BCABOUT of review run 2): what a text names besides credits and companies – a series (S164), ensembles (S162), live heads (S264), covers and quotes of tracks, headings of groups – is taken from the Discogs notes too (only people, companies and "I played …" were), and on Bandcamp also from "about" (covers, quotes, ensembles and groups with S049 on; a series always) and the texts of the editions. A series Discogs lists itself is not taken twice' },
-    { id: 'S293', where: 'TEXT.parse (tidyLines; DIST_LINE, SHOP_LINES), BANDCAMP.toRelease (pkgMediumWord, PKG_MEDIUM_ROLE, PKG_ASK_TYPES), companyLeftOutForMedium, leftOutForMedium, pkgAskSkip, uncrHtml', note: 'Editions (3.161.0; collected item Z-VINYLONLY): "Exclusive EU distribution via Hiraeth Records:", "EU distribution: X", "Vinyl distribution: X", "Digital distribution by X" are the distributor – a medium named before "distribution" binds it to that medium; "Orange / Black Splatter Vinyl LP" and "Estimated shipping: February 2027" are what a shop writes (no date). What the text of an edition on Bandcamp says of its making – distributed, manufactured, pressed, printed, duplicated, lacquer cut, glass mastered – holds for that medium only: left out, and listed so, when the MusicBrainz release has no such medium (the same company in the album\'s credits holds for all). Photographs and liner notes named only in an edition\'s text: taken for a release of that medium; for another one (the digital release) a suggestion – "named only in the text of the edition “…”" with "Take" –, unless the page names a digital booklet or the images as part of the download. Since 3.320.0 a part of a physical edition ("Insert card design by X") on a digital release is left out too (S886)' },
+    { id: 'S293', where: 'TEXT.parse (tidyLines; DIST_LINE, SHOP_LINES), BANDCAMP.toRelease (pkgMediumWord, PKG_MEDIUM_ROLE, PKG_ASK_TYPES), companyLeftOutForMedium, leftOutForMedium, pkgAskSkip, uncrHtml', note: 'Editions (3.161.0; collected item Z-VINYLONLY): "Exclusive EU distribution via Hiraeth Records:", "EU distribution: X", "Vinyl distribution: X", "Digital distribution by X" are the distributor – a medium named before "distribution" binds it to that medium; "Orange / Black Splatter Vinyl LP" and "Estimated shipping: February 2027" are what a shop writes (no date). What the text of an edition on Bandcamp says of its making – distributed, manufactured, pressed, printed, duplicated, lacquer cut, glass mastered – holds for that medium only: left out, and listed so, when the MusicBrainz release has no such medium (the same company in the album\'s credits holds for all). Photographs and liner notes named only in an edition\'s text: taken for a release of that medium; for another one (the digital release) a suggestion – "named only in the text of the edition “…”" with "Take" –, unless the page names a digital booklet or the images as part of the download. Since 3.320.0 a part of a physical edition ("Insert card design by X") on a digital release is left out too (S886); since 3.336.0 the edition as the subject ("This is the North American version pressed by …") is no part of the credit (S946); a number of media the edition names against MusicBrainz\'s: a hint (S945)' },
     { id: 'S263', where: 'R119, VIDEO_CREDITS (T067), videoCreditsHtml', note: 'Roles (3.147.0; collected item Z-VIDEOCREW; a quick switch, on): the credits of a video MusicBrainz has no type for (colorist, stage, lighting, hair and make-up, set design, video editor …) are miscellaneous support credited as written; off: left out (Skip) – then only what MusicBrainz has a type for is taken (cinematographer, animation, choreographer, VJ, video appearance, sound for "PA", producer for "Live Production", design for "Title Logo"). "mappings" at the switch shows them all' },
     { id: 'S262', where: 'TEXT.parse (namesScoped, addCredit), AFFIL_ORG, the entry\'s head', note: 'Texts (3.146.0; collected item Z-AFFIL): a company in brackets after a person – "Saki Ichijo (WWW)", "Soushi Mizuno (StudioMASS)", "Akitsune Hirayama (Bayon Production)" (words of a company, a short word in capitals, "&", a name written together) – is no part of the name and no artist name (S127): a note at the entry names it; after a role of a studio (mastering, mix, recording, engineering) it is the place of that role too ("mastered at StudioMASS")' },
     { id: 'S261', where: 'TEXT.parse (freeTextPre)', note: 'Texts (3.146.0; collected item Z-ARTDETAIL): what is in brackets after a name of the artwork names its kind – "artwork by florence giroud (watercolors, drawings) and pierre bujeau (infographic)": watercolours, drawings, paintings, ink … illustration, an infographic design, layout or lettering graphic design, photos photography – with the words in brackets as the role credit' },
@@ -7720,7 +7736,7 @@
     { id: 'S184', where: 'TEXT.parse (sentencesOf)', note: 'Texts (3.118.0; collected item Z-PCSPLIT): a ℗ / © with its name ends where its sentence ends ("© 2026 WEWANTSOUNDS. Licensed …") – what follows is read on its own; before, a sentence after it that was no credit took the ℗ / © with it into "not recognized"' },
     { id: 'S183', where: 'TEXT.parse (licLine)', note: 'Texts (3.118.0; collected items Z-LICCOURT, Z-LICART): "Licensed Courtesy of A and the B", "Licensed by courtesy of X", "Licensed from X" – a licensor each ("the" before a name left out): a label, or an artist where MusicBrainz has the artist (licensed / licensed from)' },
     { id: 'S182', where: 'TEXT.parse (trackListLines)', note: 'Texts (3.117.0; collected item Z-OCRP): "P1978 – Fantasy Records", "P 1978 X", "(P)1978 X" at the start of a line – a cover\'s ℗ read as P – are "℗ 1978 – …"' },
-    { id: 'S181', where: 'TEXT.parse (readLine0)', note: 'Texts (3.117.0; collected item Z-OCRTITLE): a line that is the release\'s title – also with signs a cover\'s reading put around it ("YOU AIN\'T NO FRIEND OF MINE |") – is no credit: left out as such' },
+    { id: 'S181', where: 'TEXT.parse (readLine0)', note: 'Texts (3.117.0; collected item Z-OCRTITLE): a line that is the release\'s title – also with signs a cover\'s reading put around it ("YOU AIN\'T NO FRIEND OF MINE |") – is no credit: left out as such; since 3.336.0 also the release\'s title and a format ("Utopioid CD") – the title of an edition (S947)' },
     { id: 'S180', where: 'listLine, TCP_LEN_MARKED, TEXT.parse (trackListLines, tcp)', note: 'Texts (3.117.0; collected items Z-TCPLEN, Z-TCPNEXT, Z-TCPWRAP): a track list as printed – the length also 5\'54, 5’54, 5\'54", 5.54 and digits alone (533 after the composers\' bracket, or when the title is a track without them); the composers in brackets on the line below the track ("1. You ain\'t no friend of mine! 645" / "(H. Bullock)"); a title over several lines ("2. Tell me, where did we go 506" / "wrong ? (Idris Muhammad)") – joined when they make a track of the release (up to four lines; not a society\'s bracket). Since 3.318.0 only with the quick switch "Composers from titles" (S869, off by default)' },
     { id: 'S179', where: 'titleComposerParts, tcpSurnames', note: 'Texts (3.117.0; collected item Z-TCPMULTI): names in the brackets after a title also apart with " - ", "~", "|", "•", "·", "et", "y" ("Disco man (Scott - Carter)": two names; "Jean-Luc" one); a surname alone the person of the dashboard or of the release\'s artist credit with that last name – one: its rows join that entry; several: the entry asks which one; none: as before (S092). Since 3.318.0 only with the quick switch "Composers from titles" (S869, off by default)' },
     { id: 'S178', where: 'cocrReceive, cocrRead, cocrDrop (companion: cocr*, bcArt*)', note: 'Text from cover art (3.114.0, Companion 1.18.0; collected item Z-COCR; 3.119.0, Companion 1.19.0, Z-COCRBC: also every artwork of a Bandcamp page – the album\'s and the photos of the media to buy, opened by a click on one of them): a frame drawn in the companion\'s large image of a Discogs release – sent at once, cut out – read here and added to the window of the text from cover art (a frame changed: read again); ✕ here or there takes out both; the text taken as before (Import, ＋ Source)' },
@@ -7770,10 +7786,10 @@
     { id: 'S066', where: 'mapRole (PERSON_AT_ROLE, PERSON_COMPANY_SKIP)', note: 'Roles (3.39.6): a role of "Companies, etc." Discogs gives a person – "Recorded At", "Mixed At", "Mastered At", "Engineered At", "Produced At", "Remixed At": what the person did ("Mixed By"; a person linked on Discogs is always a person, no place); "Pressed By", "Manufactured By", "Distributed By", "Printed By", "Licensed To": no relationship of MusicBrainz for a person – left out (Skip), the row says so ("Licensed From" stays licensor, R093)' },
     { id: 'S065', where: 'mapRole, applyDetailFlags, roleCreditForInner', note: 'Roles (3.39.4): a word before a role – "Assistant Engineer", "Asst. Mixing Engineer", "Associate Producer", "Co-Arranger": the role after it with MusicBrainz\'s attribute assistant, associate or co where its type has it; else the word with the role as role credit ("assistant arranger"), only in the edit note where the type has no role credit (the row says so). Roles the register knows with the word ("Assistant Producer", "Co-Producer") keep their rule. Since 3.327.0 "Lead", "Chief", "Head" before a role of the engineering: the role credit only where the type takes one (S918)' },
     { id: 'S064', where: 'TEXT.parse (readClause)', note: 'Texts (3.38.18): "Cover © X", "Cover art © X", "Cover image © X", "Artwork © X" – X\'s artwork credited "cover", no ℗ / © of a label; "Photo © X", "Photos © X" – photography credited "photo"; "detail used with permission" and the like after it are left out. Off: as before ("© X" a name, the line not recognized)' },
-    { id: 'S063', where: 'TEXT.parse (initialsOf), groupCredits, entryNameHtml', note: 'Texts (3.38.18): initials as a name – two to four capitals ("RR", "R.R.", "HRG") that are the initials of one release artist or of one name of the text: that artist, credited as the initials, and the head of the entry says "RR = Robert Rich (initials)"; the initials of several names: not set, the head names them. Off: the initials are a name of their own (looked up in MusicBrainz)' },
+    { id: 'S063', where: 'TEXT.parse (initialsOf), groupCredits, entryNameHtml', note: 'Texts (3.38.18): initials as a name – two to four capitals ("RR", "R.R.", "HRG") that are the initials of one release artist or of one name of the text: that artist, credited as the initials, and the head of the entry says "RR = Robert Rich (initials)"; the initials of several names: not set, the head names them. Off: the initials are a name of their own (looked up in MusicBrainz); since 3.336.0 also the initials of the parts after a hyphen or an apostrophe ("BSC", "SOC" – S941)' },
     { id: 'S062', where: 'TEXT.parse (readClause; TEXT_FIELD_KINDS)', note: 'Texts (3.38.18): "<kind> recordings by X" with a kind of T057 ("Ambisonic recordings by RR 2022-2025 Pacific coast") – X field recordist, a year or two after the name the period of the relationship; what follows that is an area ("Big Sur, California") is "recorded in", anything else ("Pacific coast") is named as not recognized. "Recorded by X" stays recording engineer. Off: "Field recordings by X" by its role rule (R085), other kinds not recognized' },
     { id: 'S061', where: 'TEXT.parse (readClause; TEXT_SOFTWARE)', note: 'Texts (3.38.17): a line "With …" names what the release\'s artist plays – "With Apple Logic, Sequential PX, flutes, lap steel, bells and objects": its instruments and voices the release\'s artist\'s (several artists: offered to each), words that may be instruments asked as in a list (S051); a name in it a guest ("with Oliver Lake": guest performer; "with Oliver Lake on saxophone" / "(saxophone)": guest saxophone); music software (T056) is left out ("software"). A line with a colon ("With Strings: …") and a make before a name ("Gibson Les Paul") are no such guests. Off: such a line is read as before (mostly not recognized)' },
-    { id: 'S060', where: 'personCase, personCaseOf, groupCredits, entryNameHtml, caseBackHtml, setCaseUp, sourceCreditFor', note: 'A person\'s name all in capitals ("TORBEN SNEKKESTAD", "ABBA") and a name variation in capitals ("LAKE") in normal case – "Torben Snekkestad" – from every source (Discogs names and their spellings, texts, text from cover art, the Discogs notes, Bandcamp): a word of three letters or more with a vowel (also Cyrillic, Greek); two letters ("DJ", "MC"), letters without a vowel ("BMS") and initials stay, a particle between the names is small ("Paco de Lucía"). "↺ in capitals" in the head of the entry takes the spelling of the source again, also as the "credited as" of its roles (one typed by hand stays), and back. Linked to a MusicBrainz name all in capitals ("ABBA", "MF DOOM"): that name is shown, the source\'s capitals are the "credited as" ("DOOM"; none for "ABBA"). Persons only (3.38.12)' },
+    { id: 'S060', where: 'personCase, personCaseOf, groupCredits, entryNameHtml, caseBackHtml, setCaseUp, sourceCreditFor', note: 'A person\'s name all in capitals ("TORBEN SNEKKESTAD", "ABBA") and a name variation in capitals ("LAKE") in normal case – "Torben Snekkestad" – from every source (Discogs names and their spellings, texts, text from cover art, the Discogs notes, Bandcamp): a word of three letters or more with a vowel (also Cyrillic, Greek); two letters ("DJ", "MC"), letters without a vowel ("BMS") and initials stay, a particle between the names is small ("Paco de Lucía"). "↺ in capitals" in the head of the entry takes the spelling of the source again, also as the "credited as" of its roles (one typed by hand stays), and back. Linked to a MusicBrainz name all in capitals ("ABBA", "MF DOOM"): that name is shown, the source\'s capitals are the "credited as" ("DOOM"; none for "ABBA"). Persons only (3.38.12); since 3.336.0 a spelling in capitals that is the person\'s initials ("SOC", "AJ") stays as written (S941)' },
     { id: 'S057', where: 'personCopyright, mergePersonCopyrights, suggestByName', note: '℗ / © of a person Discogs lists as a label (3.37.10): a company entry with a person\'s name and only ℗ / © rows ("Copyright © – Martin Davidson", "Phonographic Copyright ℗ – Martin Davidson") whose Discogs link MusicBrainz does not know – a person of that name in the dashboard (another Discogs credit) takes the rows (artist–release copyright, phonographic copyright; the row says so, "As the label instead" gives them back); an artist of that name linked in this release becomes the entry\'s MB entity; otherwise the name is searched: artists and labels of that name, each named as such' },
     { id: 'S056', where: 'findFestivals, festivalHtml', note: 'Festival recordings (3.37.8): a sentence of the text or the notes with a festival (T055) – "… during the du Maurier, Ltd. International Jazz Festival Vancouver" – gives a hint above the entries: MusicBrainz prefers the event to the place (the event is linked to its place); with a date in the sentence, MusicBrainz\'s events of that name whose time holds the date are offered – never set, a click adds one as an entry' },
     { id: 'S055', where: 'TEXT.parse (readClause; TEXT_GUEST_HEAD, TEXT_FEAT_HEAD)', note: 'Texts (3.37.2): "Special Guest: M. Osswald on Sax and Clarinet" – the words before the colon are no person (T053): "Special Guest(s)", "Guest(s)" (and in German, French, Spanish) give the attribute guest to the instruments and voices of the names after it (a name without roles: performer, guest), "featuring", "feat.", "with" give none; "NAME on X and Y" (instruments or voices) gives them to the name, also without such a word. Before: "Special Guest" was read as the name and "M. Osswald on Sax" as a role credit' },
@@ -8199,7 +8215,7 @@
       show: () => ({ pairs: Object.entries(WORDING_SYNONYMS).map(([type, words]) => [type, words.join(', ')]) }) },
     { id: 'T007', where: 'FIXED_ROLE_CREDITS', note: 'Role credits kept when MusicBrainz names the instrument differently ("Juno" → analog synthesizer, credited "Juno"; drums: S245)',
       show: () => ({ pairs: FIXED_ROLE_CREDITS.map((f) => [`${f.base} → ${f.instrument}`, f.credit]) }) },
-    { id: 'T008', where: 'ENGINEER_TASK_RE', note: 'Engineer tasks: "Engineer [Mix, Recording]" becomes one role per task (S018)', show: () => ({ pattern: ENGINEER_TASK_RE }) },
+    { id: 'T008', where: 'ENGINEER_TASK_RE', note: 'Engineer tasks: "Engineer [Mix, Recording]" becomes one role per task (S018); since 3.336.0 also with "Engineer" after the task ("Mixing Engineer", S942)', show: () => ({ pattern: ENGINEER_TASK_RE }) },
     { id: 'T009', where: 'TEXT_NAME_SEP, TEXT_ROLE_SEP, TEXT_AND_SEP', note: 'Texts: separators between names, between roles, and before a shared instrument word ("tenor & soprano sax")',
       show: () => ({ pairs: [['names', TEXT_NAME_SEP], ['roles', TEXT_ROLE_SEP], ['shared instrument word', TEXT_AND_SEP]] }) },
     { id: 'T010', where: 'TEXT_TRACK_WORDS', note: 'Texts: words for tracks ("Tracks 3–5:", "(tracks 1, 4)"; also German, Spanish, French)', show: () => ({ pattern: TEXT_TRACK_WORDS }) },
@@ -8838,6 +8854,36 @@
   // (the band's, their own, a home studio – not "the studio" alone)
   const homeStudio = (x) => HOME_STUDIO.test(x) && /(?:^|\s)(?:the\s+)?(?:band|group|artist|duo|trio|their|his|her|our|my|its|own|home|private|house|eigenen|heim|ihrem|seinem|unserem|propre|propio|leur|su|nuestro)/i.test(x);
   /** [Z-RAD] (3.81.0, S121) "This was", "It was", "These tracks were" … before "recorded / mixed … by" (no part of the credit). */
+  /**
+   * [F-THISISVERSION] (3.336.0, S946) The edition as the subject before "<verb> by" – "This is the North American version pressed by X", "The vinyl
+   * edition pressed by X", "The European pressing, manufactured by X": no part of the credit (until 3.335.0 "Pressed By [This is the North American
+   * version]"); left out as the edition.
+   */
+  const ED_SUBJECT = /^((?:this\s+is\s+)?(?:the|this|our)\s+(?:[\p{L}.'’-]+\s+){0,3}(?:version|edition|pressing|issue|reissue|variant))\s*,?\s+(?=\p{L}+ed\s+(?:(?:and|&)\s+\p{L}+ed\s+)?by\s)/iu;
+  /**
+   * [F-VERSIONOF] (3.336.0, S947) "Deluxe gatefold double vinyl version of Utopioid": a sentence about an edition of the release – its title (or "this
+   * album") after "version / edition / pressing of", in every language of the word lists.
+   */
+  const ED_VERSION_OF = /^(?:[\p{L}\d"'’”″-]+\s+){0,7}(?:version|edition|pressing|reissue|variant|versi[oó]n|edici[oó]n|versione|edizione|[ée]dition|ausgabe|fassung|pressung|versie|editie|persing|utg[åa]va|wersja|edycja|vers[ãa]o|edi[çc][ãa]o)\s+(?:of|de|del|di|della|du|de\s+la|von|van|av|z)\s+(.+?)\s*[.!]?$/iu;
+  const edTitleKey = (x) => norm(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^\p{L}\p{N}]+/gu, '');
+  function versionOfLine(P, t) {
+    const m = String(t || '').match(ED_VERSION_OF);
+    if (!m || /\bby\b/i.test(t)) return false;
+    const rel = edTitleKey(P.releaseTitle || '');
+    return (rel.length >= 3 && edTitleKey(m[1]) === rel) || /^(?:this|the)\s+(?:album|record)$/i.test(m[1].trim());
+  }
+  /**
+   * [F-EDITIONTITLE] (3.336.0, S947) The title of an edition: the release's title and its format – "Utopioid CD", "Utopioid Cassette Tape", "Utopioid
+   * 2xLP", "Utopioid – Limited Edition Vinyl" (the words of formats in every language of the word lists).
+   */
+  const ED_TITLE_FMT = /^(?:[-–—:|]\s*)?(?:(?:limited|ltd\.?|deluxe|special|standard)\s+(?:edition\s+)?)?(?:\d+\s*[x×]\s*|\d(?=\s*(?:lp|cd)s?\b))?\s*(?:compact\s+disc|cds?|lps?|vinyl|cassettes?(?:\s+tapes?)?|tapes?|records?|digital(?:\s+album)?|box\s?set|eps?|kassetten?|casetes?|cassetta|kaseta|vinilos?|vinile|vinyle|vinil|winyl|schallplatten?|disques?|discos?)(?:\s+(?:edition|version|pressing))?\.?$/iu;
+  function editionTitleLine(line, title) {
+    const rel = edTitleKey(title);
+    if (rel.length < 3) return false;
+    const words = String(line || '').trim().split(/\s+/);
+    for (let i = 1; i < words.length; i++) if (edTitleKey(words.slice(0, i).join(' ')) === rel) return ED_TITLE_FMT.test(words.slice(i).join(' '));
+    return false;
+  }
   const TEXT_FILLER_SUBJECT = /^(?:this|it|that|all(?:\s+of\s+(?:this|it))?|everything|(?:the|this)\s+(?:album|record|recording|session|concert|music|performance|set|ep|lp|piece)|(?:the|these|all)\s+(?:tracks|songs|pieces|recordings))\s+(?:was|were|has\s+been|have\s+been|got)\s+(?:(?:all|entirely|mostly|partly)\s+)?(?:(live)\s+)?(recorded|mixed|mastered|produced|engineered|filmed|captured|edited|remixed|taped)(?=(?:\s*(?:,|and|&)\s*[a-z]+ed)*\s+(?:live\s+)?(?:by|at|in|on)\b)/i;
   const reWords = (list) => (list || []).map((w) => String(w).trim().toLowerCase().replace(/[.*+?^$()|[\]{}\\]/g, '\\$&').replace(/[\s-]+/g, '[\\s-]?')).filter(Boolean).join('|');
   let gearRes = null;
@@ -9000,6 +9046,8 @@
     duplo dupla em um uma cores caixa o
     dubbele dubbel een met geperst fabriek kleur kleuren hoes`.split(/\s+/).filter(Boolean));
   const PKG_W_CORE = /\b(?:digi\s?pa[ck]k?s?|digi\s?sleeves?|digifile|gatefold|jewel\s?case|slip\s?case|slipcase|wallet|klappcover|bo[iî]tier|estuche|custodia|cofanetto|coffret|on\s?disc\s+(?:labels?|print(?:ing)?|art)|(?:factory|pro(?:fessionally)?|werkseitig|fabrik)\s*(?:pressed|gepresst)|fabrikgepresst|press[ée]e?s?\s+(?:en|à\s+l)\s*['’]?\s*usine|prensados?\s+en\s+f[áa]brica|stampat[oi]\s+in\s+fabbrica|(?:\d+|one|two|three|four|five|six|double|triple|doppel)\s*(?:x\s*)?(?:cd|disc|disk|lp)s?\s+(?:set|box)|(?:double|triple|doppel|doble|doppio|duplo|dubbele?)\s*(?:cd|lp|digi\s?pa[ck]k?)s?|(?:cd|lp|digi\s?pa[ck]k?)s?\s+(?:doble|doppio|duplo|dupla|double|triplo|triple))\b/i;
+  // [F-PKGSLIM] (3.336.0, S947) more words of a package: slim cases and what comes inside, in every language of the word lists
+  const PKG_W_MORE = /^(?:slim|slimline|slimcase|super|thin|schmal|schmale|schmalen|delgad[oa]|fin[ao]|sottile|smal|smala|cienk[aiey]|booklets?|inserts?|posters?|obi|livret|libreto|folleto|libretto|encarte|livreto|boekje|häfte|książeczk[aą])$/;
   function pkgWordsLine(text) {
     if (!ruleOn('S893')) return false;
     const t = String(text || '').trim().replace(PKG_W_FORMAT, '').replace(/[.!]+$/, '').trim();
@@ -9007,7 +9055,8 @@
     const flat = t.toLowerCase().replace(/(\d)\s*-\s*(?=panel)/g, '$1 ').replace(/[-‐‑]/g, ' ').replace(/[,;:()"“”]/g, ' ').replace(/\s+/g, ' ').trim();
     const words = flat.split(' ').filter(Boolean);
     if (words.length < 2) return false;
-    const ok = (w) => PKG_W_WORDS.has(w) || /^\d+$/.test(w) || /^\d+(?:cd|lp|x)s?$/.test(w) || /^d['’]usine$/.test(w) || w === '&' || w === '+';
+    // ([F-PKGSLIM] 3.336.0, S947) also "Slim CD wallet", "slimline jewel case", "Triple LP box with booklet"
+    const ok = (w) => PKG_W_WORDS.has(w) || (ruleOn('S947') && PKG_W_MORE.test(w)) || /^\d+$/.test(w) || /^\d+(?:cd|lp|x)s?$/.test(w) || /^d['’]usine$/.test(w) || w === '&' || w === '+';
     return words.every(ok) && PKG_W_CORE.test(flat.replace(/(\d)(cd|lp)/g, '$1 $2'));
   }
   // [Z-SEGUE] (3.204.0, S391) the signs of a segue in a track list (Grateful Dead, jam bands): the next piece follows without a break
@@ -9213,6 +9262,29 @@
     const kinds = uniq(String(name || '').split(/[\s/()+,&-]+/).map((w) => mediumKindOf(w)).filter((k) => k && k !== 'digital'));
     return kinds.length === 1 ? kinds[0] : '';
   };
+  /**
+   * [F-MEDIACOUNT] (3.336.0, S945) The number of media an edition names – "2xLP", "2 x CD", "2LP", "3CD", "double vinyl", "Triple LP", "Doppel-LP",
+   * "doble vinilo", "double vinyle", "doppio vinile", "vinil duplo", "dubbel-LP", "podwójny winyl" – with the words that say it; null when it names none
+   * (or two different numbers).
+   */
+  const PKG_COUNT_WORDS = [[2, 'double|twin|two|doppel|doppelte?s?|doble|doppio|doppia|duplo|dupla|dubbel|dubbele|podwójn[aey]|podwójnym'],
+    [3, 'triple|three|dreifach|dreifache?s?|triplo|tripla|trippel|potrójn[aey]'], [4, 'quadruple|four|vierfach|cuádruple|quadruplo|quadrupla']];
+  const PKG_COUNT_MEDIA = 'lps?|cds?|vinyls?|records?|discs?|cassettes?|tapes?|vinilos?|vinile|vinili|vinyles?|vinil|vinis|winyl|schallplatten?|platten?|disques?|discos?|dischi';
+  function pkgMediaCount(texts) {
+    if (!ruleOn('S945')) return null;
+    const hits = [];
+    for (const t0 of texts) {
+      const t = String(t0 || '').replace(/[‐‑–]/g, '-');
+      for (const m of t.matchAll(new RegExp(String.raw`(?<![\p{L}\d.])(\d)\s*[x×]\s*(?:\d{1,2}\s*(?:"|''|”|″|inch)\s*)?(?:${PKG_COUNT_MEDIA})\b`, 'giu'))) hits.push([Number(m[1]), m[0]]);
+      for (const m of t.matchAll(new RegExp(String.raw`(?<![\p{L}\d.])(\d)\s*-?\s*(lps?|cds?)\b`, 'giu'))) hits.push([Number(m[1]), m[0]]);
+      for (const [n, w] of PKG_COUNT_WORDS) {
+        for (const m of t.matchAll(new RegExp(String.raw`(?<![\p{L}])(?:${w})(?:\s*-\s*|\s+)(?:(?:\d{1,2}\s*(?:"|”|″|inch)|gatefold|colou?red|black|heavy(?:weight)?|180\s?g)\s+){0,2}(?:${PKG_COUNT_MEDIA})(?![\p{L}])`, 'giu'))) hits.push([n, m[0]]);
+        for (const m of t.matchAll(new RegExp(String.raw`(?<![\p{L}])(?:${PKG_COUNT_MEDIA})(?:\s*-\s*|\s+)(?:${w})(?![\p{L}])`, 'giu'))) hits.push([n, m[0]]);
+      }
+    }
+    const ns = uniq(hits.map((h) => h[0])).filter((n) => n >= 2);
+    return ns.length === 1 ? { n: ns[0], said: hits.find((h) => h[0] === ns[0])[1].trim() } : null;
+  }
   // (what is said of the making of an edition: for that medium only; what is asked when only an edition's text names it)
   const PKG_MEDIUM_ROLE = /^(?:distributed|manufactured|pressed|printed|duplicated|replicated|made|glass\s+mastered|lacquer\s+cut|plated)\b/i;
   const PKG_ASK_TYPES = ['photography', 'liner notes'];
@@ -9808,8 +9880,10 @@
   // the lines of 3.222.0, S517 – those added since); a line with "<role> by <Name>" is a credit in any group
   const LEFTOUT_TABLE = MAP.LEFTOUT_TABLE;
   /** The rule a line of LEFTOUT_TABLE comes with switched on (S485 asks for all of them first). */
-  const leftOutOn = (r) => (r === 'S517' ? ruleOn('S517') : r === 'S548' ? ruleOn('S548') : r === 'S765' ? ruleOn('S765') : r === 'S884' ? ruleOn('S884') : true);
-  const LEFTOUT_LINES = Object.values(LEFTOUT_TABLE || {}).flatMap((g) => [...(g.lines || []).map((re) => [re, g.why, 'S485']), ...(g.more || []).map((re) => [re, g.why, 'S517']), ...(g.r3228 || []).map((re) => [re, g.why, 'S548']), ...(g.r3299 || []).map((re) => [re, g.why, 'S765']), ...(g.r3320 || []).map((re) => [re, g.why, 'S884'])]); // ([F-PROMOLAST] 3.320.0, S884)
+  const leftOutOn = (r) => (r === 'S517' ? ruleOn('S517') : r === 'S548' ? ruleOn('S548') : r === 'S765' ? ruleOn('S765') : r === 'S884' ? ruleOn('S884')
+    : r === 'S946' ? ruleOn('S946') : r === 'S947' ? ruleOn('S947') : true);
+  const LEFTOUT_LINES = Object.values(LEFTOUT_TABLE || {}).flatMap((g) => [...(g.lines || []).map((re) => [re, g.why, 'S485']), ...(g.more || []).map((re) => [re, g.why, 'S517']), ...(g.r3228 || []).map((re) => [re, g.why, 'S548']), ...(g.r3299 || []).map((re) => [re, g.why, 'S765']), ...(g.r3320 || []).map((re) => [re, g.why, 'S884']),
+    ...(g.r3336 || []).map((re) => [re, g.why, 'S947']), ...(g.r3336v || []).map((re) => [re, g.why, 'S946'])]); // ([F-PROMOLAST] 3.320.0, S884; 3.336.0, S946, S947)
   // [Z-EDITIONSIZES] (3.221.0, S475) a variant of an edition with its number of copies – "100x Kallisto Edition (Half/Half Colored) + A3
   // Poster + 6x6cm Patch", "250x Solid Black Edition", "20x Testpress w/ Signed Cover", "300 copies on clear vinyl": left out as "edition"
   const SHOP_EDITION_VARIANT = /^(?:ltd\.?\s+|limited\s+)?\d{1,5}\s*(?:x|×|copies|pcs\.?|pieces)\s+(?:(?:[\p{L}\d'’/&.-]+\s+){0,5}(?:edition|editions|testpress(?:ings?)?|test\s+press(?:ings?)?|pressing|vinyl|lp|cd|cassettes?|tapes?|copies)\b|testpress|test\s+press|on\s+[\p{L}\s/-]{2,40}vinyl\b)/iu;
@@ -13239,7 +13313,8 @@
         // [3.39.7] "R.R." keeps its last dot (reading the line took it as the end of a sentence: "R.R"; collected item K-11)
         const said = /^(?:\p{Lu}\.){1,3}\p{Lu}$/u.test(said0) ? `${said0}.` : said0;
         const key = said.replace(/\./g, '');
-        const hits = full.filter((n) => ini(n) === key);
+        // ([F-INITIALSCAPS] 3.336.0, S941) also of the parts after a hyphen or an apostrophe: "BSC" Benedict Schlepper-Connolly, "SOC" Simon O'Connor
+        const hits = full.filter((n) => ini(n) === key || (ruleOn('S941') && nameInitials(n).has(key)));
         if (hits.length === 1) {
           c.who = { ...c.who, name: hits[0], rawName: hits[0] };
           c.credited = said;
@@ -19586,6 +19661,19 @@
           found++;
           return;
         }
+        // [F-VERSIONOF] (3.336.0, S947) "Deluxe gatefold double vinyl version of Utopioid": about an edition of the release – left out as the edition
+        if (ruleOn('S947') && versionOfLine(P, clean(clause0))) {
+          P.ignored.push({ text: clean(clause0).replace(/[.!]+$/, ''), why: 'edition' });
+          found++;
+          return;
+        }
+        // [F-THISISVERSION] (3.336.0, S946) the edition as the subject before "<verb> by" ("This is the North American version pressed by …"): no part
+        // of the credit, left out as the edition
+        const edSubj = ruleOn('S946') ? clean(clause0).match(ED_SUBJECT) : null;
+        if (edSubj) {
+          P.ignored.push({ text: edSubj[1], why: 'edition' });
+          clause0 = cap(clean(clause0).slice(edSubj[0].length));
+        }
         // [Z-RAD] (3.81.0, S121) "This was recorded by …", "It was mixed by …", "These tracks were recorded live by …": the words before
         // the verb are no part of the credit (until 3.80.0 "This was" became its credit)
         // [Z-CAPSTITLE] (3.153.0, S270) the release's title as the subject – "FRAG NICHT NACH SONNENSCHEIN was recorded at …", written in capitals
@@ -21589,6 +21677,12 @@
       if (ruleOn('S181') && P.releaseTitle && titleKey(P.releaseTitle).length >= 3 && (titleKey(line) === titleKey(P.releaseTitle)
         || (artTitle && titleKey(edBr(artTitle[2])) === titleKey(edBr(P.releaseTitle)) && (P.artistNames || []).some((a) => titleKey(a) === titleKey(artTitle[1]))))) {
         P.ignored.push({ text: line, why: 'releaseTitle' });
+        return;
+      }
+      // [F-EDITIONTITLE] (3.336.0, S947) the title of an edition – the release's title and its format ("Utopioid CD", "Utopioid Cassette Tape",
+      // "Utopioid 2xLP"): left out as the edition
+      if (ruleOn('S947') && P.releaseTitle && editionTitleLine(line, P.releaseTitle)) {
+        P.ignored.push({ text: line, why: 'edition' });
         return;
       }
       // [Z-HEADERLINES] (3.212.0, S421) a line only of the release's artists – "Izumi Kimura / Artur Majewski / Barry Guy / Ramon Lopez" above the
@@ -24112,7 +24206,9 @@
         bcPkgArts: (data.packages || []).map((pk) => {
           const name = String((pk && (pk.type_name || pk.title)) || '').trim();
           const ids = uniq([...((pk && pk.arts) || []).map((x) => Number(x && (x.image_id || x.id)) || 0), Number(pk && pk.image_id) || 0].filter(Boolean));
-          return { title: String((pk && (pk.title || pk.type_name)) || '').trim(), kind: pkgMediumWord(name), ids };
+          // ([F-MEDIACOUNT] 3.336.0, S945) the number of media it names (its title, its kind, its text)
+          const cnt = pkgMediaCount([pk && pk.title, pk && pk.type_name, pk && pk.description]);
+          return { title: String((pk && (pk.title || pk.type_name)) || '').trim(), kind: pkgMediumWord(name), ids, ...(cnt ? { count: cnt.n, countSaid: cnt.said } : {}) };
         }),
         // [Z-BCTRACKSRC] (3.219.0, S464) its track pages – position, path, title – for the source of a line ("1: …")
         bcSpellings: bcSpell, // [Z-BCGROSSMANN] (3.219.0, S465) one letter apart: read as one (a hint)
@@ -24889,6 +24985,36 @@
   }
 
   /**
+   * [F-INITIALSCAPS] (3.336.0, S941; S060, S063) The initials of a person's name: the first letter of each word and of each part after a hyphen or an
+   * apostrophe – both forms count ("Simon O'Connor" → SO, SOC; "Benedict Schlepper-Connolly" → BS, BSC); a particle between the names may be left out
+   * ("Paco de Lucía" → PL, PDL). A name of one word has none.
+   */
+  function nameInitials(n) {
+    const words = String(n || '').replace(/\s*\(\d+\)$/, '').trim().split(/\s+/).filter(Boolean);
+    if (words.length < 2) return new Set();
+    const opts = words.map((w, i) => {
+      const core = w.replace(/^[^\p{L}]+|[^\p{L}'’-]+$/gu, '');
+      if (!core || !/^\p{L}/u.test(core)) return [''];
+      const up = (x) => x.charAt(0).toLocaleUpperCase();
+      const parts = core.split(/[-'’]+/).filter(Boolean);
+      const o = uniq([up(core), parts.map(up).join('')]);
+      if (i > 0 && i < words.length - 1 && PERSON_PARTICLE.test(core)) o.push('');
+      return o;
+    });
+    let acc = [''];
+    for (const o of opts) {
+      acc = uniq(acc.flatMap((x) => o.map((y) => x + y)));
+      if (acc.length > 64) break;
+    }
+    return new Set(acc.filter((x) => x.length >= 2));
+  }
+  /** [F-INITIALSCAPS] (3.336.0, S941) A spelling in capitals ("SOC", "S.O.C.") that is the initials of the name: kept as written (S060 leaves it). */
+  const initialsFit = (said, name) => {
+    const t = String(said || '').trim();
+    return ruleOn('S941') && /^(?:\p{Lu}\.?\s?){2,5}$/u.test(t) && nameInitials(name).has(t.replace(/[.\s]/g, ''));
+  };
+
+  /**
    * The credits of a neutral release grouped by person (its source id, else its name), identical roles of a
    * person merged across tracks; engineer tasks are split here (S018).
    */
@@ -24935,7 +25061,8 @@
       if (!c.role) continue;
       // [S060] (3.38.12) a name variation in capitals too ("LAKE" → "Lake")
       // [S063] (3.38.18) initials stay as written ("AJ", not "Aj")
-      const ac = c.initials ? { name: c.credited, from: '' } : personCaseOf(c.credited || '');
+      // [F-INITIALSCAPS] (3.336.0, S941) a spelling that is the person's initials stays as written ("SOC" of Simon O'Connor; S060 wrote "Soc")
+      const ac = c.initials || initialsFit(c.credited, who.name) ? { name: c.credited, from: '' } : personCaseOf(c.credited || '');
       const anv = ac.name;
       const at = c.tracks || { all: true };
       for (const role of splitEngineerTasks({ raw: c.role, base: c.base, mods: [...(c.details || [])] }).flatMap(splitArtTasks)) {
@@ -29205,7 +29332,10 @@
       if (!o || o.plain) return '';
     }
     const vocab = instrumentVocabulary();
-    const raw = detailWithoutBy(suggestRoleCredit(row.mods, [...(row.consumed || []), ...(row.flagMods || []), ...repeatedDetails(row)], row.primaryText));
+    // [F-LANGNOCREDIT] (3.336.0, S943; Z-ENGTR) a detail that only names a language ("Liner Notes [English]", "Vocals [German]") is no role credit – of
+    // no role; an instrument keeps it ("Guitar [Spanish]", "Horn [English]" name instruments)
+    const langOnly = ruleOn('S943') && instsKind(row) !== 'instrument' && !(row.types || []).includes('instrument') ? (row.mods || []).filter(langDetail) : [];
+    const raw = detailWithoutBy(suggestRoleCredit(row.mods, [...(row.consumed || []), ...(row.flagMods || []), ...repeatedDetails(row), ...langOnly], row.primaryText));
     // [Z-PHN] (3.63.0, S091) a photographer named in the detail – "Photography [Barry Guy]", "[Barry Guy photographs by]": the name as
     // MusicBrainz writes it (an artist of the release or of the dashboard), the words of the role left out
     // [Z-PHOTOOF] (3.140.0, S227) "Photography By [Photo (Marilyn Crispell)]", "[Photo Of X]": credited "photo of X" (as a text's "Photos: X by Y")
@@ -39264,6 +39394,15 @@
     log('info', 'suppBonus', { name: sp.source.name, n: bonus.length, titles: bonus.join(', '), dropped: uniq(dropped).join('; ') || '–' });
   }
 
+  /**
+   * [F-LANGNOCREDIT] (3.336.0, S943) The names of languages in the other languages of the word lists (TRANSLATION_LANG: English) – a detail that
+   * only names a language, also "… version" / "… text" ("[English Version]", "[Deutsch]", "[en español]").
+   */
+  const LANG_NAMES_MORE = /^(?:deutsch|englisch|französisch|spanisch|italienisch|portugiesisch|niederländisch|holländisch|schwedisch|norwegisch|dänisch|finnisch|polnisch|tschechisch|ungarisch|griechisch|türkisch|russisch|japanisch|chinesisch|koreanisch|arabisch|hebräisch|katalanisch|baskisch|irisch|walisisch|inglés|alemán|francés|español|castellano|italiano|portugués|neerlandés|holandés|sueco|noruego|danés|finlandés|polaco|checo|húngaro|griego|turco|ruso|japonés|chino|coreano|árabe|hebreo|catalán|euskera|vasco|gallego|anglais|allemand|français|espagnol|italien|portugais|néerlandais|suédois|norvégien|danois|finnois|polonais|tchèque|hongrois|grec|turc|russe|japonais|chinois|coréen|arabe|hébreu|catalan|basque|galicien|inglese|tedesco|francese|spagnolo|portoghese|olandese|svedese|norvegese|danese|finlandese|polacco|ceco|ungherese|greco|russo|giapponese|cinese|arabo|ebraico|catalano|inglês|alemão|francês|espanhol|holandês|sueco|norueguês|dinamarquês|finlandês|polonês|tcheco|húngaro|japonês|chinês|hebraico|engels|duits|frans|spaans|italiaans|portugees|nederlands|zweeds|noors|deens|fins|pools|tsjechisch|hongaars|grieks|turks|russisch|japans|chinees|koreaans|arabisch|engelska|tyska|franska|spanska|italienska|portugisiska|nederländska|svenska|norska|danska|finska|polska|tjeckiska|ungerska|grekiska|turkiska|ryska|japanska|kinesiska|koreanska|arabiska|angielski|niemiecki|francuski|hiszpański|włoski|portugalski|holenderski|szwedzki|norweski|duński|fiński|polski|czeski|węgierski|grecki|turecki|rosyjski|japoński|chiński|koreański|arabski)$/u;
+  const langDetail = (m) => {
+    const t = norm(m).replace(/^(?:in|en|auf|in\s+lingua|em|na|po|på|in\s+het)\s+/, '').replace(/\s+(?:version|versión|versione|fassung|text|texte|texto|testo|language|sprache)$/, '').trim();
+    return !!t && (TRANSLATION_LANG.test(t) || LANG_NAMES_MORE.test(t));
+  };
   /** [Z-ENGTR] (3.109.0) A detail that only names a language ("Translated By [English]"): no role credit, kept nowhere. */
   const TRANSLATION_LANG = /^(english|german|french|spanish|italian|portuguese|dutch|swedish|norwegian|danish|finnish|icelandic|polish|czech|slovak|hungarian|romanian|greek|turkish|russian|ukrainian|japanese|chinese|korean|arabic|hebrew|catalan|basque|galician|irish|welsh|estonian|latvian|lithuanian|slovenian|croatian|serbian|bulgarian)$/;
   /**
@@ -48998,7 +49137,8 @@
     }
     const name = (ask && r.instrGuess && !(primaryIsValid(r) && norm(r.primaryText)) ? r.instrGuess.word : ph906 || (root ? r.primaryText || rowPhrase(r) || r.raw : rowPhrase(r) || r.raw)) || '–';
     const flags = [...r.flags].filter((f) => ['additional', 'guest', 'solo'].includes(f) && !(ph906 && norm(ph906).includes(f))).map((f) => tr(`em.flag.${f}`));
-    const credit = String(r.roleCredit || '').trim();
+    // ([F-NOCREDITSHOWN] 3.336.0, S944) none where the type has no field for it (liner notes: S318 leaves it out)
+    const credit = ruleOn('S944') && creditHasNoField(r) ? '' : String(r.roleCredit || '').trim();
     // [Z-SAMEROLECREDIT] (3.188.0) one relationship with other rows of the same instrument: the role credit it is staged with
     const joinedCredit = credit ? msynShown(r) : '';
     // [176] (3.38.11) its credited as ("as “Lake”"; item 176)
@@ -55965,7 +56105,8 @@
       `<button type="button" class="dci-cl-role" data-act="row-open" data-raw="${esc(row.raw)}" title="${esc([roleLabel(row).title, tr('cl.openTitle')].filter(Boolean).join('\n'))}">${esc(roleLabel(row).text)}</button>`];
     // [3.30.1] also on Skip (grey): the level stays where it is when it is switched by a click (item 91)
     {
-      parts.push(`<span class="dci-cl-type">${ltOf(row) ? '' : `<span aria-hidden="true">→</span> <span class="dci-cl-none">${esc(tr('cl.noType'))}</span>`}${row.roleCredit
+      // ([F-NOCREDITSHOWN] 3.336.0, S944) no role credit where the type has no field for it – it is not entered (S318)
+      parts.push(`<span class="dci-cl-type">${ltOf(row) ? '' : `<span aria-hidden="true">→</span> <span class="dci-cl-none">${esc(tr('cl.noType'))}</span>`}${row.roleCredit && !(ruleOn('S944') && creditHasNoField(row))
         ? ` <span class="dci-cl-credit">${esc(tr('common.quoted', { text: row.roleCredit }))}</span>` : ''}</span>`);
       // [3.28.0] the artist credit of this row when the entry is credited in more than one way (item 61; the head has the rest)
       const a = S.artists.get(row.artistKey);
@@ -63345,6 +63486,15 @@
       (rel && rel.bcPackages || []).forEach((x) => {
         const parts = [['hint.bcPkgAdded', x.added], ['hint.bcPkgSame', x.same], ['hint.bcPkgBetter', x.better]].filter(([, n]) => Number(n) > 0).map(([k, n]) => tr(k, { n }));
         out.push(parts.length ? tr('hint.bcPkgSome', { name: x.name, parts: parts.join(' · ') }) : tr('hint.bcPkgNone', { name: x.name }));
+      });
+    }
+    // [F-MEDIACOUNT] (3.336.0, S945) an edition of the release's format that names another number of media than MusicBrainz has of that format
+    // ("Utopioid 2xLP" – one vinyl medium in MusicBrainz); an edition of another format says nothing of this release
+    if (ruleOn('S945') && S.mediaInfo) {
+      const kinds = [...S.mediaInfo.values()].map((m) => formatKind(String(m.format || '')));
+      (rel && rel.bcPkgArts || []).filter((x) => x.count && x.kind && x.kind !== 'digital').forEach((x) => {
+        const mb = kinds.filter((k) => k === x.kind).length;
+        if (mb && mb !== x.count) out.push(tr('hint.mediaCount', { name: x.title, said: x.countSaid, count: x.count, n: mb, kind: tr(`hint.kind.${x.kind}`) }));
       });
     }
     // [Z-BCWHAT] (3.194.0, S349) the instruments two texts give differently – all of them
