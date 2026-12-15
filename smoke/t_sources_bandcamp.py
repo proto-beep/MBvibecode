@@ -7102,4 +7102,78 @@ def case_saintmatch3328():
     return all(results)
 
 
+def case_unkoffkeep3330():
+    """Credits Importer 3.330.0 (decided 2026-12-14; rule S929; S731, S768): "Take them off" of the "[unknown]" track at the end kept for the release.
+    A) Bandcamp lists 3 tracks, MusicBrainz 4 (the 4th "[unknown]"): "Recorded by Jane Roe" on all 4, the message offers "Take them off"; taken off:
+       1–3, kept for the release (stored while remembering).
+    B) "↻ Repeat import": taken off again by itself (1–3), the message offers "Put them back", the log says so.
+    C) "Put them back": forgotten – the next import has 1–4 and asks again.
+    D) "Start afresh" (everything of the release forgotten) and "Delete stored import" forget it too.
+    E) S929 off: the repeated import asks again ("Take them off"), as until 3.329.0 (the changes kept: 1–3)."""
+    titles = ['Song One', 'Song Two', 'Song Three', '[unknown]']
+    extra = {'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 300.0} for i, t in enumerate(titles[:3])]}
+    REC = "window.__S.rows.filter(r => r.level !== 'skip' && (r.types || [])[0] === 'recording').map(r => [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(','))"
+    OFFER = "['unk-off', 'unk-on'].filter(a => !!document.querySelector('#dci-overlay [data-act=' + a + ']'))"
+    KEY = "Object.keys(localStorage).filter(k => /^dci-unk-off:/.test(k)).length"
+
+    def repeat(pg, n, fresh=False):
+        pg.click('[data-el=source] [data-act=repeat-open]')
+        H.settle(pg, 200)
+        if fresh:
+            pg.evaluate("document.querySelector('[data-el=repeat] input[data-f=repeat-keep][value=fresh]').click()")
+        pg.click('[data-el=repeat] [data-act=repeat-do]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= %d" % n, 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+
+    def click(pg, act, want):
+        pg.evaluate("document.querySelector('#dci-overlay [data-act=%s]').click()" % act)
+        H.wait_for(pg, "!!document.querySelector('#dci-overlay [data-act=%s]')" % want, 10)
+        H.settle(pg, 300)
+
+    def act_on(pg):
+        out = {'a0': [pg.evaluate(REC), pg.evaluate(OFFER)]}
+        click(pg, 'unk-off', 'unk-on')
+        out['a1'] = [pg.evaluate(REC), pg.evaluate(KEY)]
+        repeat(pg, 2)
+        out['b'] = [pg.evaluate(REC), pg.evaluate(OFFER),
+                    pg.evaluate("[...document.querySelectorAll('#dci-log li')].filter(li => /taken off the .*\\[unknown\\].* again/.test(li.textContent)).length")]
+        click(pg, 'unk-on', 'unk-off')
+        out['c0'] = pg.evaluate(KEY)
+        repeat(pg, 3)
+        out['c'] = [pg.evaluate(REC), pg.evaluate(OFFER)]
+        click(pg, 'unk-off', 'unk-on')
+        repeat(pg, 4, fresh=True)
+        out['d0'] = [pg.evaluate(KEY), pg.evaluate(REC), pg.evaluate(OFFER)]
+        click(pg, 'unk-off', 'unk-on')
+        H.src_menu(pg, 'forget-open')
+        pg.click('[data-act=forget-do]')
+        H.settle(pg, 800)
+        out['d'] = pg.evaluate(KEY)
+        return out
+
+    def act_off(pg):
+        click(pg, 'unk-off', 'unk-on')
+        repeat(pg, 2)
+        return {'e': [pg.evaluate(REC), pg.evaluate(OFFER), pg.evaluate(KEY)]}
+    results = []
+    with sync_playwright() as p:
+        on = bc3222(p, 'https://unkkeep.bandcamp.com/album/testalbum', 'Recorded by Jane Roe', titles=titles, extra=extra, act=act_on)
+        a = on['act']
+        print('A)', a['a0'], a['a1'])
+        results.append(a['a0'] == [['1,2,3,4'], ['unk-off']] and a['a1'] == [['1,2,3'], 1])
+        print('B)', a['b'])
+        results.append(a['b'][0] == ['1,2,3'] and a['b'][1] == ['unk-on'] and a['b'][2] >= 1)
+        print('C)', a['c0'], a['c'])
+        results.append(a['c0'] == 0 and a['c'] == [['1,2,3,4'], ['unk-off']])
+        print('D)', a['d0'], a['d'])
+        results.append(a['d0'] == [0, ['1,2,3,4'], ['unk-off']] and a['d'] == 0)
+        off = bc3222(p, 'https://unkkeep.bandcamp.com/album/testalbum', 'Recorded by Jane Roe', titles=titles, extra=extra, act=act_off, off=['S929'])
+        print('E)', off['act'])
+        results.append(off['act']['e'] == [['1,2,3'], ['unk-off'], 0])
+        print('Fehler:', on['errs'], off['errs'])
+        results.append(not on['errs'] and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

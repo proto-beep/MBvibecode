@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-15 | 3.328.0 – 3.329.0 | – |
+| 2026-12-15 | 3.328.0 – 3.330.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -193,6 +193,17 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-15
+
+### Import 3.330.0
+
+Sources together – the decisions of 2026-12-14.
+
+- **The release on Discogs read once per import** (S928; S695, S696): "Load Discogs images" takes what the import read – until 3.329.0 a second request at the pace of Discogs. Kept while the dashboard is open, never stored; each import (also "↻ Repeat import") reads it afresh.
+- **"Take them off" kept for the release** (S929; S731, S768): the credits without tracks taken off the "[unknown]" tracks at the end – the next import of the release takes them off again and says so; "Put them back", "Start afresh" and "Delete stored import" forget it.
+- **The names of the other sources** (F-NAMEOTHERSRC; S930, S510, S759, S070): an added source knows the names of the dashboard's people – "ann rep saxophone" written small is Ann Rep of the import (until 3.329.0 not recognized). A line written small that is a name and its instrument below "Jane Doe - bass" ("max mold drums") is a person of its own, no longer the roles "max mold drums" of Jane Doe.
+- **An edition with bonus tracks by its titles** (F-BONUSTITLES; S931, S714): an added source with more tracks whose titles hold all of this release's, in their order – its tracks by their titles ("drums on 3, 4" there are tracks 2, 3 here); a role only on its bonus tracks is left aside and said above the list. Not every title found: as before ("check the track numbers").
+- **The tracks named against "all tracks"** (F-GENERALVSTRACKS; S932, S575): the tracks named win, as before – and the row now says that the other source names all ("BC: all", its tooltip names the source).
+- Tests: `dgonce3330` (t_coverart), `unkoffkeep3330` (t_sources_bandcamp), `nameothersrc3330`, `bonustitles3330`, `allsaid3330` (t_twosources) – each fails on 3.329.0.
 
 ### Import 3.329.0
 
