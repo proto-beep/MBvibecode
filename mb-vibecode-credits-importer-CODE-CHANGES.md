@@ -22,6 +22,12 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.331.0 · 2026-12-15
+
+- S933: the bar of "＋ Add a source" (`supp-mode`, `S.suppMode`), `loadSupplement` (`linkOnly`: no groups, ℗/© years or found dates of it), `linkOnlyPlan` (`lookupUrls` of people and companies, the aliases by `arid:` / `laid:` / `pid:`), `linkOnlyCounts`, `linkOnlyApply` (`LINK_KEEP`, `setCompanyEntityType`), `linkOnlyUndo`, `linkOnlyHtml`, `renderSupp`, `discardSupplement`; the actions `link-all`, `link-one`, `link-undo`.
+- Register: S933; the note of S604. Texts of S933.
+- Test `linkonly3331` (t_sources_bandcamp); harness: `ALIASES`, the search by MBID.
+
 ## Import 3.330.0 · 2026-12-15
 
 - S928: `DISCOGS.getJson` (`readOnce`, `onceGen`), `DISCOGS.newImport`, `DISCOGS.forgetRead` (called by `loadRelease` for the other sources); `dgVia.again`.
