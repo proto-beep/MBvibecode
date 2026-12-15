@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-15 | 3.328.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -190,6 +191,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-15
+
+### Import 3.328.0
+
+Dates, places, numbers – after "Utopioid" (Rosetta), "Five Fizzles for Samuel Beckett" (Barry Guy) and "Glass Heights" (Dask), Bandcamp.
+
+- **Months listed before a year** (F-MONTHSPAN; D055, D045): "June, July and August 2017", "July and August of 2017", "luglio e agosto 2017", "juli en augustus 2017", "juli och augusti 2017" – each month a date as "Listed dates → periods" says (single up to its number, more one period). Until 3.327.0 "of" lost the months, a third month was dropped and "e", "en", "och" were no "and".
+- **The town after a studio's name** (F-STUDIOCITY; S921, S232, S879): without a comma it belongs to the name – "Studio G Brooklyn", "FCM Studios Barcelona": the short name only where MusicBrainz has a place of it in that town, else the whole name as written with the town its area. With a comma ("Studio H, Brooklyn") the town is said besides, as before.
+- **A saint written another way** (F-SAINTMATCH; S922): "St.", "Saint", "Sankt", "San", "Santa", "Santo", "São", "Sainte", "Ste.", "Sv.", "Św." the same in comparisons – an added source's "Saint Catherine's Church, Vilnius" is the entry "St. Catherine’s Church"; MusicBrainz searched by the other spelling too.
+- **A line that may be a catalogue number** (F-CATNOSHORT; S923, S895): "NBEP 2" – left out and asked at its line among the lines left out; Yes: a hint for the release editor; No: not recognized. "CD 2", "VOL 3", "PART 2" as before.
+- **Where a name comes from, as its area** (F-NAMESLASHAREA; S924, S790): "… by Dask / UK, Tyldesley, Greater Manchester." – "＋ As the area of Dask": "Create artist" gets the area Tyldesley.
+- Tests: `monthlist3328`, `catnoorigin3328` (t_text_lists, Node), `studiocity3328`, `catnoshort3328`, `namearea3328`, `saintmatch3328` (t_sources_bandcamp) – each fails on 3.327.0; `studioarea3319` follows the decision.
 
 ## 2026-12-14
 

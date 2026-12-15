@@ -2021,7 +2021,7 @@ def case_ljtext3140():
        recording with assistant; Hieber editor; the place "Haus der Berliner Festspiele: Grosse Bühne" (also searched as the house),
        Berlin its area. Not left out as prose.
     B) "Mixed and mastered in September 2026 by Ferran Conangla" / "at FCM Studios Barcelona.": one sentence – Conangla mix and
-       mastering, FCM Studios (Barcelona) mixed at and mastered at.
+       mastering, FCM Studios Barcelona (Barcelona; since 3.328.0, S921, the whole name – until 3.327.0 "FCM Studios") mixed at and mastered at.
     C) "Lizenz durch rbb media GmbH": licensor. "… underwriting support was provided by the Robert D. Bielecki Foundation.": support
        (a label, credited "support"). "Our thanks go to …": thanks. "“Random-Etude”": the title of the picture, no entry.
     D) Nothing not recognized.
@@ -2091,7 +2091,7 @@ This album was made with the generous support of the Arts Council of Norway."""
                     fcm = [(r['name'], r['raw'], r['area']) for r in rows if 'FCM' in r['name']]
                     print('B)', of('Ferran Conangla'), fcm)
                     results.append(sorted(x[1][0] for x in of('Ferran Conangla')) == ['mastering', 'mix']
-                                   and sorted(fcm) == [('FCM Studios', 'Mastered At', 'Barcelona'), ('FCM Studios', 'Mixed At', 'Barcelona')])
+                                   and sorted(fcm) == [('FCM Studios Barcelona', 'Mastered At', 'Barcelona'), ('FCM Studios Barcelona', 'Mixed At', 'Barcelona')])
                     print('C)', [(r['name'], r['raw'], r['types'], r['credit']) for r in rows if r['name'] in ('rbb media GmbH', 'Robert D. Bielecki Foundation')])
                     results.append(of('rbb media GmbH') == [('Licensed From', ['licensor'], [], '')]
                                    and [(x[0], x[3]) for x in of('Robert D. Bielecki Foundation')] == [('Supported By', 'support')]

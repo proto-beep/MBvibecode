@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.327.0
+// @version      3.328.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.327.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.327.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.328.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.328.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.327.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.328.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -622,6 +622,9 @@
       "ignored.why.songList": "a list of songs – offered as the works of the track in the works matrix",
       "ignored.why.setPart": "part of a set that is no work (intro, jam, interlude)",
       "ignored.why.origin": "where the name comes from (no person) – the place of the relationships only with knowledge of its own",
+      "ignored.originArea": "＋ As the area of {name}",
+      "ignored.originAreaTitle": "“Create artist” of {name} gets the area “{area}” (MusicBrainz searches it in its form)",
+      "ignored.originAreaSet": "✓ area of {name}: {area}",
       "ignored.why.recDate": "the date of the recordings – in the date pool",
       "ignored.why.crew": "technical crew (no relationship)",
       "ignored.why.akaLine": "says who the artist is (“… aka …”) – read for the names",
@@ -1239,6 +1242,7 @@
       "log.workBySpelling": "Track {track}: work found under the title as the text writes it (“{title}”): {list}",
       "log.studioCityNone": "“{city}” after “Studio”: MusicBrainz has no area of this name – the place is “{name}”",
       "log.studioWhole": "“{name}”: MusicBrainz has a place of this name – “{city}” is part of it",
+      "log.studioShortNone": "“{name}”: MusicBrainz has no place “{short}” in {city} – the whole name, {city} its area (S921)",
       "ignored.why.noReprint": "no reprint – the edition will not be made again (no credit)",
       "ignored.why.physical": "for a physical edition ({part}) – this release: {release}",
       "physArt.q": "Did {name} make the digital artwork too?",
@@ -1271,6 +1275,8 @@
       "hint.bcPkgBetter": "{n} more precise there (taken)",
       "ignored.why.catnoCand": "a catalogue number of {label}? (checked with MusicBrainz)",
       "ignored.why.catnoAsk": "a catalogue number of {label}? – asked above the entries",
+      "ignored.why.catnoMaybe": "maybe a catalogue number – asked here",
+      "ignored.why.catnoTakenMaybe": "a catalogue number (your answer) – to add in the release editor",
       "ignored.why.catnoTaken": "the catalogue number of {label} (your answer) – to add in the release editor",
       "catnoAsk.q": "Is “{catno}” the catalogue number of {label}?",
       "catnoAsk.why": "The line “{line}” stands right below the label {label}, and its catalogue numbers in MusicBrainz look so too: {list}. MusicBrainz keeps catalogue numbers on the release (release editor), not as relationships.",
@@ -1278,10 +1284,15 @@
       "catnoAsk.no": "No",
       "catnoAsk.taken": "Catalogue number “{catno}” of {label} – MusicBrainz has on this release: {mb}. Add it in the release editor:",
       "catnoAsk.edit": "Edit release ↗",
+      "catnoMaybe.q": "A catalogue number?",
+      "catnoMaybe.taken": "Catalogue number “{catno}” – MusicBrainz has on this release: {mb}. Add it in the release editor:",
       "yh.whyLabel": "The line “{line}” names a year and {name}, a label of MusicBrainz, without a sign. Choose the relationship – the year {year} is its date. Without an answer it is left out.",
       "log.catnoAsk": "“{catno}” below {label}: its catalogue numbers in MusicBrainz look so ({list}) – asked",
       "log.catnoTaken": "“{catno}”: the catalogue number of {label} – to add in the release editor",
       "log.catnoNo": "“{catno}”: no catalogue number of {label} – among the lines not recognized",
+      "log.originArea": "{name}: the area “{area}” for “Create artist” (S924)",
+      "log.catnoMaybeTaken": "“{catno}” taken as a catalogue number – to be added in the release editor (S923)",
+      "log.catnoMaybeNo": "“{catno}”: no catalogue number – among the lines not recognized (S923)",
       "log.yearLabel": "“{year} {name}”: a label of MusicBrainz – asked: ©, ℗ or the publisher",
       "role.tarPage": "On the tracks whose texts name this person as a guest: {list} (rule S899)",
       "log.tarPage": "{name} ({role}): on tracks {list} – the tracks whose texts name this person as a guest (S899)",
@@ -1401,6 +1412,7 @@
       "artistDlg.prefilled": "Prefilled from {src}: {list}.",
       "part.name": "name",
       "part.type": "type {type}",
+      "part.area": "area {area}",
       "type.group": "group",
       "type.person": "person",
       "part.urls.one": "{n} web link (including the {src} link)",
@@ -7354,7 +7366,7 @@
     { id: 'S787', where: 'TEXT.parse (akaNames)', note: 'Texts (3.305.0; collected item F-FIRSTOFLINEUP; S709, S308, S786): a first name alone – "Mix by Dave", "Cover design by Dave", "Composed, recorded, mixed and produced … by Dave" – that is the first name of exactly one person of the same text (its lineup, or a pair of S786), or the first word of an artist of the release ("Sula"): that person (Dave Schmidt aka Sula Bassana: the artist Sula Bassana), credited as written ("Dave"); until 3.304.0 an entry "Dave" of its own' },
     { id: 'S788', where: 'TEXT.parse (tidyLines), R068, R141 – R143, VIDEO_CREDITS', note: 'Texts (3.305.0; collected items F-BANDHEAD, F-VISUALS, F-LIVEHEAD2, F-ROLESDATEBY, F-SHOPHEADS, F-COVERFOTO, F-PALIVEMIX, F-AUDIOMASTERING): "Band:" a heading; "Technical crew of the Planetarium and visuals by Sven Giersch and Tobias Wiethoff" – miscellaneous support credited "visuals" (VJ words), the technical crew left out; "Sula Bassana with his band live at the Planetarium Bochum, 2nd of April 2026." – recorded at the Planetarium Bochum on that day; "Composed, recorded, mixed and produced in 2025 & 2026 by Dave" – the roles by Dave (the years the date finder\'s); "WATCH THE VIDEO for … here:", "More Sula LPs/CDs:" – the shop\'s; "Coverfoto by …" – the cover photo (R068); "PA", "livemix" – the sound engineer, "multitrack recording" – the recording engineer, each credited as written (R141, R142); "Audiomastering" – mastering (R143)' },
     { id: 'S789', where: 'TEXT.parse (setLists; SET_HEAD, SET_SKIP), songParts, BANDCAMP.toRelease, loadRelease (S.srcSetSongs)', note: 'Works (3.305.0; collected item F-SETWORKS; S118): "Set 1:" / "Set 2:" and the songs below them ("Empty Bag (ca. 14 min.)") – the works of the track whose title ends with "set 1" (else the n-th track, as many sets as tracks), offered in the works matrix as for a release of one track ("Split into n works (songs)", no medley); "(ca. 14 min.)" taken off; an intro, a jam, an interlude no work (left out with that reason). Until 3.304.0 every line not recognized' },
-    { id: 'S790', where: 'TEXT.parse (tidyLines; freeTextMarks: promoUrlLine)', note: 'Texts (3.306.0; collected items F-NAMESLASHAREA, F-RECYEAR, F-SHOPLINES2, F-WEBREASON, F-LABELINFO; S485, S520): "Music composed, produced & mastered by Dask / UK, Tyldesley, Greater Manchester." – after the slash where the name comes from: no persons, left out (the place of the relationships only with knowledge of its own); "The album was recorded in 2026." – the date of the recordings (the date finder\'s), left out; "Digital special price until December 8th" – advertising; "CD Edition: Kunaki.com/…", "Dask Bandcamp page: …", "Website: …" – web addresses (until 3.305.0 "promo" or not recognized); "Out on LP by SULATRON RECORDS for the EU and FERAL CHILD RECORDS for the UK." – about the labels (they are on the release, no relationships). Off: as until 3.305.0' },
+    { id: 'S790', where: 'TEXT.parse (tidyLines; freeTextMarks: promoUrlLine)', note: 'Texts (3.306.0; collected items F-NAMESLASHAREA, F-RECYEAR, F-SHOPLINES2, F-WEBREASON, F-LABELINFO; S485, S520): "Music composed, produced & mastered by Dask / UK, Tyldesley, Greater Manchester." – after the slash where the name comes from: no persons, left out (the place of the relationships only with knowledge of its own); "The album was recorded in 2026." – the date of the recordings (the date finder\'s), left out; "Digital special price until December 8th" – advertising; "CD Edition: Kunaki.com/…", "Dask Bandcamp page: …", "Website: …" – web addresses (until 3.305.0 "promo" or not recognized); "Out on LP by SULATRON RECORDS for the EU and FERAL CHILD RECORDS for the UK." – about the labels (they are on the release, no relationships). Off: as until 3.305.0. Since 3.328.0 where a name comes from can be the area of its "Create artist" (S924)' },
     { id: 'S791', where: 'ocrText, ocrImport, TEXT.toRelease (noteSource)', note: 'Text from cover art (3.306.0; collected item F-OCRSRCLINK): the edit note\'s source of credits read from the Cover Art Archive\'s images names where each image can be looked at – "Cover Art Archive images (Back), read with text recognition (https://coverartarchive.org/release/…/….jpg)"; the images of Discogs and Bandcamp were named with their pages already. The head of the dashboard names the source without the addresses' },
     { id: 'S792', where: 'TEXT.parse (tidyLines: proseInstruments; PI_BRANDS, PI_KIND)', note: 'Texts (3.306.0; collected item F-PROSEINSTS; S146, S155, S170, S787): the instruments a text names in its prose for the release\'s artist (by name or its first word: "Sula only played a bunch of Casio keyboards") – "Casios used: MT 400V (from 1984), SK 1 …" keyboards credited "Casio MT-400V" …, "a Roland Vocoder VP 330" vocoder "Roland VP-330", "a Roland 19" Flanger SBF 325" effects "Roland SBF-325 flanger", "a Yamaha VSS 200 sampling keyboard" sampler "Yamaha VSS-200", "Plus tons of echo, phasing, tremolo and fuzz pedals." effects "echo pedals" … – the models of one instrument one relationship with their credits joined (S155), many instruments grouped by their family as always. Until 3.305.0 not recognized or left out as prose' },
     { id: 'S793', where: 'TEXT.parse (akaNames: c.akaRel), akaPersonLink', note: 'Entries (3.307.0; collected item F-AKAPERSON; S786, S787, S127): "Dave Schmidt aka Sula Bassana: Guitars, …" with the release\'s artist Sula Bassana – the entry is the person written first (Dave Schmidt), searched by both names; MusicBrainz\'s "performance name" of the release\'s artist ("Performance name of: Dave Schmidt") links it without a question. "Sula Bassana aka Dave Schmidt": Sula Bassana. A first name alone ("Mix by Dave") follows the pair: Dave Schmidt, credited "Dave"; "Sula" stays Sula Bassana. Never the release\'s artist credited with the other name (3.305.0 – 3.306.0: Sula Bassana credited "Dave Schmidt")' },
@@ -7441,7 +7453,7 @@
     { id: 'S876', where: 'textExtras (named)', note: 'Texts (3.319.0; collected item F-QUOTEDEDUP, decided 2026-12-11; Winter Boogie; S295, S873): two quotations or covers of one line are two – "Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk." gives both (the same line in the credits and in "about" stays one). Until 3.318.0 the second was taken for the first, by its line' },
     { id: 'S877', where: 'TEXT.parse (titleAlias: onTitleAlias), sourceContext (onTitleAlias), S.titleAliases, the work search (runWorkSearch, searchWorks), matchArtistWorks', note: 'Works (3.319.0; collected item F-SPELLWORKSEARCH, decided 2026-12-11; Winter Boogie; S871): the title a text\'s track list writes otherwise ("6. Trinkle Tinkle" – the track "Trincle Tincle") is a title of the track for the work search too – the works of its writers and the works of the artists: Thelonious Monk\'s "Trinkle Tinkle" found (logged). Until 3.318.0 only for exceptions and quotations – a new work was made' },
     { id: 'S878', where: 'coverComposer, coverCandidates, coverAutoNow, matchArtistWorks', note: 'Works (3.319.0; collected item F-COVERCOMPOSER, decided 2026-12-11; Winter Boogie; Z-CV, S458, S540): "cover" on the link of a work whose composer the credits name and who performs nothing on the track (no member of a performing group, writing credits only; not classical) – also for a work found with the same title and for a new work (its composer: the composers the credits name for the track, none of them a performer). Yellow, a click takes it off. Until 3.318.0 only a work found by a similar title or named in the title. Since 3.323.0 a work of MusicBrainz only with an older recording of another artist, a new work only for a composer named for a part of the tracks (S897); a (former) member by Discogs or the text no cover (S898)' },
-    { id: 'S879', where: 'placeOf (STUDIO_TAIL_WORDS, cityTail), groupCompanies, studioCityCheck', note: 'Places (3.319.0; collected item F-STUDIOCITYWORD, decided 2026-12-11; Barry Guy & Maya Homburger, Discogs; S232, S870): the word after "Studio(s)" is no town when it belongs to the name – the work or the business: "Sotto il Mare Studio Recording", "Foo Studio Records", "… Studios Mixing" (Recording(s), Records, Mixing, Mastering, Production(s), Sound, Music, Media, Labs …); a name MusicBrainz has as a place stays whole ("Clouds Studio Verona"); another word only where MusicBrainz has an area of that name – the dashboard asks (one search a word); none: the whole name is the place\'s, searched and credited so. Until 3.318.0 every word with a capital was the town ("Recording")' },
+    { id: 'S879', where: 'placeOf (STUDIO_TAIL_WORDS, cityTail), groupCompanies, studioCityCheck', note: 'Places (3.319.0; collected item F-STUDIOCITYWORD, decided 2026-12-11; Barry Guy & Maya Homburger, Discogs; S232, S870): the word after "Studio(s)" is no town when it belongs to the name – the work or the business: "Sotto il Mare Studio Recording", "Foo Studio Records", "… Studios Mixing" (Recording(s), Records, Mixing, Mastering, Production(s), Sound, Music, Media, Labs …); a name MusicBrainz has as a place stays whole ("Clouds Studio Verona"); another word only where MusicBrainz has an area of that name – the dashboard asks (one search a word); none: the whole name is the place\'s, searched and credited so. Until 3.318.0 every word with a capital was the town ("Recording"). Since 3.328.0 the town an area of MusicBrainz too: the short name only where MusicBrainz has it in that town, else the whole name with its area (S921)' },
     { id: 'S880', where: 'areaAbbrOf (AREA_ABBR), suggestByName (iso)', note: 'Areas (3.319.0; collected item F-AREAABBR, decided 2026-12-11; Barry Guy & Maya Homburger; T073, S857, S511): an area written as the abbreviation of a country or region – "Printed in EU", "Made in E.U.", "Recorded in London, UK", "(USA)" – is MusicBrainz\'s area of its ISO code (EU → Europe, XE; UK → United Kingdom; USA → United States …), never an area of that name (the town Eu); as the area of a place too. As written only (capitals): "Eu" stays a name' },
     { id: 'S881', where: 'TEXT.parse (placeOf: yearTail)', note: 'Places (3.320.0; collected item F-PLACEYEARTAIL, decided 2026-12-11; Steve Roach "Sounds From Where", Bandcamp; D053, S414, T047): a year of four digits right after the name of a place – "Recorded at the Timehouse 2026," – is the date of the recording (in the pool), not part of the name: the place "Timehouse" ("the" written small is no part of it). Only a year at the end: "35 Street Studio", "Studio 2", "Studio 54" stay names (S414, S752); "Recorded at Studio 2 2019" – Studio 2. Until 3.319.0 the line was not recognized' },
     { id: 'S882', where: 'TEXT.parse (bookletDrop: physArt), addCredit (physArt), the groups of credits (physArt)', note: 'Artwork (3.320.0; collected items F-ORIGINALART, F-ARTPIECE, F-EDITIONCOVER, decided 2026-12-11; Steve Roach; S317, S508, S513, S516, S486, S289, S293, S485): the artwork of the covers of a physical edition, however it is said – "Original art on each cover (300) by Steve", "Every cover is a unique handmade printed art piece created by Steve between 2021 and 2026.", "Handmade printed cover by Steve, numbered. signed LTD 300 copies." – is one artwork entry (Steve Roach, credited "Steve"); the period it names is the date of the artwork (the column Artwork); "on each cover (300)", "numbered", "signed", "LTD 300 copies" are left out as the edition, a sentence after it ("Every cover is an original creation.") as prose. On a digital release the entry asks whether the digital artwork is theirs too (S883). Neighbours: "Original artwork – Albert Irvin, COMET, 1988" (S317), "Original Oil on Canvas Cover Artwork by X" (S508), "Handmade CD sleeve by X" (design "sleeve", S513) as before. Until 3.319.0 these lines were not recognized, or "Created By [Every cover is …]"' },
@@ -7457,7 +7469,7 @@
     { id: 'S892', where: 'oneEditApart (fixRoleTypo)', note: 'Texts (3.322.0; collected item F-TYPOSWAP2, decided 2026-12-14; Confront Recordings; S050, T048): in a word of seven letters or more two letters with one between them swapped – "Procuded by Mark Wastell" – is one slip too: read as the role word ("Produced", the row says what was written). Only role words, never names; every free text. Neighbours: "Prodcued", "Mastred" (S050 as before)' },
     { id: 'S893', where: 'TEXT.parse (readUnit; pkgWordsLine: PKG_W_FORMAT, PKG_W_WORDS, PKG_W_CORE)', note: 'Texts (3.322.0; collected item F-PKGWORDS, decided 2026-12-14; Confront Recordings; S389, S781, S519): a line only of the words of a package and of its pressing – "Compact Disc (CD): Factory pressed two CD set with full colour on-disc labels, in a double digipack.", "Double digipak", "2CD set in a 6-panel digipak", "Doppel-CD im Digipak, werkseitig gepresst.", "Double CD en digipack.", "CD doble en digipak con etiquetas impresas.", "Doppio CD in digipak." – is about the package (left out, S519\'s hint where MusicBrainz has no packaging); every word one of the package, at least one naming a package, a set of discs, a disc\'s print or a pressing. A name or a role in the line: as before ("Two CD set by Ann Lee", "Double bass – Ann Lee"). Every free text' },
     { id: 'S894', where: 'partRole (PART_ROLE_WORDS; PHYSICAL_PARTS), leftOutForMedium, BANDCAMP.toRelease (PKG_DIGITAL_MORE)', note: 'Roles (3.322.0; collected item F-PARTROLE, decided 2026-12-14; S037, S886, S293; T074): a part of a physical edition before a role of the artwork – "Booklet photography by X", "Inlay photography", "Sleeve photography", "Booklet artwork", "Booklet notes", "Gatefold painting" – is that role credited with both words ("booklet photography"); the part alone – "Tray card by X", "Insert card", "Inlay", "Obi" – its design credited with the part ("Booklet" alone stays the booklet editor, "Sleeve" its design). On a release without a physical medium both are left out (S886); a booklet stays where the source names a PDF or a digital booklet – also in German, French, Spanish, Italian, Portuguese, Dutch, the Nordic languages and Polish ("digitales Booklet", "livret numérique", "librillo digital", "booklet digitale", "encarte digital"), and Discogs\'s format "PDF". Until 3.321.0 not recognized' },
-    { id: 'S895', where: 'TEXT.parse (freeTextMarks: CATNO_LOOSE, CATNO_NOT), catnoCandCheck (catnoLabelOf, labelCatnos, catnoLike), catnoAskHtml', note: 'Labels (3.322.0; collected item F-CATNONEXTLINE, decided 2026-12-14; Confront Recordings; S249, S196, S790): the line right below a label of the release (in MusicBrainz, or the label of the page) that looks like a catalogue number – "Confront Recordings" / "core 69" – is asked above the entries ("Is “core 69” the catalogue number of Confront Recordings?") only when the catalogue numbers of that label in MusicBrainz follow the same pattern (the same letters before a number: "core 67", "core 68" – named in the question; one request); Yes: a hint to add it in the release editor (labels are set there, not in the relationship editor); No, or no such numbers: not recognized, as until 3.321.0. The release\'s own number is left out as before (S196)' },
+    { id: 'S895', where: 'TEXT.parse (freeTextMarks: CATNO_LOOSE, CATNO_NOT), catnoCandCheck (catnoLabelOf, labelCatnos, catnoLike), catnoAskHtml', note: 'Labels (3.322.0; collected item F-CATNONEXTLINE, decided 2026-12-14; Confront Recordings; S249, S196, S790): the line right below a label of the release (in MusicBrainz, or the label of the page) that looks like a catalogue number – "Confront Recordings" / "core 69" – is asked above the entries ("Is “core 69” the catalogue number of Confront Recordings?") only when the catalogue numbers of that label in MusicBrainz follow the same pattern (the same letters before a number: "core 67", "core 68" – named in the question; one request); Yes: a hint to add it in the release editor (labels are set there, not in the relationship editor); No, or no such numbers: not recognized, as until 3.321.0. The release\'s own number is left out as before (S196). Since 3.328.0 a line that may be a catalogue number without its label above: asked at the line among those left out (S923)' },
     { id: 'S896', where: 'TEXT.parse (readLine: YEAR_NAME_NOT), yearLabelCheck, yhHtml', note: 'Companies (3.322.0; collected item F-YEARNAMEONLY, decided 2026-12-14; Steve Roach; S885): "2026 Soundquest Music" – a year and a name only, without a sign or a rights society – is asked as S885 ("©, ℗ or the publisher?", the year its date) only when MusicBrainz has a label of exactly that name (or alias); otherwise not recognized, as until 3.321.0. Not after a year: "2026 Tour", "2026 Remaster", "2026 Live Recording"' },
     { id: 'S897', where: 'coverAutoNow (olderOther, workRecs, workRecordingsOf)', note: 'Works (3.323.0; collected item F-COVEROLDER, decided 2026-12-14; Winter Boogie; S878, Z-CV, S621): "cover" set by itself for a writer who does not play – on a work of MusicBrainz only when MusicBrainz knows an older recording of it by another artist (none of the release\'s artists nor those performing on the track; older than the release\'s date) – the recordings of the work in one request, shared with S621; on a new work (none in MusicBrainz yet) only when the composer is named for a part of the tracks ("… except “Trinkle Tinkle” by Thelonious Monk"). A songwriter who wrote the song for the band (its first recording here): no cover. "co?" is offered as before. Off: as until 3.322.0' },
     { id: 'S898', where: 'coverCandidates (memberByDiscogs, memberByText, hereNames; FORMER_MEMBER_WORDS, FORMER_MEMBER_OF, FORMER_BAND_WORDS)', note: 'Works (3.323.0; collected item F-COVERFORMER, decided 2026-12-12/14; S878, 3.39.9): a (former) member of a group performing here who wrote the song – no cover, also when MusicBrainz does not know the membership: Discogs names the group among the composer\'s groups (also no longer active), or a text names the composer a (former) member ("former member", "ex-member", "founding member", "ehemaliges Mitglied", "ancien membre", "exmiembro" … in every language of the word lists, in the same sentence; a group named after it – "of …", "der …", "de …" – one performing here or a word for the band: "a former member of Other Band" is none). The membership goes first: an older recording of another artist does not make it a cover then' },
@@ -7483,6 +7495,10 @@
     { id: 'S918', where: 'mapRole (LEAD_ENG_TYPES), applyDetailFlags, roleCreditForInner', note: 'Roles (3.327.0; collected item F-LEADENGINEER, decided 2026-12-14; S065): "Lead engineer", "Chief Engineer", "Head engineer" – engineer with the role credit "lead engineer", "chief engineer", "head engineer" (MusicBrainz has no attribute for it); before another role of the engineering the same, the credit only where its type takes one: "Lead recording engineer" – recording engineer without a role credit (none there). Other roles after the word ("Lead vocals", "Lead guitar") as before. Until 3.326.0 not recognized. Off: as until 3.326.0' },
     { id: 'S919', where: 'TEXT.parse (readLine, stageRead: thanksIntro, thanksIntroLine; TEXT_THANKS_INTRO)', note: 'Texts (3.327.0; collected item F-THANKSINTRO, decided 2026-12-14; T030): a sentence that thanks the names below it, with a colon at its end – "For their generosity, good work, and camaraderie, we\'d like to thank:", "We would like to thank:", "Our thanks go to:", "Wir danken:", "Unser Dank gilt:", "Queremos agradecer a:", "Nous tenons à remercier :", "Vorremmo ringraziare:", "Wij willen bedanken:", "Vi vill tacka:", "Dziękujemy:" – and the lines below it up to an empty line are left out as thanks. A line of names below "Thanks" or "Special thanks to:" without such a sentence is read as before (they may be the players). Every free text. Until 3.326.0 the sentence and its names not recognized. Off: as until 3.326.0' },
     { id: 'S920', where: 'TEXT.parse (addCredit: forCo, FOR_CO_WORD, FOR_CO_NOT), groupCompanies, addCompanyEntry', note: 'Texts (3.327.0; collected item F-FORCOMPANY, decided 2026-12-14; S735, S188, S191): "Art direction and design by Jordan Butcher for Studio Workhorse" – the person after "by" has the roles; the company they worked for ("for", "für", "para", "pour", "per", "voor", "för", "dla" – a name written like a company: Studio, Design, Agency, Productions, Records, Ltd … or capitals only) is held on Skip with the person\'s role – the art as the studio\'s (a label), the engineering as its place ("mixed at"), a production as "produced for" – "the company of Jordan Butcher" with "Take anyway" at the entry, its line among the lines left out with its reason and "＋ To the dashboard". "for the vinyl edition", "for track 3", "for Maria" stay as they were. Until 3.326.0 one artist "Jordan Butcher for Studio Workhorse". Off: as until 3.326.0' },
+    { id: 'S921', where: 'placeOf (cityAfter, tail.short), studioCityCheck', note: 'Places (3.328.0; collected item F-STUDIOCITY, decided 2026-12-14 and 2026-12-15; S232, S879): the town after a studio\'s name without a comma – "Recorded at Studio G Brooklyn", "FCM Studios Barcelona", also after a short name of the studio (a letter, a number: "Studio G", "Studio 54") – belongs to the name: where MusicBrainz has a place of the short name in that town ("Studio G" in Brooklyn), that place (the town its area, as before); else the whole name as written ("Studio G Brooklyn", "FCM Studios Barcelona"), the town its area when MusicBrainz has an area of that name (searched and credited so; "Create place" gets the whole name). A place MusicBrainz has whole stays whole; no area of that name: the whole name (S879). With a comma – "Studio G, Brooklyn" – the town is said besides: the place "Studio G", its area Brooklyn (as before). Until 3.327.0 "FCM Studios Barcelona" the place "FCM Studios" in Barcelona and "Studio G Brooklyn" a place without an area. Off: as until 3.327.0' },
+    { id: 'S922', where: 'looseName, saintFold, saintKey, saintVariants, suppEntryFor, suggestByName', note: 'Names (3.328.0; collected item F-SAINTMATCH, decided 2026-12-14; T046, S043): a saint before a name written another way – "St.", "St", "Saint", "Sankt", "San", "Santa", "Santo", "São", "Sainte", "Ste.", "Sv.", "Św." (a word with a capital after it) – is the same in comparisons of names: an added source\'s "Saint Catherine\'s Church, Vilnius" (a town after a comma or not) is the entry "St. Catherine’s Church" when only one fits; MusicBrainz is searched by the other spelling too ("Saint Catherine’s Church" for "St. Catherine’s Church" and back) and such a hit counts as similar. Places, labels and the other companies; different saints stay different. Until 3.327.0 two entries. Off: as until 3.327.0' },
+    { id: 'S923', where: 'TEXT.parse (freeTextMarks: CATNO_MAYBE, CATNO_NOT), ignLineAsk, catnoAskHtml, catno-yes, catno-no', note: 'Labels (3.328.0; collected item F-CATNOSHORT, decided 2026-12-14; S895, S196, S249, S165): a line that may be a catalogue number – capitals and a number of one or two digits ("NBEP 2", "ABC-12") – that is neither the release\'s own number in MusicBrainz (left out, S196) nor below its label (asked above the entries, S895): left out and asked at the line among the lines left out ("A catalogue number?") – Yes: a hint above the entries to add it in the release editor (with what MusicBrainz has); No: among the lines not recognized. Only a number named as such is said to be one; a word that is none ("CD 2", "VOL 3", "SIDE 1", "PART 2") stays as it was. Until 3.327.0 not recognized. Off: as until 3.327.0' },
+    { id: 'S924', where: 'TEXT.parse (S790: originOf, area), ignLineAsk, origin-area, buildArtistSeed (area)', note: 'Texts (3.328.0; collected item F-NAMESLASHAREA, decided 2026-12-14; S790): where a name comes from – "… by Dask / UK, Tyldesley, Greater Manchester." – stays left out (no relationship of the release), with "＋ As the area of Dask" at its line: the town (the part that is neither a country nor a region – "Tyldesley" –, else the region) is the area of "Create artist" for that entry (MusicBrainz\'s form searches it; the dialog says so); taken: "✓ area of Dask: Tyldesley". Only for an entry not in MusicBrainz. Until 3.327.0 only left out. Off: as until 3.327.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -7541,7 +7557,7 @@
     { id: 'S235', where: 'findFestivals, festivalHtml', note: 'Festivals (3.140.0; collected item Z-LJTEXT): a festival named only in another sentence of the text ("Our thanks go to …, the artistic director of the Jazzfest Berlin") – the date of the text\'s recording sentence asks MusicBrainz for its events: one whose time holds the date makes it the festival of the recording (the hint, the events offered, the place at the event – S131), said at the hint; none: only mentioned, as before' },
     { id: 'S234', where: 'TEXT.parse (addCredit)', note: 'Texts (3.140.0; collected item Z-LJTEXT): a title in quotation marks among the names of a credit ("Cover art: András Wolsky, “Random-Etude”, 2025") is the title of the picture – left out as such, no entry' },
     { id: 'S233', where: 'TEXT.parse (joinBroken)', note: 'Texts (3.140.0; collected item Z-LJTEXT): a line that goes on with "at", "in", "on" or "by" and a name in capitals ("at FCM Studios Barcelona.") belongs to the line above it when that one is a sentence of a credit (a "by", a verb of a recording) of four words or more without an end ("… Mixed and mastered in September 2026 by Ferran Conangla")' },
-    { id: 'S232', where: 'TEXT.parse (readClause, placeIn, placeOf), addNotesCompanies', note: 'Texts (3.140.0; collected item Z-LJTEXT): "Recorded live in Berlin, Haus der Berliner Festspiele, Grosse Bühne, November 1, 2025, by A and B, assisted by C and D, E (Schnitt)." – a part of a place after it (a stage, a hall: "Grosse Bühne") is the place "Haus der Berliner Festspiele: Grosse Bühne", searched so and as the house, the city before it its area (a place of the Discogs notes named so renames Discogs\'s place); "assisted by C and D" the roles of the clause before with the attribute assistant; a later name of the list with a role of its own in brackets ("E (Schnitt)") that role; a date before "by" ("Mixed and mastered in September 2026 by X") no part of the role; "at FCM Studios Barcelona": the city after "Studio(s)" its area' },
+    { id: 'S232', where: 'TEXT.parse (readClause, placeIn, placeOf), addNotesCompanies', note: 'Texts (3.140.0; collected item Z-LJTEXT): "Recorded live in Berlin, Haus der Berliner Festspiele, Grosse Bühne, November 1, 2025, by A and B, assisted by C and D, E (Schnitt)." – a part of a place after it (a stage, a hall: "Grosse Bühne") is the place "Haus der Berliner Festspiele: Grosse Bühne", searched so and as the house, the city before it its area (a place of the Discogs notes named so renames Discogs\'s place); "assisted by C and D" the roles of the clause before with the attribute assistant; a later name of the list with a role of its own in brackets ("E (Schnitt)") that role; a date before "by" ("Mixed and mastered in September 2026 by X") no part of the role; "at FCM Studios Barcelona": the city after "Studio(s)" its area. Since 3.328.0 also after a short name of the studio ("Studio G Brooklyn"), and the whole name kept where MusicBrainz has not the short one there (S921)' },
     { id: 'S231', where: 'TEXT.parse (licLine), C003, addNotesCompanies', note: 'Licences (3.140.0; collected item Z-LICTHRU): Discogs\'s "Licensed Through" is the licensor (C003; until 3.139.0 the licensee – "Licensed To" stays it); in texts "Lizenz durch X", "In Lizenz von X", "Lizenz: X", "Licensed through X" too; a role of the Discogs notes of the same relationship as one Discogs lists for that name joins it (no second row)' },
     { id: 'S230', where: 'TEXT.parse (lineOfItsOwn), C053, addCompanyEntry, fundingWord', note: 'Funding (3.140.0; collected item Z-FUNDED): Discogs\'s "Funded By" – miscellaneous support of the release (a label: switch the kind to Artist), credited "funding"; "support" when the texts of the release name the funder only with support ("underwriting support was provided by X" – funding would be a reading of it). In texts: "… support was provided by X", "with the (generous) support of X", "gefördert von X", "mit freundlicher Unterstützung der X" – support; "funded by X", "financed by X", "mit Förderung von X" – funding' },
     { id: 'S229', where: 'mapRoleInner, ROLE_TERMS', note: 'Roles (3.140.0; collected item Z-SCHNITT): "Schnitt", "Tonschnitt", "Audioschnitt" are the editing of the recording (editor) – also "Edited By [Schnitt]" without a role credit "schnitt" and "E (Schnitt)" in a text' },
@@ -9807,6 +9823,8 @@
   // [F-YEARNAMEONLY] (3.322.0, S896) words after a year that name no company ("2026 Tour", "2026 Remaster", "2026 Live Recording")
   const YEAR_NAME_NOT = /\b(?:tour|remaster(?:ed)?|reissue|edition|version|mix|remix|live|session|sessions|demo|demos|recording|recordings|concert|festival|release|album|single|ep|lp|cd|vinyl|anniversary|world|winter|summer|spring|autumn|fall|january|february|march|april|may|june|july|august|september|october|november|december)\b/i;
   const CATNO_LOOSE = /^\p{L}{1,8}(?:\s*[-.]\s*|\s+)?\d{1,6}\p{L}?$/u;
+  // [F-CATNOSHORT] (3.328.0, S923) a line that may be a catalogue number: capitals and a number of one or two digits ("NBEP 2", "ABC-12")
+  const CATNO_MAYBE = /^\p{Lu}{2,8}(?:\s*[-.]\s*|\s+)?\d{1,2}\p{Lu}?$/u;
   const CATNO_NOT = /^(?:track|tracks|side|disc|disk|cd|lp|part|pt|vol|volume|chapter|op|opus|no|nr|take|version|mix|edit|set|act|scene|movement|mvt|book|session|day|night|tape|reel|room|studio)\b/i;
   // [Z-LABELLINE] (S250) "Label : A, B", "this album is a coproduction between A, B & C", "a co-release of A and B"
   const LABEL_LIST_LINE = /^(?:(?:record\s+)?labels?|labelled|label\s+partners?)\s*[:：]\s*(.+?)\.?$/i;
@@ -10984,7 +11002,7 @@
     { id: 'D042', where: 'findDates', note: 'Dates (3.216.0; collected item Z-RECCONT): a line that begins with a date and a place ("October 13, 2018 at Radio Kraków (CD#5)") right below "Recorded: …" (or "Mixed: …", "Mastered: …") is the same group – Performance. Off (as until 3.215.0): the date without a group' },
     { id: 'D043', where: 'pageDateLine, pageLines, notesForDates', note: 'Dates (3.253.0; collected item Z-POSTDATE): a line of a date with its time of day – "February 26, 2017 – 4:55 am", "Posted on 12 May 2019 at 10:31" – is when a page was written: left out ("the date of the page"), no date of the pool. Switched off: the date in the pool (as until 3.252.0)' },
     { id: 'D044', where: 'findDates (DATE_HINTS)', note: 'Dates (3.285.0; collected item F-YEAREND; D020, D028): a date at the end of a line of credits is the date of every relationship the line names – "All music written, performed and recorded by Cavesnake 2026": the composition, the performance and the recording. "written" before a date names the group Composition as "composed" does (not "notes written by", "text written by", "written about"); "between 2021 & 2023" is a period as with "and" (D007). Switched off: "written" names no group, as until 3.284.0' },
-    { id: 'D045', where: 'joinDatesN, multiDays, DATE_MATCHERS (D007, D046), quickSwitchesHtml (data-qs-num)', note: 'Dates (3.310.0; collected item F-JOINDATES, decided 2026-12-08; a quick switch, on; D036, D007, D010): "Listed dates → periods" with a number "single up to n" – dates listed with "and", "&" or commas (days, months, years: "June 16, 17 and 19, 2018", "September and October 2026", "2019, 2020, 2021 & 2022") stay single dates up to n of them, one relationship each; more are one period from the first to the last. 0 (the default): every listed date single, as written. A period the wording names stays one ("between 1997 and 1998", "1997/98", "27–29", "June to July"). The period is in the pool too, unused, beside a chip of all the single dates (S611). The number is kept with the settings (profiles, export). Switched off: the rules before 3.310.0 – up to three days single, four or more a period (D036), "September and October" a period (D007), years single (D010)' },
+    { id: 'D045', where: 'joinDatesN, multiDays, DATE_MATCHERS (D007, D046), quickSwitchesHtml (data-qs-num)', note: 'Dates (3.310.0; collected item F-JOINDATES, decided 2026-12-08; a quick switch, on; D036, D007, D010): "Listed dates → periods" with a number "single up to n" – dates listed with "and", "&" or commas (days, months, years: "June 16, 17 and 19, 2018", "September and October 2026", "2019, 2020, 2021 & 2022") stay single dates up to n of them, one relationship each; more are one period from the first to the last. 0 (the default): every listed date single, as written. A period the wording names stays one ("between 1997 and 1998", "1997/98", "27–29", "June to July"). The period is in the pool too, unused, beside a chip of all the single dates (S611). The number is kept with the settings (profiles, export). Switched off: the rules before 3.310.0 – up to three days single, four or more a period (D036), "September and October" a period (D007), years single (D010). Since 3.328.0 also "of" before the year and lists of three months or more, in every language (D055)' },
     { id: 'D046', where: 'DATE_MATCHERS', note: 'Dates (3.310.0; collected item F-YEARPAIR, decided 2026-12-08; D045, D010): years listed with "&", "and", "und", "y", "et", "e", "och", "en" or commas – "Composed, recorded, mixed and produced in 2025 & 2026" – are one find: two years (single, as written; with D045 a period above its number), the period 2025 – 2026 in the pool too and a chip of both years. Until 3.309.0 two finds of their own – each placed on every row (every row twice). The same year twice ("Tour of 2026 and 2026"): that year' },
     { id: 'D047', where: 'DATE_MATCHERS', note: 'Dates (3.310.0; collected item F-YEARPAIR): "2025-2026" without spaces after a word of a date ("recorded 2025-2026", "in 2019-2020", "during 2025-2026") – a period (until 3.309.0 not found); without such a word (a catalogue number, "ISBN 2025-2026") nothing' },
     { id: 'D049', where: 'autoPlaceFoundDates (coarser, wikiAt)', note: 'Dates (3.314.0; collected item F-WIKIYEAR, decided 2026-12-09; D038, S494, S620): a date of Wikipedia (its infobox, read beside the import) that only says a date of the source less precisely – "recorded = 2023" beside "Recorded & Mixed December 10, 11 & 15, 2023" of the Discogs notes, a column of theirs in common, no tracks – stays in the pool and is not placed in the date matrix; the log says so. A date of Wikipedia that differs (another year) is placed as before. Until 3.313.0 placed: every row of the performance twice, with 2023 and with 2023-12. Off: placed as before' },
@@ -10992,6 +11010,7 @@
     { id: 'D051', where: 'findDates (DATE_MATCHERS: DECADE_WORDS, decadeSpan)', note: 'Dates (3.316.0; collected item F-DECADE, decided 2026-12-10): a decade – "the seventies", "the 1970s", "the ’70s", "die Siebzigerjahre", "die 70er Jahre", "los años setenta", "les années 70" – is the period 1970 – 1979 (until 3.315.0 no date); not an age ("in her seventies"), not a bare "70s" without "the", "in", "from" ("70s funk")' },
     { id: 'D052', where: 'findDates (DATE_MATCHERS: twoMonthDays)', note: 'Dates (3.317.0; collected item F-DATEMONTHS, decided 2026-12-10; D013, D045): days of two months of one year – "September 30 and October 1, 2023", "30 September and 1 October 2023", "September 29, 30 and October 1, 2023" – each day (until 3.316.0 only the last one); as a list of days (D045: a period above its number)' },
     { id: 'D054', where: 'findDates (DATE_MATCHERS)', note: 'Dates (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10; D002, D013): days of one month in numbers – "21.–24.8.2010", "21.-24.08.2010" (German booklets) – the period 2010-08-21 – 2010-08-24 (until 3.316.0 only the last day)' },
+    { id: 'D055', where: 'findDates (DATE_MATCHERS: MONTH_LIST, monthTokens)', note: 'Dates (3.328.0; collected item F-MONTHSPAN, decided 2026-12-14 and 2026-12-15; D045, D007): months listed before a year – "June, July and August 2017", "July and August of 2017", "julio y agosto de 2017", "luglio e agosto 2017", "juli en augustus 2017", "juli och augusti 2017" (also "of", "de", "del", "di", "van", "von", "av" before the year; "and" in every language of the word lists) – are each a date as D045 says: single up to the number of "Listed dates → periods", more one period from the first to the last. Until 3.327.0 "of" lost the months (the year alone), a third month was dropped and "e", "en", "och" were no "and". A period the wording names ("July–August", "from July to August", "between July and August") and two years ("July 2017 and August 2018") as before. Off: as until 3.327.0' },
     { id: 'D053', where: 'findDates (the line of the date: PLACE_WORD_STRONG), DATE_HINTS (the third field)', note: 'Dates (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10): no word names the group of a date, but its line names a studio, a hall, a church, a theatre, a broadcaster or "live" ("Track 4: October 2, 2023, Studio X, Milan", "Sotto il Mare Studio, Verona: September 30, 2023") – the recording session (a line of short parts – not a sentence, "Recorded at Studio X on 3 May 1983, then the band toured … in October 1985" –, not a line of thanks or ℗/©); "Grabación", "Registrazione", "Registrato", "Tonaufnahme" words of the recording session' },
     { id: 'D048', where: 'DATE_MATCHERS (BTW, btwSpan)', note: 'Dates (3.313.0; collected items F-BETWEENMONTHS, F-BETWEENDAYS, F-BETWEENFULLDAYS, decided 2026-12-09; D007, D013, D045): "between … and …" ("&", "zwischen dem … und …", "entre le … et …", "entre … y …") is a period from the first to the last, whatever the switch of listed dates says – "between February and April 2026" (3.310.0 – 3.312.0 two single months), "between 27 and 29 November 2016", "between November 27 and 29, 2016" (until 3.312.0 two single days), "between June 16 and June 19, 2018" (until 3.312.0 the second day alone). With a year on both sides as before (D007)' },
     { id: 'D034', note: 'Relative dates (3.132.0; collected item Z-RELDATE; a quick switch): "last September", "earlier this year", "the following spring", "that summer", "two years ago", "letzten September", "im Frühjahr darauf", "vor zwei Jahren", "el pasado septiembre", "hace dos años", "en septembre dernier", "il y a deux ans" – reckoned from a date of the text itself: a dateline ("Berlin, June 2019") or a date of the same paragraph, never the date of the release (a text of a reissue belongs to the original); two possible dates or none: nothing. A season is a period (spring March–May, summer June–August, autumn September–November, winter December–February); "earlier this year" the year only' },
@@ -11002,6 +11021,11 @@
 
   const reAlt = (keys) => [...keys].sort((x, y) => y.length - x.length).map((k) => escRe(k)).join('|');
 
+  // [F-MONTHSPAN] (3.328.0, D055) months listed – "June, July and August", "luglio e agosto" – and the months of such a list
+  const M_NC = `(?<![\\p{L}])(?:${reAlt(MONTH_BY_NAME.keys())})(?![\\p{L}])\\.?`;
+  const MONTH_LIST = `(${M_NC}(?:\\s*,\\s*${M_NC})*\\s*,?\\s+(?:and|&|und|y|et|e|en|och|og|oraz|i)\\s+${M_NC})`;
+  const MONTH_TOKEN = new RegExp(`(?<![\\p{L}])(${reAlt(MONTH_BY_NAME.keys())})(?![\\p{L}])`, 'giu');
+  const monthTokens = (t) => [...String(t || '').matchAll(MONTH_TOKEN)].map((x) => MONTH_BY_NAME.get(x[1].toLowerCase()));
   const P = {
     M: `(?<![\\p{L}])(${reAlt(MONTH_BY_NAME.keys())})(?![\\p{L}])\\.?`,
     D: '(\\d{1,2})(?:st|nd|rd|th|er|\\.)?',
@@ -11376,6 +11400,16 @@
     } },
     { id: 'D007', re: `${P.M},?\\s+${P.Y}${P.TO}${P.M},?\\s+${P.Y}`, make: (m) => span(ymd(m[2], monthNo(m[1])), ymd(m[4], monthNo(m[3]))) },
     // [3.14.0] two months of one year: "September and October 2026", "September to October 2026", "September/October 2026"
+    // [F-MONTHSPAN] (3.328.0, D055) months listed before a year – "June, July and August 2017", "July and August of 2017", "julio y agosto de 2017",
+    // "luglio e agosto 2017", "juli en augustus 2017", "juli och augusti 2017": each month a date as D045 says (single up to its number, more one
+    // period); until 3.327.0 "of" lost the months (the year alone), a third month was dropped and "e", "en", "och" were no "and"
+    { id: 'D055', re: `${MONTH_LIST},?\\s+(?:(?:of|de|del|di|van|von|av|af)\\s+)?${P.Y}`, make: (m) => {
+      const ms = monthTokens(m[1]);
+      if (ms.length < 2 || ms.some((x, k) => !x || (k > 0 && x <= ms[k - 1]))) return 'pass';
+      const vals = ms.map((x) => ymd(m[2], x));
+      const consecutive = ms.every((x, k) => k === 0 || x === ms[k - 1] + 1);
+      return ruleOn('D045') ? listedDates(vals, consecutive) : span(vals[0], vals[vals.length - 1]);
+    } },
     { id: 'D007', re: `${P.M}(${P.TO}|\\s+(?:and|&|und|y|et)\\s+|\\s*/\\s*)${P.M},?\\s+(?:de\\s+)?${P.Y}`, make: (m) => {
       // ([F-JOINDATES] 3.310.0, D045) "September and October 2026" two months as written (a period above the number of the switch); "September to
       // October", "September/October" a period
@@ -12945,12 +12979,16 @@
         || (ruleOn('S121') ? name.match(/^(.+?)\s+(?:just\s+)?(?:outside(?:\s+of)?|near|close\s+to)\s+(\p{Lu}[\p{L}\s.'’-]*)$/u) : null);
       if (inArea) [name, area] = [inArea[1], [inArea[2], area].filter(Boolean).join(', ')];
       // [Z-LJTEXT] (3.140.0, S232) "FCM Studios Barcelona": the city after "Studio(s)" without a comma is its area
-      const cityAfter = !inArea && ruleOn('S232') ? name.match(/^(.+?\bStudios?)\s+(\p{Lu}[\p{Ll}'’-]{2,}(?:\s+\p{Lu}[\p{Ll}'’-]{2,})?)$/u) : null;
+      // ([F-STUDIOCITY] 3.328.0, S921) also after a short name of the studio – "Studio G Brooklyn", "Studio 54 Berlin" (a letter, a number, three
+      // characters at most) – and "Studio(s)" first; "Studio" alone before the town is no name
+      const cityAfter0 = !inArea && ruleOn('S232') ? (ruleOn('S921') ? name.match(/^(.*?\bStudios?(?:\s+[\p{Lu}\d][\p{L}\d]{0,2})?)\s+(\p{Lu}[\p{Ll}'’-]{2,}(?:\s+\p{Lu}[\p{Ll}'’-]{2,})?)$/u)
+        : name.match(/^(.+?\bStudios?)\s+(\p{Lu}[\p{Ll}'’-]{2,}(?:\s+\p{Lu}[\p{Ll}'’-]{2,})?)$/u)) : null;
+      const cityAfter = cityAfter0 && /\S\s+\S/.test(cityAfter0[1]) ? cityAfter0 : null;
       // ([F-STUDIOCITYWORD] 3.319.0, S879) never a word of the work or the business – "Sotto il Mare Studio Recording", "… Studio Records", "… Studios
       // Mixing" (until 3.318.0 "Recording" was the town); another word only where MusicBrainz has an area of that name (the dashboard asks it:
       // studioCityCheck – none, the whole name stays)
       const bizTail = ruleOn('S879') && cityAfter && STUDIO_TAIL_WORDS.test(cityAfter[2]);
-      const tail = cityAfter && !bizTail && ruleOn('S879') ? { full: clean(name).replace(/^the\s+(?=\p{Lu})/u, ''), city: cityAfter[2] } : null;
+      const tail = cityAfter && !bizTail && ruleOn('S879') ? { full: clean(name).replace(/^the\s+(?=\p{Lu})/u, ''), city: cityAfter[2], short: clean(cityAfter[1]).replace(/^the\s+(?=\p{Lu})/u, '') } : null;
       if (cityAfter && !bizTail && !TEXT_PLACE_WORDS.test(cityAfter[2]) && !/^(?:One|Two|Three|Four|Room|Hall|Stage|Mobile|West|East|North|South|Central|Main)$/i.test(cityAfter[2].split(' ')[0])) [name, area] = [cityAfter[1], [cityAfter[2], area].filter(Boolean).join(', ')];
       // [Z-HOMESTUDIO] (3.153.0, S273) a private place ("at home", "their own studio") is no place of MusicBrainz – kept to be said, with its town
       if (ruleOn('S273') && PRIVATE_PLACE.test(clean(name)) && !NOT_A_PLACE.test(clean(name))) return { name: clean(name), area: clean(noDates(area)), home: true };
@@ -14928,6 +14966,13 @@
         if (ruleOn('S895') && i > 0 && CATNO_LOOSE.test(t) && !CATNO_NOT.test(t) && !P.catKeys.includes(P.catKey(t)) && L[i - 1].trim()
           && (P.labelNames || []).includes(norm(clean(L[i - 1])))) {
           drop(i, 'catnoCand', { catno: t.replace(/\s+/g, ' '), label: clean(L[i - 1]) });
+          continue;
+        }
+        // [F-CATNOSHORT] (3.328.0, S923) a line that may be a catalogue number, not the release's own (S196) nor below its label (S895) – "NBEP 2":
+        // left out, asked at the line among those left out ("A catalogue number?" Yes: a hint for the release editor; No: not recognized). Until
+        // 3.327.0 not recognized; a word before a number that is none ("CD 2", "VOL 3", "SIDE 1") stays as it was
+        if (ruleOn('S923') && CATNO_MAYBE.test(t) && !CATNO_NOT.test(t) && !P.catKeys.includes(P.catKey(t))) {
+          drop(i, 'catnoMaybe', { catno: t.replace(/\s+/g, ' ') });
           continue;
         }
         // [Z-CATNOLINE] (S249) "Aumega Project - AP - 0432": the label of the release (or of the page) and a catalogue number
@@ -17462,7 +17507,13 @@
             const t = t0.trim();
             let m;
             if ((m = t.match(/^(.*\bby\s+\p{Lu}[^/]*?)\s+\/\s+([^/]+?)\.?$/u)) && m[2].split(/\s*,\s*/).some(areaPart) && m[2].split(/\s*,\s*/).every((x) => /^\p{Lu}/u.test(x.trim()))) {
-              P.ignored.push({ text: `/ ${m[2].trim()}`, why: 'origin' });
+              // ([F-NAMESLASHAREA] 3.328.0, S924) the name and its town (the part that is neither a country nor a region – "Tyldesley" – else the region):
+              // "＋ As the area of …" among the lines left out
+              const ps = m[2].split(/\s*,\s*/).map(clean).filter(Boolean);
+              const country = (x) => COUNTRY_NAMES.test(x) || /^(?:UK|U\.K\.|USA|U\.S\.A\.|US|EU)$/.test(x);
+              const town = ps.find((x) => !country(x) && !regionOf(x)) || ps.find((x) => !country(x)) || '';
+              const nm = clean((m[1].match(/\bby\s+(.+)$/u) || ['', ''])[1]);
+              P.ignored.push({ text: `/ ${m[2].trim()}`, why: 'origin', ...(ruleOn('S924') && nm && town ? { originOf: nm, area: town } : {}) });
               changed = true;
               return [`${m[1]}.`];
             }
@@ -24963,8 +25014,10 @@
    * sourceUrl: the artist's page at the source; person: what the source adapter knows (name, urls);
    * rels: [{ mbid, linkTypeId, backward, ended }]
    */
-  function buildArtistSeed({ name, sourceUrl, sourceLinkTypeId, person, typeId, rels, editNote, dates = null, sortName = '' }) {
+  function buildArtistSeed({ name, sourceUrl, sourceLinkTypeId, person, typeId, rels, editNote, dates = null, sortName = '', area = '' }) {
     const params = [['edit-artist.name', (person && person.name) || name]];
+    // [F-NAMESLASHAREA] (3.328.0, S924) the area a text gives (MusicBrainz searches it in the form)
+    if (area) params.push(['edit-artist.area.name', area]);
     // [F-BILINGUAL] (3.287.0, S750) a name in its own script: the Latin form the source gives is the sort name (MusicBrainz's style)
     if (sortName) params.push(['edit-artist.sort_name', sortName]);
     if (typeId) params.push(['edit-artist.type_id', String(typeId)]);
@@ -37705,6 +37758,16 @@
     const names = (a) => [a.name, a.rawName, a.mbName, ...(a.anvs || []), ...(a.dAliases || [])].filter(Boolean).map(nameKey);
     const same = list.find((a) => names(a).includes(k));
     if (same) return same;
+    // [F-SAINTMATCH] (3.328.0, S922) a company of a saint written another way, a town after a comma or not ("Saint Catherine's Church, Vilnius" –
+    // "St. Catherine’s Church"): the same entry, when only one fits
+    if (company && ruleOn('S922')) {
+      const sk = saintKey(name);
+      const hits = sk ? list.filter((a) => [a.name, a.rawName, a.mbName, ...(a.dAliases || [])].filter(Boolean).some((n) => saintKey(n) === sk)) : [];
+      if (hits.length === 1) {
+        suppEntryFor.how = 'saint';
+        return hits[0];
+      }
+    }
     // [Z-OCRNAMES] (3.148.0) read from an image: the same name but for the slips of reading it – no row, it is the same person
     if (near && !company && !mbids.length && k.length >= 4) {
       const rawNames = (a) => [a.name, a.rawName, a.mbName, ...(a.anvs || []), ...(a.dAliases || [])].filter(Boolean);
@@ -42651,6 +42714,11 @@
           const data4 = await mbWs(`${type}?query=${encodeURIComponent(`${type}:${lucenePhrase(v)}`)}&limit=25`);
           for (const x of (data4 && data4[`${type}s`]) || []) if (!items.some((y) => y.id === x.id)) items.push(x);
         }
+        // [F-SAINTMATCH] (3.328.0, S922) a saint written the other way: "St. Catherine’s Church" searched as "Saint Catherine’s Church" too (and back)
+        for (const v of a.company && type !== 'area' ? saintVariants(a.name) : []) {
+          const data8 = await mbWs(`${type}?query=${encodeURIComponent(`${type}:${lucenePhrase(v)} OR alias:${lucenePhrase(v)}`)}&limit=25`);
+          for (const x of (data8 && data8[`${type}s`]) || []) if (!items.some((y) => y.id === x.id)) items.push(x);
+        }
         // [S043] (3.31.0) a rights society by its short name, also as an alias ("BMI"); those of the type first
         const society = a.company && S.rows.some((r) => r.artistKey === a.key && norm(rowTypeName(r)) === 'rights society');
         if (society) {
@@ -43067,11 +43135,23 @@
         // ((review) no answer: as before (the town kept)
         seen.set(k, !data || ((data && data.areas) || []).some((x) => [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(t.city))));
       }
-      if (!whole && seen.get(k)) continue;
-      const area = String(a.area || '').split(/\s*,\s*/).filter((x) => x && norm(x) !== k).join(', ');
+      // [F-STUDIOCITY] (3.328.0, S921) the town an area of MusicBrainz: the short name only where MusicBrainz has a place of it in that town ("Studio G" in
+      // Brooklyn) – else the whole name as written ("Studio G Brooklyn"), the town its area (written without a comma, the town belongs to the name)
+      let shortHere = !ruleOn('S921') || !t.short;
+      if (!whole && seen.get(k) && !shortHere) {
+        try {
+          const pd2 = await mbWs(`place?query=${encodeURIComponent(`place:${lucenePhrase(t.short)} OR alias:${lucenePhrase(t.short)}`)}&limit=25`, { background: true });
+          shortHere = ((pd2 && pd2.places) || []).some((x) => [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(t.short))
+            && [x.area && x.area.name, x.address].some((v) => v && new RegExp(`(?<![\\p{L}])${escRe(t.city)}(?![\\p{L}])`, 'iu').test(String(v))));
+        } catch (e) { shortHere = true; }
+      }
+      if (!whole && seen.get(k) && shortHere) continue;
+      const townKept = !whole && seen.get(k);
+      const area = townKept ? uniq([t.city, ...String(a.area || '').split(/\s*,\s*/).filter((x) => x && norm(x) !== k)]).join(', ')
+        : String(a.area || '').split(/\s*,\s*/).filter((x) => x && norm(x) !== k).join(', ');
       Object.assign(a, { name: t.full, rawName: t.full, area, altNames: uniq([...(a.altNames || []), a.name]) });
       delete a.cityTail;
-      log('info', whole ? 'studioWhole' : 'studioCityNone', { name: t.full, city: t.city });
+      log('info', whole ? 'studioWhole' : townKept ? 'studioShortNone' : 'studioCityNone', { name: t.full, city: t.city, short: t.short || '' });
       if (a.status === 'missing' && !a.mbid) {
         a.nameHits = [];
         await suggestByName([a]);
@@ -45179,6 +45259,28 @@
    * each piece, its role and level; added: "✓ added" and a button for each entry to go to it ("↓ Keith Hodkinson"). Headings as chips in one
    * line ("Side 1 – 4"). Grouped by reason (S449) or in the order of the page, with the same marks.
    */
+  /**
+   * [F-CATNOSHORT] (3.328.0, S923) At a line left out that may be a catalogue number: "A catalogue number?" Yes · No. [F-NAMESLASHAREA] (S924) At
+   * where a name comes from ("/ UK, Tyldesley, Greater Manchester"): "＋ As the area of Dask" – the area of "Create artist" (as long as the entry
+   * is not in MusicBrainz); taken: said so.
+   */
+  function ignLineAsk(l) {
+    const rel = S.release || {};
+    if (ruleOn('S923') && l && l.why === 'catnoMaybe') {
+      const i = (rel.ignored || []).indexOf(l);
+      if (i < 0) return '';
+      return `<span class="dci-ign-ask" data-el="catno-maybe">${esc(tr('catnoMaybe.q'))} <button type="button" class="dci-small" data-act="catno-yes" data-i="${i}">${esc(tr('catnoAsk.yes'))}</button>
+        <button type="button" class="dci-small" data-act="catno-no" data-i="${i}">${esc(tr('catnoAsk.no'))}</button></span>`;
+    }
+    if (ruleOn('S924') && l && l.why === 'origin' && l.originOf && l.area) {
+      const e = [...S.artists.values()].find((x) => !x.company && [x.name, x.rawName].some((n) => n && nameKey(n) === nameKey(l.originOf)));
+      if (!e || e.mbid) return '';
+      if (e.originArea === l.area) return ` <span class="dci-sub dci-ign-added" data-el="origin-area-set">${esc(tr('ignored.originAreaSet', { name: e.name, area: l.area }))}</span>`;
+      return ` <button type="button" class="dci-small dci-ign-add" data-act="origin-area" data-artist="${esc(e.key)}" data-area="${esc(l.area)}" title="${esc(tr('ignored.originAreaTitle', { name: e.name, area: l.area }))}">${esc(tr('ignored.originArea', { name: e.name, area: l.area }))}</button>`;
+    }
+    return '';
+  }
+
   function leftOutHtml(ign0, ctx) {
     const { ignText, pkgHint, takeBtn, ignState, byWhy, orderBtns, peekHint } = ctx;
     const rel = S.release || {};
@@ -45251,6 +45353,8 @@
           if (town && new RegExp(escRe(e.name), 'i').test(u.text)) text = markTown(text, e.name, town, tr('ignored.townTitle', { town, place: e.mbName || e.name }));
         }
       }
+      // [F-CATNOSHORT] (3.328.0, S923) "A catalogue number?" at the line; [F-NAMESLASHAREA] (S924) where a name comes from, as its area
+      act += ignLineAsk(l);
       const open = S.ignOpen && S.ignOpen.has(u.key);
       const whyHtml = why && l.why ? ` <span class="dci-sub dci-ign-why">– ${esc(tr(`ignored.why.${l.why}`, l))}</span>` : '';
       return `<li class="dci-ign-line${open ? ' dci-ign-open' : ''}${act ? ' dci-ign-hasact' : ''}"${linePeekAttrs(ignText(l))}>${marked ? marksHtml(u) : ''}<span class="dci-ign-body"><span class="dci-ign-text" data-act="ign-expand" data-ign="${esc(u.key)}" tabindex="0" role="button" aria-expanded="${!!open}" title="${esc(u.text)}">${text}</span>${open ? ` <button type="button" class="dci-textbtn" data-act="ign-expand" data-ign="${esc(u.key)}">${esc(tr('ignored.less'))}</button>` : ''}${whyHtml}${pkgHint(l)}</span><span class="dci-ign-act">${act}</span></li>`;
@@ -45595,7 +45699,7 @@
       return known.length ? taken(known) : '';
     };
     const ignLi = (l) => `<li${linePeekAttrs(ignText(l))}>${l.why === 'prose' || l.why === 'review' ? ignProseHtml(l.text)
-        : bcSrcOf(ignText(l)) ? `${bcSrcOf(ignText(l)).html} <span class="dci-ign-text">${esc(bcSrcOf(ignText(l)).rest)}</span>` : `<span class="dci-ign-text">${esc(ignText(l))}</span>`}${l.why ? ` <span class="dci-sub dci-ign-why">– ${esc(tr(`ignored.why.${l.why}`, l))}</span>` : ''}${pkgHint(l)}${takeBtn(l)}${ignState(l)}</li>`;
+        : bcSrcOf(ignText(l)) ? `${bcSrcOf(ignText(l)).html} <span class="dci-ign-text">${esc(bcSrcOf(ignText(l)).rest)}</span>` : `<span class="dci-ign-text">${esc(ignText(l))}</span>`}${l.why ? ` <span class="dci-sub dci-ign-why">– ${esc(tr(`ignored.why.${l.why}`, l))}</span>` : ''}${pkgHint(l)}${takeBtn(l)}${ignState(l)}${ignLineAsk(l)}</li>`;
     // [Z-IGNGROUP] (3.217.0, S449) by reason (each reason a group with its number; the default) or in the order of the page
     const byWhy = ruleOn('S449') && S.ignOrder !== 'page';
     const whys = byWhy ? uniq(ign.map((l) => l.why || '')) : [];
@@ -56457,6 +56561,7 @@
       typeId: type === 'group' ? 2 : type === 'person' ? 1 : null,
       sourceLinkTypeId: sourceUrlLtId('artist', psrc),
       dates,
+      area: ruleOn('S924') ? artist.originArea || '' : '',
       rels: [...rels, ...aliasAsk.filter((m) => asked.get(m.mbid)).map((m) => ({ ...m, linkTypeId: x.isPersonLtId, backward: asked.get(m.mbid) === 'back', alias: true }))],
       editNote: createNoteSources(artist).length ? formEditNote(createNoteSources(artist), prefilledBy(true)) : '',
     });
@@ -56465,6 +56570,7 @@
     const displayName = (person && person.name) || artist.name;
     const prefilled = [tr('part.name')];
     if (type) prefilled.push(tr('part.type', { type: tr(`type.${type}`) }));
+    if (ruleOn('S924') && artist.originArea) prefilled.push(tr('part.area', { area: artist.originArea })); // [F-NAMESLASHAREA] (3.328.0, S924)
     if (urlCount) prefilled.push(tr(web.length && !srcUrlOf(artist) ? 'part.webUrls' : 'part.urls', { n: urlCount, ...(dgLink ? { src: DISCOGS.name } : {}) }));
     if (dates) {
       const day = (d) => (d ? [d.year, d.month, d.day].filter((v) => v != null).map((v, i) => String(v).padStart(i ? 2 : 4, '0')).join('-') : '?');
@@ -62236,12 +62342,13 @@
    * No: the line among those not recognized.
    */
   function catnoAskHtml(rel) {
-    if (!ruleOn('S895')) return '';
+    if (!ruleOn('S895') && !ruleOn('S923')) return '';
     const ign = (rel && rel.ignored) || [];
     return ign.map((x, i) => {
-      if (!x || (x.why !== 'catnoAsk' && x.why !== 'catnoTaken')) return '';
-      if (x.why === 'catnoTaken') {
-        return `<p data-el="catno-taken">${esc(tr('catnoAsk.taken', { catno: x.catno, label: x.label, mb: (S.releaseCatnos || []).join(', ') || tr('hint.none') }))}
+      if (!x || (x.why !== 'catnoAsk' && x.why !== 'catnoTaken' && x.why !== 'catnoTakenMaybe')) return '';
+      if (x.why === 'catnoTaken' || x.why === 'catnoTakenMaybe') {
+        // ([F-CATNOSHORT] 3.328.0, S923) a line taken as a catalogue number without its label
+        return `<p data-el="catno-taken">${esc(tr(x.why === 'catnoTaken' ? 'catnoAsk.taken' : 'catnoMaybe.taken', { catno: x.catno, label: x.label, mb: (S.releaseCatnos || []).join(', ') || tr('hint.none') }))}
           <a href="${esc(`/release/${releaseMbid || ''}/edit`)}" target="_blank" rel="noopener">${esc(tr('catnoAsk.edit'))}</a></p>`;
       }
       return `<p data-el="catno-ask"><span class="dci-task-q">${sqQ(esc(tr('catnoAsk.q', { catno: x.catno, label: x.label })), tr('catnoAsk.why', { line: x.text, label: x.label, list: (x.examples || []).join(', ') }))}</span>
@@ -63032,7 +63139,8 @@
 
   /** A name for a generous comparison: case, accents, spaces, hyphens, punctuation, "&"/"and", company forms. */
   function looseName(text, generic = false) {
-    let x = String(text || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
+    // ([F-SAINTMATCH] 3.328.0, S922) "St.", "Saint", "Sankt", "San", "Santa", "Santo", "São", "Sainte", "Ste.", "Sv.", "Św." before a name the same
+    let x = String(saintFold(text) || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ß/g, 'ss');
     x = x.replace(/\s*\(\d+\)\s*$/, '').replace(/&/g, ' and ').replace(/\b(und|et|y)\b/g, ' and ');
     x = x.replace(/\b(ltd|limited|gmbh|inc|incorporated|llc|corp|corporation|co|company|plc|pty|ag|kg|bv|nv|sa|sl|srl|sarl|oy|ab|as|aps|spa|ohg)\b\.?/g, ' ');
     if (generic) {
@@ -63040,6 +63148,22 @@
     }
     return x.replace(/[^a-z0-9]+/g, '').replace(/ae/g, 'a').replace(/oe/g, 'o').replace(/ue/g, 'u');
   }
+
+  /**
+   * [F-SAINTMATCH] (3.328.0, S922) A saint before a name written as "Saint" – "St. Catherine’s Church", "Sankt Marien", "San Marco", "São Bento", "Św. Anny"
+   * (a word with a capital after it) –, for a comparison; the same text with S922 off.
+   */
+  const SAINT_WORD = /(?<![\p{L}])(?:Saint|Sankt|Sainte|Santo|Santa|San|São|Sao|St|Ste|Sv|Św|Sw)\.?(?=\s+\p{Lu})/gu;
+  const saintFold = (text) => (ruleOn('S922') ? String(text || '').replace(SAINT_WORD, 'Saint') : String(text || ''));
+  /** (S922) A name compared with the saints folded and without a town after a comma at its end ("Saint Catherine's Church, Vilnius"). */
+  const saintKey = (text) => nameKey(saintFold(String(text || '').replace(/\s*,\s*\p{Lu}[\p{L}'’.-]*(?:\s+\p{Lu}[\p{L}'’.-]*){0,2}\s*$/u, '')));
+  /** (S922) The other spellings of a saint to search MusicBrainz by ("St. X" → "Saint X", "Saint X" → "St. X"). */
+  // ((a curly apostrophe written straight too: "St. Catherine’s Church" → "Saint Catherine's Church")
+  const saintVariants = (name) => {
+    const n = String(name || '');
+    if (!ruleOn('S922') || n.replace(SAINT_WORD, 'Saint') === n && n.replace(SAINT_WORD, 'St.') === n) return [];
+    return uniq(['Saint', 'St.'].flatMap((w) => { const v = n.replace(SAINT_WORD, w); return [v, v.replace(/[’‘ʼ]/g, "'")]; })).filter((v) => v !== n);
+  };
 
   /** [T046] (3.31.0) Numbers as words, for a comparison ("4WordSeaMusic" → "fourWordSeaMusic"). */
   const digitWords = (text) => String(text || '').replace(/\d+/g, (d) => NUMBER_WORDS[Number(d)] || d);
@@ -71776,14 +71900,16 @@
       case 'catno-no': {
         const rel = S.release;
         const x = rel && (rel.ignored || [])[Number(btn.dataset.i)];
-        if (!x || x.why !== 'catnoAsk') break;
+        // ([F-CATNOSHORT] 3.328.0, S923) also a line that may be one, asked among the lines left out
+        if (!x || (x.why !== 'catnoAsk' && x.why !== 'catnoMaybe')) break;
+        const maybe = x.why === 'catnoMaybe';
         if (act === 'catno-yes') {
-          x.why = 'catnoTaken';
-          log('info', 'catnoTaken', { catno: x.catno, label: x.label });
+          x.why = maybe ? 'catnoTakenMaybe' : 'catnoTaken';
+          log('info', maybe ? 'catnoMaybeTaken' : 'catnoTaken', { catno: x.catno, label: x.label || '' });
         } else {
           rel.ignored.splice(rel.ignored.indexOf(x), 1);
           (rel.unrecognized = rel.unrecognized || []).push(x.text);
-          log('info', 'catnoNo', { catno: x.catno, label: x.label });
+          log('info', maybe ? 'catnoMaybeNo' : 'catnoNo', { catno: x.catno, label: x.label || '' });
         }
         renderSource();
         refresh();
@@ -74290,6 +74416,17 @@
         if (d) d.open = true;
         const again = S.overlay.querySelector(`[data-act=ign-piece][data-ign="${CSS.escape(btn.dataset.ign)}"][data-artist="${CSS.escape(btn.dataset.artist)}"]`);
         if (again) again.focus({ preventScroll: true });
+        break;
+      }
+      // [F-NAMESLASHAREA] (3.328.0, S924) where a name comes from: the area of its "Create artist"
+      case 'origin-area': {
+        const e = S.artists.get(btn.dataset.artist);
+        if (!e || !btn.dataset.area) break;
+        e.originArea = btn.dataset.area;
+        log('info', 'originArea', { name: e.name, area: e.originArea });
+        renderSource();
+        const d = S.overlay.querySelector('.dci-ignored');
+        if (d) d.open = true;
         break;
       }
       case 'ign-jump': {

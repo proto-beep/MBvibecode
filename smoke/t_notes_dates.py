@@ -2356,10 +2356,11 @@ console.log(JSON.stringify(JSON.parse(process.argv[4]).map((t) => m.findDates(t,
     def nd(off, n):
         js = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off), n, json.dumps(texts)], capture_output=True, text=True)
         return json.loads(js.stdout) if not js.returncode else None
-    e0, e3, eo = nd([], '0'), nd([], '3'), nd(['D045'], '0')
-    print('E)', e0, '\n  3:', e3, '\n  aus:', eo)
+    e0, e3, eo, e55 = nd([], '0'), nd([], '3'), nd(['D045'], '0'), nd(['D055'], '0')
+    print('E)', e0, '\n  3:', e3, '\n  aus:', eo, '\n  D055 aus:', e55)
     results.append(bool(e0 and e3 and eo) and e0[0] == [['D013', ['2018-6-16..2018-6-16', '2018-6-17..2018-6-17', '2018-6-19..2018-6-19']]]
-                   and e0[1] == [['D007', ['2026-9..2026-9', '2026-10..2026-10']]] and eo[1] == [['D007', '2026-9..2026-10']]
+                   and e0[1] == [['D055', ['2026-9..2026-9', '2026-10..2026-10']]] and eo[1] == [['D055', '2026-9..2026-10']]
+                   and bool(e55) and e55[1] == [['D007', ['2026-9..2026-9', '2026-10..2026-10']]]
                    and len(e0[2][0][1]) == 4 and e3[2] == [['D046', '2019..2022']] and e0[3] == [['D047', '2025..2026']] and e0[4] == []
                    and e0[5] == [['D007', '2025..2026']] and e0[6] == [['D007', '1997..1998']] and e0[7] == [['D006', '2018-6-27..2018-6-29']])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)

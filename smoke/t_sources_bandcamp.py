@@ -5668,7 +5668,8 @@ def case_coverneighbours3319():
 def case_studioarea3319():
     """Credits Importer 3.319.0 (collected items F-STUDIOCITYWORD, F-AREAABBR; rules S879, S880, T073; Barry Guy & Maya Homburger): places and areas.
     A) "Recorded at Sotto il Mare Studio Recording, Verona" – the place "Sotto il Mare Studio Recording" (until 3.318.0 "Recording" its town);
-       "Mixed at FCM Studios Barcelona" – FCM Studios in Barcelona (MusicBrainz has the area); "Mastered at Foo Studios Orange" – no area
+       "Mixed at FCM Studios Barcelona" – "FCM Studios Barcelona" in Barcelona (MusicBrainz has the area, no place "FCM Studios" there – since 3.328.0,
+       S921; until 3.327.0 "FCM Studios"); "Mastered at Foo Studios Orange" – no area
        "Orange" in MusicBrainz: the place "Foo Studios Orange".
     B) "DDD Designed in Japan, Printed in EU": the area of "EU" is Europe (ISO XE) – not the town Eu.
     C) S879 and S880 off: "Sotto il Mare Studio" with the town "Recording"; "EU" the town Eu.
@@ -5706,7 +5707,7 @@ def case_studioarea3319():
             H.MB_SEARCH['place'] = keep_pl
     ents = {e[0]: e for e in a['act']}
     print('A)', a['act'])
-    results.append('Sotto il Mare Studio Recording' in ents and ents['Sotto il Mare Studio Recording'][1] == 'Verona' and ents.get('FCM Studios', [0, ''])[1] == 'Barcelona'
+    results.append('Sotto il Mare Studio Recording' in ents and ents['Sotto il Mare Studio Recording'][1] == 'Verona' and ents.get('FCM Studios Barcelona', [0, ''])[1] == 'Barcelona'
                    and 'Foo Studios Orange' in ents and not ents['Foo Studios Orange'][1])
     eu = ents.get('EU') or next((e for e in a['act'] if e[3] == 'Europe'), None)
     print('B)', eu)
@@ -6915,6 +6916,188 @@ def case_utopioid3327():
                    and 'Jordan Butcher for Studio Workhorse' in [r[0] for r in c['rows']])
     print('Fehler:', a['errs'], c['errs'])
     results.append(not a['errs'] and not c['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def search3328(area=None, place=None):
+    """MB_SEARCH for areas and places (the earlier ones given back by the function returned)."""
+    keep = {k: H.MB_SEARCH.get(k) for k in ('area', 'place')}
+    if area is not None:
+        H.MB_SEARCH['area'] = area
+    if place is not None:
+        H.MB_SEARCH['place'] = place
+
+    def undo():
+        for k, v in keep.items():
+            if v is None:
+                H.MB_SEARCH.pop(k, None)
+            else:
+                H.MB_SEARCH[k] = v
+    return undo
+
+
+COMPANIES3328 = """[...window.__S.artists.values()].filter(a => a.company).map(a => [a.name, a.area || '', (a.nameHits || []).map(h => h.name).slice(0, 3)])"""
+
+
+def case_studiocity3328():
+    """Credits Importer 3.328.0 (collected item F-STUDIOCITY; rule S921; S232, S879): the town after a studio's name without a comma belongs to the name.
+    A) "Recorded at Studio G Brooklyn" – MusicBrainz has no place "Studio G" in Brooklyn: the place "Studio G Brooklyn", its area Brooklyn (until 3.327.0 the
+       place "Studio G Brooklyn" without an area); "Mastered at Studio K Brooklyn" – MusicBrainz has "Studio K" in Brooklyn: the place "Studio K", Brooklyn;
+       "Mixed at FCM Studios Barcelona" – no "FCM Studios" there: "FCM Studios Barcelona", Barcelona (until 3.327.0 "FCM Studios").
+    B) With a comma – "Overdubs recorded at Studio H, Brooklyn" – the place "Studio H", its area Brooklyn, as before.
+    C) S921 off: as until 3.327.0."""
+    credits = 'Recorded at Studio G Brooklyn\nMastered at Studio K Brooklyn\nMixed at FCM Studios Barcelona\nOverdubs recorded at Studio H, Brooklyn'
+    BK, BCN = H.uid('abababab', 3281), H.uid('abababab', 3282)
+    undo = search3328(area=[{'id': BK, 'name': 'Brooklyn', 'type': 'District'}, {'id': BCN, 'name': 'Barcelona', 'type': 'City'}],
+                      place=[{'id': H.uid('abababab', 3283), 'name': 'Studio K', 'disambiguation': '', 'area': {'name': 'Brooklyn'}}])
+
+    def act(pg):
+        H.settle(pg, 3000)
+        return pg.evaluate(COMPANIES3328)
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=act)
+            c = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=act, off=['S921'])
+    finally:
+        undo()
+    ents = {e[0]: e for e in a['act']}
+    print('A)', a['act'])
+    results.append(ents.get('Studio G Brooklyn', [0, ''])[1] == 'Brooklyn' and ents.get('Studio K', [0, ''])[1] == 'Brooklyn' and 'Studio K Brooklyn' not in ents
+                   and ents.get('FCM Studios Barcelona', [0, ''])[1] == 'Barcelona' and 'FCM Studios' not in ents)
+    results.append(ents.get('Studio H', [0, ''])[1] == 'Brooklyn' and not a['errs'])
+    entc = {e[0]: e for e in c['act']}
+    print('C) aus:', c['act'])
+    results.append('Studio G Brooklyn' in entc and not entc['Studio G Brooklyn'][1] and entc.get('FCM Studios', [0, ''])[1] == 'Barcelona')
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_catnoshort3328():
+    """Credits Importer 3.328.0 (collected item F-CATNOSHORT; rule S923; S895, S196): a line that may be a catalogue number ("NBEP 2"; MusicBrainz has no
+    catalogue number for the release).
+    A) Left out with "A catalogue number?" at its line among the lines left out (until 3.327.0 not recognized).
+    B) "Yes": the hint above the entries – "Catalogue number “NBEP 2” – … Add it in the release editor" with its link; the line says so.
+    C) "No": the line among those not recognized.
+    D) MusicBrainz has NBEP 2 for the release: left out as before (S196), no question. S923 off: not recognized, as until 3.327.0."""
+    credits = 'NBEP 2\nMixed by Sam Pike'
+
+    def ask(pg):
+        return pg.evaluate("[...document.querySelectorAll('[data-el=catno-maybe]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())")
+
+    def yes(pg):
+        out = {'ask': ask(pg)}
+        pg.evaluate("document.querySelector('[data-el=catno-maybe] [data-act=catno-yes]').click()")
+        H.settle(pg, 600)
+        out['taken'] = pg.evaluate("[...document.querySelectorAll('[data-el=catno-taken]')].map(x => [x.textContent.replace(/\\s+/g, ' ').trim(), (x.querySelector('a') || {}).href || ''])")
+        out['ign'] = pg.evaluate("window.__S.release.ignored.filter(x => /NBEP/.test(x.text)).map(x => x.why)")
+        return out
+
+    def no(pg):
+        pg.evaluate("document.querySelector('[data-el=catno-maybe] [data-act=catno-no]').click()")
+        H.settle(pg, 600)
+        return {'unrec': pg.evaluate("window.__S.release.unrecognized"), 'ask': ask(pg)}
+    results = []
+    keep = list(H.RELEASE_LABELS)
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=yes)
+        c = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=no)
+        e = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', off=['S923'])
+        H.RELEASE_LABELS[:] = [(H.uid('abababab', 3326), 'NoBusiness Records', 'NBEP 2')]
+        try:
+            d = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=ask)
+        finally:
+            H.RELEASE_LABELS[:] = keep
+    print('A)', a['ign'], a['unrec'], a['act']['ask'])
+    results.append(['NBEP 2', 'catnoMaybe'] in a['ign'] and not a['unrec'] and len(a['act']['ask']) == 1 and not a['errs'])
+    print('B)', a['act']['taken'], a['act']['ign'])
+    results.append(len(a['act']['taken']) == 1 and 'NBEP 2' in a['act']['taken'][0][0] and a['act']['taken'][0][1].endswith('/edit') and a['act']['ign'] == ['catnoTakenMaybe'])
+    print('C)', c['act'])
+    results.append('NBEP 2' in c['act']['unrec'] and not c['act']['ask'])
+    print('D)', d['ign'], d['act'], '| aus:', e['unrec'])
+    results.append(not d['act'] and not any(x[1] == 'catnoMaybe' for x in d['ign']) and 'NBEP 2' in e['unrec'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_namearea3328():
+    """Credits Importer 3.328.0 (collected item F-NAMESLASHAREA; rule S924; S790): "Written and produced by Dask / UK, Tyldesley, Greater Manchester." – where
+    Dask comes from.
+    A) Left out as before, with "＋ As the area of Dask" at its line.
+    B) A click: "✓ area of Dask: Tyldesley"; "Create artist" of Dask with the area Tyldesley in its address (MusicBrainz's form searches it), the dialog
+       says so.
+    C) S924 off: no button; "Create artist" without an area."""
+    credits = 'Written and produced by Dask / UK, Tyldesley, Greater Manchester.'
+    import urllib.parse as up
+
+    def act(pg):
+        out = {'btn': pg.evaluate("[...document.querySelectorAll('[data-act=origin-area]')].map(b => b.textContent.trim())")}
+        pg.evaluate("(() => { const b = document.querySelector('[data-act=origin-area]'); if (b) b.click(); })()")
+        H.settle(pg, 500)
+        out['set'] = pg.evaluate("[...document.querySelectorAll('[data-el=origin-area-set]')].map(x => x.textContent.trim())")
+        key = pg.evaluate("[...window.__S.artists.values()].find(a => a.name === 'Dask').key")
+        pg.evaluate("(k) => document.querySelector(`section[data-group=\"${k}\"] [data-act=artist-create]`).click()", key)
+        pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
+        out['url'] = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
+        out['info'] = pg.evaluate("document.querySelector('[data-el=sub-info]').textContent.replace(/\\s+/g, ' ')")
+        return out
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=act)
+        c = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=act, off=['S924'])
+    q = dict(up.parse_qsl(up.urlparse(a['act']['url']).query))
+    qc = dict(up.parse_qsl(up.urlparse(c['act']['url']).query))
+    print('A)', a['ign'], a['act']['btn'])
+    results.append(['/ UK, Tyldesley, Greater Manchester', 'origin'] in a['ign'] and a['act']['btn'] == ['＋ As the area of Dask'])
+    print('B)', a['act']['set'], q, a['act']['info'][:160])
+    results.append(a['act']['set'] == ['✓ area of Dask: Tyldesley'] and q.get('edit-artist.area.name') == 'Tyldesley' and 'area Tyldesley' in a['act']['info'] and not a['errs'])
+    print('C) aus:', c['act']['btn'], qc)
+    results.append(not c['act']['btn'] and 'edit-artist.area.name' not in qc)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_saintmatch3328():
+    """Credits Importer 3.328.0 (collected item F-SAINTMATCH; rule S922; T046): a saint written another way.
+    A) "Recorded at St. Catherine’s Church" – MusicBrainz has the place "Saint Catherine's Church": found by the other spelling, a suggestion (until 3.327.0
+       not found).
+    B) "＋ Source → Text": "Recorded at Saint Catherine's Church, Vilnius" – the same entry (no new one; until 3.327.0 a second entry).
+    C) Neighbours: "Mixed at St. Mary's Studio" – no hit "Saint Catherine's Church".
+    D) S922 off: as until 3.327.0 – not found, a new entry of the added text."""
+    credits = 'Recorded at St. Catherine’s Church\nMixed at St. Mary’s Studio'
+    undo = search3328(place=[{'id': H.uid('abababab', 3284), 'name': "Saint Catherine's Church", 'disambiguation': 'Vilnius', 'area': {'name': 'Vilnius'}}])
+
+    def act(pg):
+        H.settle(pg, 2500)
+        out = {'before': pg.evaluate(COMPANIES3328)}
+        H.open_supp(pg)
+        pg.click('[data-act=supp-text]')
+        H.settle(pg, 300)
+        pg.fill('[data-f=text-src]', "Recorded at Saint Catherine's Church, Vilnius")
+        pg.click('[data-act=supp-text-load]')
+        H.wait_for(pg, "!!document.querySelector('[data-act=supp-apply]') || [...document.querySelectorAll('#dci-log li')].some(li => /Added source: /.test(li.textContent))", 30)
+        H.settle(pg, 1500)
+        out['items'] = pg.evaluate("((window.__S.supp || {}).items || []).map(x => [x.kind || '', x.name || '', x.key || x.artistKey || ''])")
+        out['keys'] = pg.evaluate("Object.fromEntries([...window.__S.artists.values()].filter(a => a.company).map(a => [a.key, a.name]))")
+        return out
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=act)
+            d = bc3222(p, 'https://example.bandcamp.com/album/test', credits, '', act=act, off=['S922'])
+    finally:
+        undo()
+    ents = {e[0]: e for e in a['act']['before']}
+    print('A)', a['act']['before'])
+    results.append("Saint Catherine's Church" in ents.get('St. Catherine’s Church', [0, 0, []])[2] and "Saint Catherine's Church" not in ents.get('St. Mary’s Studio', [0, 0, []])[2])
+    print('B)', a['act']['items'], a['act']['keys'])
+    # (the same entry and role: confirmed, nothing to take – no item; until 3.327.0 a new entry)
+    new = [x for x in a['act']['items'] if 'Catherine' in x[1] and x[0] == 'entry']
+    results.append(not new and list(a['act']['keys'].values()).count('St. Catherine’s Church') == 1 and not a['errs'])
+    entd = {e[0]: e for e in d['act']['before']}
+    print('D) aus:', d['act']['before'], d['act']['items'])
+    results.append("Saint Catherine's Church" not in entd.get('St. Catherine’s Church', [0, 0, []])[2] and any(x[0] == 'entry' and 'Catherine' in x[1] for x in d['act']['items']))
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
