@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.333.0
+// @version      3.334.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.333.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.333.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.334.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.334.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.333.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.334.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2159,6 +2159,8 @@
       "wiki.mainOnly": "for the {n} tracks of the main track list (not the bonus tracks)",
       "wiki.otherLangs": "Other languages – not read by the script:",
       "log.wikiBg": "Wikipedia in the background: {state}",
+      "log.wikiProse": "Wikipedia ({lang}): the section “{head}” read too – {n} lines (S936)",
+      "log.wikiProseSet": "Wikipedia – the section “Personnel”: {state} (S936)",
       "log.wikiBgStart": "Wikipedia read in the background: {what}",
       "log.wikiEarlyLate": "Wikipedia: not read after {s} s – compared after the import",
       "log.wikiUrlsWith": "Wikipedia read already: its {n} Wikidata addresses looked up in MusicBrainz together with the source's",
@@ -3384,6 +3386,10 @@
       "settings.rulesPlaceLbl": "Place",
       "settings.editNoteKind": "Content",
       "settings.h.dgbc": "Discogs & Bandcamp",
+      "settings.h.wiki": "Wikipedia",
+      "settings.wikiProse": "Wikipedia: also read the section “Personnel”",
+      "settings.wikiProseTitle": "Besides the infobox, the section of the players of an album’s article (Personnel, Besetzung, Musiciens, Formazione …) is read as a pasted text",
+      "settings.wikiProseHint": "Also when Wikipedia is read in the background (Source ▾); switched off here, only the infobox.",
       "settings.h.dev": "Developer",
       "settings.devHint": "Shows the tab “{tab}”: tools for reporting issues and improving the script",
       "settings.sortOnHint": "“{order}:” in the line “{line}”",
@@ -7584,6 +7590,7 @@
     { id: 'S933', where: 'the bar of "＋ Add a source" (supp-mode), loadSupplement (linkOnly), linkOnlyPlan, linkOnlyApply, linkOnlyUndo, linkOnlyHtml', note: 'Two sources (3.331.0; collected item F-LINKONLY, step 1, decided 2026-12-14; S604, S729): "＋ Add a source" in two modes – "Compare" (as before) and "Only link": the added source read for its links alone, nothing of its roles, tracks or dates taken. Each name it has with a link (its Discogs artist or label, a Bandcamp page, a Wikidata item) and MusicBrainz\'s entry of that link (stage 1): sure when it is one, of the kind of the dashboard\'s entries – a person an artist, a label or a place a label or a place its rows can take; never across kinds. "Link all sure ones" links every entry of the dashboard of that name not linked yet – also as the added source credits it (Discogs\'s ANV) or as MusicBrainz\'s entry is called in its aliases (asked only when an entry of that kind is left that no name fits); an entry linked to another entry stays as it is (said). Each link in the log; "↶ Undo the links" takes them all back. Not in the background (Wikipedia beside the import), not for the text from images. Off: no mode, as until 3.330.0. Since 3.332.0 the names without a sure link weighed by what surrounds them (S934). Since 3.333.0 the list short, a line of differences a name, the full comparison from there (S935)' },
     { id: 'S934', where: 'linkOnlyPlan (the names without a link), linkOnlyStages, linkOnlyApply (picked), linkOnlyHtml (link-cands), link-cand', note: 'Two sources (3.332.0; collected item F-LINKONLY, step 2, decided 2026-12-14; S933, S242, S889, S900, S909, S922): "Only link" also for the names without a sure link – those without a link, those whose link MusicBrainz does not have, those whose link several entries have. The entries MusicBrainz has of them (the suggestions of the import for the dashboard\'s entries of that name; the entries of the link), each looked up once, four at most a name, weighed: stage 2 – linked in what surrounds the release (this release, another release of its group, the release\'s label, the release\'s artist); stage 3 – a member of the release\'s groups; stage 4 – the only one of the name, from the release\'s country; stage 5 – another spelling (an alias, accents, as credited). Sure only stage 2 with the same name, one entry so: linked with "Link all sure ones" (the log says by what). Else not sure: its entries offered with what speaks for them ("Link to this one" for all entries of the name) – never linked by themselves. Entries of the name linked in the dashboard already: said. Off: only the names with a link, as 3.331.0' },
     { id: 'S935', where: 'linkOnlyPlan (roles, more), linkOnlyHtml (shortLine, shortBody, link-diff), link-compare', note: 'Two sources (3.333.0; collected item F-LINKONLY, step 3, decided 2026-12-14; S933, S934, S326): the list of "Only link" short – a line a name ("Jane Roe → Jane Roe (Discogs link) ✓", "as Max Mold" when the entry is called otherwise; "Link" while it is to be linked), the names not sure below them with their entries, the others folded ("n more without an entry to link"). Under a name at most one line of differences: the roles the added source gives it that its entries here have not (no word of their rows – S326) – "Discogs: also tambourine"; "Full comparison →" opens the comparison of "Compare" (as before) at that name. Off: the list of 3.332.0, a line each in the order of the source' },
+    { id: 'S936', where: 'WIKIPEDIA (personnelOf, readArticle, release), WIKI_INFOBOX.personnel, ⚙ Settings → Sources (wiki-prose), sourceContext (settings.wikiProse)', note: 'Sources (3.334.0; collected item F-WIKIPROSE, decided 2026-12-14; T068, S203): Wikipedia – beside the infobox the section of the players of an album\'s article: "Personnel", "Besetzung", "Musiciens", "Personal", "Músicos", "Formazione", "Bezetting", "Medverkande", "Skład", "パーソネル" … (the headings of WIKI_INFOBOX.personnel, also one that begins or ends with them – "Credits and personnel"), read as a pasted text; a heading inside it ("=== Production ===") a line "Production:"; up to the next heading of its level. Of several languages the longest section; an article without an infobox is read for it too; its links found by their Wikidata items as those of the infobox. A setting of its own in ⚙ Settings → Sources ("Wikipedia: also read the section “Personnel”", on at first) – apart from "Wikipedia in the background" (both the background and an article added by hand follow it). Off: the infobox only, as until 3.333.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -8269,7 +8276,7 @@
       show: () => ({ pairs: SERIES_FROM_VIDEO.map((x) => [x.name, `title ${x.title} · channel ${x.channel} · ${x.type} · ${x.mbid} · number: date (${x.number})`]) }) },
     { id: 'T064', where: 'TEXT_SONG_HEAD, TEXT_SONG_SKIP, TEXT_SONG_SCHEDULE, songLists', note: 'YouTube (3.80.0): the heading of a list of songs in a video\'s description and the lines of such a list that are no song (S118)',
       show: () => ({ pairs: [['heading', TEXT_SONG_HEAD], ['no song', TEXT_SONG_SKIP], ['schedule (3.81.0)', TEXT_SONG_SCHEDULE]] }) },
-    { id: 'T068', where: 'WIKI_INFOBOX, WIKIPEDIA', note: 'Sources (3.149.0; collected item Z-WIKI): the infoboxes of Wikipedia – their templates and the names of their fields in en, de, fr, es, ja, it, pl (recorded, studio, venue, producer, label, genre), the templates of track lists and the words of bonus tracks',
+    { id: 'T068', where: 'WIKI_INFOBOX, WIKIPEDIA', note: 'Sources (3.149.0; collected item Z-WIKI): the infoboxes of Wikipedia – their templates and the names of their fields in en, de, fr, es, ja, it, pl (recorded, studio, venue, producer, label, genre), the templates of track lists and the words of bonus tracks; since 3.334.0 the headings of the section of the players (personnel, S936)',
       show: () => ({ pairs: Object.entries(WIKI_INFOBOX).map(([k, v]) => [k, (v || []).join(', ')]) }) },
     { id: 'T067', where: 'VIDEO_CREDITS, R119', note: 'Roles (3.147.0): the credits of a video and MusicBrainz\'s type for them (misc: miscellaneous support while S263 is on; none: left out)',
       show: () => ({ pairs: VIDEO_CREDITS.map((e) => [e.words.join(', '), [e.type || '–', e.credit === true ? 'credited as written' : e.credit ? `credited "${e.credit}"` : '', ...(e.attrs || [])].filter(Boolean).join(' · ')]) }) },
@@ -24455,6 +24462,48 @@
       return idx.length < tracks.length ? idx : [];
     }
 
+    /**
+     * [F-WIKIPROSE] (3.334.0, S936) The section of the players – "Personnel", "Besetzung", "Musiciens", "Personal", "Formazione", "Bezetting",
+     * "Medverkande", "Skład", "パーソネル" … (WIKI_INFOBOX.personnel; also a heading that begins or ends with one of them: "Credits and personnel")
+     * – its lines as a pasted text, a heading inside it a line "Heading:", up to the next heading of its level or above; its links. → { head,
+     * lines, links } or null.
+     */
+    function personnelOf(text) {
+      const heads = (WIKI_INFOBOX.personnel || []).map((x) => norm(x)).filter(Boolean);
+      if (!heads.length) return null;
+      const fits = (h) => heads.some((x) => h === x || h.startsWith(`${x} `) || h.endsWith(` ${x}`));
+      const rows = wikiStrip(text).split('\n');
+      let start = -1;
+      let level = 0;
+      let head = '';
+      let end = rows.length;
+      for (let i = 0; i < rows.length; i++) {
+        const m = rows[i].match(/^(={2,6})\s*(.*?)\s*\1\s*$/);
+        if (!m) continue;
+        if (start < 0) {
+          const h = wikiPlain(m[2]).join(' ');
+          if (fits(norm(h))) [start, level, head] = [i, m[1].length, h];
+        } else if (m[1].length <= level) {
+          end = i;
+          break;
+        }
+      }
+      if (start < 0) return null;
+      const links = [];
+      const lines = [];
+      for (const row of rows.slice(start + 1, end)) {
+        const sub = row.match(/^(={2,6})\s*(.*?)\s*\1\s*$/);
+        if (sub) {
+          const h = wikiPlain(sub[2], links).join(' ');
+          if (h) lines.push(`${h}:`);
+          continue;
+        }
+        if (/^\s*(?:\{\||\|\}|\|-|!)/.test(row)) continue; // (a table's frame)
+        lines.push(...wikiPlain(row, links));
+      }
+      return lines.length ? { head, lines, links } : null;
+    }
+
     /** One article: its infobox's values (lines and links), its Wikidata item, its other languages, its main track list. */
     async function readArticle(lang, title, ctx) {
       const data = await getJson(ctx, apiUrl(lang, { prop: 'revisions|langlinks|pageprops', rvprop: 'content', rvslots: 'main', titles: title, lllimit: '500', ppprop: 'wikibase_item' }));
@@ -24474,6 +24523,7 @@
         // ((Fable review, 3.151.0) only codes of languages: they become part of an address)
         langLinks: (page.langlinks || []).filter((l) => /^[a-z]{2,3}(?:-[a-z0-9]+)*$/.test(String(l.lang || ''))).map((l) => ({ lang: l.lang, title: l.title, url: articleUrl(l.lang, l.title) })),
         main: mainTitles(tpls),
+        personnel: ctx.settings && ctx.settings.wikiProse ? personnelOf(text) : null, // [F-WIKIPROSE] (3.334.0, S936)
       };
     }
 
@@ -24620,8 +24670,12 @@
           }
         }
       }
-      if (!arts.some((a) => a.box)) throw new Error(tr('err.wikiInfobox', { url: arts.length ? arts.map((a) => a.url).join(', ') : wikidataUrl(qid) }));
+      // [F-WIKIPROSE] (3.334.0, S936) the section of the players: of the article that has the longest one (the order of the languages with the
+      // same length) – an article without an infobox read for it too
+      const prose = arts.filter((a) => a.personnel).reduce((m, a) => (!m || a.personnel.lines.length > m.personnel.lines.length ? a : m), null);
+      if (!arts.some((a) => a.box) && !prose) throw new Error(tr('err.wikiInfobox', { url: arts.length ? arts.map((a) => a.url).join(', ') : wikidataUrl(qid) }));
       const merged = mergeArticles(arts);
+      if (prose) merged.links.push(...prose.personnel.links.map((l) => ({ ...l, lang: prose.lang })));
       const v = merged.values;
       // [Z-WIKIDATA] Wikidata's recorded-at places and producers before the infobox's
       const claims = (item && item.claims) || { studio: [], producer: [] };
@@ -24640,7 +24694,7 @@
       const tracks = ctx.tracks || [];
       const main = mainTracks((arts.find((a) => a.main && a.main.length) || {}).main || null, tracks);
       const scope = main.length ? ` (tracks ${main.map((i) => tracks[i].position).join(', ')})` : '';
-      const text = infoboxText(v, scope);
+      const text = [infoboxText(v, scope), prose ? prose.personnel.lines.join('\n') : ''].filter(Boolean).join('\n\n');
       const res = TEXT.parse(text, { ...ctx, songsOk: false });
       // [Z-WIKILINK] the linked articles: their Wikidata items, MusicBrainz's link to them
       const byLang = new Map();
@@ -24673,7 +24727,7 @@
       const ignored = [...(res.ignored || [])];
       // the label: a hint (S250); genres for the statistics
       if ((v.label || []).length) ignored.push({ text: `Label: ${v.label.join(', ')}`, why: 'labels', labels: v.label, list: v.label.join(', ') });
-      const read = arts.filter((a) => a.box).map((a) => ({ lang: a.lang, title: a.title, url: a.url }));
+      const read = arts.filter((a) => a.box || a === prose).map((a) => ({ lang: a.lang, title: a.title, url: a.url }));
       const first = read[0];
       return {
         // ((review) the article's own title – a redirect or a small first letter – for the companion's tab
@@ -24684,6 +24738,7 @@
         // [Z-WIKILANGS] the other languages (not read), [Z-WIKISTATS] those read
         wikiRead: read, wikiLangs: langLinks.filter((l) => !read.some((a) => a.lang === l.lang)), wikiConflicts: merged.conflicts, wikiQid: qid,
         wikiMain: main.length,
+        ...(prose ? { wikiProse: { lang: prose.lang, head: prose.personnel.head, n: prose.personnel.lines.length } } : {}),
       };
     }
 
@@ -37128,7 +37183,9 @@
   S.bcTracks = readJson('localStorage', 'dci-bc-tracks', true) !== false;
   /** [Z-WIKIBG] (3.149.0) Wikipedia read in the background when the dashboard opens (once per release; Source ▾). */
   const WIKI_BG_KEY = 'dci-wiki-bg';
+  const WIKI_PROSE_KEY = 'dci-wiki-prose'; // [F-WIKIPROSE] (3.334.0, S936) the section "Personnel" read too (on at first)
   S.wikiBg = readJson('localStorage', WIKI_BG_KEY, true) !== false;
+  S.wikiProse = readJson('localStorage', WIKI_PROSE_KEY, true) !== false; // [F-WIKIPROSE] (3.334.0, S936)
   S.wikiBgDone = new Set();
   /** [Z-QUICKFILL] (3.150.0) Credit fill (Beta; off at first) and its statistics (this browser). */
   const QF_KEY = 'dci-beta-qf';
@@ -38252,6 +38309,7 @@
         log('warn', 'wikiConflict', { list: c.values.join(' · ') });
       });
       if (rel.wikiRead) S.suppSources.get(source.short).langs = rel.wikiRead.map((x) => x.lang); // [Z-WIKISTATS] (3.149.0)
+      if (rel.wikiProse) log('info', 'wikiProse', rel.wikiProse); // [F-WIKIPROSE] (3.334.0, S936)
       // ([Z-WIKI] 3.149.0, review) its dates: placed as the notes' are
       // ([Z-OCRDATES] 3.225.0, S535: so are those of a text from images, typed or pasted, or of a Bandcamp page)
       if (S.supp.linkOnly) {
@@ -40386,7 +40444,7 @@
       plResolve, // [Z-PLDECL] (3.259.0, S689, S690)
       // [Z-EXC] (3.49.0) how many tracks ("All … by X except:" – the others)
       trackCount: tracks.length,
-      settings: { bandcampTracks: S.bcTracks },
+      settings: { bandcampTracks: S.bcTracks, wikiProse: ruleOn('S936') && S.wikiProse !== false }, // ([F-WIKIPROSE] 3.334.0, S936)
       resolveTracks: (spec, srcTracks = tracks) => tracksInText(`tracks ${spec}`, srcTracks),
       trackGroups: trackGroups(tracks), // [F-GROUPDATES] (3.303.0, S778) the track artists of some of the tracks
       // [3.22.0] tracks named by their titles (S027)
@@ -76288,6 +76346,11 @@
         S.bcTracks = el.checked;
         writeJson('localStorage', 'dci-bc-tracks', el.checked ? null : false);
         break;
+      case 'wiki-prose': // [F-WIKIPROSE] (3.334.0, S936)
+        S.wikiProse = el.checked;
+        writeJson('localStorage', WIKI_PROSE_KEY, el.checked ? null : false);
+        log('info', 'wikiProseSet', { state: tr(el.checked ? 'common.on' : 'common.off') });
+        break;
       case 'wiki-bg': // [Z-WIKIBG] (3.149.0)
         S.wikiBg = el.checked;
         writeJson('localStorage', WIKI_BG_KEY, el.checked ? null : false);
@@ -80361,6 +80424,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         numField(tr('settings.mbHits'), 'data-set="mb-hits" min="1" max="25" step="1"', mbHits(), MB_HITS_DEFAULT, { title: tr('settings.mbHitsTitle') }),
         // [Z-FIRSTNAME] (3.154.0, S283) the years around the release of "Assign first name …"
         numField(tr('settings.fnYears'), 'data-set="fn-years" min="3" max="30" step="3"', fnYears(), FN_YEARS_DEFAULT, { title: tr('settings.fnYearsTitle') }),
+        // [F-WIKIPROSE] (3.334.0, S936) Wikipedia's section of the players beside its infobox – also when it is read in the background
+        ...(ruleOn('S936') ? [sh('wiki'), cb('data-f="wiki-prose"', S.wikiProse !== false, tr('settings.wikiProse'), tr('settings.wikiProseTitle'), { def: true, hint: tr('settings.wikiProseHint') })] : []),
         // [Z-BETAOFF] (3.115.0) the text from cover art, out of the beta: on at first
         `<h4 class="dci-set-h" data-el="set-ocr">${esc(tr('settings.ocrHead'))}</h4>`,
         cb('data-set="ocr-on"', S.ocrOn, tr('settings.ocrOn'), tr('settings.ocrOnTitle'), { def: true, hint: tr('settings.ocrOnWhat', { lib: 'Tesseract.js', cdn: 'cdn.jsdelivr.net' }) }),
@@ -81588,7 +81653,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
   /** Settings of this script in the browser's storage for musicbrainz.org (see "Settings" in the README). */
   const SETTINGS_KEYS = [JOIN_DATES_KEY, 'dci-lang', 'dci-scale', 'dci-log-open', 'dci-sync-mode', 'dci-dg-status', 'dci-dg-release', 'dci-dg-artwork', 'dci-bc-hires',
     'dci-dg-hover', 'dci-dg-jump', 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', 'dci-role-codes', 'dci-pools-open', 'dci-pools-keep', POOL_ONELINE_KEY, SIDE_RAIL_KEY, 'dci-dm-auto', DM_FOLD_KEY,
-    'dci-place', 'dci-log-place', 'dci-log-dock-h', 'dci-log-note-w', 'dci-media-sel', 'dci-media-load', 'dci-wattr-long', 'dci-work-dates', 'dci-works-inimport', 'dci-magic-level', 'dci-magic-off', 'dci-qs-perm', 'dci-ign-order', 'dci-source-order', 'dci-source-trust', 'dci-wiki-bg', 'dci-beta-qf', 'dci-source-pick', 'dci-bc-tracks',
+    'dci-place', 'dci-log-place', 'dci-log-dock-h', 'dci-log-note-w', 'dci-media-sel', 'dci-media-load', 'dci-wattr-long', 'dci-work-dates', 'dci-works-inimport', 'dci-magic-level', 'dci-magic-off', 'dci-qs-perm', 'dci-ign-order', 'dci-source-order', 'dci-source-trust', 'dci-wiki-bg', WIKI_PROSE_KEY, 'dci-beta-qf', 'dci-source-pick', 'dci-bc-tracks',
     'dci-aw-on', ...Object.values(AW_SETTINGS).map((d) => d.key), 'dci-click-toggle', 'dci-keep-marks', AFTER_EDIT_BTN_KEY, AFTER_EDIT_BG_KEY, 'dci-mx-skiprows', 'dci-weblinks-show', 'dci-inst-links', 'dci-smart-quotes',
     SETTINGS_TAB_KEY, VIEW_KEY, LEVEL_COLORS_KEY, LEVEL_PALETTE_KEY, RULES_PLACE_KEY, RULES_ROW_KEY, POOL_FOLD_KEY,
     'dci-theme-window', 'dci-theme-page', 'dci-dark-colors', 'dci-level-palette-dark', 'dci-kind-palette-dark',
@@ -81724,6 +81789,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     S.ocrAuto = readJson('localStorage', OCR_AUTO_KEY, false) === true;
     S.bcTracks = readJson('localStorage', 'dci-bc-tracks', true) !== false;
     S.wikiBg = readJson('localStorage', WIKI_BG_KEY, true) !== false; // [Z-WIKIBG] (3.149.0)
+    S.wikiProse = readJson('localStorage', WIKI_PROSE_KEY, true) !== false; // [F-WIKIPROSE] (3.334.0, S936)
     S.qfOn = readJson('localStorage', QF_KEY, false) === true; // [Z-QUICKFILL] (3.150.0)
     S.roleCodes = readJson('localStorage', 'dci-role-codes', 'names');
     if (!['cisac', 'gema', 'names'].includes(S.roleCodes)) S.roleCodes = 'names';

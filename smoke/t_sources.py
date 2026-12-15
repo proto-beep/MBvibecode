@@ -2859,4 +2859,96 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => m.titleFacts(t
     return all(results)
 
 
+def case_wikiprose3334():
+    """Credits Importer 3.334.0 (collected item F-WIKIPROSE; rule S936; T068): Wikipedia's section of the players read beside the infobox.
+    A) In the background (the release group's Wikidata item): the English article's infobox and its "Personnel" – Jane Roe (drums), Max Mold (bass
+       guitar) new entries, below "=== Production ===" Bob Producer the producer; "Reception" after it not read; the log says it ("Personnel" (en), 4
+       lines).
+    B) The reader inside the page, an article each without an infobox, a heading each: "Besetzung", "Musiciens", "Personal", "Formazione",
+       "Bezetting", "Medverkande", "Skład", "パーソネル", "Credits and personnel" – Jane Roe read from each.
+    C) ⚙ Settings → Sources, "Wikipedia: also read the section “Personnel”" off (on at first; apart from "Wikipedia in the background"): the
+       infobox only – an article without one an error, as until 3.333.0.
+    D) S936 off: no setting, the infobox only."""
+    H.MB_EXTRA[H.RG] = [{'target-type': 'url', 'type': 'wikidata', 'url': {'resource': 'https://www.wikidata.org/wiki/Q930'}}]
+    EN = """{{Infobox album
+| name = Testalbum
+| recorded = March 2001
+| producer = [[Bob Producer]]
+}}
+Testalbum is the second record of the band.
+
+== Personnel ==
+* [[Jane Roe]] – drums
+* Max Mold – bass guitar
+=== Production ===
+* [[Bob Producer]] – producer
+
+== Reception ==
+* Ann Critic – praise in a magazine
+"""
+    heads = {'de': ('Besetzung', 'Schlagzeug'), 'fr': ('Musiciens', 'batterie'), 'es': ('Personal', 'batería'), 'it': ('Formazione', 'batteria'),
+             'nl': ('Bezetting', 'drums'), 'sv': ('Medverkande', 'trummor'), 'pl': ('Skład', 'perkusja'), 'ja': ('パーソネル', 'drums'), 'en': ('Credits and personnel', 'drums')}
+    H.WIKI_PAGES[('en', 'Testalbum (album)')] = {'text': EN, 'qid': 'Q930'}
+    H.WD_ITEMS['Q930'] = {'claims': {}, 'sitelinks': {'enwiki': 'Testalbum (album)'}}
+    for lang, (h, word) in heads.items():
+        H.WIKI_PAGES[(lang, f'Proseprobe {lang}')] = {'text': f"Ein Album.\n\n== {h} ==\n* [[Jane Roe]] – {word}\n\n== Notes ==\n* Max Mold – {word}\n", 'qid': ''}
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  function sourceContext() {', '  window.__dci = { get SOURCES() { return SOURCES; }, ctx: () => sourceContext() };\n  function sourceContext() {', 1)
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    READ = """async (id) => { try { const r = await window.__dci.SOURCES.wikipedia.release(id, window.__dci.ctx());
+      return { c: r.credits.map(c => [c.who.name, c.role]), prose: r.wikiProse || null }; } catch (e) { return { error: String(e.message || e) }; } }"""
+    ITEMS = "(window.__S.supp ? window.__S.supp.items : []).filter(it => it.kind !== 'unrec').map(it => [it.kind, it.name || (window.__S.artists.get(it.artistKey) || {}).name || '', it.line || ''])"
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False, gm_xhr=True)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Wikipedia/.test(li.textContent))", 90)
+        H.wait_for(pg, "!document.querySelector('[data-el=busy]').textContent", 30)
+        H.settle(pg, 1000)
+        out = {'items': pg.evaluate(ITEMS), 'log': pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /\\(S936\\)/.test(t))")}
+        out['langs'] = {lang: pg.evaluate(READ, f'{lang}:Proseprobe {lang}') for lang in heads}
+        H.open_settings(pg, 'sources')
+        out['box'] = pg.evaluate("(() => { const x = document.querySelector('[data-f=wiki-prose]'); return x ? x.checked : null; })()")
+        if out['box'] is not None:
+            pg.click('[data-f=wiki-prose]')
+            H.settle(pg, 300)
+            out['stored'] = pg.evaluate("localStorage.getItem('dci-wiki-prose')")
+            out['bg'] = pg.evaluate("localStorage.getItem('dci-wiki-bg')")
+        out['offEn'] = pg.evaluate(READ, 'en:Testalbum (album)')
+        out['offDe'] = pg.evaluate(READ, 'de:Proseprobe de')
+        out['errs'] = errs
+        b.close()
+        return out
+    results = []
+    try:
+        with sync_playwright() as p:
+            a = run(p)
+            names = {x[1] for x in a['items']}
+            print('A)', a['items'], a['log'])
+            results.append({'Jane Roe', 'Max Mold'} <= names and 'Ann Critic' not in names and any('Wikipedia (en): the section “Personnel” read too – 4 lines' in x for x in a['log']))
+            print('B)', a['langs'])
+            results.append(all(['Jane Roe'] == [c[0] for c in r.get('c', [])] and (r.get('prose') or {}).get('n') == 1 for r in a['langs'].values()))
+            print('C)', a['box'], a.get('stored'), a.get('bg'), a['offEn'], a['offDe'])
+            results.append(a['box'] is True and a.get('stored') == 'false' and a.get('bg') is None and [c[0] for c in a['offEn'].get('c', [])] == ['Bob Producer']
+                           and 'error' in a['offDe'])
+            d = run(p, off=['S936'])
+            print('D)', d['box'], d['items'], d['langs'].get('de'))
+            results.append(d['box'] is None and 'Jane Roe' not in {x[1] for x in d['items']} and 'error' in d['langs'].get('de', {}))
+            print('Fehler:', a['errs'], d['errs'])
+            results.append(not a['errs'] and not d['errs'])
+    finally:
+        H.MAIN = main0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
