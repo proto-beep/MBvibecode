@@ -635,6 +635,7 @@ Liner notes by Jane Notes"""
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
             H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_ok(pg, "document.querySelectorAll('#dci-overlay section.dci-group').length > 3", 30)
             H.settle(pg, 1500)
         load()
         g = {n: rows for n, rows in pg.evaluate(GROUPS)}
@@ -671,14 +672,14 @@ Liner notes by Jane Notes"""
         # C) the rule off in the settings, imported again
         H.open_settings(pg, 'texts')
         pg.uncheck('[data-el=settings] [data-set=rule-on][data-rule=S054]')
-        H.settle(pg, 300)
+        H.wait_ok(pg, "/S054/.test(localStorage.getItem('dci-rules-off') || '')", 10)
         pg.reload()
         pg.add_script_tag(content=H.MAIN)
         load()
         c1 = {n: rows for n, rows in pg.evaluate(GROUPS)}
         H.open_settings(pg, 'texts')
         pg.check('[data-el=settings] [data-set=rule-on][data-rule=S054]')
-        H.settle(pg, 300)
+        H.wait_ok(pg, "!/S054/.test(localStorage.getItem('dci-rules-off') || '')", 10)
         pg.reload()
         pg.add_script_tag(content=H.MAIN)
         load()
@@ -4673,6 +4674,66 @@ def case_euphorium3309():
             and any(r[0] == 'naTo/Leipzig' for r in z['rows']))
     results = [ok_a, ok_b, ok_c, ok_d, not a['errs'], not z['errs']]
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_labelpage3329():
+    """Credits Importer 3.329.0 (rule S926; S335): Ghost Pub (Discogs "Published By", not in MusicBrainz) – Discogs's page of the label with a profile
+    ("A small publisher from Leipzig, founded in 1999 …").
+    A) At the entry, folded: "Discogs profile" – nothing asked of Discogs for it until it is opened; opened: the page read once, "Discogs profile ·
+       founded 1999" with the profile (Discogs's markup as words).
+    B) "Create label": the address with the begin 1999 ("edit-label.period.begin_date.year"), the dialog says so; without opening the profile before:
+       the page read first, then the form.
+    C) A profile without a year: the profile, no begin. S926 off: neither."""
+    import urllib.parse as up
+    GP = 1005
+    PROFILE = 'A small publisher from Leipzig, founded in 1999 by [a=Writer W] and friends.\r\nSee [url=https://example.org]its site[/url].'
+    results = []
+
+    def run(profile, off=(), open_first=True):
+        H.DG_API[f'/labels/{GP}'] = {'id': GP, 'name': 'Ghost Pub', 'profile': profile, 'urls': [], 'contact_info': ''}
+        H.RULES_OFF = list(off)
+        try:
+            with sync_playwright() as p:
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                sec = "[...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === 'Ghost Pub')"
+                # (read when it is opened: nothing asked before)
+                before = len([c for c in H.DG_API_CALLS if c[0] == f'/labels/{GP}'])
+                folded = pg.evaluate(f"(() => {{ const g = {sec}; const d = g && g.querySelector('[data-el=dg-profile]'); return d ? [d.open, d.querySelector('summary').textContent.trim()] : null; }})()")
+                if open_first and folded:
+                    pg.evaluate(f"(() => {{ const g = {sec}; g.querySelector('[data-el=dg-profile] summary').click(); }})()")
+                    H.wait_ok(pg, f"(() => {{ const g = {sec}; const d = g && g.querySelector('[data-el=dg-profile]'); return !!d && d.open && !/reading the page/.test(d.textContent); }})()", 30)
+                prof = pg.evaluate(f"(() => {{ const g = {sec}; const d = g && g.querySelector('[data-el=dg-profile]'); return d ? [d.querySelector('summary').textContent.trim(), d.querySelector('p').textContent.trim()] : null; }})()")
+                pg.evaluate(f"(() => {{ const g = {sec}; const b = g && g.querySelector('[data-act=company-create][data-et=label]'); if (b) b.click(); }})()")
+                pg.wait_for_selector('[data-el=sub]:not([hidden])', timeout=20000)
+                url = pg.evaluate("document.querySelector('[data-el=sub-frame]').src")
+                info = pg.evaluate("document.querySelector('[data-el=sub-info]').textContent.replace(/\\s+/g, ' ')")
+                calls = len([c for c in H.DG_API_CALLS if c[0] == f'/labels/{GP}'])
+                b.close()
+                return prof, dict(up.parse_qsl(up.urlparse(url).query)), info, errs, before, folded, calls
+        finally:
+            H.RULES_OFF = []
+            H.DG_API.pop(f'/labels/{GP}', None)
+    a = run(PROFILE)
+    print('A)', a[0], '| vorher:', a[4], a[5], '| Anfragen:', a[6])
+    results.append(a[0] and a[0][0] == 'Discogs profile · founded 1999' and a[0][1].startswith('A small publisher from Leipzig, founded in 1999 by Writer W and friends.')
+                   and 'its site' in a[0][1] and '[a=' not in a[0][1] and a[4] == 0 and a[5] == [False, 'Discogs profile'] and a[6] == 1)
+    a2 = run(PROFILE, open_first=False)
+    print('B)', a[1], a[2][:200], '| ohne Öffnen:', a2[1].get('edit-label.period.begin_date.year'), a2[6] - a2[4])
+    results.append(a[1].get('edit-label.period.begin_date.year') == '1999' and 'Begin 1999' in a[2] and not a[3]
+                   and a2[1].get('edit-label.period.begin_date.year') == '1999' and a2[6] - a2[4] == 1 and not a2[3])
+    c = run('A small publisher from Leipzig.')
+    d = run(PROFILE, off=['S926'])
+    print('C)', c[0], c[1].get('edit-label.period.begin_date.year'), '| aus:', d[0], d[1].get('edit-label.period.begin_date.year'))
+    results.append(c[0] and c[0][0] == 'Discogs profile' and 'edit-label.period.begin_date.year' not in c[1] and d[0] is None and 'edit-label.period.begin_date.year' not in d[1])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
 
 
 run_cases(globals())

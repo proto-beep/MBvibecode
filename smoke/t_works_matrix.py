@@ -2191,4 +2191,62 @@ def case_worksinimport3317():
     return all(results)
 
 
+def case_writerpub3329():
+    """Credits Importer 3.329.0 (collected item F-WRITERPUB; rule S925; S142, S014, S045): the Discogs notes "Composed by Writer Z (Zed Music, BMI) on track 3."
+    – Writer Z composes track 3 (Discogs).
+    A) Zed Music the publisher of Writer Z: in the works matrix on his work (track 3) – until 3.328.0 Zed Music went without a word; BMI the release's
+       rights society.
+    B) Writer Z switched on for track 4: Zed Music there too; off on track 3: Zed Music off there too (it follows his credits, as S142).
+    C) S925 off: as until 3.328.0 – no Zed Music."""
+    COLS = """(() => { const out = {};
+  document.querySelectorAll('.dci-matrix th[data-colhead]').forEach((th) => {
+    const name = (th.querySelector('.dci-mx-colname .dci-mblink, .dci-mx-colname strong') || {}).textContent.replace(/^MB/, '').trim();
+    out[name] = [...document.querySelectorAll(`.dci-mx-cell[data-col="${th.dataset.colhead}"]`)].filter(c => c.classList.contains('dci-mx-on'))
+      .map(c => Number(c.closest('tr').dataset.work) + 1);
+  }); return out; })()"""
+    orig_rel = H.discogs_release
+
+    def rel():
+        d = orig_rel()
+        d['notes'] += '\nComposed by Writer Z (Zed Music, BMI) on track 3.'
+        return d
+    H.discogs_release = rel
+    results = []
+    try:
+        for off in (False, True):
+            with sync_playwright() as p:
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                if off:
+                    pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['S925']))")
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent)) && !!document.querySelector('.dci-matrix th[data-colhead]')", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                colkey = lambda name: pg.evaluate(f"(([...document.querySelectorAll('.dci-matrix th[data-colhead]')].find(th => th.textContent.includes({name!r})) || {{}}).dataset || {{}}).colhead || ''")
+                click = lambda name, track: (pg.evaluate(f"document.querySelector('.dci-matrix tr[data-work=\"{track - 1}\"] .dci-mx-cell[data-col=\"{colkey(name)}\"] [data-act=mx-cell]').click()"),
+                                             H.wait_still(pg, "document.body.innerHTML", 10, 200))
+                a = pg.evaluate(COLS)
+                socs = pg.evaluate("[...document.querySelectorAll('section.dci-group')].map(g => g.querySelector('.dci-gname strong').textContent.trim()).filter(n => /^(?:BMI|Zed Music)$/.test(n))")
+                if off:
+                    print('C) aus:', a, socs)
+                    results.append('Zed Music' not in a and 'Zed Music' not in socs and not errs)
+                    b.close()
+                    continue
+                click('Writer Z', 4)
+                bb = pg.evaluate(COLS).get('Zed Music')
+                click('Writer Z', 3)
+                c = pg.evaluate(COLS)
+                print('A)', a.get('Zed Music'), a.get('Writer Z'), socs, '| B)', bb, c.get('Zed Music'), c.get('Writer Z'))
+                results.append(a.get('Zed Music') == [3] and a.get('Writer Z') == [3] and 'BMI' in socs)
+                results.append(bb == [3, 4] and c.get('Zed Music') == [4] and c.get('Writer Z') == [4] and not errs)
+                b.close()
+    finally:
+        H.discogs_release = orig_rel
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

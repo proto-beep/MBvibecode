@@ -2707,4 +2707,55 @@ def case_unfoldall3312():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_levelkey3329():
+    """Credits Importer 3.329.0 (rule S927; S619): Ctrl/⌘ + Enter on a level does what Ctrl/⌘ + click does.
+    A) The focus on another level of a row of the full view, Ctrl + Enter: a second row there, the first stays.
+    B) The tooltip of a level names both ("Ctrl/⌘ + click or Ctrl/⌘ + Enter: a second row on “Release”").
+    C) Enter alone: the level switched (no copy). S927 off: Ctrl + Enter switches the level as Enter does (no copy)."""
+    MAIN0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ROWS = "(name) => window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === name).map(r => [r.id, r.level])"
+    PICK = """(skip) => { for (const tr of document.querySelectorAll('tr[data-row]')) { if (skip.includes(tr.dataset.row)) continue;
+      const b = [...tr.querySelectorAll('[data-act=level]')].find(x => x.getAttribute('aria-pressed') !== 'true' && x.dataset.level !== 'skip' && !x.disabled);
+      if (b) return [tr.dataset.row, b.dataset.level, b.title]; } return null; }"""
+    WHO = "(id) => { const r = window.__S.rows.find(x => x.id === id); return (window.__S.artists.get(r.artistKey) || {}).name; }"
+    results = []
+
+    def run(p, mods, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 15, 300)
+        pick = pg.evaluate(PICK, [])
+        who = pg.evaluate(WHO, pick[0])
+        g0 = pg.evaluate(ROWS, who)
+        pg.locator(f'tr[data-row="{pick[0]}"] [data-act=level][data-level={pick[1]}]').focus()
+        pg.keyboard.press(f'{mods}+Enter' if mods else 'Enter')
+        H.settle(pg, 600)
+        g1 = pg.evaluate(ROWS, who)
+        b.close()
+        return pick, g0, g1, errs
+    try:
+        with sync_playwright() as p:
+            pick, g0, g1, errs = run(p, 'Control')
+            print('A)', pick[:2], g0, g1)
+            results.append(len(g1) == len(g0) + 1 and any(x[0] == pick[0] for x in g1) and any(x[0] not in [y[0] for y in g0] and x[1] == pick[1] for x in g1) and not errs)
+            print('B)', pick[2])
+            results.append('Ctrl/⌘ + click or Ctrl/⌘ + Enter: a second row on “' in pick[2])
+            pick2, h0, h1, errs2 = run(p, '')
+            pick3, k0, k1, errs3 = run(p, 'Control', off=['S927'])
+            print('C)', h0, h1, '| aus:', k0, k1)
+            results.append(len(h1) == len(h0) and [x for x in h1 if x[0] == pick2[0]][0][1] == pick2[1] and len(k1) == len(k0) and not errs2 and not errs3)
+    finally:
+        H.MAIN = MAIN0
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
