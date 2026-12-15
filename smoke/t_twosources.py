@@ -505,4 +505,114 @@ def case_allsaid3330():
     return all(results)
 
 
+def case_bonuskeep3335():
+    """Credits Importer 3.335.0 (collected item F-BONUSPICKKEEP, decided 2026-12-15; rule S940; S931, S929) – Discogs imported, Bandcamp added with
+    "Song Two (Remastered)" and "Song Two (Live)" (the length no help): "which track of Bandcamp is it?" answered "3 · Song Two (Live)".
+    A) The source says the track decided so – "“Song Two” of this release = 3 of Bandcamp (your answer)" – with "change".
+    B) The page loaded again, the import and Bandcamp again: no question – the answer kept with the import (⚙ Remember on); Jane Roe's drums on 2, 3
+       (until 3.334.0 asked again).
+    C) "change": the answer forgotten, the source read again – the question again.
+    D) Answered again, then "↻ Repeat import" afresh: forgotten – Bandcamp added again asks.
+    E) S940 off: the page loaded again – asked again (as until 3.334.0)."""
+    album = 'https://bonuskeep.bandcamp.com/album/testalbum'
+    two = ['Song One', 'Song Two (Remastered)', 'Song Two (Live)', 'Song Three', 'Song Four', 'Bonus B']
+    H.BC_PAGES[album] = H.bc_page({'artist': 'Test Band', 'current': {'title': 'Testalbum', 'credits': 'Jane Roe – drums (tracks 3, 4)', 'about': ''},
+                                   'trackinfo': [{'track_num': i + 1, 'title': t, 'duration': 180.0} for i, t in enumerate(two)]})
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    results = []
+
+    def page(ctx, off=()):
+        H.RULES_OFF = list(off)
+        try:
+            pg, errs = H.open_mb_edit(ctx, companion=False, gm_xhr=True)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        return pg, errs
+
+    ADDED = "[...document.querySelectorAll('#dci-log li')].filter(li => /Added source: Bandcamp/.test(li.textContent)).length"
+
+    def again(pg, do):
+        n = pg.evaluate(ADDED)
+        do()
+        H.wait_for(pg, f"{ADDED} > {n}", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+
+    def add(pg):
+        H.open_supp(pg)
+        pg.fill('[data-f=supp-url]', album)
+        again(pg, lambda: pg.click('[data-act=supp-url]'))
+
+    def state(pg):
+        return {'ask': pg.evaluate("[...document.querySelectorAll('[data-el=supp-bonus-ask] [data-act=supp-bonus-pick]')].map(b => b.textContent.trim())"),
+                'picked': pg.evaluate("[...document.querySelectorAll('[data-el=supp-bonus-picked]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())"),
+                'drums': pg.evaluate("(window.__S.supp && window.__S.supp.items || []).filter(it => it.name === 'Jane Roe').map(it => (it.tracks || []).map(i => i + 1).join(','))")}
+
+    def pick(pg):
+        again(pg, lambda: pg.evaluate("[...document.querySelectorAll('[data-act=supp-bonus-pick]')].find(b => b.textContent.trim().startsWith('3 ·')).click()"))
+    errs_all = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = page(ctx)
+            errs_all.append(errs)
+            add(pg)
+            first = state(pg)
+            pick(pg)
+            a = state(pg)
+            print('A)', first['ask'], '→', a)
+            results.append(len(first['ask']) == 2 and not a['ask'] and len(a['picked']) == 1 and '“Song Two” of this release = 3 of Bandcamp (your answer)' in a['picked'][0]
+                           and a['picked'][0].endswith('change') and a['drums'] == ['2,3'])
+            pg.close()
+            pg, errs = page(ctx)
+            errs_all.append(errs)
+            add(pg)
+            bb = state(pg)
+            print('B)', bb)
+            results.append(not bb['ask'] and len(bb['picked']) == 1 and bb['drums'] == ['2,3'])
+            again(pg, lambda: pg.evaluate("document.querySelector('[data-act=supp-bonus-change]').click()"))
+            c = state(pg)
+            print('C)', c)
+            results.append(len(c['ask']) == 2 and not c['picked'])
+            pick(pg)
+            pg.click('#dci-overlay [data-act=repeat-open]')
+            H.wait_for(pg, "!!document.querySelector('#dci-overlay [data-act=repeat-do]')", 10)
+            pg.evaluate("(() => { const r = document.querySelector('#dci-overlay [data-f=repeat-keep][value=fresh]'); r.click(); })()")
+            H.settle(pg, 200)
+            pg.click('#dci-overlay [data-act=repeat-do]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            add(pg)
+            d = state(pg)
+            print('D)', d)
+            results.append(len(d['ask']) == 2 and not d['picked'])
+            b.close()
+            # E) S940 off
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = page(ctx, off=['S940'])
+            errs_all.append(errs)
+            add(pg)
+            pick(pg)
+            pg.close()
+            pg, errs = page(ctx, off=['S940'])
+            errs_all.append(errs)
+            add(pg)
+            e = state(pg)
+            print('E) aus:', e)
+            results.append(len(e['ask']) == 2 and not e['picked'])
+            b.close()
+    finally:
+        H.MAIN = main0
+    print('Fehler:', errs_all)
+    results.append(not any(errs_all))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

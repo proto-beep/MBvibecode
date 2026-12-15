@@ -7490,4 +7490,260 @@ def case_linkshort3333():
     return all(results)
 
 
+WP3335_COLS = """(() => { const out = {};
+  document.querySelectorAll('.dci-matrix th[data-colhead]').forEach((th) => {
+    const name = ((th.querySelector('.dci-mx-colname .dci-mblink, .dci-mx-colname strong') || {}).textContent || '').replace(/^MB/, '').trim();
+    out[name] = [...document.querySelectorAll(`.dci-mx-cell[data-col="${th.dataset.colhead}"]`)].filter(c => c.classList.contains('dci-mx-on'))
+      .map(c => Number(c.closest('tr').dataset.work) + 1);
+  }); return out; })()"""
+WP3335_ENTS = """(() => Object.fromEntries([...window.__S.artists.values()].filter(a => a.company).map(a => [a.name, {
+  status: a.status, mb: a.mbName || '', via: (a.viaWriterPub || {}).names || '',
+  said: /personal publisher of/.test(([...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === a.name) || {}).textContent || ''),
+  sugg: (a.nameHits || []).map(h => h.name) }])))()"""
+
+
+def case_writerpub3335():
+    """Credits Importer 3.335.0 (collected items F-WRITERPUBLINK, F-PUBHANDRESET; rule S937; S925, S142, S014, T044) – Bandcamp, its credits "All
+    compositions by Ann Field, Bo Lund (Lund, BMI), Cy Moor (Moorland Music BMI) and Di Hart (Hartsong, BMI)"; the four writers linked (the release's
+    artists); in MusicBrainz Bo Lund's personal publisher "Lund Music", Cy Moor's "Moorland Music".
+    A) Lund – Lund Music (the same name without "Music"), Moorland Music linked by themselves, "personal publisher of …" at the entry; Hartsong (none in
+       MusicBrainz) as before. Each publisher in the works matrix on the works of its writer – also Hartsong, not linked (until 3.334.0 none: the
+       evidence's own reset of a publisher without a link was taken for a change by hand, its cells locked).
+    B) Hartsong linked by hand afterwards (an MBID): still on the works of Di Hart (until 3.334.0 still none); a cell of Lund Music switched off by hand
+       stays off.
+    C) Bo Lund without the relationship in MusicBrainz, a label "Lund Music" there: not linked – a suggestion (similar).
+    D) "Create label …" of Hartsong: the type Publisher (7) and the comment "publisher for Di Hart"; not of a place.
+    E) An import stored with marks "by hand" that are not (3.329.0 – 3.334.0): after "↻ Repeat import" (keeping the changes) the cells follow the writer
+       again; a cell switched off by hand stays off.
+    F) S937 off: nothing linked by itself – the cells of the publishers still follow their writers (the reset fixed, no rule)."""
+    import urllib.parse as up
+    W = {'Ann Field': H.uid('dddddddd', 341), 'Bo Lund': H.uid('dddddddd', 342), 'Cy Moor': H.uid('dddddddd', 343), 'Di Hart': H.uid('dddddddd', 344)}
+    LUND, MOOR, HART = H.uid('eeeeeeee', 341), H.uid('eeeeeeee', 342), H.uid('eeeeeeee', 343)
+    credits = 'All compositions by Ann Field, Bo Lund (Lund, BMI), Cy Moor (Moorland Music BMI) and Di Hart (Hartsong, BMI)\nRecorded at Oak Room, 2025'
+    arts0, comp0, pp0, ac0 = dict(H.ARTISTS), dict(H.COMPANIES), list(H.PERSONAL_PUBLISHERS), list(H.RELEASE_AC)
+    for k, (n, g) in enumerate(W.items()):
+        H.ARTISTS[9341 + k] = (g, n)
+    H.RELEASE_AC[:] = [(g, n, n, ', ' if k < 3 else '') for k, (n, g) in enumerate(W.items())]
+    H.COMPANIES[9341] = ('label', LUND, 'Lund Music')
+    H.COMPANIES[9342] = ('label', MOOR, 'Moorland Music')
+    H.COMPANIES[9343] = ('label', HART, 'Hartsong')
+
+    def pps(with_lund=True):
+        H.PERSONAL_PUBLISHERS[:] = pp0 + ([{'label': LUND, 'lname': 'Lund Music', 'artist': W['Bo Lund'], 'name': 'Bo Lund'}] if with_lund else []) + [
+            {'label': MOOR, 'lname': 'Moorland Music', 'artist': W['Cy Moor'], 'name': 'Cy Moor'}]
+    sec = lambda n: f"[...document.querySelectorAll('section.dci-group')].find(g => g.querySelector('.dci-gname strong').textContent.trim() === {n!r})"
+    colkey = lambda pg, n: pg.evaluate(f"(([...document.querySelectorAll('.dci-matrix th[data-colhead]')].find(th => th.textContent.includes({n!r})) || {{}}).dataset || {{}}).colhead || ''")
+    results = []
+    H.PHRASE_IN_NAME = True
+    try:
+        # A, B, D, E
+        pps()
+
+        def act(pg):
+            o = {'cols': pg.evaluate(WP3335_COLS), 'ents': pg.evaluate(WP3335_ENTS)}
+            # D) "Create label …" of Hartsong
+            pg.evaluate(f"(() => {{ const g = {sec('Hartsong')}; const b = g && g.querySelector('[data-act=company-create][data-et=label]'); if (b) b.click(); }})()")
+            H.wait_for(pg, "!!document.querySelector('[data-el=sub-frame]')", 10)
+            o['url'] = dict(up.parse_qsl(up.urlparse(pg.evaluate("document.querySelector('[data-el=sub-frame]').src")).query))
+            o['info'] = pg.evaluate("document.querySelector('[data-el=sub-info]').textContent.replace(/\\s+/g, ' ')")
+            close = lambda: (pg.keyboard.press('Escape'), H.settle(pg, 300),
+                             pg.evaluate("(() => { const x = document.querySelector('[data-el=sub-close], .dci-sub [data-act=sub-close]'); if (x) x.click(); })()"), H.settle(pg, 300))
+            close()
+            # (… not of a place)
+            pg.evaluate(f"(() => {{ const g = {sec('Oak Room')}; const b = g && g.querySelector('[data-act=company-create][data-et=place]'); if (b) b.click(); }})()")
+            H.wait_for(pg, "!!document.querySelector('[data-el=sub-frame]')", 10)
+            o['urlPlace'] = dict(up.parse_qsl(up.urlparse(pg.evaluate("document.querySelector('[data-el=sub-frame]').src")).query))
+            close()
+            # B) Hartsong linked by hand (its MBID), a cell of Lund Music switched off by hand
+            pg.evaluate(f"(() => {{ const g = {sec('Hartsong')}; const i = g.querySelector('[data-f=artist-input]'); i.value = {HART!r}; i.dispatchEvent(new Event('input', {{ bubbles: true }})); g.querySelector('[data-act=artist-set]').click(); }})()")
+            H.wait_for(pg, f"window.__S && [...window.__S.artists.values()].some(a => a.name === 'Hartsong' && a.mbid === {HART!r})", 15)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            ck = colkey(pg, 'Lund Music')
+            pg.evaluate(f"document.querySelector('.dci-matrix tr[data-work=\"2\"] .dci-mx-cell[data-col=\"{ck}\"] [data-act=mx-cell]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            o['colsB'] = pg.evaluate(WP3335_COLS)
+            o['entsB'] = pg.evaluate(WP3335_ENTS)
+            # E) marks "by hand" that are not (as stored by 3.329.0 – 3.334.0): Moorland Music's row, then the import repeated keeping the changes
+            pg.evaluate("(() => { const S = window.__S; const k = [...S.artists.values()].find(a => a.name === 'Moorland Music').key;"
+                        " const r = S.rows.find(x => x.artistKey === k && x.level === 'work'); r.ppsHand = new Set(['0', '1', '2']); r.ppsOn = new Set(); r.tracks = new Set(); })()")
+            pg.click('#dci-overlay [data-act=repeat-open]')
+            H.wait_for(pg, "!!document.querySelector('#dci-overlay [data-act=repeat-do]')", 10)
+            o['repeatBtns'] = pg.evaluate("document.querySelector('#dci-overlay [data-act=repeat-do]').textContent.trim()")
+            pg.click('#dci-overlay [data-act=repeat-do]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            o['colsE'] = pg.evaluate(WP3335_COLS)
+            return o
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://testband.bandcamp.com/album/wp3335', credits, titles=['One', 'Two', 'Three'], act=act)
+        a = o['act']
+        print('A)', a['ents'], '\n  ', a['cols'])
+        results.append(a['ents']['Lund']['status'] == 'linked' and a['ents']['Lund']['mb'] == 'Lund Music' and a['ents']['Lund']['via'] == 'Bo Lund'
+                       and a['ents']['Lund']['said'] and a['ents']['Moorland Music']['status'] == 'linked' and a['ents']['Moorland Music']['via'] == 'Cy Moor'
+                       and a['ents']['Hartsong']['status'] != 'linked')
+        # (track 1 has a work in MusicBrainz already: a publisher without a link is not put on it – the new works 2, 3)
+        wr = a['cols'].get('Bo Lund') or []
+        results.append(wr == [1, 2, 3] and a['cols'].get('Lund Music') == wr and a['cols'].get('Moorland Music') == a['cols'].get('Cy Moor')
+                       and a['cols'].get('Hartsong') == [2, 3])
+        print('B)', a['colsB'], {k: v['status'] for k, v in a['entsB'].items()})
+        results.append(a['entsB']['Hartsong']['status'] == 'manual' and a['colsB'].get('Hartsong') == [2, 3] and a['colsB'].get('Lund Music') == [1, 2])
+        print('D)', {k: v for k, v in a['url'].items() if 'label.' in k}, '|', a['info'][:200])
+        print('   Ort:', {k: v for k, v in a['urlPlace'].items() if 'edit_note' not in k})
+        results.append(a['url'].get('edit-label.type_id') == '7' and a['url'].get('edit-label.comment') == 'publisher for Di Hart'
+                       and 'Publisher' in a['info'] and a['urlPlace'].get('edit-place.name') == 'Oak Room' and not any('type_id' in k or 'comment' in k for k in a['urlPlace']))
+        print('E)', a['repeatBtns'], a['colsE'])
+        results.append(a['colsE'].get('Moorland Music') == a['cols'].get('Cy Moor') and a['colsE'].get('Lund Music') == [1, 2])
+        results.append(not o['errs'])
+        # C) Bo Lund without the relationship
+        pps(with_lund=False)
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://testband.bandcamp.com/album/wp3335c', credits, titles=['One', 'Two', 'Three'], act=lambda pg: pg.evaluate(WP3335_ENTS))
+        print('C)', o['act']['Lund'])
+        results.append(o['act']['Lund']['status'] != 'linked' and 'Lund Music' in o['act']['Lund']['sugg'] and o['act']['Moorland Music']['status'] == 'linked')
+        # F) S937 off
+        pps()
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://testband.bandcamp.com/album/wp3335f', credits, titles=['One', 'Two', 'Three'], off=['S937'],
+                       act=lambda pg: {'cols': pg.evaluate(WP3335_COLS), 'ents': pg.evaluate(WP3335_ENTS)})
+        f = o['act']
+        print('F) aus:', {k: v['status'] for k, v in f['ents'].items()}, f['cols'])
+        results.append(f['ents']['Lund']['status'] != 'linked' and f['cols'].get('Lund') == [2, 3] and f['cols'].get('Hartsong') == [2, 3])
+    finally:
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+        H.COMPANIES.clear()
+        H.COMPANIES.update(comp0)
+        H.PERSONAL_PUBLISHERS[:] = pp0
+        H.RELEASE_AC[:] = ac0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+IE3335_INIT = r"""(() => {
+  // the searches of MusicBrainz's artists slowed down (3 s): what the dashboard shows meanwhile
+  const f = window.fetch;
+  window.__artistDone = 0;
+  window.fetch = (u, o) => (/\/ws\/2\/artist\?/.test(String(u)) ? new Promise((r) => setTimeout(r, 3000)).then(() => f(u, o)).finally(() => { window.__artistDone += 1; }) : f(u, o));
+  // the first moment a person's instrument stands on the release level – and whether entries were still looked up then
+  window.__early = null;
+  const tick = setInterval(() => {
+    const S = window.__S;
+    if (!S || !S.rows || window.__early) return;
+    const on = S.rows.filter((r) => r.level === 'release' && r.instsPrev).map((r) => (S.artists.get(r.artistKey) || {}).name);
+    if (!on.length) return;
+    window.__early = { names: [...new Set(on)], searched: window.__artistDone,
+      done: [...document.querySelectorAll('#dci-log li')].some((li) => /Import complete/.test(li.textContent)) };
+    clearInterval(tick);
+  }, 30);
+})();"""
+IE3335_STATE = """(() => ({ early: window.__early, searches: window.__artistDone, insts: Object.fromEntries([...window.__S.artists.values()].filter(a => !a.company).map(a => [a.name, a.insts || ''])),
+  log: [...document.querySelectorAll('#dci-log li')].map(li => li.textContent.trim()).filter(t => /S938|release level|Instruments/.test(t)) }))()"""
+
+
+def case_instsearly3335():
+    """Credits Importer 3.335.0 (collected item F-INSTSEARLY; rule S938; S339, S830, S490, S382, S078) – the quick switch "Instruments → release
+    level" (S339) on; Bandcamp "Ann Field - guitar, piano, vocals" / "Bo Lund - drums, percussion" / "Cy Moor - saxophone, flute" / "Di Hart - bass";
+    the searches of MusicBrainz slowed down; Cy Moor linked (the release's artists) – in MusicBrainz the artist of track 2 is him, as "Cyrus Moor".
+    A) Ann Field and Cy Moor on the release level while the entries are still looked up (until 3.334.0 only at the end of the import); Bo Lund (drums and
+       percussion, S490) and Di Hart (one instrument) stay.
+    B) After the lookups Cy Moor is the artist of track 2 only (S078): his instruments back on track 2 (S382), said in the log; Ann Field still on the release.
+    C) "＋ Add a source" → a text "Di Hart - bass, cello" taken: Di Hart has two instruments now – on the release level by itself (as the settings say).
+    D) "↻ Repeat import" (keeping the changes): no early step – the import stored comes back first, as until 3.334.0.
+    E) S938 off: on the release only at the end of the import (none while entries are looked up); the same end."""
+    W = {'Ann Field': H.uid('dddddddd', 351), 'Bo Lund': H.uid('dddddddd', 352), 'Cy Moor': H.uid('dddddddd', 353), 'Di Hart': H.uid('dddddddd', 354)}
+    credits = 'Ann Field - guitar, piano, vocals\nBo Lund - drums, percussion\nCy Moor - saxophone, flute\nDi Hart - bass'
+    for k, (n, g) in enumerate(W.items()):
+        H.ARTISTS[9351 + k] = (g, n)
+    H.RELEASE_AC[:] = [(W['Cy Moor'], 'Cy Moor', 'Cy Moor', '')]
+    H.TRACK_AC[1] = [(W['Cy Moor'], 'Cyrus Moor')]
+    H.attr(9601, 'cello', 14, 14)
+    results = []
+
+    def act(pg):
+        o = pg.evaluate(IE3335_STATE)
+        H.open_supp(pg)
+        pg.click('[data-act=supp-text]')
+        H.settle(pg, 300)
+        pg.fill('[data-f=text-src]', 'Di Hart - bass, cello')
+        pg.click('[data-act=supp-text-load]')
+        H.wait_for(pg, "!!(window.__S.supp && window.__S.supp.items && window.__S.supp.items.length)", 30)
+        H.settle(pg, 800)
+        pg.evaluate("window.__S.supp.items.forEach(x => { x.sel = x.kind !== 'unrec' && x.kind !== 'spell'; })")
+        pg.evaluate("document.querySelector('[data-act=supp-apply]').click()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        o['afterSupp'] = pg.evaluate(IE3335_STATE)['insts']
+        n0 = len(o['log'])
+        pg.click('#dci-overlay [data-act=repeat-open]')
+        H.wait_for(pg, "!!document.querySelector('#dci-overlay [data-act=repeat-do]')", 10)
+        pg.click('#dci-overlay [data-act=repeat-do]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        rep = pg.evaluate(IE3335_STATE)
+        o['repeat'] = {'insts': rep['insts'], 'earlyLines': [t for t in rep['log'] if 'as soon as the source was read' in t]}
+        return o
+    with sync_playwright() as p:
+        on = bc3222(p, 'https://testband.bandcamp.com/album/ie3335', credits, titles=['One', 'Two', 'Three'], off=['+S339'], init=IE3335_INIT, act=act)
+        off = bc3222(p, 'https://testband.bandcamp.com/album/ie3335b', credits, titles=['One', 'Two', 'Three'], off=['+S339', 'S938'], init=IE3335_INIT,
+                     act=lambda pg: pg.evaluate(IE3335_STATE))
+    a = on['act']
+    print('A)', a['early'], '\n   ', a['insts'])
+    results.append(bool(a['early']) and a['early']['searched'] == 0 and a['searches'] > 0 and not a['early']['done'] and set(a['early']['names']) == {'Ann Field', 'Cy Moor'})
+    print('B)', a['log'])
+    results.append(a['insts'].get('Ann Field') == 'release' and a['insts'].get('Cy Moor') != 'release' and a['insts'].get('Bo Lund') != 'release'
+                   and a['insts'].get('Di Hart') != 'release' and any('Cy Moor' in t and 'back on their tracks' in t for t in a['log']))
+    print('C)', a['afterSupp'])
+    results.append(a['afterSupp'].get('Di Hart') == 'release' and a['afterSupp'].get('Ann Field') == 'release')
+    print('D)', a['repeat'])
+    results.append(len(a['repeat']['earlyLines']) == 1 and a['repeat']['insts'].get('Ann Field') == 'release')
+    e = off['act']
+    print('E) aus:', e['early'], e['insts'])
+    results.append(bool(e['early']) and e['early']['searched'] == e['searches'] and e['searches'] > 0 and e['insts'] == a['insts'] and not on['errs'] and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+NL3335_ROWS = """(() => window.__S.rows.filter(r => r.level !== 'skip' && !r.company).map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.raw, r.primaryText || '',
+  r.abbrAsk ? r.abbrAsk.options.join('/') : '', ((document.querySelector(`tr[data-row="${r.id}"] [data-el=abbr-ask]`) || document.querySelector('[data-el=abbr-ask]') || {}).textContent || '').replace(/\\s+/g, ' ').trim()]))()"""
+
+
+def case_nlwords3335():
+    """Credits Importer 3.335.0 (collected item F-NLWORDS; rule S939; T034, S025, S634, S678, S166) – a Bandcamp text, one line each time.
+    A) "Jane Roe – gaita" (Spanish bagpipes, Portuguese harmonica): asked at the row, the languages named ("Spanish: bagpipes · Portuguese: harmonica");
+       the answer harmonica taken (until 3.334.0 bagpipes without a word).
+    B) "Jane Roe – gaita, bajo" (bajo: Spanish) – bagpipes; "Jane Roe – gaita, baixo" (Portuguese) – harmonica; no question.
+    C) Neighbours, as before: "Jan Smit – slagwerk", "Eva Berg – trummor", "Ola Nowak – perkusja" alone in a line – percussion, drums, drums.
+    D) S939 off: "gaita" bagpipes, no question (as until 3.334.0)."""
+    H.attr(9602, 'bagpipes', 14, 14)
+    H.attr(9603, 'harmonica', 14, 14)
+    results = []
+
+    def pick(pg):
+        rows = pg.evaluate(NL3335_ROWS)
+        btn = pg.evaluate("(() => { const b = [...document.querySelectorAll('[data-el=abbr-ask] [data-act=instr-pick]')].find(x => x.dataset.instr === 'harmonica'); if (b) { b.click(); return true; } return false; })()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return {'rows': rows, 'clicked': btn, 'after': pg.evaluate(NL3335_ROWS)}
+    texts = {'b1': 'Jane Roe – gaita, bajo', 'b2': 'Jane Roe – gaita, baixo', 'c1': 'Jan Smit – slagwerk', 'c2': 'Eva Berg – trummor', 'c3': 'Ola Nowak – perkusja'}
+    out = {}
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://testband.bandcamp.com/album/nl3335a', 'Jane Roe – gaita', titles=['One', 'Two'], act=pick)
+        for k, t in texts.items():
+            out[k] = bc3222(p, f'https://testband.bandcamp.com/album/nl3335{k}', t, titles=['One', 'Two'], act=lambda pg: pg.evaluate(NL3335_ROWS))
+        d = bc3222(p, 'https://testband.bandcamp.com/album/nl3335d', 'Jane Roe – gaita', titles=['One', 'Two'], off=['S939'], act=lambda pg: pg.evaluate(NL3335_ROWS))
+    r = a['act']
+    print('A)', r['rows'], '→', r['after'])
+    results.append(r['rows'][0][2] == '' and sorted(r['rows'][0][3].split('/')) == ['bagpipes', 'harmonica'] and 'Spanish: bagpipes' in r['rows'][0][4] and 'Portuguese: harmonica' in r['rows'][0][4]
+                   and r['clicked'] and r['after'][0][2] == 'harmonica')
+    print('B)', out['b1']['act'], out['b2']['act'])
+    results.append([x[2] for x in out['b1']['act'] if x[1].lower() == 'gaita'] == ['bagpipes'] and not any(x[3] for x in out['b1']['act'])
+                   and [x[2] for x in out['b2']['act'] if x[1].lower() == 'gaita'] == ['harmonica'] and not any(x[3] for x in out['b2']['act']))
+    print('C)', out['c1']['act'], out['c2']['act'], out['c3']['act'])
+    results.append([x[:3] for x in out['c1']['act']] == [['Jan Smit', 'slagwerk', 'percussion']] and [x[:3] for x in out['c2']['act']] == [['Eva Berg', 'trummor', 'drums (drum set)']]
+                   and [x[:3] for x in out['c3']['act']] == [['Ola Nowak', 'perkusja', 'drums (drum set)']])
+    print('D) aus:', d['act'])
+    results.append([x[2] for x in d['act']] == ['bagpipes'] and not d['act'][0][3])
+    results.append(not any(x['errs'] for x in [a, d, *out.values()]))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

@@ -745,11 +745,14 @@ def ws_search(kind, query):
             want = [fold(w) for w in area.group(1).split(' AND ') if w.strip()]
             hits = [x for x in hits if all(w in fold((x.get('area') or {}).get('name', '')).split() for w in want)]
     else:
-        hits = [x for x in items if x['name'].lower() == name or any(a['name'].lower() == name for a in x.get('aliases', []))]
+        hits = [x for x in items if x['name'].lower() == name or any(a['name'].lower() == name for a in x.get('aliases', []))
+                or (PHRASE_IN_NAME and name and f' {fold(name)} ' in f' {fold(x["name"])} ')]
     # [3.42.4] the web service names the list of series "series"
     return {('series' if kind == 'series' else kind + 's'): hits, 'count': len(hits)}
 
 
+# [3.335.0] (F-WRITERPUBLINK) a phrase finds the names it is a part of, word by word ("Lund" – "Lund Music"), as MusicBrainz's search; off: only that name
+PHRASE_IN_NAME = False
 # [3.21.0] web profiles MusicBrainz has for artists: url → (gid, name)
 WEB_URLS = {}
 # [3.149.0] (Z-WIKILINK) other entities MusicBrainz has a link of (a Wikidata item of a place): url → (entity type, gid, name)

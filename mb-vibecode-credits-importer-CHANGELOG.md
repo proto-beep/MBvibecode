@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-15 | 3.328.0 – 3.334.0 | – |
+| 2026-12-15 | 3.328.0 – 3.335.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -86,6 +86,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-15 | Import 3.333.0 | Only link: “＋ Add a source” links names to MusicBrainz by evidence – a short list, one line of differences a name |
 | 2026-12-10 | Import 3.315.0 | Date matrix: a column once it has a date, “＋ Column” for the rest; new columns (remix, arrangement, video …) |
 | 2026-12-08 | Import 3.312.0 | Lines left out: each once with marks of its origin, what “＋ Add” takes marked – pieces to leave out; review links |
 | 2026-12-06 | Import 3.297.0 | Short questions with “Why?”, answers as buttons, “for all … of this import”; what is answered folds into one green line |
@@ -193,6 +194,20 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-15
+
+### Import 3.335.0
+
+Publishers found through their writers, the matrix of a writer's publisher, instruments on the release level as soon as they are read, a word of two
+instruments, the answer of a bonus track kept – what the owner found on MusicBrainz with 3.334.0 ("Keeping It In Context", Bandcamp) and the decisions of
+2026-12-15.
+
+- **A publisher found through its writer** (F-WRITERPUBLINK; S937; S925, S014, S142, T044): a publisher without a link of its own – of any source: "Sabir Mateen (Ribas, BMI)", "Published by …", a publisher of Discogs MusicBrainz has not by its link – is linked to the personal publisher of its writer in MusicBrainz whose name is the same, also without its words of publishers and its legal form ("Ribas" – "Ribas Music"; `PUBLISHER_NAME_WORDS` of the mapping file, in every language of the word lists); the entry says "personal publisher of … in MusicBrainz". The writer: the one the source names it of, else any writer of the release linked in MusicBrainz. Several such labels: offered first. No such relationship: the search as before – "Ribas Music" for "Ribas" a suggestion now. "Create label …" of a company that only publishes: the type "Publisher" and "publisher for <writer>".
+- **Fixed: a writer's publisher in the works matrix** (F-PUBHANDRESET; S142, S925): "All compositions by …, Sabir Mateen (Ribas, BMI), …" – the publishers went on none of the works (3.329.0 – 3.334.0): the script's own reset of a publisher without a link (no evidence in MusicBrainz) was taken for a change by hand and locked its cells, also after linking it by hand. Now the reset is no change by hand; marks "by hand" at a publisher none of whose rows was touched by hand are taken away when a stored import comes back (an import stored with 3.329.0 – 3.334.0 works again by itself); the tracks of a publisher's row changed in its entry count as by hand. (The test of 3.329.0 named the track – "on track 3" – and so missed it.)
+- **Instruments on the release level as soon as they are read** (F-INSTSEARLY; S938; S339, S830, S382, S217): the quick switch "Instruments → release level" right after the source is read, not after the lookups at the end; after the lookups those put early are checked against the track artists of MusicBrainz in one go (one named on a single track goes back – said in the log). Not with an import stored for the release (its answers first), not a person with instruments of their own tracks besides (Discogs's lineup, S217). An added source that changes a person's instruments: the switch for that person again, as the settings say.
+- **A word that is another instrument in another language** (F-NLWORDS; S939; T034, S166): "gaita" – Spanish bagpipes, Portuguese harmonica – by the language of the text ("gaita, bajo" Spanish), else asked at the row with its languages ("Portuguese: harmonica · Spanish: bagpipes"); until 3.334.0 always bagpipes. The words of instruments of every language already count in every text ("Jane Roe – slagwerk" alone in a line, as since 3.257.0) – checked again; there are no Japanese word lists.
+- **The answer "which track of … is it?" kept** (F-BONUSPICKKEEP; S940; S931): with the import while ⚙ Settings → Remember is on (no setting of its own); the source shows the track decided so with "change"; forgotten with "↻ Repeat afresh" and "Delete stored import …".
+- **3.333.0 is a milestone**: "Only link: “＋ Add a source” links names to MusicBrainz by evidence – a short list, one line of differences a name" – in the table of the milestones, in "What's new" of the README and in the update notice.
+- Tests: `writerpub3335`, `instsearly3335`, `nlwords3335` (t_sources_bandcamp), `bonuskeep3335` (t_twosources) – each fails on 3.334.0. The harness: `PHRASE_IN_NAME` (a phrase of a search finds the names it is a part of, as MusicBrainz's search).
 
 ### Import 3.334.0
 
