@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-15 | 3.328.0 – 3.332.0 | – |
+| 2026-12-15 | 3.328.0 – 3.333.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -193,6 +193,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-15
+
+### Import 3.333.0
+
+"Only link", step 3 (F-LINKONLY) – the decisions of 2026-12-14.
+
+- **The short list** (S935; S933, S934, S326): a line a name – "Jane Roe → Jane Roe (Discogs link) ✓", "as Max Mold" when the entry is called otherwise, "Link" while it is to be linked; the names not sure below them with their entries; the others folded ("2 more without an entry to link").
+- **A line of differences a name**: the roles the added source gives it that its entries here have not – "Discogs: also Tambourine"; "Full comparison →" opens the comparison of "Compare" at that name.
+- Tests: `linkshort3333` (t_sources_bandcamp) – fails on 3.332.0.
 
 ### Import 3.332.0
 

@@ -7403,4 +7403,91 @@ def case_linkstages3332():
     return all(results)
 
 
+def case_linkshort3333():
+    """Credits Importer 3.333.0 (collected item F-LINKONLY, step 3; rule S935; S933, S934, S326): the list of "Only link" short, a line of differences
+    per name, the full comparison from there. Bandcamp imported, Discogs added "only to link" (as linkonly3331; Discogs has Jane Roe on the tambourine
+    too).
+    A) A line a name for those to link: "Jane Roe → Jane Roe (Discogs link)" with "Link"; Maximilian Mold "as Max Mold"; the names not sure below them;
+       Bob Ray and the label "Max Mold" folded ("2 more without an entry to link").
+    B) Under Jane Roe one line: "Discogs: also Tambourine" (her drums are there) – no line under the others.
+    C) "Link all sure ones": the lines marked ✓.
+    D) "Full comparison →": the comparison of "Compare" – Jane Roe's tambourine a new role in its table; the links stay.
+    E) S935 off: the list of 3.332.0."""
+    titles = ['Song One', 'Song Two', 'Song Three', 'Song Four']
+    credits = 'Jane Roe – drums\nMax Mold – bass\nAnn Lee – piano\nBob Ray – guitar\nRecorded at Test Studio'
+    gid = {k: H.uid('74444444', k) for k in (1, 2, 3, 4, 5)}
+    H.ARTISTS[7101] = (gid[1], 'Jane Roe')
+    H.ARTISTS[7102] = (gid[2], 'Maximilian Mold')
+    H.ARTISTS[7103] = (gid[3], 'Anna Lee')
+    H.COMPANIES[1101] = ('place', gid[4], 'Test Studio')
+    H.COMPANIES[1102] = ('label', gid[5], 'Max Mold')
+    H.ALIASES[gid[3]] = ['Ann Lee']
+    ex = lambda name, role, i, anv='': {'name': name, 'anv': anv, 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+
+    def dg():
+        return {'id': H.DISCOGS_ID, 'title': 'Testalbum', 'country': 'US', 'year': 2026, 'notes': '',
+                'artists': [{'name': 'Test Band', 'id': 2999, 'anv': '', 'role': '', 'join': ''}], 'genres': [], 'styles': [], 'labels': [],
+                'companies': [{'name': 'Test Studio', 'entity_type_name': 'Recorded At', 'id': 1101, 'catno': ''},
+                              {'name': 'Max Mold', 'entity_type_name': 'Phonographic Copyright (p)', 'id': 1102, 'catno': ''}],
+                'extraartists': [ex('Jane Roe', 'Drums', 7101), ex('Maximilian Mold', 'Bass', 7102, 'Max Mold'), ex('Anna Lee', 'Piano', 7103),
+                                 ex('Bob Ray', 'Guitar', 7104), ex('Jane Roe', 'Tambourine', 7101)],
+                'tracklist': [{'position': str(i + 1), 'title': t, 'type_': 'track', 'duration': '3:00', 'extraartists': []} for i, t in enumerate(titles)]}
+    SHORT = "[...document.querySelectorAll('[data-el=link-sure] [data-el=link-item]')].map(li => [li.dataset.name, li.dataset.state, li.textContent.replace(/\\s+/g, ' ').trim()])"
+
+    def load(pg):
+        H.open_supp(pg)
+        pg.click('[data-act=supp-mode][data-mode=link]')
+        H.settle(pg, 200)
+        pg.fill('[data-f=supp-url]', f'https://www.discogs.com/release/{H.DISCOGS_ID}')
+        pg.click('[data-act=supp-url]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Only link – Discogs/.test(li.textContent))", 120)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+
+    def act_on(pg):
+        load(pg)
+        out = {'short': pg.evaluate(SHORT),
+               'rest': pg.evaluate("(() => { const d = document.querySelector('[data-el=link-rest] summary'); return d ? d.textContent.trim() : null; })()"),
+               'restNames': pg.evaluate("[...document.querySelectorAll('[data-el=link-rest] [data-el=link-item]')].map(li => li.dataset.name)"),
+               'diffs': pg.evaluate("[...document.querySelectorAll('[data-el=link-diff]')].map(d => [d.closest('[data-el=link-item]').dataset.name, d.textContent.replace(/\\s+/g, ' ').trim()])")}
+        pg.click('[data-act=link-all]')
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['ok'] = pg.evaluate("[...document.querySelectorAll('[data-el=link-sure] [data-el=link-item]')].map(li => [li.dataset.name, !!li.querySelector('.dci-link-ok')])")
+        pg.click('[data-el=link-diff] [data-act=link-compare]')
+        H.wait_for(pg, "!!document.querySelector('[data-el=supp] .dci-supp-table')", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['table'] = pg.evaluate("[...document.querySelectorAll('[data-el=supp] .dci-supp-row')].map(tr => tr.innerText.replace(/\\s+/g, ' ').trim()).filter(t => /Jane Roe/.test(t))")
+        out['linked'] = pg.evaluate("[...window.__S.artists.values()].filter(a => a.name === 'Jane Roe').map(a => a.mbid)")
+        return out
+
+    def act_off(pg):
+        load(pg)
+        return {'list': pg.evaluate("document.querySelectorAll('[data-el=link-list] [data-el=link-item]').length"), 'short': pg.evaluate(SHORT)}
+    results = []
+    orig = H.discogs_release
+    H.discogs_release = dg
+    try:
+        with sync_playwright() as p:
+            on = bc3222(p, 'https://linkshort.bandcamp.com/album/testalbum', credits, titles=titles, act=act_on)
+            a = on['act']
+            sh = {x[0]: x for x in a['short']}
+            print('A)', a['short'], a['rest'], a['restNames'])
+            results.append(set(sh) == {'Jane Roe', 'Maximilian Mold', 'Anna Lee', 'Test Studio'} and 'Jane Roe → Jane Roe (Discogs link) Link' in sh['Jane Roe'][2]
+                           and 'as Max Mold' in sh['Maximilian Mold'][2] and a['rest'] == '2 more without an entry to link' and sorted(a['restNames']) == ['Bob Ray', 'Max Mold'])
+            print('B)', a['diffs'])
+            results.append(len(a['diffs']) == 1 and a['diffs'][0][0] == 'Jane Roe' and a['diffs'][0][1].startswith('Discogs: also Tambourine'))
+            print('C)', a['ok'])
+            results.append(a['ok'] and all(x[1] for x in a['ok']))
+            print('D)', a['table'], a['linked'])
+            results.append(any('Tambourine' in t or 'tambourine' in t for t in a['table']) and a['linked'] == [gid[1]])
+            off = bc3222(p, 'https://linkshort.bandcamp.com/album/testalbum', credits, titles=titles, act=act_off, off=['S935'])
+            print('E)', off['act'])
+            results.append(off['act']['list'] == 6 and not off['act']['short'])
+            print('Fehler:', on['errs'], off['errs'])
+            results.append(not on['errs'] and not off['errs'])
+    finally:
+        H.discogs_release = orig
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
