@@ -2680,4 +2680,183 @@ def case_order3262():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+TS3325_A = ' (live, Maxwell’s, Hoboken, NJ, 17 January 1991)'
+TS3325_B = ' (live, Citi Club, Boston, 18 May 1991)'
+TS3325_SONGS = ['The Lung', 'The Wagon', 'Green Mind', 'Thumb', 'Blowing It / I Live for That Look', 'Severed Lips', 'No Bones', 'Water']
+
+
+def titles3325(p, titles, rec_titles=None, off=(), act=None):
+    """[3.325.0] A release of two media (5 + 3 tracks) without a link to import from (Dinosaur Jr. "Bouncing Off the Walls", in our own words): its track
+    titles, its recordings' titles (rec_titles, else the same); MusicBrainz has the place Citi Club in Boston, none named Maxwell’s. act(pg) after the start."""
+    keep = (list(H.REC), list(H.TITLES), H.MEDIA, H.ws_release, H.MAIN, H.MB_SEARCH.get('place'), H.MB_SEARCH.get('area'))
+    H.REC[:] = [H.uid('bbbbbbbb', i) for i in range(1, len(titles) + 1)]
+    H.TITLES[:] = titles
+    H.MEDIA = [5, 3]
+    H.MB_SEARCH['place'] = [{'id': H.uid('c1c1c1c1', 3325), 'name': 'Citi Club', 'area': {'name': 'Boston'}}]
+    H.MB_SEARCH['area'] = [{'id': H.uid('a2a2a2a2', 3325), 'name': 'Hoboken', 'type': 'City'}, {'id': H.uid('a2a2a2a2', 3326), 'name': 'Boston', 'type': 'City'}]
+    ws0 = keep[3]
+
+    def ws(full=False):
+        d = ws0(full)
+        d['relations'] = []  # (no Discogs, no Bandcamp: nothing to import from)
+        for m in d.get('media', []):
+            for t in m.get('tracks', []):
+                k = H.REC.index(t['recording']['id']) if t.get('recording', {}).get('id') in H.REC else -1
+                if rec_titles and k >= 0:
+                    t['recording']['title'] = rec_titles[k]
+        return d
+    H.ws_release = ws
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    H.RULES_OFF = list(off)
+    try:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        pg.click('#dci-open')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /MusicBrainz loaded/.test(li.textContent))", 60)
+        H.settle(pg, 1500)
+        out = act(pg)
+        out['errs'] = errs
+        b.close()
+        return out
+    finally:
+        H.REC[:] = keep[0]
+        H.TITLES[:] = keep[1]
+        H.MEDIA, H.ws_release, H.MAIN = keep[2], keep[3], keep[4]
+        for k, v in (('place', keep[5]), ('area', keep[6])):
+            if v is None:
+                H.MB_SEARCH.pop(k, None)
+            else:
+                H.MB_SEARCH[k] = v
+        H.RULES_OFF = []
+
+
+def titles3325_act(pg):
+    """The start message and the menu; "Only the titles of this release" clicked (if offered): the text read, its rows, dates, live tracks, the log."""
+    out = {'msg': pg.evaluate("[...document.querySelectorAll('.dci-msg')].map(m => [m.textContent.replace(/\\s+/g, ' ').trim(), [...m.querySelectorAll('button[data-act]')].map(b => b.dataset.act)])"),
+           'menu': pg.evaluate("[...document.querySelectorAll('#dci-srcmenu [data-act]')].map(b => b.dataset.act)")}
+    btn = pg.locator('.dci-msg [data-act=titles-load]')
+    if not btn.count():
+        return out
+    btn.first.click()
+    try:
+        H.answer_media(pg)
+    except Exception:
+        pass
+    H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 1", 60)
+    H.settle(pg, 4000)
+    out.update({
+        'text': pg.evaluate("(window.__S.textInput || {}).text || ''"),
+        'note': pg.evaluate("(window.__S.release || {}).noteSource || ''"),
+        'rows': pg.evaluate("window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(',')]).sort()"),
+        'hits': pg.evaluate("Object.fromEntries([...window.__S.artists.values()].map(a => [a.name, (a.nameHits || []).map(h => h.mbid)]))"),
+        'unrec': pg.evaluate("(window.__S.release || {}).unrecognized || []"),
+        'cells': pg.evaluate("((window.__S.dm || {}).cells || []).map(c => [((window.__S.datePool.find(d => d.id === c.date) || {}).begin || {}), (c.tgs || []).map(id => [...(((window.__S.trackPool || []).find(g => g.id === id) || {}).tracks || [])].map(i => i + 1).sort((a, b) => a - b).join(','))]).map(([d, t]) => [[d.year, d.month, d.day].join('-'), t.join(' ')]).sort()"),
+        'live': pg.evaluate("[...((window.__S.liveAuto || {}).tracks || new Map()).entries()].map(([i, w]) => (i + 1) + ':' + w)"),
+        'log': pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /S912|S913/.test(t))"),
+    })
+    # the live comments proposed (⚙ Settings → Staging), as the seed script writes them
+    H.open_settings(pg, 'staging')
+    pg.locator('[data-el=settings] [data-set=live-comments]').check()
+    # (the place and the city linked as offered: a comment needs MusicBrainz's entries)
+    for mb in (H.uid('c1c1c1c1', 3325), H.uid('a2a2a2a2', 3325)):
+        m = pg.locator(f'[data-act=name-use][data-mbid="{mb}"]')
+        if m.count():
+            m.first.evaluate('x => x.click()')
+            H.settle(pg, 1500)
+    try:
+        H.wait_ok(pg, "!!document.querySelector('[data-el=livecom] [data-f=livecom-text]')", 15)
+    except Exception:
+        pass
+    out['comments'] = pg.evaluate("[...document.querySelectorAll('[data-el=livecom] [data-f=livecom-text]')].map(x => x.value)")
+    return out
+
+
+def case_titlesource3325():
+    """Credits Importer 3.325.0 (collected items F-TITLESOURCE, F-TITLEVENUE; rules S912, S913; S021, S663; Dinosaur Jr. "Bouncing Off the Walls: The Green Mind
+    Tour 1991" – no link to import from): the titles say where and when the recordings were made – "The Lung (live, Maxwell’s, Hoboken, NJ, 17 January 1991)" on
+    tracks 1-1 to 1-5, "(live, Citi Club, Boston, 18 May 1991)" on 2-1 to 2-3.
+    A) The start says there is no link – with the button "Only the titles of this release (MusicBrainz)"; "Source ▾" has it too. Clicked: the text "Recorded live in
+       Hoboken, NJ, on 1991-01-17 (tracks 1-1 to 1-5)" / "Recorded live at Citi Club, Boston, on 1991-05-18 (tracks 2-1 to 2-3)" – MusicBrainz has no place
+       Maxwell’s in Hoboken (said in the log, S913): Hoboken recorded in on 1–5; Citi Club recorded at on 6–8, MusicBrainz's place offered; the dates on their
+       tracks (Performance: 1991-01-17 on 1–5, 1991-05-18 on 6–8); every track live by its title (S021); nothing not recognized; the edit note names "the track
+       titles of this release in MusicBrainz"; with live comments proposed and the entries linked: "live, 1991‐01‐17 …" (the area's names from MusicBrainz),
+       "live, 1991‐05‐18: Citi Club …" (track 1-1 keeps the link MusicBrainz has to its work – not live). Until 3.324.0 nothing but "Enter a URL above or paste
+       a text".
+    B) Only the recordings' titles say it ("The Lung - Live, Maxwell's, …"), the tracks' are plain: the same.
+    C) Neighbours: plain titles ("I Live for That Look" among them), "(live acoustic)": no button, no menu item.
+    D) S913 off: Maxwell’s recorded at (a place). E) S912 off: no button (as until 3.324.0)."""
+    TA = [t + (TS3325_A if i < 5 else TS3325_B) for i, t in enumerate(TS3325_SONGS)]
+    TR = [t + (" - Live, Maxwell's, Hoboken, NJ, 17 January 1991" if i < 5 else ' - Live, Citi Club, Boston, 18 May 1991') for i, t in enumerate(TS3325_SONGS)]
+    results = []
+    with sync_playwright() as p:
+        a = titles3325(p, TA, act=titles3325_act)
+        b = titles3325(p, TS3325_SONGS, rec_titles=TR, act=titles3325_act)
+        c = titles3325(p, TS3325_SONGS, act=titles3325_act)
+        c2 = titles3325(p, [t + ' (live acoustic)' for t in TS3325_SONGS], act=titles3325_act)
+        d = titles3325(p, TA, act=titles3325_act, off=['S913'])
+        e = titles3325(p, TA, act=titles3325_act, off=['S912'])
+    TEXT = ('Recorded live in Hoboken, NJ, on 1991-01-17 (tracks 1-1 to 1-5)\n'
+            'Recorded live at Citi Club, Boston, on 1991-05-18 (tracks 2-1 to 2-3)')
+    for k, v in a.items():
+        print('A)', k, v)
+    results.append(any('titles-load' in m[1] and m[0].startswith('This release is not linked') for m in a['msg']) and 'titles-load' in a['menu'])
+    results.append(a.get('text') == TEXT and a.get('rows') == [['Citi Club', 'recorded at', '6,7,8'], ['Hoboken', 'recorded in', '1,2,3,4,5']]
+                   and H.uid('c1c1c1c1', 3325) in a['hits'].get('Citi Club', []) and a.get('cells') == [['1991-1-17', '1,2,3,4,5'], ['1991-5-18', '6,7,8']]
+                   and sorted(a.get('live', [])) == sorted(f'{i}:title' for i in range(1, 9)) and not a.get('unrec')
+                   and a.get('note') == 'the track titles of this release in MusicBrainz'
+                   and any('Maxwell’s: no place of MusicBrainz in Hoboken, NJ' in t for t in a.get('log', [])) and not a['errs'])
+    results.append(len(a.get('comments', [])) == 2 and a['comments'][0].startswith('live, 1991‐01‐17') and a['comments'][1].startswith('live, 1991‐05‐18: Citi Club'))
+    print('B)', b.get('text'), b.get('rows'))
+    results.append(b.get('text') == TEXT)
+    results.append(b.get('rows') == a.get('rows') and b.get('cells') == a.get('cells') and not b['errs'])
+    print('C)', c['msg'], c['menu'], '|', c2['msg'], c2['menu'])
+    results.append(not any('titles-load' in m[1] for m in c['msg'] + c2['msg']) and 'titles-load' not in c['menu'] + c2['menu'])
+    print('D) aus:', d.get('text'), d.get('rows'))
+    results.append((d.get('text') or '').startswith('Recorded live at Maxwell’s, Hoboken, NJ, on 1991-01-17 (tracks 1-1 to 1-5)')
+                   and ['Maxwell’s', 'recorded at', '1,2,3,4,5'] in (d.get('rows') or []))
+    print('E) aus:', e['msg'], e['menu'])
+    results.append(not any('titles-load' in m[1] for m in e['msg']) and 'titles-load' not in e['menu'] and 'text' not in e)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+
+def case_titlelang3325():
+    """Credits Importer 3.325.0 (collected item F-TITLESOURCE, rule S912): titles in the languages of the word lists, read in Node (titleFacts).
+    A) "(en vivo, Teatro Caupolicán, Santiago, 12 de mayo de 2001)", "(dal vivo, Bloom, Mezzago, 13 settembre 1991)", "(ao vivo no Circo Voador, Rio de Janeiro,
+       1998)" (the city "Rio de Janeiro", not the month), "[live, Studio X, Berlin, 2001-03-01]", "- Live, Maxwell's, …", "(live in Berlin, Germany, 1991)" (a city
+       only), "(en directo)", "(Live Version)" (live only).
+    B) Neighbours: "I Live for That Look", "Song - live forever", "(live acoustic)", "(en vivo y en directo con amigos)" – nothing.
+    C) S912 off: nothing."""
+    import json as _json
+    import subprocess
+    node = r"""
+const off = process.argv[3];
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' && off ? JSON.stringify([off]) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => m.titleFacts(t))));
+"""
+    A = ['Song (en vivo, Teatro Caupolicán, Santiago, 12 de mayo de 2001)', 'Song (dal vivo, Bloom, Mezzago, 13 settembre 1991)',
+         'Song (ao vivo no Circo Voador, Rio de Janeiro, 1998)', 'Song [live, Studio X, Berlin, 2001-03-01]', "Thumb - Live, Maxwell's, Hoboken, NJ, 17 January 1991",
+         'Song (live in Berlin, Germany, 1991)', 'Song (en directo)', 'Song (Live Version)']
+    B = ['I Live for That Look', 'Song - live forever', 'Song (live acoustic)', 'Song (en vivo y en directo con amigos)']
+
+    def run(titles, off=''):
+        out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), _json.dumps(titles), off], capture_output=True, text=True)
+        return _json.loads(out.stdout) if out.returncode == 0 else out.stderr[-300:]
+    a, b, c = run(A), run(B), run(A, 'S912')
+    f = lambda x: [x['venue'], x['city'], x['date']] if isinstance(x, dict) else x  # noqa: E731
+    print('A)', [f(x) for x in a] if isinstance(a, list) else a)
+    print('B)', b, '| C) aus:', c)
+    results = [isinstance(a, list) and [f(x) for x in a] == [['Teatro Caupolicán', 'Santiago', '2001-05-12'], ['Bloom', 'Mezzago', '1991-09-13'], ['Circo Voador', 'Rio de Janeiro', '1998'],
+                                                            ['Studio X', 'Berlin', '2001-03-01'], ["Maxwell's", 'Hoboken, NJ', '1991-01-17'], ['', 'Berlin, Germany', '1991'],
+                                                            ['', '', ''], ['', '', '']],
+               b == [None, None, None, None], c == [None] * len(A)]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

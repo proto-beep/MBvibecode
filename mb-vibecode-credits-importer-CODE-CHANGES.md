@@ -22,6 +22,13 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.325.0 · 2026-12-14
+
+- S912: `titleFacts`, `titlesSay`, `titlesText`, `titlesLoad` (new; `TITLES_ORIGIN`), the menu "Source ▾" (`titles-load`), `startImport` (the button at `msg.noSourceLink`), `applyLiveDefault` (a title's live), `S.mbTracks` (`recordingTitle`); texts `source.titles`, `source.titlesTitle`, `msg.titlesNone`, log `titlesRead`.
+- S913: `titleVenueFound` (new), `titlesText`; log `titleVenueIn`.
+- Register: S912, S913; the notes of S021, T017.
+- Tests `titlesource3325` (a release of two media without a link; its titles, its recordings' titles), `titlelang3325` (Node, the languages of the word lists) (t_sources).
+
 ## Import 3.324.0 · 2026-12-14
 
 - S906: `emChipHtml` (the phrase of `rowPhrase`, the instrument or voice before it where it lacks it; the flags it names not twice).
