@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.336.0
+// @version      3.337.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.336.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.336.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.337.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.337.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.336.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.337.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3043,6 +3043,8 @@
       "log.dsupUpdated": "MusicBrainz’s relationship made more precise: {text}",
       "log.instsRelease": "{name}: {n} instruments on the release level, one row on the recordings",
       "log.instsTrack": "{name}: the instruments per track again",
+      "log.rowsBack.one": "{n} row back on its level: the date of the date matrix as last applied (S948)",
+      "log.rowsBack.other": "{n} rows back on their level: the dates of the date matrix as last applied (S948)",
       "log.instsEarly.one": "Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: {n} entry (quick switch “Instruments → release level”, S938)",
       "log.instsEarly.other": "Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: {n} entries (quick switch “Instruments → release level”, S938)",
       "log.instsEarlyBack": "{name}: the instruments back on their tracks – no longer for “Instruments → release level” (S938)",
@@ -7039,7 +7041,7 @@
     { id: 'S336', where: 'headingKind (HEADING_DIVIDER_CHARS), suiteAsks, magicPlan', note: 'Works (3.191.0; collected item Z-SUITENAMEDASH): a heading of the track list that consists of marks only – "-", "–", "***", "…" (mapping HEADING_DIVIDER_CHARS) – is a divider, not the name of a suite (Discogs: a line "-" above the index track "Odes And Meditations For Cecil Taylor" made a suite "-" with works "-: Meditation I"). The index track below it names the suite. Where MusicBrainz\'s titles carry a name before a colon ("Name: Part"), that name holds – an offer of the source of another name over the same tracks gives way; one of the same name counts as sure as a heading ("✨ Answer all" answers it on every level). Switched off: as until 3.190.0.' },
     { id: 'S337', where: 'addDedicationRow, dedTake, acceptSuite, suiteDedications, startSuiteCreate', note: 'Dedications (3.191.0; collected item Z-DEDSUITE): a dedication belongs to the works of the tracks it fits. Tracks titled "… For X" and the tracks of a suite named so: one row "dedicated to" on the works of all these tracks (the entry may stand on the release group besides, when the release\'s title names it); several dedications stay apart, each with its tracks. An entry chosen for a name in the box "Dedications & tributes" holds for the other finds of that name – no second choice. The form of a new suite is prefilled with the dedications that hold for all its tracks. Switched off: one dedication a person (the first found), the suite without it.' },
     { id: 'S338', where: 'suiteGate, startSuiteCreate, suiteAskHtml (dci-mx-suite-must, suite-drop), yellItems', note: 'Works (3.191.0; collected item Z-SUITEPROMPT): a suite accepted ("✓ Yes", "✨ Answer all") must exist in MusicBrainz before its parts are staged – without it there are no "parts" and no order. Its line is a yellow field that must be answered: "＋ Create the suite in MusicBrainz …", "Link …" (a suite of that name MusicBrainz has), "✕ No suite" (its parts are plain works again). "Stage" with such a suite open stages nothing: the form of the suite opens by itself, prefilled (name, type "Suite", the writers and dedications of all its tracks, the edit note with the source); once it is created, staging goes on by itself (the works of the parts are created in the relationship editor as before). The form closed: nothing is staged. Switched off: the parts are staged without the suite, as until 3.190.0.' },
-    { id: 'S339', where: 'loadRelease (instsSet)', note: 'Instruments (3.191.0; collected item Z-INSTSAUTO; a quick switch, off): after every import, each person with two or more instruments or voices the source names without tracks gets "⑃ on the release level + instrument family on the tracks" by itself – the instruments on the release, the level they share on the recordings. Such credits are general: they need not hold for every single track. Not where the source names tracks, not for an entry answered "keep per track", not for one skipped. Off: the suggestion at the entry, one click, as before.; since 3.335.0 as soon as the source is read, and again when an added source changes a person\'s instruments (S938)' },
+    { id: 'S339', where: 'loadRelease (instsSet)', note: 'Instruments (3.191.0; collected item Z-INSTSAUTO; a quick switch, off): after every import, each person with two or more instruments or voices the source names without tracks gets "⑃ on the release level + instrument family on the tracks" by itself – the instruments on the release, the level they share on the recordings. Such credits are general: they need not hold for every single track. Not where the source names tracks, not for an entry answered "keep per track", not for one skipped. Off: the suggestion at the entry, one click, as before.; since 3.335.0 as soon as the source is read, and again when an added source changes a person\'s instruments (S938); since 3.337.0 back on the tracks with the date of the matrix as last applied (S948)' },
     { id: 'S340', where: 'runWorkSearch (classicalComposers)', note: 'Works (3.191.0; collected item Z-WORKFINDHEAD): on a release credited the classical way – the track to the composer ("H. I. F. Biber"), the recording to who plays (S311) – the composer of the track counts as its writer for the search of works: its works of the track\'s title, of its catalogue number (S224) and of a similar classical title (S333) are found also where the source credits no composer for the track. A composer named in a heading of the track list is a writer of the tracks below it already (S307). Switched off: the search needs a writer credited by the source.' },
     { id: 'S341', where: 'TEXT.parse (promoFacts)', note: 'Texts (3.191.0; collected item Z-CAPSCREDIT): a headline of a description all in capitals – "… WITH NEW LINER NOTES BY JASON WEISS IN CONVERSATION WITH JAMES QUINLAN" – is read for its credits too. In capitals every word looks like a name; the names the text knows otherwise – of a credit, or written the usual way in another description or a line left out – are found in it, and the credit ("liner notes by Jason Weiss") is a suggestion like those of the other descriptions (S320). A name that stands nowhere else stays unread. Switched off: headlines in capitals are left out unread.' },
     { id: 'S342', where: 'sameWorkGroups, sameWorkBase (SAME_WORK_SUFFIXES), sameWorkOne, sameWorkRows, sameWorkGate, magicPlan', note: 'Works (3.192.0; collected item Z-SAMEWORK): tracks of the same title – other mixes, takes, edits, live or demo versions, remixes (MusicBrainz: recordings of the same work; not a reprise) – are asked above the first of them in the works matrix: "the same work?" ✓ One work · ✕ Separate works (↺ asks again). One work: the work one of them has in MusicBrainz (or found for it) for all; none: one new work for all, created by its prefilled form at "Stage" (the relationship editor cannot give one new work to several recordings) – staging goes on once it exists. The endings that mark a version: mapping SAME_WORK_SUFFIXES. "✨ Answer all": a work one of them has on every level; none found: one new work for all on "balanced" when the titles and writers are the same, on "bold" also with versions marked; "careful" creates a work for the first of them only. Switched off: each track for itself, as until 3.191.0.' },
@@ -7617,7 +7619,7 @@
     { id: 'S935', where: 'linkOnlyPlan (roles, more), linkOnlyHtml (shortLine, shortBody, link-diff), link-compare', note: 'Two sources (3.333.0; collected item F-LINKONLY, step 3, decided 2026-12-14; S933, S934, S326): the list of "Only link" short – a line a name ("Jane Roe → Jane Roe (Discogs link) ✓", "as Max Mold" when the entry is called otherwise; "Link" while it is to be linked), the names not sure below them with their entries, the others folded ("n more without an entry to link"). Under a name at most one line of differences: the roles the added source gives it that its entries here have not (no word of their rows – S326) – "Discogs: also tambourine"; "Full comparison →" opens the comparison of "Compare" (as before) at that name. Off: the list of 3.332.0, a line each in the order of the source' },
     { id: 'S936', where: 'WIKIPEDIA (personnelOf, readArticle, release), WIKI_INFOBOX.personnel, ⚙ Settings → Sources (wiki-prose), sourceContext (settings.wikiProse)', note: 'Sources (3.334.0; collected item F-WIKIPROSE, decided 2026-12-14; T068, S203): Wikipedia – beside the infobox the section of the players of an album\'s article: "Personnel", "Besetzung", "Musiciens", "Personal", "Músicos", "Formazione", "Bezetting", "Medverkande", "Skład", "パーソネル" … (the headings of WIKI_INFOBOX.personnel, also one that begins or ends with them – "Credits and personnel"), read as a pasted text; a heading inside it ("=== Production ===") a line "Production:"; up to the next heading of its level. Of several languages the longest section; an article without an infobox is read for it too; its links found by their Wikidata items as those of the infobox. A setting of its own in ⚙ Settings → Sources ("Wikipedia: also read the section “Personnel”", on at first) – apart from "Wikipedia in the background" (both the background and an article added by hand follow it). Off: the infobox only, as until 3.333.0' },
     { id: 'S937', where: 'writerPubsLink, writerPubRels, pubCore (PUBLISHER_NAME_WORDS), suggestByName (pubC), matchHtmlInner (viaWriterPubOf), statLinkOf, startCompanyCreate (LABEL_TYPE_PUBLISHER), computePublisherEvidence (pubSuggest)', note: 'Publishers (3.335.0; collected item F-WRITERPUBLINK, decided 2026-12-15; S925, S014, S142, T044): a publisher of the dashboard without a link of its own – of any source: the bracket of a writer ("Sabir Mateen (Ribas, BMI)", S925), "Published by …" of a text, a publisher of Discogs MusicBrainz has not by its link – is linked to the personal publisher of its writer in MusicBrainz (the relationship "personal publisher") whose name is the same, also without its words of publishers and its legal form ("Ribas" – "Ribas Music"; PUBLISHER_NAME_WORDS of the mapping file: Music, Publishing, Songs, Verlag, Éditions musicales, Ediciones, Edizioni, Uitgeverij, Förlag, Wydawnictwo … in every language of the word lists): the writer the source names it of, else any writer of the release linked in MusicBrainz; the entry says "personal publisher of … in MusicBrainz". Several such labels: offered first. None (the writer not linked, or no such relationship): the search by its name as before – a label of its name with a word of publishers more or less is a suggestion (similar). "Create label …" of a company that only publishes: the type "Publisher" and – of a writer the source names – the comment "publisher for <writer>", as MusicBrainz writes it. Off: as until 3.334.0' },
-    { id: 'S938', where: 'instsEarly, instsEarlyUndo, instsEarlyRedo, instsAutoRefresh, instsAutoFits, instsAutoPut, rememberedSnap, loadRelease, applySupplement', note: 'Instruments (3.335.0; collected item F-INSTSEARLY, decided 2026-12-15; S339, S830, S490, S537, S382, S217): the quick switch "Instruments → release level" (S339) as soon as the source is read – before the entries are looked up in MusicBrainz (until 3.334.0 at the end of the import). After the lookups those put early are taken back for the track artists of MusicBrainz (S078) and put again when they still fit – in one go, nothing drawn in between; one that does not fit any more stays on its tracks (said in the log). Not a person with instruments of the source on tracks of their own besides (the lineup of Discogs against its single tracks, asked later – S217): at the end as before; not when an import stored for the release comes back (its answers first, as before). An added source ("＋ Add a source", what is taken over) that changes a person\'s instruments: the switch for that person again, as the settings say (S830). Chosen by hand stays. Off: at the end of the import only, as until 3.334.0' },
+    { id: 'S938', where: 'instsEarly, instsEarlyUndo, instsEarlyRedo, instsAutoRefresh, instsAutoFits, instsAutoPut, rememberedSnap, loadRelease, applySupplement', note: 'Instruments (3.335.0; collected item F-INSTSEARLY, decided 2026-12-15; S339, S830, S490, S537, S382, S217): the quick switch "Instruments → release level" (S339) as soon as the source is read – before the entries are looked up in MusicBrainz (until 3.334.0 at the end of the import). After the lookups those put early are taken back for the track artists of MusicBrainz (S078) and put again when they still fit – in one go, nothing drawn in between; one that does not fit any more stays on its tracks (said in the log). Not a person with instruments of the source on tracks of their own besides (the lineup of Discogs against its single tracks, asked later – S217): at the end as before; not when an import stored for the release comes back (its answers first, as before). An added source ("＋ Add a source", what is taken over) that changes a person\'s instruments: the switch for that person again, as the settings say (S830). Chosen by hand stays. Off: at the end of the import only, as until 3.334.0; since 3.337.0 a date the matrix gives after the switch is no longer lost when the instruments go back to their tracks (S948)' },
     { id: 'S939', where: 'FOREIGN_AMBIG, langAskFor, langAskList, abbrAskHtml, abbrAskText, addCreditRows, suppRow', note: 'Texts (3.335.0; collected item F-NLWORDS, decided 2026-12-15; T034, S025, S634, S678, S166): the words of instruments of every language of the word lists count in every text, whatever its language ("Jane Roe – slagwerk", "trummor", "perkusja" alone in a line – as since 3.257.0). A word that is another instrument in another language – "gaita": Spanish bagpipes, Portuguese harmonica (the only one of the table) – is the instrument of the language of the text (its other words, T069: "gaita, bajo" Spanish); in neither or in both it is asked at the row as an abbreviation is (S166), its languages named ("Spanish: bagpipes · Portuguese: harmonica"). Off: always the last of the table (bagpipes), as until 3.334.0' },
     { id: 'S940', where: 'BONUS_PICK_KEY, supp-bonus-pick, supp-bonus-change, suppBonusTitles (picked), loadRelease, freshForget', note: 'Sources together (3.335.0; collected item F-BONUSPICKKEEP, decided 2026-12-15; S931, S929): the answer to "which track of … is it?" (S931) is kept with the import of the release while ⚙ Settings → Remember is on ("Remember changes and import settings per release" – no setting of its own); the source shows each track decided so ("“Blue” of this release = track 5 of Bandcamp (your answer)") with "change": the answer forgotten, the source read again, the question again. Forgotten with "↻ Repeat afresh" and "Delete stored import …" (of all releases: "Forget all remembered releases …"); "↻ Repeat, keeping my changes" keeps it. Off: only while the dashboard is open, as until 3.334.0' },
     { id: 'S941', where: 'nameInitials, initialsFit, groupCredits, TEXT.parse (initialsOf)', note: 'Names (3.336.0; collected item F-INITIALSCAPS, decided 2026-12-15; S060, S063): a spelling in capitals that is the initials of the person\'s name stays as written – "SOC" of Sean O\'Carroll, "BSC" of Beatrix Schlepp-Conway, "GS", "AJ", "S.O.C." (until 3.335.0 S060 wrote "Soc", "Aj": a word of three letters with a vowel). The initials of a name: the first letter of each word and of each part after a hyphen or an apostrophe, both forms ("O\'Carroll" → O or OC), a particle between the names may be left out ("Paula de Lima" → PL, PDL). The same initials in a text name their person (S063: "BSC", "SOC" – until 3.335.0 only "GS"). A name in capitals that is no initials ("LAKE", "TORBEN SNEKKESTAD") as before. Every source. Off: as until 3.335.0' },
@@ -7627,6 +7629,7 @@
     { id: 'S945', where: 'pkgMediaCount (PKG_COUNT_WORDS, PKG_COUNT_MEDIA), BANDCAMP.toRelease (bcPkgArts: count), label hint (hint.mediaCount)', note: 'Editions (3.336.0; collected item F-MEDIACOUNT, decided 2026-12-15; S293): an edition on Bandcamp that names a number of media – "2xLP", "2 x CD", "2LP", "double vinyl", "Triple LP", "Doppel-LP", "doble vinilo", "double vinyle", "doppio vinile", "vinil duplo", "dubbel-LP", "podwójny winyl" – in its title, its kind or its text, of the release\'s format, while MusicBrainz has another number of media of that format: a hint below the sources ("The Bandcamp edition “Utopioid 2xLP” names 2 media (“2xLP”) – this release has 1 vinyl medium in MusicBrainz"). An edition of another format is another edition: nothing. Off: no hint' },
     { id: 'S946', where: 'ED_SUBJECT (readClause), LEFTOUT_TABLE (r3336v)', note: 'Editions (3.336.0; collected item F-THISISVERSION, decided 2026-12-15; S293, S517): the edition as the subject before "<verb> by" – "This is the North American version pressed by Hidden Deity Records.", "The vinyl edition pressed by …", "This is the European version, mixed by …" – is no part of the credit (until 3.335.0 "Pressed By [This is the North American version]"): the company pressed (S293 binds it to the edition\'s medium), the subject left out as the edition. A version for one region alone – "The European version", "US pressing", "Die europäische Version", "La versión norteamericana", "La version européenne", "versione europea", "Europese versie" … in every language of the word lists – left out as the edition, no hint of a country. Off: as until 3.335.0' },
     { id: 'S947', where: 'versionOfLine (ED_VERSION_OF), editionTitleLine (ED_TITLE_FMT), pkgWordsLine (PKG_W_MORE), LEFTOUT_TABLE (r3336)', note: 'Editions (3.336.0; collected items F-PKGSLIM, F-VERSIONOF, F-EDITIONTITLE, F-SENDGIFT, F-COPIESSENT, decided 2026-12-15; S893, S517, S181): lines of an edition left out with their reason instead of "not recognized" – "Slim CD wallet", "Slimline jewel case", "Triple LP box with booklet" (the package, S519\'s hint; no comparison with MusicBrainz\'s packaging: Bandcamp\'s words are not standardized); "Deluxe gatefold double vinyl version of Utopioid" (… version / edition / pressing of the release\'s title, in every language of the word lists: the edition); "Utopioid CD", "Utopioid Cassette Tape", "Utopioid 2xLP" (the release\'s title and a format: the title of an edition); "Send as Gift" and its other languages (Bandcamp\'s button: the shop); "(50 copies sent to Europe for direct distribution …" (a part of the edition sent somewhere: the edition, no offer of the distributor). A credit in the line stays one ("Remastered version of Utopioid by …"). Off: as until 3.335.0' },
+    { id: 'S948', where: 'rowsBackPass (refresh), applyMatrix (applied), applyMatrixAgain, applyMatrixColumn (only), instsToTrack (instsBackDates), loadRelease (rowsBackOn)', note: 'Dates (3.337.0; collected items F-ROWSBACK, F-INSTSDATELOST, decided 2026-12-15; S339, S938, S794, S015): rows that come back on a level of their own – from Skip (the entry, a scope, a source switched off, "about", the notes, uncredited, a level chosen by hand) or from the release level of ⑃ ("as given", "Keep them on the tracks") – get the date of the date matrix as it was last applied: one step for every way back, checked after every action. Until 3.336.0 each way brought the row back as it was before it left – a date "Apply" gave meanwhile was lost (⑃ put the instruments on the release as soon as the source was read, "Apply" came later, "as given" gave them none; "Skip" → "Apply" → "↺ Take again" none either). The matrix keeps its last "Apply": a change made after it and not applied does not come with. A date of the row\'s own – typed, dropped from the pool, given in the source\'s line – stays (decided: by hand comes first); the tracks as the matrix splits them. The matrix never applied: the date ⑃\'s row on the recordings had for their tracks (one date). Said in the log. Off: as until 3.336.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -42777,7 +42780,7 @@
       if (rel.subTracksSplit) log('info', 'subTracksSplit', { n: rel.subTracksSplit, source: source.name });
       // (this one is remembered once it is complete; an import started while another one still runs: only the last one counts)
       const seq = ++importSeq;
-      Object.assign(S, { rememberReady: false, freshRows: null, importSrc: `${source.id}:${id}` });
+      Object.assign(S, { rememberReady: false, freshRows: null, importSrc: `${source.id}:${id}`, rowsBackOn: false, rowsBackSeen: null, instsBackDates: null }); // ([F-ROWSBACK] 3.337.0)
       // [145b] (3.35.6) "Works as track groups" of the track pool: ticked again with each import (those left out back first)
       unstashWorkGroups();
       S.workGroupsOff = false;
@@ -43074,6 +43077,8 @@
         await wikiInImport(seq);
         if (seq !== importSeq) return;
         log('ok', 'importDone', { rows: S.rows.length, entries: S.artists.size, existing: S.rows.filter((r) => r.existingAll).length });
+        // [F-ROWSBACK] (3.337.0, S948) the rows that come back on their level from now on (as they are now: where each row stands)
+        Object.assign(S, { rowsBackOn: true, rowsBackSeen: rowsBackState(), instsBackDates: null });
         if (TIMING.at && !TIMING.ready) TIMING.ready = Date.now(); // ([Z-TIMING] 3.230.0, S557) the dashboard ready
         renderSync(); // [Z-NOTABSRC] (3.157.0) the status names the source of this import
         wikiBackground(seq); // [Z-WIKIBG] (3.149.0)
@@ -53088,6 +53093,18 @@
    * count: tracks with the same dates stay together, the other tracks get a row of their own, and a row
    * exists once per date. Dates entered in a row by hand (and pool dates chosen in a row) stay.
    */
+  /**
+   * [F-ROWSBACK] (3.337.0, S948) The cells of the last "Apply" (`cells`) given again to the rows back on their level (`only`) – the matrix itself
+   * unchanged, nothing said, nothing drawn (rowsBackPass draws).
+   */
+  function applyMatrixAgain(only, cells) {
+    dmClean();
+    const report = { filled: new Set(), split: [], limited: [], kept: [] };
+    dsupWithExisting(() => {
+      for (const g of DATE_GROUPS) applyMatrixColumn(g, cells.filter((c) => c.col === g.key && cellEntry(c) && !c.alt), report, only);
+    });
+    return report;
+  }
   function applyMatrix() {
     const m = dmClean();
     const report = { filled: new Set(), split: [], limited: [], kept: [] };
@@ -53097,6 +53114,8 @@
     });
     m.cells.forEach((c) => { if (!c.alt) c.auto = false; });
     m.dirty = false;
+    // [F-ROWSBACK] (3.337.0, S948) what was applied, for the rows that come back on their level later (not what is changed after it)
+    m.applied = m.cells.filter((c) => !c.alt).map((c) => ({ ...c, tgs: [...(c.tgs || [])], studios: [...(c.studios || [])] }));
     saveMatrix();
     // [3.32.1] also the message about the dates from the titles (D023)
     S.messages = S.messages.filter((x) => !x.dm && !['dm.autoPlaced', 'dm.widened', 'dm.titlePlaced'].includes(x.key));
@@ -53133,8 +53152,9 @@
     return x ? cellEntriesOf(x).find((d) => dateWithin(e, d)) : null;
   }
 
-  function applyMatrixColumn(group, cells, report) {
-    const inGroup = (r) => r.level !== 'skip' && (dateGroupOf(r) || {}).key === group.key;
+  function applyMatrixColumn(group, cells, report, only = null) {
+    // ([F-ROWSBACK] 3.337.0, S948) `only`: the rows back on their level – the others as they are
+    const inGroup = (r) => r.level !== 'skip' && (!only || only.has(r.id)) && (dateGroupOf(r) || {}).key === group.key;
     // 1. Back to the state before the previous run
     const spare = new Map();
     for (const r of [...S.rows]) {
@@ -56803,6 +56823,46 @@
     }
   }
 
+  /**
+   * [F-ROWSBACK] (3.337.0, S948; F-INSTSDATELOST) Rows back on a level of their own – from Skip (the entry, a scope, a source switched off, "about",
+   * the notes, uncredited, a level chosen by hand) or from the release level of ⑃ ("as given", "Keep them on the tracks") – get what depends on their
+   * level anew: the date of the matrix as it was last applied (its "Apply", not a change made after it). Until 3.336.0 each way back brought the
+   * row as it was before it left: a date the matrix gave meanwhile was lost (⑃ put the instruments on the release as soon as the source was read,
+   * "Apply" came later, "as given" gave them no date). A date of the row's own (typed, dropped from the pool, given in the source's line) stays; the
+   * matrix never applied: the date ⑃'s row of the recordings had for their tracks (one date). One step for every way back, any way to come. Checked
+   * after every action (refresh): the rows that were on Skip or on ⑃'s release level before and are on a level of their own now. → true when
+   * rows changed.
+   */
+  const rowsBackState = () => new Map(S.rows.map((r) => [r.id, r.level === 'skip' ? 's' : r.instsPrev ? 'i' : 'l']));
+  function rowsBackPass() {
+    if (!S.rowsBackOn) return false;
+    const now = rowsBackState();
+    const was = S.rowsBackSeen;
+    S.rowsBackSeen = now;
+    const autos = S.instsBackDates;
+    S.instsBackDates = null;
+    if (!was || !ruleOn('S948')) return false;
+    const back = S.rows.filter((r) => was.has(r.id) && was.get(r.id) !== 'l' && now.get(r.id) === 'l' && r.level !== 'work');
+    if (!back.length) return false;
+    const m = dm();
+    const cells = m.applied || (!m.dirty && S.rows.some((r) => r.date && r.date.mx) ? m.cells : null);
+    const sig = () => S.rows.map((r) => `${r.id}:${dateKeyOf(r)}:${[...(r.tracks || [])].join('.')}`).join('|');
+    const before = sig();
+    if (cells) {
+      if (cells.length) applyMatrixAgain(new Set(back.map((r) => r.id)), cells);
+    } else if (autos) {
+      for (const r of back) {
+        if (hasDateInput(r.date) && !r.date.mx) continue; // its own date stays
+        const fit = (autos.get(r.artistKey) || []).filter((x) => x.date && hasDateInput(x.date) && [...(r.tracks || [])].some((i) => x.tracks.has(i)));
+        if (!fit.length || uniq(fit.map((x) => dateKeyOf({ date: x.date }))).length !== 1) continue;
+        Object.assign(r, { date: { ...fit[0].date, mx: true }, dateOpen: true });
+      }
+    }
+    const changed = sig() !== before;
+    S.rowsBackSeen = rowsBackState();
+    if (changed) log('info', 'rowsBack', { n: back.length });
+    return changed;
+  }
   function refresh() {
     if (!S.overlay) return;
     emBarsSoon(); // [Z-EMSCR] (3.109.0)
@@ -56816,6 +56876,7 @@
       }
     }
     dropStaleEntrySkip(); // [Z-SK] (3.40.17, review)
+    if (rowsBackPass()) renderGroups(); // [F-ROWSBACK] (3.337.0, S948)
     memberRecheck(); // [Z-MEMBERINST] (3.141.0, S239)
     plateNone(); // [Z-PLT] (3.89.0, S141)
     if (videoPlacePass()) renderGroups(); // [Z-VIDEOPLACE] (3.213.0, S430)
@@ -62255,6 +62316,8 @@
   function instsToTrack(a) {
     // ((review) every automatic row of the entry (also one ticked into another event), the copies; the rows moved – whatever came between
     const autos = S.rows.filter((r) => r.instsAuto === a.key);
+    // ([F-ROWSBACK] 3.337.0, S948) their dates on the recordings: what the rows back on their tracks get when the matrix was never applied
+    if (!instsQuiet && autos.length) (S.instsBackDates || (S.instsBackDates = new Map())).set(a.key, autos.map((x) => ({ tracks: new Set(x.tracks || []), date: x.date ? { ...x.date } : null })));
     if (autos.length) a.instsAutoRow = autos[0]; // its changes come back with "on the release"
     S.rows = S.rows.filter((r) => !(r.instsAuto === a.key || (r.artistKey === a.key && r.instsCopy)));
     for (const r of S.rows.filter((x) => x.artistKey === a.key && x.instsPrev)) {

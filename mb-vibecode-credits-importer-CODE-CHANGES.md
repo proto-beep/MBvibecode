@@ -22,6 +22,12 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.337.0 · 2026-12-15
+
+- S948: `rowsBackPass` (first in `refresh`; `rowsBackState`, `S.rowsBackSeen`, `S.rowsBackOn` – set when the import is complete, reset with each import), `applyMatrix` (`dm().applied`: the cells of the last "Apply", stored with the matrix), `applyMatrixAgain` (those cells given again to some rows, quietly), `applyMatrixColumn` (`only`), `instsToTrack` (`S.instsBackDates`: the dates of ⑃'s rows on the recordings).
+- Register: S948; the notes of S938, S339. Texts `log.rowsBack`.
+- Test `rowsback3337` (t_sources_bandcamp).
+
 ## Import 3.336.0 · 2026-12-15
 
 - S941: `nameInitials`, `initialsFit` (in `groupCredits`: the "credited as" of a credit), `TEXT.parse` (`initialsOf`: `nameInitials` beside `ini`).
