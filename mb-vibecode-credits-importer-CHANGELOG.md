@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-16 | 3.338.0 – 3.340.0 | – |
+| 2026-12-16 | 3.338.0 – 3.341.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
@@ -195,6 +195,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-16
+
+### Import 3.341.0
+
+Back to the import (decided 2026-12-16).
+
+- **"↶ Import" at every entry** (F-ENTRYRESET; S960; S948, S409, S412, S339) – on the right of its head, beside ✓ and Skip: the entry as the import gives it now – its rows as they came (the source's, those the import added after reading it, those taken from an added source), with the quick switches as they stand (⑃ "on the release level", S339, placed anew) and the dates of the date matrix as it was last applied (S948). Everything changed at the entry goes: levels, tracks, roles, instruments, credits, answers, Skip, its link to MusicBrainz, dates dropped or written, rows added, split off, copied, removed or moved, a join (the entry joined comes back as the import gave it; the join is no longer remembered), the sources switched off at it. An entry created in MusicBrainz from the dashboard stays linked. With ⚙ "Remember changes" the changes of the entry are forgotten with the next save. Other entries, the matrix, the pools and the works stay. The message has "↷ Restore" (one step, while nothing changed since).
+- **Every answer has its way back** (F-ANSWERBACK; S961; S758, S759, S760, S200): "An instrument of …" of a name guess – "↶ A person" at the entry the rows went to (until 3.340.0 only in the message); "A person" – "↶ Ask again"; "Not a person" – taking the entry again takes its line out of those not recognized and asks again; ✕ of two holders – "↶ Two holders"; "Take" of the remixer of a title – "✓ The remixer is taken · ↶ Take back".
+- **Sources as switches at an entry** (F-ENTRYSRC; S962; S201): an entry with rows of two or more sources has the logos in its head as switches – one switched off, the rows only that source gives for the entry go on Skip ("Left out at the entry: only Discogs gives it"); a row another source names too stays; one source stays on. Remembered with the release; "↶ Import" switches them on again. The logos of the rows stay links.
+- Tests: `entryreset3341`, `entryresetremember3341` (t_entries), `answerback3341`, `rmxback3341` (t_text_lists) – fail on 3.340.0. `entryskip` (t_ui_view) knows "↶ Import" before Skip.
 
 ### Import 3.340.0
 

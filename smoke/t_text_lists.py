@@ -4737,4 +4737,178 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((w) => { const r = m.
     return all(results)
 
 
+def case_answerback3341():
+    """Credits Importer 3.341.0 (collected item F-ANSWERBACK, decided 2026-12-16; rule S961; S758, S759, S760) – a pasted text (own test data, as in
+    3.294.0): "Eric Revis bass, Nasheet Waits drums", two persons written small, "© & ℗ Cold Dew & WV Sorcerer Productions". Each answer there and
+    back:
+    A) "An instrument of Eric Revis": the row goes to Eric Revis, whose entry says "“Nasheet Waits drums” read as an instrument of Eric Revis" with
+       "↶ A person"; clicked: Nasheet Waits an entry again, with the question (until 3.340.0 ↶ only in the message).
+    B) "A person": the question goes, "“Nasheet Waits drums”: a person · ↶ Ask again"; clicked: the question again.
+    C) ✕ at Steve Lacy (written small, not a person): the entry on Skip, its line among those not recognized; the entry taken again: the line no
+       longer there, the question again.
+    D) ✕ of the two holders: one holder "Cold Dew & WV Sorcerer Productions" with "↶ Two holders"; clicked: Cold Dew and WV Sorcerer Productions
+       again, each with the question.
+    E) S961 off: after "An instrument of …" no ↶ at the entry."""
+    import copy
+    main0 = H.MAIN
+    view0 = H.ENTRIES_VIEW
+    attrs0 = copy.deepcopy(H.ATTRS)
+    linked0 = copy.deepcopy(H.LINKED.get('link_attribute_type'))
+    for i, n in enumerate(['violin', 'soprano saxophone', 'percussion', 'membranophone', 'singing bowl', 'French horn', 'trumpet']):
+        H.attr(9350 + i, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    DASH = 'Eric Revis bass, Nasheet Waits drums\n\njean luc de ponty violin and steve lacy soprano saxophone\n\n© & ℗ Cold Dew & WV Sorcerer Productions\n'
+    BOXES = """Object.fromEntries([...document.querySelectorAll('#dci-overlay section.dci-group')].map(s => [s.querySelector('.dci-gname strong').textContent.trim(),
+      [...s.querySelectorAll('[data-el=nameguess], [data-el=holderguess], [data-el=ngback], [data-el=pcback]')].map(x => x.innerText.replace(/\\s+/g, ' ').trim()).join(' ¦ ')]))"""
+    ENT = """Object.fromEntries([...window.__S.artists.values()].map(a => [a.name, window.__S.rows.filter(r => r.artistKey === a.key).map(r => r.level).join(',')]).filter(([, v]) => v))"""
+    UNREC = "(window.__S.release.unrecognized || []).map(String)"
+    CLICK = """([name, sel]) => { const s = [...document.querySelectorAll('#dci-overlay section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name);
+      const b = s && s.querySelector(sel); if (b) b.click(); return !!b; }"""
+    results = []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False, view='compact')
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.src_menu(pg, 'text-open')
+        pg.fill('[data-f=text-src]', DASH)
+        pg.click('[data-act=text-load]')
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return b, pg, errs
+
+    def click(pg, name, sel):
+        ok = pg.evaluate(CLICK, [name, sel])
+        pg.wait_for_timeout(200)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return ok
+    try:
+        H.ENTRIES_VIEW = 'matrix'
+        with sync_playwright() as p:
+            b, pg, errs = page(p)
+            g0 = pg.evaluate(BOXES)
+            print('0)', g0)
+            q = '“Nasheet Waits drums”: a person, or an instrument of Eric Revis? A person An instrument of Eric Revis'
+            results.append(g0.get('Nasheet Waits') == q)
+            # A
+            a1 = click(pg, 'Nasheet Waits', '[data-act=ng-inst]')
+            g1, e1 = pg.evaluate(BOXES), pg.evaluate(ENT)
+            a2 = click(pg, 'Eric Revis', '[data-el=ngback] [data-act=ng-back]')
+            g2, e2 = pg.evaluate(BOXES), pg.evaluate(ENT)
+            print('A)', a1, g1.get('Eric Revis'), e1.get('Nasheet Waits'), '|', a2, g2.get('Nasheet Waits'), g2.get('Eric Revis'), e2.get('Nasheet Waits'))
+            results.append(a1 and 'Nasheet Waits' not in e1 and g1.get('Eric Revis') == '“Nasheet Waits drums” read as an instrument of Eric Revis ↶ A person'
+                           and a2 and e2.get('Nasheet Waits') == 'recording' and g2.get('Nasheet Waits') == q and not g2.get('Eric Revis'))
+            # B
+            b1 = click(pg, 'Nasheet Waits', '[data-act=ng-person]')
+            g3 = pg.evaluate(BOXES)
+            b2 = click(pg, 'Nasheet Waits', '[data-el=ngback] [data-act=ng-person-back]')
+            g4 = pg.evaluate(BOXES)
+            print('B)', b1, g3.get('Nasheet Waits'), '|', b2, g4.get('Nasheet Waits'))
+            results.append(b1 and g3.get('Nasheet Waits') == '“Nasheet Waits drums”: a person ↶ Ask again' and b2 and g4.get('Nasheet Waits') == q)
+            # C
+            c1 = click(pg, 'Steve Lacy', '[data-el=nameguess] [data-act=yell-no]')
+            un1, e3 = pg.evaluate(UNREC), pg.evaluate(ENT)
+            key = pg.evaluate("[...window.__S.artists.values()].find(a => a.name === 'Steve Lacy').key")
+            pg.evaluate(f"document.querySelector('[data-act=entry-unskip][data-skipkey=\"{key}\"]').click()")
+            pg.wait_for_timeout(200)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            un2, e4, g5 = pg.evaluate(UNREC), pg.evaluate(ENT), pg.evaluate(BOXES)
+            print('C)', c1, un1, e3.get('Steve Lacy'), '|', un2, e4.get('Steve Lacy'), g5.get('Steve Lacy'))
+            results.append(c1 and un1 == ['jean luc de ponty violin and steve lacy soprano saxophone'] and e3.get('Steve Lacy') == 'skip'
+                           and un2 == [] and e4.get('Steve Lacy') == 'recording' and g5.get('Steve Lacy', '').endswith('✓ ✕'))
+            # D
+            d1 = click(pg, 'Cold Dew', '[data-el=holderguess] [data-act=yell-no]')
+            H.wait_for(pg, "[...window.__S.artists.values()].some(a => a.name === 'Cold Dew & WV Sorcerer Productions')", 20)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            g6 = pg.evaluate(BOXES)
+            d2 = click(pg, 'Cold Dew & WV Sorcerer Productions', '[data-el=pcback] [data-act=pc-back]')
+            g7, e5 = pg.evaluate(BOXES), pg.evaluate(ENT)
+            PC = '“Cold Dew & WV Sorcerer Productions”: read as two holders – Cold Dew and WV Sorcerer Productions. ✓ ✕'
+            print('D)', d1, g6.get('Cold Dew & WV Sorcerer Productions'), '|', d2, g7.get('Cold Dew'), g7.get('WV Sorcerer Productions'), sorted(k for k in e5 if 'Cold' in k or 'Sorcerer' in k))
+            results.append(d1 and g6.get('Cold Dew & WV Sorcerer Productions') == 'One holder: “Cold Dew & WV Sorcerer Productions” ↶ Two holders'
+                           and d2 and g7.get('Cold Dew') == PC and g7.get('WV Sorcerer Productions') == PC
+                           and sorted(k for k in e5 if 'Cold' in k or 'Sorcerer' in k) == ['Cold Dew', 'WV Sorcerer Productions'])
+            print('errs', errs)
+            results.append(not errs)
+            b.close()
+            # E
+            b, pg, errs = page(p, off=('S961',))
+            e1 = click(pg, 'Nasheet Waits', '[data-act=ng-inst]')
+            g8 = pg.evaluate(BOXES)
+            print('E)', e1, g8.get('Eric Revis'), errs)
+            results.append(e1 and not g8.get('Eric Revis') and not errs)
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.ENTRIES_VIEW = view0
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        H.LINKED['link_attribute_type'] = linked0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_rmxback3341():
+    """Credits Importer 3.341.0 (collected item F-ANSWERBACK; rule S961; S200) – MusicBrainz's tracks "Cold Valley", "Warm Field", "Cold Valley (Nori
+    Remix)" (own test data), a pasted text "Written and performed by Ada Moss.":
+    A) Nori asks "Take the remixer?"; "Take": its row on the recordings, "✓ The remixer is taken · ↶ Take back", its "remix of" taken.
+    B) "↶ Take back": the row on Skip again, the question again, the "remix of" not taken (until 3.340.0 no way back)."""
+    rec0, titles0 = list(H.REC), list(H.TITLES)
+    lts0 = dict(H.LTS)
+    linked0 = H.LINKED.get('link_type')
+    H.REC[:] = [H.uid('bbbbbbbb', 3410 + i) for i in range(1, 4)]
+    H.TITLES[:] = ['Cold Valley', 'Warm Field', 'Cold Valley (Nori Remix)']
+    H.lt(153, '7950be4d-13a3-48e7-906b-5af562e39544', 'remixer', 'artist', 'recording', ())
+    H.lt(230, 'bfbdb55a-b857-473a-8f2e-a9c09e45c3f5', 'remix', 'recording', 'recording', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === name)"
+    ST = f"""(() => {{ const g = ({SEC})('Nori'); const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Nori');
+      return {{ ask: !!(g && g.querySelector('[data-act=rmx-take]')), took: g && g.querySelector('[data-el=rmxtook]') ? g.querySelector('[data-el=rmxtook]').innerText.replace(/\\s+/g, ' ').trim() : '',
+        lv: S.rows.filter(r => r.artistKey === a.key).map(r => r.level).join(','), of: (S.remixOf || []).filter(x => x.key === a.key).map(x => !!x.taken) }}; }})()"""
+    results = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.src_menu(pg, 'text-open')
+            pg.fill('[data-f=text-src]', 'Written and performed by Ada Moss.')
+            pg.click('[data-act=text-load]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 90)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            s0 = pg.evaluate(ST)
+            pg.evaluate(f"({SEC})('Nori').querySelector('[data-act=rmx-take]').click()")
+            pg.wait_for_timeout(200)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            s1 = pg.evaluate(ST)
+            ok = pg.evaluate(f"(() => {{ const b = ({SEC})('Nori').querySelector('[data-act=rmx-untake]'); if (b) b.click(); return !!b; }})()")
+            pg.wait_for_timeout(200)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            s2 = pg.evaluate(ST)
+            print('0)', s0, '\nA)', s1, '\nB)', ok, s2, errs)
+            results.append(s0['ask'] and s0['lv'] == 'skip' and s0['of'] == [False])
+            results.append(not s1['ask'] and s1['took'] == '✓ The remixer is taken ↶ Take back' and s1['lv'] == 'recording' and s1['of'] == [True])
+            results.append(ok and s2['ask'] and not s2['took'] and s2['lv'] == 'skip' and s2['of'] == [False] and not errs)
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.REC[:] = rec0
+        H.TITLES[:] = titles0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED['link_type'] = linked0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
