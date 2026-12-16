@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.337.0",
+  "version": "3.338.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343","S779","S780","S826","S830","S869"]},
   "CHECKBOX_DETAILS": [
@@ -804,6 +804,16 @@
     ["Written-By","Escrito por@es,pt; Escrita por@es; Escritas@es; Escritos@es; Geschrieben von@de; Écrit par@fr; Écrite par@fr; Scritto da@it; Geschreven door@nl; Skriven av@sv; Skrivna av@sv"],
     ["Liner Notes","Notas@es,pt; Notas de portada@es; Notes de pochette@fr; Note di copertina@it; Hoestekst@nl; Hoesteksten@nl; Konvoluttext@sv; Tekst wkładki@pl"]
   ],
+  "COMPANY_TERMS": [
+    ["Pressed By","Pressing:@en,no; Vinyl pressing:@en; Pressing plant:@en; Presset av@no; Presset hos@no,da; Pressad av@sv; Pressad hos@sv; Pressning:@sv; Presset af@da; Presning:@da; Gepresst von@de; Gepresst bei@de; Gepreßt von@de; Gepreßt bei@de; Pressung:@de; Vinylpressung:@de; Presswerk:@de; Prensado por@es,pt; Prensada por@es,pt; Prensaje:@es; Prensado:@es,pt; Prensagem:@pt; Pressé par@fr; Pressée par@fr; Pressage:@fr; Stampato da@it; Stampata da@it; Stampa:@it; Geperst door@nl; Geperst bij@nl; Persing:@nl; Tłoczone przez@pl; Tłoczenie:@pl; Tłocznia:@pl"],
+    ["Manufactured By","Manufacturing:@en; Manufacturer:@en; Fremstilt av@no; Tillverkad av@sv; Tillverkad hos@sv; Tillverkning:@sv; Fremstillet af@da; Fremstillet hos@da; Fremstilling:@da; Hergestellt von@de; Hergestellt bei@de; Herstellung:@de; Hersteller:@de; Fabricado por@es,pt; Fabricada por@es,pt; Fabricación:@es; Fabricante:@es,pt; Fabricação:@pt; Fabriqué par@fr; Fabriquée par@fr; Fabrication:@fr; Fabricant:@fr; Fabbricato da@it; Fabbricata da@it; Fabbricazione:@it; Vervaardigd door@nl; Vervaardiging:@nl"],
+    ["Printed By","Printing:@en; Printer:@en; Trykt av@no; Trykt hos@no,da; Trykk:@no; Tryckt av@sv; Tryckt hos@sv; Tryck:@sv; Trykt af@da; Tryk:@da; Gedruckt von@de; Gedruckt bei@de; Druck:@de; Druckerei:@de; Impreso por@es; Impresa por@es; Impresión:@es; Imprenta:@es; Impresso por@pt; Impressa por@pt; Impressão:@pt; Imprimé par@fr; Imprimée par@fr; Impression:@fr; Imprimerie:@fr; Tipografia:@it; Gedrukt door@nl; Gedrukt bij@nl; Druk:@nl,pl; Drukkerij:@nl; Drukarnia:@pl"],
+    ["Distributed By","Distribuert av@no; Distribusjon:@no; Distribuerad av@sv; Distribueret af@da; Vertrieben von@de; Vertrieben durch@de; Distribuido por@es; Distribuida por@es; Distribuído por@pt; Distribuída por@pt; Distribuição:@pt; Distribué par@fr; Distribuée par@fr; Distribuito da@it; Distribuita da@it; Gedistribueerd door@nl; Dystrybucja:@pl; Dystrybuowane przez@pl"],
+    ["Glass Mastered By","Glass mastering:@en; Glasmastering:@de,nl,sv,da,no"],
+    ["Pressed In","Presset i@no,da; Pressad i@sv; Gepresst in@de; Prensado en@es; Prensada en@es; Prensado em@pt; Pressé en@fr; Pressé au@fr; Stampato in@it; Geperst in@nl; Tłoczone w@pl"],
+    ["Printed In","Trykt i@no,da; Tryckt i@sv; Gedruckt in@de; Impreso en@es; Impresso em@pt; Imprimé en@fr; Imprimé au@fr; Gedrukt in@nl; Wydrukowano w@pl; Drukowano w@pl"],
+    ["Made In","Laget i@no; Produsert i@no; Tillverkad i@sv; Fremstillet i@da; Lavet i@da; Hergestellt in@de; Hecho en@es; Fabricado en@es; Feito em@pt; Fabricado em@pt; Fabriqué en@fr; Fabriqué au@fr; Fait en@fr; Fabbricato in@it; Prodotto in@it; Gemaakt in@nl; Vervaardigd in@nl; Wyprodukowano w@pl; Wyprodukowane w@pl"]
+  ],
   "STATE_ABBR": [
     ["QLD","Queensland, Australia"],
     ["NSW","New South Wales, Australia"],
@@ -1414,7 +1424,7 @@
     [{"$re":"^\\[?(?:anonymous|anon\\.?)\\]?$","$flags":"i"},"f731ccc4-e22a-43af-a747-64213329e088","[anonymous]"],
     [{"$re":"^\\[?(?:traditional|trad\\.?)\\]?$","$flags":"i"},"9be7f096-97ec-4615-8957-8d40b5dcbc41","[traditional]"]
   ],
-  "TEXT_COMPANY_RE": {"$re":"^(published by|publisher|(broadcast|broadcasted|aired|transmitted) by|(recorded|overdubbed|mixed|remixed|mastered|remastered|edited|engineered|produced|lacquer cut|lacquers cut|cut|plated) at|(recorded|overdubbed|mixed|mastered|remastered|produced|remixed|engineered|composed|arranged|printed|manufactured|made|pressed|lacquer cut|lacquers cut|plated|programmed|edited|transferred|written|lyrics written|libretto written|revised|translated) in|pressed by|manufactured by|distributed by|printed by|licensed (from|to|through)|funded by|marketed by|phonographic copyright|copyright|rights society)","$flags":""},
+  "TEXT_COMPANY_RE": {"$re":"^(published by|publisher|(broadcast|broadcasted|aired|transmitted) by|(recorded|overdubbed|mixed|remixed|mastered|remastered|edited|engineered|produced|lacquer cut|lacquers cut|cut|plated|glass mastered) at|(recorded|overdubbed|mixed|mastered|remastered|produced|remixed|engineered|composed|arranged|printed|manufactured|made|pressed|lacquer cut|lacquers cut|plated|programmed|edited|transferred|written|lyrics written|libretto written|revised|translated) in|pressed by|glass mastered by|manufactured by|distributed by|printed by|licensed (from|to|through)|funded by|marketed by|phonographic copyright|copyright|rights society)","$flags":""},
   "MONTH_NAMES": {
     "1": ["january","jan","januar","jänner","jän","enero","ene","janvier","janv","gennaio","styczeń","stycznia","styczen","janeiro","januari"],
     "2": ["february","feb","februar","febrero","février","fevrier","févr","fevr","fév","febbraio","luty","lutego","fevereiro","februari"],

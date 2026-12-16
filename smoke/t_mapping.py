@@ -2442,4 +2442,94 @@ def case_vocalprodq3327():
     return all(results)
 
 
+def case_credittype3338():
+    """Credits Importer 3.338.0 (collected item F-CREDITTYPE, decided 2026-12-16; rules S950 – S952; R073, S318, S325) – Discogs credits (own test data;
+    graphic design and liner notes of a release as on MusicBrainz: graphic design with "additional" only, liner notes without a task):
+    A) "Design, Typography" (Siri Ostby): one design with the task “typography” (until 3.337.0 design, and graphic design whose “typography” was lost).
+    B) "Typography, Layout" (Lene Brandt): one design with the task “typography, layout”.
+    C) "Graphic Design" alone (Pia Holm): graphic design, no task; "Design" alone (Ola Rand): design, no task; one role with two details in
+       brackets ("Photography By [Back Cover]", "… [Inner Sleeve]", Tor Lind): two photography relationships, each with its detail (not one).
+    D) "Liner Notes [Essay]" (Ida Berg): liner notes; the short line of the row says “essay” → edit note; staged, the edit note has the line
+       "Not stored in MB" with the essay (until 3.337.0 left out in silence).
+    E) S950 – S952 off: as until 3.337.0 – Siri Ostby design and graphic design “typography”; no line of the edit note for the essay."""
+    orig = H.discogs_release
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+    people = {3381: 'Siri Ostby', 3382: 'Lene Brandt', 3383: 'Pia Holm', 3384: 'Ola Rand', 3385: 'Ida Berg', 3386: 'Tor Lind'}
+    arts0 = dict(H.ARTISTS)
+    for k, n in people.items():
+        H.ARTISTS[k] = (H.uid('dddddddd', k), n)
+    attrs0 = dict(H.LTS[24].get('attributes') or {})
+    H.LTS[24]['attributes'] = {'1': {'min': 0, 'max': None}}  # liner notes as on MusicBrainz: "additional", no task
+    H.lt(125, 'cf43b79e-3299-4b0c-9244-59ea06337107', 'graphic design', 'artist', 'release', (1,))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Siri Ostby', 'Design, Typography', 3381), ex('Lene Brandt', 'Typography, Layout', 3382), ex('Pia Holm', 'Graphic Design', 3383),
+                             ex('Ola Rand', 'Design', 3384), ex('Ida Berg', 'Liner Notes [Essay]', 3385),
+                             ex('Tor Lind', 'Photography By [Back Cover]', 3386), ex('Tor Lind', 'Photography By [Inner Sleeve]', 3386)]
+        return d
+    ROWS = """(() => { const S = window.__S; return S.rows.filter(r => !r.company && r.level !== 'skip').map(r => [(S.artists.get(r.artistKey) || {}).name, r.raw,
+      ((S.ltName && S.ltName(r)) || ''), r.roleCredit || '', r.linkTypeId]); })()"""
+    CL = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(s => [...s.querySelectorAll('.dci-gname strong')].some(st => [st.dataset.name,
+      st.textContent.trim()].includes(name))); return g ? [...g.querySelectorAll('.dci-cl-tonote')].map(e => e.textContent.trim()) : null; }"""
+
+    def run(p, off=()):
+        main0, ev0 = H.MAIN, H.ENTRIES_VIEW
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+        H.RULES_OFF = list(off)
+        H.ENTRIES_VIEW = 'legacy'
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False, view='compact')
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            rows = pg.evaluate(ROWS)
+            lts = pg.evaluate("(() => Object.fromEntries(Object.values(MB.linkedEntities.link_type).map(l => [l.id, l.name])))()")
+            cl = pg.evaluate(CL, 'Ida Berg')
+            H.stage(pg)
+            note = pg.evaluate("(document.getElementById('edit-note-text') || {}).value || ''")
+            b.close()
+            return {'rows': [[r[0], r[1], lts.get(r[4], lts.get(str(r[4]), '')), r[3]] for r in rows], 'cl': cl, 'note': note, 'errs': errs}
+        finally:
+            H.RULES_OFF = []
+            H.MAIN, H.ENTRIES_VIEW = main0, ev0
+    results = []
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            on = run(p)
+            off = run(p, ('S950', 'S951', 'S952'))
+    finally:
+        H.discogs_release = orig
+        H.LTS[24]['attributes'] = attrs0
+        H.LTS.pop(125, None)
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+    by = lambda o, n: sorted([r[2], r[3].lower()] for r in o['rows'] if r[0] == n)  # noqa: E731
+    print('A)', by(on, 'Siri Ostby'), '| aus:', by(off, 'Siri Ostby'))
+    results.append(by(on, 'Siri Ostby') == [['design', 'typography']])
+    print('B)', by(on, 'Lene Brandt'))
+    results.append(by(on, 'Lene Brandt') == [['design', 'typography, layout']])
+    print('C)', by(on, 'Pia Holm'), by(on, 'Ola Rand'))
+    results.append(by(on, 'Pia Holm') == [['graphic design', '']] and by(on, 'Ola Rand') == [['design', '']])
+    results.append(sorted(by(on, 'Tor Lind')) == [['photography', 'back cover'], ['photography', 'inner sleeve']])
+    nl = [x for x in on['note'].split('\n') if 'Ida Berg' in x or 'Essay' in x or 'essay' in x]
+    print('D)', by(on, 'Ida Berg'), on['cl'], nl)
+    results.append(by(on, 'Ida Berg') == [['liner notes', 'essay']] and on['cl'] and 'essay' in on['cl'][0].lower() and '→' in on['cl'][0]
+                   and 'Not stored in MB' in on['note'] and any('essay' in x.lower() for x in nl))
+    offnl = [x for x in off['note'].split('\n') if 'essay' in x.lower()]
+    print('E)', by(off, 'Siri Ostby'), off['cl'], offnl)
+    results.append(by(off, 'Siri Ostby') == [['design', ''], ['graphic design', 'typography']] and not off['cl'] and not offnl)
+    print('Fehler:', on['errs'] + off['errs'])
+    results.append(not on['errs'] and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

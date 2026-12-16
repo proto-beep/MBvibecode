@@ -8180,4 +8180,108 @@ def case_evlasttick3324():
     return all(results)
 
 
+def case_sametarget3338():
+    """Credits Importer 3.338.0 (collected items F-SAMETARGET, F-SPACREDIT, decided 2026-12-16; rules S953, S954; S409, S412, Z-TRADC) – two frogs of a
+    field recording (own test data), each linked to MusicBrainz's "[no artist]", credited by name (Discogs: "Laubfrosch (Hyla Arborea)", "Wasserfrosch
+    (Rana Esculenta)"), each performer on both tracks; a third entry "Trad." on "[traditional]":
+    A) Both entries have the box "the same entry of MusicBrainz … takes it once" with "Join – one credit for both", "Create an artist of its own",
+       "Leave it"; the list to check has it twice (until 3.337.0 nothing – one of them was lost in silence).
+    B) "Leave it" at the first: pressed; clicked again, not pressed – back.
+    C) "Join" at the first: one entry left, its rows credited with both names ("Wasserfrosch (Rana Esculenta), Laubfrosch (Hyla Arborea)");
+       staged: one performer relationship per recording, credited with both (S953: the credit of a special purpose artist kept – until 3.337.0
+       none); "Trad." on "[traditional]" without a credit (as before). ↶ at the entry that stays: two entries again, each with its own credit.
+    D) S953 and S954 off: no box; staged without credits."""
+    orig = H.discogs_release
+    gid = H.uid('dddddddd', 3390)
+    arts0 = dict(H.ARTISTS)
+    H.ARTISTS[3391] = (gid, '[no artist]')
+    H.ARTISTS[3392] = (gid, '[no artist]')
+    H.ARTISTS[3393] = (H.uid('dddddddd', 3393), '[traditional]')
+    ex = lambda name, role, i, anv: {'name': name, 'anv': anv, 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Hyla Arborea', 'Performer', 3391, 'Laubfrosch (Hyla Arborea)'), ex('Rana Esculenta', 'Performer', 3392, 'Wasserfrosch (Rana Esculenta)'),
+                             ex('Traditional', 'Written-By', 3393, 'Trad.')]
+        return d
+    ENT = """(() => { const S = window.__S; return [...S.artists.values()].filter(a => !a.company && S.rows.some(r => r.artistKey === a.key)).map(a => [a.name, a.mbid || '',
+      S.rows.filter(r => r.artistKey === a.key && r.level !== 'skip').map(r => r.credit || '')]); })()"""
+    BOX = """() => [...document.querySelectorAll('section.dci-group')].map(s => [((s.querySelector('.dci-gname strong') || {}).textContent || '').trim(),
+      !!s.querySelector('[data-el=sametarget]'), (s.querySelector('[data-act=st-no]') || {}).ariaPressed || ''])"""
+    ADDED = """(() => MB.relationshipEditor.state.added.map((r) => [r.linkTypeID, (r.entity0 || {}).name || '', r.entity0_credit || '', (r.entity1 || {}).name || '']))()"""
+
+    def entry_btn(pg, name, act):
+        pg.evaluate("""([name, act]) => { const s = [...document.querySelectorAll('section.dci-group')].find(x => ((x.querySelector('.dci-gname strong') || {}).textContent || '')
+          .trim() === name); s.querySelector(`[data-act="${act}"]`).click(); }""", [name, act])
+        pg.wait_for_timeout(400)
+
+    def run(p, off=()):
+        main0 = H.MAIN
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+        H.RULES_OFF = list(off)
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out = {'ent0': pg.evaluate(ENT), 'box0': pg.evaluate(BOX), 'yell': pg.evaluate("(() => (window.__S.yellList || []).filter(x => x.kind === 'st' && !x.done).length)()"), 'errs': errs}
+            names = [n for n, has, _ in out['box0'] if has]
+            if names and not off:
+                entry_btn(pg, names[0], 'st-no')
+                out['boxNo'] = pg.evaluate(BOX)
+                entry_btn(pg, names[0], 'st-no')
+                out['boxBack'] = pg.evaluate(BOX)
+                entry_btn(pg, names[0], 'st-join')
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                out['ent1'] = pg.evaluate(ENT)
+                out['box1'] = pg.evaluate(BOX)
+            H.stage(pg)
+            out['added'] = pg.evaluate(ADDED)
+            if names and not off and pg.evaluate("!!document.querySelector('[data-act=join-undo]')"):
+                pg.click('[data-act=join-undo]')
+                pg.wait_for_timeout(500)
+                out['ent2'] = pg.evaluate(ENT)
+            b.close()
+            return out
+        finally:
+            H.RULES_OFF = []
+            H.MAIN = main0
+    results = []
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            on = run(p)
+            off = run(p, ('S953', 'S954'))
+    finally:
+        H.discogs_release = orig
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+    frogs = lambda ent: sorted((n, tuple(sorted(set(c)))) for n, mb, c in ent if mb == gid)  # noqa: E731
+    print('A)', frogs(on['ent0']), on['box0'], 'Liste:', on['yell'])
+    results.append(len(frogs(on['ent0'])) == 2 and sum(1 for _, has, _ in on['box0'] if has) == 2 and on['yell'] == 2)
+    print('B)', on.get('boxNo'), on.get('boxBack'))
+    pressed = lambda bx: [pr for _, has, pr in bx if has]  # noqa: E731
+    results.append('true' in pressed(on.get('boxNo') or []) and 'true' not in pressed(on.get('boxBack') or []))
+    both = {'Laubfrosch (Hyla Arborea)', 'Wasserfrosch (Rana Esculenta)'}
+    f1 = frogs(on.get('ent1') or [])
+    perf = [x for x in on['added'] if x[1] == '[no artist]']
+    trad = [x for x in on['added'] if x[1] == '[traditional]']
+    print('C)', f1, perf, trad, '| ↶:', frogs(on.get('ent2') or []))
+    one = len(f1) == 1 and len(f1[0][1]) == 1 and set(f1[0][1][0].split(', ')) == both
+    results.append(one and perf and all(set(c.split(', ')) == both for _, _, c, _ in perf) and len(perf) == len({x[3] for x in perf})
+                   and all(not c for _, _, c, _ in trad) and not any(has for _, has, _ in on.get('box1') or []))
+    results.append(sorted(c for _, cs in frogs(on.get('ent2') or []) for c in cs) == sorted(both))
+    perf0 = [x for x in off['added'] if x[1] == '[no artist]']
+    print('D)', off['box0'], perf0)
+    results.append(not any(has for _, has, _ in off['box0']) and perf0 and all(not c for _, _, c, _ in perf0))
+    print('Fehler:', on['errs'] + off['errs'])
+    results.append(not on['errs'] and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

@@ -1560,7 +1560,7 @@ def case_crlfstale3207():
         with sync_playwright() as p:
             b = p.chromium.launch(args=H.LAUNCH_ARGS)
             ctx = H.new_context(b)
-            a = stage(ctx, ['S404', 'S405'])
+            a = stage(ctx, ['S404', 'S405', 'D056'])  # ((3.338.0) D056 finds it by the sentence before, too)
             print('A)', a)
             results.append(('performance', '2023') not in a[0] and ('mix', '2023-6') in a[0] and any(n.startswith('Date ') and n.endswith('=2023') for n in a[1]) and not a[2])
             b1 = stage(ctx, ['S405'])
@@ -2939,6 +2939,55 @@ def case_bcname3317():
         results.append(not (e1 or e2 or e3 or e4 or e5))
     finally:
         H.MAIN, H.discogs_release = keep
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_dateplacecont3338():
+    """Credits Importer 3.338.0 (collected item F-DATEPLACECONT, decided 2026-12-16; rule D056; D042, D019, D020) – in Node, the dates of a text (own test
+    data): a sentence of a place and the date alone goes on with the sentence before it.
+    A) "Mastered at Curved Pressings. London, in September 2014." – 2014-09 mastering (until 3.337.0 no group); also across a line break, with "In London,
+       September 2014", with the place after the date ("September 2014, London.").
+    B) The sentence before without a place: "Mastered by Ann Lee. London, September 2014." – mastering.
+    C) Other groups and languages: "Edited by Ann Lee. Oslo, March 2010." editing; "Recorded at Studio Nord. Bremen, 3 May 2001." recording;
+       "Grabado en Estudio Norte. Madrid, mayo de 2015." recording; "Aufgenommen im Studio Nord. Bremen, Mai 2001." recording; "Mixed and mastered at
+       Studio Nord. Berlin, June 2014." mix and mastering.
+    D) Neighbours as before: "Mastered at Curved Pressings. The band toured Europe in 2015." (no group); "Recorded at X on 3 May 2001. London, 2002."
+       (2002 no group: the sentence before has a date of its own); "Thanks to Ann Lee. June 2014." (no group).
+    E) D056 off: "Mastered at Curved Pressings. London, in September 2014." without a group, as until 3.337.0."""
+    import json
+    import os
+    import subprocess
+    node = r"""
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => m.findDates(t).map((d) => [d.text, d.hint || '', d.hints || []]))));
+"""
+    T = ['Mastered at Curved Pressings. London, in September 2014.', 'Mastered at Curved Pressings.\nLondon, September 2014.',
+         'Mastered at Curved Pressings. In London, September 2014.', 'Mastered at Curved Pressings. September 2014, London.',
+         'Mastered by Ann Lee. London, September 2014.', 'Edited by Ann Lee. Oslo, March 2010.', 'Recorded at Studio Nord. Bremen, 3 May 2001.',
+         'Grabado en Estudio Norte. Madrid, mayo de 2015.', 'Aufgenommen im Studio Nord. Bremen, Mai 2001.', 'Mixed and mastered at Studio Nord. Berlin, June 2014.',
+         'Mastered at Curved Pressings. The band toured Europe in 2015.', 'Recorded at X on 3 May 2001. London, 2002.', 'Thanks to Ann Lee. June 2014.']
+
+    def go(texts, off=()):
+        out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts)], capture_output=True, text=True,
+                             env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    on, off = go(T), go(T[:1], ['D056'])
+    if on is None or off is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for t, r in zip(T, on):
+        print('  ', t.replace('\n', ' / '), '→', r)
+    hint = lambda r: [x[1] for x in r]  # noqa: E731
+    results = [all(hint(r) == ['mastering'] for r in on[:5]), hint(on[5]) == ['editing'],
+               all(hint(r) == ['performance'] for r in on[6:9]), hint(on[9]) == ['mastering'] and on[9][0][2] == ['mix', 'mastering'],
+               hint(on[10]) == [''], hint(on[11]) == ['performance', ''], hint(on[12]) == ['']]
+    print('E) aus:', off)
+    results.append(hint(off[0]) == [''])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

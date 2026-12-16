@@ -2266,7 +2266,8 @@ Photography: Jane Doe
 
 def case_dgexcl3134r():
     """Credits Importer 3.134.0 (review of Z-DGEXCL, Z-LINEUPALL), a pasted text: "Produced by John Smith (track 1)" and "Producer: John Smith
-    (track 3)" two rows (lines of tracks of one text); "Photography: Ann Lee" and "Cover photo: Ann Lee" two (another role credit); "Michael Novak" and
+    (track 3)" two rows (lines of tracks of one text); "Photography: Ann Lee" and "Cover photo: Ann Lee" not left out as the same line (another role credit) – one photography with the task "cover
+    photo" since 3.338.0 (S952); "Michael Novak" and
     "Michal Novak" two people; lines of tracks that only add ("Track 2: Anna Neu – vocals", "Track 3: Bob Roe – percussion") ask no lineup
     question; "Vocals on tracks 2, 4 by Jane Doe, arranged by Writer Z" – the arranger stays on the recordings."""
     H.TITLES[:] = ['One', 'Two', 'Three', 'Four']
@@ -2307,7 +2308,7 @@ Vocals on tracks 2, 4 by Jane Doe, arranged by Writer Z"""
         print('A) John Smith:', js, '| Ann Lee:', al, '| Novak:', [n for n in names if 'Novak' in n], '| Frage:', box, '| Writer Z:', wz)
         # ((3.134.0) two lines of tracks of one text stay two credits – the blocks of tracks of a text name a person per track)
         results.append(js is not None and len(js) == 2 and sorted(r[1] for r in js) == [[1], [3]])
-        results.append(al is not None and len(al) == 2)
+        results.append(al is not None and len(al) == 1 and al[0][0] == 'Photography')  # ((3.338.0) S952: one, with the task)
         results.append(sorted(n for n in names if 'Novak' in n) == ['Michael Novak', 'Michal Novak'])
         results.append(not box)
         results.append(wz is not None and any(r[0] == 'Arranged By' for r in wz))
@@ -4604,6 +4605,83 @@ def case_writerbracket3329():
     results.append(on[8]['socs'] == ['BMI'] and not on[8]['pubs'] and not on[9]['pubs'] and on[9]['credits'] == ['Tom Ray'])
     print('E) aus:', off[0], off[3], off[6])
     results.append(not off[0]['pubs'] and not off[3]['pubs'] and not off[6]['socs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_pressedlang3338():
+    """Credits Importer 3.338.0 (collected item F-PRESSEDLANG, decided 2026-12-16; rule S949; T028, T039, S633) – in Node, reading the text (own test
+    data, invented companies): the roles of the making of a release in every language of the word lists.
+    A) Pressed: "Prensado por Disco Sur", "Pressé par Pressage Lumière", "Stampato da Stamperia Alta", "Gepresst von Nordpress", "Gepreßt bei Nordpress",
+       "Geperst door Persbedrijf Oost", "Pressad av Skivpress Nord", "Presset av Platepress", "Tłoczone przez Tłocznia Wisła" – each "Pressed By" (until
+       3.337.0 not recognized, Swedish only as a slip of spelling).
+    B) Manufactured, printed, distributed: "Fabricado por Fábrica Sur", "Hergestellt bei Werk Nord", "Fabriqué par Usine Claire", "Impreso por Gráficas
+       Llano", "Gedruckt von Druckhaus Lindner", "Imprimé par Imprimerie Claire", "Vertrieben von Klangvertrieb" – Manufactured By, Printed By, Distributed By.
+    C) As a word before a colon or a dash: "Pressung: Nordpress", "Pressage : Pressage Lumière", "Druck: Druckhaus Lindner", "Pressing – Nordpress".
+    D) The countries: "Hecho en México", "Gedruckt in Deutschland", "Prensado en España" – Made In, Printed In, Pressed In.
+    E) "Glass mastered by Glaswerk Nord": the company's glass mastering (until 3.337.0 a person "Mastered By [Glass]").
+    F) Two sentences in one line: "Prensado por Disco Sur. Impreso por Gráficas Llano." – both.
+    G) Neighbours as before: "Druck und Gestaltung von Ann Lee" (prose: nothing of a company), "Grabado por Ana Ruiz" (a person, Recorded By), "Printed in
+       Germany", "Pressed by Nordpress".
+    H) S949 off: "Prensado por Disco Sur" and "Pressung: Nordpress" not recognized, as until 3.337.0."""
+    import json
+    import os
+    import subprocess
+    node = r"""
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const map = JSON.parse(require('fs').readFileSync(process.argv[1].replace(/\.user\.js$/, '-mapping.json'), 'utf8'));
+const re = new RegExp(map.TEXT_COMPANY_RE.$re, map.TEXT_COMPANY_RE.$flags);
+const norm = (s) => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated; };
+const isCompanyRole = (role) => re.test(norm(role)) && !!m.mapCompanyRole(role).rule;
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => { const r = m.SOURCES.text.parse(t, { isRole, isCompanyRole, resolveTracks: () => null, artistNames: [], titleNames: [] });
+  return { c: r.credits.map((x) => [x.who.name, x.role]), co: r.companies.map((x) => [x.who.name, x.role]), un: r.unrecognized }; })));
+"""
+
+    def go(texts, off=()):
+        out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts)], capture_output=True, text=True,
+                             env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    A = [('Prensado por Disco Sur', 'Disco Sur'), ('Pressé par Pressage Lumière', 'Pressage Lumière'), ('Stampato da Stamperia Alta', 'Stamperia Alta'),
+         ('Gepresst von Nordpress', 'Nordpress'), ('Gepreßt bei Nordpress', 'Nordpress'), ('Geperst door Persbedrijf Oost', 'Persbedrijf Oost'),
+         ('Pressad av Skivpress Nord', 'Skivpress Nord'), ('Presset av Platepress', 'Platepress'), ('Tłoczone przez Tłocznia Wisła', 'Tłocznia Wisła')]
+    B = [('Fabricado por Fábrica Sur', 'Fábrica Sur', 'Manufactured By'), ('Hergestellt bei Werk Nord', 'Werk Nord', 'Manufactured By'),
+         ('Fabriqué par Usine Claire', 'Usine Claire', 'Manufactured By'), ('Impreso por Gráficas Llano', 'Gráficas Llano', 'Printed By'),
+         ('Gedruckt von Druckhaus Lindner', 'Druckhaus Lindner', 'Printed By'), ('Imprimé par Imprimerie Claire', 'Imprimerie Claire', 'Printed By'),
+         ('Vertrieben von Klangvertrieb', 'Klangvertrieb', 'Distributed By')]
+    C = [('Pressung: Nordpress', 'Nordpress', 'Pressed By'), ('Pressage : Pressage Lumière', 'Pressage Lumière', 'Pressed By'),
+         ('Druck: Druckhaus Lindner', 'Druckhaus Lindner', 'Printed By'), ('Pressing – Nordpress', 'Nordpress', 'Pressed By')]
+    D = [('Hecho en México', 'México', 'Made In'), ('Gedruckt in Deutschland', 'Deutschland', 'Printed In'), ('Prensado en España', 'España', 'Pressed In')]
+    texts = [x[0] for x in A + B + C + D] + ['Glass mastered by Glaswerk Nord', 'Prensado por Disco Sur. Impreso por Gráficas Llano.',
+                                            'Druck und Gestaltung von Ann Lee', 'Grabado por Ana Ruiz', 'Printed in Germany', 'Pressed by Nordpress']
+    on = go(texts)
+    off = go(['Prensado por Disco Sur', 'Pressung: Nordpress'], ['S949'])
+    results = []
+    if on is None or off is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for t, r in zip(texts, on):
+        print('  ', t, '→', r)
+    k = 0
+    results.append(all(on[k + i]['co'] == [[n, 'Pressed By']] and not on[k + i]['c'] for i, (_, n) in enumerate(A)))
+    k += len(A)
+    results.append(all(on[k + i]['co'] == [[n, r]] and not on[k + i]['c'] for i, (_, n, r) in enumerate(B)))
+    k += len(B)
+    results.append(all(on[k + i]['co'] == [[n, r]] for i, (_, n, r) in enumerate(C)))
+    k += len(C)
+    results.append(all(on[k + i]['co'] == [[n, r]] for i, (_, n, r) in enumerate(D)))
+    k += len(D)
+    results.append(on[k]['co'] == [['Glaswerk Nord', 'Glass Mastered By']] and not on[k]['c'])
+    results.append(on[k + 1]['co'] == [['Disco Sur', 'Pressed By'], ['Gráficas Llano', 'Printed By']])
+    results.append(not on[k + 2]['co'] and on[k + 3]['c'] == [['Ana Ruiz', 'Recorded By']] and on[k + 4]['co'] == [['Germany', 'Printed In']]
+                   and on[k + 5]['co'] == [['Nordpress', 'Pressed By']])
+    print('H) aus:', off)
+    results.append(all(not r['co'] and r['un'] for r in off))
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
