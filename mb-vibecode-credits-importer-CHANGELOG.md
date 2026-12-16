@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-16 | 3.338.0 – 3.339.0 | – |
+| 2026-12-16 | 3.338.0 – 3.340.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
@@ -195,6 +195,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-16
+
+### Import 3.340.0
+
+Taking back in the date matrix (decided 2026-12-16).
+
+- **Single dates keep their question** (F-DMSINGLEBACK; S958; S837): "2 single dates" of the question of a date of the whole – and the single days of a cell to choose or of the ▾ of a period – keep the question of the date they came from, "2 single dates" pressed; "The period", "Only the year" or "None – release level only" make them one cell again. Until 3.339.0 the question was gone with the click.
+- **↶ in the bar of the date matrix** (F-DMUNDO; S959): takes back the last change of the matrix and the pools – any button there (single dates, a cell or a track group removed, a period split into days, the pool cleared, an answer) and a date dragged there; also Ctrl/⌘+Z while the focus is in the matrix; no limit while the dashboard is open; the button says what it takes back ("↶ 2 single dates"). "Apply" has none (it can be given again after any change).
+- Test: `dmundo3340` (t_notes_dates) – fails on 3.339.0.
 
 ### Import 3.339.0
 

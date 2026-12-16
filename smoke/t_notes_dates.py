@@ -2992,4 +2992,105 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => m.findDates(t)
     return all(results)
 
 
+def case_dmundo3340():
+    """Credits Importer 3.340.0 (collected items F-DMSINGLEBACK, F-DMUNDO, decided 2026-12-16; rules S958, S959; S837) – Discogs notes "Recorded in July
+    and August of 2017." (own test data), the date matrix as on MusicBrainz:
+    A) Performance: the question of the date of the whole at the year (2017, "Only the year" pressed; July and August on the release level beside it);
+       "2 single dates" – two cells, the first keeps the question with "2 single dates" pressed (until 3.339.0 the question was gone).
+    B) "The period" at it: one cell again, "The period" pressed.
+    C) "↶" in the bar of the matrix names what it takes back; clicked: the two single dates again; clicked again: the start (one cell); then it is
+       greyed out.
+    D) "×" of the cell with the question: gone; Ctrl+Z (the focus in the matrix): back.
+    E) S958, S959 off: after "2 single dates" no question, no "↶"."""
+    import copy
+    orig = H.discogs_release
+
+    def rel():
+        d = orig()
+        d['notes'] = 'Recorded in July and August of 2017.'
+        d['extraartists'] = [{'name': 'Dana Holt', 'anv': '', 'role': 'Guitar', 'tracks': '', 'id': 5101, 'join': ''}]
+        return d
+    lts0, linked0 = copy.deepcopy(H.LTS), copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    artists0 = dict(H.ARTISTS)
+    H.ARTISTS[5101] = (H.uid('dddddddd', 5101), 'Dana Holt')
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    PERF = """(() => [...document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell')].map(c => {
+      const w = c.querySelector('.dci-dm-whole'); return [(c.querySelector('.dci-chip-main') || {}).textContent ? c.querySelector('.dci-chip-main').getAttribute('title') || '' : '',
+        w ? [...w.querySelectorAll('.dci-dm-wopt')].filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.pick).join('') : '-']; }))()"""
+    UNDO = """(() => { const b = document.querySelector('[data-act=dm-undo]'); return b ? [b.disabled, b.textContent.trim()] : null; })()"""
+
+    def run(p, off=()):
+        H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE = list(off), None, None
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE = [], False, False
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out = {'p0': pg.evaluate(PERF), 'u0': pg.evaluate(UNDO)}
+
+        def click(sel):
+            pg.evaluate(f"(document.querySelector({sel!r}) || {{ click() {{}} }}).click()")
+            pg.wait_for_timeout(150)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        click('.dci-dm-col[data-dmcol=performance] .dci-dm-whole [data-pick=single]')
+        out['p1'], out['u1'] = pg.evaluate(PERF), pg.evaluate(UNDO)
+        if not off:
+            click('.dci-dm-col[data-dmcol=performance] .dci-dm-whole [data-pick=period]')
+            out['p2'], out['u2'] = pg.evaluate(PERF), pg.evaluate(UNDO)
+            click('[data-act=dm-undo]')
+            out['p3'] = pg.evaluate(PERF)
+            click('[data-act=dm-undo]')
+            out['p4'], out['u4'] = pg.evaluate(PERF), pg.evaluate(UNDO)
+            pg.evaluate("document.querySelector('.dci-dm-col[data-dmcol=performance] .dci-dm-whole').closest('.dci-dm-cell').querySelector('[data-act=dm-remove]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['p5'] = pg.evaluate(PERF)
+            pg.focus('.dci-dm-col[data-dmcol=performance]') if pg.evaluate("!!document.querySelector('.dci-dm-col[data-dmcol=performance] [tabindex]')") else pg.evaluate("document.querySelector('[data-act=dm-apply]').focus()")
+            pg.keyboard.press('Control+z')
+            pg.wait_for_timeout(200)
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['p6'] = pg.evaluate(PERF)
+        out['errs'] = errs
+        b.close()
+        return out
+    results = []
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            on = run(p)
+            off = run(p, ('S958', 'S959'))
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        for k, v in linked0.items():
+            H.LINKED[k] = v
+        H.ARTISTS.clear()
+        H.ARTISTS.update(artists0)
+    print('Start:', on['p0'], on['u0'])
+    print('A)', on['p1'])
+    results.append(len(on['p0']) == 3 and [x[1] for x in on['p0']] == ['-', '-', 'shared'] and len(on['p1']) == 2 and on['p1'][0][1] == 'single' and on['p1'][1][1] == '-')
+    print('B)', on.get('p2'))
+    results.append(len(on.get('p2') or []) == 1 and on['p2'][0][1] == 'period')
+    print('C)', on.get('u1'), on.get('u2'), on.get('p3'), on.get('p4'), on.get('u4'))
+    results.append(on['u0'] and on['u0'][0] and on['u2'] and not on['u2'][0] and len(on['u2'][1]) > 1 and len(on.get('p3') or []) == 2
+                   and on.get('p4') == on['p0'] and on.get('u4') and on['u4'][0])
+    print('D)', on.get('p5'), on.get('p6'))
+    results.append(len(on.get('p5') or []) == 2 and 'shared' not in [x[1] for x in on['p5']] and on.get('p6') == on['p0'])
+    print('E) aus:', off['p1'], off['u1'])
+    results.append(len(off['p1']) == 2 and all(x[1] == '-' for x in off['p1']) and off['u1'] is None)
+    print('Fehler:', on['errs'] + off['errs'])
+    results.append(not on['errs'] and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

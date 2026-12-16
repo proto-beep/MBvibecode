@@ -22,6 +22,13 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.340.0 · 2026-12-16
+
+- S958: `markSingles` (cells `singleOf`, `singleLead`), `dmWholeOf` (a single day of a date of the whole: mode "single"), `dmWholeSet` (another answer: one cell again), `matrixCellHtml` (the question at the first single day), `dm-choose`, `dm-lcd`, `dm-period`.
+- S959: `dmUndoSig`, `dmUndoBefore` (in `onClick` for the buttons in the date matrix and the pools, in `onDropOn` for drops there), `dmUndo`, `dmUndoHtml` (`dm-undo`, in the bar beside "Apply"), `onKeydown` (Ctrl/⌘+Z); `S.dmUndo` (cleared at each import).
+- Register: S958, S959; the note of S837. Texts `dm.undo*`, `log.dmSinglesBack`, `log.dmUndone`.
+- Test `dmundo3340` (t_notes_dates).
+
 ## Import 3.339.0 · 2026-12-16
 
 - S955: `instrumentCandidates` ("-es" after s, x, ch, sh).

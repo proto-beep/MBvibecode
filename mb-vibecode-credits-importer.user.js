@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.339.0
+// @version      3.340.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.339.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.339.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.340.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.340.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.339.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.340.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3060,6 +3060,8 @@
       "log.rowsBack.other": "{n} rows back on their level: the dates of the date matrix as last applied (S948)",
       "log.sameTargetJoin": "“{a}” joined into “{b}”: one relationship, credited “{both}” (S954)",
       "log.pluralPick": "“{word}”: {list} (S957)",
+      "log.dmSinglesBack": "{date}: the {n} single dates one cell again (S958)",
+      "log.dmUndone": "Date matrix: taken back – {what} (S959)",
       "log.taskDup.one": "{n} row of the same type and target taken into another with its task (S952)",
       "log.taskDup.other": "{n} rows of the same type and target taken into others with their tasks (S952)",
       "log.instsEarly.one": "Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: {n} entry (quick switch “Instruments → release level”, S938)",
@@ -5771,6 +5773,10 @@
       "log.dropDone": "Dropped: {text}",
       "log.dropUndone": "Drop undone",
       "dm.apply": "Apply",
+      "dm.undo": "Undo",
+      "dm.undoWhat": "Undo: {what}",
+      "dm.undoTitle": "Takes back the last change of the date matrix and the pools (also Ctrl/⌘+Z here) – as often as you like",
+      "dm.undoDrop": "a date dragged",
       "dm.applyTitle": "Puts the dates of the matrix onto the rows of their date groups and tracks",
       "dm.auto": "apply automatically",
       "dm.autoTitle": "When on, every change in the matrix goes onto the rows at once; when off (default), only with “Apply”.",
@@ -7537,7 +7543,7 @@
     { id: 'S834', where: 'reviewLinkLines (stagePrefilter), reviewLinksBtnHtml, leftOutHtml', note: 'Texts (3.312.0; collected item F-REVIEWLINKS, decided 2026-12-08; S244): a heading of reviews – "REVIEWS:", "Press:", "Reseñas:", "Kritiken:", "Presse:", "Critiques :" – and below it each review\'s name ("* Autopoietican") and its address: left out as "review (link): Autopoietican – https://…" (until 3.311.0 the names not recognized, the addresses "web"); in their group of the lines left out "＋ Add n review links to the release group ↗" – the release group\'s edit page opened with each address as a link "review" (94) and the edit note filled in (only "Enter edit" left); addresses the release group has already left out. Every free text' },
     { id: 'S835', where: 'leftOutHtml, ignMarkOf, ignMarkShort, ignTrLabel (ign-expand, ign-piece, ign-jump), renderSource', note: 'Texts (3.312.0; collected item F-LEFTOUTLOOK, decided 2026-12-08 – the draft on the design canvas; S448, S449, S464, S707, S782 – S784): the list of the lines left out – each line once, of the page and of the editions alike ("- " / "* " before it and the case not counted; until 3.311.0 once a text: the same line three times); where it is from as marks in fixed columns (the page, each edition "2×LP", "CD", the track pages "Tr 3"), a legend above; a long line in one line with "…" (a click or Enter shows it whole, "less" folds it; whole in its tooltip); a line whose credits can be added has each name of them marked (a click leaves it out – struck through –, another takes it again), "＋ Add n relationships" (n: those chosen) and on hover or focus a line "Adds: name – role · level"; added: "✓ added" and "↓ name", which goes to the entry; the headings of a group as chips in one line ("Side 1 – 4"). By reason (S449) or in the order of the page alike. Off: the list as until 3.311.0' },
     { id: 'S836', where: 'dateQuestionsHtml, dateWholeState, qsFlip, quickSwitchesHtml, rulesFilter', note: 'Quick switches (3.313.0; collected item F-QS-DATEMERGE, decided 2026-12-09; D022, D035, D045, S319, S779, S780, S826): the three switches of the dates as two questions in words. "A date for the whole release goes to …" – one of three answers, each with an example: "the recordings, as written" (D022 off), "the recordings – only what the dates share" (D022; the exact dates stay in the pool), "the recordings – what the dates share; the exact dates – the release level" (D022 and D035) with its ticks named for what they do ("also for mix, production, composition" S826, "the place on the release level too" S779, "every row of the performance too" S780, "instruments on the release level keep their date groups" S319). "Dates listed with “and” or commas are …" – "single dates up to n dates, more: a period" (D045 with its number; 0 always single, 1 always a period; no off state – a number sets the rule on). Until 3.312.0 "Several days → month", "Days → release level" (which acted only with the first on) and "Listed dates → periods" (on means single). Off: the three switches as before' },
-    { id: 'S837', where: 'dmWholeOf, dmWholeComp, dmWholeSet, dmWholeHtml, matrixCellHtml (dm-whole), placeSeparateDays', note: 'Date matrix (3.313.0; collected item F-DATEWHOLE, decided 2026-12-09 – the draft on the design canvas; D022, D035, D045, S611, S825): a cell with a date of the whole – a period, dates listed ("2025 & 2026", "June 16 & 19") – asks "Which date for the recordings?" ("… the works?" in Composition) with its answers as buttons, the one in force filled: "The period: 2016-11-27 – 2016-11-29", "Only the month: 2016-11" / "Only the year: 2026" (where the dates share one; the exact dates on the release level with D035), "n single days / years", "None – release level only". A line below says what it does ("Recordings: 2016-11 · Release level: 2016-11-27, …"). The answer set at the import follows the two questions of the dates (S836); a click changes this cell. Dates listed that share nothing are one cell of the release level (their day set). The tick "Release level" and the ▾ of such a cell are gone; a cell of the release level that belongs to it is marked "Release level". A single date keeps its tick. Off: the tick and the ▾ as until 3.312.0' },
+    { id: 'S837', where: 'dmWholeOf, dmWholeComp, dmWholeSet, dmWholeHtml, matrixCellHtml (dm-whole), placeSeparateDays', note: 'Date matrix (3.313.0; collected item F-DATEWHOLE, decided 2026-12-09 – the draft on the design canvas; D022, D035, D045, S611, S825): a cell with a date of the whole – a period, dates listed ("2025 & 2026", "June 16 & 19") – asks "Which date for the recordings?" ("… the works?" in Composition) with its answers as buttons, the one in force filled: "The period: 2016-11-27 – 2016-11-29", "Only the month: 2016-11" / "Only the year: 2026" (where the dates share one; the exact dates on the release level with D035), "n single days / years", "None – release level only". A line below says what it does ("Recordings: 2016-11 · Release level: 2016-11-27, …"). The answer set at the import follows the two questions of the dates (S836); a click changes this cell. Dates listed that share nothing are one cell of the release level (their day set). The tick "Release level" and the ▾ of such a cell are gone; a cell of the release level that belongs to it is marked "Release level". A single date keeps its tick. Off: the tick and the ▾ as until 3.312.0; since 3.340.0 the single days keep the question (S958), and ↶ in the bar takes any change of the matrix back (S959)' },
     { id: 'S838', where: 'levelCol (OTHER_COLS), placeSeparateDays', note: 'Dates (3.313.0; collected item F-QS-OTHERTRAP, variant a, decided 2026-12-09; S825, S826, D035): Mix, Production and Composition follow "the exact dates – the release level" only with their tick ("also for mix, production, composition", S826). Without it (the default) their date of the whole stays on the recordings and works as written – "composed and produced between February 2025 and April 2026": 2025-02 – 2026-04 on every recording and work; dates listed as one period ("2025 & 2026": 2025 – 2026, a row a date, never a row twice). 3.310.0 – 3.312.0 such a date went nowhere without the tick: nothing in common for the recordings, and no row of the release took it. A period at a producer or composer says when the work was done; only for a performance a period on every track says too much. Off: as 3.312.0' },
     { id: 'S839', where: 'dmWholeHtml (dm-lost)', note: 'Date matrix (3.313.0; collected item F-QS-OTHERTRAP, answer Z1 of 2026-12-09; S837, S779, S780, S826): a date of the release level that no relationship takes – no row of its column on the release, none of the ticks that put rows there – is said at its cell: "No relationship on the release level takes this date – it stays in the pool." The recordings do not get it instead' },
     { id: 'S841', where: 'finestDates, dateWithin, dmNestedIn, applyMatrixColumn, matrixCellHtml (dm-nested)', note: 'Date matrix (3.314.0; collected item F-DATENEST, decided 2026-12-09; S015, D013): dates of the same tracks of a column of which one lies within another – 2023 beside 2023-12 beside 2023-12-10 – give one relationship with the most precise; the cell of the date that gives way says so ("Lies within 2023-12 – not used"). Different dates beside each other – two days, two sessions – stay one relationship each. Until 3.313.0 each date its own relationship: "double bass" twice, with 2023 and with 2023-12 (a year of Wikipedia beside the month of the notes). Off: as until 3.313.0' },
@@ -7656,6 +7662,8 @@
     { id: 'S955', where: 'instrumentCandidates', note: 'Instruments (3.339.0; collected item F-PLURALES, decided 2026-12-16; S585): the plural with "-es" after s, x, ch, sh – "Basses" → bass, "Boxes" → box – also for an instrument alone (until 3.338.0 only in a detail: "Bass [Basses]"; alone "basses" → "basse", not recognized). Off: as until 3.338.0' },
     { id: 'S956', where: 'PLURAL_TERMS, PLURAL_INDEX, mapRole, questionRuleFor (pluralOf)', note: 'Instruments (3.339.0; collected item F-PLURALASK, decided 2026-12-16; S005, Q001, Q002, Q004, Q014, Q029, Q006, Q017 – Q021, Q031, Q032): the plural of the word of a question of an instrument asks the same question – "guitars" (Q002), "basses" (Q001), "bass guitars" (Q004), "bouzoukis", "acoustic basses", "altos", "tenors", "baritones", "sopranos", "bugles", "laúdes", "harps", "EVIs", in every language of the word lists ("Gitarren", "guitarras", "guitares", "chitarre", "gitaren", "Harfen", "arpas" …; table PLURAL_TERMS). In English the credit stays as written (“guitars”), in another language a translation (no credit, S025). Until 3.338.0 only the word as written was asked ("Gitarren" was, "guitars" and "Bass Guitars" were not). Not the other way round ("horns" is its own question, Q013); "keyboards" is not asked (keyboard is an instrument of MusicBrainz); "voices" as before (S815). Off: as until 3.338.0' },
     { id: 'S957', where: 'pluralHeads, pluralBoxHtml (pl-pick, pl-track), pluralPick, pluralTrack, pluralRestPass, instrumentAskHtml (plural.hint)', note: 'Instruments (3.339.0; collected item F-PLURALTRACKS, decided 2026-12-16; S956): a plural asked ("guitars": several guitars over the tracks) takes more than one answer – after the first one a box at the entry lists the answers to tick, each a row of its own with its tracks (all tracks of the credit at first, each track to tick); the tracks no answer has keep the word of the question ("guitar" credited “guitars”, a row of its own), the word itself ticked takes them. An answer ticked again goes; the last one stays. A relationship question the same (Q006 "altos": viola and alto saxophone). A singular has one answer, as before. Off: one answer, as until 3.338.0' },
+    { id: 'S958', where: 'markSingles, dmWholeOf (singleOf), dmWholeSet, matrixCellHtml (singleLead), dm-choose, dm-lcd, dm-period', note: 'Date matrix (3.340.0; collected item F-DMSINGLEBACK, decided 2026-12-16; S837): the single days of a date of the whole – "2 single dates" of its question, the single days of a cell to choose or of the ▾ of a period – keep the question of the date they came from: the first of them shows it, "2 single dates" pressed; another answer ("The period", "Only the year", "None – release level only") makes them one cell again (their track groups and studios together). Until 3.339.0 the question was gone with the click – no way back. Off: as until 3.339.0' },
+    { id: 'S959', where: 'dmUndoBefore, dmUndo, dmUndoHtml (dm-undo), onClick, onDropOn, onKeydown', note: 'Date matrix (3.340.0; collected item F-DMUNDO, decided 2026-12-16): "↶" in the bar of the date matrix – and Ctrl/⌘+Z while the focus is in it, not in a field – takes back the last change of the matrix, the date pool and the track pool: any button there (single dates, a cell or a track group removed, a period split into days, the pool cleared, an answer, an edit) and a date or a track group dragged there; no limit while the dashboard is open (a new import starts anew); the button says what it takes back ("↶ 2 single dates"). "Apply" has none: it can be given again after any change. A date dragged onto an entry keeps its own ↶ in the message (since 3.78.0). Off: no ↶ in the bar' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -42956,7 +42964,7 @@
       if (rel.subTracksSplit) log('info', 'subTracksSplit', { n: rel.subTracksSplit, source: source.name });
       // (this one is remembered once it is complete; an import started while another one still runs: only the last one counts)
       const seq = ++importSeq;
-      Object.assign(S, { rememberReady: false, freshRows: null, importSrc: `${source.id}:${id}`, rowsBackOn: false, rowsBackSeen: null, instsBackDates: null }); // ([F-ROWSBACK] 3.337.0)
+      Object.assign(S, { rememberReady: false, freshRows: null, importSrc: `${source.id}:${id}`, rowsBackOn: false, rowsBackSeen: null, instsBackDates: null, dmUndo: [] }); // ([F-ROWSBACK] 3.337.0; [F-DMUNDO] 3.340.0)
       // [145b] (3.35.6) "Works as track groups" of the track pool: ticked again with each import (those left out back first)
       unstashWorkGroups();
       S.workGroupsOff = false;
@@ -55188,6 +55196,7 @@
       ${pick ? `<p class="dci-dm-pickhint" role="status">${esc(tr(pick.kind === 'date' ? 'drop.pickingDateModes' : 'drop.pickingTracksModes', { name: pickName(pick) }))}</p>` : ''}
       <div class="dci-dm-grid" style="--dm-cols: ${ncols}">${cols}</div>
       <div class="dci-dm-foot">
+        ${dmUndoHtml()}
         <button type="button" class="dci-apply dci-small" data-act="dm-apply" ${m.cells.length || m.dirty ? '' : 'disabled'} title="${esc(tr('dm.applyTitle'))}">${esc(tr('dm.apply'))}</button>
         <label class="dci-check" title="${esc(tr('dm.autoTitle'))}"><input type="checkbox" data-f="dm-auto" ${S.dmAuto ? 'checked' : ''}> ${esc(tr('dm.auto'))}</label>
         <label class="dci-check" title="${esc(tr('dm.foldTitle'))}"><input type="checkbox" data-f="dm-fold" ${S.dmFold ? 'checked' : ''}> ${esc(tr('dm.fold'))}</label>
@@ -55393,8 +55402,22 @@
     const p = dmWholeParts(S.datePool.find((d) => d.id === c.lcdOf));
     return (!!p.set && x.date === p.set.id) || p.listed.some((d) => d.id === x.date);
   };
+  /**
+   * [F-DMSINGLEBACK] (3.340.0, S958) The single days of a date of the whole ("2 single dates", a cell to choose, the ▾ of a period) are marked as
+   * such (`singleOf`: the date they came from, `singleLead`: the first) – they keep its question, "2 single dates" pressed, and another answer
+   * makes them one cell again (until 3.339.0 the question was gone: no way back).
+   */
+  const markSingles = (add, srcId) => (ruleOn('S958') && srcId ? add.forEach((x, k) => Object.assign(x, { singleOf: { src: srcId }, singleLead: k === 0 })) : null);
   function dmWholeOf(c) {
     if (!ruleOn('S837') || !c || c.alt) return null;
+    if (ruleOn('S958') && c.singleOf) {
+      const group0 = DATE_GROUPS.find((g) => g.key === c.col);
+      const src0 = S.datePool.find((d) => d.id === c.singleOf.src) || null;
+      if (!group0 || group0.releaseOnly || !src0 || !isPeriod(src0)) return null;
+      const parts = dmWholeParts(src0);
+      const days0 = parts.listed.length >= 2 ? parts.listed : singleDaysOf(src0, { create: false });
+      return { src: src0, mode: 'single', set: parts.set, listed: parts.listed, days: days0, common: commonDate(src0.begin, src0.end), comps: [], group: group0 };
+    }
     if (c.rel && !c.lcdOf && dm().cells.some((x) => dmWholeCompOf(x, c))) return null;
     const group = DATE_GROUPS.find((g) => g.key === c.col);
     const e = cellEntry(c);
@@ -55426,6 +55449,18 @@
     const w = dmWholeOf(c);
     if (!w || pick === w.mode) return false;
     const m = dm();
+    // ([F-DMSINGLEBACK] 3.340.0, S958) the single days answered otherwise: one cell again (its track groups and studios those of the days together)
+    if (ruleOn('S958') && c.singleOf) {
+      const singles = m.cells.filter((x) => x.col === c.col && x.singleOf && x.singleOf.src === c.singleOf.src);
+      const at = Math.min(...singles.map((x) => m.cells.indexOf(x)));
+      const one = { id: newCellId(), col: c.col, date: c.singleOf.src, tgs: uniq(singles.flatMap((x) => x.tgs || [])), studios: uniq(singles.flatMap((x) => x.studios || [])), auto: false };
+      m.cells = m.cells.filter((x) => !singles.includes(x));
+      m.cells.splice(at, 0, one);
+      log('info', 'dmSinglesBack', { date: poolLabel(w.src), n: singles.length });
+      if (pick !== 'period') dmWholeSet(one, pick);
+      savePool();
+      return true;
+    }
     const { src, group } = w;
     if (pick === 'shared' && !w.common) return false;
     m.cells = m.cells.filter((x) => !w.comps.includes(x));
@@ -55444,6 +55479,7 @@
       const ds = w.listed.length >= 2 ? w.listed : singleDaysOf(src);
       const add = ds.filter((d) => !m.cells.some((x) => x.col === c.col && x.date === d.id && !x.rel))
         .map((d) => ({ id: newCellId(), col: c.col, date: d.id, tgs: [...c.tgs], studios: [...c.studios], auto: false }));
+      markSingles(add, src.id); // ([F-DMSINGLEBACK] 3.340.0, S958)
       m.cells.splice(m.cells.indexOf(c), 1, ...add);
     } else return false;
     c.auto = false;
@@ -55510,7 +55546,7 @@
     : comp ? `<span class="dci-tg-tag dci-dm-reltag" title="${esc(tr('dm.relTitle'))}">${esc(tr('dm.rel'))}</span>`
     : `<label class="dci-check dci-dm-rel" title="${esc(tr('dm.relTitle'))}"><input type="checkbox" data-f="dm-rel" data-cell="${esc(c.id)}" ${c.rel ? 'checked' : ''}> ${esc(tr('dm.rel'))}</label>`)}
       ${relPick && !comp ? dmRelPickHtml(c) : ''}
-      ${whole ? dmWholeHtml(c, whole) : ''}
+      ${whole && !(whole.mode === 'single' && c.singleOf && !c.singleLead) ? dmWholeHtml(c, whole) : ''}
       ${nested ? `<p class="dci-sub dci-dm-nested" data-el="dm-nested">${esc(tr('dm.nested', { date: formatDateValue(nested) }))}</p>` : ''}
       ${editing ? matrixEditorHtml(c) : ''}
     </div>`;
@@ -71975,6 +72011,53 @@
   let dropUndoSeq = 0;
 
   /** What a drop can change: the rows, the works matrix (column dates, fills, attributes, planned links), the date matrix, the pool. */
+  /**
+   * [F-DMUNDO] (3.340.0, S959) "↶" in the bar of the date matrix (and Ctrl/⌘+Z while the focus is in it): the last change of the matrix, the date
+   * pool and the track pool taken back – any button there (single dates, a cell or a track group removed, a period split into days, the pool
+   * cleared, an answer) and a date dragged there; no limit while the dashboard is open (a new import starts anew). "Apply" has none: it can be
+   * given again after any change. The button says what it takes back ("↶ 2 single dates").
+   */
+  const dmUndoSig = () => {
+    try {
+      return JSON.stringify([dm().cells, S.datePool, S.trackPool], (k, v) => (v instanceof Set ? [...v] : v));
+    } catch {
+      return '';
+    }
+  };
+  function dmUndoBefore(label) {
+    if (!ruleOn('S959') || !S.initialized) return;
+    let snap;
+    try {
+      snap = { dm: structuredClone(dm()), pool: structuredClone(S.datePool), tpool: structuredClone(S.trackPool), sig: dmUndoSig(), label: String(label || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+    } catch {
+      return;
+    }
+    setTimeout(() => {
+      if (!S.dmUndo) S.dmUndo = [];
+      if (dmUndoSig() === snap.sig) return;
+      S.dmUndo.push(snap);
+      renderDates();
+    }, 0);
+  }
+  function dmUndo() {
+    const snap = (S.dmUndo || []).pop();
+    if (!snap) return;
+    S.dm = snap.dm;
+    S.datePool = snap.pool;
+    S.trackPool = snap.tpool;
+    Object.assign(S, { poolForm: null, trackForm: null, dmEdit: null, dmLcdMenu: null });
+    saveMatrix();
+    savePool();
+    saveTrackPool();
+    log('info', 'dmUndone', { what: snap.label || '' });
+    renderDates();
+    refresh();
+  }
+  function dmUndoHtml() {
+    if (!ruleOn('S959')) return '';
+    const last = (S.dmUndo || [])[(S.dmUndo || []).length - 1];
+    return `<button type="button" class="dci-small dci-dm-undo" data-act="dm-undo" ${last ? '' : 'disabled'} title="${esc(tr('dm.undoTitle'))}" aria-label="${esc(last ? tr('dm.undoWhat', { what: last.label }) : tr('dm.undo'))}">↶${last && last.label ? ` ${esc(last.label)}` : ''}</button>`;
+  }
   function dropSnapshot() {
     try {
       // ((review) the rows copied at once: what they share stays shared)
@@ -72739,6 +72822,8 @@
   }
 
   function onDropOn(t, d, e) {
+    // [F-DMUNDO] (3.340.0, S959) a date or a track group dropped into the date matrix or the pools: taken back with ↶ too
+    if (ruleOn('S959') && t && t.el && $('dates') && $('dates').contains(t.el)) dmUndoBefore(tr('dm.undoDrop'));
     // [Z-ENTITYMERGE] (3.208.0, S409)
     if (t.kind === 'entry-merge') {
       const o = S.artists.get(d.id);
@@ -73013,6 +73098,12 @@
     if (!btn || !S.overlay.contains(btn)) return;
     S.lastActEl = btn;
     const act = btn.dataset.act;
+    // [F-DMUNDO] (3.340.0, S959) a click in the date matrix or the pools: its state before, kept when the click changed it
+    if (ruleOn('S959') && act !== 'dm-undo' && act !== 'dm-apply' && $('dates') && $('dates').contains(btn)) dmUndoBefore(btn.getAttribute('aria-label') || btn.textContent || act);
+    if (act === 'dm-undo') {
+      dmUndo();
+      return;
+    }
     const ev0 = e; // ([Z-LEVELCTRL] 3.245.0, S619) the click itself – some cases name an event of an entry "e"
     // ([Z-DUR] 3.65.0, S095, review) the time of creating a new entry from the click on "Create …" (its form opens after lookups)
     if (['artist-create', 'company-create', 'other-create', 'work-create', 'works-create-all', 'suite-create'].includes(act)) S.crClick = { at: Date.now(), idle: S.statIdle || 0 };
@@ -75373,6 +75464,7 @@
           // The single days, each a matrix entry of its own with the same track groups and studios
           const add = c.alt.filter((id) => !dm().cells.some((x) => x.col === c.col && x.date === id))
             .map((id) => ({ id: newCellId(), col: c.col, date: id, tgs: [...c.tgs], studios: [...c.studios], auto: false }));
+          markSingles(add, c.date); // ([F-DMSINGLEBACK] 3.340.0, S958)
           dm().cells.splice(dm().cells.indexOf(c), 1, ...add);
         }
         log('info', 'dmChosen', { date: poolLabel(range), choice: tr({ range: 'dm.choiceRange', lcd: 'dm.choiceLcd' }[btn.dataset.pick] || 'dm.choiceSingle') });
@@ -75401,6 +75493,7 @@
           // each day a matrix entry of its own, with the same track groups and studios: one relationship per day
           const add = singleDaysOf(src).filter((d) => !dm().cells.some((x) => x.col === c.col && x.date === d.id))
             .map((d) => ({ id: newCellId(), col: c.col, date: d.id, tgs: [...c.tgs], studios: [...c.studios], auto: false }));
+          markSingles(add, src.id); // ([F-DMSINGLEBACK] 3.340.0, S958)
           dm().cells.splice(dm().cells.indexOf(c), 1, ...add);
           savePool();
         } else {
@@ -75433,6 +75526,7 @@
           // ([F-DATECOLS] 3.315.0, S844) the days of a cell of the release level stay there
           const add = singleDaysOf(e).filter((d) => !dm().cells.some((x) => x.col === c.col && x.date === d.id && !!x.rel === !!c.rel))
             .map((d) => ({ id: newCellId(), col: c.col, date: d.id, tgs: [...c.tgs], studios: [...c.studios], auto: false, ...(c.rel && ruleOn('S844') ? { rel: true } : {}) }));
+          if (!c.rel) markSingles(add, e.id); // ([F-DMSINGLEBACK] 3.340.0, S958)
           dm().cells.splice(dm().cells.indexOf(c), 1, ...add);
         } else {
           const v = commonDate(e.begin, e.end);
@@ -77671,6 +77765,13 @@
   }
 
   function onKeydown(e) {
+    // [F-DMUNDO] (3.340.0, S959) Ctrl/⌘+Z in the date matrix (not in a field): the last change taken back
+    if (ruleOn('S959') && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && String(e.key).toLowerCase() === 'z' && $('dates') && $('dates').contains(e.target)
+      && !/^(?:INPUT|TEXTAREA|SELECT)$/.test(String((e.target && e.target.tagName) || '')) && (S.dmUndo || []).length) {
+      e.preventDefault();
+      dmUndo();
+      return;
+    }
     // [Z-ENTRYPOP] (3.242.0, S607) Enter in its field adds the entry
     if (e.key === 'Enter' && e.target && e.target.dataset && e.target.dataset.f === 'ep-url') {
       e.preventDefault();
