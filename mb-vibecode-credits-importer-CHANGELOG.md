@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-15 | 3.328.0 – 3.335.0 | – |
+| 2026-12-15 | 3.328.0 – 3.336.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
 | 2026-12-10 | 3.315.0 – 3.317.0 | – |
@@ -194,6 +194,21 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-15
+
+### Import 3.336.0
+
+Names, roles and the lines of an edition – what the owner found on MusicBrainz with 3.335.0 (Discogs "Star", Bandcamp "Utopioid", "Sounds From Where")
+and the decisions of 2026-12-15.
+
+- **Initials in capitals stay as written** (F-INITIALSCAPS; S941; S060, S063): "Liner Notes – SOC*" of a person named "S… O'C…" stays "SOC" (until 3.335.0 "Soc": a word of three letters with a vowel was written in normal case; "BSC", "GS" stayed only for lacking a vowel; "AJ" became "Aj"). The initials of a name count also of the parts after a hyphen or an apostrophe, both forms ("O'Connor" → O or OC), with or without dots; in a text such initials now name their person too (until 3.335.0 only "GS" of "BSC, GS, SOC"). "LAKE" for Oliver Lake is still "Lake".
+- **Engineer tasks with the word "Engineer"** (F-ENGTASKS; S942; S018): "Engineer [Recording & Mixing Engineer]" and "Engineer [Recording Engineer, Mixing Engineer]" are recording and mix, a row each without a role credit (until 3.335.0 one engineer credited "recording & mixing engineer", asked about its capitals).
+- **A language alone is no role credit** (F-LANGNOCREDIT; S943; Z-ENGTR): "Liner Notes [English]", "Vocals [German]", "[en español]" – of no role, as "Translated By [English]" since 3.109.0; the names of languages in every language of the word lists. An instrument keeps it ("Guitar [Spanish]", "Horn [English]").
+- **No role credit shown where MusicBrainz takes none** (F-NOCREDITSHOWN; S944; S318): liner notes have neither "credited as" nor a task; their detail ("[Interview]") was not entered since 3.183.0, but the chip of an event and the short line of a row still showed it – now they show none.
+- **The number of media of an edition** (F-MEDIACOUNT; S945): an edition on Bandcamp of the release's format that names another number of media than MusicBrainz has ("Utopioid 2xLP", "double vinyl", "Doppel-LP", "Triple LP", "2CD" …, in every language of the word lists): a hint below the sources. An edition of another format says nothing of this release.
+- **Fixed: the edition as the subject of a credit** (F-THISISVERSION; S946): "This is the North American version pressed by Hidden Deity Records." gave "Pressed By [This is the North American version]" – now Hidden Deity Records pressed (on a vinyl release, S293), the subject left out as the edition. A version for one region alone ("The European version", "Die europäische Version", "La versión norteamericana" …) is left out as the edition, no hint of a country.
+- **Lines of an edition left out with their reason** (F-PKGSLIM, F-VERSIONOF, F-EDITIONTITLE, F-SENDGIFT, F-COPIESSENT; S947; S893, S517, S181): "Slim CD wallet", "Slimline jewel case", "Triple LP box with booklet" (the package – no comparison with MusicBrainz's packaging: Bandcamp's words are not standardized); "Deluxe gatefold double vinyl version of Utopioid" (the edition); "Utopioid CD", "Utopioid 2xLP" (the title of an edition, in a pasted text); "Send as Gift" and its other languages (the shop); "(50 copies sent to Europe for direct distribution …" (the edition – no offer of the distributor).
+- **Checked: "⑃ …, vocals on the tracks" on the release level** (F-INSTSTHIRD; S828): with MusicBrainz's relationships of the release level the third button is there in every state – what was seen missing was a gap of the test harness (no instrument and vocal relationships of the release level); a test keeps it so.
+- Tests: `namesroles3336` (t_ui_head), `editions3336`, `editionlines3336`, `insts3rd3336` (t_sources_bandcamp) – the first three fail on 3.335.0; `insts3rd3336` holds the third button.
 
 ### Import 3.335.0
 

@@ -22,6 +22,18 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.336.0 · 2026-12-15
+
+- S941: `nameInitials`, `initialsFit` (in `groupCredits`: the "credited as" of a credit), `TEXT.parse` (`initialsOf`: `nameInitials` beside `ini`).
+- S942: `splitEngineerTasks` (`taskOf`).
+- S943: `roleCreditForInner` (`langOnly`), `langDetail`, `LANG_NAMES_MORE` (beside `TRANSLATION_LANG`).
+- S944: `emChipHtml`, `clineHtml` (`creditHasNoField`).
+- S945: `pkgMediaCount` (`PKG_COUNT_WORDS`, `PKG_COUNT_MEDIA`), `BANDCAMP.toRelease` (`bcPkgArts`: `count`, `countSaid`), the hint below the sources (`hint.mediaCount`, `hint.kind.*`).
+- S946: `ED_SUBJECT` (the clause reader), `LEFTOUT_TABLE` `r3336v` (a version for one region; `LEFTOUT_LINES`, `leftOutOn`).
+- S947: `versionOfLine` (`ED_VERSION_OF`), `editionTitleLine` (`ED_TITLE_FMT`, after the release's title of S181), `pkgWordsLine` (`PKG_W_MORE`), `LEFTOUT_TABLE` `r3336` ("Send as Gift", a part of an edition sent somewhere).
+- Register: S941 – S947; the notes of S060, S063, S018, T008, S318, S293, S517, S893, S181. Texts `hint.mediaCount`, `hint.kind.*`.
+- Tests `namesroles3336` (t_ui_head), `editions3336`, `editionlines3336`, `insts3rd3336` (t_sources_bandcamp).
+
 ## Import 3.335.0 · 2026-12-15
 
 - S937: `writerPubsLink` (in `loadRelease` before `computePublisherEvidence`), `writerPubRels` (`S.writerPubRels`; also `pubSuggest` of `computePublisherEvidence`), `pubCore`, `PUB_NAME_RE` (`PUBLISHER_NAME_WORDS` of the mapping file), `viaWriterPubOf` (`matchHtmlInner`, `statLinkOf`), `suggestByName` (`pubC`: similar), `startCompanyCreate` (`LABEL_TYPE_PUBLISHER`, `edit-label.type_id`, `edit-label.comment`).
