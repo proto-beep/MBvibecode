@@ -22,6 +22,13 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.342.0 · 2026-12-16
+
+- S963: `LC_DB` ("dci-lookups", store `kv`: key, the answer as text, its last use), `lcHours` (`dci-lookup-hours`), `lcOn`, `lcDb`, `lcStore`, `lcEmpty` (nothing found: never kept), `lcGet` (too old: gone; used: its time starts again), `lcPut`, `lcCount`, `lcClear`, `lcForget` (its MBID, its name), `lcForgetHref` (links of the dashboard to an edit or create page of MusicBrainz, in `onClick`); `mbWs` asks the store for `lcMbKey` paths, `mbWsNet` is the request; `DISCOGS.getJson` (`dg|artists/…`, `dg|labels/…`), `httpGet` and `areaUp` (Wikidata); the 4 places where an entry is created call `lcForget`; `S.lcStat` (per import) → `log.lcHits`, `timingLog` (`timing.lc`); ⚙ General → Stored (`lc-hours`, `lc-clear`, `aw-clear`, `stored-clear-all`), `storedClearAsk`, "More" (`stored-clear`, icon `bin`); "Reset all" clears it too.
+- S964: `lcFreeText`, `lcLinkKey`, `lcScope` (`bc:<host>`, `dgl:<label id>`), `lcLinksApply` (in `resolveArtists`), `lcLinksNote` (in `refresh`), `lcLinkedOf` (`matchHtmlInner`: `lc.linkedAs`), suggestions (`lc.chosenOn`); `entryReset` links as remembered now.
+- Register: S963, S964; the notes of S557, S960. Texts `lc.*`, `settings.h.stored`, `timing.lc`, `log.lcHits`, `log.lcForgot`, `log.lcCleared`, `log.lcLinked`.
+- Harness: `LOOKUP_CACHE` (off unless a case asks), `LOOKUP_PRESET`. Tests `lookupcache3342`, `lookuplinks3342` (t_entries), `lcprivacy3342` (t_discogs); `head`, `headnarrow` (t_ui_head) and `settabs3136` (t_ui_settings) adapted.
+
 ## Import 3.341.0 · 2026-12-16
 
 - S960: `rememberFresh` and `flipStacks` note the entry a row came with (`a`); `resetRecOf` (the records of `S.freshRows`, `S.importExtra` – rows the import added after reading the source, noted when the import is done – and `S.suppBirth` – rows taken from an added source); `rebaseFields`/`rebaseFresh` keep all three up to date; `cloneLoose`, `entryFreshTake` (the entries at the start of `finishRemember`, and those an added source brought once looked up); `S.rememberMade` (rows remembered as your own: not the import's); `entryResetRecs`, `entryResetCan`, `entryResetHtml` (`entry-reset`, beside "Undo join"), `entryResetSet`, `entryFieldsBack`, `entryReset`; `dropDone` takes the label of its button, `dropUndo` the words when it is stale and the joins, their ↶, the views and confirmations of the entries.

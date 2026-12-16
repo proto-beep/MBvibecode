@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-16 | 3.338.0 – 3.341.0 | – |
+| 2026-12-16 | 3.338.0 – 3.342.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
@@ -195,6 +195,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-16
+
+### Import 3.342.0
+
+Look-ups kept in the browser (decided 2026-12-16).
+
+- **What MusicBrainz, Discogs and Wikidata answered about other entries is kept** (F-LOOKUPCACHE; S963; S557): MusicBrainz's links to entries, searches by name with their suggestions (artists, labels, places, areas, series, events), aliases, memberships and the entries themselves; the pages of Discogs' artists and labels; Wikidata – in the browser's IndexedDB "dci-lookups", a day by default (⚙ Settings → General → Stored: 1 hour – 30 days, or off), each use starting the time again. "Nothing found" is never kept; the release, its recordings, works and relationships never. What the script creates in MusicBrainz, and an entry opened from the dashboard to be changed or created, takes its answers out. ⚙ "Stored": "Clear look-ups", the works of the artists with their "Clear", "Clear all that is kept"; "More" in the head: "Clear stored …" (look-ups, works, all – asked in the dashboard). The log: "34 of 40 look-ups from the store", also in the times of the import. Only public data and MBIDs – the access to Discogs never in a key or an answer (privacy test).
+- **Links of names of free texts remembered** (S964): a name of Bandcamp's credits, the notes or a pasted text linked to an entry of MusicBrainz – by hand or by the script – is linked at once on the same page (the same Bandcamp page, the same Discogs label: "linked as on 12/16/2026", "change" beside it), elsewhere offered first ("chosen on 12/16/2026"). "↶ Import" (S960) brings it as a new import does.
+- Tests: `lookupcache3342`, `lookuplinks3342` (t_entries), `lcprivacy3342` (t_discogs) – fail on 3.341.0. The harness keeps the look-ups off unless a case asks for them (`LOOKUP_CACHE`). `head` and `headnarrow` (t_ui_head) know "Clear stored …" in the list of "More" (one line from 680 px with the list unfolded).
 
 ### Import 3.341.0
 

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.341.0
+// @version      3.342.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.341.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.341.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.342.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.342.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.341.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.342.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -72,7 +72,7 @@
    * pages), discogs (Discogs's API), web (other sites: Bandcamp …), ocr (text from images, in the browser).
    */
   const TIMING = { at: 0, ready: 0, by: new Map(), n: 0, logged: 0 };
-  const TIMING_SKIP = /^(?:timingCaller|timingAdd|timed|mbWs|mbWsIdle|mbFetch|httpGet|getJson|run|Promise|new|then|next|step|async|fetch|sleep|anonymous|eval|Generator|process)$/;
+  const TIMING_SKIP = /^(?:timingCaller|timingAdd|timed|mbWs|mbWsNet|mbWsIdle|mbFetch|httpGet|getJson|run|Promise|new|then|next|step|async|fetch|sleep|anonymous|eval|Generator|process)$/;
   function timingCaller() {
     const lines = String(new Error().stack || '').split('\n');
     for (const l of lines) {
@@ -298,6 +298,29 @@
       "st.no": "Leave it",
       "ereset.btn": "↶ Import",
       "ereset.title": "Back to the import: this entry as the import gives it – the quick switches as they are, the dates of the matrix as applied – what was changed at it goes (levels, tracks, roles, credits, answers, Skip, its link, a join) – an entry created in MusicBrainz stays linked; ↷ in the message brings it back",
+      "lc.off": "off",
+      "lc.hour": "1 hour",
+      "lc.hours": "{n} hours",
+      "lc.day": "1 day",
+      "lc.days": "{n} days",
+      "lc.keep": "Keep look-ups for",
+      "lc.keepHint": "What MusicBrainz, Discogs and Wikidata answered about other entries – links, searches with their suggestions, aliases, memberships – and the links of names of free texts you made. Each use starts the time again; “nothing found” is never kept. Only public data and MBIDs – never your access to Discogs.",
+      "lc.clear": "Clear look-ups",
+      "lc.count": "{n} kept",
+      "lc.works": "Works of the artists: kept {days} days (Works) · {n} kept",
+      "lc.clearAll": "Clear all that is kept",
+      "lc.clearTitle": "Clear what is kept?",
+      "lc.clearLine": "This browser keeps {n} look-ups and the works of {w} artists.",
+      "lc.clearAllShort": "All",
+      "lc.clearLookups": "Look-ups",
+      "lc.clearWorks": "Works",
+      "lc.clearAsk": "Clear the {n} look-ups kept in this browser?",
+      "lc.clearAllAsk": "Clear the {n} look-ups and the works of {w} artists kept in this browser?",
+      "lc.clearWord": "Clear stored …",
+      "lc.clearMenuTitle": "Clear what is kept in this browser: the look-ups, the works of the artists, or all",
+      "lc.linkedAs": "linked as on {date}",
+      "lc.chosenOn": "chosen on {date}",
+      "timing.lc": "from the store: {n} of {all} look-ups",
       "ereset.done": "“{name}”: back to the import",
       "ereset.doneJoin": "“{name}”: back to the import – {list} an entry of its own again",
       "ereset.restore": "↷ Restore",
@@ -3090,6 +3113,10 @@
       "log.rmxUntaken": "{name}: the remixer taken back – on Skip again ({n}) (S961)",
       "log.esrcOff": "{name}: {src} switched off at the entry – {n} rows only it gives on Skip (S962)",
       "log.esrcOn": "{name}: {src} on again at the entry – {n} rows back (S962)",
+      "log.lcHits": "{n} of {all} look-ups from the store (S963)",
+      "log.lcForgot": "{name}: {n} look-ups kept of it cleared – created or changed in MusicBrainz (S963)",
+      "log.lcCleared": "Look-ups kept: {n} cleared (S963)",
+      "log.lcLinked": "{name}: linked to {mb} as on {date} (S964)",
       "log.taskDup.one": "{n} row of the same type and target taken into another with its task (S952)",
       "log.taskDup.other": "{n} rows of the same type and target taken into others with their tasks (S952)",
       "log.instsEarly.one": "Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: {n} entry (quick switch “Instruments → release level”, S938)",
@@ -3265,6 +3292,7 @@
       "settings.editNoteHead": "Edit note",
       "settings.h.language": "Language",
       "settings.h.log": "Log",
+      "settings.h.stored": "Stored",
       "settings.h.window": "Window",
       "settings.h.colours": "Colours",
       "settings.h.entries": "Entries",
@@ -7291,7 +7319,7 @@
     { id: 'S554', where: 'mapping R097, addCreditRows', note: 'Roles (3.229.0; collected item Z-DIRECTION; R097, Q003): "direction" alone ("STEED COWART: direction") is "Directed By" – asked (conductor, chorus master, creative direction, miscellaneous) – credited "direction" (the mapping R097 knows the word; the credit is this rule\'s)' },
     { id: 'S555', where: 'coverLines3223 (vocal kinds), addCreditRows (spoken word)', note: 'Voices (3.229.0; collected items Z-VOCALKIND, Z-SPOKENWORD): "vocal (soprano)", "vocals (bass)" – soprano vocals, bass vocals (alto, tenor, baritone, mezzo-soprano, contralto, countertenor, bass-baritone, treble the same); "spoken word" – spoken vocals credited "spoken word". Switched off: "vocal (bass)" not recognized, spoken word without role credit' },
     { id: 'S556', where: 'mapping INSTRUMENT_ALIASES', note: 'Instruments (3.229.0; collected item Z-DUNUN; fixed – the mapping): "dundun" (and "dunduns") is the dunun of MusicBrainz. ("congo bells", "thai bells": bell credited as written, by the last word – S035; both of one person one relationship, the credits joined – S325)' },
-    { id: 'S557', where: 'TIMING (timingCaller, timingAdd, timed), mbWs, mbFetch, httpGet, ocrRun, loadRelease, timingLog (renderRun)', note: 'Log (3.230.0; collected item Z-TIMING): the times of an import – once nothing runs any more the log says when the dashboard was ready and, for MusicBrainz (its queue of one request a second), its other pages, Discogs, other sites (Bandcamp) and the text from images, the steps that took longest (requests · time, by the function that asked; the main ones in words) – to see on real releases what a quick mode should leave out. Again when more ran later (the whole import\'s times). Switched off: no such line' },
+    { id: 'S557', where: 'TIMING (timingCaller, timingAdd, timed), mbWs, mbFetch, httpGet, ocrRun, loadRelease, timingLog (renderRun)', note: 'Log (3.230.0; collected item Z-TIMING): the times of an import – once nothing runs any more the log says when the dashboard was ready and, for MusicBrainz (its queue of one request a second), its other pages, Discogs, other sites (Bandcamp) and the text from images, the steps that took longest (requests · time, by the function that asked; the main ones in words) – to see on real releases what a quick mode should leave out. Again when more ran later (the whole import\'s times). Switched off: no such line; since 3.342.0 with the look-ups from the store (S963)' },
     { id: 'S558', where: 'compactHintOn, renderCompactHint', note: 'Layout (3.230.0; collected item Z-COMPACTHINT): the hint at "Compact | Full" says the compact view is the recommended one – in the compact view "Compact view (recommended) – this symbol shows every role with all its fields at once", in the full view "The compact view is recommended – this symbol switches back to it"; until the view is switched or ✕. Switched off: "Try the full view …", in the compact view only (as until 3.229.0)' },
     { id: 'S559', where: 'groupHtml (.dci-ghead-top), CSS', note: 'Layout (3.231.0; collected item Z-ENTRYBTNS): the buttons of an entry ("by event | by role", "Skip ∼") stay in the line of its name, at its right end – the matching between them takes the room left (at least about 18 characters) and wraps in itself; only a very narrow window puts the buttons below; an entry without a match: the matching with its suggestions below the name line, over the whole width. Switched off: the buttons below the matching as soon as the line is too short for both (as until 3.230.0)' },
     { id: 'S560', where: 'seg (segCls), the settings "Head and footer" and "Symbols"', note: 'Layout (3.231.0; collected item Z-SYMALIGN): ⚙ Settings → Symbols and boxes – the two switches in two columns of the same width, the words left ("Words", "Text"), the pictures right ("Symbols", "Emojis"). Switched off: "Emojis | Text" (as until 3.230.0)' },
@@ -7692,9 +7720,11 @@
     { id: 'S957', where: 'pluralHeads, pluralBoxHtml (pl-pick, pl-track), pluralPick, pluralTrack, pluralRestPass, instrumentAskHtml (plural.hint)', note: 'Instruments (3.339.0; collected item F-PLURALTRACKS, decided 2026-12-16; S956): a plural asked ("guitars": several guitars over the tracks) takes more than one answer – after the first one a box at the entry lists the answers to tick, each a row of its own with its tracks (all tracks of the credit at first, each track to tick); the tracks no answer has keep the word of the question ("guitar" credited “guitars”, a row of its own), the word itself ticked takes them. An answer ticked again goes; the last one stays. A relationship question the same (Q006 "altos": viola and alto saxophone). A singular has one answer, as before. Off: one answer, as until 3.338.0' },
     { id: 'S958', where: 'markSingles, dmWholeOf (singleOf), dmWholeSet, matrixCellHtml (singleLead), dm-choose, dm-lcd, dm-period', note: 'Date matrix (3.340.0; collected item F-DMSINGLEBACK, decided 2026-12-16; S837): the single days of a date of the whole – "2 single dates" of its question, the single days of a cell to choose or of the ▾ of a period – keep the question of the date they came from: the first of them shows it, "2 single dates" pressed; another answer ("The period", "Only the year", "None – release level only") makes them one cell again (their track groups and studios together). Until 3.339.0 the question was gone with the click – no way back. Off: as until 3.339.0' },
     { id: 'S959', where: 'dmUndoBefore, dmUndo, dmUndoHtml (dm-undo), onClick, onDropOn, onKeydown', note: 'Date matrix (3.340.0; collected item F-DMUNDO, decided 2026-12-16): "↶" in the bar of the date matrix – and Ctrl/⌘+Z while the focus is in it, not in a field – takes back the last change of the matrix, the date pool and the track pool: any button there (single dates, a cell or a track group removed, a period split into days, the pool cleared, an answer, an edit) and a date or a track group dragged there; no limit while the dashboard is open (a new import starts anew); the button says what it takes back ("↶ 2 single dates"). "Apply" has none: it can be given again after any change. A date dragged onto an entry keeps its own ↶ in the message (since 3.78.0). Off: no ↶ in the bar' },
-    { id: 'S960', where: 'resetRecOf, entryFreshTake, finishRemember, rememberFresh (a), restoreRemembered (rememberMade), importExtra, applySupplement (suppBirth), entryResetRecs, entryResetCan, entryResetHtml (entry-reset), entryResetSet, entryFieldsBack, entryReset, dropDone (label), dropUndo (staleKey, merges)', note: 'Entries (3.341.0; collected item F-ENTRYRESET, decided 2026-12-16; S948, S409, S412, S339): "↶ Import" in the head of every entry after an import – the entry as the import gives it now: its rows as they came (the source\'s, those the import added after reading it, those taken from an added source), with the quick switches as they stand (the rules keep what the rows were up to date; ⑃ "on the release level", S339, placed anew) and the dates of the date matrix as it was last applied (S948). Everything changed at the entry goes: levels, tracks, roles, instruments, credits, role credits, answers, Skip, its link to MusicBrainz, dates dropped or written, rows added, split off, copied or removed, rows moved to or from it (back to their entry, as they came), a join (the entry joined comes back as the import gave it; the join is no longer remembered for the release), the sources switched off at it (S962). An entry created in MusicBrainz from the dashboard stays linked. What is remembered for the release (⚙ "Remember changes") forgets the changes of the entry with the next save – the import brings it as the source gives it. Other entries, the date matrix, the pools and the works stay. The message has "↷ Restore": one step back, while nothing changed since. Off: no button' },
+    { id: 'S960', where: 'resetRecOf, entryFreshTake, finishRemember, rememberFresh (a), restoreRemembered (rememberMade), importExtra, applySupplement (suppBirth), entryResetRecs, entryResetCan, entryResetHtml (entry-reset), entryResetSet, entryFieldsBack, entryReset, dropDone (label), dropUndo (staleKey, merges)', note: 'Entries (3.341.0; collected item F-ENTRYRESET, decided 2026-12-16; S948, S409, S412, S339): "↶ Import" in the head of every entry after an import – the entry as the import gives it now: its rows as they came (the source\'s, those the import added after reading it, those taken from an added source), with the quick switches as they stand (the rules keep what the rows were up to date; ⑃ "on the release level", S339, placed anew) and the dates of the date matrix as it was last applied (S948). Everything changed at the entry goes: levels, tracks, roles, instruments, credits, role credits, answers, Skip, its link to MusicBrainz, dates dropped or written, rows added, split off, copied or removed, rows moved to or from it (back to their entry, as they came), a join (the entry joined comes back as the import gave it; the join is no longer remembered for the release), the sources switched off at it (S962). An entry created in MusicBrainz from the dashboard stays linked. What is remembered for the release (⚙ "Remember changes") forgets the changes of the entry with the next save – the import brings it as the source gives it. Other entries, the date matrix, the pools and the works stay. The message has "↷ Restore": one step back, while nothing changed since. Off: no button; a link of a free text remembered (S964) comes back with it' },
     { id: 'S961', where: 'nameGuessInst (ngBack), nameGuessBack (ng-back), ng-person (ngWas), nameGuessPersonBack (ng-person-back), ngDoneHtml, nameGuessNo (ngNoLine), unskipEntry, holderGuessNo (pcBack), holderGuessBack (pc-back), pcBackHtml, rmxTake (rmxTook, rmxOfTook), rmxUntake (rmx-untake), rmxHtml', note: 'Entries (3.341.0; collected item F-ANSWERBACK, decided 2026-12-16; S758, S759, S760, S200, S762, S763): every answer at an entry has its way back. "An instrument of …" of a name guess: ↶ at the entry the rows went to ("“Nasheet Waits drums” read as an instrument of Eric Revis · ↶ A person") – the rows back at their entry, the question again (until 3.340.0 ↶ only in the message, gone with the next one); "A person": "↶ Ask again"; "Not a person" (✕ of a name written small): taking the entry again (Skip) takes its line out of those not recognized and asks again. ✕ of two holders ("one holder of the whole name"): "↶ Two holders" at the entry – the other entry and its rows back, the question again. "Take" of the remixer of a title: "✓ The remixer is taken · ↶ Take back" – on Skip again with the question, its "remix of" not taken any more. The other answers have their way back already: pressed beside the others, or with "✓ answered · Show" (S762, S763). Off: as until 3.340.0' },
     { id: 'S962', where: 'entryOriginsHtml, esrcKeys, esrcCan, esrcBadgeHtml (esrc-toggle), entrySrcApply, entrySrcToggle, esrcOffHtml, remapRow, levelOf, unskipEntry, uncrTake, setWorksRowsSkipped, instsToTrack, rememberSnapshot, restoreRemembered', note: 'Entries (3.341.0; collected item F-ENTRYSRC, decided 2026-12-16; S201): an entry with rows of two or more sources (Discogs, Bandcamp, a text, text from images, Wikipedia, YouTube – not MusicBrainz) has the logos in its head as switches: one switched off, the rows only that source gives for the entry go on Skip, said at the row ("Left out at the entry: only Discogs gives it"); a row another source names too stays, with that source\'s mark; one source stays on. On again: the rows back on their level (the dates of the matrix: S948); a level chosen at such a row takes it. Remembered with the release (new rows of that source held too); "↶ Import" (S960) switches them on again. The logos of the rows stay links to the source. Off: the logos are links, as until 3.340.0' },
+    { id: 'S963', where: 'lcHours, lcOn, lcDb, lcStore, lcEmpty, lcGet, lcPut, lcCount, lcClear, lcForget, lcForgetHref, lcMbKey, mbWs (mbWsNet), DISCOGS.getJson, httpGet, areaUp, onClick, loadRelease (lcStat, lcHits), timingLog, settingsHtml (stored: lc-hours, lc-clear, stored-clear-all), storedClearAsk, head "More" (stored-clear)', note: 'Look-ups (3.342.0; collected item F-LOOKUPCACHE, decided 2026-12-16; S557, works of the artists since 3.16.0): what MusicBrainz, Discogs and Wikidata answered about other entries is kept in the browser (IndexedDB "dci-lookups") – MusicBrainz: links to entries, searches by name with their suggestions (artists, labels, places, areas, series, events), aliases, memberships, the entries themselves; Discogs: the pages of artists and labels; Wikidata. Never kept: the release, its recordings, works and relationships, the page of the release\'s source. "Nothing found" is never kept. ⚙ Settings → General → Stored: how long (1 hour – 30 days, a day by default, or off) – each use starts the time again –, "Clear look-ups", the works of the artists (days as set under Works) with their "Clear", "Clear all that is kept"; "More" in the head: "Clear stored …", asked in the dashboard (look-ups, works, all). What the script creates in MusicBrainz, and an entry opened from the dashboard to be changed or created, takes its answers out. The log says "34 of 40 look-ups from the store" (and the times of the import, S557). Only public data and MBIDs: the access to Discogs is never in a key or an answer (in the privacy test). Off: everything asked anew, as until 3.341.0' },
+    { id: 'S964', where: 'lcFreeText, lcLinkKey, lcScope, lcLinksApply (resolveArtists), lcLinksNote (refresh), lcLinkedOf, matchHtmlInner (lc.linkedAs), suggestions (lc.chosenOn)', note: 'Look-ups (3.342.0; collected item F-LOOKUPCACHE; S963): a name of a free text (no link of its own – Bandcamp\'s credits, the notes, a pasted text) linked to an entry of MusicBrainz, by hand or by the script, is remembered with the page it came from – the same page of Bandcamp, the same label of Discogs: there the next import links it at once ("linked as on 12/16/2026", "change" beside it; "↶ Import" brings it so too, S960); elsewhere it is the first suggestion ("chosen on 12/16/2026"). Kept as long as the look-ups, each use starting the time again; cleared with them. Off: not remembered' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -12407,9 +12437,19 @@
         if (had.as !== caller) tell('again', path);
         return had.data;
       }
+      // [F-LOOKUPCACHE] (3.342.0, S963) an artist or a label from the store (never the release; the access to Discogs is no part of it)
+      const lk = /^(?:artists|labels)\/\d+$/.test(path) ? `dg|${path}` : '';
+      if (lk) {
+        const hit = await lcGet(lk);
+        if (hit !== undefined) return hit;
+      }
       const running = inflight.get(path);
       if (running) return running;
       const p = getFresh(path, missingId, caller);
+      if (lk) {
+        lcStat().miss++;
+        p.then((d) => lcPut(lk, d), () => {});
+      }
       inflight.set(path, p);
       const drop = () => inflight.delete(path);
       p.then(drop, drop);
@@ -28234,7 +28274,22 @@
   // of one a second); the queue holds its next request back while one of those waits and while a form of MusicBrainz is open in
   // the dashboard (its searches slowed everything down – at most five minutes)
   let mbPrio = 0;
-  function mbWs(path, { background = false, prio = false, as = '' } = {}) {
+  // [F-LOOKUPCACHE] (3.342.0, S963) the answers about other entries from the store, the rest from MusicBrainz
+  function mbWs(path, opts = {}) {
+    const k = lcOn() ? lcMbKey(String(path)) : '';
+    if (!k) return mbWsNet(path, opts);
+    // ([Z-TIMING] S557) who asked, named before the store is read (after it the stack no longer shows it)
+    const as = opts.as || timingCaller();
+    return lcGet(k).then((hit) => {
+      if (hit !== undefined) return hit;
+      lcStat().miss++;
+      return mbWsNet(path, { ...opts, as }).then((d) => {
+        lcPut(k, d);
+        return d;
+      });
+    });
+  }
+  function mbWsNet(path, { background = false, prio = false, as = '' } = {}) {
     // ([Z-TIMING] 3.230.0, S557) who asked; [Z-TIMINGNAMES2] (3.234.0, S574) named by the caller (`as`: a step after an await, whose function the
     // stack no longer shows), else by what is asked ("area", "place" …) – no "?"
     const found = as || timingCaller();
@@ -28295,6 +28350,261 @@
       p.then(() => { mbForeground--; }, () => { mbForeground--; });
     }
     return p;
+  }
+
+  // --- [F-LOOKUPCACHE] (3.342.0, S963, S964) What MusicBrainz, Discogs and Wikidata answered about other entries, kept in the browser ------------------
+  /**
+   * [F-LOOKUPCACHE] (3.342.0, S963) The answers about other entries – MusicBrainz: links to entries, searches by name with their suggestions (artists,
+   * labels, places, areas, series, events), aliases, memberships and the entries themselves; Discogs: the pages of artists and labels; Wikidata – kept
+   * in the browser's IndexedDB "dci-lookups" for the time set (⚙ Settings → General → Stored: 1 hour – 30 days, a day by default, or off); each use
+   * starts the time again. "Nothing found" is never kept. Never kept: the release itself, its recordings, works and relationships, the page of the
+   * release's source. Only public data and MBIDs: the access to Discogs (its token) is never in a key or an answer – it goes in a header only. What the
+   * script creates or opens to change in MusicBrainz takes its answers out. The log says how many look-ups came from the store.
+   */
+  const LC_DB = 'dci-lookups';
+  const LC_TTL_KEY = 'dci-lookup-hours';
+  const LC_TTLS = [1, 3, 6, 12, 24, 48, 72, 168, 336, 720];
+  const LC_MEM = new Map();
+  function lcHours() {
+    const v = readJson('localStorage', LC_TTL_KEY, null);
+    const h = v == null ? 24 : Number(v);
+    return h === 0 || LC_TTLS.includes(h) ? h : 24;
+  }
+  const lcOn = () => ruleOn('S963') && lcHours() > 0;
+  const lcHoursText = (h) => (!h ? tr('lc.off') : h < 24 ? tr(h === 1 ? 'lc.hour' : 'lc.hours', { n: h }) : tr(h === 24 ? 'lc.day' : 'lc.days', { n: h / 24 }));
+  const lcDate = (t) => new Date(t || Date.now()).toLocaleDateString(LANG);
+  const lcStat = () => S.lcStat || (S.lcStat = { hit: 0, miss: 0 });
+  let lcDbPromise = null;
+  /** The database, or null where the browser does not allow it (then nothing is kept). */
+  function lcDb() {
+    if (!lcDbPromise) {
+      lcDbPromise = new Promise((resolve) => {
+        try {
+          const req = window.indexedDB.open(LC_DB, 1);
+          req.onupgradeneeded = () => req.result.createObjectStore('kv', { keyPath: 'k' });
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+          req.onblocked = () => resolve(null);
+        } catch (e) {
+          resolve(null);
+        }
+      });
+    }
+    return lcDbPromise;
+  }
+  async function lcStore(mode, fn) {
+    const db = await lcDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction('kv', mode);
+        const req = fn(tx.objectStore('kv'));
+        tx.oncomplete = () => resolve(req ? req.result : true);
+        tx.onerror = () => resolve(null);
+        tx.onabort = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+  /** "Nothing found": no answer, an empty search, a link to no entry – never kept. */
+  function lcEmpty(v) {
+    let d = v;
+    if (typeof d === 'string') {
+      try {
+        d = JSON.parse(d);
+      } catch (e) {
+        return !d.trim();
+      }
+    }
+    if (d == null) return true;
+    if (Array.isArray(d)) return !d.length;
+    if (typeof d !== 'object') return false;
+    const lists = ['artists', 'labels', 'places', 'areas', 'series', 'events', 'instruments', 'search'].filter((x) => Array.isArray(d[x]));
+    if (lists.length) return lists.every((x) => !d[x].length);
+    if (Array.isArray(d.urls)) return d.urls.every((u) => !(u.relations || []).length);
+    if (d.resource && Array.isArray(d.relations)) return !d.relations.length;
+    if (d.entities && typeof d.entities === 'object') return !Object.keys(d.entities).length;
+    return false;
+  }
+  /** A kept answer (a copy), or undefined – too old: gone; used: its time starts again. `count`: a look-up (the log's number). */
+  const LC_GONE = new Map(); // (a key taken out meanwhile: a read that started before is not put back)
+  async function lcGet(k, { count = true } = {}) {
+    if (!k || !lcOn()) return undefined;
+    const t0 = Date.now();
+    const rec = LC_MEM.get(k) || (await lcStore('readonly', (st) => st.get(k)));
+    if (!rec || typeof rec.t !== 'string' || (LC_GONE.get(k) || 0) >= t0) return undefined;
+    if (Date.now() - rec.at > lcHours() * 3600000) {
+      LC_MEM.delete(k);
+      lcStore('readwrite', (st) => st.delete(k));
+      return undefined;
+    }
+    const fresh = { ...rec, at: Date.now() };
+    LC_MEM.set(k, fresh);
+    lcStore('readwrite', (st) => st.put(fresh));
+    if (count) lcStat().hit++;
+    try {
+      return JSON.parse(rec.t);
+    } catch (e) {
+      return undefined;
+    }
+  }
+  /** An answer kept (as text: always a copy) – not "nothing found" (`always`: the links remembered). */
+  function lcPut(k, v, always = false) {
+    if (!k || !lcOn() || (!always && lcEmpty(v))) return;
+    let t;
+    try {
+      t = JSON.stringify(v);
+    } catch (e) {
+      return;
+    }
+    if (typeof t !== 'string') return;
+    const rec = { k, t, at: Date.now() };
+    LC_MEM.set(k, rec);
+    lcStore('readwrite', (st) => st.put(rec));
+  }
+  const lcCount = () => lcStore('readonly', (st) => st.count()).then((n) => n || 0);
+  function lcClear() {
+    LC_MEM.clear();
+    if (S.lcNoted && S.lcNoted.clear) S.lcNoted.clear();
+    return lcStore('readwrite', (st) => st.clear());
+  }
+  /**
+   * (S963) An entry created here, or opened to be changed: what is kept of it goes – the answers that name its MBID, the searches and links for its
+   * name. → the number taken out
+   */
+  async function lcForget({ mbid = '', names = [] } = {}) {
+    const ns = uniq(names.filter(Boolean).map((x) => String(x).toLowerCase()));
+    const keys = uniq(names.filter(Boolean).map((x) => nameKey(x)).filter(Boolean));
+    if (!mbid && !ns.length) return 0;
+    const all = (await lcStore('readonly', (st) => st.getAll())) || [];
+    const gone = all.filter((rec) => {
+      let k = rec.k;
+      try {
+        k = decodeURIComponent(rec.k);
+      } catch (e) { /* (as it is) */ }
+      k = k.toLowerCase();
+      return (mbid && String(rec.t || '').includes(mbid)) || ns.some((n) => k.includes(n)) || keys.some((n) => k.startsWith('link|') && k.endsWith(`|${n}`));
+    }).map((rec) => rec.k);
+    gone.forEach((k) => {
+      LC_MEM.delete(k);
+      LC_GONE.set(k, Date.now());
+    });
+    if (gone.length) await lcStore('readwrite', (st) => { gone.forEach((k) => st.delete(k)); return null; });
+    if (gone.length) log('info', 'lcForgot', { n: gone.length, name: names.filter(Boolean)[0] || mbid });
+    return gone.length;
+  }
+  /** (S963) A link of the dashboard to MusicBrainz's form to change or create an entry: its answers go. */
+  function lcForgetHref(href) {
+    const h = String(href || '');
+    const ed = /\/(?:artist|label|place|series|event|area)\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\/edit\b/.exec(h);
+    if (ed) return lcForget({ mbid: ed[1] });
+    const cr = /\/(artist|label|place|series|event)\/create\?(.*)$/.exec(h);
+    if (cr) {
+      let name = '';
+      try {
+        name = new URLSearchParams(cr[2]).get(`edit-${cr[1]}.name`) || '';
+      } catch (e) { /* (none) */ }
+      if (name) return lcForget({ names: [name] });
+    }
+    return null;
+  }
+  /** (S963) The paths of MusicBrainz's web service kept: other entries – never the release, recordings, works or their relationships. */
+  const LC_MB_RE = /^(?:url\?|(?:artist|label|place|area|series|event|instrument)(?:\?query=|\/[0-9a-f-]{36}(?:\?|$)))/;
+  const lcMbKey = (path) => (LC_MB_RE.test(path) && !/(?:recording|work|release|release-group)-rels|recordings|releases/.test(path) ? `mb|${path}` : '');
+
+  /**
+   * [F-LOOKUPCACHE] (3.342.0, S964) A name of a free text (no link of its own: Bandcamp's credits, the notes, a pasted text) linked to an entry of
+   * MusicBrainz – by hand, or by the script – is remembered with the page it came from (the same page of Bandcamp, the same label of Discogs): there
+   * the next import links it at once ("linked as on 12/16/2026", "change" beside it); elsewhere it is the first suggestion ("chosen on …"). Kept as
+   * long as the look-ups (S963), each use starting the time again.
+   */
+  const lcFreeText = (a) => !!a && !a.dId && !a.manual && !a.other && !a.releaseMbid && !(a.links || []).length;
+  const lcLinkKey = (a) => `link|${a.company ? 'c' : 'p'}|${nameKey(a.rawName || a.name || '')}`;
+  function lcScope() {
+    const rel = S.release || {};
+    if (S.source === BANDCAMP) {
+      try {
+        return `bc:${new URL(rel.url).host}`;
+      } catch (e) {
+        return '';
+      }
+    }
+    if (S.source === DISCOGS) {
+      const l = (rel.labels || []).find((x) => x && (x.id || x.dId));
+      return l ? `dgl:${l.id || l.dId}` : '';
+    }
+    return '';
+  }
+  async function lcLinksApply(list) {
+    if (!ruleOn('S964') || !lcOn()) return 0;
+    const scope = lcScope();
+    let n = 0;
+    for (const a of list) {
+      if (!lcFreeText(a) || a.mbid || !['missing', 'ambiguous'].includes(a.status)) continue;
+      const recs = await lcGet(lcLinkKey(a), { count: false });
+      if (!Array.isArray(recs) || !recs.length) continue;
+      const same = scope ? recs.find((x) => x.scope === scope) : null;
+      if (same) {
+        Object.assign(a, { mbid: same.mbid, mbName: same.mbName, mbComment: same.mbComment || '', status: 'linked', candidates: [], lcLinked: { on: same.on || Date.now(), mbid: same.mbid } });
+        if (a.company && same.entityType) setCompanyEntityType(a, same.entityType);
+        log('info', 'lcLinked', { name: a.name, mb: same.mbName, date: lcDate(same.on) });
+        n++;
+      } else {
+        const r = recs[0];
+        a.nameHits = [{ mbid: r.mbid, name: r.mbName, disambiguation: r.mbComment || '', entityType: r.entityType || (a.company ? 'label' : 'artist'), lcAt: r.on || Date.now() },
+          ...(a.nameHits || []).filter((h) => h.mbid !== r.mbid)];
+      }
+    }
+    return n;
+  }
+  /** (S964) The links of free texts made here, remembered (once per entry, link and page). */
+  function lcLinksNote() {
+    if (!ruleOn('S964') || !lcOn() || !S.release) return;
+    const scope = lcScope();
+    if (!(S.lcNoted instanceof Map)) S.lcNoted = new Map();
+    for (const a of S.artists.values()) {
+      if (!lcFreeText(a) || !a.mbid || !(a.matchTouched || a.status === 'linked' || a.status === 'created') || !S.rows.some((r) => r.artistKey === a.key)) continue;
+      const k = lcLinkKey(a);
+      // (the link of each name and page noted when it changes – the last one counts)
+      if (S.lcNoted.get(`${k}|${scope}`) === a.mbid) continue;
+      S.lcNoted.set(`${k}|${scope}`, a.mbid);
+      lcGet(k, { count: false }).then((list) => {
+        const old = Array.isArray(list) ? list : [];
+        const was = old.find((x) => x.scope === scope && x.mbid === a.mbid);
+        const one = { mbid: a.mbid, mbName: a.mbName || a.name, mbComment: a.mbComment || '', entityType: a.company ? a.entityType || 'label' : 'artist', scope, on: (was && was.on) || Date.now() };
+        lcPut(k, [one, ...old.filter((x) => x.scope !== scope)].slice(0, 6), true);
+      });
+    }
+  }
+  const lcLinkedOf = (a) => (ruleOn('S964') && a.lcLinked && a.lcLinked.mbid === a.mbid ? a.lcLinked : null);
+  /** (S963) What is kept, cleared: asked in the dashboard – the look-ups, the works of the artists, or both. */
+  async function storedClearAsk(act, from) {
+    const lcN = await lcCount();
+    const awN = (await awCount()) || 0;
+    let what = act === 'lc-clear' ? 'lookups' : act === 'stored-clear-all' ? 'all' : null;
+    if (!what) {
+      const p = askBox({ icon: 'trash', title: tr('lc.clearTitle'), lines: [tr('lc.clearLine', { n: lcN, w: awN })], main: { v: 'all', label: tr('lc.clearAllShort') },
+        more: [{ v: 'lookups', label: tr('lc.clearLookups') }, { v: 'works', label: tr('lc.clearWorks') }], danger: true, undo: true, from });
+      const v = p ? await p : null;
+      what = v && v !== 'no' ? v : null;
+    } else {
+      const ok = await askConfirm(tr(what === 'all' ? 'lc.clearAllAsk' : 'lc.clearAsk', { n: lcN, w: awN }), { icon: 'trash', title: tr('lc.clearTitle'), yes: tr('ask.clear'), danger: true, from });
+      if (!ok) what = null;
+    }
+    if (!what) return;
+    if (what === 'lookups' || what === 'all') {
+      await lcClear();
+      log('info', 'lcCleared', { n: lcN });
+    }
+    if (what === 'works' || what === 'all') {
+      await awClear();
+      S.artistWorks.clear();
+      S.awStoreCount = 0;
+      log('info', 'artistWorksCleared', { n: awN });
+    }
+    S.lcCount = await lcCount();
+    if (S.settingsOpen) renderSettings();
   }
 
   const entityCache = new Map();
@@ -31272,6 +31582,8 @@
       const top = xs.slice(0, 8).map((x) => `${timingName(x.caller)} ${x.n} · ${dur(x.ms)}`).join('; ');
       return `${tr(`timing.kind.${kind}`)} ${tr(n === 1 ? 'timing.sum1' : 'timing.sum', { n, time: dur(ms) })}: ${top}${xs.length > 8 ? '; …' : ''}`;
     }).filter(Boolean);
+    // [F-LOOKUPCACHE] (3.342.0, S963) the look-ups from the store
+    if (S.lcStat && S.lcStat.hit) parts.push(tr('timing.lc', { n: S.lcStat.hit, all: S.lcStat.hit + S.lcStat.miss }));
     log('info', 'timing', { ready: dur(TIMING.ready - TIMING.at), all: dur(Date.now() - TIMING.at), text: parts.join(' — ') + (fastOn() ? ` — ${tr('timing.fast')}` : '') });
   }
   /** [Z-TIMING] The step a function stands for, in words where the log knows it (else its name). */
@@ -40818,6 +41130,18 @@
    * (@connect); without it (other managers) the browser's fetch is tried, which most sites do not allow.
    */
   function httpGet(url, headers = null) {
+    // [F-LOOKUPCACHE] (3.342.0, S963) Wikidata from the store
+    const lk = /^https:\/\/www\.wikidata\.org\//.test(String(url)) && lcOn() ? `wd|${url}` : '';
+    if (lk) {
+      return lcGet(lk).then((hit) => {
+        if (hit !== undefined) return hit;
+        lcStat().miss++;
+        return timed('web', httpGet0(url, headers)).then((t) => {
+          lcPut(lk, t);
+          return t;
+        });
+      });
+    }
     return timed('web', httpGet0(url, headers)); // ([Z-TIMING] 3.230.0, S557)
   }
   function httpGet0(url, headers = null) {
@@ -43032,7 +43356,7 @@
       if (rel.subTracksSplit) log('info', 'subTracksSplit', { n: rel.subTracksSplit, source: source.name });
       // (this one is remembered once it is complete; an import started while another one still runs: only the last one counts)
       const seq = ++importSeq;
-      Object.assign(S, { rememberReady: false, freshRows: null, importSrc: `${source.id}:${id}`, rowsBackOn: false, rowsBackSeen: null, instsBackDates: null, dmUndo: [] }); // ([F-ROWSBACK] 3.337.0; [F-DMUNDO] 3.340.0)
+      Object.assign(S, { rememberReady: false, freshRows: null, importSrc: `${source.id}:${id}`, rowsBackOn: false, rowsBackSeen: null, instsBackDates: null, dmUndo: [], lcStat: { hit: 0, miss: 0 } }); // ([F-ROWSBACK] 3.337.0; [F-DMUNDO] 3.340.0)
       // [145b] (3.35.6) "Works as track groups" of the track pool: ticked again with each import (those left out back first)
       unstashWorkGroups();
       S.workGroupsOff = false;
@@ -43330,6 +43654,8 @@
         // [Z-ORDER] (3.246.0, S620) Wikipedia (read meanwhile) compared now, its names looked up right after the source's – not with "⚡ Fast"
         await wikiInImport(seq);
         if (seq !== importSeq) return;
+        // [F-LOOKUPCACHE] (3.342.0, S963) how many look-ups came from the store
+        if (S.lcStat && S.lcStat.hit) log('info', 'lcHits', { n: S.lcStat.hit, all: S.lcStat.hit + S.lcStat.miss });
         log('ok', 'importDone', { rows: S.rows.length, entries: S.artists.size, existing: S.rows.filter((r) => r.existingAll).length });
         // [F-ROWSBACK] (3.337.0, S948) the rows that come back on their level from now on (as they are now: where each row stands)
         Object.assign(S, { rowsBackOn: true, rowsBackSeen: rowsBackState(), instsBackDates: null });
@@ -43766,8 +44092,14 @@
     const ctxWords = nameKey(a.area || '').split(' ').filter((w) => w.length >= 3);
     if (!ctxWords.length) return null;
     const wd = async (u) => {
+      // [F-LOOKUPCACHE] (3.342.0, S963) from the store
+      const hit = await lcGet(`wd|${u}`);
+      if (hit !== undefined) return hit;
+      if (lcOn()) lcStat().miss++;
       const r = await httpFetch(u);
-      return r.status >= 200 && r.status < 300 ? JSON.parse(r.body) : null;
+      const d = r.status >= 200 && r.status < 300 ? JSON.parse(r.body) : null;
+      lcPut(`wd|${u}`, d);
+      return d;
     };
     const s = await wd(`https://www.wikidata.org/w/api.php?${new URLSearchParams({ action: 'wbsearchentities', search: a.name, language: 'en', uselang: 'en', type: 'item', limit: '10', format: 'json', origin: '*' })}`);
     const item = ((s && s.search) || []).find((x) => nameKey(x.label || '') === nameKey(a.name) && ctxWords.some((w) => nameKey(x.description || '').split(' ').includes(w)));
@@ -44243,6 +44575,7 @@
     await suggestByName(pending.filter((a) => a.status === 'missing' && (a.dId ? (!a.company || pubByName(a) || plateCompany(a) || bcPage(a) || wikiItem(a)) && !(a.nameHits || []).length
       : source.nameSearch || a.fromNotes || ruleOn('S242'))));
     linkInRelease(pending); // [Z-NOIDNAME] (3.144.0, S242)
+    await lcLinksApply(pending); // [F-LOOKUPCACHE] (3.342.0, S964)
     await andPlaceSplit(pending); // [Z-ANDPLACE] (3.215.0, S435)
     await studioCityCheck(pending); // [F-STUDIOCITYWORD] (3.319.0, S879)
     recByDefault(pending); // [F-RECBYLABEL] (3.307.0, S795)
@@ -47358,7 +47691,7 @@
         : h.region ? `${head} ${tr('area.regionHit', { region: h.region })}` : `${head} ${tr(h.similar ? 'match.similarTitle' : 'match.nameUseTitle')}`);
       // [E5a] (3.37.1) linked in this release: highlighted, with where (the mark "release artist" is part of it then)
       a.nameHits.forEach((h) => items.push(item(`<button type="button" class="dci-textbtn dci-suggbtn${h.linked ? ' dci-sugg-linked' : ''}" data-act="name-use" data-mbid="${esc(h.mbid)}"
-        title="${esc(titleOf(h))}">${esc(h.name)}${h.disambiguation ? ` (${esc(h.disambiguation)})` : ''}${a.company ? ` – ${esc(tr(`entity.${h.entityType}`))}` : ''}${h.fnWhy ? ` <span class="dci-similar" data-el="fn-why">${esc(h.fnWhy)}</span>` : h.viaWeb ? mark('match.markWeb', { site: webShort(h.viaWeb).split('/')[0] }) : h.region ? mark('match.markRegion') : h.order ? mark('match.markOrder') : h.similar ? mark('match.similarName') : ''}${h.linked ? mark('match.markLinked', { where: h.linked.join(', ') }) : h.linkedAs ? mark('match.markOtherName', { name: a.name, where: h.linkedAs.join(', ') }) : h.viaWeb ? '' : h.release && !why ? mark('match.markRelease') : why}</button>`,
+        title="${esc(titleOf(h))}">${esc(h.name)}${h.disambiguation ? ` (${esc(h.disambiguation)})` : ''}${a.company ? ` – ${esc(tr(`entity.${h.entityType}`))}` : ''}${h.lcAt ? ` <span class="dci-similar" data-el="lc-sugg">${esc(tr('lc.chosenOn', { date: lcDate(h.lcAt) }))}</span>` : ''}${h.fnWhy ? ` <span class="dci-similar" data-el="fn-why">${esc(h.fnWhy)}</span>` : h.viaWeb ? mark('match.markWeb', { site: webShort(h.viaWeb).split('/')[0] }) : h.region ? mark('match.markRegion') : h.order ? mark('match.markOrder') : h.similar ? mark('match.similarName') : ''}${h.linked ? mark('match.markLinked', { where: h.linked.join(', ') }) : h.linkedAs ? mark('match.markOtherName', { name: a.name, where: h.linkedAs.join(', ') }) : h.viaWeb ? '' : h.release && !why ? mark('match.markRelease') : why}</button>`,
         h.entityType || (a.company ? 'label' : 'artist'), h.mbid)));
     }
     if (!items.length) return '';
@@ -47522,7 +47855,8 @@
       // [3.39.1] (review) "found via Bandcamp link" for an entry of a Bandcamp supplement too
       // [Z-KH] (3.40.11) compact "in the lines" (Q-bg): "✓ link", the whole text as its tooltip
       // [Z-KXS] (3.80.0, review) a series of the mapping file (by the video), not found through a link
-      const okText = a.viaAlias ? tr('match.viaAlias', { alias: a.viaAlias }) : a.viaMapping ? tr('match.viaMapping')
+      const okText = lcLinkedOf(a) ? tr('lc.linkedAs', { date: lcDate(a.lcLinked.on) }) // [F-LOOKUPCACHE] (3.342.0, S964)
+        : a.viaAlias ? tr('match.viaAlias', { alias: a.viaAlias }) : a.viaMapping ? tr('match.viaMapping')
         : viaReleaseOf(a) ? tr('match.viaRelease', { where: a.viaRelease.where }) // [Z-NOIDNAME] (3.144.0, S242)
         : viaWriterPubOf(a) ? tr('match.viaWriterPub', { names: a.viaWriterPub.names }) // [F-WRITERPUBLINK] (3.335.0, S937)
         : a.artl && a.company && !a.matchTouched && a.artl.ev.mbid === a.mbid ? tr('match.viaArtl') // ([Z-ARTL] 3.100.0, review)
@@ -57408,6 +57742,7 @@
     S.coverPass = (S.coverPass || 0) + 1; // [Z-CV] (3.40.17, review)
     // [146] (3.36.0) the rows remembered soon after a change
     scheduleRemember();
+    lcLinksNote(); // [F-LOOKUPCACHE] (3.342.0, S964)
     scheduleWorkRecheck();
     // [Z-RMXSTAGE] (3.128.0, S200) a remixer of a title linked by hand (a suggestion, a search, an MBID) is taken – the link answers the question
     if (ruleOn('S200')) {
@@ -58099,8 +58434,10 @@
           const e = await fetchJsEntity(mbid);
           name = e.name;
           Object.assign(artist, { mbid: e.gid || mbid, mbName: e.name, mbComment: e.comment || '', status: 'created', editing: false, error: '', matchTouched: true });
+          lcForget({ mbid: artist.mbid, names: [artist.name, artist.mbName] }); // [F-LOOKUPCACHE] (3.342.0, S963)
         } catch (err) {
           Object.assign(artist, { mbid, mbName: displayName, status: 'created', editing: false, error: '', matchTouched: true });
+          lcForget({ mbid: artist.mbid, names: [artist.name, artist.mbName] }); // [F-LOOKUPCACHE] (3.342.0, S963)
         }
         showMessage('ok', 'artistDlg.done', { name });
         log('ok', 'artistCreated', { name, mbid });
@@ -58145,6 +58482,7 @@
           console.warn('[Discogs-Credits]', err);
         }
         Object.assign(owner, { mbid: e.gid || mbid, mbName: e.name || owner.name, mbComment: e.comment || '', status: 'created', editing: false, error: '', matchTouched: true });
+        lcForget({ mbid: owner.mbid, names: [owner.name, owner.mbName] }); // [F-LOOKUPCACHE] (3.342.0, S963)
         for (const r of S.rows.filter((x) => x.artistKey === owner.key && (x.notes || []).includes('seriesMissing'))) {
           r.notes = [];
           const rgSeries = /release group/i.test(String(e.typeName || ''));
@@ -58266,6 +58604,7 @@
           console.warn('[Discogs-Credits]', err);
         }
         Object.assign(company, { mbid: gid, mbName: name, mbComment: comment, status: 'created', editing: false, error: '', matchTouched: true });
+        lcForget({ mbid: company.mbid, names: [company.name, company.mbName] }); // [F-LOOKUPCACHE] (3.342.0, S963)
         setCompanyEntityType(company, entityType);
         showMessage('ok', 'companyDlg.done', { name });
         log('ok', 'companyCreated', { name, mbid: gid });
@@ -72609,6 +72948,15 @@
     const mine = new Set(S.rows.filter((r) => keys.has(r.artistKey) || recIds.has(r.id)).map((r) => r.id));
     if (cells && cells.length && mine.size) applyMatrixAgain(mine, cells);
     S.rowsBackSeen = rowsBackState();
+    // [F-LOOKUPCACHE] (3.342.0, S964) as a new import: a name of a free text linked as remembered now (not one created here)
+    const relink = ruleOn('S964') && lcOn() ? [...E.values()].filter((x) => lcFreeText(x) && x.status !== 'created' && (lcLinkedOf(x) || !x.mbid)) : [];
+    if (relink.length) {
+      relink.forEach((x) => { if (lcLinkedOf(x)) Object.assign(x, { mbid: null, mbName: '', mbComment: '', status: 'missing', lcLinked: null }); });
+      lcLinksApply(relink).then(() => {
+        relink.forEach((x) => { if (S.artists.get(x.key) === x) rerenderGroup(x); });
+        refresh();
+      });
+    }
     const names = [...E.values()].filter((x) => x !== a).map((x) => x.mbName || x.name);
     log('info', 'entryReset', { name: a.mbName || a.name, n: back.length });
     renderGroups();
@@ -73430,6 +73778,9 @@
     }
     // [Z-STATMEMBER] (3.258.0, S686) "＋ member of" opened (the artist's edit page with "member of band")
     if (e.target.closest && e.target.closest('a[data-el="memberof"]')) statMemberCount('opened');
+    // [F-LOOKUPCACHE] (3.342.0, S963) an entry of MusicBrainz opened to be changed, or to be created: what is kept of it goes
+    const lcA0 = ruleOn('S963') && e.target.closest && e.target.closest('a[href]');
+    if (lcA0) lcForgetHref(lcA0.getAttribute('href'));
     // [Z-ARQ] (3.86.0, review) the question of "＋ Another role" closes with a click elsewhere
     // (the box taken away, nothing drawn anew: the click goes on to what it was on)
     if (S.arq && e.target.closest && !e.target.closest('[data-el="arq"], [data-act="add-role"]')) {
@@ -76099,6 +76450,7 @@
             S.awStoreCount = n || 0;
             renderSettings();
           });
+          lcCount().then((n) => { S.lcCount = n; renderSettings(); }); // [F-LOOKUPCACHE] (3.342.0, S963)
         }
         renderSettings();
         if (S.settingsOpen) $('settings').scrollIntoView({ block: 'nearest' });
@@ -76274,6 +76626,12 @@
         });
         break;
       }
+      // [F-LOOKUPCACHE] (3.342.0, S963) what is kept, cleared (⚙ Settings, "More")
+      case 'lc-clear':
+      case 'stored-clear-all':
+      case 'stored-clear':
+        storedClearAsk(act, btn);
+        break;
       case 'aw-clear': {
         const n = S.awStoreCount || 0;
         askConfirm(tr('settings.awClearAsk', { n }), { icon: 'trash', title: tr('settings.awClearTitle'), yes: tr('ask.clear'), danger: true, from: btn }).then((ok) => {
@@ -78526,6 +78884,7 @@
     slim: '<path d="M2 3h12M2 13h12M8 4.5v2.2M6.6 5.3L8 6.7l1.4-1.4M8 11.5V9.3M6.6 10.7L8 9.3l1.4 1.4"/>', // [Z-HEADSHRINK] (3.232.0)
     fast: '<path d="M9 1.5L3.5 9H8l-1 5.5L12.5 7H8z"/>', // [Z-FASTMODE] (3.234.0)
     plus: '<path d="M8 3v10M3 8h10"/>',
+    bin: '<path d="M2.8 4.3h10.4M6.3 4.3V2.6h3.4v1.7M4.3 4.3l.7 9.2h6l.7-9.2M6.7 6.8v4.4M9.3 6.8v4.4"/>', // [F-LOOKUPCACHE] (3.342.0) what is kept, cleared
     // [189] (3.39.3) the statistics: a small bar chart
     stats: '<path d="M2.5 13.5h11M4.5 11V8M8 11V4M11.5 11V6.5"/>',
     // [Z-SEARCH] (3.137.0) a magnifier
@@ -78664,6 +79023,7 @@
                 ${headBtn('log', 'log', tr('log.title'), tr('log.title'), 'aria-pressed="false"')}
                 ${headBtn('keys-open', 'keys', tr('keys.open'), tr('keys.open'), 'aria-expanded="false" aria-controls="dci-keys"')}
                 ${headBtn('help-mode', 'help', tr('help.word'), tr('help.title'), 'aria-pressed="false"')}
+                ${ruleOn('S963') ? headBtn('stored-clear', 'bin', tr('lc.clearWord'), tr('lc.clearMenuTitle')) : '' /* [F-LOOKUPCACHE] (3.342.0, S963) */}
               </span>
             </span>
             <span class="dci-head-sep" aria-hidden="true"></span>
@@ -81781,6 +82141,13 @@
           { dflt: [S.logPlace !== 'window', tr('log.place.window')] }),
         // [Z-QSP] (3.75.0) what was imported and exported, folded; never cleared
         ioLogHtml(),
+        // [F-LOOKUPCACHE] (3.342.0, S963) what is kept in the browser: the look-ups (hours or days) and the works of the artists (days, "Works")
+        ...(ruleOn('S963') ? [sh('stored'),
+          field(tr('lc.keep'), `<select data-lb data-set="lc-hours">${[0, ...LC_TTLS].map((h) => `<option value="${h}" ${lcHours() === h ? 'selected' : ''}>${esc(lcHoursText(h))}</option>`).join('')}</select>`,
+            { dflt: [lcHours() !== 24, lcHoursText(24)], hint: tr('lc.keepHint') }),
+          right(`<button type="button" class="dci-small" data-act="lc-clear">${esc(tr('lc.clear'))}</button> <span class="dci-sub" data-el="lc-count">${esc(tr('lc.count', { n: S.lcCount == null ? '…' : S.lcCount }))}</span>`),
+          right(`<button type="button" class="dci-small" data-act="aw-clear">${esc(tr('settings.awClear'))}</button> <span class="dci-sub" data-el="lc-works">${esc(tr('lc.works', { days: S.awDays, n: S.awStoreCount == null ? '…' : S.awStoreCount }))}</span>`),
+          right(`<button type="button" class="dci-small" data-act="stored-clear-all">${esc(tr('lc.clearAll'))}</button>`)] : []),
         // [Z-SETTABS2] (3.137.0) "Developer mode" back here (3.136.0: in its tab) – the tab "Developer" is only there while it is on
         // [Z-FASTMODE] (3.234.0, S573) an import without the lookups in the background
         ...(ruleOn('S573') ? [sh('fast'), cb('data-set="fast-mode"', S.fast, tr('settings.fast'), tr('settings.fastTitle'), { def: false })] : []),
@@ -82669,6 +83036,13 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       }
     }
     else if (k === 'log-place') setLogPlace(el.value);
+    else if (k === 'lc-hours') {
+      // [F-LOOKUPCACHE] (3.342.0, S963)
+      const h = Number(el.value);
+      writeJson('localStorage', LC_TTL_KEY, h === 24 ? null : h);
+      LC_MEM.clear();
+      log('info', 'settingValue', { what: tr('lc.keep'), value: lcHoursText(lcHours()) });
+    }
     else if (k === 'log-lines') {
       S.logLines = el.checked;
       writeJson('localStorage', LOG_LINES_KEY, el.checked || null);
@@ -83683,6 +84057,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [3.16.0] the works settings and the stored works of the artists too
     Object.entries(AW_SETTINGS).forEach(([name, d]) => { S[name] = d.def; });
     awClear();
+    lcClear(); // [F-LOOKUPCACHE] (3.342.0, S963)
+    writeJson('localStorage', LC_TTL_KEY, null);
     S.artistWorks.clear();
     S.awStoreCount = 0;
     if (rules) {
@@ -84317,6 +84693,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       S.awStoreCount = n || 0;
       if (S.settingsOpen) renderSettings();
     });
+    lcCount().then((n) => { S.lcCount = n; if (S.settingsOpen) renderSettings(); }); // [F-LOOKUPCACHE] (3.342.0, S963)
     const el = S.overlay && $('settings');
     if (!el) return;
     const target = (focusSel && el.querySelector(focusSel)) || el.querySelector(`.dci-set-tab[data-topic="${S.settingsTab}"]`);

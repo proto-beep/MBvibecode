@@ -1765,6 +1765,11 @@ ENTRIES_PRESET = "(v) => { if (v !== 'legacy' || localStorage.getItem('dci-entri
 # expect it on: REMEMBER = True switches it on before the script starts (unless the browser has it stored already); the cases
 # of t_ui_settings.py 'cache' set REMEMBER = False to see the script's default
 REMEMBER = True
+# [3.342.0] (F-LOOKUPCACHE, S963) the look-ups kept in the browser: off in the tests (each page asks the harness anew, as before) – a case of the
+# store sets LOOKUP_CACHE = True (the script's default: a day); a page that set its own time keeps it
+LOOKUP_CACHE = False
+LOOKUP_PRESET = ("(on) => { const k = 'dci-lookup-hours'; if (on) { if (localStorage.getItem(k) === '0') localStorage.removeItem(k); }"
+                 " else if (localStorage.getItem(k) === null) localStorage.setItem(k, '0'); }")
 REMEMBER_PRESET = "(on) => { if (!on || localStorage.getItem('dci-remember-on') !== null) return; if (!localStorage.getItem('dci-store-epoch')) localStorage.setItem('dci-store-epoch', '4'); localStorage.setItem('dci-remember-on', 'true'); }"
 
 
@@ -1838,6 +1843,7 @@ def open_mb_edit(ctx, companion=True, gm_xhr=False, view='full'):
         pg.evaluate(VIEW_PRESET, view)
     pg.evaluate(ENTRIES_PRESET, ENTRIES_VIEW)
     pg.evaluate(REMEMBER_PRESET, REMEMBER)
+    pg.evaluate(LOOKUP_PRESET, LOOKUP_CACHE)
     pg.evaluate(DM_FOLD_PRESET, DM_FOLD)
     if MX_HEADS:
         pg.evaluate(MX_HEADS_PRESET, MX_HEADS)

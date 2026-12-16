@@ -8645,4 +8645,258 @@ def case_entryresetremember3341():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+LC_DUMP = """async () => { const db = await new Promise((res) => { const r = indexedDB.open('dci-lookups', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv', { keyPath: 'k' });
+  r.onsuccess = () => res(r.result); r.onerror = () => res(null); }); if (!db) return [];
+  return await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').getAll(); r.onsuccess = () => res(r.result.map(x => [x.k, x.at, x.t])); r.onerror = () => res([]); }); }"""
+LC_AGE = """async ([part, ms]) => { const db = await new Promise((res) => { const r = indexedDB.open('dci-lookups', 1); r.onsuccess = () => res(r.result); });
+  const all = await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').getAll(); r.onsuccess = () => res(r.result); });
+  const hit = all.filter(x => x.k.includes(part)); await new Promise((res) => { const tx = db.transaction('kv', 'readwrite'); hit.forEach(x => tx.objectStore('kv').put({ ...x, at: Date.now() - ms }));
+  tx.oncomplete = res; }); return hit.length; }"""
+
+
+def lc_release(label=7001):
+    """A Discogs release (own test data): Jane Doe (linked by her Discogs page), the notes "Mastered by Sam Lee. Mixed by Nobody Known." – two
+    artists "Sam Lee" in MusicBrainz, none "Nobody Known"; the label of the release `label`."""
+    orig = H.discogs_release
+    S1, S2 = H.uid('dddddddd', 3421), H.uid('dddddddd', 3422)
+
+    def rel():
+        d = orig()
+        d['notes'] = 'Mastered by Sam Lee.\nMixed by Nobody Known.'
+        d['extraartists'] = [{'name': 'Jane Doe', 'anv': '', 'role': 'Guitar', 'tracks': '', 'id': 3420, 'join': ''}]
+        d['companies'] = []
+        d['labels'] = [{'name': 'Test Label', 'catno': 'TL 1', 'id': label, 'entity_type_name': 'Label'}]
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    return orig, rel, S1, S2
+
+
+def case_lookupcache3342():
+    """Credits Importer 3.342.0 (collected item F-LOOKUPCACHE, decided 2026-12-16; rule S963; S557) – the look-ups kept in the browser (IndexedDB
+    "dci-lookups", a day by default):
+    A) The first import asks MusicBrainz (the link of Jane Doe, the searches of "Sam Lee" and "Nobody Known"); kept: the link and "Sam Lee" – not
+       "Nobody Known" (nothing found).
+    B) The page loaded again: no request for the link or "Sam Lee" (only "Nobody Known" asked again); the log says "… look-ups from the store".
+    C) A kept answer used 23 hours after its last use: from the store, its time starts again; 25 hours: asked again.
+    D) An entry opened to be changed in MusicBrainz from the dashboard (its edit page): what names its MBID goes.
+    E) ⚙ Settings → General → Stored: "Keep look-ups for 1 day", the number kept; "More" → "Clear stored …" → "Look-ups": nothing kept.
+    F) S963 off: the page loaded again asks MusicBrainz as the first time."""
+    orig, rel, S1, S2 = lc_release()
+    J = H.uid('dddddddd', 3420)
+    arts0 = dict(H.ARTISTS)
+    H.ARTISTS[3420] = (J, 'Jane Doe')
+    search0 = {k: list(v) for k, v in H.MB_SEARCH.items()}
+    H.MB_SEARCH.setdefault('artist', [])
+    H.MB_SEARCH['artist'] += [{'id': S1, 'name': 'Sam Lee', 'disambiguation': 'drummer', 'score': 100}, {'id': S2, 'name': 'Sam Lee', 'disambiguation': 'engineer', 'score': 100}]
+    lc0 = H.LOOKUP_CACHE
+    H.LOOKUP_CACHE = True
+    H.discogs_release = rel
+    LOG = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            def session(off=()):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                reqs = []
+                ctx.on('request', lambda r: reqs.append(r.url))
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.on('dialog', lambda d: d.accept())
+
+                def load(first=True):
+                    # (the log of the tab forgotten: "Import complete" of this import, not of the one before)
+                    pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")
+                    if not first:
+                        pg.reload()
+                        pg.add_script_tag(content=H.MAIN)
+                    pg.wait_for_selector('#dci-open', timeout=20000)
+                    del reqs[:]
+                    H.open_dashboard(pg)
+                    H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                    H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                    pg.wait_for_timeout(500)
+                    return {'url': len([u for u in reqs if '/ws/2/url' in u]), 'sam': len([u for u in reqs if '/ws/2/artist?' in u and 'sam' in u.lower()]),
+                            'nobody': len([u for u in reqs if '/ws/2/artist?' in u and 'nobody' in u.lower()])}
+                return b, ctx, pg, errs, load
+            b, ctx, pg, errs, load = session()
+            out['a'] = load()
+            out['a_keys'] = [k for k, _, _ in pg.evaluate(LC_DUMP)]
+            out['b'] = load(False)
+            out['b_log'] = [x for x in pg.evaluate(LOG) if 'look-ups from the store' in x]
+            # C) 23 hours: from the store; 25 hours: asked again (aged on the release page – no script there that uses the store meanwhile)
+            def age(ms):
+                pg.goto(f'https://musicbrainz.org/release/{H.REL}')
+                n = pg.evaluate(LC_AGE, ['url?', ms])
+                pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")
+                pg.goto(f'https://musicbrainz.org/release/{H.REL}/edit-relationships')
+                pg.add_script_tag(content=H.MAIN)
+                return n
+            age(23 * 3600000)
+            out['c1'] = load(True)
+            out['c1_at'] = [round((pg.evaluate('Date.now()') - at) / 3600000) for k, at, _ in pg.evaluate(LC_DUMP) if 'url?' in k]
+            age(25 * 3600000)
+            out['c2'] = load(True)
+            # D) Sam Lee (engineer) opened to be changed: what names it goes
+            before = [k for k, _, t in pg.evaluate(LC_DUMP) if S2 in t]
+            t_forget = pg.evaluate('Date.now()')
+            pg.evaluate(f"""(() => {{ const a = document.createElement('a'); a.href = '/artist/{S2}/edit'; a.addEventListener('click', (e) => e.preventDefault());
+              document.querySelector('#dci-overlay .dci-body').appendChild(a); a.click(); a.remove(); }})()""")
+            pg.wait_for_timeout(500)
+            # (what names it and was kept before: gone – an answer asked anew afterwards may be kept again)
+            out['d'] = [len(before), len([k for k, at, t in pg.evaluate(LC_DUMP) if S2 in t and at < t_forget])]
+            # E) ⚙ Settings, "More"
+            H.open_settings(pg, 'general')
+            pg.wait_for_timeout(400)
+            out['e1'] = pg.evaluate("""(() => { const s = document.querySelector('[data-set=lc-hours]'); const c = document.querySelector('[data-el=lc-count]');
+              return [s ? s.options[s.selectedIndex].textContent : null, c ? c.textContent : null, !!document.querySelector('[data-act=stored-clear-all]')]; })()""")
+            pg.evaluate("document.querySelector('[data-act=head-more]').click()")
+            pg.wait_for_timeout(200)
+            pg.evaluate("document.querySelector('[data-act=stored-clear]').click()")
+            pg.wait_for_timeout(300)
+            out['e2'] = pg.evaluate("[...document.querySelectorAll('[data-ask]')].map(b => b.dataset.ask + ':' + b.textContent.trim())")
+            pg.evaluate("(document.querySelector('[data-ask=lookups]') || { click() {} }).click()")
+            pg.wait_for_timeout(600)
+            out['e3'] = len(pg.evaluate(LC_DUMP))
+            out['errs'] = errs
+            b.close()
+            # F) off
+            b, ctx, pg, errs2, load = session(off=('S963', 'S964'))
+            out['f1'] = load()
+            out['f2'] = load(False)
+            out['f_keys'] = len(pg.evaluate(LC_DUMP))
+            out['errs2'] = errs2
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.LOOKUP_CACHE = lc0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(search0)
+    for k, v in out.items():
+        print(k, v)
+    results.append(out['a']['url'] >= 1 and out['a']['sam'] >= 1 and out['a']['nobody'] >= 1)
+    results.append(any(k.startswith('mb|url?') for k in out['a_keys']) and any(k.startswith('mb|artist?') and 'sam' in k.lower() for k in out['a_keys'])
+                   and not any('nobody' in k.lower() for k in out['a_keys']))
+    results.append(out['b']['url'] == 0 and out['b']['sam'] == 0 and out['b']['nobody'] >= 1 and bool(out['b_log']))
+    results.append(out['c1']['url'] == 0 and out['c1_at'] and max(out['c1_at']) == 0 and out['c2']['url'] >= 1)
+    results.append(out['d'][0] >= 1 and out['d'][1] == 0)
+    results.append(out['e1'][0] == '1 day' and out['e1'][1] and out['e1'][1].endswith('kept') and out['e1'][2]
+                   and 'lookups:Look-ups' in out['e2'] and 'works:Works' in out['e2'] and 'all:All' in out['e2'] and out['e3'] == 0)
+    results.append(out['f1'] == out['f2'] and out['f2']['url'] >= 1 and out['f_keys'] == 0)
+    results.append(not out['errs'] and not out['errs2'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_lookuplinks3342():
+    """Credits Importer 3.342.0 (collected item F-LOOKUPCACHE; rules S964, S960) – a name of the notes linked by hand is remembered with the page it
+    came from (own test data: "Mastered by Sam Lee." on a release of the Discogs label 7001; two artists "Sam Lee" in MusicBrainz):
+    A) "Sam Lee (engineer)" chosen by hand; the page loaded again: Sam Lee linked to it at once, "linked as on <date>" (the change remembered for
+       the release says the same).
+    B) Linked to the other Sam Lee (drummer) by hand meanwhile – remembered so –, "↶ Import": linked as a new import brings it now, to the drummer
+       ("linked as on <date>").
+    C) A release of another label: not linked – "Sam Lee (drummer)", chosen last, the first suggestion, "chosen on <date>".
+    D) S964 off: not linked by it ("set manually" as remembered for the release), no "chosen on"."""
+    orig, rel, S1, S2 = lc_release()
+    arts0 = dict(H.ARTISTS)
+    search0 = {k: list(v) for k, v in H.MB_SEARCH.items()}
+    H.MB_SEARCH.setdefault('artist', [])
+    H.MB_SEARCH['artist'] += [{'id': S1, 'name': 'Sam Lee', 'disambiguation': 'drummer', 'score': 100}, {'id': S2, 'name': 'Sam Lee', 'disambiguation': 'engineer', 'score': 100}]
+    lc0 = H.LOOKUP_CACHE
+    H.LOOKUP_CACHE = True
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    H.MAIN = H.MAIN.replace('  function joinByHand(o, m) {', '  window.__dciDraw = () => { renderGroups(); refresh(); };\n  function joinByHand(o, m) {', 1)
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(s => ((s.querySelector('.dci-gname strong') || {}).textContent || '').trim() === 'Sam Lee')"
+    SAM = f"""(() => {{ const a = [...window.__S.artists.values()].find(x => x.name === 'Sam Lee'); const s = {SEC};
+      return [a.mbid || '', a.status, s && s.querySelector('[data-el=match-via]') ? s.querySelector('[data-el=match-via]').textContent.trim() : '',
+        (a.nameHits || []).map(h => h.mbid), s ? [...s.querySelectorAll('[data-el=lc-sugg]')].map(x => x.textContent.trim()) : []]; }})()"""
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            def run(rel1, off=(), steps=True):
+                H.discogs_release = rel1
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.on('dialog', lambda d: d.accept())
+
+                def load(first=True):
+                    pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")
+                    if not first:
+                        pg.reload()
+                        pg.add_script_tag(content=H.MAIN)
+                    pg.wait_for_selector('#dci-open', timeout=20000)
+                    H.open_dashboard(pg)
+                    H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                    H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                load()
+                o = {'0': pg.evaluate(SAM)}
+                pg.evaluate(f"{SEC}.querySelector('[data-act=name-use][data-mbid=\"{S2}\"]').click()")
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                pg.wait_for_timeout(600)
+                o['1'] = pg.evaluate(SAM)
+                return b, pg, errs, load, o
+            b, pg, errs, load, o = run(rel)
+            out['a0'], out['a1'] = o['0'], o['1']
+            load(False)
+            out['a2'] = pg.evaluate(SAM)
+            # B) the other Sam Lee by hand, then ↶ Import
+            pg.evaluate(f"""(() => {{ const a = [...window.__S.artists.values()].find(x => x.name === 'Sam Lee');
+              Object.assign(a, {{ mbid: '{S1}', mbName: 'Sam Lee', mbComment: 'drummer', status: 'manual', matchTouched: true }}); window.__dciDraw(); }})()""")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['b1'] = pg.evaluate(SAM)
+            pg.evaluate(f"{SEC}.querySelector('[data-act=entry-reset]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['b2'] = pg.evaluate(SAM)
+            out['errs'] = errs
+            # C) another label, the same browser
+            ctx = pg.context
+            _, rel2, _, _ = lc_release(label=7002)
+            H.discogs_release = rel2
+            pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")
+            pg.reload()
+            pg.add_script_tag(content=H.MAIN)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            out['c'] = pg.evaluate(SAM)
+            b.close()
+            # D) off
+            b, pg, errs2, load, o = run(rel, off=('S964',))
+            load(False)
+            out['d'] = pg.evaluate(SAM)
+            out['errs2'] = errs2
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.LOOKUP_CACHE = lc0
+        H.MAIN = main0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(search0)
+    for k, v in out.items():
+        print(k, v)
+    results.append(out['a0'][0] == '' and S2 in out['a0'][3] and out['a1'][0] == S2)
+    results.append(out['a2'][0] == S2 and out['a2'][1] in ('linked', 'manual') and out['a2'][2].startswith('linked as on '))
+    results.append(out['b1'][0] == S1 and out['b2'][0] == S1 and out['b2'][2].startswith('linked as on '))
+    results.append(out['c'][0] == '' and out['c'][3][:1] == [S1] and len(out['c'][4]) == 1 and out['c'][4][0].startswith('chosen on '))
+    results.append(not out['d'][2].startswith('linked as on') and not out['d'][4])
+    results.append(not out['errs'] and not out['errs2'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
