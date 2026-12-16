@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.342.0
+// @version      3.343.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.342.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.342.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.343.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.343.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.342.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.343.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -320,6 +320,18 @@
       "lc.clearMenuTitle": "Clear what is kept in this browser: the look-ups, the works of the artists, or all",
       "lc.linkedAs": "linked as on {date}",
       "lc.chosenOn": "chosen on {date}",
+      "anno.boxTitle": "The annotation of this release",
+      "anno.beta": "beta",
+      "anno.goneHead.one": "{n} line of the annotation is held by the relationships now – it can go:",
+      "anno.goneHead.other": "{n} lines of the annotation are held by the relationships now – they can go:",
+      "anno.open": "Edit the annotation …",
+      "anno.openHint": "MusicBrainz’s form opens with the new text and its summary – check it and submit it yourself.",
+      "anno.voteHead": "Waiting for the vote – these lines stay for now ({n}):",
+      "anno.partHead": "{n} lines are held only in part – they stay.",
+      "anno.seeded": "Filled in by the Credits Importer (beta): the lines the relationships now hold are taken out. Check the text and submit it.",
+      "anno.betaLabel": "Clean up the annotation after “Enter edit”",
+      "anno.betaTitle": "Lists the lines of the annotation the relationships hold once MusicBrainz has them, and fills in “Edit annotation” with the new text",
+      "anno.betaHint": "After “Enter edit”, once MusicBrainz has the relationships, the release page lists the lines of the annotation they now hold (Harmony’s “=== Credits from Bandcamp ===”, © / ℗ …); one click opens “Edit annotation” with the new text – you submit it. Lines held only in part, and lines whose edits wait for the vote, stay.",
       "timing.lc": "from the store: {n} of {all} look-ups",
       "ereset.done": "“{name}”: back to the import",
       "ereset.doneJoin": "“{name}”: back to the import – {list} an entry of its own again",
@@ -3117,6 +3129,7 @@
       "log.lcForgot": "{name}: {n} look-ups kept of it cleared – created or changed in MusicBrainz (S963)",
       "log.lcCleared": "Look-ups kept: {n} cleared (S963)",
       "log.lcLinked": "{name}: linked to {mb} as on {date} (S964)",
+      "log.annoCopyrights": "{n} © / ℗ from the annotation of the release: {list} (S965)",
       "log.taskDup.one": "{n} row of the same type and target taken into another with its task (S952)",
       "log.taskDup.other": "{n} rows of the same type and target taken into others with their tasks (S952)",
       "log.instsEarly.one": "Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: {n} entry (quick switch “Instruments → release level”, S938)",
@@ -7485,7 +7498,7 @@
     { id: 'S720', where: 'mapCompanyRole (C046, C070), suggestByName (plateCompany), plateNone, roleCreditForInner', note: 'Companies (3.276.0; proposal F-PLATEDAT of review run 4; S141, S026): MusicBrainz has "plated at" (a place) and "plated in" (an area) since 2026 – "Plated By / At" of a company is "plated at" of MusicBrainz\'s place of that name (its places first, its artists after them: an artist stays miscellaneous support "vinyl plating"), "Plated in <town>" is "plated in" (C070); only for vinyl as before (S026). A person "Plated By" stays miscellaneous support (R114). Switched off: as until 3.275.0 – a company only as an artist, else left out' },
     { id: 'S721', where: 'findDedications, runDedications, dedSuggest, dedKinds, dedToggleTarget, toggleDedication, renderDedBox', note: 'Dedications (3.276.0; proposal F-COMPOSEDFOR of review run 4; S107, S109, S408): "composed for X", "written for X", "komponiert für X" in a text is MusicBrainz\'s "composed for" of the track\'s work – a suggestion of the box "Dedications & tributes" (with the artist of that name to take; never set by itself), where it can be switched to a dedication or a tribute: three buttons "Dedication | Composed for | Tribute" there and on the rows of the box. "for X" alone stays a dedication, "tribute to" a tribute. Switched off: "composed for X" a dedication of the work as until 3.275.0, two buttons' },
     { id: 'S722', where: 'R119 (test)', note: 'Roles (3.276.0; proposal F-S263TEXT of review run 4; S263): with the quick switch "Video credits to misc." off, every credit of a video MusicBrainz has no type for is left out (Skip) – also the words miscellaneous support had before 3.147.0 (Video Editor, Lighting, Hair, Gaffer, Set Designer, Stage Manager …), which stayed miscellaneous support until 3.275.0 although the switch says "off: left out". With S263 on nothing changes. Switched off: those words stay miscellaneous support with S263 off' },
-    { id: 'S723', where: 'runLiveJob (keepalive, LIVE_SLOW_MS)', note: 'Live comments (3.277.0; proposal F-LIVEPOSTTIME of review run 4): the edit with the comments of live recordings goes on when the page is left right after "Enter edit" (sent with keepalive); without an answer after 8 s the box says "still on its way" – it is not sent a second time (not within a minute either on another page), and the next visit of the release\'s page enters only the comments MusicBrainz does not have yet. Switched off: as until 3.276.0 – no word until the answer comes, the request ends with the page' },
+    { id: 'S723', where: 'runLiveJob (keepalive, LIVE_SLOW_MS)', note: 'Live comments (3.277.0; proposal F-LIVEPOSTTIME of review run 4): the edit with the comments of live recordings goes on when the page is left right after "Enter edit" (sent with keepalive); without an answer after 8 s the box says "still on its way" – it is not sent a second time (not within a minute either on another page), and the next visit of the release\'s page enters only the comments MusicBrainz does not have yet. Switched off: as until 3.276.0 – no word until the answer comes, the request ends with the page; the annotation cleaned after "Enter edit" (S966, beta) the same way' },
     { id: 'S724', where: 'liveComOn, renderLiveComments (livecom-no, livecom-yes)', note: 'Live comments (3.278.0; collected item F-LIVECOMOFF): "✕ Not for this release" stands beside the heading of the list "Live disambiguation comments" too – after "✓ Propose comments", and with the setting on – and switches the comments off for this release: nothing is entered, one quiet line "Live comments: not for this release" stays with "↺ Propose them after all". Until 3.277.0 the only way back was to untick "All". Switched off: as before' },
     { id: 'S725', where: 'dashNarrow, poolsOpen, renderDates (.dci-narrow), pools-toggle', note: 'Layout (3.278.0; proposal F-NARROW460 of review run 4): a narrow dashboard (below 600 px – half a window, a phone) keeps "Dates & tracks" folded – also with suggestions waiting, whose message "To the date matrix" opens it – until it is opened there by hand (for now only: what is remembered is the choice of a wide dashboard); its line has two rows, the title with the counts and the buttons, and no longer breaks word by word (460 px: 189 px high until 3.277.0). Switched off: as before' },
     { id: 'S726', where: 'TEXT.parse (end: generalBesideTracks)', note: 'Texts (3.279.0; collected item F-GENERALVSTRACKS): the same person with the same relationship once with tracks and once without, in one text – "megiapa - production (2-14)", further down "Recorded and produced by megiapa between Chicago and Los Angeles" –: the tracks named hold, the credit without tracks adds nothing and is listed as left out (until 3.278.0 megiapa was the producer of track 1 too, which the text gives to another: "Produced by 10.4 ROG"). The same relationship: MusicBrainz\'s type with its attributes (additional, guest …). Not for writers and arrangers, and not for instruments, voices and performers – a lineup beside credits of tracks is the question "Who plays on which tracks?". Switched off: both credits, as before' },
@@ -7522,7 +7535,7 @@
     { id: 'S757', where: 'yellPaint, gotoYell, groupHtml, updateGroupHeader, onChangeInner', note: 'Entries (3.292.0; collected item Z-ENTRYHEADLOOK, step 5): the questions of an entry are one quiet list. A question of the list has its number and its colour (orange: must, yellow: may) – the orange or yellow frame that marked the same place before is not drawn inside a question any more. "● n" in the footer jumps to the whole question (its number and its answers in view, the question flashes). An entry whose questions were answered by hand and that has none left shows a green ✓ beside its name ("All questions of this entry are answered"). Switched off: the frames, the jump and the head as in 3.291.0' },
     { id: 'S758', where: 'TEXT.parse (nameInstParts, readNameInst, readLine0, namesGuessed, tidyParagraphs), isKnownRole (exact), nameGuessOf, nameGuessHtml, nameGuessInst (ng-person, ng-inst), yellItems', note: 'Texts (3.294.0; collected item F-NAMEINSTAND): persons with their instruments in one line, no sign between a name and its instrument – "Eric Revis bass and Nasheet Waits drums" (until 3.293.0 one person whose second instrument was "Nasheet Waits drums"). A part is a person when the part before it is a name with an instrument, it has two to four words in capitals and then an instrument or voice known by itself (not only by its last word), and the words in capitals are no instrument, make or model, people or number ("Fender Rhodes piano", "Gretsch Duo Jet guitar", "French horn" stay instruments of the person before). After "and", "&", ";" or "/", in a list that ends with "and Name instrument", and below a heading of a lineup ("Personnel: …"): a person by itself. After a comma only: by itself when the release\'s artists or another line of the text have the name; else the entry asks "a person, or an instrument of the person before?" – "An instrument of …" moves its rows there, credited as written (↶ in the message). An entry MusicBrainz finds, or one with rows of another line or source, is not asked. Switched off: read as until 3.293.0; since 3.341.0 "An instrument of …" has ↶ at the entry the rows went to, "A person" asks again (S961)' },
     { id: 'S759', where: 'TEXT.parse (nameInstParts, readNameInst, readLine, readLine0, namesGuessed), nameGuessOf, nameGuessHtml, nameGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-NAMEINSTAND): the same written small – "eric revis bass and nasheet waits drums" (until 3.293.0 not recognized, or the first words read as an instrument). A name is two to four words that are no instrument, make, people, number, word of roles or word that describes an instrument ("small", "wooden", "various"), then an instrument known by itself. A name the release\'s artists or another line of the text have (any case) is read by itself, written with capitals. Unknown names are read as persons when the line has two such parts at least, or such lines stand directly below each other – each a suggestion at its entry (✓ a person; ✕ the entry on Skip, its line back among those not recognized). A single unknown part stays not recognized; "tibetan singing bowls and wanking monkey drum" stays as it was. Switched off: as until 3.293.0. Since 3.330.0 a name the other sources of the import have counts as known (S930); a line written small that is a name and its instrument below "Name - instruments" is a person of its own, not more roles of that name (S070) – "max mold drums" below "Jane Doe - bass"' },
-    { id: 'S760', where: 'TEXT.parse (readUnit, holdersParted; HOLDER_COMPANY_END), holderGuessOf, holderGuessHtml, holderGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-CPAND; T033): "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders, each with every sign of the line, when one part is an artist of the release, one of its labels (MusicBrainz\'s or the source\'s) or a name the text has alone elsewhere. When none is, but one part ends as a company does ("… Productions", "… Records", "… Music", "… Ltd"): two holders as a suggestion at both entries (✓ confirms both; ✕ one holder of the whole name, searched anew). Else one holder as written ("Simon & Schuster"; one word, "&", one word and a company\'s ending: "Hall & Oates Records"), as is a whole name the release or the text knows. Switched off: one holder, as until 3.293.0; since 3.341.0 ✕ (one holder) has "↶ Two holders" at the entry (S961)' },
+    { id: 'S760', where: 'TEXT.parse (readUnit, holdersParted; HOLDER_COMPANY_END), holderGuessOf, holderGuessHtml, holderGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-CPAND; T033): "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders, each with every sign of the line, when one part is an artist of the release, one of its labels (MusicBrainz\'s or the source\'s) or a name the text has alone elsewhere. When none is, but one part ends as a company does ("… Productions", "… Records", "… Music", "… Ltd"): two holders as a suggestion at both entries (✓ confirms both; ✕ one holder of the whole name, searched anew). Else one holder as written ("Simon & Schuster"; one word, "&", one word and a company\'s ending: "Hall & Oates Records"), as is a whole name the release or the text knows. Switched off: one holder, as until 3.293.0; since 3.341.0 ✕ (one holder) has "↶ Two holders" at the entry (S961); © / ℗ of the release\'s annotation read so too (S965)' },
     { id: 'S761', where: 'TEXT.parse (readClause: places)', note: 'Places of texts (3.294.0; collected item F-PLACESCITY; S483, S232, S435): "Recorded at Blue Room Studio & Red Barn, Leeds" – the city after the last place is the area of each place before it that names none (for the search and for "Create place"); it is no entry of its own. Until 3.293.0 only the last place had it. Switched off: as before' },
     { id: 'S762', where: 'headTwo, groupHtml, updateGroupHeader, matchHtmlInner, yellPaint, yellItems, instsBarHtml, instsHintHtml, rowTasks (rowAskOpen.auto, autoNoteHtml), answerNote, answersGiven, answerAgainHtml, answeredHtml, answeredSync (answers-show), yellEl', note: 'Entries (3.295.0; collected item Z-ENTRYHEADLOOK2, part 1): the head of an entry in two lines and its questions as one card. Line 1: the name with what belongs to it (kind, source, credit chip), how many questions are open in words ("2 to answer · 1 to confirm"; a green ✓ when all were answered here) and, at the right, "by event | by role", "Confirm all …" and "Skip". Line 2: the MusicBrainz entry – "linked", its name and comment, "change", how it was found, the entry at the source, "Undo join"; everything stays visible, nothing is moved behind a tooltip. An entry not assigned has no line 2 – its field is the question "Which … is it?"; the quiet line of an entry on Skip on purpose is its line 2. The questions follow as a white card, each with a separator across the whole width and more room. The question of the instruments has no light bulb; while it is open the switch "Instruments: as given | …" is not drawn (what "on the release" would enter stands below the question), answered it is the quiet line below the head. The automatic row of "on the release level" beside an instrument ticked in the same event is a question of the list (✓ it stays, ✕ it goes from that event). The answers given in the card are one green line – "✓ 2 answered: “Bass” → double bass · instruments → kept on the tracks" – with "Show": the questions once more, each with its answer marked, to change it ("Hide" closes them); answers given at a chip or by the import are not listed. The same head and card in the full view and in the wide matrix (the questions of the rows stay at their rows there). Switched off: the head and the list as in 3.294.0' },
     { id: 'S763', where: 'shortOn, whyHtml (why), sqQ, sqStay, instrumentAskHtml (forAllHtml, sameAskRows), typeAskHtml, instrGuessHtml, abbrAskHtml, caseNoteHtml, concertNoteHtml, dateOrderHtml, eventPlaceHtml, autoNoteHtml, taskOpenHtml (linkWhy), matchHtmlInner, uncrHtml, fnLineupHtml, nameGuessHtml, holderGuessHtml, rmxHtml, dsupBoxHtml, editionHtml, rcHtml, instsBarHtml, yellPaint, yellItems, entryConfirmable (proposalOf), answerNote (BOX_ACTS, boxStands, boxFold), answersGiven', note: 'Entries (3.297.0; collected item Z-ENTRYHEADLOOK2, part 2; F-ANSWEREDBOXES): the questions of an entry in their short form. Each question is short and bold ("Which “Bass”?", "Put the instruments on the release level?", "Is “emil test” a person?", "Two holders?", "Keep the date 1964-05-01?"); its reason is behind "Why?" – the script\'s tooltip (mouse, keyboard, long press), and a click shows it below the question. Below the answers stays visible what the answer does and what happens without one ("Without an answer: left out.", "It would be: release level – guitar, bass · recordings – string instruments."). The answers are buttons, the one proposed filled; ✓ / ✕ of a suggestion are its two answers in words ("A person" / "Not a person", "Two holders" / "One holder", "Yes, live here" / "Leave the place out", "Write small" / "Keep as written", "Keep it" / "Remove it from this event"); a translation taken as the liner notes is confirmed by its answer. The questions which relationship a role means keep their words ("“Alto”: viola, alto saxophone, or alto voice?"). An entry not assigned shows its field alone below "Which … is it?" – "Not assigned to a MusicBrainz entry yet. Pick a suggestion, or search by name, address or MBID." is not said any more (the field says it), a reason that says more ("No artist in MusicBrainz has this Discogs link.") is behind "Why?". "for all “Bass” of this import" at the question of an instrument (when two or more rows of the import ask the same about the same word): ticked, the answer clicked is set for all of them. "Confirm all n as proposed" counts every question that may be answered and has a filled proposal – the suggestions with two answers, rows held on Skip, an instrument the genres suggest, a relationship suggested. The question of the instruments ("Put the instruments on the release level?") is an offer: shown in the card without a number, not counted in the head or the footer. Every question answered in the card goes into the green line – also those of the boxes ("Take the source’s wording? → Take the source’s"); what a box says after its answer ("✓ changed at “Stage” ↶", "Ask again") is drawn again with "Show". Shown again with "Show", the answer in force is the filled one, not the suggestion (3.300.0). Off: the long questions of 3.296.0, the instruments\' question counted. Needs S762' },
@@ -7725,6 +7738,8 @@
     { id: 'S962', where: 'entryOriginsHtml, esrcKeys, esrcCan, esrcBadgeHtml (esrc-toggle), entrySrcApply, entrySrcToggle, esrcOffHtml, remapRow, levelOf, unskipEntry, uncrTake, setWorksRowsSkipped, instsToTrack, rememberSnapshot, restoreRemembered', note: 'Entries (3.341.0; collected item F-ENTRYSRC, decided 2026-12-16; S201): an entry with rows of two or more sources (Discogs, Bandcamp, a text, text from images, Wikipedia, YouTube – not MusicBrainz) has the logos in its head as switches: one switched off, the rows only that source gives for the entry go on Skip, said at the row ("Left out at the entry: only Discogs gives it"); a row another source names too stays, with that source\'s mark; one source stays on. On again: the rows back on their level (the dates of the matrix: S948); a level chosen at such a row takes it. Remembered with the release (new rows of that source held too); "↶ Import" (S960) switches them on again. The logos of the rows stay links to the source. Off: the logos are links, as until 3.340.0' },
     { id: 'S963', where: 'lcHours, lcOn, lcDb, lcStore, lcEmpty, lcGet, lcPut, lcCount, lcClear, lcForget, lcForgetHref, lcMbKey, mbWs (mbWsNet), DISCOGS.getJson, httpGet, areaUp, onClick, loadRelease (lcStat, lcHits), timingLog, settingsHtml (stored: lc-hours, lc-clear, stored-clear-all), storedClearAsk, head "More" (stored-clear)', note: 'Look-ups (3.342.0; collected item F-LOOKUPCACHE, decided 2026-12-16; S557, works of the artists since 3.16.0): what MusicBrainz, Discogs and Wikidata answered about other entries is kept in the browser (IndexedDB "dci-lookups") – MusicBrainz: links to entries, searches by name with their suggestions (artists, labels, places, areas, series, events), aliases, memberships, the entries themselves; Discogs: the pages of artists and labels; Wikidata. Never kept: the release, its recordings, works and relationships, the page of the release\'s source. "Nothing found" is never kept. ⚙ Settings → General → Stored: how long (1 hour – 30 days, a day by default, or off) – each use starts the time again –, "Clear look-ups", the works of the artists (days as set under Works) with their "Clear", "Clear all that is kept"; "More" in the head: "Clear stored …", asked in the dashboard (look-ups, works, all). What the script creates in MusicBrainz, and an entry opened from the dashboard to be changed or created, takes its answers out. The log says "34 of 40 look-ups from the store" (and the times of the import, S557). Only public data and MBIDs: the access to Discogs is never in a key or an answer (in the privacy test). Off: everything asked anew, as until 3.341.0' },
     { id: 'S964', where: 'lcFreeText, lcLinkKey, lcScope, lcLinksApply (resolveArtists), lcLinksNote (refresh), lcLinkedOf, matchHtmlInner (lc.linkedAs), suggestions (lc.chosenOn)', note: 'Look-ups (3.342.0; collected item F-LOOKUPCACHE; S963): a name of a free text (no link of its own – Bandcamp\'s credits, the notes, a pasted text) linked to an entry of MusicBrainz, by hand or by the script, is remembered with the page it came from – the same page of Bandcamp, the same label of Discogs: there the next import links it at once ("linked as on 12/16/2026", "change" beside it; "↶ Import" brings it so too, S960); elsewhere it is the first suggestion ("chosen on 12/16/2026"). Kept as long as the look-ups, each use starting the time again; cleared with them. Off: not remembered' },
+    { id: 'S965', where: 'init (the lookup of the release +annotation: S.mbAnnotation), annoPlain, annoCopyrightLines, annoCopyrightsInto (loadRelease), addCompanyEntry (fromAnno), rowOrigins, editNoteBlock', note: 'Annotation (3.343.0; collected item F-ANNOCOPY, decided 2026-12-16; S701, S760, S777, S885): the lookup of the release takes its annotation along; of it only the © / ℗ lines are read, as Harmony writes them – "Copyright: © 2020 A" with a second line "℗ 2020 B" (Spotify), both in one line (Qobuz), "(c)" / "(p)", no sign after "Copyright:" (Tidal: a ©), "… under exclusive license to …" (iTunes: the licensee too), "&#91;" / "&#93;" for brackets, with or without the heading – read as the lines of a text are (the holder and its year as there): copyright, phonographic copyright of the release, their rows marked with the logo of MusicBrainz (from the annotation); the source\'s own © / ℗ of the same holder win, what MusicBrainz has is skipped as always; the edit note names them. Nothing else of the annotation is read; it is not changed (cleaning it: S966, beta). Off: the annotation is not read' },
+    { id: 'S966', where: 'ANNO_JOB_PREFIX, annoCleanOn (⚙ Settings → Beta, dci-beta-annoclean), annoLineItems, saveAnnoJob (staging), initAnnoJobArm ("Enter edit"), runAnnoJob (the release page), annoHave, annoCleanPlan, annoSummary, annoBox, initAnnoEditSeed (/release/<mbid>/edit-annotation)', note: 'Annotation (3.343.0; collected item F-ANNOCLEAN, decided 2026-12-16; beta, off by default; S723, S965): after "Enter edit" (the job of the staging armed at the submission, as the comments of live recordings): once MusicBrainz has the relationships, the release page reads the annotation afresh and holds each line against what MusicBrainz has now – a line all of whose credits are relationships of the release (its © / ℗ too; the lines of Harmony\'s "=== Credits from Bandcamp ===") can go, a heading whose lines all go goes with them; a line held only in part stays; a line whose relationships wait for the vote stays (said). A box on the release page lists them; "Edit the annotation …" opens MusicBrainz\'s form with the new text and a summary ("Removed 3 lines the relationships of the release now hold …" – nothing of the one who submits it) filled in: you check and submit it. Off: nothing is asked or changed' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -25403,7 +25418,7 @@
         ...(c.yhAsk ? { yhAsk: c.yhAsk } : {}), // [F-YEARPUBSOC] (3.320.0, S885) ©, ℗ or the publisher – asked
         ...(c.notesLine ? { notesLine: c.notesLine } : {}), ...(c.typos ? { typos: c.typos } : {}), ...(c.anv ? { anv: c.anv } : {}),
         ...(c.date ? { date: c.date } : {}), ...(c.roleCredit ? { roleCredit: c.roleCredit } : {}), ...(c.concert ? { concert: c.concert } : {}), ...(c.eventName ? { eventName: c.eventName } : {}),
-        ...(c.partScope ? { partScope: c.partScope } : {}), ...(c.subjectOf ? { subjectOf: c.subjectOf } : {}), refs: [] }); // ([Z-EXCEPTC] 3.125.0: the year of a commission; [Z-PARTSCOPE] 3.197.0; [F-RECHEADDATE] 3.317.0, S860)
+        ...(c.partScope ? { partScope: c.partScope } : {}), ...(c.subjectOf ? { subjectOf: c.subjectOf } : {}), ...(c.fromAnno ? { fromAnno: true } : {}), refs: [] }); // ([Z-EXCEPTC] 3.125.0: the year of a commission; [Z-PARTSCOPE] 3.197.0; [F-RECHEADDATE] 3.317.0, S860)
       // ([Z-PHOTOS] 3.128.0) a role credit of the text ("photo of X"): two of one role joined
       else if (c.roleCredit && same.roleCredit !== c.roleCredit) same.roleCredit = [same.roleCredit, c.roleCredit].filter(Boolean).join(', ');
       addSrcRef((same || g.roles[g.roles.length - 1]).refs, c);
@@ -26290,6 +26305,7 @@
     };
     // [3.32.10] comments of live recordings waiting for the relationships of this release (item 113)
     if (mbid) runLiveJob(mbid, { tries: 5 });
+    if (mbid) runAnnoJob(mbid, { tries: 5 }); // [F-ANNOCLEAN] (3.343.0, S966; beta)
     if (mbid) runArrComJob(mbid, { tries: 5 }); // [Z-ARRDIS2] (3.99.0) the disambiguations of new arrangement works, after "Enter edit"
     // [E8] (3.38.0) the statistics of a submission waiting for MusicBrainz's confirmation
     if (mbid) runStatJob(mbid, { tries: 5, final: true });
@@ -26991,6 +27007,196 @@
 
   const LIVE_JOB_PREFIX = 'dci-live-job:';
   const LIVE_JOB_MAX_MS = 30 * 60 * 1000;
+  // --- [F-ANNOCOPY] (3.343.0, S965) The © / ℗ lines of the release's annotation; [F-ANNOCLEAN] (S966, beta) its lines MusicBrainz holds now ---------
+  const ANNO_JOB_PREFIX = 'dci-anno-job:';
+  const ANNO_SEED_PREFIX = 'dci-anno-seed:';
+  const ANNO_CLEAN_KEY = 'dci-beta-annoclean';
+  const ANNO_HEAD_RE = /^\s*=+[^=]+=+\s*$/;
+  const ANNO_SIGN_RE = /^(?:©|℗|\((?:c|p)\))/i;
+  /** (S966) The beta of ⚙ Settings → Beta: the annotation cleaned after "Enter edit" (off by default). */
+  const annoCleanOn = () => ruleOn('S966') && readJson('localStorage', ANNO_CLEAN_KEY, false) === true;
+  /** The characters Harmony and the wiki of MusicBrainz escape in an annotation, plain. */
+  const annoPlain = (x) => String(x || '').replace(/&#91;/g, '[').replace(/&#93;/g, ']').replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+  /**
+   * [F-ANNOCOPY] (3.343.0, S965) The © / ℗ lines of an annotation as Harmony writes them – "Copyright: © 2020 A" with a second line "℗ 2020 B"
+   * (Spotify), both in one line (Qobuz), "(c)" / "(p)", no sign at all after "Copyright:" (Tidal: a ©), "… under exclusive license to …" (iTunes),
+   * "&#91;" / "&#93;" for brackets, with or without the heading – plain, each starting with its sign. Nothing else of the annotation.
+   */
+  function annoCopyrightLines(text) {
+    const out = [];
+    for (const raw of String(text || '').split(/\r?\n/)) {
+      let l = annoPlain(raw).trim();
+      if (!l) continue;
+      const head = /^copyright\s*:\s*/i.exec(l);
+      if (head) l = l.slice(head[0].length).trim();
+      if (!l || (!head && !ANNO_SIGN_RE.test(l))) continue;
+      out.push(ANNO_SIGN_RE.test(l) ? l : `© ${l}`);
+    }
+    return out;
+  }
+  /**
+   * [F-ANNOCLEAN] (3.343.0, S966, beta) After "Enter edit" (armed at the submission, as the comments of live recordings, S723): once MusicBrainz has
+   * the relationships, the annotation is read afresh and each of its lines held against what MusicBrainz has now – a line all of whose credits are
+   * relationships of the release (its © / ℗ too, and the block "=== Credits from Bandcamp ===" of Harmony) can go; a heading whose lines all go goes
+   * with them; a line only in part held stays; a line whose relationships wait for the vote stays (said). The box on the release page lists them;
+   * "Edit the annotation" opens MusicBrainz's form with the new text and its summary filled in – you submit it.
+   */
+  function annoHave(ws) {
+    const out = [];
+    const add = (r) => {
+      const et = r['target-type'];
+      const e = (et && r[et]) || {};
+      out.push({ t: norm(r.type || ''), n: uniq([e.name, e.title, r['target-credit'], ...Object.values(r['attribute-credits'] || {})].filter(Boolean).map(nameKey)) });
+      if (et === 'work') (e.relations || []).forEach(add);
+    };
+    (ws.relations || []).forEach(add);
+    (ws.media || []).forEach((m) => (m.tracks || []).forEach((t) => ((t.recording && t.recording.relations) || []).forEach(add)));
+    return out;
+  }
+  function annoCleanPlan(text, jobLines, have, pending) {
+    const byText = new Map((jobLines || []).map((l) => [l.text, l.items]));
+    const lines = String(text || '').split(/\r?\n/);
+    const has = (it) => have.some((h) => it.t.includes(h.t) && it.n.some((n) => h.n.includes(nameKey(n))));
+    const waits = (it) => pending.some((x) => it.t.includes(norm(x.lt || '')) && it.n.some((n) => nameKey(n) === nameKey(x.tn || '')));
+    const state = lines.map((l) => {
+      const items = byText.get(l);
+      if (!Array.isArray(items) || !items.length) return 'keep';
+      if (items.every(has)) return 'gone';
+      if (items.some((it) => !has(it) && waits(it))) return 'vote';
+      return items.some(has) ? 'part' : 'keep';
+    });
+    lines.forEach((l, i) => {
+      if (!ANNO_HEAD_RE.test(l)) return;
+      const block = [];
+      // (its lines: up to the next heading or the first empty line after them)
+      for (let j = i + 1; j < lines.length && !ANNO_HEAD_RE.test(lines[j]); j++) {
+        if (lines[j].trim()) block.push(j);
+        else if (block.length) break;
+      }
+      if (block.length && block.every((j) => state[j] === 'gone')) state[i] = 'gone';
+    });
+    const pick = (k) => lines.filter((l, i) => state[i] === k);
+    return { gone: pick('gone'), vote: pick('vote'), part: pick('part'), text: lines.filter((l, i) => state[i] !== 'gone').join('\n').replace(/\n{3,}/g, '\n\n').trim() };
+  }
+  /** (S966) The summary of the edit of the annotation – what it does, by which script; nothing of the one who submits it. */
+  const annoSummary = (plan) => `Removed ${plan.gone.length} line${plan.gone.length === 1 ? '' : 's'} the relationships of the release now hold (credits, © / ℗) – MB x Vibecode: Credits Importer`;
+  async function runAnnoJob(mbid, { tries = 1 } = {}) {
+    const key = `${ANNO_JOB_PREFIX}${String(mbid).toLowerCase()}`;
+    const job = readJson('localStorage', key, null);
+    if (!job || !job.armedAt || job.done || !annoCleanOn() || Date.now() - job.armedAt > LIVE_JOB_MAX_MS) return false;
+    if (job.running && Date.now() - job.running < 60000) return false;
+    let seen = null;
+    for (let t = 0; t < tries; t++) {
+      if (t) await new Promise((r) => setTimeout(r, 3000));
+      let data = null;
+      try {
+        const res = await mbFetch(`${location.origin}/ws/js/release/${mbid}?inc=rels%20recordings`, { credentials: 'same-origin' });
+        data = res.ok ? await res.json() : null;
+      } catch (e) {
+        data = null;
+      }
+      if (!data) continue;
+      const recs = new Map();
+      (data.mediums || []).forEach((m) => (m.tracks || []).forEach((t0) => { if (t0.recording && t0.recording.gid) recs.set(t0.recording.gid, t0.recording); }));
+      seen = (job.rels || []).length ? statSeenAll(job.rels, data, recs) : [];
+      if (seen.every((x) => x !== false)) break;
+    }
+    if (!seen) return false;
+    const again = readJson('localStorage', key, null);
+    if (!again || again.armedAt !== job.armedAt || again.done) return false;
+    writeJson('localStorage', key, { ...again, running: Date.now() });
+    let ws = null;
+    try {
+      const res = await mbFetch(`${location.origin}/ws/2/release/${mbid}?inc=annotation+artist-rels+label-rels+place-rels+recordings+recording-level-rels+work-rels+work-level-rels&fmt=json`,
+        { credentials: 'same-origin' });
+      ws = res.ok ? await res.json() : null;
+    } catch (e) {
+      ws = null;
+    }
+    if (!ws) {
+      writeJson('localStorage', key, { ...again, running: 0 });
+      return false;
+    }
+    const plan = annoCleanPlan(String(ws.annotation || ''), again.lines, annoHave(ws), (again.rels || []).filter((x, i) => seen[i] === false));
+    writeJson('localStorage', key, { ...again, running: 0, done: Date.now() });
+    if (plan.gone.length) writeJson('localStorage', `${ANNO_SEED_PREFIX}${String(mbid).toLowerCase()}`, { text: plan.text, summary: annoSummary(plan), at: Date.now() });
+    if (/^\/release\/[0-9a-f-]{36}\/?$/i.test(location.pathname)) annoBox(mbid, plan);
+    return true;
+  }
+  /** (S966) The box on the release page: the lines that can go, those that wait for the vote; "Edit the annotation". */
+  function annoBox(mbid, plan) {
+    if (!plan.gone.length && !plan.vote.length) return;
+    const host = document.querySelector('#content') || document.body;
+    let el = document.getElementById('dci-anno-box');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'dci-anno-box';
+      host.prepend(el);
+    }
+    el.setAttribute('style', 'border:1px solid #c8c5d6;border-radius:6px;padding:8px 12px;margin:8px 0;background:#f7f6fb;color:#222;font-size:13px');
+    const li = (l) => `<li><code>${esc(l)}</code></li>`;
+    el.innerHTML = `<strong>${esc(tr('anno.boxTitle'))}</strong> <span style="color:#555">(${esc(tr('anno.beta'))})</span>
+      ${plan.gone.length ? `<p>${esc(tr(plan.gone.length === 1 ? 'anno.goneHead.one' : 'anno.goneHead.other', { n: plan.gone.length }))}</p><ul data-el="anno-gone">${plan.gone.map(li).join('')}</ul>
+        <p><a href="/release/${esc(mbid)}/edit-annotation" data-el="anno-open">${esc(tr('anno.open'))}</a> <span style="color:#555">${esc(tr('anno.openHint'))}</span></p>` : ''}
+      ${plan.vote.length ? `<p>${esc(tr('anno.voteHead', { n: plan.vote.length }))}</p><ul data-el="anno-vote">${plan.vote.map(li).join('')}</ul>` : ''}
+      ${plan.part.length ? `<p style="color:#555" data-el="anno-part">${esc(tr('anno.partHead', { n: plan.part.length }))}</p>` : ''}
+      <button type="button" data-el="anno-close">${esc(tr('common.close'))}</button>`;
+    el.querySelector('[data-el=anno-close]').addEventListener('click', () => el.remove());
+  }
+  /** (S966) MusicBrainz's form "Edit annotation" opened from the box: the new text and its summary filled in, to be checked and submitted. */
+  function initAnnoEditSeed() {
+    const mbid = (location.pathname.match(MBID_RE) || [])[0];
+    if (!mbid || !annoCleanOn()) return;
+    const k = `${ANNO_SEED_PREFIX}${mbid.toLowerCase()}`;
+    const seed = readJson('localStorage', k, null);
+    if (!seed || typeof seed.text !== 'string' || Date.now() - (seed.at || 0) > 3600000) return;
+    const fill = () => {
+      const ta = document.querySelector('textarea[name="edit-annotation.text"]');
+      if (!ta) return false;
+      const set = (el, v) => {
+        el.value = v;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+        el.dispatchEvent(new Event('change', { bubbles: true }));
+      };
+      set(ta, seed.text);
+      const ch = document.querySelector('input[name="edit-annotation.changelog"]');
+      if (ch) set(ch, seed.summary || '');
+      const note = document.createElement('p');
+      note.id = 'dci-anno-seeded';
+      note.setAttribute('style', 'border-left:3px solid #7a6fb0;padding:4px 8px;background:#f7f6fb;color:#222');
+      note.textContent = tr('anno.seeded');
+      ta.parentElement.insertBefore(note, ta);
+      writeJson('localStorage', k, null);
+      return true;
+    };
+    if (fill()) return;
+    const t0 = Date.now();
+    const iv = setInterval(() => { if (fill() || Date.now() - t0 > 10000) clearInterval(iv); }, 300);
+  }
+  /** (S966) "Enter edit" arms the job written at the staging: with what is submitted (to know when MusicBrainz has it). */
+  function initAnnoJobArm(mbid, snapshot) {
+    const key = `${ANNO_JOB_PREFIX}${String(mbid).toLowerCase()}`;
+    const arm = (e) => {
+      const t = e.target;
+      const form = t && (t.tagName === 'FORM' ? t : t.closest && t.closest('form'));
+      if (!form || !form.querySelector('#edit-note-text, textarea[name$="edit_note"]')) return;
+      if (e.type === 'click' && !(t.closest('button[type=submit], input[type=submit]'))) return;
+      const job = readJson('localStorage', key, null);
+      if (!job || job.done || !annoCleanOn() || (job.armedAt && Date.now() - job.armedAt < 5000)) return;
+      let rec = null;
+      try {
+        rec = snapshot();
+      } catch (err) {
+        rec = null;
+      }
+      const rels = rec && Array.isArray(rec.rels) ? rec.rels.map((r) => ({ c: r.c, lt: r.lt, tn: r.tn })) : [];
+      writeJson('localStorage', key, { ...job, armedAt: Date.now(), rels });
+      runAnnoJob(mbid, { tries: 30 });
+    };
+    document.addEventListener('submit', arm, true);
+    document.addEventListener('click', arm, true);
+  }
+
   const liveAscii = (x) => String(x || '').replace(/[“”″]/g, '"').replace(/[‘’′]/g, "'").replace(/[‐‒–]/g, '-');
 
   /** [3.32.10] An entry of the dashboard's log of this release (also from a page without the dashboard: the release page). */
@@ -28241,6 +28447,11 @@
   // [Z-LCNOTE] (3.111.0) a label's edit page opened by ＋ of the note on a label code: the code filled in; nothing else
   if (/^\/label\/[0-9a-f-]{36}\/edit\/?$/i.test(location.pathname)) {
     initLabelCodeSeed();
+    return;
+  }
+  // [F-ANNOCLEAN] (3.343.0, S966; beta) "Edit annotation" opened from the box of the release page: the new text and its summary filled in
+  if (/^\/release\/[0-9a-f-]{36}\/edit-annotation\/?$/i.test(location.pathname)) {
+    initAnnoEditSeed();
     return;
   }
   const releaseMbid = (location.pathname.match(MBID_RE) || [])[0];
@@ -31425,6 +31636,7 @@
   initArrComArm(releaseMbid); // [Z-ARRDIS2] (3.99.0)
   // [E8] (3.38.0) "Enter edit": what is submitted, for the statistics once MusicBrainz has it
   initStatJobArm(releaseMbid, () => statSnapshot(), (level, key, params) => log(level, key, params));
+  initAnnoJobArm(releaseMbid, () => statSnapshot()); // [F-ANNOCLEAN] (3.343.0, S966; beta)
   initAfterEditArm(); // [Z-GAPREFRESH, Z-CPREMOVED] (3.131.0)
   // [3.19.0] Started from the release editor ([3.23.0] "Enter edit & import credits"): the links of its tab
   // "External links" (also those not in MusicBrainz yet); the dashboard opens by itself. Read once.
@@ -37702,6 +37914,9 @@
     // [Z-SUPPREL] (3.145.0) which levels MusicBrainz had something of (supplemented) and which were empty (new)
     const lvNote = suppLevelsNote();
     if (lvNote) lines.push(lvNote);
+    // [F-ANNOCOPY] (3.343.0, S965) the © / ℗ taken from the release's annotation
+    const annoRows = S.rows.filter((r) => r.fromAnno && r.level !== 'skip' && !r.existingAll);
+    if (annoRows.length) lines.push(`From the annotation of the release (© / ℗ lines): ${uniq(annoRows.map((r) => `${(S.artists.get(r.artistKey) || {}).mbName || (S.artists.get(r.artistKey) || {}).name || ''} (${rowTypeName(r)})`)).join('; ')}.`);
     supp.filter((l) => !head(l)).forEach((l) => lines.push(l));
     // [Z-EXC] (3.49.0) covers, arrangements and quotes as the source says them; a work not found in MusicBrainz is named (Q-fh)
     // ((3.49.0, review) only for tracks chosen, with the works matrix in use; a cover while "cover" is on one of its links)
@@ -38161,8 +38376,10 @@
       }
       const ws = await mbWs(`release/${releaseMbid}?inc=recordings+artist-rels+label-rels+place-rels+area-rels+event-rels+series-rels`
         + '+instrument-rels+recording-rels+release-rels+release-group-rels+work-rels+recording-level-rels+work-level-rels+url-rels+release-groups+artist-credits+labels'
-        + '+release-group-level-rels'); // ([Z-SUPPREL] 3.145.0) what the release group had
+        + '+release-group-level-rels' // ([Z-SUPPREL] 3.145.0) what the release group had
+        + (ruleOn('S965') || ruleOn('S966') ? '+annotation' : '')); // ([F-ANNOCOPY] 3.343.0, S965) its annotation
       if (!ws) throw new Error(tr('err.releaseMissing'));
+      S.mbAnnotation = typeof ws.annotation === 'string' ? ws.annotation : ''; // [F-ANNOCOPY] (3.343.0, S965)
       // [3.21.1] tracks or recording relationships the web service left out: read from MB's relationship editor (Punkt 44)
       await completeMedia(ws);
       S.mbTracks = [];
@@ -43178,6 +43395,7 @@
       const row = makeRow(company.key, { raw: r.role, company });
       if (r.anv) row.anv = r.anv; // [Z-PLDUP] (3.111.0) the place's name as the notes write it: its credit
       if (r.fromAbout) row.fromAbout = true;
+      if (r.fromAnno) row.fromAnno = true; // [F-ANNOCOPY] (3.343.0, S965) from the annotation of the release
       // [S054] (3.37.0) a company from the Discogs notes (S042): its line shown at the row, left out with the notes
       if (r.fromNotes) Object.assign(row, { fromNotes: true, notesCredit: r.line || '' });
       if (r.subjectOf && ruleOn('S860')) row.subjectOf = r.subjectOf; // [F-RECHEADDATE] (3.317.0) the tracks of these persons (subjectTracksRefresh)
@@ -43432,6 +43650,7 @@
       S.stackCur = (rel.credits || []).filter((c) => c.stackAmbig);
       S.stackAlt = rel.stackAlt || [];
       S.stackAltUnrec = rel.stackAltUnrec || null;
+      annoCopyrightsInto(rel); // [F-ANNOCOPY] (3.343.0, S965) the © / ℗ of the annotation
       for (const g of groupCompanies(rel.companies)) addCompanyEntry(g, rel, leftOutKeys);
       remixOfAssign(); // [Z-RMXTITLE] (3.126.0, S200)
       // [3.7.0] A company with an area ("Loft, Cologne") is a place, when its roles allow one
@@ -46520,6 +46739,7 @@
     // [Z-LIVE2] (3.108.0) remembered for this page: comments ticked after this staging still become the job (liveJobFollow)
     S.liveStaged = true;
     saveLiveJob();
+    saveAnnoJob(); // [F-ANNOCLEAN] (3.343.0, S966; beta)
     log('ok', 'stageSummaryEdited', { added, updated, removed, replaced: replacedEdited.length + removedEdited.length, changed: changedInMb.length, remove: toRemove.length });
     if (round) {
       S.capRun.done++;
@@ -50995,6 +51215,7 @@
     const a = S.artists.get(row.artistKey) || {};
     const out = new Set();
     if (row.rmxTitle) out.add('mb');
+    else if (row.fromAnno) out.add('mb'); // [F-ANNOCOPY] (3.343.0, S965) the annotation of the release in MusicBrainz
     else if (row.supp) out.add(row.suppOcr ? 'ocr' : suppKey(row.supp));
     else if (!row.manual && S.release) out.add(mainKey(a));
     (row.confirmedBy ? [...row.confirmedBy] : []).forEach((sh) => out.add(suppKey(sh)));
@@ -61059,6 +61280,73 @@
     const text = c.text != null ? c.text : p.auto;
     // (another comment of MusicBrainz is never overwritten: such a recording cannot be ticked)
     return { on: !p.other && (c.on != null ? c.on : !p.conflict && !p.same), text, manual: c.text != null && c.text !== p.auto };
+  }
+
+  /**
+   * [F-ANNOCOPY] (3.343.0, S965; ⚙ on) The © / ℗ of the release's annotation (Harmony writes them there: annoCopyrightLines) read as the texts' lines
+   * are – copyright, phonographic copyright, a licensee – and given the release as rows of MusicBrainz's annotation (its logo); the source's own
+   * © / ℗ of the same holder win. Nothing else of the annotation is read. → the number added
+   */
+  function annoCopyrightsInto(rel) {
+    if (!ruleOn('S965') || !S.mbAnnotation) return 0;
+    const lines = annoCopyrightLines(S.mbAnnotation);
+    if (!lines.length) return 0;
+    let r0 = null;
+    try {
+      r0 = SOURCES.text.toRelease({ text: lines.join('\n') }, sourceContext());
+    } catch (e) {
+      return 0;
+    }
+    const k = (c) => `${norm(c.role).replace(/\s*\((?:c|p)\)$/, '')}|${nameKey((c.who && c.who.name) || '')}`;
+    const have = new Set((rel.companies || []).map(k));
+    // (the year of a © / ℗ the date of its relationship)
+    const yearOf = (c) => (String(c.part || c.line || '').match(/(?:©|℗|\((?:c|p)\))\s*((?:1[89]|20)\d{2})\b/i) || [])[1] || '';
+    const add = ((r0 && r0.companies) || []).filter((c) => /copyright|licen[cs]ed/i.test(c.role || '') && !have.has(k(c)))
+      .map((c) => ({ ...c, fromAnno: true, ...(yearOf(c) && /copyright/i.test(c.role) && !c.date ? { date: { by: yearOf(c), ey: yearOf(c), ended: true } } : {}) }));
+    if (!add.length) return 0;
+    rel.companies = [...(rel.companies || []), ...add];
+    log('info', 'annoCopyrights', { n: add.length, list: uniq(add.map((c) => c.line || c.part || '')).join(' · ') });
+    return add.length;
+  }
+  /** (S966) Each line of the annotation as what it credits – the types of relationships and the names – or null (no credit, or not read whole). */
+  function annoLineItems(text) {
+    const l0 = annoPlain(text).trim();
+    if (!l0 || ANNO_HEAD_RE.test(l0)) return null;
+    const cp = annoCopyrightLines(l0);
+    let r0 = null;
+    try {
+      r0 = SOURCES.text.toRelease({ text: cp.length ? cp.join('\n') : l0 }, sourceContext());
+    } catch (e) {
+      return null;
+    }
+    if (!r0 || (r0.unrecognized || []).length) return null;
+    const items = [];
+    for (const c of r0.credits || []) {
+      const roles = typeof c.role === 'string' ? parseRoles(c.role) : [c.role || {}];
+      for (const q of roles) {
+        const m = mapRole(q.base, q.mods || []);
+        const types = uniq(((m && m.types) || []).map(norm));
+        if (!types.length) return null;
+        items.push({ t: types, n: uniq([c.who && c.who.name, c.anv].filter(Boolean)) });
+      }
+    }
+    for (const c of r0.companies || []) {
+      const m = mapCompanyRole(c.role);
+      const types = uniq(Object.values((m && m.typeOptions) || {}).flat().map(norm));
+      if (!types.length) return null;
+      items.push({ t: types, n: uniq([c.who && c.who.name].filter(Boolean)) });
+    }
+    return items.length ? items : null;
+  }
+  /** (S966) At each staging: the job of the release – the lines of its annotation, each with what it credits (armed by "Enter edit"). */
+  function saveAnnoJob() {
+    const key = `${ANNO_JOB_PREFIX}${releaseMbid.toLowerCase()}`;
+    if (!annoCleanOn() || !String(S.mbAnnotation || '').trim()) {
+      if (readJson('localStorage', key, null)) writeJson('localStorage', key, null);
+      return;
+    }
+    const lines = String(S.mbAnnotation).split(/\r?\n/).map((text) => ({ text, items: annoLineItems(text) }));
+    writeJson('localStorage', key, { release: releaseMbid, at: Date.now(), lines });
   }
 
   /**
@@ -79498,7 +79786,7 @@
     staging: [QF_KEY, 'dci-fill-credits', 'dci-stage-cap-on', 'dci-stage-cap', LIVE_COM_KEY, JOIN_KEY, EDIT_NOTE_KEY, 'dci-note-dup', 'dci-yell-one', 'dci-stage-open-must', 'dci-entry-confirm'],
     dates: ['dci-dm-auto', DM_FOLD_KEY, 'dci-pools-keep', POOL_ONELINE_KEY, SIDE_RAIL_KEY, WORK_GROUPS_KEY, DROP_KEY],
     // [Z-BETAOFF] (3.115.0) no beta function at the moment: the tab greyed out
-    beta: [], // [Z-QFBETA] (3.156.0) QF_KEY under "staging"
+    beta: [ANNO_CLEAN_KEY], // [Z-QFBETA] (3.156.0) QF_KEY under "staging"; [F-ANNOCLEAN] (3.343.0, S966)
     // [146] (3.36.0) the switch and the number (what is remembered stays: "Forget all remembered releases …"); [Z-SC] (3.40.14)
     // collecting the statistics
     cache: [REMEMBER_ON_KEY, REMEMBER_MAX_KEY, STATS_ON_KEY, STATS_IDLE_KEY, STATS_DAILY_KEY, STATS_GLOBAL_ON_KEY],
@@ -82393,7 +82681,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       ],
       // [3.34.1] functions to try out ([Z-BETAOFF] 3.115.0: none at the moment – the tab is greyed out)
       // [Z-QUICKFILL] (3.150.0) Credit fill
-      beta: () => [sh('beta'), `<p class="dci-sub">${esc(tr('settings.betaNone'))}</p>`], // [Z-QFBETA] (3.156.0) none at the moment
+      // [Z-QFBETA] (3.156.0); [F-ANNOCLEAN] (3.343.0, S966) the annotation cleaned after "Enter edit"
+      beta: () => [sh('beta'), ...(ruleOn('S966') ? [cb('data-set="anno-clean"', annoCleanOn(), tr('anno.betaLabel'), tr('anno.betaTitle'), { def: false, hint: tr('anno.betaHint') })]
+        : [`<p class="dci-sub">${esc(tr('settings.betaNone'))}</p>`])],
       // [146] (3.36.0) remembered per release
       cache: () => {
         const z = storageSizes();
@@ -82431,7 +82721,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     };
     // [Z-SETSEARCH] (3.161.0) every setting of every tab for the search: its tab, its place among the rows of the tab, its name, its words
     if (opt.index) {
-      return settingTopics().filter((key) => key !== 'beta').flatMap((key) => {
+      return settingTopics().filter((key) => key !== 'beta' || ruleOn('S966')).flatMap((key) => {
         const box = document.createElement('div');
         box.innerHTML = bodies[key]().join('');
         let head = '';
@@ -82464,7 +82754,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     const tabs = settingTopics().map((key) => {
       const sel = !S.resetOpen && key === tab;
       // [Z-BETAOFF] (3.115.0) a topic without settings at the moment: greyed out, its tooltip says why ([Z-QUICKFILL] 3.150.0: none now)
-      const off = key === 'beta'; // [Z-QFBETA] (3.156.0) none again
+      const off = key === 'beta' && !ruleOn('S966'); // [Z-QFBETA] (3.156.0) none again; [F-ANNOCLEAN] (3.343.0, S966) the annotation cleaned
       return `<button type="button" role="tab" class="dci-set-tab" id="dci-set-tab-${key}" data-act="settings-topic" data-topic="${key}" aria-selected="${sel}"
         aria-controls="dci-set-pane" tabindex="${sel || (S.resetOpen && key === tab) ? 0 : -1}"${off ? ` aria-disabled="true" title="${esc(tr('settings.betaNone'))}"` : ''}>${esc(tr(`settings.t.${key}`))}</button>`;
     }).join('');
@@ -83036,6 +83326,11 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       }
     }
     else if (k === 'log-place') setLogPlace(el.value);
+    else if (k === 'anno-clean') {
+      // [F-ANNOCLEAN] (3.343.0, S966; beta)
+      writeJson('localStorage', ANNO_CLEAN_KEY, el.checked || null);
+      log('info', 'settingValue', { what: tr('anno.betaLabel'), value: tr(el.checked ? 'common.on' : 'common.off') });
+    }
     else if (k === 'lc-hours') {
       // [F-LOOKUPCACHE] (3.342.0, S963)
       const h = Number(el.value);
@@ -83427,7 +83722,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
         renderGroups();
       }
     } else if (t === 'beta') {
-      // [Z-QFBETA] (3.156.0) nothing at the moment
+      // [Z-QFBETA] (3.156.0); [F-ANNOCLEAN] (3.343.0, S966) the annotation not cleaned
+      writeJson('localStorage', ANNO_CLEAN_KEY, null);
     } else if (t === 'sources') {
       Object.assign(S, { sourceOrder: { physical: [...SOURCE_ORDER_DEFAULT.physical], digital: [...SOURCE_ORDER_DEFAULT.digital] }, bcTracks: true, wikiBg: true });
       S.sourceTrust = SOURCE_TRUST_DEFAULT.slice(); // [Z-SRCTRUST] (3.148.0)

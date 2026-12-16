@@ -22,6 +22,13 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.343.0 · 2026-12-16
+
+- S965: the lookup of the release in `init` with `+annotation` (`S.mbAnnotation`); `annoPlain`, `annoCopyrightLines` (with the live job's helpers – the release page uses them too), `annoCopyrightsInto` (in `loadRelease`, before the companies: their rows `fromAnno`, the year their date), `groupCompanies` and `addCompanyEntry` carry `fromAnno`, `rowOrigins` (the logo of MusicBrainz), `editNoteBlock` ("From the annotation of the release …").
+- S966 (beta): `ANNO_JOB_PREFIX`, `ANNO_SEED_PREFIX`, `ANNO_CLEAN_KEY` (`dci-beta-annoclean`), `annoCleanOn`, `annoLineItems`, `saveAnnoJob` (at each staging), `initAnnoJobArm` ("Enter edit", with what is submitted), `runAnnoJob` (the release page: /ws/js/release until MusicBrainz has it, then /ws/2 with the annotation), `annoHave`, `annoCleanPlan`, `annoSummary`, `annoBox`, `initAnnoEditSeed` (/release/<mbid>/edit-annotation, before the other pages); ⚙ Beta: the tab no longer greyed out, `anno-clean`, its reset.
+- Register: S965, S966; the notes of S723, S760. Texts `anno.*`, `log.annoCopyrights`.
+- Harness: `REL_ANNOTATION`, `ANNO_EDIT_PAGE` (the route of "Edit annotation"). Tests `annocopy3343`, `annoclean3343` (t_notes_companies).
+
 ## Import 3.342.0 · 2026-12-16
 
 - S963: `LC_DB` ("dci-lookups", store `kv`: key, the answer as text, its last use), `lcHours` (`dci-lookup-hours`), `lcOn`, `lcDb`, `lcStore`, `lcEmpty` (nothing found: never kept), `lcGet` (too old: gone; used: its time starts again), `lcPut`, `lcCount`, `lcClear`, `lcForget` (its MBID, its name), `lcForgetHref` (links of the dashboard to an edit or create page of MusicBrainz, in `onClick`); `mbWs` asks the store for `lcMbKey` paths, `mbWsNet` is the request; `DISCOGS.getJson` (`dg|artists/…`, `dg|labels/…`), `httpGet` and `areaUp` (Wikidata); the 4 places where an entry is created call `lcForget`; `S.lcStat` (per import) → `log.lcHits`, `timingLog` (`timing.lc`); ⚙ General → Stored (`lc-hours`, `lc-clear`, `aw-clear`, `stored-clear-all`), `storedClearAsk`, "More" (`stored-clear`, icon `bin`); "Reset all" clears it too.

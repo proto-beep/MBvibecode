@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-16 | 3.338.0 – 3.342.0 | – |
+| 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
@@ -195,6 +195,14 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-16
+
+### Import 3.343.0
+
+The annotation of the release (decided 2026-12-16).
+
+- **© / ℗ from the annotation** (F-ANNOCOPY; S965; S701, S760, S885): the lookup of the release takes its annotation along; only its © / ℗ lines are read, as Harmony writes them – "Copyright: © 2020 A" with a second line "℗ 2020 B" (Spotify), both in one line (Qobuz), "(c)" / "(p)", no sign after "Copyright:" (Tidal: a ©), "… under exclusive license to …" (iTunes), "&#91;" / "&#93;", with or without the heading – as copyright and phonographic copyright of the release with their year, the rows marked with the logo of MusicBrainz; the source's own © / ℗ of the same holder win; the edit note names them. Nothing else of the annotation is read or changed.
+- **Beta: the annotation cleaned after "Enter edit"** (F-ANNOCLEAN; S966; ⚙ Settings → Beta, off by default; S723): once MusicBrainz has the relationships, the release page lists the lines of the annotation they now hold (the block "=== Credits from Bandcamp ===" of Harmony, © / ℗ …) – a heading whose lines all go goes with them; lines held only in part, and lines whose relationships wait for the vote, stay (said) – and "Edit the annotation …" opens MusicBrainz's form with the new text and a summary filled in; you submit it.
+- Tests: `annocopy3343`, `annoclean3343` (t_notes_companies) – fail on 3.342.0.
 
 ### Import 3.342.0
 

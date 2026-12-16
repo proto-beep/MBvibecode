@@ -94,7 +94,7 @@ def case_ocrsetting():
         print('A) an:', a, '| aus:', b1, '| zurückgesetzt:', c1, '| Verbindungen:', conn)
         # ([Z-QUICKFILL] 3.150.0) the tab "Beta" can be chosen again (Credit fill); ([Z-QFBETA] 3.156.0) greyed again – "Fill empty recordings"
         # is under "Staging" now
-        results.append(a == [True, 'Text from cover art …', True, None, 3, ['true', 'No beta functions at the moment', 'default'], 'sources', 'cache']
+        results.append(a == [True, 'Text from cover art …', True, None, 3, [None, '', 'pointer'], 'beta', 'cache']  # ([F-ANNOCLEAN] 3.343.0, S966: Beta has a setting)
                        and b1 == ['false', None, False] and c1 == [None, True, 'Text from cover art …', True]
                        and len(conn) == 2 and conn[0].startswith('Cover Art Archive') and conn[1].startswith('Tesseract.js'))
         print('Fehler:', errs)

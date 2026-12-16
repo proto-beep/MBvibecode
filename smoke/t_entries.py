@@ -5447,7 +5447,7 @@ def case_v3156():
             d1 = pg.evaluate("""(() => { const q = document.getElementById('dci-quickfill'); return [q.hidden, q.textContent, q.previousElementSibling.id,
               getComputedStyle(q).marginLeft, getComputedStyle(q, '::before').width, document.querySelector('[data-el=settings] .dci-set-tab[data-topic=beta]').getAttribute('aria-disabled')]; })()""")
             print('D)', d1)
-            results.append(d1 == [False, 'Fill empty recordings', 'dci-open-ocr', '14px', '1px', 'true'])   # (3.186.0: "… from cover art" (hidden) before it, "+ ↗" right beside "Import credits …")
+            results.append(d1 == [False, 'Fill empty recordings', 'dci-open-ocr', '14px', '1px', None])  # ([F-ANNOCLEAN] 3.343.0, S966: the tab Beta no longer greyed out)   # (3.186.0: "… from cover art" (hidden) before it, "+ ↗" right beside "Import credits …")
             print('Fehler:', errs)
             results.append(not errs)
             ctx.close()

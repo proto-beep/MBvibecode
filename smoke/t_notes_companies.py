@@ -4736,4 +4736,195 @@ def case_labelpage3329():
     return all(results)
 
 
+def case_annocopy3343():
+    """Credits Importer 3.343.0 (collected item F-ANNOCOPY, decided 2026-12-16; rule S965; S701) – the © / ℗ of the release's annotation (own test
+    data, in the forms Harmony writes):
+    A) The lines read, each made plain: "Copyright: © 2020 Alder Records" + "℗ 2020 Birch Music" (Spotify), "© 2019 Cedar Sound ℗ 2019 Cedar Sound"
+       (Qobuz), "(c)" / "(p)", "Copyright: 2021 Elm Label" (Tidal: a ©), "℗ 2017 Fir Records under exclusive license to Grove Music" (iTunes),
+       "&#91;" / "&#93;"; nothing else ("Mixed by Jane Doe", a heading, a sign inside a line).
+    B) The import: Alder Records (copyright) and Birch Music (phonographic copyright) from the annotation, with 2020, their rows marked with the
+       logo of MusicBrainz; "Mixed by Jane Doe" of the annotation is no entry; Discogs' own "Copyright (c) – Cedar Sound" stays one row (the
+       annotation's © of the same holder not twice). The edit note names them.
+    C) Without an annotation: nothing; S965 off: nothing."""
+    main0 = H.MAIN
+    orig = H.discogs_release
+    ann0 = H.REL_ANNOTATION
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    H.MAIN = H.MAIN.replace('  function annoCopyrightsInto(rel) {', '  window.__dciAnnoLines = (t) => annoCopyrightLines(t);\n  function annoCopyrightsInto(rel) {', 1)
+    FORMS = {
+        'spotify': 'Copyright: © 2020 Alder Records\n℗ 2020 Birch Music',
+        'qobuz': '© 2019 Cedar Sound ℗ 2019 Cedar Sound',
+        'cp': '(c) 2018 Dune Ltd\n(p) 2018 Dune Ltd',
+        'tidal': 'Copyright: 2021 Elm Label',
+        'itunes': '℗ 2017 Fir Records under exclusive license to Grove Music',
+        'brackets': 'Copyright: © 2016 Hazel &#91;Holdings&#93;',
+        'other': 'Mixed by Jane Doe\n=== Credits from Bandcamp ===\nA text with (c) inside it',
+    }
+    ANN = 'Copyright: © 2020 Alder Records\n℗ 2020 Birch Music\n\n=== Credits from Bandcamp ===\nMixed by Jane Doe\n\n© 2020 Cedar Sound'
+
+    def rel():
+        d = orig()
+        d['companies'] = [{'name': 'Cedar Sound', 'entity_type_name': 'Copyright (c)', 'catno': '', 'id': 3431, 'resource_url': ''}]
+        return d
+    ROWS = """(() => { const S = window.__S; return S.rows.filter(r => r.company || /copyright/i.test(r.raw || '')).map(r => [(S.artists.get(r.artistKey) || {}).name, (r.types || []).join('+'),
+      r.date && r.date.by ? r.date.by : '', !!r.fromAnno]); })()"""
+    BADGE = """(name) => { const s = [...document.querySelectorAll('section.dci-group')].find(x => ((x.querySelector('.dci-gname strong') || {}).textContent || '').trim() === name);
+      return s ? [...s.querySelectorAll('[data-el=origins] [data-src]')].map(b => b.dataset.src) : null; }"""
+    results = []
+    out = {}
+
+    def run(p, ann, off=()):
+        H.REL_ANNOTATION = ann
+        H.RULES_OFF = list(off)
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        o = {'rows': pg.evaluate(ROWS), 'errs': errs, 'alder': pg.evaluate(BADGE, 'Alder Records'), 'jane': pg.evaluate("[...window.__S.artists.values()].some(a => a.name === 'Jane Doe')")}
+        if not off and ann:
+            o['forms'] = {k: pg.evaluate('(t) => window.__dciAnnoLines(t)', v) for k, v in FORMS.items()}
+            H.stage(pg)
+            o['note'] = [l for l in pg.evaluate("document.getElementById('edit-note-text').value").split('\n') if 'annotation' in l]
+        b.close()
+        return o
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            out['on'] = run(p, ANN)
+            out['none'] = run(p, None)
+            out['off'] = run(p, ANN, ('S965',))
+    finally:
+        H.MAIN = main0
+        H.discogs_release = orig
+        H.REL_ANNOTATION = ann0
+    for k, v in out.items():
+        print(k, v)
+    f = out['on']['forms']
+    results.append(f['spotify'] == ['© 2020 Alder Records', '℗ 2020 Birch Music'] and f['qobuz'] == ['© 2019 Cedar Sound ℗ 2019 Cedar Sound']
+                   and f['cp'] == ['(c) 2018 Dune Ltd', '(p) 2018 Dune Ltd'] and f['tidal'] == ['© 2021 Elm Label']
+                   and f['itunes'] == ['℗ 2017 Fir Records under exclusive license to Grove Music'] and f['brackets'] == ['© 2016 Hazel [Holdings]'] and f['other'] == [])
+    rows = out['on']['rows']
+    t1 = lambda r: [r[0], r[1].split('+')[0], r[2], r[3]]  # noqa: E731 – the first type (copyright beside video copyright)
+    results.append(['Alder Records', 'copyright', '2020', True] in [t1(r) for r in rows] and ['Birch Music', 'phonographic copyright', '2020', True] in [t1(r) for r in rows]
+                   and len([r for r in rows if r[0] == 'Cedar Sound']) == 1 and not [r for r in rows if r[0] == 'Cedar Sound'][0][3]
+                   and out['on']['alder'] == ['mb'] and not out['on']['jane'])
+    results.append(len(out['on']['note']) == 1 and 'Alder Records' in out['on']['note'][0] and 'Birch Music' in out['on']['note'][0])
+    results.append(not any(r[3] for r in out['none']['rows']) and not any(r[3] for r in out['off']['rows']))
+    results.append(not out['on']['errs'] and not out['none']['errs'] and not out['off']['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_annoclean3343():
+    """Credits Importer 3.343.0 (collected item F-ANNOCLEAN, decided 2026-12-16; rule S966, beta; S723) – the annotation cleaned after "Enter edit"
+    (own test data):
+    A) Each line as what it credits: "Mixed by Jane Doe" – mix, Jane Doe; "© 2021 Alder Records" – copyright, Alder Records; a heading and "Thanks
+       to everyone" – nothing.
+    B) What MusicBrainz has now holds the mix, the mastering and the ©: those lines go, the heading "=== Credits from Bandcamp ===" with them,
+       "Thanks to everyone" stays; the mastering waiting for the vote: its line stays (said), the heading too; "Mixed and mastered by Jane Doe"
+       with only the mix in MusicBrainz: held in part, stays. The summary names nothing of the lines.
+    C) ⚙ Settings → Beta: the switch, off; on: the staging writes the job of the release (its lines); off: none.
+    D) The release page with a job armed: the box lists the lines that go, "Edit the annotation …"; that page opened: the new text and the summary
+       filled in, said above the field.
+    E) Beta off: the form not filled."""
+    main0 = H.MAIN
+    ann0 = H.REL_ANNOTATION
+    js0 = dict(H.WS_JS_RELEASE)
+    extra0 = {k: list(v) for k, v in H.MB_EXTRA.items()}
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    H.MAIN = H.MAIN.replace('  function saveAnnoJob() {', '  window.__dciAnno = { items: annoLineItems, plan: annoCleanPlan, summary: annoSummary };\n  function saveAnnoJob() {', 1)
+    ANN = '=== Credits from Bandcamp ===\nMixed by Jane Doe\nMastered by Kim Roe\n\nCopyright: © 2021 Alder Records\nThanks to everyone'
+    KEY = f'dci-anno-job:{H.REL}'
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            # A, C) the editor: the lines, the switch, the job of the staging
+            H.REL_ANNOTATION = ANN
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['a'] = {l: pg.evaluate('(t) => window.__dciAnno.items(t)', l) for l in ['Mixed by Jane Doe', '© 2021 Alder Records', '=== Credits from Bandcamp ===', 'Thanks to everyone']}
+            have = [{'t': 'mix', 'n': ['jane doe']}, {'t': 'mastering', 'n': ['kim roe']}, {'t': 'copyright', 'n': ['alder records']}]
+            jl = pg.evaluate("(t) => t.split('\\n').map(text => ({ text, items: window.__dciAnno.items(text) }))", ANN)
+            out['b1'] = pg.evaluate('([t, j, h, w]) => window.__dciAnno.plan(t, j, h, w)', [ANN, jl, have, []])
+            out['b2'] = pg.evaluate('([t, j, h, w]) => window.__dciAnno.plan(t, j, h, w)', [ANN, jl, [have[0], have[2]], [{'lt': 'mastering', 'tn': 'Kim Roe'}]])
+            part = 'Mixed and mastered by Jane Doe'
+            jp = pg.evaluate("(t) => [{ text: t, items: window.__dciAnno.items(t) }]", part)
+            out['b3'] = pg.evaluate('([t, j, h, w]) => window.__dciAnno.plan(t, j, h, w)', [part, jp, [have[0]], []])
+            out['sum'] = pg.evaluate('(p) => window.__dciAnno.summary(p)', out['b1'])
+            H.open_settings(pg, 'beta')
+            pg.wait_for_timeout(300)
+            out['c0'] = pg.evaluate("(() => { const c = document.querySelector('[data-set=anno-clean]'); return c ? c.checked : null; })()")
+            H.stage(pg)
+            out['c1'] = pg.evaluate(f"localStorage.getItem('{KEY}')")
+            pg.evaluate("document.querySelector('[data-set=anno-clean]').click()")
+            pg.wait_for_timeout(200)
+            H.stage(pg)
+            job = pg.evaluate(f"JSON.parse(localStorage.getItem('{KEY}') || 'null')")
+            out['c2'] = [len(job['lines']), [l['text'] for l in job['lines'] if l['items']]] if job else None
+            out['errs'] = errs
+            # D) the release page with the job armed; then "Edit annotation"
+            H.WS_JS_RELEASE.clear()
+            H.WS_JS_RELEASE.update({'mediums': [], 'relationships': []})
+            al, jd = H.uid('eeeeeeee', 3432), H.uid('dddddddd', 3433)
+            H.MB_EXTRA.setdefault(H.REL, [])
+            H.MB_EXTRA[H.REL] += [{'target-type': 'label', 'type': 'copyright', 'label': {'id': al, 'name': 'Alder Records'}, 'attributes': []}]
+            for gid in H.REC:
+                H.MB_EXTRA.setdefault(gid, [])
+                H.MB_EXTRA[gid] += [{'target-type': 'artist', 'type': 'mix', 'artist': {'id': jd, 'name': 'Jane Doe'}, 'attributes': []}]
+            pg.evaluate(f"(k) => {{ const j = JSON.parse(localStorage.getItem(k)); j.armedAt = Date.now(); j.rels = []; localStorage.setItem(k, JSON.stringify(j)); }}", KEY)
+            pg.goto(f'https://musicbrainz.org/release/{H.REL}')
+            pg.add_script_tag(content=H.MAIN)
+            H.wait_for(pg, "!!document.getElementById('dci-anno-box')", 30)
+            out['d1'] = pg.evaluate("""(() => { const b = document.getElementById('dci-anno-box'); return { gone: [...b.querySelectorAll('[data-el=anno-gone] li')].map(x => x.textContent),
+              open: (b.querySelector('[data-el=anno-open]') || {}).textContent || '' }; })()""")
+            pg.goto(f'https://musicbrainz.org/release/{H.REL}/edit-annotation')
+            pg.add_script_tag(content=H.MAIN)
+            H.wait_for(pg, "!!document.getElementById('dci-anno-seeded')", 20)
+            out['d2'] = pg.evaluate("""(() => [document.querySelector('textarea[name="edit-annotation.text"]').value, document.querySelector('input[name="edit-annotation.changelog"]').value,
+              document.getElementById('dci-anno-seeded').textContent, localStorage.getItem('dci-anno-seed:""" + H.REL + """')])()""")
+            # E) beta off: not filled
+            pg.evaluate(f"localStorage.setItem('dci-anno-seed:{H.REL}', JSON.stringify({{ text: 'x', summary: 'y', at: Date.now() }})); localStorage.removeItem('dci-beta-annoclean')")
+            pg.goto(f'https://musicbrainz.org/release/{H.REL}/edit-annotation')
+            pg.add_script_tag(content=H.MAIN)
+            pg.wait_for_timeout(1500)
+            out['e'] = pg.evaluate("""document.querySelector('textarea[name="edit-annotation.text"]').value""")
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.REL_ANNOTATION = ann0
+        H.WS_JS_RELEASE.clear()
+        H.WS_JS_RELEASE.update(js0)
+        H.MB_EXTRA.clear()
+        H.MB_EXTRA.update(extra0)
+    for k, v in out.items():
+        print(k, v)
+    a = out['a']
+    results.append(a['Mixed by Jane Doe'] == [{'t': ['mix'], 'n': ['Jane Doe']}] and a['© 2021 Alder Records'] and 'copyright' in a['© 2021 Alder Records'][0]['t']
+                   and a['© 2021 Alder Records'][0]['n'] == ['Alder Records'] and a['=== Credits from Bandcamp ==='] is None and a['Thanks to everyone'] is None)
+    b1, b2, b3 = out['b1'], out['b2'], out['b3']
+    results.append(b1['gone'] == ['=== Credits from Bandcamp ===', 'Mixed by Jane Doe', 'Mastered by Kim Roe', 'Copyright: © 2021 Alder Records'] and b1['text'] == 'Thanks to everyone')
+    results.append(b2['vote'] == ['Mastered by Kim Roe'] and '=== Credits from Bandcamp ===' not in b2['gone'] and 'Mixed by Jane Doe' in b2['gone'])
+    results.append(b3['part'] == [part] and not b3['gone'])
+    results.append(out['sum'].startswith('Removed 4 lines') and not any(x in out['sum'] for x in ('Jane', 'Kim', 'Alder')))
+    results.append(out['c0'] is False and out['c1'] is None and out['c2'] and out['c2'][0] == 6
+                   and out['c2'][1] == ['Mixed by Jane Doe', 'Mastered by Kim Roe', 'Copyright: © 2021 Alder Records'])
+    results.append(out['d1']['gone'][:2] == ['Mixed by Jane Doe', 'Copyright: © 2021 Alder Records'] and out['d1']['open'] == 'Edit the annotation …')
+    d2 = out['d2']
+    results.append('Mixed by Jane Doe' not in d2[0] and 'Mastered by Kim Roe' in d2[0] and d2[1].startswith('Removed ') and 'Filled in by the Credits Importer' in d2[2] and d2[3] is None)
+    results.append(out['e'] == '' and not out['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

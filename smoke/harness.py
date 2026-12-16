@@ -352,7 +352,7 @@ def ws_release(full=False):
                                      # [3.177.0] the recording's own artists (classical crediting: the track is the composer's)
                                      **({'artist-credit': [{'name': n, 'joinphrase': '', 'artist': {'id': g, 'name': n}} for g, n in REC_AC[i]]} if i in REC_AC else {})},
                        **({'artist-credit': [{'name': n, 'joinphrase': '', 'artist': {'id': g, 'name': n}} for g, n in TRACK_AC[i]]} if i in TRACK_AC else {})})
-    return {'id': REL, 'title': REL_TITLE, 'date': '2001', 'text-representation': {'language': 'eng'},
+    return {'id': REL, 'title': REL_TITLE, 'date': '2001', 'text-representation': {'language': 'eng'}, **({'annotation': REL_ANNOTATION} if REL_ANNOTATION else {}),
             'release-group': {'id': RG, 'title': 'Testalbum', 'relations': MB_EXTRA.get(RG, [])},
             # ((3.212.0) a fifth value: the artist's type – "Group", "Person" …)
             'artist-credit': [{'name': x[2], 'joinphrase': x[3], 'artist': {'id': x[0], 'name': x[1], **({'type': x[4]} if len(x) > 4 else {})}} for x in RELEASE_AC],
@@ -1266,6 +1266,8 @@ def install_routes(ctx):
             return route.fulfill(body=mb_release_page(), content_type='text/html')
         if p == f'/release/{REL}/edit':
             return route.fulfill(body=mb_release_editor_page('edit'), content_type='text/html')
+        if p == f'/release/{REL}/edit-annotation':
+            return route.fulfill(body=ANNO_EDIT_PAGE, content_type='text/html')
         if p == '/release/add':
             return route.fulfill(body=mb_release_editor_page('add'), content_type='text/html')
         # [3.107.0, Z-ITREE] an instrument's "type of" relationships (when the tree of the workflow is not there)
@@ -1768,6 +1770,12 @@ REMEMBER = True
 # [3.342.0] (F-LOOKUPCACHE, S963) the look-ups kept in the browser: off in the tests (each page asks the harness anew, as before) – a case of the
 # store sets LOOKUP_CACHE = True (the script's default: a day); a page that set its own time keeps it
 LOOKUP_CACHE = False
+# [3.343.0] (F-ANNOCOPY, S965) the annotation of the release (/ws/2/release/<gid>?inc=annotation): a text, or None (none)
+REL_ANNOTATION = None
+# [3.343.0] (F-ANNOCLEAN, S966) MusicBrainz's form "Edit annotation" of the release, as plain as its fields
+ANNO_EDIT_PAGE = ('<!doctype html><html><head><title>Edit annotation</title></head><body><div id="content"><h1>Edit annotation</h1><form method="post">'
+                  '<textarea name="edit-annotation.text" rows="10"></textarea><input name="edit-annotation.changelog" type="text">'
+                  '<button type="submit">Enter edit</button></form></div></body></html>')
 LOOKUP_PRESET = ("(on) => { const k = 'dci-lookup-hours'; if (on) { if (localStorage.getItem(k) === '0') localStorage.removeItem(k); }"
                  " else if (localStorage.getItem(k) === null) localStorage.setItem(k, '0'); }")
 REMEMBER_PRESET = "(on) => { if (!on || localStorage.getItem('dci-remember-on') !== null) return; if (!localStorage.getItem('dci-store-epoch')) localStorage.setItem('dci-store-epoch', '4'); localStorage.setItem('dci-remember-on', 'true'); }"
