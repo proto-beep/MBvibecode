@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.338.0",
+  "version": "3.339.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343","S779","S780","S826","S830","S869"]},
   "CHECKBOX_DETAILS": [
@@ -813,6 +813,21 @@
     ["Pressed In","Presset i@no,da; Pressad i@sv; Gepresst in@de; Prensado en@es; Prensada en@es; Prensado em@pt; Pressé en@fr; Pressé au@fr; Stampato in@it; Geperst in@nl; Tłoczone w@pl"],
     ["Printed In","Trykt i@no,da; Tryckt i@sv; Gedruckt in@de; Impreso en@es; Impresso em@pt; Imprimé en@fr; Imprimé au@fr; Gedrukt in@nl; Wydrukowano w@pl; Drukowano w@pl"],
     ["Made In","Laget i@no; Produsert i@no; Tillverkad i@sv; Fremstillet i@da; Lavet i@da; Hergestellt in@de; Hecho en@es; Fabricado en@es; Feito em@pt; Fabricado em@pt; Fabriqué en@fr; Fabriqué au@fr; Fait en@fr; Fabbricato in@it; Prodotto in@it; Gemaakt in@nl; Vervaardigd in@nl; Wyprodukowano w@pl; Wyprodukowane w@pl"]
+  ],
+  "PLURAL_TERMS": [
+    ["Guitar","guitars@en; Gitarren@de; guitarras@es,pt; guitares@fr; chitarre@it; gitaren@nl; gitarrer@sv,no,da; gitary@pl"],
+    ["Bass","basses@en,fr; bajos@es; bassi@it; baixos@pt; bassen@nl; basar@sv; basy@pl"],
+    ["Bass Guitar","bass guitars@en; Bassgitarren@de; basgitaren@nl; basgitarrer@sv,no,da"],
+    ["Bouzouki","bouzoukis@en,de,fr,es"],
+    ["Acoustic Bass","acoustic basses@en"],
+    ["Alto","altos@en,es,pt"],
+    ["Tenor","tenors@en; tenores@es,pt; ténors@fr"],
+    ["Baritone","baritones@en; barítonos@es,pt"],
+    ["Soprano","sopranos@en,es,pt"],
+    ["Bugle","bugles@en,fr"],
+    ["Laúd","laúdes@es"],
+    ["Harp","harps@en; Harfen@de; arpas@es; harpes@fr; arpe@it; harpas@pt; harpen@nl; harpor@sv; harfy@pl"],
+    ["EVI","EVIs@en"]
   ],
   "STATE_ABBR": [
     ["QLD","Queensland, Australia"],

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.338.0
+// @version      3.339.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.338.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.338.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.339.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.339.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.338.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.339.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -296,6 +296,10 @@
       "st.create": "Create an artist of its own",
       "st.createTitle": "A new artist in MusicBrainz for “{a}” – then two relationships, each with its own name",
       "st.no": "Leave it",
+      "plural.ask": "“{word}” – more than one, each with its tracks:",
+      "plural.tracks": "Its tracks",
+      "plural.rest": "Tracks without an answer ({list}): {inst} credited “{word}”",
+      "plural.hint": "More than one? After the first answer, tick the others with their tracks.",
       "ng.small": "“{seg}”: read as the person {name} with an instrument – written small, so not sure.",
       "ng.comma": "“{seg}”: a person, or an instrument of {of}?",
       "ng.commaNo": "“{seg}” (after a comma): read as a person.",
@@ -3055,6 +3059,7 @@
       "log.rowsBack.one": "{n} row back on its level: the date of the date matrix as last applied (S948)",
       "log.rowsBack.other": "{n} rows back on their level: the dates of the date matrix as last applied (S948)",
       "log.sameTargetJoin": "“{a}” joined into “{b}”: one relationship, credited “{both}” (S954)",
+      "log.pluralPick": "“{word}”: {list} (S957)",
       "log.taskDup.one": "{n} row of the same type and target taken into another with its task (S952)",
       "log.taskDup.other": "{n} rows of the same type and target taken into others with their tasks (S952)",
       "log.instsEarly.one": "Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: {n} entry (quick switch “Instruments → release level”, S938)",
@@ -6851,7 +6856,7 @@
     { id: 'S002', where: 'mapRoleInner, DETAIL_FLAGS', note: 'Details "Additional", "Guest", "Solo" tick checkboxes ("Additional Musicians", "Additional Personnel" and misspellings such as "Additonal" count as "Additional"); "Uncredited" is noted' },
     { id: 'S003', where: 'mapRole', note: 'A medium in front of a role ("CD Produced By", "LP Mastered By") puts it on the release' },
     { id: 'S004', where: 'roleRules (design rule)', note: '"design" anywhere in a role or its details: type design, the other words (without "design", "by") are the wording' },
-    { id: 'S005', where: 'instrumentAskHtml, roleCreditFor (QUESTION_RULES)', note: 'Plain instrument family ("Bass", "Guitar"): the word stays as role credit, and the row asks which instrument it is (rules Q001 …)' },
+    { id: 'S005', where: 'instrumentAskHtml, roleCreditFor (QUESTION_RULES)', note: 'Plain instrument family ("Bass", "Guitar"): the word stays as role credit, and the row asks which instrument it is (rules Q001 …); since 3.339.0 also the plural of the word, with more than one answer (S956, S957)' },
     { id: 'S006', where: 'loadRelease', note: 'Arrangement credits go to the works matrix when Discogs names writing credits' },
     { id: 'S007', where: 'loadRelease (companies)', note: '"Companies, etc." with "Festival" in the name are not taken over (a festival is an event in MusicBrainz)' },
     { id: 'S008', where: 'sourceCreditFor, syncSourceCredits', note: '"Credited as": the Discogs name whenever it differs from the MusicBrainz name' },
@@ -7280,7 +7285,7 @@
     { id: 'S582', where: 'toolbarTidyHtml (buildOverlay), renderMediumFilter (media-btn, mediaShort), renderSortBox, CSS (.dci-tb2)', note: 'Layout (3.237.0; collected item Z-TOOLBARTIDY): the toolbar above the entries in two groups with a heading column – "For all rows" (Level · Media · Role credits · Artist credits: what changes the rows) and "Show" (Works · Order · Medium · the filters · the legend small at the end: what only filters or orders); every control 28 px high, the labels grey without a colon, the credit actions a pair of buttons ("as on Discogs | clear"), the two filters switch chips (✓ and coloured when on), "Choose media …" with its text one button "Media: all · release level ▾". Switched off: the toolbar as until 3.236.0' },
     { id: 'S583', where: 'matrixHtml (dm-help-more), dmPendingHtml, renderDates (the folded line)', note: 'Layout (3.237.0; collected item Z-DMHINT): the help above the date matrix one line – "Drag dates into columns, track groups onto dates." –, the rest (where a drop adds or replaces, ⇧ Shift, ↶, picking with ⠿) behind ⓘ; what the yellow, dashed dates mean says the status at "Apply" while there are any: "3 suggestions not applied yet" (gone once applied). Switched off: the help in four lines (as until 3.236.0)' },
     { id: 'S584', where: 'renderDates (poolCountsWas, .dci-poolflash)', note: 'Layout (3.237.0; collected item Z-POOLFLASH): a date or a track group that comes into a folded pool (or the pools folded with "Dates & tracks") – its number lights up for a moment; folding stays possible at any time. Switched off: no light' },
-    { id: 'S585', where: 'joinDetail (one), mapRoleInner (sameWord, plural), applyPluralDetails', note: 'Discogs (3.238.0; collected item Z-PLURALDETAIL): a detail that is only the role\'s own word again, in the plural or singular – "Bass [Basses]", "Guitar [Guitars]" – is said, no detail of its own: the row asks as for the plain word (S005: Q001, Q002 …, one answer for all). Its plural is the role credit when one person alone has the role on the release (several basses: "basses"); several people with it: the plural means them, no role credit. Plurals in "-es" after s, x, ch, sh are read as their singular too ("Double Basses" → double bass, "Electric Basses" → electric bass guitar). Switched off: "[Basses]" a detail of its own, no question, "basses" read as "basse"' },
+    { id: 'S585', where: 'joinDetail (one), mapRoleInner (sameWord, plural), applyPluralDetails', note: 'Discogs (3.238.0; collected item Z-PLURALDETAIL): a detail that is only the role\'s own word again, in the plural or singular – "Bass [Basses]", "Guitar [Guitars]" – is said, no detail of its own: the row asks as for the plain word (S005: Q001, Q002 …, one answer for all). Its plural is the role credit when one person alone has the role on the release (several basses: "basses"); several people with it: the plural means them, no role credit. Plurals in "-es" after s, x, ch, sh are read as their singular too ("Double Basses" → double bass, "Electric Basses" → electric bass guitar). Switched off: "[Basses]" a detail of its own, no question, "basses" read as "basse"; since 3.339.0 also for an instrument alone (S955)' },
     { id: 'S586', where: 'DED_FOR_STOP, dedTitlePhrase, findDedications (title), dedMaybe, renderDedBox (ded-maybe-open), yellItems', note: 'Dedications (3.238.0; collected item Z-DEDTITLEPHRASE): "for …" in a title is no name when the stop words of sentences (S107: "the", "a", "you", "promotion" …) begin it, or an article or possessive follows its first word ("Social Justice – A Fire for Reimagining the World", "Saving Our Planet", "Building a Bridge"). A dedication from a title with no entry of exactly that name in MusicBrainz is folded – "▸ possible dedication? “for …”" with "✕ leave out" – and opened by a click; it is no open item. Switched off: such a title gives the dedication, shown open' },
     { id: 'S587', where: 'renderDedBox (.dci-dedkindrow)', note: 'Dedications (3.238.0; collected item Z-DEDLEAVEOUT): "✕ leave out" of a suggestion of the box "Dedications & tributes" beside "Dedication | Tribute", not at the end below the fields. Switched off: at the end' },
     { id: 'S588', where: 'caseWord, lowerWord', note: 'Role credits (3.238.0; collected item Z-CREDITCASE2; S052): a word MusicBrainz writes in lower case in one of its instrument names is generic – written small in a role credit – also when another of its names writes it with a capital ("electric Organ" → "electric organ"); only words it never writes small stay as it writes them ("Hammond", "Rhodes"). Switched off: one name with a capital made the word a proper name' },
@@ -7648,6 +7653,9 @@
     { id: 'S952', where: 'taskDupMerge (import)', note: 'Role credits (3.338.0; collected item F-CREDITTYPE, decided 2026-12-16; S325, S383): one person, one type of the art of a release that takes a task (design, artwork, photography), one target – one relationship: "Design, Typography – X" (design, and design “typography”) is one design with the task “typography”; "Typography, Layout" one with “typography, layout” – the tasks with commas, a role word that is no name of the type ("Layout") a task too, the plain "Design" in it. Only where one of the rows has a task, on the same level, attributes, date and tracks; not one role with details of the source in brackets ("Photography By [Back Cover]", "… [Inner Sleeve]": two). Until 3.337.0 two relationships ("graphic design and design"). Said in the log. Off: as until 3.337.0' },
     { id: 'S953', where: 'spaCreditKept, creditOf, planImport (credit), creditsToFill, creditsDiffer, writersForTrack', note: 'Entries (3.338.0; collected item F-SPACREDIT, decided 2026-12-16; S615): a special purpose artist keeps a credit that is a real name – "[no artist]" credited "Laubfrosch (Hyla Arborea)", set by hand or from the source; its own word never ("Traditional", "Trad.", "Anon.", "Unknown", the name in brackets – as since 3.99.0, Z-TRADC). Until 3.337.0 no credit at all for any name in square brackets. Off: as until 3.337.0' },
     { id: 'S954', where: 'sameTargetPair, sameTargetOf, sameTargetHtml (st-join, st-create, st-no), joinEntry (S.joinCredits), yellItems, boxStands', note: 'Entries (3.338.0; collected item F-SAMETARGET, decided 2026-12-16; S409, S412, S953): two entries linked to the same entry of MusicBrainz with a row of the same relationship – type, instrument, attributes, date – on the same target (the release, or a track in common): MusicBrainz takes it once – a relationship between the same two entries with the same type, attributes and dates exists once, the credit is no part of it (its database: entity0, entity1, link; its edit: "they don\'t determine uniqueness") – so one of them was lost in silence ("[no artist]" as two frogs). Now a box at both entries and in the list to check: "Join – one credit for both" (S409; the one that stays credited with both names, with commas: "Laubfrosch (Hyla Arborea), Wasserfrosch (Rana Esculenta)"; ↶ at it undoes it), "Create an artist of its own" (the dialog to create it: then two relationships), or "Leave it" (and back). Off: no box' },
+    { id: 'S955', where: 'instrumentCandidates', note: 'Instruments (3.339.0; collected item F-PLURALES, decided 2026-12-16; S585): the plural with "-es" after s, x, ch, sh – "Basses" → bass, "Boxes" → box – also for an instrument alone (until 3.338.0 only in a detail: "Bass [Basses]"; alone "basses" → "basse", not recognized). Off: as until 3.338.0' },
+    { id: 'S956', where: 'PLURAL_TERMS, PLURAL_INDEX, mapRole, questionRuleFor (pluralOf)', note: 'Instruments (3.339.0; collected item F-PLURALASK, decided 2026-12-16; S005, Q001, Q002, Q004, Q014, Q029, Q006, Q017 – Q021, Q031, Q032): the plural of the word of a question of an instrument asks the same question – "guitars" (Q002), "basses" (Q001), "bass guitars" (Q004), "bouzoukis", "acoustic basses", "altos", "tenors", "baritones", "sopranos", "bugles", "laúdes", "harps", "EVIs", in every language of the word lists ("Gitarren", "guitarras", "guitares", "chitarre", "gitaren", "Harfen", "arpas" …; table PLURAL_TERMS). In English the credit stays as written (“guitars”), in another language a translation (no credit, S025). Until 3.338.0 only the word as written was asked ("Gitarren" was, "guitars" and "Bass Guitars" were not). Not the other way round ("horns" is its own question, Q013); "keyboards" is not asked (keyboard is an instrument of MusicBrainz); "voices" as before (S815). Off: as until 3.338.0' },
+    { id: 'S957', where: 'pluralHeads, pluralBoxHtml (pl-pick, pl-track), pluralPick, pluralTrack, pluralRestPass, instrumentAskHtml (plural.hint)', note: 'Instruments (3.339.0; collected item F-PLURALTRACKS, decided 2026-12-16; S956): a plural asked ("guitars": several guitars over the tracks) takes more than one answer – after the first one a box at the entry lists the answers to tick, each a row of its own with its tracks (all tracks of the credit at first, each track to tick); the tracks no answer has keep the word of the question ("guitar" credited “guitars”, a row of its own), the word itself ticked takes them. An answer ticked again goes; the last one stays. A relationship question the same (Q006 "altos": viola and alto saxophone). A singular has one answer, as before. Off: one answer, as until 3.338.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -8498,6 +8506,13 @@
     return out;
   })();
   const COMPANY_INDEX = new Map(COMPANY_TERM_LIST.map((x) => [foldWord(x.word), x]));
+  /**
+   * [F-PLURALASK] (3.339.0, S956) The plurals of the words the questions of an instrument ask about – "guitars", "basses", "bass guitars", "altos",
+   * "harps", "Gitarren", "guitarras", "chitarre" … – by language: read as their word (its question asked), the row marked plural (more than one
+   * answer, S957).
+   */
+  const PLURAL_TERMS = MAP.PLURAL_TERMS;
+  const PLURAL_INDEX = termIndex(PLURAL_TERMS);
   /** [F-PROGOTHER] (3.327.0, S917) The English terms of the table of instruments (T034), by their spelling in small letters. */
   const FOREIGN_TERM_EN = new Map(FOREIGN_TERMS.map(([t]) => [norm(t), t]));
   const ART_TASK_INDEX = termIndex(ART_TASKS);
@@ -10309,6 +10324,11 @@
     aliasesFor(b).forEach(push);
     // Plurals: "Synths" → synth → synthesizer
     if (/[^s]s$/.test(b)) aliasesFor(b.slice(0, -1)).forEach(push);
+    // [F-PLURALES] (3.339.0, S955) "-es" after s, x, ch, sh – "Basses" → bass, "Boxes" → box – also for an instrument alone (S585 did so in a detail)
+    if (ruleOn('S955') && b.length > 4 && /(?:ss|x|ch|sh)es$/.test(b)) {
+      aliasesFor(b.slice(0, -2)).forEach(push);
+      push(b.slice(0, -2));
+    }
     push(b);
     if (b.length > 3 && b.endsWith('s')) push(b.slice(0, -1));
     // [F-HYPHENINST] (3.309.0, S813) a hyphen for a space – "guitar-synthesizer" → guitar synthesizer – after the word as written (MusicBrainz
@@ -10487,7 +10507,7 @@
   /** The question for a row: Discogs gives only the family word, without details other than checkboxes. */
   function questionRuleFor(row) {
     if (!ruleOn('S005') || remainingMods(row).length) return null;
-    const key = norm(row.translatedBase || row.base);
+    const key = norm(row.translatedBase || (ruleOn('S956') && row.pluralOf) || row.base); // ([F-PLURALASK] 3.339.0, S956) a plural as its word
     // [Z-ACBASS] (3.266.0, S702) "Bass [Acoustic]": the detail and the word together are the word of a question ("acoustic bass", Q029)
     const flagged = new Set([...(row.flagMods || [])].map(norm));
     const det = (row.mods || []).filter((m) => !flagged.has(norm(m)));
@@ -10604,6 +10624,16 @@
     return { phrase, model: words.length > 0, modelText, mod: k >= 0 ? mods[k] : '' };
   }
   function mapRole(baseIn, modsIn, { noTranslation = false } = {}) {
+    // [F-PLURALASK] (3.339.0, S956) the plural of the word of a question ("Guitars", "Gitarren"): read as its word and marked plural – in English
+    // credited as written ("guitars"), in another language a translation (no role credit, S025)
+    if (!noTranslation && ruleOn('S956')) {
+      const pl = PLURAL_INDEX.get(foldWord(baseIn));
+      if (pl) {
+        const res = mapRole(pl.term, modsIn, { noTranslation: true });
+        const en = pl.langs.includes('en');
+        return { ...res, base: String(baseIn || '').trim(), plural: true, pluralOf: pl.term, ...(en ? {} : { translated: pl.word, translatedBase: pl.term, langs: pl.langs }) };
+      }
+    }
     // [S025, T034] a German, Spanish or French instrument or voice: mapped as its English term, without role credit
     // [S032, T039] (3.28.2) a role in Norwegian, Swedish or Danish ("Miksa av", "Produsert av"): the same
     const tr0 = !noTranslation ? (ruleOn('S025') && FOREIGN_INDEX.get(foldWord(baseIn))) || (ruleOn('S032') && ROLE_INDEX.get(foldWord(baseIn))) || null : null;
@@ -29517,7 +29547,9 @@
     // Discogs "Bass" keeps "bass" as role credit, whichever bass it turns out to be
     const question = questionRuleFor(row); // [S005] [Q001 …]
     // (no credit that only repeats the instrument: "Bass Guitar" left as bass guitar)
-    if (question) return norm(row.primaryText) === norm(question.credit) ? '' : question.credit;
+    // ([F-PLURALASK] 3.339.0, S956) a plural in English credited as written ("guitars"), whichever answer
+    const qCredit = question && ruleOn('S956') && row.pluralOf && !row.translated ? lowerCredit(withoutBy(row.base), { quiet: true }) : question && question.credit;
+    if (question) return norm(row.primaryText) === norm(qCredit) ? '' : qCredit;
     // [Z-DRUMSQS] (3.144.0, S245) drums (drum set) of a spelling of drums ("Drums", "Drum", "dr", "ds" …): credited "drums" – off: none
     const drums = drumsSetCredit(row);
     if (drums != null) return drums;
@@ -29765,6 +29797,7 @@
     }
     Object.assign(row, { types: m.types, notes: m.notes || [], work: m.work, primaryCands: m.primaryCands || [], consumed: m.consumed || [], defaultLevel: m.level,
       creditFromRole: row.artCredit || m.credit || '', ruleId: m.rule || '', linkTypeId: null, translated: m.translated || '', translatedBase: m.translatedBase || '',
+      plural: !!m.plural, pluralOf: m.pluralOf || '', // ([F-PLURALASK] 3.339.0, S956)
       trLangs: m.translated ? m.langs || [] : [], prefix: m.prefix || null, prefixCredit: false }); // (trLangs: [Z-STATLANG] 3.258.0, S686)
     if (!row.company && m.base) row.base = m.base;
     videoCopyTypes(row); // [Z-VIDEOCOPY] (3.241.0, S605)
@@ -30028,6 +30061,7 @@
     row.ruleId = m.rule || '';
     // [S025] a translation (T034): the word as written and the English term it stands for
     if (m.translated) Object.assign(row, { translated: m.translated, translatedBase: m.translatedBase || '', trLangs: m.langs || [] });
+    if (m.plural) Object.assign(row, { plural: true, pluralOf: m.pluralOf || '' }); // ([F-PLURALASK] 3.339.0, S956)
     if (!company && typeof dBase === 'string') row.dBase = dBase;
     resolveRowType(row);
     row.primaryText = pickPrimary(row);
@@ -41406,7 +41440,7 @@
    * or role credit set by hand stays a change.
    */
   const REMAP_FIELDS = ['types', 'notes', 'work', 'primaryCands', 'consumed', 'defaultLevel', 'creditFromRole', 'ruleId', 'linkTypeId', 'translated',
-    'translatedBase', 'trLangs', 'base', 'flags', 'typeOptions', 'roleCreditSuggest', 'instrGuess', 'creditLowered', 'creditPhrases', 'creditShort', 'prefix', 'prefixCredit'];
+    'translatedBase', 'trLangs', 'base', 'plural', 'pluralOf', 'flags', 'typeOptions', 'roleCreditSuggest', 'instrGuess', 'creditLowered', 'creditPhrases', 'creditShort', 'prefix', 'prefixCredit'];
   /** (3.50.0, review) What a rule made of these fields of a row is no change of yours (S078: its tracks). */
   function rebaseFields(row, keys) {
     const f = S.freshRows && S.freshRows.get(row.id);
@@ -50760,6 +50794,7 @@
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
         ${ruleOn('S709') && a.fnLineup ? taskBoxHtml('fnl', false, fnLineupHtml(a)) : ''}
         ${sameTargetPair(a) ? boxFold(a, 'st', taskBoxHtml('st', false, sameTargetHtml(a), boxFolded(a, 'st')), true) : ''}
+        ${pluralHeads(a).map((h) => taskBoxHtml('pl', false, pluralBoxHtml(h))).join('')}
         ${nameGuessOf(a) ? boxFold(a, 'ng', taskBoxHtml('ng', false, nameGuessHtml(a), boxFolded(a, 'ng')), true) : ''}
         ${bcNameOf(a) ? taskBoxHtml('bcn', false, bcNameHtml(a)) : ''}
         ${holderGuessOf(a) ? boxFold(a, 'pc', taskBoxHtml('pc', false, holderGuessHtml(a), boxFolded(a, 'pc')), true) : ''}
@@ -55863,6 +55898,120 @@
   }
 
 
+  /**
+   * [F-PLURALTRACKS] (3.339.0, S957) A plural asked ("guitars": a person who played several guitars over the tracks): more than one answer, each a
+   * row of its own with its tracks (all tracks of the credit at first). The tracks no answer has keep the word of the question – "guitar" credited
+   * “guitars” (decided 2026-12-16). The row that asked is the head of the answers (`pluralHead` of the others, `pluralAll` its tracks), the row of the
+   * tracks left `pluralRest`. Only for a plural; a singular has one answer, as before.
+   */
+  const pluralOn = (r) => !!r && ruleOn('S957') && !!r.plural;
+  const pluralHeadOf = (r) => (r && r.pluralHead ? S.rows.find((x) => String(x.id) === String(r.pluralHead)) || null : r);
+  const pluralRows = (head) => S.rows.filter((x) => x === head || String(x.pluralHead || '') === String(head.id));
+  /** (S957) The question of a plural with its answers: instruments by name (Q001 …), relationships by their number (Q006 …). */
+  function pluralQuestion(head) {
+    const tq = typeQuestionFor(head);
+    if (tq) return { kind: 'type', q: tq, opts: tq.options.map((o, i) => ({ v: String(i), label: o.label || o.type })) };
+    const q = questionRuleFor(head);
+    if (q) return { kind: 'instr', q, opts: questionOptions(q).map((n) => ({ v: norm(n), label: n, name: n })) };
+    return null;
+  }
+  const pluralAnswer = (r, pq) => (pq.kind === 'type' ? (r.typeAnswer != null ? String(r.typeAnswer) : '') : (r.primaryTouched && norm(r.primaryText)) || '');
+  /** (S957) The heads of an entry whose question is answered: the box of their answers. */
+  const pluralHeads = (a) => S.rows.filter((r) => r.artistKey === a.key && pluralOn(r) && !r.pluralHead && r.level !== 'skip' && (() => {
+    const pq = pluralQuestion(r);
+    return !!pq && !!pluralAnswer(r, pq);
+  })());
+  const plTrackLabel = (i) => {
+    const t = S.mbTracks[i];
+    const multi = new Set((S.mbTracks || []).filter(Boolean).map((x) => x.medium)).size > 1;
+    return t ? (multi ? `${t.medium}.${t.number}` : String(t.number)) : String(i + 1);
+  };
+  function pluralBoxHtml(head) {
+    const pq = pluralQuestion(head);
+    if (!pq) return '';
+    const rows = pluralRows(head);
+    const all = [...(head.pluralAll || head.tracks || [])].sort((x, y) => x - y);
+    const trk = (r) => (r.level === 'recording' && all.length > 1 ? ` <span class="dci-pl-tracks" role="group" aria-label="${esc(tr('plural.tracks'))}">${all.map((i) => `<button type="button" class="dci-textbtn dci-pl-t" data-act="pl-track" data-row="${esc(String(r.id))}" data-t="${i}" aria-pressed="${r.tracks && r.tracks.has(i) ? 'true' : 'false'}">${esc(plTrackLabel(i))}</button>`).join(' ')}</span>` : '');
+    const opt = (o) => {
+      const r = rows.find((x) => !x.pluralRest && pluralAnswer(x, pq) === o.v);
+      return `<span class="dci-pl-opt"><button type="button" class="dci-textbtn" data-act="pl-pick" data-row="${esc(String(head.id))}" data-v="${esc(o.v)}" aria-pressed="${r ? 'true' : 'false'}">${esc(o.label)}</button>${r ? trk(r) : ''}</span>`;
+    };
+    const rest = rows.find((x) => x.pluralRest);
+    const restText = rest ? ` <span class="dci-sub">${esc(tr('plural.rest', { list: [...rest.tracks].sort((x, y) => x - y).map(plTrackLabel).join(', '), inst: rest.primaryText || rowTypeName(rest), word: head.base }))}</span>` : '';
+    return `<div class="dci-note dci-plural" data-el="plural" data-row="${esc(String(head.id))}"><span>${esc(tr('plural.ask', { word: head.base }))}</span> ${pq.opts.map(opt).join(' · ')}${restText}</div>`;
+  }
+  /** (S957) An answer given to a row of a plural, as its question gives it. */
+  function pluralGive(r, pq, v) {
+    if (pq.kind === 'type') pickType(r, Number(v), { quiet: true });
+    else {
+      const o = pq.opts.find((x) => x.v === v);
+      if (o) pickInstrument(r, o.name);
+    }
+  }
+  /** (S957) An answer of a plural on or off: a row of its own (all tracks of the credit), or taken away (the last one stays). */
+  function pluralPick(head, v) {
+    const pq = pluralQuestion(head);
+    if (!pq) return;
+    if (!head.pluralAll) head.pluralAll = new Set(head.tracks || []);
+    const rows = pluralRows(head).filter((r) => !r.pluralRest);
+    const has = rows.find((r) => pluralAnswer(r, pq) === v);
+    if (has) {
+      if (rows.length === 1) return;
+      if (has === head) {
+        const next = rows.find((r) => r !== head);
+        pluralGive(head, pq, pluralAnswer(next, pq));
+        head.tracks = new Set(next.tracks);
+        S.rows = S.rows.filter((r) => r !== next);
+      } else S.rows = S.rows.filter((r) => r !== has);
+    } else {
+      const c = cloneRow(head, { pluralHead: head.id, pluralAll: null, pluralRest: false, tracks: new Set(head.pluralAll), typeAnswer: null, primaryTouched: false });
+      pluralGive(c, pq, v);
+    }
+    pluralRestPass(head);
+    log('info', 'pluralPick', { word: head.base, list: pluralRows(head).filter((r) => !r.pluralRest).map((r) => r.primaryText || rowTypeName(r)).join(', ') });
+    renderGroups();
+    refresh();
+  }
+  /** (S957) A track of an answer of a plural on or off (its last track stays). */
+  function pluralTrack(r, i) {
+    const head = pluralHeadOf(r);
+    if (!head || r.pluralRest || !r.tracks) return;
+    if (!head.pluralAll) head.pluralAll = new Set(head.tracks || []);
+    if (r.tracks.has(i)) {
+      if (r.tracks.size === 1) return;
+      r.tracks.delete(i);
+    } else r.tracks.add(i);
+    pluralRestPass(head);
+    renderGroups();
+    refresh();
+  }
+  /** (S957) The tracks no answer of a plural has: the word of the question (credited as written) – one row, or none. */
+  function pluralRestPass(head) {
+    const pq = pluralQuestion(head);
+    const rows = pluralRows(head);
+    const answers = rows.filter((r) => !r.pluralRest);
+    let rest = rows.find((r) => r.pluralRest);
+    const drop = () => { if (rest) S.rows = S.rows.filter((r) => r !== rest); };
+    if (!pq || head.level !== 'recording') return drop();
+    const covered = new Set(answers.flatMap((r) => [...(r.tracks || [])]));
+    const left = [...(head.pluralAll || [])].filter((i) => !covered.has(i));
+    const fam = pq.kind === 'instr' ? answers.find((r) => norm(r.primaryText) === qBase(pq.q)) : null;
+    if (fam) {
+      left.forEach((i) => fam.tracks.add(i));
+      return drop();
+    }
+    if (!left.length) return drop();
+    if (!rest) {
+      const last = answers[answers.length - 1];
+      rest = cloneRow(last, { pluralHead: head.id, pluralAll: null, pluralRest: true, typeAnswer: null, primaryTouched: false });
+      if (pq.kind === 'instr') pickInstrument(rest, pq.q.default || pq.q.base);
+      else {
+        Object.assign(rest, { types: [], level: rest.defaultLevel || rest.level, primaryText: '' });
+        resolveRowType(rest);
+      }
+    }
+    rest.tracks = new Set(left);
+  }
   /** Discogs only says "Bass": ask whether it is an electric bass guitar or a double bass. */
   // [S005] [Q001 …]
   /** Discogs names only the instrument family ("Bass", "Guitar"): ask which instrument it is. */
@@ -55892,7 +56041,7 @@
       ${sqStay(stay)}</div>`;
     }
     return `<div class="dci-bass-ask${taskqCls(row, inList, 'can')}" data-question="${q.id}"${sug ? ` data-sugg="${esc(sug)}"` : ''}>${askParts(inList, esc(trSrc('instrAsk.ask', { name: row.base })), questionOptions(q).map(btn).join(' · '))}
-      <span class="dci-sub">${esc(otherwise)}</span></div>`;
+      <span class="dci-sub">${esc(otherwise)}${pluralOn(row) ? ` ${esc(tr('plural.hint'))}` : ''}</span></div>`;
   }
 
   /**
@@ -56046,6 +56195,7 @@
       log('info', 'instrTypo', { word: row.instrGuess.word, instrument: name, credit: row.roleCredit || '' });
     }
     rerenderRow(row);
+    if (pluralOn(row) && !row.pluralHead) rerenderGroup(S.artists.get(row.artistKey)); // ([F-PLURALTRACKS] 3.339.0, S957) the box of its answers
     refresh();
   }
 
@@ -56123,6 +56273,7 @@
       renderGroups();
       renderWorks();
     } else rerenderRow(row);
+    if (pluralOn(row) && !row.pluralHead && row.level !== 'work') rerenderGroup(S.artists.get(row.artistKey)); // ([F-PLURALTRACKS] 3.339.0, S957)
     refresh();
   }
 
@@ -73383,6 +73534,17 @@
       // [Z-DRONEHEAD] (3.271.0, S709) the first name joined with the person of the lineup (↶ at that entry undoes it) – or not
       // [F-SAMETARGET] (3.338.0, S954) the same entry of MusicBrainz twice: joined with one credit for both (↶ at the entry that stays undoes it),
       // an artist of its own created, or left as it is (and back)
+      // [F-PLURALTRACKS] (3.339.0, S957) an answer of a plural on or off, a track of an answer on or off
+      case 'pl-pick': {
+        const head = S.rows.find((r) => String(r.id) === String(btn.dataset.row));
+        if (head) pluralPick(head, btn.dataset.v);
+        break;
+      }
+      case 'pl-track': {
+        const r = S.rows.find((x) => String(x.id) === String(btn.dataset.row));
+        if (r) pluralTrack(r, Number(btn.dataset.t));
+        break;
+      }
       case 'st-join':
       case 'st-create':
       case 'st-no': {

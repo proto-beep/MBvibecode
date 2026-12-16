@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.339.0 · 2026-12-16
+
+- S955: `instrumentCandidates` ("-es" after s, x, ch, sh).
+- S956: mapping `PLURAL_TERMS` (English term → its plurals by language), `PLURAL_INDEX`, `mapRole` (plural → its word, `plural`, `pluralOf`; English: no translation), the rows (`plural`, `pluralOf`; `REMAP_FIELDS`), `questionRuleFor` (`pluralOf`), `roleCreditForInner` (an English plural credited as written).
+- S957: `pluralOn`, `pluralHeadOf`, `pluralRows`, `pluralQuestion`, `pluralAnswer`, `pluralHeads`, `pluralBoxHtml` (`pl-pick`, `pl-track`), `pluralGive`, `pluralPick`, `pluralTrack`, `pluralRestPass`; `pickInstrument`, `pickType` (the entry drawn anew for a plural); `instrumentAskHtml` (`plural.hint`). Rows: `pluralHead`, `pluralAll`, `pluralRest`.
+- Register: S955 – S957; the notes of S585, S005. Texts `plural.*`, `log.pluralPick`.
+- Tests `pluralask3339` (t_text_lists), `plurals3339` (t_entries).
+
 ## Import 3.338.0 · 2026-12-16
 
 - S949: mapping `COMPANY_TERMS` (English role → its words by language; a word with ":" only before a colon or a dash), `COMPANY_TERM_LIST`, `COMPANY_INDEX` (also in `sentenceLangs`), `shapes3248` (`companyTermLine`, before `foreignLines`), `byRoles` (glass mastering a company's role); mapping `TEXT_COMPANY_RE` with "glass mastered by/at".

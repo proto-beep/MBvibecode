@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-16 | 3.338.0 | – |
+| 2026-12-16 | 3.338.0 – 3.339.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
@@ -195,6 +195,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-16
+
+### Import 3.339.0
+
+The plurals of the questions of an instrument (decided 2026-12-16).
+
+- **A plural asks too** (F-PLURALASK; S956; S005): "guitars", "basses", "bass guitars", "bouzoukis", "acoustic basses", "harps", "altos", "tenors", "sopranos", "bugles", "EVIs" ask the question of their word, in every language of the word lists ("Gitarren", "guitarras", "guitares", "chitarre", "gitaren", "Harfen", "arpas", "bajos" …) – until 3.338.0 "Gitarren" was asked, "guitars" and "Bass Guitars" were not. In English the credit stays as written (“guitars”). "horns" stays its own question, "keyboards" is not asked.
+- **More than one answer, each with its tracks** (F-PLURALTRACKS; S957): after the first answer a box at the entry lists the answers to tick – each a row of its own, its tracks to tick (all tracks of the credit at first). The tracks no answer has keep the word of the question: "guitar" credited “guitars”. An answer ticked again goes; the last one stays. A singular has one answer, as before.
+- **"Basses" alone** (F-PLURALES; S955; S585): "-es" after s, x, ch, sh also for an instrument alone (until 3.338.0 "basses" → "basse", not recognized).
+- Tests: `pluralask3339` (t_text_lists), `plurals3339` (t_entries) – each fails on 3.338.0.
 
 ### Import 3.338.0
 

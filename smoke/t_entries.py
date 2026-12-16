@@ -8284,4 +8284,108 @@ def case_sametarget3338():
     return all(results)
 
 
+def case_plurals3339():
+    """Credits Importer 3.339.0 (collected items F-PLURALES, F-PLURALASK, F-PLURALTRACKS, decided 2026-12-16; rules S955 – S957; S005, S585, Q002) –
+    Discogs credits (own test data) on the four tracks:
+    A) "Guitars" (Mia Sund) asks "Which guitar?" (until 3.338.0 not asked – only "Guitar" and "Gitarren" were); "Guitar" (Per Lind) asks as before.
+    B) "electric guitar" answered: the box of the plural with the answers to tick; "acoustic guitar" ticked too – a second row; both credited “guitars”.
+    C) The tracks of each answer: electric guitar on 1, 2; acoustic guitar on 3 – track 4 has no answer: a row "guitar" credited “guitars” for it;
+       acoustic guitar on 3, 4 – that row gone.
+    D) "electric guitar" off again: acoustic guitar stays alone (its tracks); the last answer stays.
+    E) "Guitar" (singular) answered: no box (one answer, as before).
+    F) S955 – S957 off: "Guitars" is not asked, as until 3.338.0."""
+    orig = H.discogs_release
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '1 to 4', 'id': i, 'join': ''}  # noqa: E731
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Mia Sund', 'Guitars', 3391), ex('Per Lind', 'Guitar', 3392)]
+        return d
+    ROWS = """(name) => { const S = window.__S; return S.rows.filter(r => (S.artists.get(r.artistKey) || {}).name === name && r.level !== 'skip')
+      .map(r => [r.primaryText || '', [...(r.tracks || [])].sort().map(i => i + 1).join(','), r.roleCredit || '', !!r.pluralRest]); }"""
+    SEC = """(name) => [...document.querySelectorAll('section.dci-group')].find(s => [...s.querySelectorAll('.dci-gname strong')].some(st => [st.dataset.name, st.textContent.trim()].includes(name)))"""
+
+    def click(pg, name, sel):
+        ok = pg.evaluate(f"([name, sel]) => {{ const s = ({SEC})(name); const b = s && s.querySelector(sel); if (b) b.click(); return !!b; }}", [name, sel])
+        pg.wait_for_timeout(400)
+        return ok
+
+    def asks(pg, name):
+        return pg.evaluate(f"(name) => {{ const s = ({SEC})(name); return !!(s && s.querySelector('[data-act=instr-pick][data-instr=\"electric guitar\"]')); }}", name)
+
+    def box(pg, name):
+        return pg.evaluate(f"""(name) => {{ const s = ({SEC})(name); const b = s && s.querySelector('[data-el=plural]'); return b ? [...b.querySelectorAll('[data-act=pl-pick]')]
+          .map(x => [x.textContent.trim(), x.getAttribute('aria-pressed')]) : null; }}""", name)
+
+    def run(p, off=()):
+        main0 = H.MAIN
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+        H.RULES_OFF = list(off)
+        out = {}
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['askMia'], out['askPer'] = asks(pg, 'Mia Sund'), asks(pg, 'Per Lind')
+            out['errs'] = errs
+            if off:
+                b.close()
+                return out
+            click(pg, 'Mia Sund', '[data-act=instr-pick][data-instr="electric guitar"]')
+            out['box1'] = box(pg, 'Mia Sund')
+            click(pg, 'Mia Sund', '[data-act=pl-pick][data-v="acoustic guitar"]')
+            out['rows2'] = pg.evaluate(ROWS, 'Mia Sund')
+            # electric guitar: tracks 1, 2 (3 and 4 off); acoustic guitar: track 3 (1, 2, 4 off)
+            for v, t in (('electric guitar', 2), ('electric guitar', 3), ('acoustic guitar', 0), ('acoustic guitar', 1), ('acoustic guitar', 3)):
+                pg.evaluate(f"""([name, v, t]) => {{ const s = ({SEC})(name); const o = [...s.querySelectorAll('.dci-pl-opt')].find(x => x.querySelector(`[data-v="${{v}}"]`));
+                  o.querySelector(`[data-act=pl-track][data-t="${{t}}"]`).click(); }}""", ['Mia Sund', v, t])
+                pg.wait_for_timeout(300)
+            out['rows3'] = pg.evaluate(ROWS, 'Mia Sund')
+            pg.evaluate(f"""([name]) => {{ const s = ({SEC})(name); const o = [...s.querySelectorAll('.dci-pl-opt')].find(x => x.querySelector('[data-v="acoustic guitar"]'));
+              o.querySelector('[data-act=pl-track][data-t="3"]').click(); }}""", ['Mia Sund'])
+            pg.wait_for_timeout(300)
+            out['rows4'] = pg.evaluate(ROWS, 'Mia Sund')
+            click(pg, 'Mia Sund', '[data-act=pl-pick][data-v="electric guitar"]')
+            out['rows5'] = pg.evaluate(ROWS, 'Mia Sund')
+            click(pg, 'Mia Sund', '[data-act=pl-pick][data-v="acoustic guitar"]')
+            out['rows6'] = pg.evaluate(ROWS, 'Mia Sund')
+            click(pg, 'Per Lind', '[data-act=instr-pick][data-instr="electric guitar"]')
+            out['boxPer'] = box(pg, 'Per Lind')
+            b.close()
+            return out
+        finally:
+            H.RULES_OFF = []
+            H.MAIN = main0
+    results = []
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            on = run(p)
+            off = run(p, ('S955', 'S956', 'S957'))
+    finally:
+        H.discogs_release = orig
+    print('A)', on['askMia'], on['askPer'])
+    results.append(on['askMia'] and on['askPer'])
+    print('B)', on.get('box1'), on.get('rows2'))
+    results.append(on.get('box1') and sorted(on['rows2']) == [['acoustic guitar', '1,2,3,4', 'guitars', False], ['electric guitar', '1,2,3,4', 'guitars', False]])
+    print('C)', on.get('rows3'), on.get('rows4'))
+    results.append(sorted(on.get('rows3') or []) == [['acoustic guitar', '3', 'guitars', False], ['electric guitar', '1,2', 'guitars', False], ['guitar', '4', 'guitars', True]]
+                   and sorted(on.get('rows4') or []) == [['acoustic guitar', '3,4', 'guitars', False], ['electric guitar', '1,2', 'guitars', False]])
+    print('D)', on.get('rows5'), on.get('rows6'))
+    results.append(on.get('rows5') and len(on['rows5']) == 2 and sorted(on['rows5'])[0][0] == 'acoustic guitar' and on.get('rows6') == on.get('rows5'))
+    print('E)', on.get('boxPer'))
+    results.append(on.get('boxPer') is None)
+    print('F) aus:', off['askMia'], off['askPer'])
+    results.append(not off['askMia'] and off['askPer'])
+    print('Fehler:', on['errs'] + off['errs'])
+    results.append(not on['errs'] and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
