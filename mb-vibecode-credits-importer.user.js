@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.337.0
+// @version      3.338.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.337.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.337.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.338.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.338.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.337.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.338.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -290,6 +290,12 @@
       "fnl.join": "Join with {full}",
       "fnl.joinTitle": "The credits of “{name}” go to {full}, credited as “{name}”; ↶ at {full} undoes it",
       "fnl.no": "No",
+      "st.ask": "“{a}” and “{b}” are the same entry of MusicBrainz ({mb}) with the same relationship on the same tracks – MusicBrainz takes it once (the credit is no part of it), so one of them would be lost.",
+      "st.join": "Join – one credit for both",
+      "st.joinTitle": "“{a}” goes into “{b}”, the relationship credited “{both}” (↶ at “{b}” undoes it)",
+      "st.create": "Create an artist of its own",
+      "st.createTitle": "A new artist in MusicBrainz for “{a}” – then two relationships, each with its own name",
+      "st.no": "Leave it",
       "ng.small": "“{seg}”: read as the person {name} with an instrument – written small, so not sure.",
       "ng.comma": "“{seg}”: a person, or an instrument of {of}?",
       "ng.commaNo": "“{seg}” (after a comma): read as a person.",
@@ -309,6 +315,7 @@
       "log.nameGuessInst": "“{seg}”: an instrument of {of}",
       "log.nameGuessPerson": "“{name}”: a person",
       "yell.kind.nameguess": "name written small",
+      "yell.kind.st": "the same entry of MusicBrainz twice",
       "yell.kind.nameask": "person or instrument",
       "yell.ok.nameguess": "Confirm: a person with its instrument",
       "yell.no.nameguess": "No person: leave the entry out, the line goes back to “not recognized”",
@@ -2391,6 +2398,8 @@
       "cl.close": "compact",
       "cl.closeTitle": "Back to the compact line",
       "cl.noType": "no type",
+      "cl.creditToNote": "“{text}” → edit note",
+      "cl.creditToNoteTitle": "MusicBrainz has no field for this detail on this type: it goes into the edit note (S951)",
       "cl.tracksTitle": "Tracks – drop a track group here, or click to choose",
       "cl.dateTitle": "Date – drop a date of the pool here, or click to enter one",
       "cl.noDate": "no date",
@@ -3045,6 +3054,9 @@
       "log.instsTrack": "{name}: the instruments per track again",
       "log.rowsBack.one": "{n} row back on its level: the date of the date matrix as last applied (S948)",
       "log.rowsBack.other": "{n} rows back on their level: the dates of the date matrix as last applied (S948)",
+      "log.sameTargetJoin": "“{a}” joined into “{b}”: one relationship, credited “{both}” (S954)",
+      "log.taskDup.one": "{n} row of the same type and target taken into another with its task (S952)",
+      "log.taskDup.other": "{n} rows of the same type and target taken into others with their tasks (S952)",
       "log.instsEarly.one": "Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: {n} entry (quick switch “Instruments → release level”, S938)",
       "log.instsEarly.other": "Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: {n} entries (quick switch “Instruments → release level”, S938)",
       "log.instsEarlyBack": "{name}: the instruments back on their tracks – no longer for “Instruments → release level” (S938)",
@@ -7020,14 +7032,14 @@
     { id: 'S315', where: 'classicalLines (CL_BASED), addWorkNotes, planWorkLinks, arrSuggHtml', note: 'Works (3.180.0; collected item Z-BASEDON): what a text says a work is based on – below the heading of a work in a classical track list a line "Comedy by Edmond Haraucourt, after Shakespeare", "Poem by …", "after …", "nach …", "d\'après …" – is looked up in MusicBrainz: a work of the heading\'s title (without its opus) by that author. Only when it is found, "based on" that work is suggested below the first of the heading\'s tracks in the works matrix, yellow, and staged only once confirmed with ✓ – for the suite of the heading when it is one (once MusicBrainz has the suite), else for the track\'s new work. Nothing is created for the work it is based on; a suggestion not confirmed is no open point' },
     { id: 'S316', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.183.0; collected item Z-BYBREAK): a line that ends with "by" (von, par, por) is read as one line with the next line that is not empty – "All music composed and recorded by" above "Stefano Musso in Spring 2023."; not when the line below has a colon or a "by" of its own' },
     { id: 'S317', where: 'tidyLines (BK_ORIG_ART, BK_ART_TECH), R130, Q027', note: 'Texts (3.183.0; collected item Z-ARTWORKLINE): "Original artwork - Albert Irvin, COMET, 1988 / Screenprint with woodblock, edition of 75, Advanced Graphics, London" – the name after the heading is the artist of the picture ("Original artwork": artwork suggested, illustration to choose – Q027); the title and year of the picture, its technique, edition and printer – in the line or in the lines below – are left out ("the picture on the cover"). Until 3.182.0 the heading became a name and "woodblock" an instrument. Since 3.320.0 also "Original art on each cover (300) by X" (S882)' },
-    { id: 'S318', where: 'creditHasNoField, roleCreditFor, editNoteBlock', note: 'Role credits (3.183.0; collected item Z-NOCREDITTYPE): a detail of a type that has no field for a role credit in MusicBrainz – "Liner Notes [Spanish]": liner notes take neither "credited as" nor a task – is left out: the relationship is staged without it, its spelling is not asked ("Written small …"), and it is no line "Not stored in MB" of the edit note (the preview of the staging says "left out"). Off: as until 3.182.0; since 3.336.0 no role credit shown either, in the chip of an event and the short line of a row (S944); a language alone is no role credit of any role (S943)' },
+    { id: 'S318', where: 'creditHasNoField, roleCreditFor, editNoteBlock', note: 'Role credits (3.183.0; collected item Z-NOCREDITTYPE): a detail of a type that has no field for a role credit in MusicBrainz – "Liner Notes [Spanish]": liner notes take neither "credited as" nor a task – is left out: the relationship is staged without it, its spelling is not asked ("Written small …"), and it is no line "Not stored in MB" of the edit note (the preview of the staging says "left out"). Off: as until 3.182.0; since 3.336.0 no role credit shown either, in the chip of an event and the short line of a row (S944); a language alone is no role credit of any role (S943); since 3.338.0 a detail that says something is a line of the edit note again (S951), and the role word itself takes the type that can hold it (S950)' },
     { id: 'S319', where: 'instsToRelease, instsGroupPlan (a tick in the quick switch D035)', note: 'Instruments on the release (3.186.0; collected item Z-RELGROUPDATES): "Put them on the release level" / "⑃ on the release level + instrument family on the tracks" for a person whose instruments stand in several date groups – "CD 1–4: recorded November 27-29, 2016", "CD 5: recorded November 30, 2016" – keeps every group: on the recordings a row for each group with its tracks and its date (the group of the instruments on tracks 1–4 in November 2016, on the tracks of CD 5 on November 30), on the release the dates of all groups – days that follow one another as one period (2016-11-27 – 2016-11-30), groups with a gap between them as a row each (until 3.306.0; from 3.307.0, S794: the groups of the date matrix, each date as the pool has it – 2016-11-27 – 2016-11-29 and 2016-11-30). Off (the tick "date groups" in the quick switch "Days → release level"): as until 3.185.0 – one row on the recordings with all tracks and the first date, the release with the first date of the release level' },
     { id: 'S320', where: 'TEXT.parse (promoLines, promoFacts; SALE_HEAD, CONDITION_LINE, ENDORSE_LINE, EDITION_NAME, MARKETING, PROMO_FACTS), promoAskSkip', note: 'Texts (3.187.0; collected items Z-BCPROMO, Z-BCCONDITION, Z-BCEDITION): what a shop writes to sell an edition is left out with its reason – a call to buy and prices ("Buy all three new piano/bass duos: …, and save the money!!!!!", "Special price!!!!!!": advertising), the condition of the item ("CD, wrapped as new"), what someone plays on ("Barry Guy plays exclusively on Thomastik Springs"), the name of the edition as a line ("Artist - Title - Deluxe 2-LP set with Gatefold sleeve"), a headline all in capitals (3.223.0, S503: only with words that sell – capitals alone never), a list of selling points ("- Legendary … officially released for the 1st time") and sentences that sell ("… is proud to present the first official release …"). The credits such descriptions name – "new liner notes by Jason Weiss", "unseen concert pictures by Keith Hodkinson", "Remastered from the original Masters by Colorsound Studio" – are suggestions: on Skip with "Take" (and "Take all from descriptions"), never taken by themselves; what a credit line of the text says already is no suggestion' },
     { id: 'S321', where: 'TEXT.parse (editionLines)', note: 'Texts (3.187.0; collected items Z-BCEDITION, Z-LINERNOTE, Z-FORLABEL, Z-TITLEGUEST): credit lines written another way are read – several people in one line ("Glen Moore: Bass - Paul McCandless: Bass Clarinet, Flute - Ralph Towner: Guitar": each their own); "Mastered by David Hachour Colorsound Studio, Paris" (the engineer, and the studio as the place); "All concert photos courtesy of Keith Hodkinson" (photography); "Mandala (Front cover) by Moki Cherry courtesy of the Moki Cherry Estate" (cover art by Moki Cherry; the title of the picture and "courtesy of the … Estate" left out); "Liner Note: X" (the singular) and "Liner Note translation: X"; "Produced by X for Y" (X the producer, Y a label it was produced for – until 3.186.0 a person "X for Y")' },
     { id: 'S322', where: 'titleGuestTracks, applyTrackArtistTracks (TITLE_GUEST)', note: 'Tracks (3.187.0; collected item Z-TITLEGUEST): a guest named in the titles of tracks – "Acute ( w Shelley Hirsch)", "Echo ( w Makigami )", "(with X & Y)", "(feat. X)" – plays on those tracks only: the instruments and voices the source gives without tracks are put on them (not on all tracks, as until 3.186.0). The name of a title may be a part of the full name of an entry ("Makigami" – Makigami Koichi) when no other entry has that part; who is in no title stays on all tracks. With S078 (the tracks of the track artists); the row and the edit note say where the tracks come from. Since 3.323.0 also a guest named in a text of one track ("Feat Mabe Fratti" on a track page, S899)' },
     { id: 'S323', where: 'mapRole (prefix)', note: 'Roles (3.187.0; collected item Z-HONORARY): a title of honour – "Producer [Honorary]", "Honorary Producer" – says nothing of single tracks: the role on the release (until 3.186.0 on every recording), credited with the word in full ("honorary producer", as "assistant arranger" – S065: MusicBrainz has no such attribute; where the type takes no role credit, the edit note says it)' },
     { id: 'S324', where: 'mergeSameCompanies, samePlaceName (PLACE_FILLER), DISCOGS.toRelease (prodFor), withoutAreaTail', note: 'Companies (3.188.0; collected items Z-PLACEDUP, Z-PLACECREDIT): a place or label named twice is one entry – Discogs\'s "Recorded At – Alchemia (2)" and the notes\' "Recorded … at Alchemia Club, Kraków" ("Club", "Estudi" count like "Studio": the same name), "Produced For – Fundacja Słuchaj!" and "Producer [Produced For Fundacja Słuchaj]"; and two entries that are the same place or label in MusicBrainz (found by a link, an alias, or set by hand) are joined – the one with the source\'s link stays, of a role both have the rows that say more stay (the notes\' tracks and date: the place then holds only for those tracks), credited as the notes write it. A place is credited without where it lies: "Hilversum, Holland" for Studio Hilversum is "Hilversum". Off: as until 3.187.0' },
-    { id: 'S325', where: 'msynCreditsOf', note: 'Role credits (3.188.0; collected item Z-SAMEROLECREDIT): MusicBrainz takes an instrument or voice of a person once per target – two rows of the same instrument with different role credits are one relationship (S155). Their role credits are joined as the source joins them: "Drones and loops" (both the instrument effects) is credited "drones and loops"; role credits of different lines of the source are joined by commas as before ("Juno 6, Multipoly"). Off: always commas' },
+    { id: 'S325', where: 'msynCreditsOf', note: 'Role credits (3.188.0; collected item Z-SAMEROLECREDIT): MusicBrainz takes an instrument or voice of a person once per target – two rows of the same instrument with different role credits are one relationship (S155). Their role credits are joined as the source joins them: "Drones and loops" (both the instrument effects) is credited "drones and loops"; role credits of different lines of the source are joined by commas as before ("Juno 6, Multipoly"). Off: always commas; the tasks of the art of a release (design, artwork, photography) of one person and target the same since 3.338.0 (S952)' },
     { id: 'S326', where: 'compareSupplement (compare), suppWordKey, suppRowWords', note: 'Added sources (3.188.0; collected item Z-SUPPWORDS): first the word – a role of an added source whose word the same person has in the dashboard already ("cracklebox" beside Discogs\'s "Electronics [Cracklebox]", "voice" beside "Voice", "bass" beside "Bass") is confirmed, whatever the rules make of the word in each source ("other instruments" there, "electronic instruments" here), whether a question of the row is still open, and on which level the row stands now (after "on the release" the tracks it had before count). A new role is named by the word of the source. Off: compared by what the rules make of the words, as until 3.187.0' },
     { id: 'S327', where: 'compareSupplement, suppKnownLine, renderSupp (supp-known)', note: 'Added sources (3.188.0; collected item Z-SUPPWORDS – the safety net): a line of an added source the reader cannot read is known all the same when it names only people of the dashboard and every other word of it is a word of a role one of them has there – "Liner Note: Lucía Martínez" beside her "Liner Notes [Spanish]", "Liner Note translation: Sarah Claman" beside "Liner Notes [English Translation]". Such a line counts as confirmed and is not shown as "not recognized"; below the table "n lines recognised as known" lists each with the entry and role it was matched to. A line with an unknown name or an unknown word stays "not recognized". Off: every unread line is shown' },
     { id: 'S328', where: 'dsupHtml, dsupSameOf, typoNear (dsup-same, dsup-notsame), yellItems, companion status "same"', note: 'Compared with MusicBrainz (3.188.0; collected items Z-DSUPASK, Z-COMPMARK): a role only the source has, beside others only MusicBrainz has for the person, is a question with its answers – "The same as “chimes”" (nothing is added) or "Add anyway"; a word a slip of spelling away from a role of MusicBrainz ("chaims" – "chimes") is suggested as the same and is no question ("Not the same" brings it back). The same date for several roles is one line that names them. The footer\'s question leads to the question itself. In the tab of the source such a credit is marked "≈" (on MusicBrainz, written otherwise; Script Companion 1.23.0). Off: the line with "Add anyway" alone, a line per role, as until 3.187.0' },
@@ -7298,7 +7310,7 @@
     { id: 'S612', where: 'setFocus, buildOverlay (focus-toggle), keydown F, CSS (.dci-focus)', note: 'Layout (3.244.0; collected item Z-FOCUS): "Focus" in "More" of the head (and the key F, not while typing) hides everything above the entries – the head, the source\'s panels, the messages, "＋ Entry" and the pools, an added source, "For all rows" –; the entries, the works and the footer stay. "⤡ Focus · F" at the top right (or F, or Esc) brings it back. For this tab (sessionStorage). With all the symbols in the head ("More" unfolded) they stand a little closer below 760 px, so they keep one line. Switched off: no such button or key' },
     { id: 'S613', where: 'renderDates (.dci-tray-wide), CSS', note: 'Pools (3.244.0; Z-POOLCOMPACT, "pools side by side"): with "Dates & tracks" folded and the pools kept in two lines, a line of the dashboard of 1100 px or more puts the date pool and the track pool side by side (one line while they fit; until 3.243.0 the dates always had a line of their own). Switched off: as before' },
     { id: 'S614', where: 'railFit, renderDates (.dci-rail), the tray button ⇥, CSS', note: 'Layout (3.244.0; collected item Z-SIDERAIL): on a wide dashboard (1200 px and more) "＋ Entry" and the pools kept can stand in a narrow column at the right beside the entries (⇥ in the line of the pools; ⇤ back; remembered) – a chip a line, "Dates & tracks" at its foot; opening "Dates & tracks" brings the line above the entries back while it is open (its matrix needs the width), so does a narrower window. Off by default. Switched off: no such column' },
-    { id: 'S615', where: 'specialByName (SPECIAL_ARTIST_WORDS), writersForTrack', note: 'Entries (3.245.0; collected item Z-UNKNOWNARTIST): a person named only "Unknown Artist", "Unknown", "Anonymous", "Anon.", "Traditional" or "Trad." (Discogs: "Words By [18th Century Haiku] – Unknown Artist") is MusicBrainz\'s [unknown], [anonymous] or [traditional] at once, without a search (a link of the source to another MusicBrainz artist wins); the form of a new work ("Add work", also of a suite) gives such an artist no credit – [unknown], not "Unknown Artist" (staging does so since 3.99.0). Switched off: looked up by its name; the form of a new work with the name of the source as credit' },
+    { id: 'S615', where: 'specialByName (SPECIAL_ARTIST_WORDS), writersForTrack', note: 'Entries (3.245.0; collected item Z-UNKNOWNARTIST): a person named only "Unknown Artist", "Unknown", "Anonymous", "Anon.", "Traditional" or "Trad." (Discogs: "Words By [18th Century Haiku] – Unknown Artist") is MusicBrainz\'s [unknown], [anonymous] or [traditional] at once, without a search (a link of the source to another MusicBrainz artist wins); the form of a new work ("Add work", also of a suite) gives such an artist no credit – [unknown], not "Unknown Artist" (staging does so since 3.99.0). Switched off: looked up by its name; the form of a new work with the name of the source as credit; since 3.338.0 a real name stays the credit of a special purpose artist (S953)' },
     { id: 'S616', where: 'tidyLines (BK_ART_TECH)', note: 'Texts (3.245.0; collected item Z-WOODBLOCK2): a technique of a picture before "artwork by" ("Woodblock printing album artwork by RYOCK", "Linocut cover artwork by …") is read as such (S486) also where a word of it is an instrument of MusicBrainz – "wood block" made the line one not recognized on musicbrainz.org. Switched off: as until 3.244.0' },
     { id: 'S617', where: 'buildOverlay (manual-open .dci-me-only, .dci-manual-keep), CSS', note: 'Layout (3.245.0; collected item Z-ENTRYMB): "＋ Entry" is "＋ MB" (the mark of the links to MusicBrainz entries: from 3.265.0 the MusicBrainz logo, S701) in every view, not only with the pools in one line (S606) – "Entry" in its tooltip and for screen readers; it stays in the slim head while the entries are scrolled down (S567 hid it); ([Z-MBTIP] 3.266.0) its tooltip shows always – the button is only signs, "＋" and the logo –, not only with "Help" (head → More), like that of any button of a symbol. Switched off: "＋ Entry", hidden in the slim head, its tooltip only with "Help"' },
     { id: 'S618', where: 'suppTipText, suppItemLine, suppBarHtml (chip dci-infotip), applySupplement (sp.taken), infoTipShow', note: 'Sources (3.245.0; collected item Z-SUPPTIP): the chip "✓ added" of an added source has a tooltip of its own (as S597: at once on hovering, on the keyboard\'s focus or a tap) with what came from it – of Wikipedia the articles read and the values of their infobox (recorded, studio, venue, producer, label, genres) –, what was taken over (each line: name, relationship, tracks), how many rows it confirmed, what still waits in its table, how many lines were not recognized. Switched off: no tooltip' },
@@ -7630,11 +7642,17 @@
     { id: 'S946', where: 'ED_SUBJECT (readClause), LEFTOUT_TABLE (r3336v)', note: 'Editions (3.336.0; collected item F-THISISVERSION, decided 2026-12-15; S293, S517): the edition as the subject before "<verb> by" – "This is the North American version pressed by Hidden Deity Records.", "The vinyl edition pressed by …", "This is the European version, mixed by …" – is no part of the credit (until 3.335.0 "Pressed By [This is the North American version]"): the company pressed (S293 binds it to the edition\'s medium), the subject left out as the edition. A version for one region alone – "The European version", "US pressing", "Die europäische Version", "La versión norteamericana", "La version européenne", "versione europea", "Europese versie" … in every language of the word lists – left out as the edition, no hint of a country. Off: as until 3.335.0' },
     { id: 'S947', where: 'versionOfLine (ED_VERSION_OF), editionTitleLine (ED_TITLE_FMT), pkgWordsLine (PKG_W_MORE), LEFTOUT_TABLE (r3336)', note: 'Editions (3.336.0; collected items F-PKGSLIM, F-VERSIONOF, F-EDITIONTITLE, F-SENDGIFT, F-COPIESSENT, decided 2026-12-15; S893, S517, S181): lines of an edition left out with their reason instead of "not recognized" – "Slim CD wallet", "Slimline jewel case", "Triple LP box with booklet" (the package, S519\'s hint; no comparison with MusicBrainz\'s packaging: Bandcamp\'s words are not standardized); "Deluxe gatefold double vinyl version of Utopioid" (… version / edition / pressing of the release\'s title, in every language of the word lists: the edition); "Utopioid CD", "Utopioid Cassette Tape", "Utopioid 2xLP" (the release\'s title and a format: the title of an edition); "Send as Gift" and its other languages (Bandcamp\'s button: the shop); "(50 copies sent to Europe for direct distribution …" (a part of the edition sent somewhere: the edition, no offer of the distributor). A credit in the line stays one ("Remastered version of Utopioid by …"). Off: as until 3.335.0' },
     { id: 'S948', where: 'rowsBackPass (refresh), applyMatrix (applied), applyMatrixAgain, applyMatrixColumn (only), instsToTrack (instsBackDates), loadRelease (rowsBackOn)', note: 'Dates (3.337.0; collected items F-ROWSBACK, F-INSTSDATELOST, decided 2026-12-15; S339, S938, S794, S015): rows that come back on a level of their own – from Skip (the entry, a scope, a source switched off, "about", the notes, uncredited, a level chosen by hand) or from the release level of ⑃ ("as given", "Keep them on the tracks") – get the date of the date matrix as it was last applied: one step for every way back, checked after every action. Until 3.336.0 each way brought the row back as it was before it left – a date "Apply" gave meanwhile was lost (⑃ put the instruments on the release as soon as the source was read, "Apply" came later, "as given" gave them none; "Skip" → "Apply" → "↺ Take again" none either). The matrix keeps its last "Apply": a change made after it and not applied does not come with. A date of the row\'s own – typed, dropped from the pool, given in the source\'s line – stays (decided: by hand comes first); the tracks as the matrix splits them. The matrix never applied: the date ⑃\'s row on the recordings had for their tracks (one date). Said in the log. Off: as until 3.336.0' },
+    { id: 'S949', where: 'COMPANY_TERMS, COMPANY_INDEX, sentenceLangs, shapes3248 (companyTermLine), byRoles (glass mastering)', note: 'Companies (3.338.0; collected item F-PRESSEDLANG, decided 2026-12-16; T028, T039, S633): the roles of the making of a release in every language of the word lists – pressed, manufactured, printed, distributed, glass mastered and the countries of them: "Prensado por X", "Pressé par X", "Stampato da X", "Gepresst von/bei X", "Geperst door X", "Tłoczone przez X", "Fabricado por X", "Hergestellt bei X", "Impreso por X", "Gedruckt von X", "Vertrieben von X", "Hecho en México", "Gedruckt in Deutschland" – and as a word before a colon or a dash ("Pressung: X", "Pressage : X", "Druck: X", "Pressing: X"): read as the role in English at the start of a line or a sentence, before a name (a capital or a digit); a word of prose stays ("Druck und Gestaltung von …"). The words count for the languages of a text (S634). "Glass mastered by X" is the company\'s glass mastering (until 3.337.0 a person\'s "Mastered By [Glass]"). Until 3.337.0 only English (and a few words of distribution, T028). Off: as until 3.337.0' },
+    { id: 'S950', where: 'findRowType (canRoleCredit)', note: 'Role credits (3.338.0; collected item F-CREDITTYPE, decided 2026-12-16; R073, S318): the role word itself as the credit – "Typography", "Lettering", "Calligraphy", "Desktop publishing" (R073: graphic design, else design) – takes the type of its rule that can hold it: design with the task "typography". MusicBrainz\'s graphic design (of a release) has no field for it, so the word was lost (S318). The rule\'s first type stays where it can take the credit, and for a credit cleared by hand. Off: as until 3.337.0' },
+    { id: 'S951', where: 'editNoteBlock (S.noteLines), renderPreview (preview.noteOnly), clineHtml (cl.creditToNote)', note: 'Role credits (3.338.0; collected item F-CREDITTYPE, decided 2026-12-16; S318, S943, S944): a detail of a type that has no field for it – "Liner Notes [Essay]", "Mastered By [Vinyl]", "Remix [Club Mix]", "Conductor [Choir]", "Orchestrated By [Strings]" – is a line of the edit note again ("Not stored in MB", as until 3.182.0) instead of being left out in silence; the precise type stays (never a more general one only to keep a detail). The short line of the row says “essay” → edit note; the preview "edit note only". Not asked how to write it (S318); a language alone is no credit at all (S943). Off: left out in silence, as from 3.183.0 to 3.337.0' },
+    { id: 'S952', where: 'taskDupMerge (import)', note: 'Role credits (3.338.0; collected item F-CREDITTYPE, decided 2026-12-16; S325, S383): one person, one type of the art of a release that takes a task (design, artwork, photography), one target – one relationship: "Design, Typography – X" (design, and design “typography”) is one design with the task “typography”; "Typography, Layout" one with “typography, layout” – the tasks with commas, a role word that is no name of the type ("Layout") a task too, the plain "Design" in it. Only where one of the rows has a task, on the same level, attributes, date and tracks; not one role with details of the source in brackets ("Photography By [Back Cover]", "… [Inner Sleeve]": two). Until 3.337.0 two relationships ("graphic design and design"). Said in the log. Off: as until 3.337.0' },
+    { id: 'S953', where: 'spaCreditKept, creditOf, planImport (credit), creditsToFill, creditsDiffer, writersForTrack', note: 'Entries (3.338.0; collected item F-SPACREDIT, decided 2026-12-16; S615): a special purpose artist keeps a credit that is a real name – "[no artist]" credited "Laubfrosch (Hyla Arborea)", set by hand or from the source; its own word never ("Traditional", "Trad.", "Anon.", "Unknown", the name in brackets – as since 3.99.0, Z-TRADC). Until 3.337.0 no credit at all for any name in square brackets. Off: as until 3.337.0' },
+    { id: 'S954', where: 'sameTargetPair, sameTargetOf, sameTargetHtml (st-join, st-create, st-no), joinEntry (S.joinCredits), yellItems, boxStands', note: 'Entries (3.338.0; collected item F-SAMETARGET, decided 2026-12-16; S409, S412, S953): two entries linked to the same entry of MusicBrainz with a row of the same relationship – type, instrument, attributes, date – on the same target (the release, or a track in common): MusicBrainz takes it once – a relationship between the same two entries with the same type, attributes and dates exists once, the credit is no part of it (its database: entity0, entity1, link; its edit: "they don\'t determine uniqueness") – so one of them was lost in silence ("[no artist]" as two frogs). Now a box at both entries and in the list to check: "Join – one credit for both" (S409; the one that stays credited with both names, with commas: "Laubfrosch (Hyla Arborea), Wasserfrosch (Rana Esculenta)"; ↶ at it undoes it), "Create an artist of its own" (the dialog to create it: then two relationships), or "Leave it" (and back). Off: no box' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
     { id: 'S410', where: 'freshForget, repeatImport, loadRelease', note: '"↻ Repeat import" (3.209.0; collected item Z-FRESHALL): "Start afresh" forgets everything the dashboard holds of the release – not only the changes of the rows and the choices of the works matrix (Z-RI, 3.40.16), also the date pool, the track pool and the date matrix, the choices of the box "Dedications & tributes", "✕ No suite", texts and parts of sources switched off, "skip the works", entries joined by hand, the ticks of suggestions, what is remembered of the release ("Remember changes"; nothing of the import before is stored on the way). Kept: what was created in MusicBrainz through the dashboard (the lists of created works and suites), the source and the media chosen, the log' },
-    { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it' },
+    { id: 'S409', where: 'mergeEntries, joinEntry, applyEntryMerges, dmTargetOf (entry-merge), groupHtml (grip)', note: 'Entries (3.208.0; collected item Z-ENTITYMERGE): two entries of the same kind that are one – from different sources, written otherwise – are joined by hand: the grip ⠿ before the kind of an entry dropped onto another entry. The entry dropped onto stays (its link to MusicBrainz counts; without one it takes the other\'s), the rows of the other come to it – the same role once, each row credited as its source writes it, the other\'s name one of its names. Two different entries of MusicBrainz, or entries of different kinds: not joined, a message says why. Remembered for the release (joined again at the next import); ↶ in the message undoes it; since 3.338.0 also offered where two entries are the same entry of MusicBrainz with the same relationship (S954)' },
     { id: 'S408', where: 'renderDedBox (ded-kind), emChipHtml, toggleDedication', note: 'Dedications (3.207.0; collected item Z-DEDKINDSWITCH): each row of the box "Dedications & tributes" has two buttons "Dedication | Tribute" – the chosen one filled in its colour (dedication old rose, tribute gold), a click switches (as "⇄" at the row and the chip did); the chips of these relationships have the colours too. A kind MusicBrainz has not for this target (a tribute of a place) is greyed out' },
     { id: 'S407', where: 'artistWorkTargets, runArtistWorks, matchArtistWorks', note: 'Works (3.207.0; collected item Z-TRIBUTEWORKS2): the artist of a tribute or dedication is one of the artists whose works are read – all works of the artist\'s page, those written and those only recorded (covers too) – and compared with the tracks\' titles; a work found through that artist only is a suggestion in yellow ("work of Sonny Rollins – check"). Read also while the question "look works up for n tracks?" is open (only that artist then)' },
     { id: 'S406', where: 'findDedications (title)', note: 'Dedications (3.207.0; collected item Z-TRIBUTETITLE): the last "for" of a release\'s title may stand inside a bracket at its end – "If Ever You Would Leave Us (we play for Rollins)" names Rollins (until 3.206.0 the closing bracket stopped it)' },
@@ -8253,7 +8271,7 @@
       show: () => ({ pairs: [...SPECIAL_ARTISTS.map(([id, name]) => [name, id]), ['[…]', SPECIAL_ARTIST_NAME]] }) },
     { id: 'T027', where: 'LINER_NOT_NAME, LINER_PARTICLE', note: 'Bandcamp (3.17.2): liner notes below the "about" text – a first word that makes the line no name ("Special Thanks"), and particles inside a name ("Jan van Roe")',
       show: () => ({ pairs: [['no name', LINER_NOT_NAME], ['particles', LINER_PARTICLE]] }) },
-    { id: 'T028', where: 'TEXT_DISTRIBUTION', note: 'Texts (3.17.3): words for the distribution of a release ("Distribution - !K7", "Distributor: X", "Vertrieb: X") – read as "Distributed By" (C006)',
+    { id: 'T028', where: 'TEXT_DISTRIBUTION', note: 'Texts (3.17.3): words for the distribution of a release ("Distribution - !K7", "Distributor: X", "Vertrieb: X") – read as "Distributed By" (C006); since 3.338.0 all roles of the making of a release in every language of the word lists (S949)',
       show: () => ({ pattern: TEXT_DISTRIBUTION }) },
     { id: 'T029', where: 'TEXT_ABBREV', note: 'Texts (3.21.0): a line with several sentences ("Graphic design: X. Text: Y. Produced by Z.") is read sentence by sentence – a period after these words, after an initial ("J. Smith") or before a small letter ends no sentence',
       show: () => ({ pattern: TEXT_ABBREV }) },
@@ -8463,6 +8481,23 @@
     return map;
   };
   const ROLE_INDEX = termIndex(ROLE_TERMS);
+  /**
+   * [F-PRESSEDLANG] (3.338.0, S949) The roles of the making of a release – pressing, manufacturing, printing, distribution, glass mastering and the
+   * countries of them – in every language of the word lists ("Prensado por", "Gepresst bei", "Hecho en"), and as a word before a colon or a dash
+   * ("Pressung:", "Pressing –"; marked with ":" in the table): each with its English role ("Pressed By", "Made In").
+   */
+  const COMPANY_TERMS = MAP.COMPANY_TERMS;
+  const COMPANY_TERM_LIST = (() => {
+    const out = [];
+    for (const [term, cell] of COMPANY_TERMS) {
+      for (const part of cell.split(/\s*;\s*/)) {
+        const m = part.match(/^(.+?)(:?)@([a-z]{2}(?:,[a-z]{2})*)$/);
+        if (m) out.push({ term, word: m[1], noun: !!m[2], langs: m[3].split(',') });
+      }
+    }
+    return out;
+  })();
+  const COMPANY_INDEX = new Map(COMPANY_TERM_LIST.map((x) => [foldWord(x.word), x]));
   /** [F-PROGOTHER] (3.327.0, S917) The English terms of the table of instruments (T034), by their spelling in small letters. */
   const FOREIGN_TERM_EN = new Map(FOREIGN_TERMS.map(([t]) => [norm(t), t]));
   const ART_TASK_INDEX = termIndex(ART_TASKS);
@@ -8502,7 +8537,7 @@
     for (let i = 0; i < ws.length; i++) {
       for (const k of [ws[i], `${ws[i]} ${ws[i + 1] || ''}`, `${ws[i]} ${ws[i + 1] || ''} ${ws[i + 2] || ''}`]) {
         const f = foldWord(k.trim());
-        const hit = f.length >= 4 && (FOREIGN_INDEX.get(f) || ROLE_INDEX.get(f) || SENTENCE_LONG.get(f));
+        const hit = f.length >= 4 && (FOREIGN_INDEX.get(f) || ROLE_INDEX.get(f) || SENTENCE_LONG.get(f) || (ruleOn('S949') && COMPANY_INDEX.get(f)));
         if (hit) hit.langs.forEach((l) => out.add(l));
       }
     }
@@ -11210,7 +11245,7 @@
     { id: 'D039', where: 'DATE_GROUPS (performance)', note: 'Dates (3.210.0; collected item Z-FIELDRECDATE): the field recordings (field recordist: "Alio Die: Drones and loops, zither, …, field recordings") belong to the column Performance of the date matrix – a date of the recording ("composed and recorded by Stefano Musso in Spring 2023") is theirs too. Off (as until 3.209.0): they got no date' },
     { id: 'D040', where: 'findDates (DATE_TYPO_WORDS)', note: 'Dates (3.213.0; collected item Z-MASTERDATETYPO): a word one letter off a word of a date group – "Masterded by Grzegorz Piwkowski, Hi End Studio 2022" – is read as that word (as the credits are, S050): the date goes to its group (Mastering 2022). Only recorded, recording, (re)mastered, (re)mastering; words of seven letters or more. Off (as until 3.212.0): the date without a group' },
     { id: 'D041', where: 'findDates', note: 'Dates (3.215.0; collected item Z-RAMMSTEIN): a date in a sentence about the release, its announcement or a screening – "due for release on 20 November 2026", "Officially announced on 15 September 2026", "screened … in cinemas worldwide from 4 November 2026" – is an issue\'s date: not in the pool (D018). Off (as until 3.214.0): in the pool without a group' },
-    { id: 'D042', where: 'findDates', note: 'Dates (3.216.0; collected item Z-RECCONT): a line that begins with a date and a place ("October 13, 2018 at Radio Kraków (CD#5)") right below "Recorded: …" (or "Mixed: …", "Mastered: …") is the same group – Performance. Off (as until 3.215.0): the date without a group' },
+    { id: 'D042', where: 'findDates', note: 'Dates (3.216.0; collected item Z-RECCONT): a line that begins with a date and a place ("October 13, 2018 at Radio Kraków (CD#5)") right below "Recorded: …" (or "Mixed: …", "Mastered: …") is the same group – Performance. Off (as until 3.215.0): the date without a group; a sentence of a place and the date after a sentence with a group since 3.338.0 (D056)' },
     { id: 'D043', where: 'pageDateLine, pageLines, notesForDates', note: 'Dates (3.253.0; collected item Z-POSTDATE): a line of a date with its time of day – "February 26, 2017 – 4:55 am", "Posted on 12 May 2019 at 10:31" – is when a page was written: left out ("the date of the page"), no date of the pool. Switched off: the date in the pool (as until 3.252.0)' },
     { id: 'D044', where: 'findDates (DATE_HINTS)', note: 'Dates (3.285.0; collected item F-YEAREND; D020, D028): a date at the end of a line of credits is the date of every relationship the line names – "All music written, performed and recorded by Cavesnake 2026": the composition, the performance and the recording. "written" before a date names the group Composition as "composed" does (not "notes written by", "text written by", "written about"); "between 2021 & 2023" is a period as with "and" (D007). Switched off: "written" names no group, as until 3.284.0' },
     { id: 'D045', where: 'joinDatesN, multiDays, DATE_MATCHERS (D007, D046), quickSwitchesHtml (data-qs-num)', note: 'Dates (3.310.0; collected item F-JOINDATES, decided 2026-12-08; a quick switch, on; D036, D007, D010): "Listed dates → periods" with a number "single up to n" – dates listed with "and", "&" or commas (days, months, years: "June 16, 17 and 19, 2018", "September and October 2026", "2019, 2020, 2021 & 2022") stay single dates up to n of them, one relationship each; more are one period from the first to the last. 0 (the default): every listed date single, as written. A period the wording names stays one ("between 1997 and 1998", "1997/98", "27–29", "June to July"). The period is in the pool too, unused, beside a chip of all the single dates (S611). The number is kept with the settings (profiles, export). Switched off: the rules before 3.310.0 – up to three days single, four or more a period (D036), "September and October" a period (D007), years single (D010). Since 3.328.0 also "of" before the year and lists of three months or more, in every language (D055)' },
@@ -11223,6 +11258,7 @@
     { id: 'D054', where: 'findDates (DATE_MATCHERS)', note: 'Dates (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10; D002, D013): days of one month in numbers – "21.–24.8.2010", "21.-24.08.2010" (German booklets) – the period 2010-08-21 – 2010-08-24 (until 3.316.0 only the last day)' },
     { id: 'D055', where: 'findDates (DATE_MATCHERS: MONTH_LIST, monthTokens)', note: 'Dates (3.328.0; collected item F-MONTHSPAN, decided 2026-12-14 and 2026-12-15; D045, D007): months listed before a year – "June, July and August 2017", "July and August of 2017", "julio y agosto de 2017", "luglio e agosto 2017", "juli en augustus 2017", "juli och augusti 2017" (also "of", "de", "del", "di", "van", "von", "av" before the year; "and" in every language of the word lists) – are each a date as D045 says: single up to the number of "Listed dates → periods", more one period from the first to the last. Until 3.327.0 "of" lost the months (the year alone), a third month was dropped and "e", "en", "och" were no "and". A period the wording names ("July–August", "from July to August", "between July and August") and two years ("July 2017 and August 2018") as before. Off: as until 3.327.0' },
     { id: 'D053', where: 'findDates (the line of the date: PLACE_WORD_STRONG), DATE_HINTS (the third field)', note: 'Dates (3.317.0; collected item F-RECHEADDATE, decided 2026-12-10): no word names the group of a date, but its line names a studio, a hall, a church, a theatre, a broadcaster or "live" ("Track 4: October 2, 2023, Studio X, Milan", "Sotto il Mare Studio, Verona: September 30, 2023") – the recording session (a line of short parts – not a sentence, "Recorded at Studio X on 3 May 1983, then the band toured … in October 1985" –, not a line of thanks or ℗/©); "Grabación", "Registrazione", "Registrato", "Tonaufnahme" words of the recording session' },
+    { id: 'D056', where: 'findDates (placeDateCont, PLACE_SMALL)', note: 'Dates (3.338.0; collected item F-DATEPLACECONT, decided 2026-12-16; D042, D019, D020): a sentence of a place and the date alone – "London, in September 2014.", "Berlin, 3 May 2001", "In London, September 2014", "Madrid, mayo de 2015" (at most four words, each a name with a capital, besides the small words of a place in the languages of the word lists) – right after a sentence that names a group of dates and no date of its own ("Mastered at Curved Pressings.", "Mastered by Ann Lee.", "Edited by …", "Recorded at …", "Grabado en …"), also across a line break: the date of that sentence\'s groups (joined as D020 joins them: "Mixed and mastered at X. Berlin, June 2014." – mix and mastering). Until 3.337.0 the date had no group (the full stop ended the sentence). Neighbours as before: "The band toured Europe in 2015.", a sentence with a date of its own before it, "Thanks to Ann Lee. June 2014.". Off: as until 3.337.0' },
     { id: 'D048', where: 'DATE_MATCHERS (BTW, btwSpan)', note: 'Dates (3.313.0; collected items F-BETWEENMONTHS, F-BETWEENDAYS, F-BETWEENFULLDAYS, decided 2026-12-09; D007, D013, D045): "between … and …" ("&", "zwischen dem … und …", "entre le … et …", "entre … y …") is a period from the first to the last, whatever the switch of listed dates says – "between February and April 2026" (3.310.0 – 3.312.0 two single months), "between 27 and 29 November 2016", "between November 27 and 29, 2016" (until 3.312.0 two single days), "between June 16 and June 19, 2018" (until 3.312.0 the second day alone). With a year on both sides as before (D007)' },
     { id: 'D034', note: 'Relative dates (3.132.0; collected item Z-RELDATE; a quick switch): "last September", "earlier this year", "the following spring", "that summer", "two years ago", "letzten September", "im Frühjahr darauf", "vor zwei Jahren", "el pasado septiembre", "hace dos años", "en septembre dernier", "il y a deux ans" – reckoned from a date of the text itself: a dateline ("Berlin, June 2019") or a date of the same paragraph, never the date of the release (a text of a reissue belongs to the original); two possible dates or none: nothing. A season is a period (spring March–May, summer June–August, autumn September–November, winter December–February); "earlier this year" the year only' },
     { id: 'D025', note: 'The kinds of the artwork (3.73.0): a date of the column Artwork goes to the kind its words name – "Cover Painting: “View at Nice” (1992)" to the illustration only (not to design), "Cover Photo: “…” (1985)" to the photography, "Cover design … 1992" to design; "cover art", "artwork": illustration and design. Each date of the column says its kind (to change). The date of a concert is no date the photographs get by themselves: it goes into the pool named for them ("Photography By") and is suggested at their row' },
@@ -11807,6 +11843,49 @@
     }
     return out.join('\n');
   }
+  /**
+   * [F-DATEPLACECONT] (3.338.0, D056) A sentence of a place and the date alone – "London, in September 2014.", "Berlin, 3 May 2001", "In London,
+   * September 2014" (at most four words, each a name with a capital, besides the small words of a place in the languages of the word lists) – right
+   * after a sentence that names a group of dates and no date of its own ("Mastered at Curved Pressings.", "Mastered by Ann Lee."), also across a
+   * line break: the groups of that sentence (joined as D020 joins them); null otherwise.
+   */
+  const PLACE_SMALL = /^(?:in|at|on|im|am|an|bei|en|à|au|aux|a|em|no|na|op|te|i|w|we|på|the|de|del|la|le|el|der|die|das|den)$/i;
+  function placeDateCont(src, a, b) {
+    const ss = sentenceStartAt(src, a);
+    const tail = (src.slice(b).match(/^[^\n.;!?]*/) || [''])[0];
+    const pre = src.slice(ss, a);
+    if (/\d/.test(pre) || /\d/.test(tail)) return null;
+    const ws = [...(pre.match(/\p{L}[\p{L}'’.-]*/gu) || []), ...(tail.match(/\p{L}[\p{L}'’.-]*/gu) || [])];
+    const names = ws.filter((w) => !PLACE_SMALL.test(w));
+    if (!names.length || names.length > 4 || names.some((w) => !/^\p{Lu}/u.test(w))) return null;
+    let e = ss;
+    while (e > 0 && /\s/.test(src[e - 1])) e--;
+    if (!e || (src[e - 1] !== '.' && !src.slice(e, ss).includes('\n'))) return null;
+    const prev = src.slice(sentenceStartAt(src, e), e);
+    if (!prev.trim() || prev.length > 300 || /\b(?:1[89]|20)\d\d\b|\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b/.test(prev)) return null;
+    const found = [];
+    for (const [key, re, rule] of DATE_HINTS) {
+      if (key === 'issue' || key === 'copyright' || (rule && !ruleOn(rule))) continue;
+      if ((key === 'composition' || key === 'production') && !ruleOn('D028')) continue;
+      const g = new RegExp(re.source, 'gi');
+      let h;
+      while ((h = g.exec(prev))) {
+        found.push({ key, index: h.index, end: h.index + h[0].length });
+        if (!h[0]) break;
+      }
+    }
+    if (!found.length) return null;
+    found.sort((x, y) => x.index - y.index);
+    let cur = found[found.length - 1];
+    const chain = [cur.key];
+    for (;;) {
+      const p0 = found.filter((w) => w.end <= cur.index && /^\s*(?:,|and|&|und|y|et|\+|\/)\s*$/i.test(prev.slice(w.end, cur.index))).sort((x, y) => y.end - x.end)[0];
+      if (!p0) break;
+      if (!chain.includes(p0.key)) chain.unshift(p0.key);
+      cur = p0;
+    }
+    return chain;
+  }
   function findDates(text, { usOrder = false, noRel = false } = {}) {
     const src = String(text || '');
     const taken = [];
@@ -11854,6 +11933,7 @@
         let hint = '';
         let at = -1;
         let hintWord = '';
+        let contChain = null; // ([F-DATEPLACECONT] 3.338.0, D056)
         const words = [];
         for (const [key, re, rule] of DATE_HINTS) {
           if ((key === 'composition' || key === 'production') && !ruleOn('D028')) continue; // [Z-BTW] (3.84.0)
@@ -11905,6 +11985,17 @@
             }
           }
         }
+        // [F-DATEPLACECONT] (3.338.0, D056) "Mastered at Curved Pressings. London, in September 2014.": the place and the date go on with the
+        // sentence before it (its groups, no date of its own)
+        if (!hint && ruleOn('D056')) {
+          const cont = placeDateCont(src, a, b);
+          if (cont) {
+            hint = cont[cont.length - 1];
+            at = 0;
+            words.push({ key: hint, index: 0, end: 0 });
+            contChain = cont;
+          }
+        }
         // [Z-RAMMSTEIN] (3.215.0, D041) a date of the release, its announcement or a screening ("due for release on 20 November 2026",
         // "Officially announced on 15 September 2026", "screened … in cinemas worldwide from 4 November 2026"): an issue's date – not in the pool
         if (!hint && ruleOn('D041')) {
@@ -11943,6 +12034,7 @@
             cur = prev;
           }
         }
+        if (contChain && ruleOn('D020')) chain.splice(0, chain.length, ...contChain); // ([F-DATEPLACECONT] 3.338.0, D056)
         // [D028] (3.84.0, review) composition or production with a word of a recording in the sentence, not joined to it: the recording's
         // ("Recorded at Abbey Road, produced by George Martin, 12 March 1969")
         if ((hint === 'composition' || hint === 'production') && !chain.includes('performance') && words.some((w) => w.key === 'performance')) {
@@ -16781,6 +16873,22 @@
         if (groups.some((g) => !nameList(g.names))) return null;
         return groups.map((g) => `Tracks ${numList(g.nums)}: ${role} by ${nameList(g.names)}`);
       };
+      // S949: a role of the making of a release in another language, or as a word before a colon or a dash ("Prensado por X", "Gepresst bei X",
+      // "Pressung: X", "Hecho en México") – the role in English ("Pressed by X", "Made in México"): at the start of a line or a sentence, a name
+      // after it (a capital or a digit)
+      const ctWords = COMPANY_TERM_LIST.filter((x) => x.langs.some((l) => L.has(l)));
+      const CT_RE = ctWords.length ? new RegExp(String.raw`(^|[.;!?]\s+)(${uniq(ctWords.flatMap((x) => [x.word, foldWord(x.word)])).map((w) => escRe(w).replace(/\s+/g, '\\s+'))
+        .sort((x, y) => y.length - x.length).join('|')})(\s*[:：]\s*|\s+[-–—]\s+|\s+)(?=[\p{Lu}\d"“‘'(])`, 'giu') : null;
+      const companyTermLine = (l) => {
+        if (!CT_RE) return l;
+        const s0 = String(l);
+        const s = s0.replace(CT_RE, (m0, pre, w, sep) => {
+          const t = COMPANY_INDEX.get(foldWord(w.replace(/\s+/g, ' ')));
+          if (!t || (t.noun && !/[:：\-–—]/.test(sep))) return m0;
+          return `${pre}${t.term.replace(/\s(By|In)$/, (x, b) => ` ${b.toLowerCase()}`)} `;
+        });
+        return s === s0 ? l : shaped(s, l);
+      };
       const ENDBY = new RegExp(String.raw`\s(?:${sentenceAlt('by', L)})\s*$`, 'iu');
       const ENDBYX = byx ? new RegExp(String.raw`\s(?:${byx})\s*$`, 'iu') : null;
       const foreignLines = (ls) => {
@@ -16896,6 +17004,7 @@
       if (ruleOn('S639')) lines = addHead(lines);
       if (ruleOn('S640') && titles.length) lines = lines.map(initLine);
       if (ruleOn('S645')) lines = lines.map(atPlaceLine);
+      if (ruleOn('S949')) lines = lines.map(companyTermLine); // [F-PRESSEDLANG] (3.338.0)
       if (ruleOn('S633') || ruleOn('S646')) lines = foreignLines(lines);
       if (ruleOn('S626')) lines = lines.map(tracksLine);
       // S647: "Henry Bennett (additional drummer on tracks 7)" – a bracket of roles with their tracks after a name: "Name - roles on tracks 7"
@@ -19363,6 +19472,9 @@
       const l = noDates(left);
       if (!l) return [];
       if (distribution(P, l)) return distribution(P, l);
+      // ([F-PRESSEDLANG] 3.338.0, S949) glass mastering ("Glass mastered by X") is a company's role of the making, no mastering of a medium (not
+      // "Mastered By [Glass]")
+      if (ruleOn('S949') && /^glass[\s-]*master(?:ed|ing)?$/i.test(l) && isCompanyRole(P, 'Glass Mastered By')) return ['Glass Mastered By'];
       // [3.43.0] (review) a list of roles ("Photography, design and layout by", "Produced, recorded and mixed by") is read part by
       // part first – the whole phrase counted as the role of its first part and the others were lost
       const whole = () => (isRole(P, `${cap(l)} By`) ? [`${cap(l)} By`] : isRole(P, cap(l)) ? [cap(l)] : []);
@@ -28628,7 +28740,19 @@
    * [Z-TRADC] (3.99.0) The credit of an entity: none for a special purpose artist ([traditional], [unknown], [anonymous] … – never
    * "Traditional", "trad.", "Anon." from the source).
    */
-  const creditOf = (ent, credit) => (ent && ent.entityType === 'artist' && isSpecialArtist(ent.gid, ent.name) ? '' : credit);
+  const creditOf = (ent, credit) => (ent && ent.entityType === 'artist' && isSpecialArtist(ent.gid, ent.name) && !spaCreditKept(credit, ent.name) ? '' : credit);
+  /**
+   * [F-SPACREDIT] (3.338.0, S953) Whether a special purpose artist keeps the credit: a real name does ("[no artist]" credited "Laubfrosch (Hyla
+   * Arborea)"), its own word never ("Traditional", "Trad.", "Anon.", "Unknown", the name in brackets – Z-TRADC). Off: never, as until 3.337.0.
+   */
+  function spaCreditKept(credit, name) {
+    const c = String(credit || '').trim();
+    if (!c || !ruleOn('S953')) return false;
+    const head = c.replace(/\s*[([].*$/, '').trim() || c;
+    if (SPECIAL_ARTIST_WORDS.some(([re]) => re.test(head) || re.test(c)) || SPECIAL_ARTIST_NAME.test(c)) return false;
+    const bare = (x) => foldWord(String(x || '').replace(/[[\]]/g, ''));
+    return bare(c) !== bare(name);
+  }
 
   function dispatchAddRelationship(source, target, linkTypeID, attrs, credit, date = null, enteredFirst = false, linkOrder = 0) {
     const mb = getMB();
@@ -29002,11 +29126,23 @@
 
   function findRowType(row, level) {
     const byName = new Map(typesFor(level, row.entityType).map((l) => [norm(l.name), l]));
+    let first = null;
     for (const name of row.types) {
       const lt = byName.get(norm(name));
-      if (lt) return lt;
+      if (lt) {
+        first = lt;
+        break;
+      }
     }
-    return null;
+    // [F-CREDITTYPE] (3.338.0, S950) the role word itself is the credit ("Typography", "Lettering", "Calligraphy" – graphic design, else design): the
+    // type of the rule that can take it (design with its task) – graphic design has no field for it, the word was lost (S318)
+    if (first && ruleOn('S950') && norm(row.creditFromRole) && !(row.roleCreditTouched && !norm(row.roleCredit)) && !canRoleCredit(first)) {
+      for (const name of row.types) {
+        const lt = byName.get(norm(name));
+        if (lt && lt !== first && canRoleCredit(lt)) return lt;
+      }
+    }
+    return first;
   }
 
   function resolveRowType(row) {
@@ -29916,7 +30052,8 @@
     const texts = (item.attrs || []).filter((a) => a.text_value != null && norm(a.text_value) && !norm((ex.texts || {})[norm(a.type.name)] || ''))
       .map((a) => ({ type: a.type, value: a.text_value }));
     // ((3.99.0, review; Z-TRADC) never a credit for a special purpose artist)
-    const special = item.artist && item.artist.mbid && isSpecialArtist(item.artist.mbid, item.artist.mbName || item.artist.name);
+    const special = item.artist && item.artist.mbid && isSpecialArtist(item.artist.mbid, item.artist.mbName || item.artist.name)
+      && !spaCreditKept(item.credit, item.artist.mbName || item.artist.name); // ([F-SPACREDIT] 3.338.0, S953)
     const target = !special && norm(item.credit) && !norm(ex.target) ? item.credit : '';
     return attrs.length || texts.length || target ? { attrs, texts, target } : null;
   }
@@ -29933,7 +30070,8 @@
     const attrs = (item.attrs || []).filter((a) => a.text_value == null && norm(a.credited_as))
       .map((a) => ({ id: a.type.id, name: a.type.name, src: a.credited_as, mb: ex.attr[norm(a.type.name)] || '' }))
       .filter((x) => norm(x.src) !== norm(x.mb) && (x.mb || !S.fillCredits) && !off(x.src, x.mb));
-    const special = item.artist && item.artist.mbid && isSpecialArtist(item.artist.mbid, item.artist.mbName || item.artist.name);
+    const special = item.artist && item.artist.mbid && isSpecialArtist(item.artist.mbid, item.artist.mbName || item.artist.name)
+      && !spaCreditKept(item.credit, item.artist.mbName || item.artist.name); // ([F-SPACREDIT] 3.338.0, S953)
     const src = String(item.credit || '').trim();
     const target = !special && norm(src) && norm(src) !== norm(ex.target) && (ex.target || !S.fillCredits) && !off(src, ex.target) ? { src, mb: ex.target || '' } : null;
     return attrs.length || target ? { attrs, target } : null;
@@ -30208,7 +30346,8 @@
         // ([Z-MSYN] 3.97.0) the role credits of the other rows of this relationship too
         const item = { kind: 'credit', row, artist, lt, attrs: msynApply(attrs, msynCredits.get(key)), noteText, target, key,
           // ((3.99.0, review; Z-TRADC) no credit for a special purpose artist – also not in the preview and the edit note)
-          credit: artist.mbid && isSpecialArtist(artist.mbid, artist.mbName || artist.name) ? '' : row.credit.trim(), date: rowDateInfo(row, lt).value };
+          credit: artist.mbid && isSpecialArtist(artist.mbid, artist.mbName || artist.name) && !spaCreditKept(row.credit, artist.mbName || artist.name) ? '' : row.credit.trim(),
+          date: rowDateInfo(row, lt).value };
         const staged = S.staged.get(key);
         // Staged before: only a change in the dashboard (date, credits) makes it an update.
         if (staged && staged.sig === itemSig(item)) {
@@ -33156,6 +33295,8 @@
       .forEach((o) => add('can', 'rc', `rc:${o.key}`, { a: S.artists.get(o.artistKey) }));
     // [Z-DRONEHEAD] (3.271.0, S709) a first name under a heading that may be a person of the lineup: may
     if (ruleOn('S709')) [...S.artists.values()].filter((a) => a.fnLineup && !skipped.get(a.key) && fnLineupTarget(a)).forEach((a) => add('can', 'fnl', `fnl:${a.key}`, { a }));
+    // [F-SAMETARGET] (3.338.0, S954) the same entry of MusicBrainz twice with the same relationship: may
+    if (ruleOn('S954')) [...S.artists.values()].filter((a) => !skipped.get(a.key) && sameTargetOf(a)).forEach((a) => add('can', 'st', `st:${a.key}`, { a }));
     // [F-NAMEINSTAND] (3.294.0, S758, S759) a name read without a sign before its instrument: written small a suggestion (✓ / ✕), after a
     // comma a question (a person, or an instrument of the person before)
     if (ruleOn('S758') || ruleOn('S759')) [...S.artists.values()].filter((a) => !skipped.get(a.key)).forEach((a) => {
@@ -33204,6 +33345,7 @@
     if (it.kind === 'preset') el = inRows('.dci-type-ask') || byRows();
     else if (it.kind === 'concert') el = inRows('.dci-concert-note') || byRows();
     else if (it.kind === 'fnl') el = sec && sec.querySelector('[data-el=fnlineup]'); // ([Z-DRONEHEAD] 3.271.0, S709)
+    else if (it.kind === 'st') el = sec && sec.querySelector('[data-el=sametarget]'); // ([F-SAMETARGET] 3.338.0, S954)
     else if (it.kind === 'nameguess' || it.kind === 'nameask') el = sec && sec.querySelector('[data-el=nameguess]'); // ([F-NAMEINSTAND] 3.294.0, S758, S759)
     else if (it.kind === 'holders') el = sec && sec.querySelector('[data-el=holderguess]'); // ([F-CPAND] 3.294.0, S760)
     else if (it.kind === 'insts') el = sec && sec.querySelector('[data-el=insts] .dci-insts-sugg > span'); // ([Z-ENTRYHEADLOOK2] 3.295.0, S762)
@@ -42871,6 +43013,7 @@
       applyImprovComposers(); // [Z-TWOSOURCES] (3.235.0, S580)
       applyPluralDetails(); // [Z-PLURALDETAIL] (3.238.0, S585)
       guestDupMerge(); // [Z-GUESTDUP] (3.200.0, S383)
+      taskDupMerge(); // [F-CREDITTYPE] (3.338.0, S952)
       cjkCaseStart(rel); // [Z-CAPSJP] (3.202.0, S385)
       runoutDates(rel); // [Z-RUNOUTDATE] (3.205.0, S398)
       soloistResolve(); // [Z-SOLOIST] (3.140.0, S226)
@@ -45800,7 +45943,8 @@
           S.noteStats[it.target.kind]++;
         }
         for (const m of it.joinedItems || [it]) {
-          if (m.noteText && !creditHasNoField(m.row)) S.noteLines.add(`${m.artist.mbName || m.artist.name}, ${m.lt.name}: "${m.noteText}" (${S.source.noteName}: ${m.row.raw})`);
+          // ([F-CREDITTYPE] 3.338.0, S951) also a detail of a type without a field for it ("Liner Notes [Essay]") – no longer left out in silence
+          if (m.noteText && (!creditHasNoField(m.row) || ruleOn('S951'))) S.noteLines.add(`${m.artist.mbName || m.artist.name}, ${m.lt.name}: "${m.noteText}" (${S.source.noteName}: ${m.row.raw})`);
         }
         added++;
         log('ok', 'staged', { text });
@@ -49732,7 +49876,7 @@
    * the answer clicked, as they were written ("Take the source’s wording? → Take the source’s"). `box:kind:id` → { kind, box, id, q, ans }
    */
   const BOX_ACTS = { 'wsugg-ok': 'wsugg', 'rc-take': 'rc', 'rc-keep': 'rc', 'edition-yes': 'edition', 'edition-no': 'edition', 'uncr-take': 'uncr', 'uncr-leave': 'uncr', 'rmx-take': 'rmx', 'dsup-same': 'dsup', 'dsup-take': 'dsup',
-    'fnl-no': 'fnl', 'ng-person': 'ng', 'dateorder-keep': 'do', 'dateorder-drop': 'do', 'evp-skip': 'evp', 'evp-keep': 'evp' };
+    'fnl-no': 'fnl', 'st-no': 'st', 'ng-person': 'ng', 'dateorder-keep': 'do', 'dateorder-drop': 'do', 'evp-skip': 'evp', 'evp-keep': 'evp' };
   /** (S763) Whether the answer of a box stands: its question is not open now. */
   function boxStands(a, x) {
     const ids = String(x.id || '').split(',').filter(Boolean);
@@ -49745,6 +49889,7 @@
       case 'rmx': return !S.rows.some((r) => r.artistKey === a.key && rmxAsk(r));
       case 'dsup': return rows.length > 0 && !rows.some((r) => r.dsupHold && r.level === 'skip' && ['conflict', 'update'].includes(r.dsupHold.kind) && !dsupSameOf(r));
       case 'fnl': return !(a.fnLineup && fnLineupTarget(a));
+      case 'st': return !!a.stDone || !sameTargetPair(a); // ([F-SAMETARGET] 3.338.0, S954)
       case 'ng': return !nameGuessOf(a) || done(`ng:${yellEntryKey(a)}`);
       case 'pc': { const g = holderGuessOf(a); return !!g && done(`pc:${norm(g.whole)}|${norm(a.rawName || a.name)}`); }
       case 'do': return rows.length > 0 && !rows.some(dateOrderOpen);
@@ -50614,6 +50759,7 @@
         ${a.artl ? artlNoteHtml(a) : ''}
         ${(S.ensAsk || []).length ? soloAskHtml(a) : ''}
         ${ruleOn('S709') && a.fnLineup ? taskBoxHtml('fnl', false, fnLineupHtml(a)) : ''}
+        ${sameTargetPair(a) ? boxFold(a, 'st', taskBoxHtml('st', false, sameTargetHtml(a), boxFolded(a, 'st')), true) : ''}
         ${nameGuessOf(a) ? boxFold(a, 'ng', taskBoxHtml('ng', false, nameGuessHtml(a), boxFolded(a, 'ng')), true) : ''}
         ${bcNameOf(a) ? taskBoxHtml('bcn', false, bcNameHtml(a)) : ''}
         ${holderGuessOf(a) ? boxFold(a, 'pc', taskBoxHtml('pc', false, holderGuessHtml(a), boxFolded(a, 'pc')), true) : ''}
@@ -56127,7 +56273,9 @@
     {
       // ([F-NOCREDITSHOWN] 3.336.0, S944) no role credit where the type has no field for it – it is not entered (S318)
       parts.push(`<span class="dci-cl-type">${ltOf(row) ? '' : `<span aria-hidden="true">→</span> <span class="dci-cl-none">${esc(tr('cl.noType'))}</span>`}${row.roleCredit && !(ruleOn('S944') && creditHasNoField(row))
-        ? ` <span class="dci-cl-credit">${esc(tr('common.quoted', { text: row.roleCredit }))}</span>` : ''}</span>`);
+        ? ` <span class="dci-cl-credit">${esc(tr('common.quoted', { text: row.roleCredit }))}</span>`
+        // ([F-CREDITTYPE] 3.338.0, S951) the detail MusicBrainz has no field for: said to go into the edit note
+        : row.roleCredit && ruleOn('S951') && creditHasNoField(row) ? ` <span class="dci-cl-tonote dci-muted" title="${esc(tr('cl.creditToNoteTitle'))}">${esc(tr('cl.creditToNote', { text: row.roleCredit }))}</span>` : ''}</span>`);
       // [3.28.0] the artist credit of this row when the entry is credited in more than one way (item 61; the head has the rest)
       const a = S.artists.get(row.artistKey);
       const credits = a ? uniq([...entryCredits(a), String(row.credit || '').trim()].filter(Boolean)) : [];
@@ -56422,6 +56570,10 @@
     for (const t of uniq(mine.map(typeOf))) {
       const theirs = mine.filter((r) => typeOf(r) === t);
       const ours = S.rows.filter((r) => r.artistKey === main.key && typeOf(r) === t);
+      // [F-SAMETARGET] (3.338.0, S954) joined because MusicBrainz takes the relationship once: the one that stays credited with both names
+      const both = S.joinCredits && ours.length && theirs.length
+        ? [...ours.map((r) => String(r.credit || '').trim() || main.name), ...theirs.map((r) => String(r.credit || '').trim() || o.name)]
+          .filter((x, k, l) => x && l.findIndex((y) => norm(y) === norm(x)) === k) : [];
       const recLevel = (rows) => rows.every((r) => r.level === 'recording');
       // (the rows that say more: the same role on fewer tracks – the notes' "CD 1–4" against the source's whole release)
       const keepTheirs = !ours.length || (recLevel(theirs) && recLevel(ours) && size(theirs) < size(ours));
@@ -56433,6 +56585,7 @@
         S.rows = S.rows.filter((r) => !theirs.includes(r));
         ours.forEach((r) => { if (!r.creditTouched && !norm(r.credit) && credit && !main.dId) Object.assign(r, { credit, anv: r.anv || o.name }); });
       }
+      if (both.length > 1) (keepTheirs ? theirs : ours).forEach((r) => Object.assign(r, { credit: both.join(', '), creditTouched: true }));
     }
     // ([Z-ENTITYMERGE2] 3.210.0, S411) all names of the entry that goes – its name, its spellings at the source, its name in MusicBrainz,
     // its other names – are names of the one that stays: offered when clicking through the spellings (until 3.209.0 only its name was
@@ -57161,7 +57314,7 @@
           : `${it.artist.mbName}: ${phrase}${credText ? ` (${credText})` : ''}`];
       if (it.credit) line.push(tr('preview.artistCredit', { credit: it.credit }));
       if (it.date) line.push(tr('preview.date', { date: formatDateValue(it.date) || tr('date.endedOnly') }));
-      if (it.noteText) line.push(tr(creditHasNoField(it.row) ? 'preview.creditLeftOut' : 'preview.noteOnly', { text: it.noteText }));
+      if (it.noteText) line.push(tr(creditHasNoField(it.row) && !ruleOn('S951') ? 'preview.creditLeftOut' : 'preview.noteOnly', { text: it.noteText }));
       const mark = it.attrFill ? `<span class="dci-pv-update" title="${esc(tr('preview.attrFillTitle'))}">✎</span> `
         : it.fillDate ? `<span class="dci-pv-update" title="${esc(tr('preview.fillDateTitle'))}">✎</span> `
         : it.workDate ? `<span class="dci-pv-update" title="${esc(tr('preview.workDateTitle'))}">✎</span> `
@@ -57802,7 +57955,7 @@
       if (!out.some((w) => w.mbid === artist.mbid && w.linkTypeId === lt.id)) {
         // [Z-UNKNOWNARTIST] (3.245.0, S615) the form of a new work: no credit for a special purpose artist either ([unknown], not "Unknown
         // Artist" – as staging does since 3.99.0, Z-TRADC)
-        const special = ruleOn('S615') && isSpecialArtist(artist.mbid, artist.mbName || artist.name);
+        const special = ruleOn('S615') && isSpecialArtist(artist.mbid, artist.mbName || artist.name) && !spaCreditKept(row.credit, artist.mbName || artist.name);
         out.push({ mbid: artist.mbid, name: artist.mbName || artist.name, linkTypeId: lt.id, typeName: lt.name, credit: special ? '' : row.credit.trim() });
       }
     }
@@ -60748,6 +60901,50 @@
    * A bare "vocal" of such a line, beside another voice of the person ("harmonic overtone singing"), is that voice – unless one line
    * of the source names both ("vocals & harmonic overtone singing"). Returns the number of rows taken in.
    */
+  /**
+   * [F-CREDITTYPE] (3.338.0, S952) One person, one type of the art of a release that takes a task (design, artwork, photography), one target – one
+   * relationship: "Design, Typography – X" (design, and design “typography”) is one design with the task “typography”; "Typography, Layout" one
+   * with “typography, layout” – the tasks with commas, a role word that is no name of the type ("Layout") a task too, the plain "Design" in it.
+   * Only where one of the rows has a task; the same level, attributes, date and tracks. Returns the number of rows taken in.
+   */
+  function taskDupMerge() {
+    if (!ruleOn('S952')) return 0;
+    const byKey = new Map();
+    for (const r of S.rows) {
+      if (r.manual || r.company || r.level === 'skip' || !['release', 'recording'].includes(r.level)) continue;
+      // (several roles of one person – not one role with details of the source in brackets: "Photography By [Back Cover]" and "… [Inner Sleeve]"
+      // stay two, each with its detail)
+      if (/\[[^\]]*\]/.test(String(r.raw || ''))) continue;
+      const lt = currentLinkType(r);
+      if (!lt || !ART_TYPES.includes(norm(lt.name)) || primaryRootOf(lt) || !allowedRoots(lt).some((x) => x.attr.free_text && norm(x.attr.name) === 'task')) continue;
+      const k = [r.artistKey, r.level, lt.id, [...(r.flags || [])].sort().join(','), r.level === 'recording' ? [...(r.tracks || [])].sort((x, y) => x - y).join(',') : '',
+        instsDateKey(r.date)].join('|');
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push({ r, lt });
+    }
+    const drop = new Set();
+    for (const list of byKey.values()) {
+      if (list.length < 2 || !list.some(({ r }) => norm(r.roleCredit))) continue;
+      const tasks = [];
+      for (const { r, lt } of list) {
+        const word = withoutBy(String(r.translated || r.base || '').replace(/\s*\[[^\]]*\]/g, '').trim());
+        const own = String(r.roleCredit || '').trim() || (word && !sameWording(word, lt.name) ? lowerCredit(word, { quiet: true }) : '');
+        own.split(/\s*,\s*/).filter(Boolean).forEach((x) => { if (!tasks.some((y) => norm(y) === norm(x))) tasks.push(x); });
+      }
+      const keep = list[0].r;
+      for (const { r } of list.slice(1)) {
+        keep.srcRefs = [...(keep.srcRefs || []), ...(r.srcRefs || [])];
+        drop.add(r);
+      }
+      Object.assign(keep, { creditFromRole: tasks.join(', '), roleCreditTouched: false });
+      refreshRowDetails(keep);
+      if (norm(keep.roleCredit) !== norm(tasks.join(', '))) Object.assign(keep, { roleCredit: tasks.join(', '), roleCreditSuggest: tasks.join(', ') });
+    }
+    if (!drop.size) return 0;
+    S.rows = S.rows.filter((r) => !drop.has(r));
+    log('info', 'taskDup', { n: drop.size });
+    return drop.size;
+  }
   const GUEST_BARE_VOICE = /^(?:vocals?|voice|sings|singing)$/;
   function guestDupMerge() {
     if (!ruleOn('S383')) return 0;
@@ -62709,6 +62906,38 @@
     renderGroups();
     refresh();
     suggestByName([keep]).then(() => { if (S.artists.get(keep.key) === keep) { rerenderGroup(keep); refresh(); } }).catch(() => {});
+  }
+  /**
+   * [F-SAMETARGET] (3.338.0, S954) Another entry linked to the same entry of MusicBrainz with a row of the same relationship – type, instrument,
+   * attributes, date – on the same target (the release, or a track in common): MusicBrainz takes it once (the credit is no part of it), so one of
+   * the two would be lost in silence. The other entry, or null.
+   */
+  function sameTargetPair(a) {
+    if (!ruleOn('S954') || !a || a.company || a.other || !a.mbid) return null;
+    const rowsOf = (x) => S.rows.filter((r) => r.artistKey === x.key && r.level !== 'skip' && r.linkTypeId && !r.entrySkip);
+    const mine = rowsOf(a);
+    if (!mine.length) return null;
+    const sig = (r) => [r.level, r.linkTypeId, norm(r.primaryText || ''), [...(r.flags || [])].sort().join(','), instsDateKey(r.date)].join('|');
+    const meet = (r, t) => r.level !== 'recording' || [...(r.tracks || [])].some((i) => t.tracks && t.tracks.has(i));
+    for (const b of S.artists.values()) {
+      if (b === a || b.company || b.other || b.mbid !== a.mbid) continue;
+      const theirs = rowsOf(b);
+      if (mine.some((r) => theirs.some((t) => sig(t) === sig(r) && meet(r, t)))) return b;
+    }
+    return null;
+  }
+  const sameTargetOf = (a) => (a && !a.stDone ? sameTargetPair(a) : null);
+  /** (S954) The credit an entry's rows are staged with: their own, else the entry's name at the source. */
+  const sameTargetCredit = (x) => S.rows.filter((r) => r.artistKey === x.key).map((r) => String(r.credit || '').trim()).find(Boolean) || x.name;
+  /** (S954) At the entry: the same entry of MusicBrainz twice – join them (one credit for both), an artist of its own, or leave it. */
+  function sameTargetHtml(a) {
+    const b = sameTargetPair(a);
+    if (!b) return '';
+    const both = uniq([sameTargetCredit(b), sameTargetCredit(a)]).join(', ');
+    return `<div class="dci-note dci-sametarget" data-el="sametarget"><span>${esc(tr('st.ask', { a: a.name, b: b.name, mb: a.mbName || b.mbName || '' }))}</span>
+      <button type="button" class="dci-small" data-act="st-join" data-key="${esc(a.key)}" title="${esc(tr('st.joinTitle', { a: a.name, b: b.name, both }))}">${esc(tr('st.join'))}</button>
+      <button type="button" class="dci-small" data-act="st-create" data-key="${esc(a.key)}" title="${esc(tr('st.createTitle', { a: a.name }))}">${esc(tr('st.create'))}</button>
+      <button type="button" class="dci-textbtn" data-act="st-no" data-key="${esc(a.key)}" aria-pressed="${a.stDone ? 'true' : 'false'}">${esc(tr('st.no'))}</button></div>`;
   }
   /** [Z-DRONEHEAD] (3.271.0, S709) At the entry: "“Muriel” (under the heading “Drone Orchestra”) – Muriel Grossmann of this lineup?" */
   function fnLineupHtml(a) {
@@ -73152,6 +73381,35 @@
         break;
       }
       // [Z-DRONEHEAD] (3.271.0, S709) the first name joined with the person of the lineup (↶ at that entry undoes it) – or not
+      // [F-SAMETARGET] (3.338.0, S954) the same entry of MusicBrainz twice: joined with one credit for both (↶ at the entry that stays undoes it),
+      // an artist of its own created, or left as it is (and back)
+      case 'st-join':
+      case 'st-create':
+      case 'st-no': {
+        const a = S.artists.get(btn.dataset.key);
+        if (!a) break;
+        if (act === 'st-no') {
+          a.stDone = !a.stDone;
+          renderGroups();
+          refresh();
+          break;
+        }
+        const b = sameTargetPair(a);
+        if (!b) break;
+        if (act === 'st-create') {
+          startArtistCreate(a);
+          break;
+        }
+        const both = uniq([sameTargetCredit(b), sameTargetCredit(a)]).join(', ');
+        S.joinCredits = true;
+        try {
+          joinByHand(a, b);
+        } finally {
+          S.joinCredits = false;
+        }
+        log('info', 'sameTargetJoin', { a: a.name, b: b.name, both });
+        break;
+      }
       case 'fnl-join':
       case 'fnl-no': {
         const a = S.artists.get(btn.dataset.key);

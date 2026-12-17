@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-16 | 3.338.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
 | 2026-12-11 | 3.318.0 – 3.321.0 | – |
@@ -192,6 +193,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-16
+
+### Import 3.338.0
+
+Roles, credits and dates in the text (decided 2026-12-16).
+
+- **The roles of the making of a release in every language** (F-PRESSEDLANG; S949; T028): "Prensado por X", "Pressé par X", "Stampato da X", "Gepresst von/bei X", "Geperst door X", "Tłoczone przez X", "Fabricado por X", "Hergestellt bei X", "Impreso por X", "Gedruckt von X", "Vertrieben von X", "Hecho en México", "Gedruckt in Deutschland" – and as a word before a colon or a dash ("Pressung: X", "Pressage : X", "Druck: X", "Pressing – X"): pressed, manufactured, printed, distributed and their countries, in all languages of the word lists (until 3.337.0 English only). "Glass mastered by X" is the company's glass mastering (until 3.337.0 a person's "Mastered By [Glass]").
+- **A place and the date go on with the sentence before** (F-DATEPLACECONT; D056; D042): "Mastered at Curved Pressings. London, in September 2014." – the date of the mastering (until 3.337.0 the full stop ended the sentence: no group); also across a line break, without a place in the sentence before ("Mastered by Ann Lee. London, September 2014."), for every group and language ("Edited by …", "Grabado en …", "Mixed and mastered at …" – mix and mastering). A sentence with a date of its own before it, prose ("The band toured Europe in 2015.") and thanks stay without.
+- **A credit goes where it can stay** (F-CREDITTYPE; S950 – S952; R073, S318, S325): "Typography" (also "Lettering", "Calligraphy") is design with the task “typography” – MusicBrainz's graphic design of a release has no field for it, the word was lost; one person's roles of one type with a task are one relationship with commas ("Design, Typography" – design “typography”; "Typography, Layout" – “typography, layout”; "Photography" and "Cover photo" – photography “cover photo”), not one role with details of the source in brackets ("Photography By [Back Cover]" and "… [Inner Sleeve]" stay two); a detail of a type without a field ("Liner Notes [Essay]", "Remix [Club Mix]", "Conductor [Choir]") is a line of the edit note again ("Not stored in MB") instead of being left out in silence – the short line of the row says “essay” → edit note.
+- **A special purpose artist keeps a real name as its credit** (F-SPACREDIT; S953): "[no artist]" credited "Laubfrosch (Hyla Arborea)" (until 3.337.0 every name in square brackets lost its credit); "Traditional", "Trad.", "Anon.", "Unknown" still none.
+- **The same entry of MusicBrainz twice** (F-SAMETARGET; S954; S409): two entries linked to the same entry with the same relationship on the same tracks – MusicBrainz takes it once, the credit is no part of it, so one was lost in silence. A box at both entries (and in the list to check): "Join – one credit for both" (credited with both names, ↶ undoes it), "Create an artist of its own", or "Leave it".
+- Tests: `pressedlang3338` (t_text_lists), `dateplacecont3338` (t_notes_dates), `credittype3338` (t_mapping), `sametarget3338` (t_entries) – each fails on 3.337.0. `crlfstale3207` switches D056 off with S404 and S405 (the sentence before finds the date too); `dgexcl3134r`: "Photography" and "Cover photo" of one person one relationship (S952).
 
 ## 2026-12-15
 

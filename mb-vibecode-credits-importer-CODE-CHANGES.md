@@ -22,6 +22,16 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.338.0 · 2026-12-16
+
+- S949: mapping `COMPANY_TERMS` (English role → its words by language; a word with ":" only before a colon or a dash), `COMPANY_TERM_LIST`, `COMPANY_INDEX` (also in `sentenceLangs`), `shapes3248` (`companyTermLine`, before `foreignLines`), `byRoles` (glass mastering a company's role); mapping `TEXT_COMPANY_RE` with "glass mastered by/at".
+- D056: `placeDateCont`, `PLACE_SMALL`, `findDates` (`contChain`).
+- S950: `findRowType` (the type of the rule that can take the role word as its credit: `canRoleCredit`). S951: `S.noteLines`, the preview ("edit note only"), the short line (`cl.creditToNote`). S952: `taskDupMerge` (at the import, after `guestDupMerge`).
+- S953: `spaCreditKept` (`creditOf`, the planned credit, `creditsToFill`, `creditsDiffer`, the writers of new works).
+- S954: `sameTargetPair`, `sameTargetOf`, `sameTargetCredit`, `sameTargetHtml` (`st-join`, `st-create`, `st-no`), `joinEntry` (`S.joinCredits`: both names), `yellItems` (`st`), `BOX_ACTS`, `boxStands`.
+- Register: S949 – S954, D056; the notes of S318, S325, D042, T028, S409, S615. Texts `st.*`, `yell.kind.st`, `log.sameTargetJoin`, `log.taskDup`, `cl.creditToNote*`.
+- Tests `pressedlang3338` (t_text_lists), `dateplacecont3338` (t_notes_dates), `credittype3338` (t_mapping), `sametarget3338` (t_entries).
+
 ## Import 3.337.0 · 2026-12-15
 
 - S948: `rowsBackPass` (first in `refresh`; `rowsBackState`, `S.rowsBackSeen`, `S.rowsBackOn` – set when the import is complete, reset with each import), `applyMatrix` (`dm().applied`: the cells of the last "Apply", stored with the matrix), `applyMatrixAgain` (those cells given again to some rows, quietly), `applyMatrixColumn` (`only`), `instsToTrack` (`S.instsBackDates`: the dates of ⑃'s rows on the recordings).
