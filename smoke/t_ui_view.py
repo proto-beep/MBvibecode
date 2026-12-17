@@ -837,8 +837,8 @@ def case_entryskip():
     C) Bass Man skipped, then a level chosen for his row ("Recording"): no longer skipped – not grey, "⊘ Skip" again.
     D) ⚙ Settings → Appearance → "Remove skipped entries from the dashboard" (off; on: stored): Bass Man skipped – not in the list;
        at the bottom "1 skipped entry ▸"; ▸ lists him with "↺ Take again"; clicked: he is back in his place, the line gone.
-    E) Entries as a matrix, compact: "⊘ Skip" in the head beside "by event | by role"; clicked: the entry grey, its lines'
-       rows on "Skip"."""
+    E) Entries as a matrix, compact: "⊘ Skip" in the head beside "by event | by role" (and "↶ Import", 3.341.0); clicked: the entry
+       grey, its lines' rows on "Skip"."""
     SEC = "section.dci-group:has(.dci-gname strong:text-is(\"{}\"))"
     INFO = """(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong') && s.querySelector('.dci-gname strong').textContent.trim() === name);
       if (!g) return null; const b = g.querySelector('.dci-ghead-r .dci-gskip'); const head = g.querySelector('.dci-ghead').getBoundingClientRect();
@@ -933,7 +933,7 @@ def case_entryskip():
         H.settle(pg, 400)
         e1 = [pg.evaluate(ES, 'Guitar Guy'), pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(x => x.textContent).filter(t => /Guitar Guy skipped/.test(t)).length")]
         print('E)', e0, e1)
-        results.append(e0 is not None and e0['centry'] and e0['parts'] == ['seg', 'Skip ⤼'] and e1[0]['grey'] and e1[0]['parts'] == ['seg', '↺ Take again'] and e1[1] == 1)
+        results.append(e0 is not None and e0['centry'] and e0['parts'] == ['seg', '↶ Import', 'Skip ⤼'] and e1[0]['grey'] and e1[0]['parts'] == ['seg', '↶ Import', '↺ Take again'] and e1[1] == 1)
         print('Fehler:', errs)
         results.append(not errs)
         b.close()

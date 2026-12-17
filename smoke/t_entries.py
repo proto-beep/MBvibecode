@@ -8388,4 +8388,261 @@ def case_plurals3339():
     return all(results)
 
 
+def case_entryreset3341():
+    """Credits Importer 3.341.0 (collected items F-ENTRYRESET, F-ENTRYSRC, decided 2026-12-16; rules S960, S962; S948, S409, S412, S339) – a Discogs
+    release (own test data): Jane Doe "Guitar, Bass" and "Producer" without tracks, "Vocals" on track 1; Kim Roe "Drums"; the notes "Recorded on
+    12 May 1999." The date matrix applied (every row its date).
+    A) Jane Doe changed many ways: the producer on the release level, a credit written, the bass row removed, a row added by hand, Kim Roe joined
+       into her; the quick switch "Instruments → release level" (S339) switched on afterwards. "↶ Import": her rows as the import gives them now –
+       guitar and bass on the release level (S339 as it stands, its row on the recordings), the vocals on track 1, the producer on the recordings, no
+       credit, no row of her own – the performances with the date of the matrix (S948); Kim Roe an entry of her own again (the join undone, not remembered); the message has "↷ Restore".
+    B) "↷ Restore": the state before (the join, the credit, the rows) again.
+    C) Linked by hand to another artist of MusicBrainz, then "↶ Import": the link of the import again; an artist "created" here stays linked.
+    D) Two sources (S962): a text added (＋ Add a source) names Jane Doe "Mixed by" – her head has two logos as switches; Discogs off: the rows only
+       Discogs gives on Skip ("Left out at the entry: only Discogs gives it"), the mix (the text's) stays; on again: back. The source switched off,
+       "↶ Import" switches it on again, the row taken from the text stays.
+    E) S960 and S962 off: no "↶ Import", the logos are no switches."""
+    import copy
+    orig = H.discogs_release
+    arts0 = dict(H.ARTISTS)
+    J, K = H.uid('dddddddd', 3411), H.uid('dddddddd', 3412)
+    OTHER = H.uid('dddddddd', 3419)
+    H.ARTISTS[3411] = (J, 'Jane Doe')
+    lts0, linked0 = copy.deepcopy(H.LTS), copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    H.lt(44, H.uid('1aaa0000', 44), 'instrument', 'artist', 'release', (14, 1, 194, 596))
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    ex = lambda name, role, i, t='': {'name': name, 'anv': '', 'role': role, 'tracks': t, 'id': i, 'join': ''}  # noqa: E731
+
+    def rel():
+        d = orig()
+        d['notes'] = 'Recorded on 12 May 1999.'
+        d['extraartists'] = [ex('Jane Doe', 'Guitar, Bass', 3411), ex('Jane Doe', 'Producer', 3411), ex('Jane Doe', 'Vocals', 3411, '1'), ex('Kim Roe', 'Drums', 3412)]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    ROWS = """(name) => { const S = window.__S; return S.rows.filter(r => (S.artists.get(r.artistKey) || {}).name === name).map(r => [r.level, r.primaryText || (r.types || []).join('+'),
+      r.credit || '', r.date && r.date.by ? [r.date.by, r.date.bm, r.date.bd].join('-') : '', [...(r.tracks || [])].sort().join('.'), r.manual ? 'own' : ''].join('|')).sort(); }"""
+    ENT = "(() => [...window.__S.artists.values()].filter(a => window.__S.rows.some(r => r.artistKey === a.key)).map(a => a.name).sort())()"
+    MSG = "(() => [...document.querySelectorAll('#dci-overlay [data-act=drop-undo]')].map(b => b.textContent.trim()))()"
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(s => ((s.querySelector('.dci-gname strong') || {}).textContent || '').trim() === name)"
+
+    def run(p, off=()):
+        main0 = H.MAIN
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+        H.MAIN = H.MAIN.replace('  function joinByHand(o, m) {', '  window.__dciJoin = (a, b) => joinByHand(S.artists.get(a), S.artists.get(b));\n  window.__dciDraw = () => { renderGroups(); refresh(); };\n  function joinByHand(o, m) {', 1)
+        H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE = list(off), None, None
+        out = {}
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            pg.evaluate("document.querySelector('[data-act=dm-apply]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['r0'] = pg.evaluate(ROWS, 'Jane Doe')
+            out['btn'] = pg.evaluate(f"(() => {{ const s = ({SEC})('Jane Doe'); return s ? [...s.querySelectorAll('[data-act=entry-reset]')].map(b => b.textContent.trim()) : null; }})()")
+            if off:
+                out['sw'] = pg.evaluate("document.querySelectorAll('[data-act=esrc-toggle]').length")
+                out['errs'] = errs
+                b.close()
+                return out
+            # A) many changes
+            pg.evaluate("""(() => { const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Jane Doe'); const k = [...S.artists.values()].find(x => x.name === 'Kim Roe');
+              const mine = S.rows.filter(r => r.artistKey === a.key);
+              const prod = mine.find(r => (r.types || []).includes('producer')); prod.level = 'release'; prod.levelTouched = true;
+              const gtr = mine.find(r => /guitar/i.test(r.primaryText || '')); gtr.credit = 'J. Doe'; gtr.creditTouched = true;
+              S.rows = S.rows.filter(r => !(r.artistKey === a.key && /bass/i.test(r.primaryText || '')));
+              S.rows.push({ ...gtr, id: 'r-own-1', tracks: new Set([0]), manual: true, primaryText: 'banjo', credit: '' });
+              window.__dciJoin(k.key, a.key); window.__dciDraw(); })()""")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['r1'] = pg.evaluate(ROWS, 'Jane Doe')
+            out['e1'] = pg.evaluate(ENT)
+            # the quick switch S339 on (for this import), in "Mapping rules"
+            pg.click('.dci-head [data-act=rules]')
+            pg.wait_for_selector('#dci-rules [data-qs-toggle=S339]')
+            pg.evaluate("document.querySelector('#dci-rules [data-qs-toggle=S339]').click()")
+            H.settle(pg, 300)
+            pg.keyboard.press('Escape')
+            H.settle(pg, 300)
+            out['r1b'] = pg.evaluate(ROWS, 'Jane Doe')
+            pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=entry-reset]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['r2'] = pg.evaluate(ROWS, 'Jane Doe')
+            out['k2'] = pg.evaluate(ROWS, 'Kim Roe')
+            out['e2'] = pg.evaluate(ENT)
+            out['m2'] = pg.evaluate(MSG)
+            out['merges2'] = pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-entry-merges:')).map(k => localStorage.getItem(k)).join('')")
+            # B) ↷
+            pg.evaluate("[...document.querySelectorAll('#dci-overlay [data-act=drop-undo]')].pop().click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['r3'] = pg.evaluate(ROWS, 'Jane Doe')
+            out['e3'] = pg.evaluate(ENT)
+            # C) linked by hand to another artist, then ↶ Import; "created" stays
+            pg.evaluate(f"""(() => {{ const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Jane Doe');
+              Object.assign(a, {{ mbid: '{OTHER}', mbName: 'Jane Doe (2)', matchTouched: true, status: 'manual' }}); window.__dciDraw(); }})()""")
+            pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=entry-reset]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['c1'] = pg.evaluate("(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Jane Doe'); return [a.mbid, a.status, !!a.matchTouched]; })()")
+            pg.evaluate(f"""(() => {{ const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Jane Doe');
+              Object.assign(a, {{ mbid: '{OTHER}', mbName: 'Jane Doe (new)', matchTouched: true, status: 'created' }}); window.__dciDraw(); }})()""")
+            pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=entry-reset]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['c2'] = pg.evaluate("(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Jane Doe'); return [a.mbid, a.status]; })()")
+            # D) a second source
+            H.open_supp(pg)
+            pg.click('[data-act=supp-text]')
+            H.settle(pg, 200)
+            pg.fill('[data-f=text-src]', 'Mixed by Jane Doe')
+            pg.click('[data-act=supp-text-load]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            pg.evaluate("(() => { const x = document.querySelector('[data-act=supp-apply]'); if (x && !x.disabled) x.click(); })()")
+            H.wait_still(pg, "document.body.innerHTML", 15, 500)
+            out['d0'] = pg.evaluate("(window.__S.supp && window.__S.supp.taken || []).length")
+            SW = f"(() => {{ const s = ({SEC})('Jane Doe'); return s ? [...s.querySelectorAll('[data-act=esrc-toggle]')].map(b => b.dataset.src + ':' + b.getAttribute('aria-pressed')) : []; }})()"
+            out['d1'] = pg.evaluate(SW)
+            out['d1r'] = pg.evaluate(ROWS, 'Jane Doe')
+            if out['d1']:
+                pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=esrc-toggle][data-src=dg]').click()")
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                out['d2'] = pg.evaluate(SW)
+                out['d2r'] = pg.evaluate(ROWS, 'Jane Doe')
+                out['d2n'] = pg.evaluate(f"(() => [...({SEC})('Jane Doe').querySelectorAll('[data-el=esrcoff]')].map(x => x.textContent.trim()))()")
+                pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=esrc-toggle][data-src=dg]').click()")
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                out['d3r'] = pg.evaluate(ROWS, 'Jane Doe')
+                pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=esrc-toggle][data-src=dg]').click()")
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=entry-reset]').click()")
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                out['d4'] = pg.evaluate(SW)
+                out['d4r'] = pg.evaluate(ROWS, 'Jane Doe')
+            out['errs'] = errs
+            b.close()
+            return out
+        finally:
+            H.RULES_OFF, H.JOIN_DATES, H.DATE_WHOLE = [], False, False
+            H.MAIN = main0
+    results = []
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            on = run(p)
+            off = run(p, ('S960', 'S962'))
+    finally:
+        H.discogs_release = orig
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        for k, v in linked0.items():
+            H.LINKED[k] = v
+    for k, v in on.items():
+        print(k, v)
+    print('off', off)
+    results.append(on['btn'] == ['↶ Import'])
+    results.append(on['r0'] == ['recording|bass||1999-05-12|0.1.2.3|', 'recording|guitar||1999-05-12|0.1.2.3|', 'recording|producer|||0.1.2.3|', 'recording|vocal||1999-05-12|0|'])
+    results.append(on['r1'] != on['r0'] and on['e1'] == ['Jane Doe'])
+    r2 = on['r2']
+    results.append(r2 == ['recording|instrument||1999-05-12|0.1.2.3|', 'recording|producer|||0.1.2.3|', 'recording|vocal||1999-05-12|0|', 'release|bass||1999-05-12|0.1.2.3|',
+                          'release|guitar||1999-05-12|0.1.2.3|'])
+    results.append(on['e2'] == ['Jane Doe', 'Kim Roe'] and bool(on['k2']) and on['m2'] == ['↷ Restore'] and 'Kim' not in on['merges2'] and on['merges2'] in ('', '[]', 'null'))
+    results.append(on['r3'] == on['r1b'] and on['e3'] == ['Jane Doe'])
+    results.append(on['c1'] == [J, 'found', False] or (on['c1'][0] == J and not on['c1'][2]))
+    results.append(on['c2'] == [OTHER, 'created'])
+    if on.get('d1'):
+        results.append(sorted(on['d1']) == ['dg:true', 'text:true'])
+        results.append(sorted(on['d2']) == ['dg:false', 'text:true'] and any(x.startswith('recording|mix|') for x in on['d2r'])
+                       and all(x.startswith('skip|') for x in on['d2r'] if '|mix|' not in x) and len(on['d2n']) >= 3
+                       and on['d2n'][0] == 'Left out at the entry: only Discogs gives it (its switch is off)')
+        results.append(on['d3r'] == on['d1r'] and sorted(on['d4']) == ['dg:true', 'text:true'] and any(x.startswith('recording|mix|') for x in on['d4r'])
+                       and not any(x.startswith('skip|') for x in on['d4r']))
+    else:
+        results.append(False)
+    results.append(not on['errs'])
+    results.append(off['btn'] == [] and off['sw'] == 0 and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_entryresetremember3341():
+    """Credits Importer 3.341.0 (collected item F-ENTRYRESET; rule S960; 146) – ⚙ "Remember changes" on; Jane Doe "Guitar" and "Producer" (own test
+    data); her producer on the release level and her guitar credited "J. Doe":
+    A) The page loaded again: both changes come back (as before).
+    B) "↶ Import": the rows as the import gives them; the page loaded again: they stay so – the changes of the entry are forgotten (until 3.340.0 there
+       was no way to forget the changes of one entry)."""
+    orig = H.discogs_release
+    arts0 = dict(H.ARTISTS)
+    H.ARTISTS[3421] = (H.uid('dddddddd', 3421), 'Jane Doe')
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [{'name': 'Jane Doe', 'anv': '', 'role': r, 'tracks': '', 'id': 3421, 'join': ''} for r in ('Guitar', 'Producer')]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    ROWS = """(() => { const S = window.__S; return S.rows.filter(r => (S.artists.get(r.artistKey) || {}).name === 'Jane Doe').map(r => [r.level, r.primaryText || (r.types || []).join('+'),
+      r.credit || ''].join('|')).sort(); })()"""
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(s => ((s.querySelector('.dci-gname strong') || {}).textContent || '').trim() === 'Jane Doe')"
+    main0 = H.MAIN
+    rem0 = H.REMEMBER
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    H.MAIN = H.MAIN.replace('  function joinByHand(o, m) {', '  window.__dciDraw = () => { renderGroups(); refresh(); };\n  function joinByHand(o, m) {', 1)
+    H.REMEMBER = True
+    H.discogs_release = rel
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+
+            def load():
+                pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")  # ("Import complete" of this import)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            load()
+            out['r0'] = pg.evaluate(ROWS)
+            pg.evaluate("""(() => { const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Jane Doe'); const mine = S.rows.filter(r => r.artistKey === a.key);
+              const prod = mine.find(r => (r.types || []).includes('producer')); prod.level = 'release'; prod.levelTouched = true;
+              const gtr = mine.find(r => /guitar/i.test(r.primaryText || '')); gtr.credit = 'J. Doe'; gtr.creditTouched = true; window.__dciDraw(); })()""")
+            pg.wait_for_timeout(1600)
+            out['r1'] = pg.evaluate(ROWS)
+            pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")
+            pg.reload()
+            pg.add_script_tag(content=H.MAIN)
+            load()
+            out['r2'] = pg.evaluate(ROWS)
+            pg.evaluate(f"{SEC}.querySelector('[data-act=entry-reset]').click()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            pg.wait_for_timeout(1600)
+            out['r3'] = pg.evaluate(ROWS)
+            pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")
+            pg.reload()
+            pg.add_script_tag(content=H.MAIN)
+            load()
+            out['r4'] = pg.evaluate(ROWS)
+            out['errs'] = errs
+            ctx.close()
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.REMEMBER = rem0
+        H.discogs_release = orig
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+    print(out)
+    results.append(out['r1'] != out['r0'] and out['r2'] == out['r1'])
+    results.append(out['r3'] == out['r0'] and out['r4'] == out['r0'] and not out['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.340.0
+// @version      3.341.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.340.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.340.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.341.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.341.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.340.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.341.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -296,6 +296,27 @@
       "st.create": "Create an artist of its own",
       "st.createTitle": "A new artist in MusicBrainz for “{a}” – then two relationships, each with its own name",
       "st.no": "Leave it",
+      "ereset.btn": "↶ Import",
+      "ereset.title": "Back to the import: this entry as the import gives it – the quick switches as they are, the dates of the matrix as applied – what was changed at it goes (levels, tracks, roles, credits, answers, Skip, its link, a join) – an entry created in MusicBrainz stays linked; ↷ in the message brings it back",
+      "ereset.done": "“{name}”: back to the import",
+      "ereset.doneJoin": "“{name}”: back to the import – {list} an entry of its own again",
+      "ereset.restore": "↷ Restore",
+      "ereset.stale": "Not restored: the dashboard changed since “↶ Import” (↷ would take those changes back too)",
+      "ng.backNote": "“{seg}” read as an instrument of {of}",
+      "ng.backBtn": "↶ A person",
+      "ng.backTitle": "Take back: “{seg}” a person of its own again, with the question",
+      "ng.personNote": "“{seg}”: a person",
+      "ng.personBack": "↶ Ask again",
+      "ng.personBackTitle": "Take back: asked again whether “{seg}” is a person or an instrument of the person before",
+      "pc.oneNote": "One holder: “{whole}”",
+      "pc.backBtn": "↶ Two holders",
+      "pc.backTitle": "Take back: {a} and {b} two holders again, with the question",
+      "rmx.takenNote": "✓ The remixer is taken",
+      "rmx.untake": "↶ Take back",
+      "rmx.untakeTitle": "Take back: the remixer on Skip again, with the question",
+      "esrc.titleOn": "Rows from {src} at this entry: on – click to leave out those only {src} gives",
+      "esrc.titleOff": "Rows from {src} at this entry: off – click to take them again",
+      "esrc.note": "Left out at the entry: only {src} gives it (its switch is off)",
       "plural.ask": "“{word}” – more than one, each with its tracks:",
       "plural.tracks": "Its tracks",
       "plural.rest": "Tracks without an answer ({list}): {inst} credited “{word}”",
@@ -3062,6 +3083,13 @@
       "log.pluralPick": "“{word}”: {list} (S957)",
       "log.dmSinglesBack": "{date}: the {n} single dates one cell again (S958)",
       "log.dmUndone": "Date matrix: taken back – {what} (S959)",
+      "log.entryReset": "{name}: back to the import ({n} rows) (S960)",
+      "log.nameGuessBack": "“{seg}”: no instrument of {of} any more – a person again, asked (S961)",
+      "log.nameGuessAgain": "{name}: asked again whether a person (S961)",
+      "log.holderBack": "“{whole}”: two holders again, asked (S961)",
+      "log.rmxUntaken": "{name}: the remixer taken back – on Skip again ({n}) (S961)",
+      "log.esrcOff": "{name}: {src} switched off at the entry – {n} rows only it gives on Skip (S962)",
+      "log.esrcOn": "{name}: {src} on again at the entry – {n} rows back (S962)",
       "log.taskDup.one": "{n} row of the same type and target taken into another with its task (S952)",
       "log.taskDup.other": "{n} rows of the same type and target taken into others with their tasks (S952)",
       "log.instsEarly.one": "Instruments on the release level + instrument family on the tracks by themselves, as soon as the source was read: {n} entry (quick switch “Instruments → release level”, S938)",
@@ -7119,7 +7147,7 @@
     { id: 'S391', where: 'medleySplit, segueTrimmed, workTitleOf', note: 'Works (3.204.0; collected item Z-SEGUE): a segue of a track list (Grateful Dead, jam bands) – "The Killers > Narragansett", "Dark Star -> St. Stephen", "→", "=>" – in one track splits like "/" (a one-off medley: each piece a work, every link with "medley", in the order of the title); a sign at the end of a title ("China Cat Sunflower >": the next piece follows on its own track) is no part of the work\'s name. Off: only the separators of the release ("/" and those added)' },
     { id: 'S392', where: 'TEXT.parse (tidyLines, fantasy roles)', note: 'Texts (3.204.0; collected item Z-WETTUNA): a line of roles broken after a slash right after the last role ("GUITAR/VOCAL/EFFECTORS/" · "ARP ODYSSEY/…/PROGRAMMING/" · "MULTIPLE INFINITIES") is one line, also when it is broken twice; words of fantasy in a list of instruments ("MULTIPLE INFINITIES", "LOW END THEORY", "VIBRATION" – mapping FANTASY_ROLE_WORDS) are left out even alone. With the mapping: ARP Odyssey, Korg synth – synthesizer; envelope filter, effectors – effects; amplified percussion, rhythm necklace – percussion; Synare – electronic drum set; space drums – drums, each credited as written (several words of one instrument: one relationship with all of them, S325)' },
     { id: 'S411', where: 'joinEntry, ncySpellings, creditAllHtml', note: 'Entries (3.210.0; collected item Z-ENTITYMERGE2): an entry joined into another (by hand, S409, or as the same place or label, S324) gives it all its names – its name, its spellings at the source, its name in MusicBrainz, its other names; they are offered when clicking through the spellings (the name of the entry: the next spelling as "credited as") and in "Credited as for all roles". Until 3.209.0 only its name was kept, and not offered there' },
-    { id: 'S412', where: 'mergeAsk, askDialog, joinByHand, joinUndo, joinUndoHtml', note: 'Entries (3.210.0; Z-ENTITYMERGE3): before two entries are joined by hand (S409) a dialog of the dashboard asks – not the browser\'s own: it names both, which one stays, how many rows each has and whether the link to MusicBrainz moves, with "Join" and "Cancel" (Esc, a click beside it). ↶ in the head of the entry that stays undoes the last join, also after other changes (the rows keep what was changed in them; only whose they are and their credit go back) – until 3.209.0 only the message offered ↶, and only while nothing had changed. A join remembered from an earlier import: forgotten there, the entries come apart at the next import' },
+    { id: 'S412', where: 'mergeAsk, askDialog, joinByHand, joinUndo, joinUndoHtml', note: 'Entries (3.210.0; Z-ENTITYMERGE3): before two entries are joined by hand (S409) a dialog of the dashboard asks – not the browser\'s own: it names both, which one stays, how many rows each has and whether the link to MusicBrainz moves, with "Join" and "Cancel" (Esc, a click beside it). ↶ in the head of the entry that stays undoes the last join, also after other changes (the rows keep what was changed in them; only whose they are and their credit go back) – until 3.209.0 only the message offered ↶, and only while nothing had changed. A join remembered from an earlier import: forgotten there, the entries come apart at the next import; since 3.341.0 "↶ Import" at the entry undoes the join too, the entry joined as the import gave it (S960)' },
     { id: 'S413', where: 'freshForget', note: 'Import (3.210.0; Z-FRESHALL2): "Start afresh" (S410) forgets the source and the media chosen for the release too – the import repeated reads the source open now, the choice of media is asked again with all media; at the next opening the source is the first of the release\'s links in the order of the settings (several of one kind: asked). Until 3.209.0 both were kept' },
     { id: 'S414', where: 'TEXT.parse (placeOf: numberedPlace)', note: 'Texts (3.211.0; collected item Z-EDITEDAT): a place whose name begins with a number – "Edited by Owen Mulholland at 35 Street Studio, NYC" – is the place (35 Street Studio, edited at; NYC its area). Until 3.210.0 the name was taken for a date and left out, the city became the place' },
     { id: 'S415', where: 'TEXT.parse (readUnit: dateL)', note: 'Texts (3.211.0; collected item Z-MASTEREDBYLATE): a date between the verb and the place – "Mastered on January 28, 2026 at Skye Mastering by Denis Blackham" – is no part of the role: Denis Blackham mastering, Skye Mastering mastered at. Until 3.210.0 the name was lost' },
@@ -7464,9 +7492,9 @@
     { id: 'S755', where: 'tasksListed, rowAskOpen, rowTasks, tasksHtml, tasksSync, taskqCls, askParts, typeAskHtml, instrumentAskHtml, instrGuessHtml, clineAskHtml, groupHtml', note: 'Entries (3.290.0; collected item Z-ENTRYHEADLOOK, step 3): the questions of the rows that have answers to choose – which relationship ("Alto": viola, alto saxophone or alto voice?), which instrument ("Bass"), an instrument MusicBrainz does not have – are questions of the entry\'s list. An entry drawn as compact lines with chips ("by event | by role" – the default) lists them below its head: the question, below it its answers to click, wrapping in the full width (until now behind the "?" chip of the line; the chip stays and follows the answer); a role that stands there twice says where it is (tracks, date). An entry drawn as rows or as the wide matrix keeps the question at its row or line, numbered with the other questions of the entry (also in the compact lines without the matrix). Switched off: the questions as in 3.289.0' },
     { id: 'S756', where: 'rowAskOpen, rowSuggKey, rowSuggDone, rowTasks, concertNoteHtml, caseNoteHtml, typeAskHtml, dateOrderHtml, eventPlaceHtml, instsBarHtml', note: 'Entries (3.291.0; collected item Z-ENTRYHEADLOOK, step 4): the suggestions of the rows that are confirmed with ✓ or declined with ✕ – a translation taken as liner notes, words of a role credit written small, the place of a concert a text names – and the two questions of a row\'s date (a date before the recording, an event at another place) are questions of the entry\'s list: listed below the head in an entry drawn as compact lines with chips (✓ / ✕ stand at the question there), numbered at the row or line otherwise; a suggestion confirmed leaves the list (its ✓ with ↺ stays at the row). The suggestion to put the instruments of an entry on the release ("n instruments, no tracks given …") is a question of the list too (may). "Confirm all n as proposed" in the head confirms them together. Switched off: these as in 3.290.0' },
     { id: 'S757', where: 'yellPaint, gotoYell, groupHtml, updateGroupHeader, onChangeInner', note: 'Entries (3.292.0; collected item Z-ENTRYHEADLOOK, step 5): the questions of an entry are one quiet list. A question of the list has its number and its colour (orange: must, yellow: may) – the orange or yellow frame that marked the same place before is not drawn inside a question any more. "● n" in the footer jumps to the whole question (its number and its answers in view, the question flashes). An entry whose questions were answered by hand and that has none left shows a green ✓ beside its name ("All questions of this entry are answered"). Switched off: the frames, the jump and the head as in 3.291.0' },
-    { id: 'S758', where: 'TEXT.parse (nameInstParts, readNameInst, readLine0, namesGuessed, tidyParagraphs), isKnownRole (exact), nameGuessOf, nameGuessHtml, nameGuessInst (ng-person, ng-inst), yellItems', note: 'Texts (3.294.0; collected item F-NAMEINSTAND): persons with their instruments in one line, no sign between a name and its instrument – "Eric Revis bass and Nasheet Waits drums" (until 3.293.0 one person whose second instrument was "Nasheet Waits drums"). A part is a person when the part before it is a name with an instrument, it has two to four words in capitals and then an instrument or voice known by itself (not only by its last word), and the words in capitals are no instrument, make or model, people or number ("Fender Rhodes piano", "Gretsch Duo Jet guitar", "French horn" stay instruments of the person before). After "and", "&", ";" or "/", in a list that ends with "and Name instrument", and below a heading of a lineup ("Personnel: …"): a person by itself. After a comma only: by itself when the release\'s artists or another line of the text have the name; else the entry asks "a person, or an instrument of the person before?" – "An instrument of …" moves its rows there, credited as written (↶ in the message). An entry MusicBrainz finds, or one with rows of another line or source, is not asked. Switched off: read as until 3.293.0' },
+    { id: 'S758', where: 'TEXT.parse (nameInstParts, readNameInst, readLine0, namesGuessed, tidyParagraphs), isKnownRole (exact), nameGuessOf, nameGuessHtml, nameGuessInst (ng-person, ng-inst), yellItems', note: 'Texts (3.294.0; collected item F-NAMEINSTAND): persons with their instruments in one line, no sign between a name and its instrument – "Eric Revis bass and Nasheet Waits drums" (until 3.293.0 one person whose second instrument was "Nasheet Waits drums"). A part is a person when the part before it is a name with an instrument, it has two to four words in capitals and then an instrument or voice known by itself (not only by its last word), and the words in capitals are no instrument, make or model, people or number ("Fender Rhodes piano", "Gretsch Duo Jet guitar", "French horn" stay instruments of the person before). After "and", "&", ";" or "/", in a list that ends with "and Name instrument", and below a heading of a lineup ("Personnel: …"): a person by itself. After a comma only: by itself when the release\'s artists or another line of the text have the name; else the entry asks "a person, or an instrument of the person before?" – "An instrument of …" moves its rows there, credited as written (↶ in the message). An entry MusicBrainz finds, or one with rows of another line or source, is not asked. Switched off: read as until 3.293.0; since 3.341.0 "An instrument of …" has ↶ at the entry the rows went to, "A person" asks again (S961)' },
     { id: 'S759', where: 'TEXT.parse (nameInstParts, readNameInst, readLine, readLine0, namesGuessed), nameGuessOf, nameGuessHtml, nameGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-NAMEINSTAND): the same written small – "eric revis bass and nasheet waits drums" (until 3.293.0 not recognized, or the first words read as an instrument). A name is two to four words that are no instrument, make, people, number, word of roles or word that describes an instrument ("small", "wooden", "various"), then an instrument known by itself. A name the release\'s artists or another line of the text have (any case) is read by itself, written with capitals. Unknown names are read as persons when the line has two such parts at least, or such lines stand directly below each other – each a suggestion at its entry (✓ a person; ✕ the entry on Skip, its line back among those not recognized). A single unknown part stays not recognized; "tibetan singing bowls and wanking monkey drum" stays as it was. Switched off: as until 3.293.0. Since 3.330.0 a name the other sources of the import have counts as known (S930); a line written small that is a name and its instrument below "Name - instruments" is a person of its own, not more roles of that name (S070) – "max mold drums" below "Jane Doe - bass"' },
-    { id: 'S760', where: 'TEXT.parse (readUnit, holdersParted; HOLDER_COMPANY_END), holderGuessOf, holderGuessHtml, holderGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-CPAND; T033): "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders, each with every sign of the line, when one part is an artist of the release, one of its labels (MusicBrainz\'s or the source\'s) or a name the text has alone elsewhere. When none is, but one part ends as a company does ("… Productions", "… Records", "… Music", "… Ltd"): two holders as a suggestion at both entries (✓ confirms both; ✕ one holder of the whole name, searched anew). Else one holder as written ("Simon & Schuster"; one word, "&", one word and a company\'s ending: "Hall & Oates Records"), as is a whole name the release or the text knows. Switched off: one holder, as until 3.293.0' },
+    { id: 'S760', where: 'TEXT.parse (readUnit, holdersParted; HOLDER_COMPANY_END), holderGuessOf, holderGuessHtml, holderGuessNo, yellItems, yellAnswer', note: 'Texts (3.294.0; collected item F-CPAND; T033): "© & ℗ Cold Dew & WV Sorcerer Productions" – two holders, each with every sign of the line, when one part is an artist of the release, one of its labels (MusicBrainz\'s or the source\'s) or a name the text has alone elsewhere. When none is, but one part ends as a company does ("… Productions", "… Records", "… Music", "… Ltd"): two holders as a suggestion at both entries (✓ confirms both; ✕ one holder of the whole name, searched anew). Else one holder as written ("Simon & Schuster"; one word, "&", one word and a company\'s ending: "Hall & Oates Records"), as is a whole name the release or the text knows. Switched off: one holder, as until 3.293.0; since 3.341.0 ✕ (one holder) has "↶ Two holders" at the entry (S961)' },
     { id: 'S761', where: 'TEXT.parse (readClause: places)', note: 'Places of texts (3.294.0; collected item F-PLACESCITY; S483, S232, S435): "Recorded at Blue Room Studio & Red Barn, Leeds" – the city after the last place is the area of each place before it that names none (for the search and for "Create place"); it is no entry of its own. Until 3.293.0 only the last place had it. Switched off: as before' },
     { id: 'S762', where: 'headTwo, groupHtml, updateGroupHeader, matchHtmlInner, yellPaint, yellItems, instsBarHtml, instsHintHtml, rowTasks (rowAskOpen.auto, autoNoteHtml), answerNote, answersGiven, answerAgainHtml, answeredHtml, answeredSync (answers-show), yellEl', note: 'Entries (3.295.0; collected item Z-ENTRYHEADLOOK2, part 1): the head of an entry in two lines and its questions as one card. Line 1: the name with what belongs to it (kind, source, credit chip), how many questions are open in words ("2 to answer · 1 to confirm"; a green ✓ when all were answered here) and, at the right, "by event | by role", "Confirm all …" and "Skip". Line 2: the MusicBrainz entry – "linked", its name and comment, "change", how it was found, the entry at the source, "Undo join"; everything stays visible, nothing is moved behind a tooltip. An entry not assigned has no line 2 – its field is the question "Which … is it?"; the quiet line of an entry on Skip on purpose is its line 2. The questions follow as a white card, each with a separator across the whole width and more room. The question of the instruments has no light bulb; while it is open the switch "Instruments: as given | …" is not drawn (what "on the release" would enter stands below the question), answered it is the quiet line below the head. The automatic row of "on the release level" beside an instrument ticked in the same event is a question of the list (✓ it stays, ✕ it goes from that event). The answers given in the card are one green line – "✓ 2 answered: “Bass” → double bass · instruments → kept on the tracks" – with "Show": the questions once more, each with its answer marked, to change it ("Hide" closes them); answers given at a chip or by the import are not listed. The same head and card in the full view and in the wide matrix (the questions of the rows stay at their rows there). Switched off: the head and the list as in 3.294.0' },
     { id: 'S763', where: 'shortOn, whyHtml (why), sqQ, sqStay, instrumentAskHtml (forAllHtml, sameAskRows), typeAskHtml, instrGuessHtml, abbrAskHtml, caseNoteHtml, concertNoteHtml, dateOrderHtml, eventPlaceHtml, autoNoteHtml, taskOpenHtml (linkWhy), matchHtmlInner, uncrHtml, fnLineupHtml, nameGuessHtml, holderGuessHtml, rmxHtml, dsupBoxHtml, editionHtml, rcHtml, instsBarHtml, yellPaint, yellItems, entryConfirmable (proposalOf), answerNote (BOX_ACTS, boxStands, boxFold), answersGiven', note: 'Entries (3.297.0; collected item Z-ENTRYHEADLOOK2, part 2; F-ANSWEREDBOXES): the questions of an entry in their short form. Each question is short and bold ("Which “Bass”?", "Put the instruments on the release level?", "Is “emil test” a person?", "Two holders?", "Keep the date 1964-05-01?"); its reason is behind "Why?" – the script\'s tooltip (mouse, keyboard, long press), and a click shows it below the question. Below the answers stays visible what the answer does and what happens without one ("Without an answer: left out.", "It would be: release level – guitar, bass · recordings – string instruments."). The answers are buttons, the one proposed filled; ✓ / ✕ of a suggestion are its two answers in words ("A person" / "Not a person", "Two holders" / "One holder", "Yes, live here" / "Leave the place out", "Write small" / "Keep as written", "Keep it" / "Remove it from this event"); a translation taken as the liner notes is confirmed by its answer. The questions which relationship a role means keep their words ("“Alto”: viola, alto saxophone, or alto voice?"). An entry not assigned shows its field alone below "Which … is it?" – "Not assigned to a MusicBrainz entry yet. Pick a suggestion, or search by name, address or MBID." is not said any more (the field says it), a reason that says more ("No artist in MusicBrainz has this Discogs link.") is behind "Why?". "for all “Bass” of this import" at the question of an instrument (when two or more rows of the import ask the same about the same word): ticked, the answer clicked is set for all of them. "Confirm all n as proposed" counts every question that may be answered and has a filled proposal – the suggestions with two answers, rows held on Skip, an instrument the genres suggest, a relationship suggested. The question of the instruments ("Put the instruments on the release level?") is an offer: shown in the card without a number, not counted in the head or the footer. Every question answered in the card goes into the green line – also those of the boxes ("Take the source’s wording? → Take the source’s"); what a box says after its answer ("✓ changed at “Stage” ↶", "Ask again") is drawn again with "Show". Shown again with "Show", the answer in force is the filled one, not the suggestion (3.300.0). Off: the long questions of 3.296.0, the instruments\' question counted. Needs S762' },
@@ -7652,7 +7680,7 @@
     { id: 'S945', where: 'pkgMediaCount (PKG_COUNT_WORDS, PKG_COUNT_MEDIA), BANDCAMP.toRelease (bcPkgArts: count), label hint (hint.mediaCount)', note: 'Editions (3.336.0; collected item F-MEDIACOUNT, decided 2026-12-15; S293): an edition on Bandcamp that names a number of media – "2xLP", "2 x CD", "2LP", "double vinyl", "Triple LP", "Doppel-LP", "doble vinilo", "double vinyle", "doppio vinile", "vinil duplo", "dubbel-LP", "podwójny winyl" – in its title, its kind or its text, of the release\'s format, while MusicBrainz has another number of media of that format: a hint below the sources ("The Bandcamp edition “Utopioid 2xLP” names 2 media (“2xLP”) – this release has 1 vinyl medium in MusicBrainz"). An edition of another format is another edition: nothing. Off: no hint' },
     { id: 'S946', where: 'ED_SUBJECT (readClause), LEFTOUT_TABLE (r3336v)', note: 'Editions (3.336.0; collected item F-THISISVERSION, decided 2026-12-15; S293, S517): the edition as the subject before "<verb> by" – "This is the North American version pressed by Hidden Deity Records.", "The vinyl edition pressed by …", "This is the European version, mixed by …" – is no part of the credit (until 3.335.0 "Pressed By [This is the North American version]"): the company pressed (S293 binds it to the edition\'s medium), the subject left out as the edition. A version for one region alone – "The European version", "US pressing", "Die europäische Version", "La versión norteamericana", "La version européenne", "versione europea", "Europese versie" … in every language of the word lists – left out as the edition, no hint of a country. Off: as until 3.335.0' },
     { id: 'S947', where: 'versionOfLine (ED_VERSION_OF), editionTitleLine (ED_TITLE_FMT), pkgWordsLine (PKG_W_MORE), LEFTOUT_TABLE (r3336)', note: 'Editions (3.336.0; collected items F-PKGSLIM, F-VERSIONOF, F-EDITIONTITLE, F-SENDGIFT, F-COPIESSENT, decided 2026-12-15; S893, S517, S181): lines of an edition left out with their reason instead of "not recognized" – "Slim CD wallet", "Slimline jewel case", "Triple LP box with booklet" (the package, S519\'s hint; no comparison with MusicBrainz\'s packaging: Bandcamp\'s words are not standardized); "Deluxe gatefold double vinyl version of Utopioid" (… version / edition / pressing of the release\'s title, in every language of the word lists: the edition); "Utopioid CD", "Utopioid Cassette Tape", "Utopioid 2xLP" (the release\'s title and a format: the title of an edition); "Send as Gift" and its other languages (Bandcamp\'s button: the shop); "(50 copies sent to Europe for direct distribution …" (a part of the edition sent somewhere: the edition, no offer of the distributor). A credit in the line stays one ("Remastered version of Utopioid by …"). Off: as until 3.335.0' },
-    { id: 'S948', where: 'rowsBackPass (refresh), applyMatrix (applied), applyMatrixAgain, applyMatrixColumn (only), instsToTrack (instsBackDates), loadRelease (rowsBackOn)', note: 'Dates (3.337.0; collected items F-ROWSBACK, F-INSTSDATELOST, decided 2026-12-15; S339, S938, S794, S015): rows that come back on a level of their own – from Skip (the entry, a scope, a source switched off, "about", the notes, uncredited, a level chosen by hand) or from the release level of ⑃ ("as given", "Keep them on the tracks") – get the date of the date matrix as it was last applied: one step for every way back, checked after every action. Until 3.336.0 each way brought the row back as it was before it left – a date "Apply" gave meanwhile was lost (⑃ put the instruments on the release as soon as the source was read, "Apply" came later, "as given" gave them none; "Skip" → "Apply" → "↺ Take again" none either). The matrix keeps its last "Apply": a change made after it and not applied does not come with. A date of the row\'s own – typed, dropped from the pool, given in the source\'s line – stays (decided: by hand comes first); the tracks as the matrix splits them. The matrix never applied: the date ⑃\'s row on the recordings had for their tracks (one date). Said in the log. Off: as until 3.336.0' },
+    { id: 'S948', where: 'rowsBackPass (refresh), applyMatrix (applied), applyMatrixAgain, applyMatrixColumn (only), instsToTrack (instsBackDates), loadRelease (rowsBackOn)', note: 'Dates (3.337.0; collected items F-ROWSBACK, F-INSTSDATELOST, decided 2026-12-15; S339, S938, S794, S015): rows that come back on a level of their own – from Skip (the entry, a scope, a source switched off, "about", the notes, uncredited, a level chosen by hand) or from the release level of ⑃ ("as given", "Keep them on the tracks") – get the date of the date matrix as it was last applied: one step for every way back, checked after every action. Until 3.336.0 each way brought the row back as it was before it left – a date "Apply" gave meanwhile was lost (⑃ put the instruments on the release as soon as the source was read, "Apply" came later, "as given" gave them none; "Skip" → "Apply" → "↺ Take again" none either). The matrix keeps its last "Apply": a change made after it and not applied does not come with. A date of the row\'s own – typed, dropped from the pool, given in the source\'s line – stays (decided: by hand comes first); the tracks as the matrix splits them. The matrix never applied: the date ⑃\'s row on the recordings had for their tracks (one date). Said in the log. Off: as until 3.336.0; also after "↶ Import" at an entry (S960) and a source switched on at it again (S962)' },
     { id: 'S949', where: 'COMPANY_TERMS, COMPANY_INDEX, sentenceLangs, shapes3248 (companyTermLine), byRoles (glass mastering)', note: 'Companies (3.338.0; collected item F-PRESSEDLANG, decided 2026-12-16; T028, T039, S633): the roles of the making of a release in every language of the word lists – pressed, manufactured, printed, distributed, glass mastered and the countries of them: "Prensado por X", "Pressé par X", "Stampato da X", "Gepresst von/bei X", "Geperst door X", "Tłoczone przez X", "Fabricado por X", "Hergestellt bei X", "Impreso por X", "Gedruckt von X", "Vertrieben von X", "Hecho en México", "Gedruckt in Deutschland" – and as a word before a colon or a dash ("Pressung: X", "Pressage : X", "Druck: X", "Pressing: X"): read as the role in English at the start of a line or a sentence, before a name (a capital or a digit); a word of prose stays ("Druck und Gestaltung von …"). The words count for the languages of a text (S634). "Glass mastered by X" is the company\'s glass mastering (until 3.337.0 a person\'s "Mastered By [Glass]"). Until 3.337.0 only English (and a few words of distribution, T028). Off: as until 3.337.0' },
     { id: 'S950', where: 'findRowType (canRoleCredit)', note: 'Role credits (3.338.0; collected item F-CREDITTYPE, decided 2026-12-16; R073, S318): the role word itself as the credit – "Typography", "Lettering", "Calligraphy", "Desktop publishing" (R073: graphic design, else design) – takes the type of its rule that can hold it: design with the task "typography". MusicBrainz\'s graphic design (of a release) has no field for it, so the word was lost (S318). The rule\'s first type stays where it can take the credit, and for a credit cleared by hand. Off: as until 3.337.0' },
     { id: 'S951', where: 'editNoteBlock (S.noteLines), renderPreview (preview.noteOnly), clineHtml (cl.creditToNote)', note: 'Role credits (3.338.0; collected item F-CREDITTYPE, decided 2026-12-16; S318, S943, S944): a detail of a type that has no field for it – "Liner Notes [Essay]", "Mastered By [Vinyl]", "Remix [Club Mix]", "Conductor [Choir]", "Orchestrated By [Strings]" – is a line of the edit note again ("Not stored in MB", as until 3.182.0) instead of being left out in silence; the precise type stays (never a more general one only to keep a detail). The short line of the row says “essay” → edit note; the preview "edit note only". Not asked how to write it (S318); a language alone is no credit at all (S943). Off: left out in silence, as from 3.183.0 to 3.337.0' },
@@ -7664,6 +7692,9 @@
     { id: 'S957', where: 'pluralHeads, pluralBoxHtml (pl-pick, pl-track), pluralPick, pluralTrack, pluralRestPass, instrumentAskHtml (plural.hint)', note: 'Instruments (3.339.0; collected item F-PLURALTRACKS, decided 2026-12-16; S956): a plural asked ("guitars": several guitars over the tracks) takes more than one answer – after the first one a box at the entry lists the answers to tick, each a row of its own with its tracks (all tracks of the credit at first, each track to tick); the tracks no answer has keep the word of the question ("guitar" credited “guitars”, a row of its own), the word itself ticked takes them. An answer ticked again goes; the last one stays. A relationship question the same (Q006 "altos": viola and alto saxophone). A singular has one answer, as before. Off: one answer, as until 3.338.0' },
     { id: 'S958', where: 'markSingles, dmWholeOf (singleOf), dmWholeSet, matrixCellHtml (singleLead), dm-choose, dm-lcd, dm-period', note: 'Date matrix (3.340.0; collected item F-DMSINGLEBACK, decided 2026-12-16; S837): the single days of a date of the whole – "2 single dates" of its question, the single days of a cell to choose or of the ▾ of a period – keep the question of the date they came from: the first of them shows it, "2 single dates" pressed; another answer ("The period", "Only the year", "None – release level only") makes them one cell again (their track groups and studios together). Until 3.339.0 the question was gone with the click – no way back. Off: as until 3.339.0' },
     { id: 'S959', where: 'dmUndoBefore, dmUndo, dmUndoHtml (dm-undo), onClick, onDropOn, onKeydown', note: 'Date matrix (3.340.0; collected item F-DMUNDO, decided 2026-12-16): "↶" in the bar of the date matrix – and Ctrl/⌘+Z while the focus is in it, not in a field – takes back the last change of the matrix, the date pool and the track pool: any button there (single dates, a cell or a track group removed, a period split into days, the pool cleared, an answer, an edit) and a date or a track group dragged there; no limit while the dashboard is open (a new import starts anew); the button says what it takes back ("↶ 2 single dates"). "Apply" has none: it can be given again after any change. A date dragged onto an entry keeps its own ↶ in the message (since 3.78.0). Off: no ↶ in the bar' },
+    { id: 'S960', where: 'resetRecOf, entryFreshTake, finishRemember, rememberFresh (a), restoreRemembered (rememberMade), importExtra, applySupplement (suppBirth), entryResetRecs, entryResetCan, entryResetHtml (entry-reset), entryResetSet, entryFieldsBack, entryReset, dropDone (label), dropUndo (staleKey, merges)', note: 'Entries (3.341.0; collected item F-ENTRYRESET, decided 2026-12-16; S948, S409, S412, S339): "↶ Import" in the head of every entry after an import – the entry as the import gives it now: its rows as they came (the source\'s, those the import added after reading it, those taken from an added source), with the quick switches as they stand (the rules keep what the rows were up to date; ⑃ "on the release level", S339, placed anew) and the dates of the date matrix as it was last applied (S948). Everything changed at the entry goes: levels, tracks, roles, instruments, credits, role credits, answers, Skip, its link to MusicBrainz, dates dropped or written, rows added, split off, copied or removed, rows moved to or from it (back to their entry, as they came), a join (the entry joined comes back as the import gave it; the join is no longer remembered for the release), the sources switched off at it (S962). An entry created in MusicBrainz from the dashboard stays linked. What is remembered for the release (⚙ "Remember changes") forgets the changes of the entry with the next save – the import brings it as the source gives it. Other entries, the date matrix, the pools and the works stay. The message has "↷ Restore": one step back, while nothing changed since. Off: no button' },
+    { id: 'S961', where: 'nameGuessInst (ngBack), nameGuessBack (ng-back), ng-person (ngWas), nameGuessPersonBack (ng-person-back), ngDoneHtml, nameGuessNo (ngNoLine), unskipEntry, holderGuessNo (pcBack), holderGuessBack (pc-back), pcBackHtml, rmxTake (rmxTook, rmxOfTook), rmxUntake (rmx-untake), rmxHtml', note: 'Entries (3.341.0; collected item F-ANSWERBACK, decided 2026-12-16; S758, S759, S760, S200, S762, S763): every answer at an entry has its way back. "An instrument of …" of a name guess: ↶ at the entry the rows went to ("“Nasheet Waits drums” read as an instrument of Eric Revis · ↶ A person") – the rows back at their entry, the question again (until 3.340.0 ↶ only in the message, gone with the next one); "A person": "↶ Ask again"; "Not a person" (✕ of a name written small): taking the entry again (Skip) takes its line out of those not recognized and asks again. ✕ of two holders ("one holder of the whole name"): "↶ Two holders" at the entry – the other entry and its rows back, the question again. "Take" of the remixer of a title: "✓ The remixer is taken · ↶ Take back" – on Skip again with the question, its "remix of" not taken any more. The other answers have their way back already: pressed beside the others, or with "✓ answered · Show" (S762, S763). Off: as until 3.340.0' },
+    { id: 'S962', where: 'entryOriginsHtml, esrcKeys, esrcCan, esrcBadgeHtml (esrc-toggle), entrySrcApply, entrySrcToggle, esrcOffHtml, remapRow, levelOf, unskipEntry, uncrTake, setWorksRowsSkipped, instsToTrack, rememberSnapshot, restoreRemembered', note: 'Entries (3.341.0; collected item F-ENTRYSRC, decided 2026-12-16; S201): an entry with rows of two or more sources (Discogs, Bandcamp, a text, text from images, Wikipedia, YouTube – not MusicBrainz) has the logos in its head as switches: one switched off, the rows only that source gives for the entry go on Skip, said at the row ("Left out at the entry: only Discogs gives it"); a row another source names too stays, with that source\'s mark; one source stays on. On again: the rows back on their level (the dates of the matrix: S948); a level chosen at such a row takes it. Remembered with the release (new rows of that source held too); "↶ Import" (S960) switches them on again. The logos of the rows stay links to the source. Off: the logos are links, as until 3.340.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -7753,8 +7784,8 @@
     { id: 'S204', where: 'TEXT.parse (lineOfItsOwn, ownTitles)', note: 'Texts (3.128.0; collected items Z-TITLELINE, Z-TRACKLINE): a line of a track list – a position and a title of the release ("3. Flying Teapot – including: …", case and signs aside), or a position, words and a time ("1. String Fables 9,14", "5. Agora 7, 49") – and "Total Time: 59,41": left out as such' },
     { id: 'S203', where: 'TEXT.parse (by …, the end)', note: 'Texts (3.128.0; collected items Z-PROSE, Z-PROSETEXT): in a long sentence a name in small letters after "by" is no name ("… to be replaced by newer tracks more in keeping …"); a paragraph of prose (18 words or more, sentences) that gives no credit is left out as such (folded, its start shown), the name below liner notes who wrote them as their signature' },
     { id: 'S202', where: 'TEXT.parse (by … at …), addCompanyEntry', note: 'Texts (3.128.0; collected items Z-MASTERAT, Z-MIXMASTERAT): "Mixing & Mastering by X at Y" – Y the place of each verb (mixed at and mastered at); a company with roles "… At" only ("Mastered by Antony Ryan at RedRedPaw") is a place, not a label' },
-    { id: 'S201', where: 'rowOrigins, entryOriginsHtml, rowOriginsHtml, srcBadgeHtml, identityLinkHtml; SRC_ICONS', note: 'Display (3.127.0; collected item Z-SRCTAG): where an entry comes from – a badge per source after its name (Discogs – its notes too –, Bandcamp, YouTube, MusicBrainz for a relationship it has or a remixer of its titles, 📄 a pasted text, 🖼️ text from images), each a link to that source (the text window, the window of the text from images, the recording); at the rows only when the entry has more than one. The entry at its source a text link ("Discogs-Artist ↗") beside the MusicBrainz link. Off: the source tag as before' },
-    { id: 'S200', where: 'remixParts, remixTitleCredits, rmxHtml, rmxTake; REMIX_WORDS', note: 'Remixes (3.126.0; collected item Z-RMXTITLE): a title of MusicBrainz ending in "(X Remix)", "(X Dub)", "(X Rework)", "[Remix by X & Y]" (REMIX_WORDS, extendable in the mapping) – X a remixer of that recording, searched by its name and on Skip until taken at its entry (a question that may be answered); with the track it remixes on the release (its title without the brackets) "remix of" (recording – recording) at the remixer\'s entry, also when the source credits the remixer already' },
+    { id: 'S201', where: 'rowOrigins, entryOriginsHtml, rowOriginsHtml, srcBadgeHtml, identityLinkHtml; SRC_ICONS', note: 'Display (3.127.0; collected item Z-SRCTAG): where an entry comes from – a badge per source after its name (Discogs – its notes too –, Bandcamp, YouTube, MusicBrainz for a relationship it has or a remixer of its titles, 📄 a pasted text, 🖼️ text from images), each a link to that source (the text window, the window of the text from images, the recording); at the rows only when the entry has more than one. The entry at its source a text link ("Discogs-Artist ↗") beside the MusicBrainz link. Off: the source tag as before; since 3.341.0 the logos in the head of an entry with two or more sources are switches (S962)' },
+    { id: 'S200', where: 'remixParts, remixTitleCredits, rmxHtml, rmxTake; REMIX_WORDS', note: 'Remixes (3.126.0; collected item Z-RMXTITLE): a title of MusicBrainz ending in "(X Remix)", "(X Dub)", "(X Rework)", "[Remix by X & Y]" (REMIX_WORDS, extendable in the mapping) – X a remixer of that recording, searched by its name and on Skip until taken at its entry (a question that may be answered); with the track it remixes on the release (its title without the brackets) "remix of" (recording – recording) at the remixer\'s entry, also when the source credits the remixer already; since 3.341.0 "Take" has "↶ Take back" (S961)' },
     { id: 'S199', where: 'TEXT.parse (commissionLine, joinBroken), addCompanyEntry, suggestByName, datesWithContext, findFestivals; COMMISSIONER_WORDS, REMIX_WORDS', note: 'Texts (3.125.0; collected item Z-EXCEPTC): "All tracks except \'Heavy Industry\' and \'Industrial Unrest\' were / composed and commissioned for the 2025 Roadburn Festival." (a sentence over two lines read as one) – "commissioned" on the works of those tracks (remixes left out: their work is the original\'s), a label searched by its name ("Roadburn Festival"; MusicBrainz\'s names like it suggested, "Create …"), the year before the name its date (begin and end). "composed for X" / "written for X" is a commission when X has a word of COMMISSIONER_WORDS (Festival, Biennale, Proms, Radio, Foundation …) – else a dedication (S107); such a festival is not left out (S007) nor a festival recording (S056), its year no date of the composition' },
     { id: 'S198', where: 'TEXT.parse (siteHosts), siteOf, siteHintRun, siteNoteHtml', note: 'Texts (3.124.0; collected item Z-WEBDOM): a line only of web addresses is left out as before (now also a line only of an address in lower case with any ending: "castlesin.space"); a site that is a linked entry\'s own – its letters the name ("castlesin.space": Castles in Space) or its start ("warringtonruncorn.com": "Warrington-Runcorn New Town Development Plan") – and that MusicBrainz does not have for it yet: a note at the entry with a link to its page for editing in MusicBrainz, the address filled in (MusicBrainz\'s addresses of the entry looked up once)' },
     { id: 'S197', where: 'TEXT.parse, renderDedBox, yellItems', note: 'Dedications (3.124.0; collected item Z-INMEM): a line only of a dedication ("In memory of Kyle Bunell-Cooke.", "Dedicated to the memory of …") is no line not recognized – the box "Dedications & tributes" has it; one MusicBrainz does not know has "Create …" there (an artist of that name, in a new tab); each suggestion of the box counts as a question that may be answered (yellow)' },
@@ -29842,7 +29873,8 @@
       if (row.dsupHold) row.dsupHold.level = lv;
       // [Z-RMXTITLE] ((3.126.0, review) S200) a remixer of a title not taken yet: kept on Skip (also with the rule off), its level to come back to
       if (row.rmxOff) row.rmxLevel = lv;
-      if (row.srcOff || row.aboutHidden || row.notesHidden || row.mxSkipped || row.s046Out || row.rsocOff || row.uncrOff || row.dsupHold || row.rmxOff) {
+      if (row.srcOff || row.aboutHidden || row.notesHidden || row.mxSkipped || row.s046Out || row.rsocOff || row.uncrOff || row.dsupHold || row.rmxOff || row.esrcOff) {
+        if (row.esrcOff) row.esrcOffLevel = lv; // [F-ENTRYSRC] (3.341.0, S962)
         if (row.srcOff) row.srcOffLevel = lv;
         if (row.aboutHidden) row.aboutLevel = lv;
         if (row.notesHidden) row.notesLevel = lv;
@@ -38263,6 +38295,7 @@
     S.release = null;
     S.artists = new Map();
     S.joinUndos = new Map();
+    Object.assign(S, { entryFresh: new Map(), importExtra: new Map(), suppBirth: new Map(), rememberMade: new Set() }); // [F-ENTRYRESET] (3.341.0, S960)
     S.rows = [];
     S.rowOpen.clear();
     S.groupCompact.clear();
@@ -40026,6 +40059,7 @@
         const a = S.artists.get(it.artistKey);
         const row = a && suppRow(a.key, it, it.company ? a : null);
         if (row) S.rows.push(row);
+        if (row) (S.suppBirth || (S.suppBirth = new Map())).set(row.id, { a: row.artistKey, f: rowFieldsOf(row) }); // [F-ENTRYRESET] (3.341.0, S960)
         if (row) dropPerformerTracks(it); // [Z-TWOSOURCES] (3.235.0, S576)
       } else if (it.kind === 'differ') {
         const row = S.rows.find((r) => r.id === it.rowId);
@@ -40073,6 +40107,7 @@
           continue;
         }
         S.rows.push(...rows);
+        rows.forEach((row) => (S.suppBirth || (S.suppBirth = new Map())).set(row.id, { a: row.artistKey, f: rowFieldsOf(row) })); // [F-ENTRYRESET] (3.341.0, S960)
         added.push(entry);
       }
     }
@@ -40099,6 +40134,8 @@
     if (added.length) {
       // ((Z-TCPMULTI 3.117.0, review) not an entry whose rows joined another one)
       await resolveArtists({ source: sp.source, only: added.filter((x) => S.artists.has(x.key)) });
+      // [F-ENTRYRESET] (3.341.0, S960) an entry the added source brought: as it came (looked up)
+      entryFreshTake(added.filter((x) => S.artists.has(x.key) && x.src && !(S.entryFresh && S.entryFresh.has(x.key))));
       renderGroups();
       renderWorks();
       refresh();
@@ -41436,7 +41473,7 @@
       const base = rowBaseKey(r);
       const i = (n.get(base) || 0) + 1;
       n.set(base, i);
-      S.freshRows.set(r.id, { k: `${base}#${i}`, b: base, f: rowFieldsOf(r) });
+      S.freshRows.set(r.id, { k: `${base}#${i}`, b: base, f: rowFieldsOf(r), a: r.artistKey }); // (a: [F-ENTRYRESET] 3.341.0, S960)
     });
   }
 
@@ -41449,9 +41486,27 @@
    */
   const REMAP_FIELDS = ['types', 'notes', 'work', 'primaryCands', 'consumed', 'defaultLevel', 'creditFromRole', 'ruleId', 'linkTypeId', 'translated',
     'translatedBase', 'trLangs', 'base', 'plural', 'pluralOf', 'flags', 'typeOptions', 'roleCreditSuggest', 'instrGuess', 'creditLowered', 'creditPhrases', 'creditShort', 'prefix', 'prefixCredit'];
+  /**
+   * [F-ENTRYRESET] (3.341.0, S960) What a row was when it came: the source's (S.freshRows), one the import added after reading the source
+   * (S.importExtra), one taken from an added source (S.suppBirth) – { a: its entry, f: its fields }; the rules keep them up to date.
+   */
+  const resetRecOf = (id) => (S.freshRows && S.freshRows.get(id)) || (S.importExtra && S.importExtra.get(id)) || (S.suppBirth && S.suppBirth.get(id)) || null;
+  /** (S960) A copy of an object: each field copied (structuredClone) where it can be – a source with its functions stays the same object. */
+  const cloneLoose = (o) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => {
+    try {
+      return [k, structuredClone(v)];
+    } catch (e) {
+      return [k, v];
+    }
+  }));
+  /** (S960) The entries as the import gave them (their lookups done, nothing remembered taken over yet), and their view ("by event | by role"). */
+  function entryFreshTake(list) {
+    if (!S.entryFresh) S.entryFresh = new Map();
+    for (const a of list) S.entryFresh.set(a.key, { e: cloneLoose(a), by: S.emBy.get(a.key) });
+  }
   /** (3.50.0, review) What a rule made of these fields of a row is no change of yours (S078: its tracks). */
   function rebaseFields(row, keys) {
-    const f = S.freshRows && S.freshRows.get(row.id);
+    const f = resetRecOf(row.id);
     if (!f) return;
     const cur = rowFieldsOf(row);
     keys.forEach((k) => {
@@ -41460,7 +41515,7 @@
     });
   }
   function rebaseFresh(row) {
-    const f = S.freshRows && S.freshRows.get(row.id);
+    const f = resetRecOf(row.id);
     if (!f) return;
     const cur = rowFieldsOf(row);
     const keys = [...REMAP_FIELDS, ...(row.levelTouched ? [] : ['level']), ...(row.primaryTouched ? [] : ['primaryText']), ...(row.roleCreditTouched ? [] : ['roleCredit'])];
@@ -41523,6 +41578,7 @@
       if (a.insts === 'release' && a.instsAll) x.instsAll = true; // ([Z-INSTSALWAYS] 3.242.0)
       if (S.rows.some((r) => r.instsCommon === a.key)) x.instsCommon = true; // ([Z-INSTLCA] 3.113.0, review)
       if (a.instsNo) x.instsNo = true;
+      if ((a.esrcOff || []).length) x.esrcOff = [...a.esrcOff]; // [F-ENTRYSRC] (3.341.0, S962)
       return x;
     }).filter((x) => Object.keys(x).length > 1);
     const manual = used.filter((a) => a.manual).map((a) => ({ e: entryIdOf(a), a: { name: a.name, company: !!a.company, other: !!a.other, entityType: a.entityType || null, mbid: a.mbid, mbName: a.mbName, mbComment: a.mbComment || '' } }));
@@ -41666,6 +41722,7 @@
   /** [146] (3.36.1) At the end of an import (the last one started): what is remembered taken over, then this one remembered. */
   function finishRemember(seq, repeat = null) {
     if (seq !== importSeq) return;
+    entryFreshTake([...S.artists.values()]); // [F-ENTRYRESET] (3.341.0, S960)
     // what the lookups of the entries made of the rows counts as the source's; a row changed by hand meanwhile (a level, an
     // instrument, a credit or a role credit set) keeps the first state, so that its change is one
     const TOUCH = ['levelTouched', 'primaryTouched', 'roleCreditTouched', 'creditTouched', 'typeAnswer'];
@@ -41811,6 +41868,7 @@
         continue;
       }
       const r = { id: nextId('r'), artistKey: a.key, tracksOpen: false };
+      (S.rememberMade || (S.rememberMade = new Set())).add(r.id); // [F-ENTRYRESET] (3.341.0, S960) a row of yours, not one of the import
       set(r, x.f || {});
       if (!fits(r)) {
         lost++;
@@ -41871,6 +41929,11 @@
       }
       // ([Z-INSTS] 3.103.0, review) the instruments on the release again; the suggestion declined
       if (e.instsNo) a.instsNo = true;
+      // [F-ENTRYSRC] (3.341.0, S962) the sources switched off at it (new rows of those sources held too)
+      if (Array.isArray(e.esrcOff) && e.esrcOff.length && ruleOn('S962')) {
+        a.esrcOff = e.esrcOff.slice();
+        entrySrcApply(a);
+      }
       if (e.instsAll && ruleOn('S609')) a.instsAll = true; // ([Z-INSTSALWAYS] 3.242.0)
       if (e.insts === 'release' && a.insts !== 'release') instsToRelease(a);
       if (e.instsCommon && !instsCommonOf(a)) instsCommonAdd(a); // ([Z-INSTLCA] 3.113.0, review) ⑃ again
@@ -41942,7 +42005,7 @@
       fresh.forEach((r) => {
         const base = rowBaseKey(r);
         const i = [...S.freshRows.values()].filter((f) => f.b === base).length + 1;
-        S.freshRows.set(r.id, { k: `${base}#${i}`, b: base, f: rowFieldsOf(r) });
+        S.freshRows.set(r.id, { k: `${base}#${i}`, b: base, f: rowFieldsOf(r), a: r.artistKey }); // (a: [F-ENTRYRESET] 3.341.0, S960)
       });
     }
     S.stackAlt = S.stackCur || [];
@@ -42692,9 +42755,12 @@
     const titles = tracks.map((i) => `“${(S.mbTracks[i] || {}).title || ''}”`).join(', ');
     const ask = off.length ? `<div><span>${shortOn() ? sqQ(esc(tr('sq.rmx.q')), tr('sq.rmx.why', { titles })) : esc(tr('rmx.ask', { titles }))}</span>
       <button type="button" class="dci-small" data-act="rmx-take" data-key="${esc(a.key)}" title="${esc(tr('rmx.takeTitle'))}">${esc(tr('rmx.take'))}</button>${shortOn() ? sqStay(tr('sq.noans')) : ''}</div>` : '';
+    // [F-ANSWERBACK] (3.341.0, S961) taken: said, with ↶
+    const took = ruleOn('S961') && !off.length && S.rows.some((r) => r.artistKey === a.key && r.rmxTook && !rmxPending(r))
+      ? `<div class="dci-rmxtook" data-el="rmxtook"><span>${esc(tr('rmx.takenNote'))}</span> <button type="button" class="dci-textbtn" data-act="rmx-untake" data-key="${esc(a.key)}" title="${esc(tr('rmx.untakeTitle'))}">${esc(tr('rmx.untake'))}</button></div>` : '';
     const lines = remixOfFor(a).map((x) => `<div class="dci-rmxof" data-el="rmxof"><span>${esc(tr('rmx.of', { remix: rmxTrackLabel(x.i), orig: rmxTrackLabel(x.j) }))}</span>
       <button type="button" class="dci-small" data-act="rmxof-toggle" data-n="${S.remixOf.indexOf(x)}" aria-pressed="${x.taken}" title="${esc(tr('rmx.ofTitle'))}">${esc(x.taken ? tr('rmx.ofTaken') : tr('rmx.ofTake'))}</button></div>`).join('');
-    return ask || lines ? `<div class="dci-note dci-rmx" data-el="rmx">${ask}${lines}</div>` : '';
+    return ask || lines || took ? `<div class="dci-note dci-rmx" data-el="rmx">${ask}${took}${lines}</div>` : '';
   }
   /** "Take": the rows of the remixer back on their level (as uncrTake), its "remix of" taken too. */
   function rmxTake(a) {
@@ -42703,12 +42769,14 @@
       const lv = r.rmxLevel || r.defaultLevel || 'recording';
       const touched = !!r.levelTouched;
       r.rmxOff = false;
+      if (ruleOn('S961')) r.rmxTook = true; // [F-ANSWERBACK] (3.341.0, S961)
       if (S.scope !== 'all' && S.scope === 'work') {
         levelOf(r, 'skip');
         r.scopeLevel = lv;
       } else levelOf(r, lv);
       r.levelTouched = touched;
     }
+    if (ruleOn('S961')) a.rmxOfTook = remixOfFor(a).filter((x) => !x.taken).map((x) => S.remixOf.indexOf(x)); // [F-ANSWERBACK] (3.341.0, S961)
     remixOfFor(a).forEach((x) => { x.taken = true; });
     log('info', 'rmxTaken', { name: a.mbName || a.name, n: rows.length });
   }
@@ -42970,6 +43038,7 @@
       S.workGroupsOff = false;
       S.artists = new Map();
       S.joinUndos = new Map();
+      Object.assign(S, { entryFresh: new Map(), importExtra: new Map(), suppBirth: new Map(), rememberMade: new Set() }); // [F-ENTRYRESET] (3.341.0, S960)
       S.rows = [];
       S.emGhost = new Map(); // [Z-EVCOL] (3.103.0)
       yellLoad(); // [Z-YELL] (3.110.0) what was confirmed: open again unless remembered
@@ -43264,6 +43333,9 @@
         log('ok', 'importDone', { rows: S.rows.length, entries: S.artists.size, existing: S.rows.filter((r) => r.existingAll).length });
         // [F-ROWSBACK] (3.337.0, S948) the rows that come back on their level from now on (as they are now: where each row stands)
         Object.assign(S, { rowsBackOn: true, rowsBackSeen: rowsBackState(), instsBackDates: null });
+        // [F-ENTRYRESET] (3.341.0, S960) the rows the import added after reading the source – as they came
+        S.importExtra = new Map(S.rows.filter((r) => !(S.freshRows && S.freshRows.has(r.id)) && !r.manual && !r.supp && !r.instsAuto && !r.instsCopy && !r.instsCommon
+          && !(S.rememberMade && S.rememberMade.has(r.id))).map((r) => [r.id, { a: r.artistKey, f: rowFieldsOf(r) }]));
         if (TIMING.at && !TIMING.ready) TIMING.ready = Date.now(); // ([Z-TIMING] 3.230.0, S557) the dashboard ready
         renderSync(); // [Z-NOTABSRC] (3.157.0) the status names the source of this import
         wikiBackground(seq); // [Z-WIKIBG] (3.149.0)
@@ -50501,7 +50573,8 @@
       if (lv === 'skip') {
         delete r.entrySkip;
       } else {
-        if (r.srcOff) r.srcOffLevel = lv;
+        if (r.esrcOff) r.esrcOffLevel = lv; // [F-ENTRYSRC] (3.341.0, S962)
+        else if (r.srcOff) r.srcOffLevel = lv;
         else if (r.aboutHidden) r.aboutLevel = lv;
         else if (r.notesHidden) r.notesLevel = lv;
         else if (S.worksSkip && lv === 'work') {
@@ -50517,6 +50590,13 @@
         delete r.entrySkip;
       }
       r.levelTouched = touched;
+    }
+    // [F-ANSWERBACK] (3.341.0, S961) "Not a person" taken back with the entry: its line no longer among those not recognized (the question again)
+    if (a.ngNoLine) {
+      const rel = S.release;
+      if (rel && Array.isArray(rel.unrecognized)) rel.unrecognized = rel.unrecognized.filter((x) => x !== a.ngNoLine);
+      delete a.ngNoLine;
+      renderSource();
     }
     log('info', 'entryTaken', { name: a.name || a.rawName || '', n });
     afterEntrySkip(a);
@@ -50653,8 +50733,75 @@
     if (!S.release) return '';
     const rows = S.rows.filter((r) => r.artistKey === a.key);
     const ks = entryOrigins(a);
-    return ks.length ? `<span class="dci-sbs" data-el="origins">${ks.map((k) => srcBadgeHtml(k, rows.filter((r) => rowOrigins(r).includes(k)))).join('')}</span>` : '';
+    const sw = esrcCan(a); // [F-ENTRYSRC] (3.341.0, S962) switches
+    return ks.length ? `<span class="dci-sbs" data-el="origins">${ks.map((k) => (sw && k !== 'mb' ? esrcBadgeHtml(a, k) : srcBadgeHtml(k, rows.filter((r) => rowOrigins(r).includes(k))))).join('')}</span>` : '';
   }
+  /**
+   * [F-ENTRYSRC] (3.341.0, S962) An entry with rows of two or more sources: the logos in its head are switches – one switched off, the rows only that
+   * source gives for the entry go on Skip (said at the row); a row another source names too stays (with that source's mark); one source stays on.
+   * On again: the rows back on their level (their dates of the matrix: S948). Remembered with the release; "↶ Import" switches them on again. The
+   * logos of the rows stay links to the source.
+   */
+  const esrcKeys = (a) => entryOrigins(a).filter((k) => k !== 'mb');
+  const esrcCan = (a) => !!(a && ruleOn('S962') && S.release && !a.manual && esrcKeys(a).length >= 2);
+  function esrcBadgeHtml(a, k) {
+    const name = tr(`srcbadge.${k}`);
+    const src = tr(`srcbadge.name.${k}`);
+    const off = (a.esrcOff || []).includes(k);
+    const inner = S.emojiText ? esc(name) : k === 'text' ? '📄' : k === 'ocr' ? '🖼️'
+      : k === 'dg' || k === 'wp' ? `<img class="dci-sb-lt" src="${SRC_ICONS[k]}" alt=""><img class="dci-sb-dk" src="${SRC_ICONS[`${k}d`]}" alt="">`
+        : SRC_ICONS[k] ? `<img src="${SRC_ICONS[k]}" alt="">` : esc(name);
+    const title = tr(off ? 'esrc.titleOff' : 'esrc.titleOn', { src });
+    return `<button type="button" class="dci-sb dci-sb-${k}${S.emojiText ? ' dci-sb-word' : ''} dci-sb-sw${off ? ' dci-sb-off' : ''}" data-act="esrc-toggle" data-key="${esc(a.key)}" data-src="${k}" aria-pressed="${off ? 'false' : 'true'}" title="${esc(title)}" aria-label="${esc(title)}">${inner}</button>`;
+  }
+  /** (S962) The rows of an entry held or taken again as its switches say. → [n held, n taken again] */
+  function entrySrcApply(a) {
+    const offs = a.esrcOff || [];
+    const memo = S.originMemo;
+    S.originMemo = null;
+    let held = 0;
+    let back = 0;
+    try {
+      for (const r of S.rows.filter((x) => x.artistKey === a.key)) {
+        const ks = rowOrigins(r).filter((k) => k !== 'mb');
+        const hold = offs.length > 0 && ks.length > 0 && ks.every((k) => offs.includes(k));
+        if (hold && !r.esrcOff) {
+          Object.assign(r, { esrcOff: true, esrcOffLevel: r.level, level: 'skip' });
+          held++;
+        } else if (!hold && r.esrcOff) {
+          const lv = r.esrcOffLevel || 'skip';
+          delete r.esrcOff;
+          delete r.esrcOffLevel;
+          r.level = lv;
+          resolveRowType(r);
+          back++;
+        }
+      }
+    } finally {
+      S.originMemo = memo;
+    }
+    return [held, back];
+  }
+  function entrySrcToggle(a, k) {
+    const offs = new Set(a.esrcOff || []);
+    if (offs.has(k)) offs.delete(k);
+    else {
+      if (!esrcCan(a) || !esrcKeys(a).some((x) => x !== k && !offs.has(x))) return;
+      offs.add(k);
+    }
+    if (offs.size) a.esrcOff = [...offs];
+    else delete a.esrcOff;
+    const [held, back] = entrySrcApply(a);
+    log('info', offs.has(k) ? 'esrcOff' : 'esrcOn', { name: a.mbName || a.name, src: tr(`srcbadge.name.${k}`), n: offs.has(k) ? held : back });
+    renderGroups();
+    renderWorks();
+    refresh();
+  }
+  const esrcOffHtml = (row) => {
+    if (!row.esrcOff) return '';
+    const ks = rowOrigins(row).filter((k) => k !== 'mb');
+    return `<div class="dci-note dci-esrcoff" data-el="esrcoff">${esc(tr('esrc.note', { src: ks.map((k) => tr(`srcbadge.name.${k}`)).join(', ') }))}</div>`;
+  };
   /** The badges of a row (or of the rows of a line): only when its entry has more than one source. */
   function rowOriginsHtml(rows, a) {
     if (!S.release || !a || entryOrigins(a).length < 2) return '';
@@ -50794,7 +50941,7 @@
         <div class="dci-ghead${ruleOn('S559') ? ' dci-ghead-top' : ''}">
           ${S.view === 'full' && !a.company ? groupFoldHtml(a) : ''}<div class="dci-gname">${mxOn(a) && rows.length && (S.view === 'compact' || S.emWide.has(a.key)) ? emWideHtml(a) : S.view === 'compact' && rows.length ? openAllHtml(a, rows) : ''}${ruleOn('S409') && rows.length ? `<span class="dci-entry-grip" data-drag="entry" data-id="${esc(a.key)}" draggable="true" role="img" title="${esc(tr('merge.gripTitle'))}" aria-label="${esc(tr('merge.gripTitle'))}"></span>` : ''}${kindTagHtml(a)}${entryNameHtml(a)}${a.latin && ruleOn('S750') ? ` <span class="dci-sub dci-latin" data-el="latin" title="${esc(tr('latin.title', { name: a.name, latin: a.latin }))}">${esc(a.latin)}</span>` : ''}${ruleOn('S201') ? entryOriginsHtml(a) : ''}${improvMarkHtml(S.rows.filter((r) => r.artistKey === a.key && r.level === 'work'))}${a.area ? ` <span class="dci-sub">(${esc(a.area)})</span>` : ''}${renamedHtml(a)} ${sourceLink} ${creditChipHtml(a)}${membersNoteHtml(a)}${siteNoteHtml(a)}${memberOfHtml(a)}</div>
           ${taskOpenHtml(a, 'link')}<div class="dci-gmatch" data-match="${a.key}" data-look="${matchLook(a)}">${matchHtml(a)}${ruleOn('S201') ? identityLinkHtml(a) : ''}${headTwo() ? joinUndoHtml(a) : ''}</div>${taskCloseHtml(a, 'link')}
-          ${worksLink}<div class="dci-ghead-r">${compact ? emBySegHtml(a) : ''}${headTwo() ? '' : joinUndoHtml(a)}${entryConfirmHtml(a)}${entrySkipHtml(a, allRows)}</div>
+          ${worksLink}<div class="dci-ghead-r">${compact ? emBySegHtml(a) : ''}${headTwo() ? '' : joinUndoHtml(a)}${entryResetHtml(a)}${entryConfirmHtml(a)}${entrySkipHtml(a, allRows)}</div>
         </div>
         ${answeredHtml(a)}
         ${a.pageOf ? pageOfHtml(a) : ''}
@@ -50803,9 +50950,9 @@
         ${ruleOn('S709') && a.fnLineup ? taskBoxHtml('fnl', false, fnLineupHtml(a)) : ''}
         ${sameTargetPair(a) ? boxFold(a, 'st', taskBoxHtml('st', false, sameTargetHtml(a), boxFolded(a, 'st')), true) : ''}
         ${pluralHeads(a).map((h) => taskBoxHtml('pl', false, pluralBoxHtml(h))).join('')}
-        ${nameGuessOf(a) ? boxFold(a, 'ng', taskBoxHtml('ng', false, nameGuessHtml(a), boxFolded(a, 'ng')), true) : ''}
+        ${nameGuessOf(a) ? boxFold(a, 'ng', taskBoxHtml('ng', false, nameGuessHtml(a), boxFolded(a, 'ng')), true) : ngDoneHtml(a)}
         ${bcNameOf(a) ? taskBoxHtml('bcn', false, bcNameHtml(a)) : ''}
-        ${holderGuessOf(a) ? boxFold(a, 'pc', taskBoxHtml('pc', false, holderGuessHtml(a), boxFolded(a, 'pc')), true) : ''}
+        ${holderGuessOf(a) ? boxFold(a, 'pc', taskBoxHtml('pc', false, holderGuessHtml(a), boxFolded(a, 'pc')), true) : pcBackHtml(a)}
         ${yhOf(a) ? taskBoxHtml('yh', false, yhHtml(a)) : ''}
         ${S.rows.some((r) => r.artistKey === a.key && uncrPending(r) && !r.edAsk) ? `${taskOpenHtml(a, 'uncr')}${uncrHtml(a)}${taskCloseHtml(a, 'uncr')}` : ''}
         ${S.rows.some((r) => r.artistKey === a.key && r.edAsk) ? editionHtml(a) : ''}
@@ -51051,7 +51198,7 @@
       return `${drole}${srcMarksHtml(row)}${typoHtml(row)}${corrHtml(row)}
         ${row.pcFromCompany ? `<div class="dci-note dci-pcfrom">${esc(tr('role.pcFromCompany', { name: row.pcFromCompany, where: row.pcWhere || '' }))}${row.pcFromKey
           ? ` <button type="button" class="dci-textbtn" data-act="pc-as-label" title="${esc(tr('role.pcAsLabelTitle'))}">${esc(tr('role.pcAsLabel'))}</button>` : ''}</div>` : ''}
-        <div class="dci-sub">${esc(row.pubFromCompany ? tr('role.pubFromCompany', { name: row.pubFromCompany }) : tr(row.notesFrom ? ((S.artists.get(row.artistKey) || {}).fromNotes ? 'role.notesOnly' : 'role.companyNotesTracks') : (S.artists.get(row.artistKey) || {}).fromNotes ? 'role.companyNotes' : 'role.companyWhole'))}${row.fromNotes && !row.notesFrom ? ` ${notesLineInfo(row)}` : ''} ${ruleInfoHtml(row)}</div>${srcRefsHtml(row)}${coverFromHtml(row)}${srcOffHtml(row)}${prefixNoteHtml(row)}${notesFromHtml(row)}
+        <div class="dci-sub">${esc(row.pubFromCompany ? tr('role.pubFromCompany', { name: row.pubFromCompany }) : tr(row.notesFrom ? ((S.artists.get(row.artistKey) || {}).fromNotes ? 'role.notesOnly' : 'role.companyNotesTracks') : (S.artists.get(row.artistKey) || {}).fromNotes ? 'role.companyNotes' : 'role.companyWhole'))}${row.fromNotes && !row.notesFrom ? ` ${notesLineInfo(row)}` : ''} ${ruleInfoHtml(row)}</div>${srcRefsHtml(row)}${coverFromHtml(row)}${srcOffHtml(row)}${esrcOffHtml(row)}${prefixNoteHtml(row)}${notesFromHtml(row)}
         <button type="button" class="dci-textbtn dci-row-remove" data-act="remove-row" title="${esc(tr('role.removeTitle'))}">${esc(tr('role.remove'))}</button>
         ${row.dSpec && !(row.dSpecTracks && row.notesFrom) ? `<div class="dci-sub">${esc(row.dSpecTracks ? tr('role.source', { where: tr('role.tracks', { list: row.dSpec }) }) : tr('role.catno', { catno: row.dSpec }))}</div>` : ''}${asType}${notes}`;
     }
@@ -51064,7 +51211,7 @@
       ${row.tarPositions ? `<div class="dci-sub dci-tartracks">${esc(tr(row.tarPage ? 'role.tarPage' : row.tarTitle ? 'role.tarTitle' : 'role.tarTracks', { list: row.tarPositions.join(', ') }))}</div>` : ''}
       <div class="dci-sub">${row.fromNotes ? `${notesLineInfo(row)} ${esc(tr('notes.credit'))}${where.length ? ` (${esc(where.join('; '))})` : ''}`
     : esc(where.length ? tr('role.source', { where: where.join('; ') }) : tr('role.wholeRelease'))}
-        ${ruleInfoHtml(row)}</div>${srcRefsHtml(row)}${coverFromHtml(row)}${srcOffHtml(row)}${prefixNoteHtml(row)}${notesFromHtml(row)}
+        ${ruleInfoHtml(row)}</div>${srcRefsHtml(row)}${coverFromHtml(row)}${srcOffHtml(row)}${esrcOffHtml(row)}${prefixNoteHtml(row)}${notesFromHtml(row)}
       ${row.unresolved.length ? `<div class="dci-note dci-warn">${esc(tr('role.unresolved', { list: row.unresolved.join(', ') }))}</div>` : ''}
       ${ruleOn('S601') ? (row.overall || []).filter((o) => !o.ok).map((o) => `<div class="dci-note dci-warn dci-overall">${esc(tr('overall.check', { spec: o.spec, as: o.as }))}</div>`).join('') : ''}
       <button type="button" class="dci-textbtn dci-row-remove" data-act="remove-row" title="${esc(tr('role.removeTitle'))}">${esc(tr('role.remove'))}</button>
@@ -62711,6 +62858,7 @@
         if (r.entrySkip) r.entrySkip.level = p.level;
         if (r.scopeLevel) r.scopeLevel = p.level;
         if (r.srcOff) r.srcOffLevel = p.level;
+        if (r.esrcOff) r.esrcOffLevel = p.level; // [F-ENTRYSRC] (3.341.0, S962)
         if (r.aboutHidden) r.aboutLevel = p.level;
         if (r.notesHidden) r.notesLevel = p.level;
         if (r.uncrOff) r.uncrLevel = p.level;
@@ -63042,7 +63190,9 @@
     const said = String(a.rawName || a.name || '').trim();
     S.rows.filter((r) => r.artistKey === a.key).forEach((r, k) => {
       const role = String(r.raw || '').replace(/\s*\[[^\]]*\]/g, '').trim();
-      Object.assign(r, { artistKey: main.key, nameGuess: null, anv: '', credit: '' }, k ? {} : { roleCredit: `${said} ${role}`.trim(), roleCreditTouched: true });
+      // [F-ANSWERBACK] (3.341.0, S961) what the row was: ↶ at the entry it goes to (not only in the message)
+      const was = ruleOn('S961') ? { ngBack: { key: a.key, nameGuess: r.nameGuess, anv: r.anv, credit: r.credit, roleCredit: r.roleCredit, roleCreditTouched: r.roleCreditTouched, seg: g.seg, of: main.mbName || main.name } } : {};
+      Object.assign(r, { artistKey: main.key, nameGuess: null, anv: '', credit: '' }, k ? {} : { roleCredit: `${said} ${role}`.trim(), roleCreditTouched: true }, was);
     });
     log('info', 'nameGuessInst', { seg: g.seg, of: main.mbName || main.name });
     renderGroups();
@@ -63050,6 +63200,78 @@
     dropDone(snap, 'ng.instDone', { seg: g.seg, of: main.mbName || main.name });
     return true;
   }
+  /**
+   * [F-ANSWERBACK] (3.341.0, S961) Every answer at an entry has its way back. "An instrument of …" (S758): ↶ at the entry the rows went to – the rows
+   * back at their entry, the question again (until 3.340.0 ↶ only in the message, gone with the next one). "A person": ↶ asks again.
+   */
+  function nameGuessBack(key) {
+    const rows = S.rows.filter((r) => r.ngBack && r.ngBack.key === key);
+    if (!rows.length || !S.artists.has(key)) return false;
+    const b0 = rows[0].ngBack;
+    rows.forEach((r) => {
+      const b = r.ngBack;
+      Object.assign(r, { artistKey: key, nameGuess: b.nameGuess, anv: b.anv || '', credit: b.credit || '' });
+      ['roleCredit', 'roleCreditTouched'].forEach((k) => { if (b[k] === undefined) delete r[k]; else r[k] = b[k]; });
+      delete r.ngBack;
+    });
+    log('info', 'nameGuessBack', { seg: b0.seg, of: b0.of });
+    return true;
+  }
+  function nameGuessPersonBack(a) {
+    const rows = S.rows.filter((r) => r.artistKey === a.key && r.ngWas);
+    if (!rows.length) return false;
+    rows.forEach((r) => {
+      r.nameGuess = r.ngWas;
+      delete r.ngWas;
+    });
+    delete a.nameGuessOk;
+    if (a.answers) [...a.answers.keys()].filter((k) => k.startsWith('box:ng:')).forEach((k) => a.answers.delete(k));
+    log('info', 'nameGuessAgain', { name: a.name });
+    return true;
+  }
+  /** (S961) At an entry: the answers of the name guess given here, each with ↶. */
+  function ngDoneHtml(a) {
+    if (!ruleOn('S961')) return '';
+    const mine = S.rows.filter((r) => r.artistKey === a.key);
+    const person = mine.find((r) => r.ngWas && !r.nameGuess);
+    const insts = uniq(mine.filter((r) => r.ngBack).map((r) => r.ngBack.key)).map((k) => mine.find((r) => r.ngBack && r.ngBack.key === k).ngBack);
+    const line = (text, act, key, label, title) => `<div class="dci-note dci-ngback" data-el="ngback"><span>${esc(text)}</span> <button type="button" class="dci-textbtn" data-act="${act}" data-key="${esc(key)}" title="${esc(title)}">${esc(label)}</button></div>`;
+    return [
+      ...(person ? [line(tr('ng.personNote', { seg: person.ngWas.seg || a.name }), 'ng-person-back', a.key, tr('ng.personBack'), tr('ng.personBackTitle', { seg: person.ngWas.seg || a.name }))] : []),
+      ...insts.map((b) => line(tr('ng.backNote', { seg: b.seg, of: b.of }), 'ng-back', b.key, tr('ng.backBtn'), tr('ng.backTitle', { seg: b.seg }))),
+    ].join('');
+  }
+  /** (S961) ✕ of two holders ("one holder of the whole name"): ↶ makes them two again – the other entry and its rows back, the question again. */
+  function holderGuessBack(a) {
+    const b = a.pcBack;
+    if (!b) return false;
+    restoreFields(a, { ...b.fields, key: a.key });
+    delete a.pcBack;
+    b.pc.forEach(([r, g]) => { r.pcGuess = g; });
+    b.rows.forEach(([r, k]) => { if (!S.rows.includes(r)) S.rows.splice(Math.min(k, S.rows.length), 0, r); });
+    if (S.yellDone) [...S.yellDone].filter((k) => k.startsWith(`pc:${norm(b.whole)}|`)).forEach((k) => S.yellDone.delete(k));
+    log('info', 'holderBack', { whole: b.whole });
+    return true;
+  }
+  const pcBackHtml = (a) => (ruleOn('S961') && a.pcBack ? `<div class="dci-note dci-pcback" data-el="pcback"><span>${esc(tr('pc.oneNote', { whole: a.pcBack.whole }))}</span> <button type="button" class="dci-textbtn" data-act="pc-back" data-key="${esc(a.key)}" title="${esc(tr('pc.backTitle', { a: a.pcBack.parts[0] || '', b: a.pcBack.parts[1] || '' }))}">${esc(tr('pc.backBtn'))}</button></div>` : '');
+  /** (S961) "Take" of the remixer of a title: ↶ puts it on Skip again, with the question (its "remix of" taken with it: not any more). */
+  function rmxUntake(a) {
+    const rows = S.rows.filter((r) => r.artistKey === a.key && r.rmxTook);
+    if (!rows.length) return false;
+    for (const r of rows) {
+      const lv = r.level === 'skip' ? r.scopeLevel || r.rmxLevel || r.defaultLevel || 'recording' : r.level;
+      delete r.scopeLevel;
+      delete r.rmxTook;
+      Object.assign(r, { rmxOff: true, rmxLevel: lv, level: 'skip' });
+      resolveRowType(r);
+    }
+    (a.rmxOfTook || []).forEach((n) => { const x = (S.remixOf || [])[n]; if (x) x.taken = false; });
+    delete a.rmxOfTook;
+    if (a.answers) [...a.answers.keys()].filter((k) => k.startsWith('box:rmx:')).forEach((k) => a.answers.delete(k));
+    log('info', 'rmxUntaken', { name: a.mbName || a.name, n: rows.length });
+    return true;
+  }
+
   /** (S759) ✕: no person – the entry on Skip, its line back among those not recognized. */
   function nameGuessNo(a) {
     const g = nameGuessOf(a);
@@ -63058,7 +63280,10 @@
     const rel = S.release;
     if (rel && g.raw) {
       if (!Array.isArray(rel.unrecognized)) rel.unrecognized = [];
-      if (!rel.unrecognized.includes(g.raw)) rel.unrecognized.push(g.raw);
+      if (!rel.unrecognized.includes(g.raw)) {
+        rel.unrecognized.push(g.raw);
+        if (ruleOn('S961')) a.ngNoLine = g.raw; // [F-ANSWERBACK] (3.341.0, S961) taken out again when the entry is taken
+      }
       renderSource();
     }
     renderGroups();
@@ -63086,9 +63311,13 @@
     const pair = holderGuessPair(g);
     const keep = pair.find((x) => norm(x.rawName || x.name) === norm(g.parts[0])) || a;
     const gone = new Set(pair.filter((x) => x !== keep).map((x) => x.key));
+    // [F-ANSWERBACK] (3.341.0, S961) what it changes, for ↶ at the entry
+    const back = ruleOn('S961') ? { fields: cloneLoose(keep), rows: S.rows.map((r, k) => [r, k]).filter(([r]) => gone.has(r.artistKey)),
+      pc: S.rows.filter((r) => r.artistKey === keep.key).map((r) => [r, r.pcGuess]), whole: g.whole, parts: g.parts.slice() } : null;
     S.rows = S.rows.filter((r) => !gone.has(r.artistKey));
     S.rows.filter((r) => r.artistKey === keep.key).forEach((r) => { r.pcGuess = null; });
     Object.assign(keep, { name: g.whole, rawName: g.whole, status: 'missing', mbid: '', mbName: '', mbComment: '', candidates: [], nameHits: [], matchTouched: false });
+    if (back) keep.pcBack = back;
     log('info', 'holderOne', { whole: g.whole });
     renderGroups();
     refresh();
@@ -63325,7 +63554,8 @@
       const lv = r.uncrLevel || r.defaultLevel || 'recording';
       const touched = !!r.levelTouched;
       Object.assign(r, { uncrOff: false, uncrTaken: true });
-      if (r.srcOff) r.srcOffLevel = lv;
+      if (r.esrcOff) r.esrcOffLevel = lv; // [F-ENTRYSRC] (3.341.0, S962)
+      else if (r.srcOff) r.srcOffLevel = lv;
       else if (r.aboutHidden) r.aboutLevel = lv;
       else if (r.notesHidden) r.notesLevel = lv;
       else if (S.worksSkip && lv === 'work') {
@@ -66277,7 +66507,8 @@
         n++;
       } else if (!skip && r.mxSkipped) {
         delete r.mxSkipped;
-        if (r.srcOff) r.srcOffLevel = 'work';
+        if (r.esrcOff) r.esrcOffLevel = 'work'; // [F-ENTRYSRC] (3.341.0, S962)
+        else if (r.srcOff) r.srcOffLevel = 'work';
         else if (r.aboutHidden) r.aboutLevel = 'work';
         else if (r.notesHidden) r.notesLevel = 'work';
         // [Z-SK] (3.40.17, review) skipped with its entry: back on "work" with "↺ Take again"
@@ -71579,6 +71810,7 @@
     // ([Z-UNCR] 3.102.0, review) uncredited taken by a level of its own
     if (level !== 'skip' && row.uncrOff) Object.assign(row, { uncrOff: false, uncrTaken: true });
     if (level !== 'skip' && row.rmxOff) row.rmxOff = false; // ([Z-RMXTITLE] 3.126.0)
+    if (level !== 'skip' && row.esrcOff) { delete row.esrcOff; delete row.esrcOffLevel; } // ([F-ENTRYSRC] 3.341.0, S962) a level chosen: taken
     if (level !== 'skip' && row.dsupHold) { delete row.dsupHold; row.dsupTaken = true; } // ([Z-DSUP] 3.106.0)
     const toOrFromWork = level === 'work' || row.level === 'work';
     // [Q-cn] (3.41.15, review) taken off "Skip" that a question's answer set: the question is asked again
@@ -71807,7 +72039,7 @@
         translated: m.translated || '', translatedBase: m.translatedBase || '', trLangs: m.translated ? m.langs || [] : [], prefix: m.prefix || null, prefixCredit: false,
       });
       // (3.43.2, review) a credit switched off stays off
-      if (!row.levelTouched && !(row.srcOff || row.aboutHidden || row.notesHidden)) row.level = m.level;
+      if (!row.levelTouched && !(row.srcOff || row.aboutHidden || row.notesHidden || row.esrcOff)) row.level = m.level;
     }
     resolveRowType(row);
     row.primaryText = pickPrimary(row);
@@ -72105,7 +72337,7 @@
     }
   };
 
-  function dropDone(snap, key, params) {
+  function dropDone(snap, key, params, label = 'em.undo') {
     dropForgetOld();
     log('info', 'dropDone', { text: tr(key, params) });
     if (!snap) {
@@ -72115,7 +72347,7 @@
     const id = `d${++dropUndoSeq}`;
     snap.mark = dropMark();
     dropUndos.set(id, snap);
-    showMessage('ok', key, params, { action: { act: 'drop-undo', arg: id, label: 'em.undo', drop: true } });
+    showMessage('ok', key, params, { action: { act: 'drop-undo', arg: id, label, drop: true } });
   }
 
   function dropUndo(id) {
@@ -72125,7 +72357,7 @@
     // ((review) changed since the drop: not undone (it would take back those changes too)
     if (snap.mark && dropMark() !== snap.mark) {
       S.messages.forEach((m) => { if (m.action && m.action.act === 'drop-undo' && m.action.arg === id) m.action = null; });
-      showMessage('info', 'drop.undoStale');
+      showMessage('info', snap.staleKey || 'drop.undoStale');
       return;
     }
     S.rows = snap.rows.map(([r, c]) => restoreFields(r, c));
@@ -72139,6 +72371,11 @@
         else S.joinUndos.delete(k);
       }
     }
+    // [F-ENTRYRESET] (3.341.0, S960) ↷ of "↶ Import": the joins (stored for the release), their ↶ at the entries, the views and confirmations as they were
+    if (snap.merges) writeJson('localStorage', MERGES_KEY, snap.merges);
+    if (snap.joinRecs) S.joinUndos = new Map(snap.joinRecs);
+    if (snap.emBy) S.emBy = new Map(snap.emBy);
+    if (snap.yellDone) S.yellDone = new Set(snap.yellDone);
     S.mxColDate = snap.mxColDate;
     S.dateFills = snap.dateFills;
     S.filledDates = snap.filled;
@@ -72252,6 +72489,134 @@
     if (!from && !(stored && stored.length)) return '';
     const name = from ? from.mbName || from.name : stored.map(([, , fn]) => fn).join(', ');
     return `<button type="button" class="dci-textbtn dci-join-undo" data-act="join-undo" data-key="${esc(a.key)}" title="${esc(tr(from ? 'merge.undoTitle' : 'merge.undoStoredTitle', { a: name }))}">${esc(tr('merge.undoBtn'))}</button>`;
+  }
+
+  /**
+   * [F-ENTRYRESET] (3.341.0, S960) "↶ Import" at an entry: the entry as the import gives it now – its rows as they came (the source's, those the
+   * import added, those taken from an added source), the quick switches as they stand (the rules keep those records up to date; ⑃ "on the release
+   * level", S339, placed anew), the date matrix as it was last applied (S948). What was changed at it goes: levels, tracks, roles, credits, answers,
+   * Skip, its link to MusicBrainz, what was dropped or written on it, rows added or removed, rows moved to or from it (back to their entry), a join
+   * (the entry joined comes back as the import gave it, the join is no longer remembered), the sources switched off at it (S962). An entry created in
+   * MusicBrainz from the dashboard stays linked. What is remembered for the release (⚙ "Remember changes") forgets the entry's changes with the next
+   * save. Other entries, the matrix, the pools and the works stay. One step back: "↷ Restore" in the message (while nothing changed since).
+   */
+  const ENTRY_RESET_KEEP = ['key', 'bcCounts', 'etcHits', 'aliasHits', 'recByPlaceLink', 'personalPubs', 'personalPubsOf', 'discogsLinks', 'dAliases'];
+  const ENTRY_CREATED_KEEP = ['mbid', 'mbName', 'mbComment', 'status', 'matchTouched', 'entityType', 'editing', 'error'];
+  const ENTRY_INSTS = ['insts', 'instsAll', 'instsAutoSet', 'instsEarly', 'instsVocalsStay', 'instsNo', 'instsAutoRow'];
+  /** (S960) The records of rows whose entry at the import is one of these. → [[id, record]] in the order they came */
+  function entryResetRecs(keys) {
+    const out = [];
+    [S.freshRows, S.importExtra, S.suppBirth].forEach((m) => { if (m) m.forEach((f, id) => { if (keys.has(f.a)) out.push([id, f]); }); });
+    return out;
+  }
+  const entryResetCan = (a) => !!(a && ruleOn('S960') && S.release && !a.manual && S.entryFresh && S.entryFresh.has(a.key));
+  function entryResetHtml(a) {
+    if (!entryResetCan(a)) return '';
+    return ` <button type="button" class="dci-textbtn dci-entry-reset" data-act="entry-reset" data-key="${esc(a.key)}" title="${esc(tr('ereset.title'))}">${esc(tr('ereset.btn'))}</button>`;
+  }
+  /** (S960) The entry and those joined to it by hand (this session, or remembered for the release). */
+  function entryResetSet(a) {
+    const E = new Map([[a.key, a]]);
+    (S.joinUndos.get(a.key) || []).forEach((rec) => { const o = S.artists.get(rec.from); if (o) E.set(o.key, o); });
+    mergesRead().filter(([, to]) => to === a.key).forEach(([from, , fromName]) => {
+      const o = S.artists.get(from) || [...S.artists.values()].find((x) => x !== a && x.name === fromName && !S.rows.some((r) => r.artistKey === x.key));
+      if (o) E.set(o.key, o);
+    });
+    return E;
+  }
+  /** (S960) An entry's own fields as the import gave them; caches of lookups stay, so does a link to an entity created here. */
+  function entryFieldsBack(x) {
+    const c = S.entryFresh && S.entryFresh.get(x.key);
+    if (!c) return;
+    const keep = {};
+    ENTRY_RESET_KEEP.forEach((k) => { if (k in x) keep[k] = x[k]; });
+    if (x.status === 'created') ENTRY_CREATED_KEEP.forEach((k) => { if (k in x) keep[k] = x[k]; });
+    const copy = cloneLoose(c.e);
+    ENTRY_INSTS.forEach((k) => { delete copy[k]; });
+    restoreFields(x, { ...copy, ...keep, key: x.key });
+    if (c.by === undefined) S.emBy.delete(x.key);
+    else S.emBy.set(x.key, c.by);
+  }
+  function entryReset(a) {
+    if (!entryResetCan(a)) return false;
+    const E = entryResetSet(a);
+    const keys = new Set(E.keys());
+    const snap = dropSnapshot();
+    if (snap) {
+      Object.assign(snap, { entries: [...E.values()].map((x) => [x, { ...x }]), merges: mergesRead(), joinRecs: [...S.joinUndos].map(([k, v]) => [k, v.slice()]),
+        emBy: [...S.emBy], yellDone: [...(S.yellDone || [])], staleKey: 'ereset.stale' });
+    }
+    // the joins: undone, no longer remembered
+    writeJson('localStorage', MERGES_KEY, mergesRead().filter(([f, to]) => !keys.has(f) && !keys.has(to)));
+    keys.forEach((k) => S.joinUndos.delete(k));
+    // what was confirmed at them: open again
+    const aks = [...E.values()].flatMap((x) => [yellEntryKey(x), norm(x.rawName || x.name)]);
+    E.forEach(entryFieldsBack);
+    aks.push(...[...E.values()].flatMap((x) => [yellEntryKey(x), norm(x.rawName || x.name)]));
+    if (S.yellDone) {
+      [...S.yellDone].filter((k) => aks.some((ak) => ak && (k.includes(`:${ak}|`) || k.endsWith(`:${ak}`) || k.endsWith(`|${ak}`)))).forEach((k) => S.yellDone.delete(k));
+    }
+    // the rows: as they came, each with the entry it came with; those that came with none of them and sit here go, those of an added source without
+    // a record stay
+    const recs = entryResetRecs(keys);
+    const byId = new Map(S.rows.map((r) => [r.id, r]));
+    const recIds = new Set(recs.map(([id]) => id));
+    // (a row of another entry moved here: back to its entry, as it came)
+    S.rows.forEach((r) => {
+      if (!keys.has(r.artistKey) || recIds.has(r.id)) return;
+      const f = resetRecOf(r.id);
+      if (f) {
+        recs.push([r.id, f]);
+        recIds.add(r.id);
+      }
+    });
+    const back = recs.map(([id, f]) => {
+      const r = byId.get(id) || { id };
+      const fields = Object.fromEntries(Object.entries(f.f).map(([k, t]) => [k, decField(t)]));
+      // (a mark of an added source on the row stays: what it says is the source's)
+      const marks = {};
+      ['differ', 'confirmedBy', 'allSaidBy', 'suppOcr', 'ocrSeen'].forEach((k) => { if (r[k] !== undefined) marks[k] = r[k]; });
+      return restoreFields(r, { id, artistKey: S.artists.has(f.a) ? f.a : a.key, tracksOpen: false, ...fields, ...marks });
+    });
+    const stay = S.rows.filter((r) => keys.has(r.artistKey) && !recIds.has(r.id) && r.supp && !r.manual);
+    const gone = (r) => keys.has(r.artistKey) || recIds.has(r.id);
+    const out = [];
+    let put = false;
+    S.rows.forEach((r) => {
+      if (!gone(r)) {
+        out.push(r);
+        return;
+      }
+      if (!put) {
+        out.push(...back, ...stay);
+        put = true;
+      }
+    });
+    if (!put) out.push(...back, ...stay);
+    // ((each once: a row of an added source kept and restored) – by its id)
+    const seen = new Set();
+    S.rows = out.filter((r) => (seen.has(r.id) ? false : seen.add(r.id)));
+    const ids = new Set(S.rows.map((r) => r.id));
+    S.rows.forEach((r) => ['splitFrom', 'mxOrigin'].forEach((k) => { if (r[k] && !ids.has(r[k])) delete r[k]; }));
+    // the quick switch "on the release level" (S339) as at the import
+    for (const x of E.values()) {
+      if (x.company || x.other) continue;
+      if (ruleOn('S339') && ruleOn('S169') && instsAutoFits(x)) instsAutoPut(x);
+    }
+    // the date matrix as it was last applied (S948)
+    const m = dm();
+    const cells = m.applied || (!m.dirty && S.rows.some((r) => r.date && r.date.mx) ? m.cells : null);
+    const mine = new Set(S.rows.filter((r) => keys.has(r.artistKey) || recIds.has(r.id)).map((r) => r.id));
+    if (cells && cells.length && mine.size) applyMatrixAgain(mine, cells);
+    S.rowsBackSeen = rowsBackState();
+    const names = [...E.values()].filter((x) => x !== a).map((x) => x.mbName || x.name);
+    log('info', 'entryReset', { name: a.mbName || a.name, n: back.length });
+    renderGroups();
+    renderWorks();
+    renderDates();
+    refresh();
+    dropDone(snap, names.length ? 'ereset.doneJoin' : 'ereset.done', { name: a.mbName || a.name, list: names.join(', ') }, 'ereset.restore');
+    return true;
   }
 
   /**
@@ -73563,6 +73928,32 @@
         break;
       // [Z-UNCR] (3.102.0, S167) uncredited taken anyway – these rows, or all of the release
       // [Z-RMXTITLE] (3.126.0, S200) the remixer of a title taken (with its "remix of"); a "remix of" on or off
+      // [F-ENTRYRESET] (3.341.0, S960) "↶ Import" at an entry
+      case 'entry-reset': {
+        const a = S.artists.get(btn.dataset.key);
+        if (a) entryReset(a);
+        break;
+      }
+      // [F-ANSWERBACK] (3.341.0, S961) answers taken back
+      case 'ng-back':
+      case 'ng-person-back':
+      case 'pc-back':
+      case 'rmx-untake': {
+        const a = S.artists.get(btn.dataset.key);
+        if (!a) break;
+        const done = act === 'ng-back' ? nameGuessBack(a.key) : act === 'ng-person-back' ? nameGuessPersonBack(a) : act === 'pc-back' ? holderGuessBack(a) : rmxUntake(a);
+        if (!done) break;
+        renderGroups();
+        renderSource();
+        refresh();
+        break;
+      }
+      // [F-ENTRYSRC] (3.341.0, S962) a source at an entry on or off
+      case 'esrc-toggle': {
+        const a = S.artists.get(btn.dataset.key);
+        if (a) entrySrcToggle(a, btn.dataset.src);
+        break;
+      }
       case 'rmx-take': {
         const a = S.artists.get(btn.dataset.key);
         if (a) rmxTake(a);
@@ -73741,7 +74132,10 @@
         if (!a || !nameGuessOf(a)) break;
         if (act === 'ng-inst') { nameGuessInst(a); break; }
         a.nameGuessOk = true;
-        S.rows.filter((r) => r.artistKey === a.key).forEach((r) => { r.nameGuess = null; });
+        S.rows.filter((r) => r.artistKey === a.key).forEach((r) => {
+          if (ruleOn('S961')) r.ngWas = r.nameGuess; // [F-ANSWERBACK] (3.341.0, S961)
+          r.nameGuess = null;
+        });
         log('info', 'nameGuessPerson', { name: a.name });
         renderGroups();
         refresh();
@@ -86382,6 +86776,11 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-overlay .dci-sb-row.dci-sb-word { min-width: calc(var(--u, 1px) * 16); font-size: calc(var(--u, 1px) * 8); }
       #dci-overlay .dci-sb:hover, #dci-overlay .dci-sb:focus-visible { border-color: var(--purple); box-shadow: 0 0 0 1px var(--purple); }
       #dci-overlay .dci-sb.dci-sb-nolink { cursor: default; }
+      #dci-overlay button.dci-sb.dci-sb-sw { cursor: pointer; font: inherit; }
+      #dci-overlay .dci-sb.dci-sb-off { opacity: .35; filter: grayscale(1); }
+      #dci-overlay .dci-sb.dci-sb-off::after { content: ""; position: absolute; left: 2px; right: 2px; top: 50%; border-top: 2px solid #b3261e; transform: rotate(-35deg); }
+      #dci-overlay .dci-sb.dci-sb-sw { position: relative; }
+      #dci-overlay .dci-entry-reset { margin-left: calc(var(--u, 1px) * 6); }
       /* [Z-SUPPICONS] (3.141.0) the symbol of a source in a button or a card (no link): the square of the badges, a little smaller */
       .dci-sbi { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--u, 1px) * 16); height: calc(var(--u, 1px) * 16);
         border: 1px solid #c9ccd3; border-radius: 3px; background: #fff; box-sizing: border-box; overflow: hidden; vertical-align: middle;

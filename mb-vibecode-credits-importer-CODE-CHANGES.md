@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.341.0 · 2026-12-16
+
+- S960: `rememberFresh` and `flipStacks` note the entry a row came with (`a`); `resetRecOf` (the records of `S.freshRows`, `S.importExtra` – rows the import added after reading the source, noted when the import is done – and `S.suppBirth` – rows taken from an added source); `rebaseFields`/`rebaseFresh` keep all three up to date; `cloneLoose`, `entryFreshTake` (the entries at the start of `finishRemember`, and those an added source brought once looked up); `S.rememberMade` (rows remembered as your own: not the import's); `entryResetRecs`, `entryResetCan`, `entryResetHtml` (`entry-reset`, beside "Undo join"), `entryResetSet`, `entryFieldsBack`, `entryReset`; `dropDone` takes the label of its button, `dropUndo` the words when it is stale and the joins, their ↶, the views and confirmations of the entries.
+- S961: `nameGuessInst` (`ngBack` at the rows), `nameGuessBack` (`ng-back`), `ng-person` (`ngWas`), `nameGuessPersonBack` (`ng-person-back`), `ngDoneHtml`; `nameGuessNo` (`ngNoLine`) and `unskipEntry`; `holderGuessNo` (`pcBack`), `holderGuessBack` (`pc-back`), `pcBackHtml`; `rmxTake` (`rmxTook`, `rmxOfTook`), `rmxUntake` (`rmx-untake`), `rmxHtml`.
+- S962: `entryOriginsHtml`, `esrcKeys`, `esrcCan`, `esrcBadgeHtml` (`esrc-toggle`), `entrySrcApply`, `entrySrcToggle`, `esrcOffHtml`; rows `esrcOff`/`esrcOffLevel` kept on Skip like the other holds (`remapRow`, `levelOf`, `unskipEntry`, `uncrTake`, `setWorksRowsSkipped`, `instsToTrack`); remembered with the entries (`rememberSnapshot`, `restoreRemembered`).
+- Register: S960, S961, S962; the notes of S412, S948, S758, S760, S200, S201. Texts `ereset.*`, `ng.back*`, `ng.person*`, `pc.oneNote`, `pc.back*`, `rmx.takenNote`, `rmx.untake*`, `esrc.*`, `log.entryReset`, `log.nameGuessBack`, `log.nameGuessAgain`, `log.holderBack`, `log.rmxUntaken`, `log.esrcOff`, `log.esrcOn`.
+- Tests `entryreset3341`, `entryresetremember3341` (t_entries), `answerback3341`, `rmxback3341` (t_text_lists); `entryskip` (t_ui_view) adapted.
+
 ## Import 3.340.0 · 2026-12-16
 
 - S958: `markSingles` (cells `singleOf`, `singleLead`), `dmWholeOf` (a single day of a date of the whole: mode "single"), `dmWholeSet` (another answer: one cell again), `matrixCellHtml` (the question at the first single day), `dm-choose`, `dm-lcd`, `dm-period`.
