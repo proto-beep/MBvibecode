@@ -1105,7 +1105,7 @@ def case_quickfill3150():
         # ([Z-QFBETA] 3.156.0) under "Staging" now, "Beta" greyed (none at the moment)
         a1 = pg.evaluate("[document.querySelector('[data-el=settings] .dci-set-tab[data-topic=beta]').getAttribute('aria-disabled'), (document.querySelector('[data-set=qf-on]') || {}).checked]")
         print('A) Knopf versteckt:', a0, '| Beta:', a1)
-        results.append(a0 is True and a1 == ['true', False])
+        results.append(a0 is True and a1 == [None, False])  # ([F-ANNOCLEAN] 3.343.0, S966: Beta has a setting again – not that of Credit fill)
         pg.click('[data-set=qf-on]')
         H.settle(pg, 200)
         b1 = [pg.evaluate("document.getElementById('dci-quickfill').hidden"), pg.evaluate("document.getElementById('dci-quickfill').textContent"), pg.evaluate("localStorage.getItem('dci-beta-qf')")]
