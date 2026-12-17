@@ -991,4 +991,60 @@ def case_autofill3301():
             b.close()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
+def case_lcprivacy3342():
+    """Credits Importer 3.342.0 (collected item F-LOOKUPCACHE, rule S963; Z-DGAUTH) – the privacy test of the look-ups kept: an import through Discogs'
+    API with a clearly fake access (TESTONLY…), the look-ups kept (aliases of Discogs read):
+    A) The store "dci-lookups" holds answers of MusicBrainz ("mb|…") and pages of Discogs' artists ("dg|artists/…") – the access is in none of them,
+       neither in a key nor in an answer; nor in the log, the statistics, localStorage or an export of the profiles.
+    B) The page loaded again: no request for those artists to Discogs (from the store) – the access only in the header of the requests that go."""
+    results = []
+    H.DG_API_AUTH = 'auth'
+    orig = H.discogs_release
+
+    def rel():
+        d = orig()
+        # (an artist MusicBrainz does not find by its Discogs link: its aliases read from Discogs – its page)
+        d['extraartists'] = list(d.get('extraartists') or []) + [{'name': 'Una Known', 'anv': '', 'role': 'Guitar', 'tracks': '', 'id': 3430, 'join': ''}]
+        return d
+    H.discogs_release = rel
+    lc0 = H.LOOKUP_CACHE
+    H.LOOKUP_CACHE = True
+    reqs = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            ctx.on('request', lambda r: reqs.append((r.url, json.dumps(r.headers))))
+            pg, errs = dg_open(ctx)
+            pg.evaluate("localStorage.setItem('dci-alias-max', '3')")
+            st = start(pg)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            pg.wait_for_timeout(3000)
+            dump = json.loads(pg.evaluate(IDB_DUMP))
+            lc = dump.get('dci-lookups/kv') or []
+            keys = [x['k'] for x in lc]
+            blob = json.dumps(dump) + pg.evaluate(f"({LOGS}).join('\\n')") + pg.evaluate("JSON.stringify(Object.assign({}, localStorage))")
+            text0, _, _, _ = export_profiles(pg)
+            n1 = len([u for u, _ in reqs if u.startswith('https://api.discogs.com/artists/')])
+            pg.close()
+            del reqs[:]
+            pg, errs2 = dg_open(ctx)
+            pg.evaluate("localStorage.setItem('dci-alias-max', '3')")
+            st2 = start(pg)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            pg.wait_for_timeout(3000)
+            n2 = len([u for u, _ in reqs if u.startswith('https://api.discogs.com/artists/')])
+            leak = [u[:80] for u, h in reqs if FAKE in u + h and not u.startswith('https://api.discogs.com/')]
+            b.close()
+    finally:
+        H.LOOKUP_CACHE = lc0
+        H.discogs_release = orig
+    print('A)', st, len(keys), [k for k in keys if k.startswith('dg|')][:4], '| Zugang darin:', FAKE in blob, FAKE in text0)
+    print('B)', st2, 'Discogs-Artists erst:', n1, 'dann:', n2, '| anderswohin:', leak, errs, errs2)
+    results.append(st == 'done' and any(k.startswith('mb|') for k in keys) and any(k.startswith('dg|artists/') for k in keys))
+    results.append(FAKE not in blob and FAKE not in text0 and not any(FAKE in k for k in keys))
+    results.append(st2 == 'done' and n1 >= 1 and n2 == 0 and not leak and not errs and not errs2)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
