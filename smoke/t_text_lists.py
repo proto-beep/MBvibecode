@@ -4686,4 +4686,55 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => { const r = m.
     return all(results)
 
 
+def case_pluralask3339():
+    """Credits Importer 3.339.0 (collected items F-PLURALES, F-PLURALASK, decided 2026-12-16; rules S955, S956) – in Node, the roles of the credits:
+    A) The plurals of the words of the questions are read as their word and marked plural – "Guitars" (Guitar, credited as written), "Basses",
+       "Bass Guitars", "Bouzoukis", "Acoustic Basses", "Harps", and of the relationship questions "Altos" (R102), "Tenors" (R121), "Sopranos" (R123),
+       "Bugles" (R124), "EVIs" (R135) – until 3.338.0 each an instrument of its own word (no question).
+    B) In other languages, as a translation: "Gitarren", "guitarras", "guitares", "chitarre", "gitaren", "gitary", "Harfen", "arpas", "bajos", "bassi".
+    C) "Boxes" alone has the candidate "box" (S955: "-es" after x).
+    D) Neighbours: "Guitar", "Horns", "Keyboards", "Voices" are not marked plural.
+    E) S955, S956 off: "Guitars" not plural (its own word first), "Basses" without "bass" among its candidates."""
+    import json
+    import os
+    import subprocess
+    node = r"""
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((w) => { const r = m.mapRole(w, []);
+  return [w, !!r.plural, r.pluralOf || '', r.rule || '', r.translatedBase || '', (r.primaryCands || []).slice(0, 4)]; })));
+"""
+
+    def go(words, off=()):
+        out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(words)], capture_output=True, text=True,
+                             env={**os.environ, 'DCI_OFF': json.dumps(list(off))})
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    A = [('Guitars', 'Guitar', ''), ('Basses', 'Bass', ''), ('Bass Guitars', 'Bass Guitar', ''), ('Bouzoukis', 'Bouzouki', ''), ('Acoustic Basses', 'Acoustic Bass', ''),
+         ('Harps', 'Harp', 'R136'), ('Altos', 'Alto', 'R102'), ('Tenors', 'Tenor', 'R121'), ('Sopranos', 'Soprano', 'R123'), ('Bugles', 'Bugle', 'R124'), ('EVIs', 'EVI', 'R135')]
+    B = [('Gitarren', 'Guitar'), ('guitarras', 'Guitar'), ('guitares', 'Guitar'), ('chitarre', 'Guitar'), ('gitaren', 'Guitar'), ('gitary', 'Guitar'), ('Harfen', 'Harp'),
+         ('arpas', 'Harp'), ('bajos', 'Bass'), ('bassi', 'Bass')]
+    words = [x[0] for x in A] + [x[0] for x in B] + ['Boxes', 'Guitar', 'Horns', 'Keyboards', 'Voices']
+    on = go(words)
+    off = go(['Guitars', 'Basses'], ['S955', 'S956'])
+    if on is None or off is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for r in on:
+        print('  ', r)
+    results = []
+    results.append(all(r[1] and r[2] == of and (not rule or r[3] == rule) and r[4] in ('', of) for r, (_, of, rule) in zip(on, A)))
+    k = len(A)
+    results.append(all(r[1] and r[2] == of and r[4] == of for r, (_, of) in zip(on[k:], B)))
+    k += len(B)
+    results.append('box' in on[k][5])
+    results.append(not any(r[1] for r in on[k + 1:]))
+    print('E) aus:', off)
+    results.append(not off[0][1] and off[0][5][:1] == ['guitars'] and 'bass' not in off[1][5])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
