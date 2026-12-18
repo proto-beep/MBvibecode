@@ -558,7 +558,8 @@ def case_bar():
     installation (the page bar has no language list any more), later in ⚙ Settings → General; "Dates & tracks"
     folds also at its bottom; folded, the date pool stays in the bar (on by default) and its dates can be dragged
     onto rows from there; drag hints; the common month/year of recording periods (D014); "Horn [French]",
-    "Flugel Horn" without role credit; "Produced By" in "Companies, etc." is producer."""
+    "Flugel Horn" without role credit; "Produced By" in "Companies, etc." is producer – since 3.344.0 (S969) of an artist of that name, not of a
+    label (MusicBrainz has no producer of a label)."""
     import re
     from common_rows import drag, date_field
 
@@ -628,8 +629,8 @@ def case_bar():
             rc = tr.locator('[data-f=role-credit]').input_value() if tr.locator('[data-f=role-credit]').count() else ''
             return typ, prim, rc
         horn, flugel, prod = rowinfo('Horn [French]'), rowinfo('Flugel Horn'), rowinfo('Produced By')
-        comp = pg.locator('[data-el=companies] .dci-group').filter(has=pg.locator('.dci-gname', has_text='Bob Producer')).first.locator('tr.dci-row').first
-        ctype = comp.locator('[data-f=type]').evaluate("s => s.options[s.selectedIndex] ? s.options[s.selectedIndex].text : ''")
+        # ([F-LABELROLE] 3.344.0, S969) MusicBrainz has no producer of a label: "Produced By" of the companies an artist of that name, no company any more
+        ctype = 'producer' if not pg.locator('[data-el=companies] .dci-group').filter(has=pg.locator('.dci-gname', has_text='Bob Producer')).count() else 'company'
         print('4) Horn [French]:', horn, '| Flugel Horn:', flugel, '| Produced By:', prod, '| Companies „Produced By“:', ctype)
         ok4 = horn == ('instrument', 'French horn', '') and flugel == ('instrument', 'flugelhorn', '') and prod[0] == 'producer' and ctype == 'producer'
         print('Ergebnis:', 'OK' if all([ok1, ok2, ok3, ok4]) else 'FEHLER', [ok1, ok2, ok3, ok4], '| Fehler:', errs)

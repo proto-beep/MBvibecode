@@ -8899,4 +8899,94 @@ def case_lookuplinks3342():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def lr3344_run(p, off=()):
+    """A Discogs release with companies credited like people: a radio as "Producer [Recording Produced By]" and "Recorded By", another as "Producer",
+    a studio as "Mixed By [Stereo]", a radio under "Companies" as "Produced By"; each switched to a label as by hand."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    orig = H.discogs_release
+
+    def ex(n, r, i):
+        return {'name': n, 'anv': '', 'role': r, 'tracks': '', 'id': i, 'join': ''}
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Radio Nord', 'Producer [Recording Produced By]', 3601), ex('Radio Nord', 'Recorded By', 3601), ex('Radio Sued', 'Producer', 3602),
+                             ex('Mix Haus', 'Mixed By [Stereo]', 3603), ex('Bass Man', 'Bass', 3604)]
+        d['companies'] = [{'name': 'Radio West', 'entity_type_name': 'Produced By', 'id': 9101, 'catno': ''}]
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    keep = {k: H.MB_SEARCH.get(k) for k in ('label', 'artist')}
+    H.discogs_release = rel
+    H.MB_SEARCH['label'] = [{'id': H.uid('eeeeeeee', 3600 + k), 'name': n, 'disambiguation': '', 'score': 100} for k, n in enumerate(['Radio Nord', 'Radio Sued', 'Mix Haus', 'Radio West'])]
+    H.MB_SEARCH['artist'] = list(keep['artist'] or []) + [{'id': H.uid('ffffffff', 3610), 'name': 'Radio Sued', 'disambiguation': 'the radio', 'score': 100, 'type': 'Other'}]
+    H.RULES_OFF = list(off)
+    try:
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.settle(pg, 1500)
+        for name in ('Radio Nord', 'Radio Sued', 'Mix Haus'):
+            pg.evaluate("""(nm) => { const S = window.__S; const a = [...S.artists.values()].find(x => x.name === nm && !x.lpFrom);
+              const g = a && document.querySelector(`[data-group="${a.key}"]`); const sel = g && g.querySelector('select[data-f=match-kind]');
+              if (sel) { sel.value = 'label'; sel.dispatchEvent(new Event('change', { bubbles: true })); } }""", name)
+            H.settle(pg, 1200)
+        H.settle(pg, 2000)
+        st = pg.evaluate("""(() => { const S = window.__S; return [...S.artists.values()].filter(a => /^(Radio|Mix Haus)/.test(a.name || '')).map(a => [a.name, a.company ? a.entityType : 'artist',
+          S.rows.filter(r => r.artistKey === a.key).map(r => [(r.types || []).join('/'), r.level, (r.notes || []).includes('labelProducer')]), (a.candidates || []).length + (a.nameHits || []).length]); })()""")
+        b.close()
+        return st, errs
+    finally:
+        H.discogs_release = orig
+        H.RULES_OFF = []
+        for k, v in keep.items():
+            if v is None:
+                H.MB_SEARCH.pop(k, None)
+            else:
+                H.MB_SEARCH[k] = v
+
+
+def case_labelrole3344():
+    """Credits Importer 3.344.0 (collected item F-LABELROLE, decided 2026-12-18; rule S969; S193, C020, C021, C036):
+    A) "Radio Nord" ("Producer [Recording Produced By]", "Recorded By") switched to a label: "Recorded By" the label's "recording"; the producer goes to a
+       new artist entry "Radio Nord" beside it, said at the row (MusicBrainz has no producer of a label; until 3.343.0 on Skip at the label).
+    B) "Radio Sued" (only "Producer") switched to a label: the entry is an artist again, its producer said so; looked up by its name (a hit offered).
+    C) "Mix Haus" ("Mixed By [Stereo]") as a label: "mix" (its details apart).
+    D) "Radio West" (Companies: "Produced By", C036 – no MusicBrainz entry with its link, so far asked as a label, "misc" when linked so): an artist
+       with its producer, said so – without a switch.
+    E) S969 off: "Radio Sued" stays a label, its producer "misc" as until 3.343.0."""
+    results = []
+    with sync_playwright() as p:
+        st, errs = lr3344_run(p)
+        off, _ = lr3344_run(p, off=['S969'])
+    for e in st:
+        print('  ', e)
+    nord = [e for e in st if e[0] == 'Radio Nord']
+    sued = [e for e in st if e[0] == 'Radio Sued']
+    mix = [e for e in st if e[0] == 'Mix Haus']
+    west = [e for e in st if e[0] == 'Radio West']
+    lab = [e for e in nord if e[1] == 'label']
+    art = [e for e in nord if e[1] == 'artist']
+    print('A)', nord)
+    results.append(len(lab) == 1 and lab[0][2] == [['recording', 'recording', False]] and len(art) == 1 and len(art[0][2]) == 1 and art[0][2][0][0] == 'producer'
+                   and art[0][2][0][1] != 'skip' and art[0][2][0][2])
+    print('B)', sued)
+    results.append(len(sued) == 1 and sued[0][1] == 'artist' and sued[0][2] and sued[0][2][0][0] == 'producer' and sued[0][2][0][2] and sued[0][3] >= 1)
+    print('C)', mix)
+    results.append(len(mix) == 1 and mix[0][1] == 'label' and mix[0][2] and mix[0][2][0][0] == 'mix' and mix[0][2][0][1] != 'skip')
+    print('D)', west)
+    results.append(len(west) == 1 and west[0][1] == 'artist' and west[0][2] and west[0][2][0][0] == 'producer' and west[0][2][0][2])
+    sued_off = [e for e in off if e[0] == 'Radio Sued']
+    print('E) aus:', sued_off)
+    results.append(len(sued_off) == 1 and sued_off[0][1] == 'label' and sued_off[0][2] and sued_off[0][2][0][0] == 'misc')
+    print('Fehler:', errs)
+    results.append(not errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

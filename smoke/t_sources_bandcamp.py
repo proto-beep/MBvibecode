@@ -2602,7 +2602,7 @@ def case_grossmann3219():
     "Radomir Milojkovic - Guitar" written "Radomir Miljokovic" on 3 (two letters swapped: a typo), "Jane Doe - Hammond B3 Organ"
     on 2 and "Jane Doe - Hamond B3 Organ" on 4 (one letter), "Some prose nobody reads" on 1, 2 and 3.
     A) None of the album's lines is not recognized; Abel Boquera Hammond organ (role credit with B3); the vinyl lacquer cut left out (a
-       digital release, S026); "director" conductor (no video).
+       digital release, S026; since 3.344.0 held on Skip with "＋ To the dashboard", S968); "director" conductor (no video).
     B) "Some prose nobody reads" once, with the Bandcamp symbol and the links 1, 2, 3 to the track pages; the shop lines of the edition left
        out as shop, with "edition “Vinyl LP”" before them.
     C) Jane Doe's role read as one ("Hamond B3 Organ" → "Hammond B3 Organ", one letter) on tracks 2 and 4; "Radomir Miljokovic" read as
@@ -2687,7 +2687,7 @@ Catalog Number: DR 21 CD"""
             bg = [r for r in rows if r[0] == 'Barry Guy']
             results.append(not any(any(k in u[0] for k in ('Hammond', 'Production', 'Lacquer', 'Catalog', 'director')) for u in unrec)
                            and bool(ab) and ab[0][3] in ('Hammond organ', 'organ') and ab[0][1] == 'Hammond B3 Organ' and any('conductor' in r[2] for r in bg) and not any('video' in r[2] for r in bg)
-                           and not any(r[0] == 'Jukka Sarapää' for r in rows))
+                           and any('Lacquer Cut by Jukka' in x and 'To the dashboard' in x for x in ign))  # ([F-MEDIUMTAKE] 3.344.0, S968: held, not dropped)
             prose = [u for u in unrec if 'Some prose' in u[0]]
             shop = [x for x in ign if 'PRE-ORDER' in x or 'SIGNATURE' in x or 'rare Not Two' in x]
             print('B)', prose, shop)
@@ -8079,6 +8079,47 @@ def case_rowsback3337():
     errs = [x['errs'] for x in (a, b, c, d, e, f, g, h)]
     print('Fehler:', errs)
     results.append(not any(errs))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_mediumtake3344():
+    """Credits Importer 3.344.0 (collected item F-MEDIUMTAKE, decided 2026-12-18; rule S968; S886, S707; Steve Roach "Sounds From Where", a digital
+    release):
+    A) "Insert card design by Nathan Youngblood" – no longer dropped: Nathan Youngblood an entry, his row on Skip with "Named for insert card only –
+       this release: Digital Media …" and "Take"; among the lines left out "＋ To the dashboard" beside it (until 3.343.0 only "for a physical edition").
+    B) "＋ To the dashboard" clicked: his row leaves Skip; the line says "✓ in the dashboard".
+    C) S968 off: dropped as before."""
+    def act(pg):
+        H.settle(pg, 3000)
+        st = """(() => { const S = window.__S; const a = [...S.artists.values()].find(x => /Youngblood/.test(x.name || ''));
+          const g = a && document.querySelector(`[data-group="${a.key}"]`);
+          const li = [...document.querySelectorAll('li')].find(x => /Insert card design by Nathan Youngblood/.test(x.textContent) && x.querySelector('[data-el=ign-take], [data-el=ign-taken]'));
+          return { rows: a ? S.rows.filter(r => r.artistKey === a.key).map(r => [r.level, (r.medAsk || {}).word || '']) : null,
+            uncr: g && g.querySelector('[data-el=uncr]') ? g.querySelector('[data-el=uncr]').textContent.replace(/\\s+/g, ' ').trim() : '',
+            take: !!(g && g.querySelector('[data-el=uncr] [data-act=uncr-take]')), li: li ? (li.querySelector('[data-el=ign-take]') ? 'take' : 'taken') : '' }; })()"""
+        out = {'before': pg.evaluate(st)}
+        b = pg.locator('li [data-el=ign-take]')
+        n = b.count()
+        for k in range(n):
+            if 'Youngblood' in (b.nth(k).evaluate('x => x.closest("li").textContent') or ''):
+                b.nth(k).evaluate('x => x.click()')
+                break
+        H.settle(pg, 1500)
+        out['after'] = pg.evaluate(st)
+        return out
+    results = []
+    with sync_playwright() as p:
+        x = sr3320(p, act=act)
+        y = sr3320(p, act=act, off=['S968'])
+    a, b2 = x['act']['before'], x['act']['after']
+    print('A)', a)
+    results.append(a['rows'] and all(r[0] == 'skip' for r in a['rows']) and a['rows'][0][1] == 'insert card' and 'insert card' in a['uncr'] and 'Digital Media' in a['uncr']
+                   and a['take'] and a['li'] == 'take')
+    print('B)', b2)
+    results.append(b2['rows'] and any(r[0] != 'skip' for r in b2['rows']) and b2['li'] == 'taken')
+    print('C) aus:', y['act']['before'])
+    results.append(y['act']['before']['rows'] is None)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
