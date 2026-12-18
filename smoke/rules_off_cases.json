@@ -55,6 +55,9 @@
       ],
       "assistants": [
         "S607"
+      ],
+      "poemlevels": [
+        "S971"
       ]
     },
     "t_notes_companies.py": {
@@ -66,6 +69,9 @@
       ],
       "evl388": [
         "S607"
+      ],
+      "personpub": [
+        "S971"
       ]
     },
     "t_sources_bandcamp.py": {
@@ -84,7 +90,11 @@
     },
     "t_ui_view.py": {
       "levels": [
-        "D035"
+        "D035",
+        "S971"
+      ],
+      "ui301": [
+        "S971"
       ]
     },
     "t_notes_dates.py": {
