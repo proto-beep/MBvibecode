@@ -1652,7 +1652,8 @@ def case_levelclick():
     B) An arranger (Discogs "Arranged By"; from 3.94.0 with S150 off – on, it starts on Work, see arr394): Work is in the circle –
        Recording → Release → Work (the rows into the works matrix).
     C) The full matrix: the level in the head of the event's column is a button (the same circle); the ticks of an event on "Skip" are
-       shown, not changeable; the opened event offers "Skip" too."""
+       shown, not changeable; the opened event offers "Skip" too.
+    (3.345.0) Run with S971 off: since then a click never goes onto Skip (levelcycle3345)."""
     orig, rel = join_release()
 
     def rel2():
@@ -1676,7 +1677,7 @@ def case_levelclick():
             H.ENTRIES_VIEW = 'matrix'
             ctx = H.new_context(b)
             pg, errs = H.open_mb_edit(ctx, companion=False, view='compact')
-            pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['S150']))")
+            pg.evaluate("localStorage.setItem('dci-rules-off', JSON.stringify(['S150', 'S971']))")
             pg.on('dialog', lambda d: d.accept())
             pg.wait_for_selector('#dci-open', timeout=20000)
             H.open_dashboard(pg)
@@ -8985,6 +8986,185 @@ def case_labelrole3344():
     results.append(len(sued_off) == 1 and sued_off[0][1] == 'label' and sued_off[0][2] and sued_off[0][2][0][0] == 'misc')
     print('Fehler:', errs)
     results.append(not errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_autoskipwhy3345():
+    """Credits Importer 3.345.0 (collected item F-AUTOSKIPWHY, decided 2026-12-18; rule S970; S905):
+    A) An entry whose only role is set on Skip (Photo Guy, "Skip" of its row): greyed (S905) and, beside its "Skip", "all roles left out" with the
+       reason in its tooltip ("photography: set on Skip by hand"); the other entries have no such line.
+    B) The role taken again: the line goes.
+    C) S970 off: greyed, no line."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ST = """(() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Photo Guy');
+      const w = g && g.querySelector('.dci-ghead-r [data-el=autoskip-why]');
+      return { grey: !!(g && g.classList.contains('dci-gautoskip')), text: w ? w.textContent : null, title: w ? w.title : null, aria: w ? w.getAttribute('aria-label') : null,
+        others: document.querySelectorAll('[data-el=autoskip-why]').length }; })()"""
+
+    def run(p, off=()):
+        H.RULES_OFF = list(off)
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+        finally:
+            H.RULES_OFF = []
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.settle(pg, 1200)
+        sel = sec_sel(pg, 'Photo Guy')
+        pg.click(f'{sel} tr.dci-row [data-act=level][data-level=skip]')
+        H.settle(pg, 1500)
+        a = pg.evaluate(ST)
+        pg.click(f'{sel} tr.dci-row [data-act=level][data-level=release]')
+        H.settle(pg, 1500)
+        c = pg.evaluate(ST)
+        b.close()
+        return a, c, errs
+    results = []
+    with sync_playwright() as p:
+        a, c, errs = run(p)
+        o, _, _ = run(p, off=['S970'])
+    print('A)', a)
+    results.append(a['grey'] and a['text'] == 'all roles left out' and 'set on Skip by hand' in (a['title'] or '') and a['title'].startswith('photography')
+                   and (a['aria'] or '').startswith('all roles left out: ') and a['others'] == 1)
+    print('B)', c)
+    results.append(not c['grey'] and c['text'] is None and c['others'] == 0)
+    print('C) aus:', o)
+    results.append(o['grey'] and o['text'] is None)
+    print('Fehler:', errs)
+    results.append(not errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_levelcycle3345():
+    """Credits Importer 3.345.0 (collected item F-LEVELCYCLE, decided 2026-12-18; rule S971; item 81, Z-CLV):
+    A) Matrix view, a publisher (Pub Co, label – work): its level a button "Work" (next: "Release"); a click: its row on "Release", the entry not
+       greyed (until 3.344.0 "Work" → "Skip": the entry greyed).
+    B) An event of a person (Bob Producer, producer): "Recording" → "Release" → "Recording" (not "Skip"); one level only (a performer's event): the word,
+       no button.
+    C) S971 off: "Work" → "Skip", the event through "Skip", as until 3.344.0."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    PUBLV = """() => { const S = window.__S; const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Pub Co');
+      return [S.rows.filter(r => (S.artists.get(r.artistKey) || {}).name === 'Pub Co').map(r => r.level), !!(g && g.classList.contains('dci-gautoskip'))]; }"""
+    PUB = """() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Pub Co');
+      const b = g && g.querySelector('[data-act=level-next]'); return b ? [b.dataset.level, b.dataset.next] : null; }"""
+
+    def run(p, off=()):
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        try:
+            H.ENTRIES_VIEW = 'matrix'
+            H.RULES_OFF = list(off)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False, view='compact')
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.settle(pg, 1200)
+            pub = [pg.evaluate(PUB)]
+            pg.evaluate("""() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Pub Co');
+              const b = g && g.querySelector('[data-act=level-next]'); if (b) b.click(); }""")
+            H.settle(pg, 600)
+            pub.append(pg.evaluate(PUBLV))
+            solo = sec_sel(pg, 'Bob Producer')
+            one = pg.evaluate("(sel) => [!!document.querySelector(sel + ' .dci-em-lvone'), !!document.querySelector(sel + ' [data-act=em-evlevel-next]')]", sec_sel(pg, 'Bass Man'))
+            ev = [pg.evaluate("(sel) => { const b = document.querySelector(sel + ' [data-act=em-evlevel-next][data-n=\"1\"]'); return b ? b.dataset.level : null; }", solo)]
+            for k in range(2):
+                pg.evaluate("(sel) => { const b = document.querySelector(sel + ' [data-act=em-evlevel-next][data-n=\"1\"]'); if (b) b.click(); }", solo)
+                H.settle(pg, 500)
+                ev.append(pg.evaluate("(sel) => { const b = document.querySelector(sel + ' [data-act=em-evlevel-next][data-n=\"1\"]'); return b ? b.dataset.level : null; }", solo))
+            return pub, ev, errs, one
+        finally:
+            b.close()
+            H.ENTRIES_VIEW = None
+            H.RULES_OFF = []
+    results = []
+    with sync_playwright() as p:
+        pub, ev, errs, one = run(p)
+        pub0, ev0, _, one0 = run(p, off=['S971'])
+    print('A) Pub Co:', pub)
+    results.append(pub[0] == ['work', 'release'] and pub[1] == [['release'], False])
+    print('B) Bob Producer:', ev, '| Bass Man (eine Ebene):', one)
+    results.append(ev == ['recording', 'release', 'recording'] and one == [True, False])
+    print('C) aus:', pub0, ev0, one0)
+    results.append(pub0[0] == ['work', 'skip'] and pub0[1] == [['skip'], True] and 'skip' in ev0 and one0 == [False, True])
+    print('Fehler:', errs)
+    results.append(not errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_leavewarn3345():
+    """Credits Importer 3.345.0 (collected item F-LEAVEWARN, decided 2026-12-18; rule S972):
+    A) Before an import the page does not ask; after it (roles to stage) it asks – the browser's question when the page is reloaded; also with
+       "Remember changes" on.
+    B) "Enter edit" (the form of the edit note submitted): no question.
+    C) Nothing to lose (every role on Skip, nothing staged): no question.
+    D) ⚙ Settings → General → Import → "Ask before the page goes …" off: no question; S972 off: none."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ASK = "(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; })()"
+    results = []
+    keep = H.LEAVE_WARN
+    H.LEAVE_WARN = True
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            before = pg.evaluate(ASK)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.settle(pg, 1200)
+            after = pg.evaluate(ASK)
+            remember = pg.evaluate("localStorage.getItem('dci-remember-on')")
+            # the browser's own question (a click first: the browser asks only after one)
+            seen = []
+            pg.on('dialog', lambda d: (seen.append(d.type), d.dismiss()))
+            pg.click('#dci-overlay .dci-ghead .dci-gname', timeout=5000)
+            try:
+                pg.reload(timeout=4000)
+            except Exception:
+                pass
+            H.settle(pg, 800)
+            still = pg.evaluate("!!document.querySelector('#dci-overlay') && !document.querySelector('#dci-overlay').hidden")
+            print('A) vorher:', before, '| nach dem Import:', after, '| Remember:', remember, '| Frage des Browsers:', seen, '| Seite geblieben:', still)
+            results.append(before is False and after is True and remember == 'true' and 'beforeunload' in seen and still)
+            # B) "Enter edit"
+            pg.evaluate("""() => { document.body.insertAdjacentHTML('beforeend', '<form id="dci-t-form" onsubmit="return false"><textarea name="rel.edit_note"></textarea><button type="submit">Enter edit</button></form>'); }""")
+            pg.evaluate("document.querySelector('#dci-t-form button').click()")
+            sent = pg.evaluate(ASK)
+            pg.evaluate("() => { window.__S.leaveOkUntil = 0; }")
+            again = pg.evaluate(ASK)
+            print('B) nach Enter edit:', sent, '| 15 s später:', again)
+            results.append(sent is False and again is True)
+            # C) nothing to lose
+            pg.evaluate("() => { const keep = window.__S.rows.map(r => r.level); window.__keep = keep; window.__S.rows.forEach(r => { r.level = 'skip'; }); }")
+            none = pg.evaluate(ASK)
+            pg.evaluate("() => { window.__S.rows.forEach((r, k) => { r.level = window.__keep[k]; }); }")
+            print('C) nichts zu verlieren:', none)
+            results.append(none is False)
+            # D) the setting off
+            H.open_settings(pg, 'general')
+            cbx = pg.locator('[data-set=leave-warn]')
+            have = cbx.count() == 1 and cbx.is_checked()
+            cbx.uncheck()
+            H.settle(pg, 400)
+            off = pg.evaluate(ASK)
+            stored = pg.evaluate("localStorage.getItem('dci-leave-warn')")
+            print('D) Schalter:', have, '| aus:', off, stored)
+            results.append(have and off is False and stored == 'false')
+            print('Fehler:', errs)
+            results.append(not errs)
+            b.close()
+    finally:
+        H.LEAVE_WARN = keep
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-18 | 3.344.0 | – |
+| 2026-12-18 | 3.344.0 – 3.345.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
@@ -196,6 +196,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-18
+
+### Import 3.345.0
+
+The dashboard (decided 2026-12-18).
+
+- **Why an entry is grey** (F-AUTOSKIPWHY; S970; S905): an entry greyed because all its roles are on Skip says "all roles left out" beside its "Skip" – why, role by role, in the tooltip: MusicBrainz has it, for a medium the release has not, its source switched off, held until taken, no relationship of this kind of entry for it ("MusicBrainz has no relationship for “Edited By” (kind: label)"), set on Skip by hand, else a rule of the import.
+- **A click on a level no longer skips** (F-LEVELCYCLE; S971; item 81): the click on the level of a row or an event goes only through its levels – "Work" → "Release" → "Work" of a publisher (until 3.344.0 "Work" → "Skip", the entry greyed) –; Skip is "Skip" of the entry, "×" of a role or the levels of the row unfolded; from Skip a click goes back; one level only: the word.
+- **The browser asks before the page goes** (F-LEAVEWARN; S972): after an import, while something would be lost – staged in the editor and not submitted, or a role of the dashboard still to stage –, closing, reloading or leaving the page asks first (the browser's own question); also with "Remember changes"; not after "Enter edit", not when nothing would be lost, not when the script reloads the page itself. ⚙ Settings → General → Import: "Ask before the page goes after an import" (on by default).
+- Tests: `autoskipwhy3345`, `levelcycle3345`, `leavewarn3345` (t_entries) – each fails on 3.344.0.
 
 ### Import 3.344.0
 

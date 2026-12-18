@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.344.0
+// @version      3.345.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.344.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.344.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.345.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.345.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.344.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.345.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -3948,6 +3948,8 @@
       "settings.h.fast": "Import",
       "settings.fast": "⚡ Fast import",
       "settings.fastTitle": "Leaves out the artists’ works (read on a click in the works matrix), missing links, other editions’ sources, statistics lookups – stays on until switched off",
+      "leave.setting": "Ask before the page goes after an import",
+      "leave.settingTitle": "While something is not submitted yet (staged in the editor, or to stage from the dashboard), the browser asks before the page is closed, reloaded or left",
       "log.fastOn": "⚡ Fast: left out – the works on the artists’ pages (a button in the works matrix reads them), missing links, the sources of other releases, the lookups of the statistics (“More” → ⚡ Fast switches it off)",
       "log.artistWorksFastLoad": "⚡ Fast: the works on the artists’ pages are read now",
       "matrix.awFast": "⚡ Fast: the works on the artists’ pages were not read.",
@@ -5530,6 +5532,13 @@
       "em.moreChips": "+ {n} more",
       "em.out": "Left out:",
       "out.mbHas": "MusicBrainz has it",
+      "asw.label": "all roles left out",
+      "asw.medium": "for {medium} only, this release: {release}",
+      "asw.srcOff": "its source switched off at the entry",
+      "asw.held": "held until taken (a question at the entry)",
+      "asw.noType": "MusicBrainz has no relationship for “{role}” (kind: {kind})",
+      "asw.hand": "set on Skip by hand",
+      "asw.rule": "on Skip by a rule of the import",
       "out.mbSame": "MusicBrainz has it with this date: {date}",
       "out.mbPrecise": "MusicBrainz has the date more precisely: {mb} (here {date})",
       "voiceCredit.from": "From the text:",
@@ -7681,7 +7690,7 @@
     { id: 'S902', where: 'yellItems, arrUnconfirmed, arrAsks, workNotesHtml', note: 'Works (3.323.0; collected item F-HIDDENQUESTIONS, found 2026-12-14; Barry Guy and Friends "Kraków 2018": "György Kurtág\'s miniatures as they appear within “For To End Yet Again”: “Elegie”, “Calmo Sognando” …"; S453, Z-WNEW, Z-YELL, S653): a suggestion of a work relationship to confirm ("quotes music from", "arrangement of") is a question – in the footer, at "Stage" – only when it can be answered: its work found in MusicBrainz (its ✓ shown). One not found (or still searched) is shown below the track as the other marks ("Quotes → Elegie · not found in MusicBrainz · search"), no question. Until 3.322.0 counted but shown nowhere ("8 questions", none on the page). Off: as until 3.322.0' },
     { id: 'S903', where: 'placeTitleCompDates', note: 'Dates & tracks (3.323.0; collected item F-TITLECOMPPOOL, found 2026-12-14; Barry Guy "Plays"; S869, S592): the dates of composition read from the titles ("Essay (1975 · Luca Lombardi)") are named after their group – "Composition 1", 🎼 in the chips of the pool with ⚙ Appearance → "Symbols: Emojis" – and are the year itself (begin and end 1975). Until 3.322.0 named after the year ("1975 · 1975 –": no symbol, and from 1975 on, without an end). Off: as until 3.322.0' },
     { id: 'S904', where: 'yhHtml, yhAnswer (the action yh-cp)', note: 'Companies (3.323.0; collected item F-YHBOTH, 2026-12-14; Steve Roach "2026 Soundquest Music"; S885, S896): the question of a year and a name without a sign ("2026 Soundquest Music": "©, ℗, both or the publisher?") has the answer "© & ℗" too – a copyright and a phonographic copyright of it, the year the date of both. Until 3.322.0 ©, ℗ or Publisher only. Off: as until 3.322.0' },
-    { id: 'S905', where: 'yellPaint (dci-gautoskip), CSS', note: 'Entries (3.323.0; collected item F-ALLSKIPGREY, 2026-12-14; "BMI" – rights society on Skip; Z-SK): an entry whose rows are all on Skip – by themselves or one by one – and that has nothing open to answer is greyed as an entry skipped as a whole (its head\'s "Skip" and its controls stay; a row taken lifts it). An entry with a question open (rows held on Skip until answered) stays as it is. Until 3.322.0 only the head lighter. Off: as until 3.322.0' },
+    { id: 'S905', where: 'yellPaint (dci-gautoskip), CSS', note: 'Entries (3.323.0; collected item F-ALLSKIPGREY, 2026-12-14; "BMI" – rights society on Skip; Z-SK): an entry whose rows are all on Skip – by themselves or one by one – and that has nothing open to answer is greyed as an entry skipped as a whole (its head\'s "Skip" and its controls stay; a row taken lifts it). An entry with a question open (rows held on Skip until answered) stays as it is. Until 3.322.0 only the head lighter. Off: as until 3.322.0; said beside its "Skip" with the reasons since 3.345.0 (S970)' },
     { id: 'S906', where: 'emChipHtml (rowPhrase)', note: 'Entries (3.324.0; collected item F-ARRCHIP, decided 2026-12-14; Diles que no me maten: "Arreglo de vientos"; S598, S776): the chip of a role in the matrix of an entry by event names its relationship as the full view\'s heads do – MusicBrainz\'s phrase – when the relationship carries an instrument or a voice and is not "instrument" or "vocal": "wind instruments arranger", "guitar technician", "drums programming", "lead vocals producer", "co-arranger", "lead vocals recorded at"; the instrument or voice is added where the phrase lacks it. A played instrument and a sung voice stay as they were ("guitar", "lead vocals"). Until 3.323.0 the instrument alone – an arranger of the winds looked like one who plays them. Off: as until 3.323.0' },
     { id: 'S907', where: 'roleRules (R145, R146: progOf), askTranslation; Q035, Q036', note: 'Roles (3.324.0; collected item F-PROGINST, decided 2026-12-14; R045, R128): drums or a synthesizer programmed – "Drum programming", "Drum Programmer", "Programmed By [Drums]", "Drums [Programming]", "programmed drums" (R145); "Synth programming", "Synthesizer [Programming]", "Programmed By [Synthesizer]" (R146), in the languages of the word lists too ("Programación de batería", "Schlagzeugprogrammierung", "Programmation batterie", "Programación de sintetizadores" – T039) – the instrument drum machine credited "drum programming", or synthesizer credited "synthesizer programming", taken at once as a suggestion; the question beside it (Q035, Q036) offers programming with the instrument drums (credited "drums", as S245), or synthesizer, instead. The programming of other instruments ("Bass programming", "Programmed By [Strings]"), of several in one detail ("Programmed By [Drums, Synthesizer]") and "Programming" alone stay as they were (R045). Until 3.323.0 programming without an instrument ("Drum programming") or the synthesizer credited "programming". Off: as until 3.323.0. Since 3.327.0 another instrument programmed ("Bass programming") is programming with the instrument (S917)' },
     { id: 'S908', where: 'roleRules (R147: vocalProd), askTranslation; Q037', note: 'Roles (3.324.0; collected item F-VOCALPRODUCER, decided 2026-12-14; R026): the producer of the vocals – "Vocal producer", "Vocal production", "Vocals produced by", "Producer [Vocals]", "Producer [Lead Vocals]", in the languages of the word lists too ("Producción vocal", "Gesangsproduktion", "Production vocale" – T039) – producer with lead vocals (MusicBrainz\'s producer carries a voice; "Co-producer [Vocals]" with the attribute co), no role credit, taken at once as a suggestion; the question beside it (Q037) offers the vocals themselves – the person sings the lead vocals, no role credit (3.327.0; collected item F-VOCALPRODQ; until 3.326.0 background, choir or other vocals of the producer) – or producer without a voice. "Producer" alone, "Producer [Strings]" and "Producer [Vocals, Strings]" stay as they were. Until 3.323.0 not recognized (an instrument "vocal producer" MusicBrainz does not have). Off: as until 3.323.0' },
@@ -7746,6 +7755,9 @@
     { id: 'S967', where: 'TEXT.parse (dateAreaLine: DA_VERBS, DA_COUNTRIES; foreignPlaceLines)', note: 'Texts (3.344.0; collected item F-DATEAREA, decided 2026-12-18; S171, S665, S313; C038 – C043, C062): "Recorded 30th May 2011, Oberstammheim, Switzerland." – a sentence of an activity (recorded, mixed, mastered, edited, engineered, produced – in every language of the word lists) whose date is followed, without a preposition, by "town, country", "town, region, country" or a country alone – the last part a country in any of those languages (Switzerland, Schweiz, Suisse, Svizzera, Suiza, Zwitserland …) – is read as "Recorded in Oberstammheim, Switzerland": an area of the activity (two verbs: each). In the other languages also with a preposition after the date ("Aufgenommen am 30. Mai 2011 in Oberstammheim, Schweiz", "Enregistré le 30 mai 2011 à …", "Grabado el 30 de mayo de 2011 en …"); S665 no longer takes such a date for a place ("Aufgenommen im Mai 2011 in …"). Not: no country after a bare comma (a name after a date may be a person\'s), a part with figures, a role, a name of the release\'s credits, a word of places (S171\'s: "Studio Nord"); S313 still leaves the area out where the source names a place of the same activity. The date is read from the line as written, as before. Off: only English with "in"' },
     { id: 'S968', where: 'leftOutForMedium, companyLeftOutForMedium (medBound), medHold, the import (credits, companies), suppRow, uncrHtml (medium.ask), the lines left out (takeBtn)', note: 'Editions (3.344.0; collected item F-MEDIUMTAKE, decided 2026-12-18; S026, S886, S707): a row for a medium the release has not – a part of a physical edition on a digital release ("Insert card design by Nathan Youngblood", S886), a lacquer cut or a vinyl mastering on a CD (S026) – from any source (the import, a text, an added source) is no longer dropped: held on Skip at its entry ("Named for insert card only – this release: Digital Media. … Take it anyway?", "Take"), its line among those left out with its reason and "＋ To the dashboard" (taken: "✓ in the dashboard"), as the lines of an edition\'s text (S707). Off: dropped as until 3.343.0' },
     { id: 'S969', where: 'companyRuleOfRow, producerRow, labelRoleTypes, kindTypesOf, setCompanyEntityType, labelProducerPass (refresh), note.labelProducer', note: 'Labels (3.344.0; collected item F-LABELROLE, decided 2026-12-18; S193, C015, C020, C021, C036): the role of an entry that is a label (found so, or switched by hand) takes the label type of the company rule of the same role, its details apart – recorded → recording, mixed → mix, mastered → mastering (what MusicBrainz has of a label); until 3.343.0 a role with details ("Mixed By [Stereo]") found none and went on Skip. A producer has none: MusicBrainz has no producer of a label ("produced for" is work for it) – its credit goes to an artist of the same name: the entry itself when it has nothing else, else a new entry beside it; looked up by the name in MusicBrainz (the hits offered), said at the row ("From the label to an artist of the same name …"). Also Discogs\'s "Produced By" of a company (C036; until 3.343.0 "misc" of the label). Once per row: switched back by hand, it stays. Off: as until 3.343.0' },
+    { id: 'S970', where: 'yellPaint (autoskip-why), autoSkipWhy, CSS', note: 'Entries (3.345.0; collected item F-AUTOSKIPWHY, decided 2026-12-18; S905): an entry greyed because all its roles are on Skip says so beside its "Skip": "all roles left out" – why, role by role, in its tooltip (and read out): MusicBrainz has it, for a medium the release has not (S968), its source switched off (S962), held until taken (a question at the entry), no relationship of this kind of entry for it ("MusicBrainz has no relationship for “Edited By” (kind: label)"), set on Skip by hand, else by a rule of the import. The grey stays (S905). Off: grey only, as until 3.344.0' },
+    { id: 'S971', where: 'nextLevel (level-next), evLevelNext, evLevelBtn', note: 'Entries (3.345.0; collected item F-LEVELCYCLE, decided 2026-12-18; item 81, Z-CLV, S905): the click on the level of a row or an event goes only through its levels ("Work" → "Release" → "Work" of a publisher; "Recording" → "Release" → "Recording"), never onto Skip – that is "Skip" of the entry, "×" of a role or the levels of the row unfolded; from Skip a click goes back to the first level; with one level only the word, no button. Until 3.344.0 Skip was in the circle ("Work" → "Skip": a publisher\'s only row on Skip greyed its entry). Off: as until 3.344.0' },
+    { id: 'S972', where: 'LEAVE_WARN_KEY (dci-leave-warn), leaveWarnOn, leaveOk, leaveAtStake, the beforeunload of the page, the arm of "Enter edit", importDone (S.importedAt), the reset (panic), remember-reload, ⚙ Settings → General → Import (leave-warn)', note: 'Page (3.345.0; collected item F-LEAVEWARN, decided 2026-12-18): after an import the browser asks before the page goes – closed, reloaded, left (its own words; a page may give none) – while something would be lost: a relationship staged in the editor and not submitted, or one of the dashboard not on Skip and not in MusicBrainz; also with "Remember changes" (it keeps the dashboard\'s, not the editor\'s). Not before an import, not when nothing would be lost, not after "Enter edit" (15 s – MusicBrainz may keep the page when it says no), not when the script loads the page itself (a file missing, the reset, "Remember" again). ⚙ Settings → General → Import: "Ask before the page goes after an import" (on by default). Off: no question, as until 3.344.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -34211,6 +34223,27 @@
       const grey = ruleOn('S905') && kRows.length > 0 && kRows.every((r) => r.level === 'skip') && !c.must && !c.can && !(ofKey && entrySkipped(ofKey))
         && !sec0.querySelector('.dci-task:not(.dci-task-opt), .dci-taskq'); // (a question of its own list: "©, ℗ or the publisher?")
       if (sec0.classList.contains('dci-gautoskip') !== grey) sec0.classList.toggle('dci-gautoskip', grey);
+      // [F-AUTOSKIPWHY] (3.345.0, S970) said beside its "Skip": all its roles left out – why, role by role, in the tooltip
+      {
+        const hr = sec0.querySelector('.dci-ghead-r');
+        let w = hr ? hr.querySelector(':scope > [data-el="autoskip-why"]') : null;
+        if (grey && hr && ofKey && ruleOn('S970')) {
+          const why = autoSkipWhy(ofKey, kRows);
+          const label = tr('asw.label');
+          if (!w) {
+            w = document.createElement('span');
+            w.className = 'dci-sub dci-autoskip-why';
+            w.dataset.el = 'autoskip-why';
+            w.tabIndex = 0;
+            hr.prepend(w);
+          }
+          if (w.textContent !== label) w.textContent = label;
+          if (w.title !== why) {
+            w.title = why;
+            w.setAttribute('aria-label', `${label}: ${why}`);
+          }
+        } else if (w) w.remove();
+      }
       // ([Z-ENTRYHEADLOOK2] 3.295.0, S762) in words: "2 to answer · 1 to confirm"
       const html = ['must', 'can'].filter((cls) => c[cls]).map((cls) => `<span class="dci-yell-dot dci-yell-dot-${cls}${headTwo() ? ' dci-yell-count' : ''}" title="${esc(tr(`yell.dot.${cls}`, { n: c[cls] }))}">${headTwo() ? esc(tr(cls === 'must' ? 'head.toAnswer' : 'head.toConfirm', { n: c[cls] })) : `● ${c[cls]}`}</span>`).join('')
         + (quiet && ofKey && ofKey.asked && !c.must && !c.can && !entrySkipped(ofKey) ? `<span class="dci-yell-dot dci-yell-dot-done" data-el="entry-done" title="${esc(tr('yell.dot.done'))}">✓</span>` : '')
@@ -38150,6 +38183,7 @@
       if (!ok) return;
       log('warn', 'panic', { n });
       writeJson('sessionStorage', PANIC_KEY, Date.now());
+      leaveOk(); // [F-LEAVEWARN] (3.345.0, S972) asked already
       location.reload();
     });
   }
@@ -43999,6 +44033,7 @@
         // [F-LOOKUPCACHE] (3.342.0, S963) how many look-ups came from the store
         if (S.lcStat && S.lcStat.hit) log('info', 'lcHits', { n: S.lcStat.hit, all: S.lcStat.hit + S.lcStat.miss });
         log('ok', 'importDone', { rows: S.rows.length, entries: S.artists.size, existing: S.rows.filter((r) => r.existingAll).length });
+        S.importedAt = Date.now(); // [F-LEAVEWARN] (3.345.0, S972) from now on the page asks before it goes
         // [F-ROWSBACK] (3.337.0, S948) the rows that come back on their level from now on (as they are now: where each row stands)
         Object.assign(S, { rowsBackOn: true, rowsBackSeen: rowsBackState(), instsBackDates: null });
         // [F-ENTRYRESET] (3.341.0, S960) the rows the import added after reading the source – as they came
@@ -49244,7 +49279,8 @@
     return [...['recording', 'release', 'release_group', 'work'].filter((lv) => lv === cur || rows.some((r) => typeOnLevel(r, lv))), 'skip'];
   }
   function evLevelNext(a, e) {
-    const list = evLevels(a, e);
+    // [F-LEVELCYCLE] (3.345.0, S971) only through the levels, never onto Skip (from Skip back to the first)
+    const list = ruleOn('S971') && !e.skip && e.level !== 'skip' ? evLevels(a, e).filter((lv) => lv !== 'skip') : evLevels(a, e);
     // a circle: after "Skip" the first level again (Recording) – from "Release" on to "Skip" and round, not back and forth
     return e.skip ? list[0] : list[(list.indexOf(e.level) + 1) % list.length];
   }
@@ -49258,6 +49294,8 @@
         aria-haspopup="true" aria-expanded="${open}" title="${esc(tr('em.evLvMenuTitle'))}">${esc(tr(`level.${e.level}`))} ▾</button>${open ? evLevelMenuHtml(e, a) : ''}</span>`;
     }
     const next = a ? evLevelNext(a, e) : null;
+    // ([F-LEVELCYCLE] 3.345.0, S971) one level only: the word, no button
+    if (next && next === e.level && !e.skip && ruleOn('S971')) return `<span class="dci-cl-level dci-em-lvbtn dci-em-lvone" data-level="${e.level}">${esc(tr(`level.${e.level}`))}</span>`;
     const title = !next ? '' : e.skip ? tr('em.levelBack', { level: tr(`level.${next}`) }) : next === 'work' ? tr('em.levelNextWork') : tr('cl.levelNext', { level: tr(`level.${next}`) });
     return `<button type="button" class="dci-cl-level dci-em-lvbtn" data-act="em-evlevel-next" data-ev="${esc(e.key)}" data-n="${e.n}" data-level="${e.level}"${title ? ` title="${esc(title + (e.skip || e.level === 'skip' ? '' : levelCopyHint()))}"` : ''}>${esc(tr(`level.${e.level}`))}</button>`;
   }
@@ -50173,6 +50211,34 @@
     return `<span class="dci-em-chip${ask ? ' dci-em-chip-ask' : ''}${open ? ' dci-em-chip-open' : ''}${l.rows.some(dsupMark) ? ' dci-dsup-mark' : ''}${r.dedication && ruleOn('S408') ? ` dci-chip-${r.dedication.kind === 'tribute' ? 'tribute' : r.dedication.kind === 'composed' ? 'composed' : 'dedicated'}` : ''}" data-rows="${ids}" data-line="${esc(l.id)}"${e && !e.skip ? ` data-drag="em-chip" data-id="${esc(l.id)}" data-ev="${esc(e.key)}" draggable="true"` : e ? ` data-ev="${esc(e.key)}"` : ''}>
       <button type="button" class="dci-em-chipname" data-act="em-chip" title="${esc([tr(ask ? 'em.chipAskTitle' : 'drop.chipTitle'), roleLabel(r).title].filter(Boolean).join('\n'))}">${ask ? '? ' : ''}${esc(name)}${credit ? ` <em>${esc(tr('common.quoted', { text: credit }))}</em>` : ''}${joinedCredit ? ` <span class="dci-em-chipjoin" title="${esc(tr('em.chipJoined', { name, credit: joinedCredit }))}">⧉ ${esc(tr('common.quoted', { text: joinedCredit }))}</span>` : ''}${flags.length ? ` <span class="dci-sub">· ${esc(flags.join(' · '))}</span>` : ''}${as ? ` <span class="dci-em-chipas">${esc(tr('group.creditedAs', { name: tr('common.quoted', { text: as }) }))}</span>` : ''}</button>${lvBtn}${!ask && root ? instLinkHtml(r.primaryText, lt) : ''}${ruleOn('S201') ? rowOriginsHtml(l.rows, a || S.artists.get(r.artistKey)) : ''}${info}${q}${e ? `<button type="button" class="dci-em-chipx" data-act="em-chipout" data-ev="${esc(e.key)}" title="${esc(tr('em.chipOut', { name }))}" aria-label="${esc(tr('em.chipOut', { name }))}">✕</button>` : ''}${menu}</span>`;
   }
+
+  /**
+   * [F-AUTOSKIPWHY] (3.345.0, S970) Why the rows of an entry all on Skip are – one reason a role: MusicBrainz has it, for a medium the release has not
+   * (S968), its source switched off (S962), held until taken (a question, an edition's text …), no relationship of this kind of entry for it
+   * ("MusicBrainz has no relationship of a label for “producer”"), set by hand, else by a rule of the import. Parts joined by " – ".
+   */
+  function autoSkipWhy(a, rows) {
+    const kind = tr(`entity.${entryKind(a)}`);
+    const role = (r) => r.primaryText || rowTypeName(r) || String(r.raw || '').replace(/\s*\[[^\]]*\]/g, '').trim() || '?';
+    const why = (r) => {
+      if (r.existingAll) return outWhyText([r]) || tr('out.mbHas');
+      if (r.medAsk) return tr('asw.medium', { medium: r.medAsk.word || '?', release: r.medAsk.release || '?' });
+      if (r.esrcOff) return tr('asw.srcOff');
+      if (r.uncrOff || r.edAsk || r.yhAsk) return tr('asw.held');
+      if (!(r.types || []).length) return tr('asw.noType', { kind, role: String(r.raw || role(r)).replace(/\s*\[[^\]]*\]/g, '').trim() || role(r) });
+      if (r.levelTouched) return tr('asw.hand');
+      return tr('asw.rule');
+    };
+    return uniq(rows.map((r) => `${role(r)}: ${why(r)}`)).join(' – ');
+  }
+
+  // [F-LEAVEWARN] (3.345.0, S972) the question before the page goes after an import (⚙ Settings → General → Import; on by default)
+  const LEAVE_WARN_KEY = 'dci-leave-warn';
+  const leaveWarnOn = () => ruleOn('S972') && readJson('localStorage', LEAVE_WARN_KEY, true) !== false;
+  /** (S972) The page goes on purpose for a while (ms): "Enter edit", the script's own reload. */
+  const leaveOk = (ms = 60000) => { S.leaveOkUntil = Date.now() + ms; };
+  /** (S972) Something lost if the page went now: staged and not submitted, or a row of the dashboard to stage (not in MusicBrainz, not on Skip). */
+  const leaveAtStake = () => !!S.release && ((S.staged && S.staged.size > 0) || S.rows.some((r) => r.level !== 'skip' && !r.existingAll && !r.other));
 
   /**
    * [Z-OUTWHY] (3.130.0, S216) Why rows taken out are out – only those MusicBrainz has (by hand, the reason is not known): "MusicBrainz has
@@ -52135,7 +52201,14 @@
    */
   function nextLevel(row) {
     // [3.32.7] rows of poems: works → recordings → release → skip (item 104b)
-    const list = [...(isPoemRow(row) ? POEM_LEVELS : rowLevels(row).levels).filter((l) => !workLevelOff(row, l)), 'skip'];
+    const levels = (isPoemRow(row) ? POEM_LEVELS : rowLevels(row).levels).filter((l) => !workLevelOff(row, l));
+    // [F-LEVELCYCLE] (3.345.0, S971) only through the levels ("Work" → "Release" …), never onto Skip (that is "Skip" of the entry, "×" of a role or the
+    // levels of the row unfolded); from Skip back to the first one; one level only: no button (the word)
+    if (ruleOn('S971') && levels.length) {
+      if (row.level === 'skip' || !levels.includes(row.level)) return levels[0];
+      return levels[(levels.indexOf(row.level) + 1) % levels.length];
+    }
+    const list = [...levels, 'skip'];
     const i = list.indexOf(row.level);
     return list[(i + 1) % list.length];
   }
@@ -77006,6 +77079,7 @@
       case 'remember-reload':
         // [3.36.1] the page loaded again: what is remembered for the release comes back
         saveRememberNow();
+        leaveOk(); // [F-LEAVEWARN] (3.345.0, S972) what is remembered comes back
         window.location.reload();
         break;
       // [Z-GST] (3.47.0) this browser or all users; the global statistics loaded again
@@ -79966,7 +80040,7 @@
     'em-ev': 'dates', 'em-line': 'dates', 'em-block': 'dates', row: 'dates' };
 
   const TOPIC_KEYS = {
-    general: ['dci-lang', 'dci-log-open', 'dci-log-place', 'dci-log-dock-h', 'dci-log-note-w', LOG_LINES_KEY, DEV_KEY, FAST_KEY], // ([Z-SETTABS2] 3.137.0) developer mode here again
+    general: ['dci-lang', 'dci-log-open', 'dci-log-place', 'dci-log-dock-h', 'dci-log-note-w', LOG_LINES_KEY, DEV_KEY, FAST_KEY, LEAVE_WARN_KEY], // ([Z-SETTABS2] 3.137.0) developer mode here again
     profiles: [], // [Z-QSP] (3.75.0) no "↺ Defaults of this topic" – "Standard" is the profile of the defaults
     appearance: ['dci-insts-common', MX_HEADS_KEY, CHROME_KEY, TIP_DELAY_KEY, 'dci-sort-on', 'dci-sort', 'dci-scale', 'dci-place', VIEW_KEY, LEVEL_COLORS_KEY, LEVEL_PALETTE_KEY, KIND_COLORS_KEY, KIND_PALETTE_KEY, WORKROW_COLORS_KEY, WORKROW_PALETTE_KEY, RULES_PLACE_KEY, RULES_ROW_KEY, HINT_COMPACT_KEY, ENTRIES_VIEW_KEY, EM_SIDE_KEY, SKIP_HIDE_KEY, DED_BOX_KEY, EMOJI_TEXT_KEY, HEAD_SHRINK_KEY,
       'dci-theme-window', 'dci-theme-page', 'dci-dark-colors', 'dci-level-palette-dark', 'dci-kind-palette-dark',
@@ -82639,6 +82713,8 @@
         // [Z-SETTABS2] (3.137.0) "Developer mode" back here (3.136.0: in its tab) – the tab "Developer" is only there while it is on
         // [Z-FASTMODE] (3.234.0, S573) an import without the lookups in the background
         ...(ruleOn('S573') ? [sh('fast'), cb('data-set="fast-mode"', S.fast, tr('settings.fast'), tr('settings.fastTitle'), { def: false })] : []),
+        // [F-LEAVEWARN] (3.345.0, S972) the question before the page goes after an import
+        ...(ruleOn('S972') ? [...(ruleOn('S573') ? [] : [sh('fast')]), cb('data-set="leave-warn"', leaveWarnOn(), tr('leave.setting'), tr('leave.settingTitle'), { def: true })] : []),
         sh('dev'),
         cb('data-set="dev-mode"', S.devMode, tr('settings.dev'), tr('settings.devTitle'), { def: false, hint: tr('settings.devHint', { tab: tr('settings.t.developer') }) }),
       ],
@@ -83606,6 +83682,10 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     } else if (k === 'fast-mode') {
       // [Z-FASTMODE] (3.234.0, S573)
       setFast(el.checked);
+    } else if (k === 'leave-warn') {
+      // [F-LEAVEWARN] (3.345.0, S972) on unless switched off
+      writeJson('localStorage', LEAVE_WARN_KEY, el.checked ? null : false);
+      log('info', 'settingValue', { what: tr('leave.setting'), value: tr(el.checked ? 'common.on' : 'common.off') });
     } else if (k === 'skip-hide') {
       // [Z-SK] (3.40.15)
       S.skipHide = el.checked;
@@ -84010,7 +84090,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [3.34.23] the arrow at "Compact | Full" comes back (143), the cover art window in front again (138b)
     HINT_COMPACT_KEY, OCR_FRONT_KEY,
     // [E4] (3.34.29) the entries as a matrix or legacy, joining; (3.34.30) shared events, lines of a block
-    ENTRIES_VIEW_KEY, EM_SIDE_KEY, EMOJI_TEXT_KEY, LOG_LINES_KEY, SKIP_HIDE_KEY, SUITE_NAMING_KEY, JOIN_KEY, EV_SHARED_KEY, EM_SHOW_KEY, EM_BY_KEY, EM_ATTR_KEY, EV_LEVEL_MENU_KEY, DED_BOX_KEY, HEAD_SHRINK_KEY, TIP_DELAY_KEY, FAST_KEY,
+    ENTRIES_VIEW_KEY, EM_SIDE_KEY, EMOJI_TEXT_KEY, LOG_LINES_KEY, SKIP_HIDE_KEY, SUITE_NAMING_KEY, JOIN_KEY, EV_SHARED_KEY, EM_SHOW_KEY, EM_BY_KEY, EM_ATTR_KEY, EV_LEVEL_MENU_KEY, DED_BOX_KEY, HEAD_SHRINK_KEY, TIP_DELAY_KEY, FAST_KEY, LEAVE_WARN_KEY,
     // [145b] (3.35.6) the works of the source as track groups; [146] (3.36.0) remembered per release
     WORK_GROUPS_KEY, REMEMBER_ON_KEY, REMEMBER_MAX_KEY,
     // [3.36.2] the diagnosis in the log – [171] (3.38.5) "Developer mode"
@@ -85739,6 +85819,28 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
 
   // [146] (3.36.0) what is remembered for the release is stored when the page goes
   window.addEventListener('pagehide', () => saveRememberNow());
+  /**
+   * [F-LEAVEWARN] (3.345.0, S972) After an import the browser asks before the page goes (closed, reloaded, left) – its own words, a page may give
+   * none – while something would be lost: a relationship staged in the editor and not submitted, or one of the dashboard not staged yet ("Remember
+   * changes" keeps the dashboard's, not the editor's). Not before an import, not after "Enter edit" (the page goes on purpose; back after 15 s when
+   * it stays – MusicBrainz said no), not when the script loads the page itself. ⚙ Settings → General → Import (on by default).
+   */
+  window.addEventListener('beforeunload', (e) => {
+    if (!leaveWarnOn() || !S.importedAt || Date.now() < (S.leaveOkUntil || 0) || !leaveAtStake()) return;
+    e.preventDefault();
+    e.returnValue = '';
+  });
+  {
+    const armLeave = (e) => {
+      const t = e.target;
+      const form = t && (t.tagName === 'FORM' ? t : t.closest && t.closest('form'));
+      if (!form || !form.querySelector('#edit-note-text, textarea[name$="edit_note"]')) return;
+      if (e.type === 'click' && !(t.closest('button[type=submit], input[type=submit]'))) return;
+      leaveOk(15000);
+    };
+    document.addEventListener('submit', armLeave, true);
+    document.addEventListener('click', armLeave, true);
+  }
   document.addEventListener('keydown', (e) => {
     // [F-LEVELKEY] (3.329.0, S927) Ctrl/⌘ + Enter (or Space) on a level – as Ctrl/⌘ + click (S619): a copy of the row on that level
     if (ruleOn('S927') && ruleOn('S619') && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'Enter' || e.key === ' ')) {
@@ -88626,6 +88728,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-gskip.dci-gskip-back:hover, .dci-gskip.dci-gskip-back:focus-visible { background: var(--date-bg); color: var(--purple-d); }
       .dci-group.dci-gskipped > :not(.dci-ghead), .dci-group.dci-gskipped .dci-ghead > :not(.dci-ghead-r) { opacity: 0.45; }
       .dci-group.dci-gautoskip > :not(.dci-ghead), .dci-group.dci-gautoskip .dci-ghead > :not(.dci-ghead-r) { opacity: 0.45; } /* [F-ALLSKIPGREY] (3.323.0, S905) */
+      .dci-autoskip-why { align-self: center; white-space: nowrap; cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; } /* [F-AUTOSKIPWHY] (3.345.0, S970) */
       .dci-skipped { margin: calc(var(--u, 1px) * 8) 0; }
       .dci-skipped-list { list-style: none; margin: calc(var(--u, 1px) * 4) 0 0; padding: 0; }
       .dci-skipped-list li { display: flex; align-items: center; gap: calc(var(--u, 1px) * 6); padding: calc(var(--u, 1px) * 2) 0; }

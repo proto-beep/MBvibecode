@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.345.0 · 2026-12-18
+
+- S970: `autoSkipWhy` (the reason a role); `yellPaint` puts "all roles left out" (`[data-el=autoskip-why]`, title and aria-label) into the right of the head of an entry greyed by S905; CSS `.dci-autoskip-why`.
+- S971: `nextLevel` and `evLevelNext` without Skip in the circle (from Skip back to the first level); `evLevelBtn` the word for one level.
+- S972: `LEAVE_WARN_KEY` (`dci-leave-warn`, in the topic "general" and `SETTINGS_KEYS`), `leaveWarnOn`, `leaveOk`, `leaveAtStake`; the page's `beforeunload`; "Enter edit" armed (submit and click of the form with the edit note); `S.importedAt` at "Import complete"; `leaveOk()` before the reset and "Remember" again; ⚙ Settings → General → Import (`leave-warn`).
+- Register: S970 – S972; the note of S905. Texts `asw.*`, `leave.setting`, `leave.settingTitle`.
+- Harness: `LEAVE_WARN` (off unless a case asks), `LEAVE_PRESET`. Tests `autoskipwhy3345`, `levelcycle3345`, `leavewarn3345` (t_entries).
+
 ## Import 3.344.0 · 2026-12-18
 
 - S967: `dateAreaLine` (TEXT.parse, after `rdstLine`: `DA_VERBS`, `DA_COUNTRIES`, `DA_FILL`, `DA_PREP`) – "<verb> <date>, <town>, <country>" and, in the other languages, "<verb> <date> <preposition> <place>" read as "<Verb> in <place>" (the line as written its line: `rawOf`); `foreignPlaceLines` (S665) leaves a date after the preposition to it.

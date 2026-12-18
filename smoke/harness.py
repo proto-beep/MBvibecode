@@ -1770,6 +1770,11 @@ REMEMBER = True
 # [3.342.0] (F-LOOKUPCACHE, S963) the look-ups kept in the browser: off in the tests (each page asks the harness anew, as before) – a case of the
 # store sets LOOKUP_CACHE = True (the script's default: a day); a page that set its own time keeps it
 LOOKUP_CACHE = False
+# [3.345.0] (F-LEAVEWARN, S972) the browser's question before the page goes after an import: off in the tests (they reload and leave pages) – a case of
+# it sets LEAVE_WARN = True (the script's default)
+LEAVE_WARN = False
+LEAVE_PRESET = ("(on) => { const k = 'dci-leave-warn'; if (on) { if (localStorage.getItem(k) === 'false') localStorage.removeItem(k); }"
+                " else if (localStorage.getItem(k) === null) localStorage.setItem(k, 'false'); }")
 # [3.343.0] (F-ANNOCOPY, S965) the annotation of the release (/ws/2/release/<gid>?inc=annotation): a text, or None (none)
 REL_ANNOTATION = None
 # [3.343.0] (F-ANNOCLEAN, S966) MusicBrainz's form "Edit annotation" of the release, as plain as its fields
@@ -1852,6 +1857,7 @@ def open_mb_edit(ctx, companion=True, gm_xhr=False, view='full'):
     pg.evaluate(ENTRIES_PRESET, ENTRIES_VIEW)
     pg.evaluate(REMEMBER_PRESET, REMEMBER)
     pg.evaluate(LOOKUP_PRESET, LOOKUP_CACHE)
+    pg.evaluate(LEAVE_PRESET, LEAVE_WARN)
     pg.evaluate(DM_FOLD_PRESET, DM_FOLD)
     if MX_HEADS:
         pg.evaluate(MX_HEADS_PRESET, MX_HEADS)
