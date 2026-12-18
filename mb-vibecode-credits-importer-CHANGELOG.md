@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-18 | 3.344.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
@@ -193,6 +194,17 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-18
+
+### Import 3.344.0
+
+Text and sources (decided 2026-12-18).
+
+- **A town and its country after the date** (F-DATEAREA; S967; S171, S665, S313): "Recorded 30th May 2011, Oberstammheim, Switzerland." – the area of the activity (recorded in Oberstammheim; until 3.343.0 only the date); every verb of an activity (recorded, mixed, mastered, edited, engineered, produced) in every language of the word lists, the last part a country in those languages (Switzerland, Schweiz, Suisse, Svizzera, Suiza …) or a country alone; in the other languages also with the preposition after the date ("Aufgenommen am 30. Mai 2011 in Oberstammheim, Schweiz", "Enregistré le 30 mai 2011 à …" – until 3.343.0 only English; "Aufgenommen im Mai 2011 in …" gave an area "Schweiz"). Not without a country (a name after a date may be a person's), nor with a credited name, figures or a role; a studio stays S171's place; S313 still leaves the area out where the source names a place of the same activity.
+- **Every credit for a medium the release has not can be taken** (F-MEDIUMTAKE; S968; S026, S886, S707): "Insert card design by Nathan Youngblood" on a digital release, a lacquer cut on a CD … – from any source no longer dropped: held on Skip at its entry ("Named for insert card only – this release: Digital Media …", "Take"), its line among those left out with "＋ To the dashboard".
+- **The roles of a label** (F-LABELROLE; S969; S193, C015, C020, C021, C036): a role of an entry that is a label takes the label type of the company rule of the same role, its details apart – recorded → recording, mixed → mix, mastered → mastering ("Mixed By [Stereo]" went on Skip). A producer: MusicBrainz has no producer of a label – the credit goes to an artist of the same name (the entry itself when it has nothing else, else a new entry beside it), looked up by its name in MusicBrainz, said at the row; also Discogs's "Produced By" under "Companies" (until 3.343.0 "misc" of the label).
+- Tests: `datearea3344` (t_text_places), `mediumtake3344` (t_sources_bandcamp), `labelrole3344` (t_entries) – each fails on 3.343.0.
 
 ## 2026-12-16
 

@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.344.0 · 2026-12-18
+
+- S967: `dateAreaLine` (TEXT.parse, after `rdstLine`: `DA_VERBS`, `DA_COUNTRIES`, `DA_FILL`, `DA_PREP`) – "<verb> <date>, <town>, <country>" and, in the other languages, "<verb> <date> <preposition> <place>" read as "<Verb> in <place>" (the line as written its line: `rawOf`); `foreignPlaceLines` (S665) leaves a date after the preposition to it.
+- S968: `medHold` (beside `edHold`); `leftOutForMedium` and `companyLeftOutForMedium` keep what they found (`row.medBound`); the import (credits and companies) and `suppRow` hold such rows (`medAsk`) instead of dropping them; `uncrHtml` says why (`medium.ask`); the lines left out give "＋ To the dashboard" (`takeBtn`, S707).
+- S969: `companyRuleOfRow`, `producerRow`, `labelRoleTypes` (used by `kindTypesOf` and `setCompanyEntityType`), `labelProducerPass` (in `refresh`: the producers of a label to an artist of the same name – the entry itself or a new one; `resolveArtists({ only })`; once per row: `lpSeen`; the row's note `labelProducer`).
+- Register: S967 – S969; the notes of S171, S665, S707, S886. Texts `medium.ask`, `note.labelProducer`, `log.labelProducer`.
+- Tests `datearea3344` (t_text_places), `mediumtake3344` (t_sources_bandcamp), `labelrole3344` (t_entries).
+
 ## Import 3.343.0 · 2026-12-16
 
 - S965: the lookup of the release in `init` with `+annotation` (`S.mbAnnotation`); `annoPlain`, `annoCopyrightLines` (with the live job's helpers – the release page uses them too), `annoCopyrightsInto` (in `loadRelease`, before the companies: their rows `fromAnno`, the year their date), `groupCompanies` and `addCompanyEntry` carry `fromAnno`, `rowOrigins` (the logo of MusicBrainz), `editNoteBlock` ("From the annotation of the release …").

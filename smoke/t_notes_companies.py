@@ -1602,7 +1602,8 @@ def case_plt389():
     By – Plate Co" (no artist of that name in MusicBrainz).
     A) A 12" vinyl: Pete Plater miscellaneous support on the release, the task "vinyl plating"; Plate Co left out on purpose – its row on
        Skip, said at the row.
-    B) A CD: Pete Plater left out (for vinyl plating – this release: CD), no entry."""
+    B) A CD: Pete Plater left out (for vinyl plating – this release: CD) – since 3.344.0 (S968) held on Skip at his entry, "＋ To the dashboard" beside
+       the line."""
     orig = H.discogs_release
 
     def rel():
@@ -1644,7 +1645,7 @@ def case_plt389():
                 results.append(pete is not None and len(pete) == 1 and pete[0][0] == 'misc' and pete[0][1] == 'release' and pete[0][2] == 'vinyl plating'
                                and co is not None and co and all(r[1] == 'skip' for r in co) and any(n.startswith('“Plated By”: MusicBrainz') for r in co for n in r[3]))
             else:
-                results.append(pete is None and any('Pete Plater' in x and 'vinyl plating' in x for x in ign))
+                results.append(pete is not None and all(r[1] == 'skip' for r in pete) and any('Pete Plater' in x and 'vinyl plating' in x and 'To the dashboard' in x for x in ign))
             results.append(not errs)
             b.close()
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
@@ -1656,7 +1657,7 @@ def case_plated3276():
     "Plated By – Pete Plater" (a person).
     A) A 12" vinyl: Plate Co "plated at" on the release, linked to MusicBrainz's place, without a task; Nix Plating a place "plated at" not
        found – not left out (until 3.275.0: Skip, "only to an artist"); Pete Plater miscellaneous support "vinyl plating" as before.
-    B) A CD: all three left out (vinyl plating – this release: CD).
+    B) A CD: all three left out (vinyl plating – this release: CD) – since 3.344.0 (S968) held on Skip, "＋ To the dashboard" beside the lines.
     C) The roles: "Plated At" → a place "plated at", "Plated In" → an area "plated in" (C070); S720 off: "Plated By" only an artist."""
     import subprocess
     orig = H.discogs_release
@@ -1704,7 +1705,7 @@ def case_plated3276():
                                    and bool(nix) and nix[0][0] == 'plated at' and nix[0][1] == 'release' and not any(n.startswith('“Plated By”') for n in nix[0][3])
                                    and bool(pete) and pete[0][0] == 'misc' and pete[0][2] is True and not errs)
                 else:
-                    results.append(pete is None and co is None and nix is None and sum('vinyl plating' in x for x in ign) >= 3 and not errs)
+                    results.append(all(x is not None and all(r[1] == 'skip' for r in x) for x in (pete, co, nix)) and sum('vinyl plating' in x and 'To the dashboard' in x for x in ign) >= 3 and not errs)  # ([F-MEDIUMTAKE] 3.344.0, S968: held on Skip)
                 b.close()
     finally:
         H.MB_SEARCH.clear()

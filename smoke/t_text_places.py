@@ -265,7 +265,8 @@ def case_medium():
     A) Left out (no entry, no row), each with its reason in "… left out on purpose": "Vinyl LP mastering by Sean Price at
        Misery Loves Co." (also the studio, which is only for the vinyl), "Mastered by Max Vinyl (vinyl)", "Lacquer cut by Lou
        Lacquer", "Vinyl master: Vic Master". "Vinyl LP mastering and digital mastering by Dana Digital at Sound House": Dana
-       Digital keeps the digital mastering (without "digital" as role credit), Sound House stays.
+       Digital keeps the digital mastering (without "digital" as role credit), Sound House stays. Since 3.344.0 (S968) the people of the vinyl lines
+       are entries with their rows held on Skip ("＋ To the dashboard" beside the lines) – not dropped.
     B) "Translated by Ana Ruiz" (Bandcamp): (Z-ENGTR 3.109.0) liner notes on the release at once, no role credit (until 3.108.0 no
        type until chosen, the task "translation"); the question offers liner notes (translator; suggested), translator (release) (3.311.0) and translator (works) and
        stays; liner notes clicked keeps it.
@@ -322,10 +323,12 @@ Thanks Mom."""
         logs = [x[9:] for x in pg.locator('#dci-log li').all_inner_texts() if 'left out' in x]
         print('   Protokoll:', logs)
         # A)
-        gone = [n for n in ('Sean Price', 'Misery Loves Co.', 'Max Vinyl', 'Lou Lacquer', 'Vic Master') if n in g]
+        # ([F-MEDIUMTAKE] 3.344.0, S968) held on Skip, not dropped: "＋ To the dashboard" takes them
+        gone = [n for n in ('Sean Price', 'Misery Loves Co', 'Max Vinyl', 'Lou Lacquer', 'Vic Master') if any(r[4] != 'Skip' for r in g.get(n, []))]
         dana = g.get('Dana Digital') or []
-        ok_a = 'Bandcamp' in src and not gone and len(dana) == 1 and dana[0][1] == 'mastering' and dana[0][2] == '' and 'Sound House' in g \
-            and 'Peter Evans' in g and len(logs) == 6
+        dana_d = [r for r in dana if r[1] == 'mastering']
+        ok_a = 'Bandcamp' in src and not gone and all(n in g for n in ('Max Vinyl', 'Lou Lacquer', 'Vic Master')) and len(dana_d) == 1 and dana_d[0][2] == '' \
+            and dana_d[0][4] == 'Release' and all(r[4] == 'Skip' for r in dana if r is not dana_d[0]) and 'Sound House' in g and 'Peter Evans' in g and len(logs) == 6
         print('A) Quelle:', src, '| noch da:', gone, '| Dana Digital:', dana, '| Sound House:', 'Sound House' in g, ok_a)
         # B)
         ana = (g.get('Ana Ruiz') or [['', '', '', '', '']])[0]
@@ -2340,6 +2343,107 @@ def case_romaoff3318():
         print('B) Autoren:', x['wr2'], '| Hinweis:', repr(x['hint2']), '| ausgelassen:', x['ign2'], '| nicht erkannt:', x['unrec2'])
         results.append(x['wr2'] == [['Barry Guy', '4'], ['Evan Parker', '2'], ['Kenny Wheeler', '1,3']] and x['hint2'] == '' and x['ign2'] == 0 and x['unrec2'] == [])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+DA3344_NODE = r"""
+const off = JSON.parse(process.argv[3]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const path = require('path');
+const fs = require('fs');
+const m = require(process.argv[1]);
+const MAPJ = JSON.parse(fs.readFileSync(path.join(path.dirname(process.argv[1]), 'mb-vibecode-credits-importer-mapping.json'), 'utf8'));
+const TCRE = new RegExp(MAPJ.TEXT_COMPANY_RE.$re, MAPJ.TEXT_COMPANY_RE.flags || '');
+const isCompanyRole = (role) => TCRE.test(String(role || '').toLowerCase().replace(/\s+/g, ' ').trim()) && !!m.mapCompanyRole(role).rule;
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated; };
+const cases = JSON.parse(process.argv[2]);
+console.log(JSON.stringify(cases.map(([text, names]) => (m.SOURCES.text.parse(text, { isRole, isCompanyRole, resolveTracks: () => null, resolveTitles: () => null,
+  artistNames: names || [], trackCount: 0 }).companies || []).map((c) => [c.who.name, c.role, c.who.area || '']))));
+"""
+
+
+def case_datearea3344():
+    """Credits Importer 3.344.0 (collected item F-DATEAREA, decided 2026-12-18; rule S967; Discogs notes of a release of Barry Guy and two frogs):
+    A) In Node: "Recorded 30th May 2011, Oberstammheim, Switzerland." – the area Oberstammheim, recorded in (until 3.343.0 only the date); the same
+       in German, French, Spanish, Italian and Dutch, with the preposition after the date or without it ("Aufgenommen am 30. Mai 2011 in …" was not
+       read, "Aufgenommen im Mai 2011 in …" gave an area "Schweiz"); two verbs ("Mixed and mastered 2012, Lyon, France.") – each; a country alone.
+    B) Neighbours: no country ("…, Oberstammheim.") – nothing; a person after the date ("…, Maya Homburger.") – nothing; a credited name before the
+       country ("…, Barry Guy, Switzerland.") – nothing; "remastered 2005" between – nothing; a studio – the place (S171, as before); no verb
+       ("Thanks to …") – nothing; "Recorded 30 May 2011 in Oberstammheim." as before.
+    C) S967 off: as until 3.343.0.
+    D) The dashboard, the notes of a Discogs release: the area Oberstammheim as an entry, recorded in."""
+    import json
+    import subprocess
+    S = str(H.ROOT / 'mb-vibecode-credits-importer.user.js')
+    pos = [
+        ('Recorded 30th May 2011, Oberstammheim, Switzerland.', [['Oberstammheim', 'Recorded In', 'Switzerland']]),
+        ('Aufgenommen am 30. Mai 2011 in Oberstammheim, Schweiz.', [['Oberstammheim', 'Recorded In', 'Schweiz']]),
+        ('Aufgenommen am 30. Mai 2011, Oberstammheim, Schweiz.', [['Oberstammheim', 'Recorded In', 'Schweiz']]),
+        ('Aufgenommen im Mai 2011 in Oberstammheim, Schweiz.', [['Oberstammheim', 'Recorded In', 'Schweiz']]),
+        ('Enregistré le 30 mai 2011 à Oberstammheim, Suisse.', [['Oberstammheim', 'Recorded In', 'Suisse']]),
+        ('Grabado el 30 de mayo de 2011 en Oberstammheim, Suiza.', [['Oberstammheim', 'Recorded In', 'Suiza']]),
+        ('Registrato il 30 maggio 2011, Oberstammheim, Svizzera.', [['Oberstammheim', 'Recorded In', 'Svizzera']]),
+        ('Opgenomen op 30 mei 2011 in Oberstammheim, Zwitserland.', [['Oberstammheim', 'Recorded In', 'Zwitserland']]),
+        ('Mixed and mastered 2012, Lyon, France.', [['Lyon', 'Mixed In', 'France'], ['Lyon', 'Mastered In', 'France']]),
+        ('Recorded 1977, Germany.', [['Germany', 'Recorded In', '']]),
+    ]
+    neg = [
+        ('Recorded 30 May 2011, Oberstammheim.', []),
+        ('Recorded 30 May 2011, Maya Homburger.', []),
+        ('Recorded 2011, Barry Guy, Switzerland.', []),
+        ('Recorded 1972, remastered 2005, Germany.', []),
+        ('Recorded 30 May 2011, Studio Nord, Bremen, Germany.', [['Studio Nord', 'Recorded At', 'Bremen']]),
+        ('Thanks to Ann Lee. June 2014, London, England.', []),
+        ('Recorded 30 May 2011 in Oberstammheim.', [['Oberstammheim', 'Recorded In', '']]),
+    ]
+    run = lambda cs, off: json.loads(subprocess.run(['node', '-e', DA3344_NODE, S, json.dumps([[t, ['Barry Guy', 'Maya Homburger']] for t, _ in cs]), json.dumps(off)],
+                                                    capture_output=True, text=True, check=True).stdout)
+    a = run(pos, [])
+    b = run(neg, [])
+    c = run(pos[:2], ['S967'])
+    results = []
+    for (t, want), got in zip(pos, a):
+        print('A)', t, '→', got, got == want)
+    results.append(a == [w for _, w in pos])
+    for (t, want), got in zip(neg, b):
+        print('B)', t, '→', got, got == want)
+    results.append(b == [w for _, w in neg])
+    print('C) aus:', c)
+    results.append(c == [[], []])
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    orig = H.discogs_release
+
+    def rel():
+        d = orig()
+        d['notes'] = 'A birthday concert of the bass, in a limited edition (300 copies, numbered).\r\n\r\nRecorded 30th May 2011, Oberstammheim, Switzerland.'
+        d['companies'] = []
+        return d
+    H.discogs_release = rel
+    keep = H.MB_SEARCH.get('area')
+    H.MB_SEARCH['area'] = [{'id': H.uid('aaaaaaaa', 3344), 'name': 'Oberstammheim', 'disambiguation': '', 'score': 100, 'type': 'City'}]
+    try:
+        with sync_playwright() as p:
+            br = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(br)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.settle(pg, 1500)
+            d = pg.evaluate("""(() => { const S = window.__S; return [...S.artists.values()].filter(a => /Oberstammheim/.test(a.name || '')).map(a => [a.name, a.entityType,
+              S.rows.filter(r => r.artistKey === a.key).map(r => [(r.types || []).join('/'), r.level, r.entityType])]); })()""")
+            print('D)', d, errs)
+            results.append(len(d) == 1 and d[0][2] == [['recorded in', 'recording', 'area']] and not errs)
+            br.close()
+    finally:
+        H.discogs_release = orig
+        if keep is None:
+            H.MB_SEARCH.pop('area', None)
+        else:
+            H.MB_SEARCH['area'] = keep
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
 
 
 run_cases(globals())
