@@ -1,1 +1,183 @@
-{"t_companion_discogs.py": ["marksrelease", "trackmarks"], "t_entries.py": ["compactlines"], "t_mapping.py": ["engtr3109", "mbnames", "v219"], "t_text_lists.py": ["exceptworks2"], "t_ui_view.py": ["foot", "kindcolors", "rows"], "t_works_matrix.py": ["awb386", "creditskip", "fill", "matrixcols", "mxarrows", "mxdrop", "pps390", "pub"], "t_works_more.py": ["suiterestage"], "_more": {"t_entries.py": {"chipask": ["D035"], "yell3110": ["D035"], "dates": ["S833"]}, "t_dates_matrix.py": {"pools": ["D035"]}, "t_mapping.py": {"mbnames": ["D035"], "assistants": ["S607"], "poemlevels": ["S971"]}, "t_notes_companies.py": {"discnotes": ["D035"], "camd388": ["S607"], "evl388": ["S607"], "personpub": ["S971"]}, "t_sources_bandcamp.py": {"aboutoff": ["D035", "D036"]}, "t_text_places.py": {"prd395": ["D035"], "btw384": ["D035"]}, "t_ui_view.py": {"levels": ["D035", "S971"], "ui301": ["S971"]}, "t_notes_dates.py": {"datewords": ["D035", "D036"], "lcdmenu": ["D035"], "periodsplit": ["D035"], "camd385": ["D035"], "artkinds": ["S607"]}, "t_ui_head.py": {"poolbar": ["S565"], "eva385": ["S607"], "evask": ["S607"], "evnote392": ["S607"], "head3232": ["S607"], "manualtop": ["S607"], "search3137": ["S607"]}, "t_works_more.py": {"suiteask": ["S338"], "suiteparts": ["S338"], "artistworks": ["S621"], "awstop3218": ["S621"]}, "t_sources.py": {"supptable3148": ["S575"], "links": ["S591"], "tracksfit": ["S591"], "adapter": ["S591"]}, "t_start.py": {"gapmore": ["S767"], "gapcenter3120": ["S767"]}, "t_static.py": {"gapbtn3112": ["S767"]}}}
+{
+  "t_companion_discogs.py": [
+    "marksrelease",
+    "trackmarks"
+  ],
+  "t_entries.py": [
+    "compactlines"
+  ],
+  "t_mapping.py": [
+    "engtr3109",
+    "mbnames",
+    "v219"
+  ],
+  "t_text_lists.py": [
+    "exceptworks2"
+  ],
+  "t_ui_view.py": [
+    "foot",
+    "kindcolors",
+    "rows"
+  ],
+  "t_works_matrix.py": [
+    "awb386",
+    "creditskip",
+    "fill",
+    "matrixcols",
+    "mxarrows",
+    "mxdrop",
+    "pps390",
+    "pub"
+  ],
+  "t_works_more.py": [
+    "suiterestage"
+  ],
+  "_more": {
+    "t_entries.py": {
+      "chipask": [
+        "D035"
+      ],
+      "yell3110": [
+        "D035"
+      ],
+      "dates": [
+        "S833"
+      ]
+    },
+    "t_dates_matrix.py": {
+      "pools": [
+        "D035"
+      ]
+    },
+    "t_mapping.py": {
+      "mbnames": [
+        "D035"
+      ],
+      "assistants": [
+        "S607"
+      ],
+      "poemlevels": [
+        "S971"
+      ]
+    },
+    "t_notes_companies.py": {
+      "discnotes": [
+        "D035"
+      ],
+      "camd388": [
+        "S607"
+      ],
+      "evl388": [
+        "S607"
+      ],
+      "personpub": [
+        "S971"
+      ]
+    },
+    "t_sources_bandcamp.py": {
+      "aboutoff": [
+        "D035",
+        "D036"
+      ]
+    },
+    "t_text_places.py": {
+      "prd395": [
+        "D035"
+      ],
+      "btw384": [
+        "D035"
+      ]
+    },
+    "t_ui_view.py": {
+      "levels": [
+        "D035",
+        "S971"
+      ],
+      "ui301": [
+        "S971"
+      ]
+    },
+    "t_notes_dates.py": {
+      "datewords": [
+        "D035",
+        "D036"
+      ],
+      "lcdmenu": [
+        "D035"
+      ],
+      "periodsplit": [
+        "D035"
+      ],
+      "camd385": [
+        "D035"
+      ],
+      "artkinds": [
+        "S607"
+      ]
+    },
+    "t_ui_head.py": {
+      "poolbar": [
+        "S565"
+      ],
+      "eva385": [
+        "S607"
+      ],
+      "evask": [
+        "S607"
+      ],
+      "evnote392": [
+        "S607"
+      ],
+      "head3232": [
+        "S607"
+      ],
+      "manualtop": [
+        "S607"
+      ],
+      "search3137": [
+        "S607"
+      ]
+    },
+    "t_works_more.py": {
+      "suiteask": [
+        "S338"
+      ],
+      "suiteparts": [
+        "S338"
+      ],
+      "artistworks": [
+        "S621"
+      ],
+      "awstop3218": [
+        "S621"
+      ]
+    },
+    "t_sources.py": {
+      "supptable3148": [
+        "S575"
+      ],
+      "links": [
+        "S591"
+      ],
+      "tracksfit": [
+        "S591"
+      ],
+      "adapter": [
+        "S591"
+      ]
+    },
+    "t_start.py": {
+      "gapmore": [
+        "S767"
+      ],
+      "gapcenter3120": [
+        "S767"
+      ]
+    },
+    "t_static.py": {
+      "gapbtn3112": [
+        "S767"
+      ]
+    }
+  }
+}
