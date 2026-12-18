@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-18 | 3.344.0 – 3.345.0 | – |
+| 2026-12-18 | 3.344.0 – 3.346.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
@@ -196,6 +196,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-18
+
+### Import 3.346.0
+
+What each added source changed, kept apart (decided 2026-12-18; with 3.347.0 a milestone).
+
+- **Layers of the sources** (F-SRCLAYERS; S973; S962, S960, S576, S604, S932): each change an added source makes is kept as a layer of the row or entry – the source, the field, its value before and after and what the source says itself: the tracks of a row (more, fewer, others; "all tracks" said by the source imported; the tracks a performer gives up to an instrument of the added source), the more precise instrument or voice, the fuller name of an entry and the link it finds (also the link of the same name at the added source).
+- A source switched off at an entry (its logo in the head, S962): each field it changed goes back to its value before – only while the field still has the source's value (a change of yours wins; "↶ Import" sets everything back) – the row says "As before Bandcamp: its switch is off at the entry", the log counts the values; a row only that source gives goes on Skip as before; its logo at the rows it only confirms is greyed; the edit note leaves out what it gave there. On again: its values come back (unless changed since).
+- The source imported switched off at a row an added source changed: what the added source says applies (its tracks, its instrument); a row only the source imported gives goes on Skip. Two sources on one field: the later on top.
+- "↶ Import" (S960) puts what the added sources changed on the rows and entries as they came again (until 3.345.0 the tracks and instruments an added source changed were lost with it). The layers of a row are remembered with the release (⚙ "Remember changes"); a release remembered before 3.346.0 has none: the switches work as before until it is imported again.
+- Test: `srclayers3346` (t_sources) – fails on 3.345.0.
 
 ### Import 3.345.0
 

@@ -2951,4 +2951,164 @@ Testalbum is the second record of the band.
     return all(results)
 
 
+def case_srclayers3346():
+    """Credits Importer 3.346.0 (collected item F-SRCLAYERS, decided 2026-12-18; rule S973; S962, S960, S148, S575, S604) – what each added source
+    changed, kept apart. Discogs imported (with "J. Olski – Artwork", not in MusicBrainz); Bandcamp added and all of its table taken: Guitar Guy's
+    guitar made more precise (twelve-string guitar), Keys Guy's synth on more tracks (Discogs: track 2, Bandcamp: 1 and 3 – the tracks of both,
+    S575), the full name of J. Olski (James Olski), Bass Man's bass confirmed and his fretless bass on track 2 new.
+    A) Guitar Guy: Bandcamp switched off at the entry – the guitar again (the row says "As before Bandcamp: its switch is off at the entry", the
+       log counts it); on again: the twelve-string guitar.
+    B) Keys Guy: Bandcamp off – track 2 only; on – 1, 2, 3. Discogs off (the source imported) – what Bandcamp says: 1 and 3; on again – 1, 2, 3.
+    C) Keys Guy, the tracks changed by hand (track 1 only), then Bandcamp off: they stay (a change of yours wins).
+    D) Bass Man: Bandcamp off – the bass stays with Bandcamp's logo greyed at its row, the fretless bass (only Bandcamp gives it) on Skip, its logo
+       greyed too; the lines of the edit note leave out what Bandcamp gave him.
+    E) The entry of the full name: Bandcamp off – "J. Olski" again; on – "James Olski".
+    F) "↶ Import" at Keys Guy (its switches on): the rows as they came with Bandcamp's tracks on them again (1, 2, 3).
+    H) What is remembered for the release ("Remember changes") has the layers of Keys Guy's synth row.
+    G) S973 off: Bandcamp off at Guitar Guy holds nothing back – the twelve-string guitar stays (as until 3.345.0)."""
+    H.attr(9131, 'twelve-string guitar', 14, 229)
+    H.attr(9132, 'fretless bass', 14, 70)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    ALBUM = 'https://testband.bandcamp.com/album/testalbum'
+    BAND = 'https://testband.bandcamp.com/'
+    H.ARTISTS[3040] = (H.uid('dddddddd', 40), 'Test Band')
+    H.BC_ARTISTS[BAND] = H.ARTISTS[3040]
+    H.RELEASE_AC[:] = [(H.ARTISTS[3040][0], 'Test Band', 'Test Band', '')]
+    H.MB_SEARCH['artist'] = [{'id': H.uid('dddddddd', 43), 'name': 'James Olski', 'disambiguation': 'painter', 'score': 100}]
+    dg = H.discogs_release()
+    dg['extraartists'].append({'name': 'J. Olski', 'anv': '', 'role': 'Artwork', 'tracks': '', 'id': 3098, 'join': ''})
+    dg_api0 = H.DG_API.get(f'/releases/{H.DISCOGS_ID}')
+    H.DG_API[f'/releases/{H.DISCOGS_ID}'] = dg
+    CREDITS = 'Bass Man – bass\nTwelve-String Guitar: Guitar Guy\nKeys Guy – synth (tracks 1, 3)\nArtwork: James Olski\nFretless Bass: Bass Man (track 2)'
+    H.BC_PAGES[ALBUM] = H.bc_page({'artist': 'Test Band', 'current': {'title': 'Testalbum', 'credits': CREDITS, 'about': ''},
+                                   'trackinfo': [{'track_num': i + 1, 'title': t} for i, t in enumerate(H.TITLES)]})
+    orig_ws = H.ws_release
+
+    def ws():
+        d = orig_ws()
+        d['relations'].append({'target-type': 'url', 'type': 'purchase for download', 'url': {'resource': ALBUM}})
+        return d
+
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(s => ((s.querySelector('.dci-gname strong') || {}).textContent || '').trim() === name)"
+    ROWS = """(name) => { const S = window.__S; return S.rows.filter(r => (S.artists.get(r.artistKey) || {}).name === name).map(r => [r.level, r.primaryText || (r.types || []).join('+'),
+      [...(r.tracks || [])].sort().join('.')].join('|')).sort(); }"""
+    TOGGLE = "([name, k]) => { const s = (" + SEC + ")(name); const b = s && s.querySelector('[data-act=esrc-toggle][data-src=' + k + ']'); if (b) b.click(); return !!b; }"
+    NOTES = "(name) => { const s = (" + SEC + ")(name); return s ? [...s.querySelectorAll('[data-el=lyoff]')].map(x => x.textContent.trim()) : []; }"
+    GREY = "(name) => { const s = (" + SEC + ")(name); return s ? [...s.querySelectorAll('[data-el=row-origins] .dci-sb-off')].map(x => x.dataset.src + ':' + x.getAttribute('title')) : []; }"
+
+    def run(p, off=()):
+        main0 = H.MAIN
+        if 'window.__S = {' not in H.MAIN:
+            H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+        H.MAIN = H.MAIN.replace('  function suppNoteLines(ns = null) {', '  window.__dciNote = () => suppNoteLines().join("\\n");\n  function suppNoteLines(ns = null) {', 1)
+        H.MAIN = H.MAIN.replace('  function rememberSnapshot() {', '  window.__dciRem = () => rememberSnapshot();\n  function rememberSnapshot() {', 1)
+        H.RULES_OFF = list(off)
+        out = {}
+        try:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False, gm_xhr=True)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            H.open_supp(pg)
+            pg.click('[data-act=supp-load]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Bandcamp/.test(li.textContent))", 60)
+            H.wait_for(pg, "!document.querySelector('[data-el=busy]').textContent", 30)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            pg.click('[data-act=supp-apply]')
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Used from Bandcamp/.test(li.textContent))", 30)
+            H.wait_still(pg, "document.body.innerHTML", 15, 500)
+            gg = lambda: pg.evaluate(ROWS, 'Guitar Guy')  # noqa: E731
+            kg = lambda: pg.evaluate(ROWS, 'Keys Guy')  # noqa: E731
+            out['g0'], out['k0'] = gg(), kg()
+            # A) Guitar Guy
+            out['ga'] = pg.evaluate(TOGGLE, ['Guitar Guy', 'bc'])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['g1'], out['gn1'] = gg(), pg.evaluate(NOTES, 'Guitar Guy')
+            out['glog'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent).filter(t => /values as before/.test(t)).map(t => t.replace(/^\\S+\\s+/, ''))")
+            if off:
+                out['errs'] = errs
+                b.close()
+                return out
+            pg.evaluate(TOGGLE, ['Guitar Guy', 'bc'])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['g2'], out['gn2'] = gg(), pg.evaluate(NOTES, 'Guitar Guy')
+            # B) Keys Guy: Bandcamp off and on, Discogs off and on
+            for k, key in (('bc', 'k1'), ('bc', 'k2'), ('dg', 'k3'), ('dg', 'k4')):
+                pg.evaluate(TOGGLE, ['Keys Guy', k])
+                H.wait_still(pg, "document.body.innerHTML", 10, 300)
+                out[key] = kg()
+            # C) changed by hand, then Bandcamp off
+            pg.evaluate("""(() => { const S = window.__S; const r = S.rows.find(x => (S.artists.get(x.artistKey) || {}).name === 'Keys Guy');
+              r.tracks = new Set([0]); r.suggested = new Set([0]); })()""")
+            pg.evaluate(TOGGLE, ['Keys Guy', 'bc'])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['k5'] = kg()
+            pg.evaluate(TOGGLE, ['Keys Guy', 'bc'])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            # D) Bass Man
+            out['b0'] = pg.evaluate(ROWS, 'Bass Man')
+            out['note0'] = pg.evaluate("window.__dciNote()")
+            out['ba'] = pg.evaluate(TOGGLE, ['Bass Man', 'bc'])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['b1'], out['bgrey'] = pg.evaluate(ROWS, 'Bass Man'), pg.evaluate(GREY, 'Bass Man')
+            out['note1'] = pg.evaluate("window.__dciNote()")
+            pg.evaluate(TOGGLE, ['Bass Man', 'bc'])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            # E) the full name
+            NAME = "(() => { const S = window.__S; return [...S.artists.values()].filter(a => /Olski/.test(a.name || '') && S.rows.some(r => r.artistKey === a.key)).map(a => a.name); })()"
+            out['e0'] = pg.evaluate(NAME)
+            out['ea'] = pg.evaluate(TOGGLE, ['James Olski', 'bc'])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['e1'] = pg.evaluate(NAME)
+            pg.evaluate(TOGGLE, ['J. Olski', 'bc'])
+            H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            out['e2'] = pg.evaluate(NAME)
+            # F) ↶ Import at Keys Guy
+            pg.evaluate(f"(() => {{ const b = ({SEC})('Keys Guy').querySelector('[data-act=entry-reset]'); if (b) b.click(); }})()")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out['k6'] = kg()
+            out['rem'] = pg.evaluate("""(() => { const S = window.__S; const r = S.rows.find(x => (S.artists.get(x.artistKey) || {}).name === 'Keys Guy' && /synth/.test(x.primaryText || ''));
+              const x = (window.__dciRem().rows || []).find(y => y.i === r.id); return !!(x && x.d && x.d.layers && /"tracks"/.test(x.d.layers)); })()""")
+            out['errs'] = errs
+            b.close()
+            return out
+        finally:
+            H.RULES_OFF = []
+            H.MAIN = main0
+    results = []
+    H.ws_release = ws
+    try:
+        with sync_playwright() as p:
+            on = run(p)
+            off = run(p, ('S973',))
+    finally:
+        H.ws_release = orig_ws
+        H.MB_SEARCH.clear()
+        if dg_api0 is None:
+            H.DG_API.pop(f'/releases/{H.DISCOGS_ID}', None)
+        else:
+            H.DG_API[f'/releases/{H.DISCOGS_ID}'] = dg_api0
+    for k, v in on.items():
+        print(k, v)
+    print('off', off)
+    results.append(on['ga'] and any('|twelve-string guitar|' in x for x in on['g0']) and any('|guitar|' in x for x in on['g1'])
+                   and not any('twelve' in x for x in on['g1']) and on['gn1'] == ['As before Bandcamp: its switch is off at the entry']
+                   and any(t.startswith('Guitar Guy: Bandcamp switched off at the entry – values as before it: 1') for t in on['glog']))
+    results.append(on['g2'] == on['g0'] and on['gn2'] == [])
+    synth = lambda rows: [x.split('|')[2] for x in rows if 'synth' in x]  # noqa: E731
+    results.append(synth(on['k0']) == ['0.1.2'] and synth(on['k1']) == ['1'] and synth(on['k2']) == ['0.1.2'] and synth(on['k3']) == ['0.2'] and synth(on['k4']) == ['0.1.2'])
+    results.append(synth(on['k5']) == ['0'])
+    results.append(on['ba'] and any(x.startswith('recording|bass|') for x in on['b1']) and any(x.startswith('skip|fretless bass|') for x in on['b1'])
+                   and len(on['bgrey']) == 2 and all(x.startswith('bc:Bandcamp: switched off at the entry') for x in on['bgrey']) and 'Bass Man' in on['note0'] and 'Bass Man' not in on['note1'])
+    results.append(on['e0'] == ['James Olski'] and on['ea'] and on['e1'] == ['J. Olski'] and on['e2'] == ['James Olski'])
+    results.append(synth(on['k6']) == ['0.1.2'])
+    results.append(on['rem'] is True)
+    results.append(not on['errs'])
+    results.append(off['ga'] and any('twelve' in x for x in off['g1']) and off['gn1'] == [] and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
