@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.346.0 · 2026-12-18
+
+- S973: the layers – `LY_ORIGIN`, `LY_GET`, `LY_SET`, `LY_CMP`, `lyOwnOf` (what the added source says of a row's tracks, on the items of its table: `lyOwn`), `lyKeyOf`, `lyStart`, `lyEnd` (a tracks layer: `op` "add" with `add`, else "set"), `lyWait` and `lyLinkDone` (the link of a fuller name once looked up), `lyValue`, `lyBirthRow`, `lyOffOf`, `lyApply` (a field changed only while it has the value of before), `lyApplyRow`, `lyApplyEntry`, `lyRebase`, `lyOffHas`. Row fields `layers`, `lyOff` (remembered with the release as the other fields of a row); entry fields `layers`, `lyOff` (kept by "↶ Import": `ENTRY_RESET_KEEP`).
+- Recorded in `applySupplement` (differ: fields `tracks`, `said`; precise: `primary`; name: `name`, `link`), `dropPerformerTracks` (`perf`), `suppLinkEntry` (`link`); a source switched off at an entry already: what it brings held at once (`entrySrcApply`).
+- `rowOrigins` and `entryOrigins` count the layers' sources (not those of `said` and `perf`); `entrySrcApply` in three steps – back from Skip, the layers, on Skip – and gives the number of values changed (log `lyOff`, `lyOn`); `srcBadgeHtml` (off: greyed, `ly.rowOffTitle`), `rowOriginsHtml`; `esrcOffHtml` the note `[data-el=lyoff]` (`ly.note`); `suppNoteLines` leaves out what a source switched off gave; `entryReset` puts the layers on again (`lyRebase`).
+- Register: S973; the notes of S960, S962. Texts `ly.note`, `ly.rowOffTitle`, `log.lyOff`, `log.lyOn`.
+- Test `srclayers3346` (t_sources).
+
 ## Import 3.345.0 · 2026-12-18
 
 - S970: `autoSkipWhy` (the reason a role); `yellPaint` puts "all roles left out" (`[data-el=autoskip-why]`, title and aria-label) into the right of the head of an entry greyed by S905; CSS `.dci-autoskip-why`.
