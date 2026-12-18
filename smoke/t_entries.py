@@ -8402,7 +8402,10 @@ def case_entryreset3341():
     D) Two sources (S962): a text added (＋ Add a source) names Jane Doe "Mixed by" – her head has two logos as switches; Discogs off: the rows only
        Discogs gives on Skip ("Left out at the entry: only Discogs gives it"), the mix (the text's) stays; on again: back. The source switched off,
        "↶ Import" switches it on again, the row taken from the text stays.
-    E) S960 and S962 off: no "↶ Import", the logos are no switches."""
+    E) S960 and S962 off: no "↶ Import", the logos are no switches.
+    (3.347.0, S974) right after the import no "↶ Import" (nothing changed yet); the changes made by the case's own code count as changes (erTouched).
+    (3.347.0, S975) the logos of the head links again, Ctrl/⌘ + click their switch; "↶ Import" in D switches the text – added after the import – off:
+    its mix on Skip."""
     import copy
     orig = H.discogs_release
     arts0 = dict(H.ARTISTS)
@@ -8484,12 +8487,12 @@ def case_entryreset3341():
             out['e3'] = pg.evaluate(ENT)
             # C) linked by hand to another artist, then ↶ Import; "created" stays
             pg.evaluate(f"""(() => {{ const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Jane Doe');
-              Object.assign(a, {{ mbid: '{OTHER}', mbName: 'Jane Doe (2)', matchTouched: true, status: 'manual' }}); window.__dciDraw(); }})()""")
+              Object.assign(a, {{ mbid: '{OTHER}', mbName: 'Jane Doe (2)', matchTouched: true, status: 'manual', erTouched: true }}); window.__dciDraw(); }})()""")
             pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=entry-reset]').click()")
             H.wait_still(pg, "document.body.innerHTML", 10, 400)
             out['c1'] = pg.evaluate("(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Jane Doe'); return [a.mbid, a.status, !!a.matchTouched]; })()")
             pg.evaluate(f"""(() => {{ const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Jane Doe');
-              Object.assign(a, {{ mbid: '{OTHER}', mbName: 'Jane Doe (new)', matchTouched: true, status: 'created' }}); window.__dciDraw(); }})()""")
+              Object.assign(a, {{ mbid: '{OTHER}', mbName: 'Jane Doe (new)', matchTouched: true, status: 'created', erTouched: true }}); window.__dciDraw(); }})()""")
             pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=entry-reset]').click()")
             H.wait_still(pg, "document.body.innerHTML", 10, 400)
             out['c2'] = pg.evaluate("(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Jane Doe'); return [a.mbid, a.status]; })()")
@@ -8504,19 +8507,19 @@ def case_entryreset3341():
             pg.evaluate("(() => { const x = document.querySelector('[data-act=supp-apply]'); if (x && !x.disabled) x.click(); })()")
             H.wait_still(pg, "document.body.innerHTML", 15, 500)
             out['d0'] = pg.evaluate("(window.__S.supp && window.__S.supp.taken || []).length")
-            SW = f"(() => {{ const s = ({SEC})('Jane Doe'); return s ? [...s.querySelectorAll('[data-act=esrc-toggle]')].map(b => b.dataset.src + ':' + b.getAttribute('aria-pressed')) : []; }})()"
+            SW = f"(() => {{ const s = ({SEC})('Jane Doe'); return s ? [...s.querySelectorAll('[data-act=esrc-toggle], [data-el=origins] [data-sw=entry]')].map(b => b.dataset.src + ':' + b.getAttribute('aria-pressed')) : []; }})()"
             out['d1'] = pg.evaluate(SW)
             out['d1r'] = pg.evaluate(ROWS, 'Jane Doe')
             if out['d1']:
-                pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=esrc-toggle][data-src=dg]').click()")
+                pg.evaluate(f"(b => b.dataset.act === 'esrc-toggle' ? b.click() : b.dispatchEvent(new MouseEvent('click', {{ bubbles: true, cancelable: true, ctrlKey: true }})))(({SEC})('Jane Doe').querySelector('[data-act=esrc-toggle][data-src=dg], [data-el=origins] [data-sw=entry][data-src=dg]'))")
                 H.wait_still(pg, "document.body.innerHTML", 10, 400)
                 out['d2'] = pg.evaluate(SW)
                 out['d2r'] = pg.evaluate(ROWS, 'Jane Doe')
                 out['d2n'] = pg.evaluate(f"(() => [...({SEC})('Jane Doe').querySelectorAll('[data-el=esrcoff]')].map(x => x.textContent.trim()))()")
-                pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=esrc-toggle][data-src=dg]').click()")
+                pg.evaluate(f"(b => b.dataset.act === 'esrc-toggle' ? b.click() : b.dispatchEvent(new MouseEvent('click', {{ bubbles: true, cancelable: true, ctrlKey: true }})))(({SEC})('Jane Doe').querySelector('[data-act=esrc-toggle][data-src=dg], [data-el=origins] [data-sw=entry][data-src=dg]'))")
                 H.wait_still(pg, "document.body.innerHTML", 10, 400)
                 out['d3r'] = pg.evaluate(ROWS, 'Jane Doe')
-                pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=esrc-toggle][data-src=dg]').click()")
+                pg.evaluate(f"(b => b.dataset.act === 'esrc-toggle' ? b.click() : b.dispatchEvent(new MouseEvent('click', {{ bubbles: true, cancelable: true, ctrlKey: true }})))(({SEC})('Jane Doe').querySelector('[data-act=esrc-toggle][data-src=dg], [data-el=origins] [data-sw=entry][data-src=dg]'))")
                 H.wait_still(pg, "document.body.innerHTML", 10, 400)
                 pg.evaluate(f"({SEC})('Jane Doe').querySelector('[data-act=entry-reset]').click()")
                 H.wait_still(pg, "document.body.innerHTML", 10, 400)
@@ -8545,7 +8548,7 @@ def case_entryreset3341():
     for k, v in on.items():
         print(k, v)
     print('off', off)
-    results.append(on['btn'] == ['↶ Import'])
+    results.append(on['btn'] == [])  # ([F-RESETWHEN] 3.347.0, S974) nothing changed yet
     results.append(on['r0'] == ['recording|bass||1999-05-12|0.1.2.3|', 'recording|guitar||1999-05-12|0.1.2.3|', 'recording|producer|||0.1.2.3|', 'recording|vocal||1999-05-12|0|'])
     results.append(on['r1'] != on['r0'] and on['e1'] == ['Jane Doe'])
     r2 = on['r2']
@@ -8560,8 +8563,9 @@ def case_entryreset3341():
         results.append(sorted(on['d2']) == ['dg:false', 'text:true'] and any(x.startswith('recording|mix|') for x in on['d2r'])
                        and all(x.startswith('skip|') for x in on['d2r'] if '|mix|' not in x) and len(on['d2n']) >= 3
                        and on['d2n'][0] == 'Left out at the entry: only Discogs gives it (its switch is off)')
-        results.append(on['d3r'] == on['d1r'] and sorted(on['d4']) == ['dg:true', 'text:true'] and any(x.startswith('recording|mix|') for x in on['d4r'])
-                       and not any(x.startswith('skip|') for x in on['d4r']))
+        # ([F-SRCTOGGLE] 3.347.0, S975) "↶ Import" switches the text – added after the import – off: its mix on Skip
+        results.append(on['d3r'] == on['d1r'] and sorted(on['d4']) == ['dg:true', 'text:false'] and any(x.startswith('skip|mix|') for x in on['d4r'])
+                       and not any(x.startswith('skip|') for x in on['d4r'] if '|mix|' not in x))
     else:
         results.append(False)
     results.append(not on['errs'])
@@ -8855,7 +8859,7 @@ def case_lookuplinks3342():
             out['a2'] = pg.evaluate(SAM)
             # B) the other Sam Lee by hand, then ↶ Import
             pg.evaluate(f"""(() => {{ const a = [...window.__S.artists.values()].find(x => x.name === 'Sam Lee');
-              Object.assign(a, {{ mbid: '{S1}', mbName: 'Sam Lee', mbComment: 'drummer', status: 'manual', matchTouched: true }}); window.__dciDraw(); }})()""")
+              Object.assign(a, {{ mbid: '{S1}', mbName: 'Sam Lee', mbComment: 'drummer', status: 'manual', matchTouched: true, erTouched: true }}); window.__dciDraw(); }})()""")
             H.wait_still(pg, "document.body.innerHTML", 10, 400)
             out['b1'] = pg.evaluate(SAM)
             pg.evaluate(f"{SEC}.querySelector('[data-act=entry-reset]').click()")

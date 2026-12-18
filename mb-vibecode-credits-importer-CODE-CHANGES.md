@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.347.0 · 2026-12-18
+
+- S975: `esrcOffsOf` (one source of an entry stays on), `rowOffsOf` (`rsrcOff`, `rsrcOn` of a row), `rowSrcToggle`, `srcSwitchEvent` (click and keydown of the overlay, capture: Ctrl/⌘ + click, Ctrl/⌘ + Enter); `srcBadgeHtml(k, rows, row, off, sw)` – `data-sw` "entry" (`data-key`) or "rows" (`data-rows`), `aria-pressed`, the hint in the title, a badge without a link reached with Tab; `entryOriginsHtml` and `rowOriginsHtml` with the switches; `entrySrcApply` with the switches of the rows; `entrySrcToggle` clears the rows' switches of that source; `lyOffOf`, `lyApplyEntry`; `esrcOffHtml` (`srcsw.noteRow`, `srcsw.lyNoteRow`); `entryReset` switches the sources added after the import off (log `eresetSrcOff`) and drops the rows' switches; `restoreRemembered` applies the remembered switches of rows. CSS of `.dci-sb[data-sw]`.
+- S974: `ER_VIEW`, `erTouch` (click, change, drop of the overlay, capture), `erPaint`, `erMoved`, `entryChanged`, `erRemembered` (in `finishRemember`); `entryResetHtml` only when changed (tooltip `srcsw.resetTitle` with S975); `applySupplement` and `suppLinkEntry` mark the entries they changed (`erTouched`).
+- Milestone 3.347.0 (`MILESTONES`, `ms.3.347.0`); the changelog's table, README.md "What's new".
+- Register: S974, S975; the notes of S960, S962, S973. Texts `srcsw.*`, `log.rsrcOff`, `log.rsrcOn`, `log.eresetSrcOff`, `ms.3.347.0`.
+- Test `srctoggle3347` (t_sources); adjusted `entryreset3341`, `lookuplinks3342` (t_entries), `srclayers3346`, `adapter` (t_sources), `entryskip` (t_ui_view), `notice` (t_ui_settings).
+
 ## Import 3.346.0 · 2026-12-18
 
 - S973: the layers – `LY_ORIGIN`, `LY_GET`, `LY_SET`, `LY_CMP`, `lyOwnOf` (what the added source says of a row's tracks, on the items of its table: `lyOwn`), `lyKeyOf`, `lyStart`, `lyEnd` (a tracks layer: `op` "add" with `add`, else "set"), `lyWait` and `lyLinkDone` (the link of a fuller name once looked up), `lyValue`, `lyBirthRow`, `lyOffOf`, `lyApply` (a field changed only while it has the value of before), `lyApplyRow`, `lyApplyEntry`, `lyRebase`, `lyOffHas`. Row fields `layers`, `lyOff` (remembered with the release as the other fields of a row); entry fields `layers`, `lyOff` (kept by "↶ Import": `ENTRY_RESET_KEEP`).

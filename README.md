@@ -43,6 +43,7 @@ The footer counts what is still open: **must** (orange) before staging, **may** 
 
 | Version | |
 |---|---|
+| 3.347 | Sources on and off per entry and per row (Ctrl/⌘ + click on the logo) |
 | 3.333 | Only link: “＋ Add a source” links names to MusicBrainz by evidence – a short list, one line of differences a name |
 | 3.315 | Date matrix: a column once it has a date, “＋ Column” for the rest; new columns (remix, arrangement, video …) |
 | 3.312 | Lines left out: each once with marks of its origin, what “＋ Add” takes marked – pieces to leave out; review links |
@@ -69,7 +70,7 @@ All milestones and every version: [changelog](mb-vibecode-credits-importer-CHANG
 
 ## More
 
-- [Full reference](mb-vibecode-credits-importer-v3.346.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
+- [Full reference](mb-vibecode-credits-importer-v3.347.0-README.md) – every feature and setting in detail; long, written to be searched (and for AI assistants working on the code).
 - [Companion](mb-vibecode-credits-importer-companion-v1.29.0-README.md)
 - [Changelog](mb-vibecode-credits-importer-CHANGELOG.md) · [Code changes](mb-vibecode-credits-importer-CODE-CHANGES.md)
 - Problems and ideas: [issues](https://github.com/proto-beep/MBvibecode/issues)

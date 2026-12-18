@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.346.0
+// @version      3.347.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.346.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.346.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.347.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.347.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.346.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.347.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -354,6 +354,12 @@
       "esrc.note": "Left out at the entry: only {src} gives it (its switch is off)",
       "ly.note": "As before {src}: its switch is off at the entry",
       "ly.rowOffTitle": "{src}: switched off at the entry",
+      "srcsw.offRow": "{src}: switched off at this row",
+      "srcsw.hintEntry": "Ctrl/⌘ + click: on or off for this entry",
+      "srcsw.hintRow": "Ctrl/⌘ + click: on or off for this row",
+      "srcsw.noteRow": "Left out at this row: only {src} gives it (its switch here is off)",
+      "srcsw.lyNoteRow": "As before {src}: switched off at this row",
+      "srcsw.resetTitle": "Back to the import: this entry as the import gives it – the quick switches as they are, the dates of the matrix as applied, the sources added after the import switched off (Ctrl/⌘ + click on a logo brings one back) – what was changed at it goes (levels, tracks, roles, credits, answers, Skip, its link, a join, the switches of its rows) – an entry created in MusicBrainz stays linked; ↷ in the message brings it back",
       "plural.ask": "“{word}” – more than one, each with its tracks:",
       "plural.tracks": "Its tracks",
       "plural.rest": "Tracks without an answer ({list}): {inst} credited “{word}”",
@@ -3131,6 +3137,9 @@
       "log.esrcOn": "{name}: {src} on again at the entry – {n} rows back (S962)",
       "log.lyOff": "{name}: {src} switched off at the entry – values as before it: {n} (S973)",
       "log.lyOn": "{name}: {src} on again at the entry – its values again: {n} (S973)",
+      "log.rsrcOff": "{name}: {src} switched off at {n} rows (S975)",
+      "log.rsrcOn": "{name}: {src} on again at {n} rows (S975)",
+      "log.eresetSrcOff": "{name}: the sources added after the import switched off at it – {list}; Ctrl/⌘ + click on a logo brings one back (S975)",
       "log.lcHits": "{n} of {all} look-ups from the store (S963)",
       "log.lcForgot": "{name}: {n} look-ups kept of it cleared – created or changed in MusicBrainz (S963)",
       "log.lcCleared": "Look-ups kept: {n} cleared (S963)",
@@ -3871,6 +3880,7 @@
       "ms.3.312.0": "Lines left out: each once with marks of its origin, what “＋ Add” takes marked – pieces to leave out; review links",
       "ms.3.315.0": "Date matrix: a column once it has a date, “＋ Column” for the rest; new columns (remix, arrangement, video …)",
       "ms.3.333.0": "Only link: “＋ Add a source” links names to MusicBrainz by evidence – a short list, one line of differences a name",
+      "ms.3.347.0": "Sources on and off per entry and per row (Ctrl/⌘ + click on the logo)",
       "ms.3.230.0": "The times of an import in the log: which steps took how long, per source",
       "ms.3.227.0": "The companion in the dashboard’s language, Bandcamp’s artwork in high resolution",
       "ms.3.226.0": "“✨ Answer all”: a tie decided by the recordings in MusicBrainz, each work to open with ↗",
@@ -7749,9 +7759,9 @@
     { id: 'S957', where: 'pluralHeads, pluralBoxHtml (pl-pick, pl-track), pluralPick, pluralTrack, pluralRestPass, instrumentAskHtml (plural.hint)', note: 'Instruments (3.339.0; collected item F-PLURALTRACKS, decided 2026-12-16; S956): a plural asked ("guitars": several guitars over the tracks) takes more than one answer – after the first one a box at the entry lists the answers to tick, each a row of its own with its tracks (all tracks of the credit at first, each track to tick); the tracks no answer has keep the word of the question ("guitar" credited “guitars”, a row of its own), the word itself ticked takes them. An answer ticked again goes; the last one stays. A relationship question the same (Q006 "altos": viola and alto saxophone). A singular has one answer, as before. Off: one answer, as until 3.338.0' },
     { id: 'S958', where: 'markSingles, dmWholeOf (singleOf), dmWholeSet, matrixCellHtml (singleLead), dm-choose, dm-lcd, dm-period', note: 'Date matrix (3.340.0; collected item F-DMSINGLEBACK, decided 2026-12-16; S837): the single days of a date of the whole – "2 single dates" of its question, the single days of a cell to choose or of the ▾ of a period – keep the question of the date they came from: the first of them shows it, "2 single dates" pressed; another answer ("The period", "Only the year", "None – release level only") makes them one cell again (their track groups and studios together). Until 3.339.0 the question was gone with the click – no way back. Off: as until 3.339.0' },
     { id: 'S959', where: 'dmUndoBefore, dmUndo, dmUndoHtml (dm-undo), onClick, onDropOn, onKeydown', note: 'Date matrix (3.340.0; collected item F-DMUNDO, decided 2026-12-16): "↶" in the bar of the date matrix – and Ctrl/⌘+Z while the focus is in it, not in a field – takes back the last change of the matrix, the date pool and the track pool: any button there (single dates, a cell or a track group removed, a period split into days, the pool cleared, an answer, an edit) and a date or a track group dragged there; no limit while the dashboard is open (a new import starts anew); the button says what it takes back ("↶ 2 single dates"). "Apply" has none: it can be given again after any change. A date dragged onto an entry keeps its own ↶ in the message (since 3.78.0). Off: no ↶ in the bar' },
-    { id: 'S960', where: 'resetRecOf, entryFreshTake, finishRemember, rememberFresh (a), restoreRemembered (rememberMade), importExtra, applySupplement (suppBirth), entryResetRecs, entryResetCan, entryResetHtml (entry-reset), entryResetSet, entryFieldsBack, entryReset, dropDone (label), dropUndo (staleKey, merges)', note: 'Entries (3.341.0; collected item F-ENTRYRESET, decided 2026-12-16; S948, S409, S412, S339): "↶ Import" in the head of every entry after an import – the entry as the import gives it now: its rows as they came (the source\'s, those the import added after reading it, those taken from an added source), with the quick switches as they stand (the rules keep what the rows were up to date; ⑃ "on the release level", S339, placed anew) and the dates of the date matrix as it was last applied (S948). Everything changed at the entry goes: levels, tracks, roles, instruments, credits, role credits, answers, Skip, its link to MusicBrainz, dates dropped or written, rows added, split off, copied or removed, rows moved to or from it (back to their entry, as they came), a join (the entry joined comes back as the import gave it; the join is no longer remembered for the release), the sources switched off at it (S962). An entry created in MusicBrainz from the dashboard stays linked. What is remembered for the release (⚙ "Remember changes") forgets the changes of the entry with the next save – the import brings it as the source gives it. Other entries, the date matrix, the pools and the works stay. The message has "↷ Restore": one step back, while nothing changed since. Off: no button; a link of a free text remembered (S964) comes back with it; since 3.346.0 (S973) what the added sources changed is put on the rows and entries as they came again' },
+    { id: 'S960', where: 'resetRecOf, entryFreshTake, finishRemember, rememberFresh (a), restoreRemembered (rememberMade), importExtra, applySupplement (suppBirth), entryResetRecs, entryResetCan, entryResetHtml (entry-reset), entryResetSet, entryFieldsBack, entryReset, dropDone (label), dropUndo (staleKey, merges)', note: 'Entries (3.341.0; collected item F-ENTRYRESET, decided 2026-12-16; S948, S409, S412, S339): "↶ Import" in the head of every entry after an import – the entry as the import gives it now: its rows as they came (the source\'s, those the import added after reading it, those taken from an added source), with the quick switches as they stand (the rules keep what the rows were up to date; ⑃ "on the release level", S339, placed anew) and the dates of the date matrix as it was last applied (S948). Everything changed at the entry goes: levels, tracks, roles, instruments, credits, role credits, answers, Skip, its link to MusicBrainz, dates dropped or written, rows added, split off, copied or removed, rows moved to or from it (back to their entry, as they came), a join (the entry joined comes back as the import gave it; the join is no longer remembered for the release), the sources switched off at it (S962). An entry created in MusicBrainz from the dashboard stays linked. What is remembered for the release (⚙ "Remember changes") forgets the changes of the entry with the next save – the import brings it as the source gives it. Other entries, the date matrix, the pools and the works stay. The message has "↷ Restore": one step back, while nothing changed since. Off: no button; a link of a free text remembered (S964) comes back with it; since 3.346.0 (S973) what the added sources changed is put on the rows and entries as they came again; since 3.347.0 only at an entry that changed (S974); it switches off the sources added after the import and the switches of its rows (S975)' },
     { id: 'S961', where: 'nameGuessInst (ngBack), nameGuessBack (ng-back), ng-person (ngWas), nameGuessPersonBack (ng-person-back), ngDoneHtml, nameGuessNo (ngNoLine), unskipEntry, holderGuessNo (pcBack), holderGuessBack (pc-back), pcBackHtml, rmxTake (rmxTook, rmxOfTook), rmxUntake (rmx-untake), rmxHtml', note: 'Entries (3.341.0; collected item F-ANSWERBACK, decided 2026-12-16; S758, S759, S760, S200, S762, S763): every answer at an entry has its way back. "An instrument of …" of a name guess: ↶ at the entry the rows went to ("“Nasheet Waits drums” read as an instrument of Eric Revis · ↶ A person") – the rows back at their entry, the question again (until 3.340.0 ↶ only in the message, gone with the next one); "A person": "↶ Ask again"; "Not a person" (✕ of a name written small): taking the entry again (Skip) takes its line out of those not recognized and asks again. ✕ of two holders ("one holder of the whole name"): "↶ Two holders" at the entry – the other entry and its rows back, the question again. "Take" of the remixer of a title: "✓ The remixer is taken · ↶ Take back" – on Skip again with the question, its "remix of" not taken any more. The other answers have their way back already: pressed beside the others, or with "✓ answered · Show" (S762, S763). Off: as until 3.340.0' },
-    { id: 'S962', where: 'entryOriginsHtml, esrcKeys, esrcCan, esrcBadgeHtml (esrc-toggle), entrySrcApply, entrySrcToggle, esrcOffHtml, remapRow, levelOf, unskipEntry, uncrTake, setWorksRowsSkipped, instsToTrack, rememberSnapshot, restoreRemembered', note: 'Entries (3.341.0; collected item F-ENTRYSRC, decided 2026-12-16; S201): an entry with rows of two or more sources (Discogs, Bandcamp, a text, text from images, Wikipedia, YouTube – not MusicBrainz) has the logos in its head as switches: one switched off, the rows only that source gives for the entry go on Skip, said at the row ("Left out at the entry: only Discogs gives it"); a row another source names too stays, with that source\'s mark; one source stays on. On again: the rows back on their level (the dates of the matrix: S948); a level chosen at such a row takes it. Remembered with the release (new rows of that source held too); "↶ Import" (S960) switches them on again. The logos of the rows stay links to the source. Off: the logos are links, as until 3.340.0; since 3.346.0 (S973) also the values an added source changed at the entry\'s rows and at the entry (its name, its link) go back and come again' },
+    { id: 'S962', where: 'entryOriginsHtml, esrcKeys, esrcCan, esrcBadgeHtml (esrc-toggle), entrySrcApply, entrySrcToggle, esrcOffHtml, remapRow, levelOf, unskipEntry, uncrTake, setWorksRowsSkipped, instsToTrack, rememberSnapshot, restoreRemembered', note: 'Entries (3.341.0; collected item F-ENTRYSRC, decided 2026-12-16; S201): an entry with rows of two or more sources (Discogs, Bandcamp, a text, text from images, Wikipedia, YouTube – not MusicBrainz) has the logos in its head as switches: one switched off, the rows only that source gives for the entry go on Skip, said at the row ("Left out at the entry: only Discogs gives it"); a row another source names too stays, with that source\'s mark; one source stays on. On again: the rows back on their level (the dates of the matrix: S948); a level chosen at such a row takes it. Remembered with the release (new rows of that source held too); "↶ Import" (S960) switches them on again. The logos of the rows stay links to the source. Off: the logos are links, as until 3.340.0; since 3.346.0 (S973) also the values an added source changed at the entry\'s rows and at the entry (its name, its link) go back and come again; since 3.347.0 (S975) Ctrl/⌘ + click on the logos, which are links again, at the entry and at each row' },
     { id: 'S963', where: 'lcHours, lcOn, lcDb, lcStore, lcEmpty, lcGet, lcPut, lcCount, lcClear, lcForget, lcForgetHref, lcMbKey, mbWs (mbWsNet), DISCOGS.getJson, httpGet, areaUp, onClick, loadRelease (lcStat, lcHits), timingLog, settingsHtml (stored: lc-hours, lc-clear, stored-clear-all), storedClearAsk, head "More" (stored-clear)', note: 'Look-ups (3.342.0; collected item F-LOOKUPCACHE, decided 2026-12-16; S557, works of the artists since 3.16.0): what MusicBrainz, Discogs and Wikidata answered about other entries is kept in the browser (IndexedDB "dci-lookups") – MusicBrainz: links to entries, searches by name with their suggestions (artists, labels, places, areas, series, events), aliases, memberships, the entries themselves; Discogs: the pages of artists and labels; Wikidata. Never kept: the release, its recordings, works and relationships, the page of the release\'s source. "Nothing found" is never kept. ⚙ Settings → General → Stored: how long (1 hour – 30 days, a day by default, or off) – each use starts the time again –, "Clear look-ups", the works of the artists (days as set under Works) with their "Clear", "Clear all that is kept"; "More" in the head: "Clear stored …", asked in the dashboard (look-ups, works, all). What the script creates in MusicBrainz, and an entry opened from the dashboard to be changed or created, takes its answers out. The log says "34 of 40 look-ups from the store" (and the times of the import, S557). Only public data and MBIDs: the access to Discogs is never in a key or an answer (in the privacy test). Off: everything asked anew, as until 3.341.0' },
     { id: 'S964', where: 'lcFreeText, lcLinkKey, lcScope, lcLinksApply (resolveArtists), lcLinksNote (refresh), lcLinkedOf, matchHtmlInner (lc.linkedAs), suggestions (lc.chosenOn)', note: 'Look-ups (3.342.0; collected item F-LOOKUPCACHE; S963): a name of a free text (no link of its own – Bandcamp\'s credits, the notes, a pasted text) linked to an entry of MusicBrainz, by hand or by the script, is remembered with the page it came from – the same page of Bandcamp, the same label of Discogs: there the next import links it at once ("linked as on 12/16/2026", "change" beside it; "↶ Import" brings it so too, S960); elsewhere it is the first suggestion ("chosen on 12/16/2026"). Kept as long as the look-ups, each use starting the time again; cleared with them. Off: not remembered' },
     { id: 'S965', where: 'init (the lookup of the release +annotation: S.mbAnnotation), annoPlain, annoCopyrightLines, annoCopyrightsInto (loadRelease), addCompanyEntry (fromAnno), rowOrigins, editNoteBlock', note: 'Annotation (3.343.0; collected item F-ANNOCOPY, decided 2026-12-16; S701, S760, S777, S885): the lookup of the release takes its annotation along; of it only the © / ℗ lines are read, as Harmony writes them – "Copyright: © 2020 A" with a second line "℗ 2020 B" (Spotify), both in one line (Qobuz), "(c)" / "(p)", no sign after "Copyright:" (Tidal: a ©), "… under exclusive license to …" (iTunes: the licensee too), "&#91;" / "&#93;" for brackets, with or without the heading – read as the lines of a text are (the holder and its year as there): copyright, phonographic copyright of the release, their rows marked with the logo of MusicBrainz (from the annotation); the source\'s own © / ℗ of the same holder win, what MusicBrainz has is skipped as always; the edit note names them. Nothing else of the annotation is read; it is not changed (cleaning it: S966, beta). Off: the annotation is not read' },
@@ -7762,7 +7772,9 @@
     { id: 'S970', where: 'yellPaint (autoskip-why), autoSkipWhy, CSS', note: 'Entries (3.345.0; collected item F-AUTOSKIPWHY, decided 2026-12-18; S905): an entry greyed because all its roles are on Skip says so beside its "Skip": "all roles left out" – why, role by role, in its tooltip (and read out): MusicBrainz has it, for a medium the release has not (S968), its source switched off (S962), held until taken (a question at the entry), no relationship of this kind of entry for it ("MusicBrainz has no relationship for “Edited By” (kind: label)"), set on Skip by hand, else by a rule of the import. The grey stays (S905). Off: grey only, as until 3.344.0' },
     { id: 'S971', where: 'nextLevel (level-next), evLevelNext, evLevelBtn', note: 'Entries (3.345.0; collected item F-LEVELCYCLE, decided 2026-12-18; item 81, Z-CLV, S905): the click on the level of a row or an event goes only through its levels ("Work" → "Release" → "Work" of a publisher; "Recording" → "Release" → "Recording"), never onto Skip – that is "Skip" of the entry, "×" of a role or the levels of the row unfolded; from Skip a click goes back to the first level; with one level only the word, no button. Until 3.344.0 Skip was in the circle ("Work" → "Skip": a publisher\'s only row on Skip greyed its entry). Off: as until 3.344.0' },
     { id: 'S972', where: 'LEAVE_WARN_KEY (dci-leave-warn), leaveWarnOn, leaveOk, leaveAtStake, the beforeunload of the page, the arm of "Enter edit", importDone (S.importedAt), the reset (panic), remember-reload, ⚙ Settings → General → Import (leave-warn)', note: 'Page (3.345.0; collected item F-LEAVEWARN, decided 2026-12-18): after an import the browser asks before the page goes – closed, reloaded, left (its own words; a page may give none) – while something would be lost: a relationship staged in the editor and not submitted, or one of the dashboard not on Skip and not in MusicBrainz; also with "Remember changes" (it keeps the dashboard\'s, not the editor\'s). Not before an import, not when nothing would be lost, not after "Enter edit" (15 s – MusicBrainz may keep the page when it says no), not when the script loads the page itself (a file missing, the reset, "Remember" again). ⚙ Settings → General → Import: "Ask before the page goes after an import" (on by default). Off: no question, as until 3.344.0' },
-    { id: 'S973', where: 'LY_ORIGIN, LY_GET, LY_SET, LY_CMP, lyOwnOf (compareSupplement), lyKeyOf, lyStart, lyEnd, lyWait, lyLinkDone, lyValue, lyBirthRow, lyOffOf, lyApply, lyApplyRow, lyApplyEntry, lyRebase, lyOffHas; applySupplement (differ, precise, name), dropPerformerTracks, suppLinkEntry, rowOrigins, entryOrigins, srcBadgeHtml (off), rowOriginsHtml, entrySrcApply, entrySrcToggle, esrcOffHtml (lyoff), suppNoteLines, entryReset; ROW_OWN_FIELDS, ENTRY_RESET_KEEP', note: 'Sources (3.346.0; collected item F-SRCLAYERS, decided 2026-12-18; S962, S960, S148, S576, S604, S932; milestone with 3.347.0): what each added source changes is kept apart, as a layer of the row or entry – the source, the field, its value before and after, and what the source says itself: the tracks of a row (more, fewer, others; "all tracks" of the source imported, S932; the tracks a performer gives up to an instrument of the added source, S576), the more precise instrument or voice, the fuller name of an entry and the link it finds (S604, also the link of the same name at the added source). A source switched off at the entry (S962): each field it changed goes back to its value before – only while the field still has the source\'s value (a change of yours wins; "↶ Import" sets everything back); the row says "As before Bandcamp: its switch is off at the entry"; a row only that source gives on Skip (S962); its logo at the rows it confirms greyed; nothing of it in the edit note. On again: its values back (unless changed since). The source imported switched off at a row an added source changed: what the added source says applies (else Skip). Two sources on one field: the later on top. "↶ Import" (S960): the layers on the rows and entries as they came. The layers of a row are remembered with the release (⚙ "Remember changes"); a release remembered before 3.346.0 has none: the switches as before until it is imported again. Off: as until 3.345.0 – the switch holds rows only' },
+    { id: 'S973', where: 'LY_ORIGIN, LY_GET, LY_SET, LY_CMP, lyOwnOf (compareSupplement), lyKeyOf, lyStart, lyEnd, lyWait, lyLinkDone, lyValue, lyBirthRow, lyOffOf, lyApply, lyApplyRow, lyApplyEntry, lyRebase, lyOffHas; applySupplement (differ, precise, name), dropPerformerTracks, suppLinkEntry, rowOrigins, entryOrigins, srcBadgeHtml (off), rowOriginsHtml, entrySrcApply, entrySrcToggle, esrcOffHtml (lyoff), suppNoteLines, entryReset; ROW_OWN_FIELDS, ENTRY_RESET_KEEP', note: 'Sources (3.346.0; collected item F-SRCLAYERS, decided 2026-12-18; S962, S960, S148, S576, S604, S932; milestone with 3.347.0): what each added source changes is kept apart, as a layer of the row or entry – the source, the field, its value before and after, and what the source says itself: the tracks of a row (more, fewer, others; "all tracks" of the source imported, S932; the tracks a performer gives up to an instrument of the added source, S576), the more precise instrument or voice, the fuller name of an entry and the link it finds (S604, also the link of the same name at the added source). A source switched off at the entry (S962): each field it changed goes back to its value before – only while the field still has the source\'s value (a change of yours wins; "↶ Import" sets everything back); the row says "As before Bandcamp: its switch is off at the entry"; a row only that source gives on Skip (S962); its logo at the rows it confirms greyed; nothing of it in the edit note. On again: its values back (unless changed since). The source imported switched off at a row an added source changed: what the added source says applies (else Skip). Two sources on one field: the later on top. "↶ Import" (S960): the layers on the rows and entries as they came. The layers of a row are remembered with the release (⚙ "Remember changes"); a release remembered before 3.346.0 has none: the switches as before until it is imported again. Off: as until 3.345.0 – the switch holds rows only; since 3.347.0 (S975) also a source switched off at a row' },
+    { id: 'S974', where: 'ER_VIEW, erTouch (the click, change and drop of the overlay), erMoved, entryChanged, erRemembered (finishRemember), entryResetHtml, applySupplement, suppLinkEntry, rowSrcToggle, srcSwitchEvent', note: 'Entries (3.347.0; collected item F-RESETWHEN, decided 2026-12-18; S960): "↶ Import" only at an entry that changed – a click or a change in it (not one that only shows, opens or folds), a row moved to or from it, what an added source changed or added at it, a source switched there (S975), changes remembered for the release; the quick switches of "Mapping rules" and the date matrix do not count. Gone after "↶ Import", back with "↷ Restore". Off: at every entry after an import, as until 3.346.0' },
+    { id: 'S975', where: 'esrcOffsOf, rowOffsOf, srcBadgeHtml (data-sw), entryOriginsHtml, rowOriginsHtml, rowSrcToggle, srcSwitchEvent (Ctrl/⌘ + click, Ctrl/⌘ + Enter), entrySrcToggle, entrySrcApply, lyOffOf, lyApplyEntry, esrcOffHtml (noteRow, lyNoteRow), entryReset, restoreRemembered, MILESTONES 3.347.0', note: 'Sources (3.347.0; collected item F-SRCTOGGLE, decided 2026-12-18; S962, S973, S960; milestone "Sources on and off per entry and per row"): the logos in the head of an entry are links to the source again (as until 3.340.0); Ctrl/⌘ + click (Ctrl/⌘ + Enter) switches a source off or on at the entry – greyed, struck through – with what S962 and S973 do. The logos of a row the same for the row (a line of the entry matrix: its rows): off – what that source changed at it back as before it, the row on Skip when only it gives it; a source off at the entry can be on at a row. One source of an entry and of a row stays on – a switch remembered for a source not added this time holds nothing back. "↶ Import" (S960): the switches of the rows go; the sources added after the import ("＋ Add a source") are switched off at the entry, those of the import stay on – Ctrl/⌘ + click on a logo brings its rows and what it changed back. The switches of the rows are remembered with the release. Off: the logos of the head are switches of their own (S962), the rows\' links only' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -39544,6 +39556,7 @@
       log('info', 'suppLinkedNew', { name: a.name, src: sp.source.name });
     }
     lyEnd(a, lyL);
+    if (ruleOn('S974')) a.erTouched = true; // [F-RESETWHEN] (3.347.0, S974)
     try { updateGroupHeader(a); } catch (e) { /* drawn with the next render */ }
     return true;
   }
@@ -40814,6 +40827,14 @@
       }
     }
     sp.items = sp.items.filter((it) => !chosen.includes(it));
+    // [F-RESETWHEN] (3.347.0, S974) the entries of the import the added source changed: "↶ Import" there
+    if (ruleOn('S974')) {
+      chosen.forEach((it) => {
+        if (it.kind === 'entry') return;
+        const a = S.artists.get(it.artistKey || (S.rows.find((r) => r.id === it.rowId) || {}).artistKey);
+        if (a) a.erTouched = true;
+      });
+    }
     // ([Z-ARRL] 3.94.0, review) the arrangements of the works among the rows taken over (S006, S150)
     arrangersToWorks(S.rows.filter((r) => r.supp === sp.source.short && !r.levelTouched && !r.levelImport), sp.source);
     // [Z-EXC] (3.49.0, review) the covers and quotes of a supplement too (once its credits are taken: the writers of an arrangement)
@@ -42465,6 +42486,7 @@
       const entries = new Map(S.artists);
       try {
         restoreRemembered(snapIn);
+        if (ruleOn('S974')) erRemembered(); // [F-RESETWHEN] (3.347.0, S974)
       } catch (e) {
         console.warn('[Credits-Importer] remembered', e);
         S.rows = before;
@@ -42655,6 +42677,8 @@
       if (Array.isArray(e.esrcOff) && e.esrcOff.length && ruleOn('S962')) {
         a.esrcOff = e.esrcOff.slice();
         entrySrcApply(a);
+      } else if (ruleOn('S975') && ruleOn('S962') && S.rows.some((r) => r.artistKey === a.key && ((r.rsrcOff || []).length || (r.rsrcOn || []).length))) {
+        entrySrcApply(a); // [F-SRCTOGGLE] (3.347.0, S975) the switches of its rows, remembered
       }
       if (e.instsAll && ruleOn('S609')) a.instsAll = true; // ([Z-INSTSALWAYS] 3.242.0)
       if (e.insts === 'release' && a.insts !== 'release') instsToRelease(a);
@@ -51564,19 +51588,24 @@
         : SRC_ICONS[k] ? `<img src="${SRC_ICONS[k]}" alt="">` : esc(name);
     return `<span class="dci-sbi dci-sbi-${k}${S.emojiText ? ' dci-sbi-word' : ''}" aria-hidden="true">${inner}</span>`;
   }
-  function srcBadgeHtml(k, rows, row = false, off = false) {
+  function srcBadgeHtml(k, rows, row = false, off = false, sw = null) {
     const name = tr(`srcbadge.${k}`);
-    // ([F-SRCLAYERS] 3.346.0, S973) a source switched off at the entry: greyed, said
-    const title = off ? tr('ly.rowOffTitle', { src: tr(`srcbadge.name.${k}`) }) : tr('srcbadge.title', { src: tr(`srcbadge.name.${k}`) });
+    // ([F-SRCLAYERS] 3.346.0, S973) a source switched off at the entry: greyed, said; ([F-SRCTOGGLE] 3.347.0, S975) at the row; Ctrl/⌘ + click
+    const offAt = off && sw && sw.kind === 'rows' && sw.here ? 'srcsw.offRow' : 'ly.rowOffTitle';
+    const title0 = off ? tr(offAt, { src: tr(`srcbadge.name.${k}`) }) : tr('srcbadge.title', { src: tr(`srcbadge.name.${k}`) });
+    const title = sw ? `${title0} · ${tr(sw.kind === 'entry' ? 'srcsw.hintEntry' : 'srcsw.hintRow')}` : title0;
+    const swAttr = !sw ? '' : sw.kind === 'entry' ? ` data-sw="entry" data-key="${esc(sw.key)}" aria-keyshortcuts="Control+Enter Meta+Enter"`
+      : ` data-sw="rows" data-rows="${esc(sw.rows.join(','))}" aria-keyshortcuts="Control+Enter Meta+Enter"`;
     const inner = S.emojiText ? esc(name) : k === 'text' ? '📄' : k === 'ocr' ? '🖼️'
       : k === 'dg' || k === 'wp' ? `<img class="dci-sb-lt" src="${SRC_ICONS[k]}" alt="${esc(name)}"><img class="dci-sb-dk" src="${SRC_ICONS[`${k}d`]}" alt="${esc(name)}">`
         : `<img src="${SRC_ICONS[k]}" alt="${esc(name)}">`;
     const cls = `dci-sb dci-sb-${k}${S.emojiText ? ' dci-sb-word' : ''}${row ? ' dci-sb-row' : ''}${off ? ' dci-sb-off' : ''}`;
     const link = originLink(k, rows);
-    const label = `aria-label="${esc(title)}"`;
-    if (link.href) return `<a class="${cls}" href="${esc(link.href)}" target="_blank" rel="noopener" title="${esc(title)}" ${label} data-src="${k}">${inner}</a>`;
-    if (link.act) return `<button type="button" class="${cls}" data-act="${link.act}"${link.supp ? ' data-supp="1"' : ''} title="${esc(title)}" ${label} data-src="${k}">${inner}</button>`;
-    return `<span class="${cls} dci-sb-nolink" title="${esc(tr('srcbadge.from', { src: tr(`srcbadge.name.${k}`) }))}" ${label} data-src="${k}">${inner}</span>`;
+    const label = `aria-label="${esc(title)}"${sw ? ` aria-pressed="${off ? 'false' : 'true'}"` : ''}`;
+    if (link.href) return `<a class="${cls}" href="${esc(link.href)}" target="_blank" rel="noopener" title="${esc(title)}" ${label} data-src="${k}"${swAttr}>${inner}</a>`;
+    if (link.act) return `<button type="button" class="${cls}" data-act="${link.act}"${link.supp ? ' data-supp="1"' : ''} title="${esc(title)}" ${label} data-src="${k}"${swAttr}>${inner}</button>`;
+    // ((S975) a switch without a link: reached with Tab too)
+    return `<span class="${cls} dci-sb-nolink" title="${esc(sw ? title : tr('srcbadge.from', { src: tr(`srcbadge.name.${k}`) }))}" ${label} data-src="${k}"${swAttr}${sw ? ' tabindex="0"' : ''}>${inner}</span>`;
   }
   /** The badges after an entry's name. */
   function entryOriginsHtml(a) {
@@ -51584,6 +51613,11 @@
     const rows = S.rows.filter((r) => r.artistKey === a.key);
     const ks = entryOrigins(a);
     const sw = esrcCan(a); // [F-ENTRYSRC] (3.341.0, S962) switches
+    // [F-SRCTOGGLE] (3.347.0, S975) the logos links again (as until 3.340.0), Ctrl/⌘ + click switches a source off or on at the entry (greyed)
+    if (sw && ruleOn('S975')) {
+      const offs = esrcOffsOf(a);
+      return `<span class="dci-sbs" data-el="origins">${ks.map((k) => srcBadgeHtml(k, rows.filter((r) => rowOrigins(r).includes(k)), false, k !== 'mb' && offs.includes(k), k !== 'mb' ? { kind: 'entry', key: a.key } : null)).join('')}</span>`;
+    }
     return ks.length ? `<span class="dci-sbs" data-el="origins">${ks.map((k) => (sw && k !== 'mb' ? esrcBadgeHtml(a, k) : srcBadgeHtml(k, rows.filter((r) => rowOrigins(r).includes(k))))).join('')}</span>` : '';
   }
   /**
@@ -51593,6 +51627,21 @@
    * logos of the rows stay links to the source.
    */
   const esrcKeys = (a) => entryOrigins(a).filter((k) => k !== 'mb');
+  /**
+   * [F-SRCTOGGLE] (3.347.0, S975) The sources switched off at an entry – never all of them (one stays on: a switch remembered for a source not added
+   * this time holds nothing back, until it is added again).
+   */
+  function esrcOffsOf(a) {
+    const offs = (a && a.esrcOff) || [];
+    if (!offs.length || !ruleOn('S975')) return offs;
+    return esrcKeys(a).some((k) => !offs.includes(k)) ? offs : [];
+  }
+  /** (S975) …and for a row: those of its entry, less those switched on at the row, and those switched off at the row (Ctrl/⌘ + click on a logo of the row). */
+  function rowOffsOf(r) {
+    const e = esrcOffsOf(S.artists.get(r.artistKey));
+    if (!ruleOn('S975') || (!(r.rsrcOff || []).length && !(r.rsrcOn || []).length)) return e;
+    return uniq([...e.filter((k) => !(r.rsrcOn || []).includes(k)), ...(r.rsrcOff || [])]);
+  }
   const esrcCan = (a) => !!(a && ruleOn('S962') && S.release && !a.manual && esrcKeys(a).length >= 2);
   function esrcBadgeHtml(a, k) {
     const name = tr(`srcbadge.${k}`);
@@ -51609,7 +51658,7 @@
    * ([F-SRCLAYERS] 3.346.0, S973) first back from Skip, then the values the sources changed, then on Skip – a row's own values before it is held.
    */
   function entrySrcApply(a) {
-    const offs = a.esrcOff || [];
+    const offs = ruleOn('S975') ? esrcOffsOf(a) : a.esrcOff || [];
     const memo = S.originMemo;
     S.originMemo = null;
     let held = 0;
@@ -51619,7 +51668,8 @@
       const rows = S.rows.filter((x) => x.artistKey === a.key);
       const holdOf = (r) => {
         const ks = rowOrigins(r).filter((k) => k !== 'mb');
-        return offs.length > 0 && ks.length > 0 && ks.every((k) => offs.includes(k));
+        const o = ruleOn('S975') ? rowOffsOf(r) : offs; // ([F-SRCTOGGLE] 3.347.0, S975) the switches of the row too
+        return o.length > 0 && ks.length > 0 && ks.every((k) => o.includes(k));
       };
       for (const r of rows) {
         if (holdOf(r) || !r.esrcOff) continue;
@@ -51645,6 +51695,16 @@
     return [held, back, vals];
   }
   function entrySrcToggle(a, k) {
+    // ([F-SRCTOGGLE] 3.347.0, S975) the switches of its rows for that source go with it
+    if (ruleOn('S975')) {
+      S.rows.filter((r) => r.artistKey === a.key).forEach((r) => {
+        ['rsrcOff', 'rsrcOn'].forEach((f) => {
+          if (!r[f]) return;
+          r[f] = r[f].filter((x) => x !== k);
+          if (!r[f].length) delete r[f];
+        });
+      });
+    }
     const offs = new Set(a.esrcOff || []);
     if (offs.has(k)) offs.delete(k);
     else {
@@ -51660,15 +51720,81 @@
     renderWorks();
     refresh();
   }
+  /** [F-SRCTOGGLE] (3.347.0, S975) A source switched off or on at rows (a line of the entry): one of each row's sources stays on. */
+  function rowSrcToggle(rows, k) {
+    const offNow = rows.every((r) => rowOffsOf(r).includes(k));
+    let n = 0;
+    for (const r of rows) {
+      const entryOff = esrcOffsOf(S.artists.get(r.artistKey)).includes(k);
+      const offs = new Set(r.rsrcOff || []);
+      const ons = new Set(r.rsrcOn || []);
+      if (offNow) {
+        offs.delete(k);
+        if (entryOff) ons.add(k);
+      } else {
+        const eff = rowOffsOf(r);
+        if (eff.includes(k) || !rowOrigins(r).some((x) => x !== 'mb' && x !== k && !eff.includes(x))) continue;
+        ons.delete(k);
+        if (!entryOff) offs.add(k);
+      }
+      if (offs.size) r.rsrcOff = [...offs];
+      else delete r.rsrcOff;
+      if (ons.size) r.rsrcOn = [...ons];
+      else delete r.rsrcOn;
+      n++;
+    }
+    if (!n) return;
+    const as = uniq(rows.map((r) => r.artistKey)).map((key) => S.artists.get(key)).filter(Boolean);
+    as.forEach((a) => {
+      a.erTouched = true; // [F-RESETWHEN] (3.347.0, S974)
+      entrySrcApply(a);
+    });
+    log('info', offNow ? 'rsrcOn' : 'rsrcOff', { name: as.map((a) => a.mbName || a.name).join(', '), src: tr(`srcbadge.name.${k}`), n });
+    renderGroups();
+    renderWorks();
+    refresh();
+  }
+  /**
+   * [F-SRCTOGGLE] (3.347.0, S975) Ctrl/⌘ + click (Ctrl/⌘ + Enter) on a logo in the head of an entry or at a row: its source off or on there; a
+   * plain click stays the link to the source. The focus stays on the logo.
+   */
+  function srcSwitchEvent(e) {
+    if (!ruleOn('S975') || !ruleOn('S962') || !(e.ctrlKey || e.metaKey)) return;
+    if (e.type === 'keydown' && e.key !== 'Enter') return;
+    const b = e.target && e.target.closest ? e.target.closest('.dci-sb[data-sw]') : null;
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+    const k = b.dataset.src;
+    const sel = b.dataset.sw === 'entry' ? `.dci-sb[data-sw="entry"][data-key="${CSS.escape(b.dataset.key)}"][data-src="${k}"]`
+      : `.dci-sb[data-sw="rows"][data-rows="${CSS.escape(b.dataset.rows)}"][data-src="${k}"]`;
+    if (b.dataset.sw === 'entry') {
+      const a = S.artists.get(b.dataset.key);
+      if (!a) return;
+      a.erTouched = true; // [F-RESETWHEN] (3.347.0, S974)
+      entrySrcToggle(a, k);
+    } else {
+      const ids = String(b.dataset.rows || '').split(',');
+      const rows = S.rows.filter((r) => ids.includes(String(r.id)));
+      if (rows.length) rowSrcToggle(rows, k);
+    }
+    if (e.type === 'keydown') {
+      const n = S.overlay && S.overlay.querySelector(sel);
+      if (n) n.focus({ preventScroll: true });
+    }
+  }
   const esrcOffHtml = (row) => {
     // [F-SRCLAYERS] (3.346.0, S973) a row an added source changed, the source switched off at the entry: its values as before it
+    // ([F-SRCTOGGLE] 3.347.0, S975) switched off at the row: said so
+    const atRow = (ks) => ruleOn('S975') && ks.some((k) => (row.rsrcOff || []).includes(k));
     if (!row.esrcOff && ruleOn('S973')) {
       const ks = uniq((row.layers || []).filter((L) => (row.lyOff || []).includes(L.src)).map((L) => L.src));
-      return ks.length ? `<div class="dci-note dci-lyoff" data-el="lyoff">${esc(tr('ly.note', { src: ks.map((k) => tr(`srcbadge.name.${k}`)).join(', ') }))}</div>` : '';
+      return ks.length ? `<div class="dci-note dci-lyoff" data-el="lyoff">${esc(tr(atRow(ks) ? 'srcsw.lyNoteRow' : 'ly.note', { src: ks.map((k) => tr(`srcbadge.name.${k}`)).join(', ') }))}</div>` : '';
     }
     if (!row.esrcOff) return '';
     const ks = rowOrigins(row).filter((k) => k !== 'mb');
-    return `<div class="dci-note dci-esrcoff" data-el="esrcoff">${esc(tr('esrc.note', { src: ks.map((k) => tr(`srcbadge.name.${k}`)).join(', ') }))}</div>`;
+    return `<div class="dci-note dci-esrcoff" data-el="esrcoff">${esc(tr(atRow(ks) ? 'srcsw.noteRow' : 'esrc.note', { src: ks.map((k) => tr(`srcbadge.name.${k}`)).join(', ') }))}</div>`;
   };
   // --- [F-SRCLAYERS] (3.346.0, S973) What each added source changed, kept per row and entry ----------------------------------------------------
   /**
@@ -51772,7 +51898,7 @@
   /** (S973) The source a row came from. */
   const lyBirthRow = (r) => (r.rmxTitle || r.fromAnno ? 'mb' : r.supp ? (r.suppOcr ? 'ocr' : suppKey(r.supp)) : r.manual ? '' : mainKey(S.artists.get(r.artistKey)));
   /** (S973) The sources switched off for a row: at its entry (S962). */
-  const lyOffOf = (r) => [...((S.artists.get(r.artistKey) || {}).esrcOff || [])];
+  const lyOffOf = (r) => (ruleOn('S975') ? [...rowOffsOf(r)] : [...((S.artists.get(r.artistKey) || {}).esrcOff || [])]); // (S975: at the row too)
   /**
    * (S973) A row or an entry as the sources switched off say: each field back or again – only while it has the value of before (yours wins).
    * → the fields changed
@@ -51797,7 +51923,7 @@
     return n;
   }
   const lyApplyRow = (r, off = lyOffOf(r)) => lyApply(r, off, lyBirthRow(r));
-  const lyApplyEntry = (a) => lyApply(a, [...(a.esrcOff || [])], mainKey(a), true);
+  const lyApplyEntry = (a) => lyApply(a, [...(ruleOn('S975') ? esrcOffsOf(a) : a.esrcOff || [])], mainKey(a), true);
   /** (S973) "↶ Import": the layers on a row (an entry) as it came – its values before them that of the import, all its sources on (as its switches say). */
   function lyRebase(x, entry = false) {
     if (!ruleOn('S973') || !(x.layers || []).length) return;
@@ -51818,6 +51944,16 @@
     if (!S.release || !a || entryOrigins(a).length < 2) return '';
     const ks = SRC_ORDER.filter((k) => rows.some((r) => rowOrigins(r).includes(k)));
     const offs = ruleOn('S973') ? (a.esrcOff || []) : []; // [F-SRCLAYERS] (3.346.0, S973)
+    // [F-SRCTOGGLE] (3.347.0, S975) switches of the row (Ctrl/⌘ + click); greyed when off for all its rows, at the entry or at the row
+    if (ruleOn('S975') && ruleOn('S962')) {
+      const ids = rows.map((r) => r.id);
+      return ks.length ? `<span class="dci-sbs dci-sbs-row" data-el="row-origins">${ks.map((k) => {
+        const of = rows.filter((r) => rowOrigins(r).includes(k));
+        const off = k !== 'mb' && rows.every((r) => rowOffsOf(r).includes(k));
+        const here = off && rows.some((r) => (r.rsrcOff || []).includes(k));
+        return srcBadgeHtml(k, of, true, off, k !== 'mb' ? { kind: 'rows', rows: ids, here } : null);
+      }).join('')}</span>` : '';
+    }
     return ks.length ? `<span class="dci-sbs dci-sbs-row" data-el="row-origins">${ks.map((k) => srcBadgeHtml(k, rows.filter((r) => rowOrigins(r).includes(k)), true, offs.includes(k))).join('')}</span>` : '';
   }
   /** The entry at its source as a text link ("Discogs-Artist ↗"; the badges say where it comes from). */
@@ -73604,9 +73740,77 @@
     return out;
   }
   const entryResetCan = (a) => !!(a && ruleOn('S960') && S.release && !a.manual && S.entryFresh && S.entryFresh.has(a.key));
+  /**
+   * [F-RESETWHEN] (3.347.0, S974) "↶ Import" only at an entry that changed: a click or a change in it (not one that only shows or folds), a row
+   * moved to or from it, what an added source changed or added at it, changes remembered for the release. The quick switches of "Mapping rules" and
+   * the date matrix do not count. Gone after "↶ Import", back with "↷ Restore".
+   */
+  const ER_VIEW = new Set(['infotip', 'row-open', 'em-more', 'em-detail', 'em-fold', 'em-wide', 'em-by', 'em-evopen', 'em-evdate-open', 'em-evlevel-menu',
+    'tracks-toggle', 'group-fold', 'group-openall', 'rule-info', 'rule-goto', 'why', 'magic-info', 'magic-open', 'sugg-more', 'match-open', 'mbs-more',
+    'answers-show', 'ol-more', 'ign-expand', 'msg-close', 'help-mode', 'trust-open', 'settings-open', 'src-text', 'ocr-open', 'preview', 'aliases-fetch',
+    'search-open', 'search-next', 'search-prev', 'manual-open', 'link-compare', 'skipped-toggle', 'focus-toggle', 'entry-reset', 'keys-open', 'head-more',
+    'sub-window', 'sub-close', 'mx-help', 'ep-help', 'dm-help-more', 'rmxof-toggle', 'wone-open', 'stats-open', 'name-copy', 'date-open', 'artist-edit']);
+  function erTouch(e) {
+    if (!ruleOn('S974') || !S.release) return;
+    const sec = e.target && e.target.closest ? e.target.closest('section.dci-group[data-group]') : null;
+    if (!sec) return;
+    if (e.type === 'click') {
+      const b = e.target.closest('[data-act]');
+      if (!b || !sec.contains(b) || ER_VIEW.has(b.dataset.act)) return;
+    }
+    const a = S.artists.get(sec.dataset.group);
+    if (!a || a.erTouched) return;
+    a.erTouched = true;
+    // (its head drawn anew only now and then: the button put in once the click is done)
+    setTimeout(() => { if (S.artists.get(a.key) === a && a.erTouched) erPaint(a); }, 0);
+  }
+  /** (S974) "↶ Import" put into the head of an entry drawn already (before ✓ and "Skip"). */
+  function erPaint(a) {
+    const sec = S.overlay && S.overlay.querySelector(`section.dci-group[data-group="${CSS.escape(a.key)}"]`);
+    const hr = sec && sec.querySelector('.dci-ghead-r');
+    if (!hr || hr.querySelector(':scope > [data-act="entry-reset"]')) return;
+    const html = entryResetHtml(a);
+    if (!html) return;
+    const before = [...hr.children].find((x) => x.matches('[data-act="entry-confirm"], [data-act="entry-skip"], [data-act="entry-unskip"], .dci-entry-confirm, .dci-entry-skip'));
+    if (before) before.insertAdjacentHTML('beforebegin', html);
+    else hr.insertAdjacentHTML('beforeend', html);
+  }
+  /** (S974) The entries rows were moved to or from (each row's entry as it came) – once for a drawing. */
+  function erMoved() {
+    const memo = S.originMemo;
+    if (memo && memo.has('er:moved')) return memo.get('er:moved');
+    const out = new Set();
+    for (const r of S.rows) {
+      const f = resetRecOf(r.id);
+      if (f && f.a !== r.artistKey) {
+        out.add(f.a);
+        out.add(r.artistKey);
+      }
+    }
+    if (memo) memo.set('er:moved', out);
+    return out;
+  }
+  const entryChanged = (a) => !!(a.erTouched || erMoved().has(a.key));
+  /** (S974) After what is remembered for the release was taken over: the entries it changed. */
+  function erRemembered() {
+    const CMP = ['level', 'tracks', 'primaryText', 'credit', 'roleCredit', 'types', 'date', 'dAllTracks', 'levelTouched', 'primaryTouched', 'roleCreditTouched', 'creditTouched', 'typeAnswer', 'rsrcOff', 'rsrcOn'];
+    for (const r of S.rows) {
+      const a = S.artists.get(r.artistKey);
+      if (!a || a.erTouched) continue;
+      const f = S.freshRows && S.freshRows.get(r.id);
+      if (!f) {
+        if (S.rememberMade && S.rememberMade.has(r.id)) a.erTouched = true;
+        continue;
+      }
+      const cur = rowFieldsOf(r);
+      if (CMP.some((k) => cur[k] !== f.f[k])) a.erTouched = true;
+    }
+    S.artists.forEach((a) => { if (a.matchTouched || (a.esrcOff || []).length) a.erTouched = true; });
+  }
   function entryResetHtml(a) {
     if (!entryResetCan(a)) return '';
-    return ` <button type="button" class="dci-textbtn dci-entry-reset" data-act="entry-reset" data-key="${esc(a.key)}" title="${esc(tr('ereset.title'))}">${esc(tr('ereset.btn'))}</button>`;
+    if (ruleOn('S974') && !entryChanged(a)) return '';
+    return ` <button type="button" class="dci-textbtn dci-entry-reset" data-act="entry-reset" data-key="${esc(a.key)}" title="${esc(tr(ruleOn('S975') && ruleOn('S962') ? 'srcsw.resetTitle' : 'ereset.title'))}">${esc(tr('ereset.btn'))}</button>`;
   }
   /** (S960) The entry and those joined to it by hand (this session, or remembered for the release). */
   function entryResetSet(a) {
@@ -73692,11 +73896,33 @@
     S.rows = out.filter((r) => (seen.has(r.id) ? false : seen.add(r.id)));
     const ids = new Set(S.rows.map((r) => r.id));
     S.rows.forEach((r) => ['splitFrom', 'mxOrigin'].forEach((k) => { if (r[k] && !ids.has(r[k])) delete r[k]; }));
+    // [F-SRCTOGGLE] (3.347.0, S975) the switches of its rows go
+    if (ruleOn('S975')) S.rows.filter((r) => keys.has(r.artistKey)).forEach((r) => { delete r.rsrcOff; delete r.rsrcOn; });
     // [F-SRCLAYERS] (3.346.0, S973) what the added sources changed, on the rows and the entries as they came again
     if (ruleOn('S973')) {
       back.forEach((r) => lyRebase(r));
       stay.forEach((r) => lyApplyRow(r));
       E.forEach((x) => lyRebase(x, true));
+    }
+    // [F-SRCTOGGLE] (3.347.0, S975) the sources added after the import ("＋ Add a source") switched off at it – those of the import stay on;
+    // Ctrl/⌘ + click on a logo brings its rows and what it changed back
+    if (ruleOn('S975') && ruleOn('S962')) {
+      const memo0 = S.originMemo;
+      S.originMemo = null;
+      try {
+        for (const x of E.values()) {
+          if (!S.artists.has(x.key)) continue;
+          const ks = esrcKeys(x);
+          const added = ks.filter((k) => k !== mainKey(x));
+          if (added.length && ks.some((k) => !added.includes(k))) {
+            x.esrcOff = added;
+            entrySrcApply(x);
+            log('info', 'eresetSrcOff', { name: x.mbName || x.name, list: added.map((k) => tr(`srcbadge.name.${k}`)).join(', ') });
+          }
+        }
+      } finally {
+        S.originMemo = memo0;
+      }
     }
     // the quick switch "on the release level" (S339) as at the import
     for (const x of E.values()) {
@@ -79880,6 +80106,12 @@
     overlay.classList.toggle('dci-only-missing', S.onlyMissing);
     overlay.classList.toggle('dci-only-new', !!S.onlyNew && ruleOn('S563'));
     overlay.classList.toggle('dci-only-ocr', !!S.onlyOcr);
+    // [F-SRCTOGGLE] (3.347.0, S975) Ctrl/⌘ + click on a logo; [F-RESETWHEN] (3.347.0, S974) a click or a change in an entry
+    overlay.addEventListener('click', srcSwitchEvent, true);
+    overlay.addEventListener('keydown', srcSwitchEvent, true);
+    overlay.addEventListener('click', erTouch, true);
+    overlay.addEventListener('change', erTouch, true);
+    overlay.addEventListener('drop', erTouch, true);
     overlay.addEventListener('click', onClick);
     overlay.addEventListener('change', onChange);
     overlay.addEventListener('input', onInput);
@@ -84993,6 +85225,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // [Z-MILESTONES] (3.158.0) a milestone is a new ability you notice without the docs – a source, a view, a workflow, a
     // file, a changed default –, one line each (at most 120 characters); not a rule of the text recognition, a fix or a test.
     // 3.0.0 and 3.12.0 (rebuilt inside, nothing changed for the user) are none any more.
+    { v: '3.347.0', label: 'Credits Importer 3.347.0' }, // [F-SRCLAYERS] [F-SRCTOGGLE] sources on and off per entry and per row (3.346.0 – 3.347.0)
     { v: '3.333.0', label: 'Credits Importer 3.333.0' }, // [F-LINKONLY] "＋ Add a source" → Only link, steps 1 – 3
     { v: '3.315.0', label: 'Credits Importer 3.315.0' }, // [F-DATECOLS] the date matrix: columns on demand, "＋ Column", new columns
     { v: '3.312.0', label: 'Credits Importer 3.312.0' }, // [F-LEFTOUTLOOK] the lines left out: once each, marks, pieces to add
@@ -87956,6 +88189,8 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       #dci-overlay .dci-sb.dci-sb-off::after { content: ""; position: absolute; left: 2px; right: 2px; top: 50%; border-top: 2px solid #b3261e; transform: rotate(-35deg); }
       #dci-overlay .dci-sb.dci-sb-sw { position: relative; }
       #dci-overlay .dci-sb.dci-sb-row.dci-sb-off { position: relative; } /* [F-SRCLAYERS] (3.346.0, S973) */
+      #dci-overlay .dci-sb[data-sw].dci-sb-off { position: relative; } /* [F-SRCTOGGLE] (3.347.0, S975) */
+      #dci-overlay .dci-sb[data-sw]:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
       #dci-overlay .dci-entry-reset { margin-left: calc(var(--u, 1px) * 6); }
       /* [Z-SUPPICONS] (3.141.0) the symbol of a source in a button or a card (no link): the square of the badges, a little smaller */
       .dci-sbi { display: inline-flex; align-items: center; justify-content: center; width: calc(var(--u, 1px) * 16); height: calc(var(--u, 1px) * 16);

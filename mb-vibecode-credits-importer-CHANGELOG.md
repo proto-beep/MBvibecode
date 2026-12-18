@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-18 | 3.344.0 – 3.346.0 | – |
+| 2026-12-18 | 3.344.0 – 3.347.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
 | 2026-12-14 | 3.322.0 – 3.327.0 | – |
@@ -88,6 +88,7 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 
 | Date | Version | Milestone |
 |---|---|---|
+| 2026-12-18 | Import 3.347.0 | Sources on and off per entry and per row (Ctrl/⌘ + click on the logo) |
 | 2026-12-15 | Import 3.333.0 | Only link: “＋ Add a source” links names to MusicBrainz by evidence – a short list, one line of differences a name |
 | 2026-12-10 | Import 3.315.0 | Date matrix: a column once it has a date, “＋ Column” for the rest; new columns (remix, arrangement, video …) |
 | 2026-12-08 | Import 3.312.0 | Lines left out: each once with marks of its origin, what “＋ Add” takes marked – pieces to leave out; review links |
@@ -196,6 +197,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-18
+
+### Import 3.347.0
+
+Sources on and off per entry and per row; "↶ Import" only where something changed (decided 2026-12-18).
+
+- **3.347.0 is a milestone** (with 3.346.0): "Sources on and off per entry and per row (Ctrl/⌘ + click on the logo)" – in the table of the milestones, in "What's new" of the README and in the update notice.
+- **Ctrl/⌘ + click on a logo** (F-SRCTOGGLE; S975; S962, S973): the logos in the head of an entry are links to the source again (as until 3.340.0); Ctrl/⌘ + click – or Ctrl/⌘ + Enter – switches the source off at the entry (greyed, struck through) or on again, with all that 3.341.0 and 3.346.0 do: its rows on Skip when only it gives them, what it changed back as before it. The logos of a row the same for the row (a line of the entry matrix: its rows) – a source off at the entry can be on at a row. One source of an entry and of a row stays on; a switch remembered for a source not added this time holds nothing back (until 3.346.0 it held the entry's rows with no switch to show). The switches of the rows are remembered with the release.
+- **"↶ Import" switches off the sources added after the import** (S975): the entry as the import gives it – the sources added with "＋ Add a source" switched off at it, those of the import on; the switches of its rows go. Ctrl/⌘ + click on a logo brings that source's rows and what it changed back.
+- **"↶ Import" only where something changed** (F-RESETWHEN; S974; S960): a click or a change in the entry (not one that only opens, shows or folds), a row moved to or from it, what an added source changed or added there, a source switched there, changes remembered for the release; the quick switches of "Mapping rules" and the date matrix do not count. Gone after "↶ Import", back with "↷ Restore". Its tooltip says what it does with the added sources.
+- Test: `srctoggle3347` (t_sources) – fails on 3.346.0. Adjusted: `entryreset3341` (no "↶ Import" right after the import; the logos Ctrl/⌘ + click; "↶ Import" switches the text off), `lookuplinks3342`, `srclayers3346` (Ctrl/⌘ + click; "↶ Import" switches Bandcamp off), `entryskip` (t_ui_view: "↶ Import" once the entry changed), `adapter` (t_sources) and `notice` (t_ui_settings): 3.347.0 the newest milestone.
 
 ### Import 3.346.0
 
