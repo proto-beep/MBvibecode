@@ -3093,4 +3093,231 @@ def case_dmundo3340():
     return all(results)
 
 
+def _via348(notes, people, off=(), steps=None, companies=None):
+    """(3.348.0) A Discogs release of the kind of "Via Augusta" (own test data): its notes, its people ([name, role, id]), the date matrix as on MusicBrainz;
+    `steps(pg)` → what to return. The rows as "name | role | level | date | tracks"."""
+    orig = H.discogs_release
+    main0 = H.MAIN
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+
+    def rel():
+        d = orig()
+        d['notes'] = notes
+        d['extraartists'] = [ex(*x) for x in people]
+        if companies is not None:
+            d['companies'] = companies
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    H.discogs_release = rel
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    try:
+        with sync_playwright() as p:
+            H.RULES_OFF = list(off)
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            try:
+                pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+            finally:
+                H.RULES_OFF = []
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out = steps(pg)
+            out['errs'] = errs
+            b.close()
+            return out
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+
+
+VIA_ROWS = """() => { const S = window.__S; return S.rows.filter(r => r.level !== 'skip').map(r => [(S.artists.get(r.artistKey) || {}).name, r.primaryText || (r.types || []).join('+'), r.level,
+  r.date ? [r.date.by, String(r.date.bm || '').padStart(r.date.bm ? 2 : 0, '0'), String(r.date.bd || '').padStart(r.date.bd ? 2 : 0, '0')].filter(Boolean).join('-') : ''].join(' | ')); }"""
+
+
+def _via_click(pg, js):
+    pg.evaluate(js)
+    pg.wait_for_timeout(100)
+    H.wait_still(pg, "document.body.innerHTML", 10, 300)
+
+
+def _via_apply(pg):
+    _via_click(pg, "document.querySelector('[data-act=dm-apply]').click()")
+
+
+def _via_insts(pg, name):
+    _via_click(pg, "(n => { const g = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === n);"
+                   " g.querySelector('[data-act=insts-set][data-insts=release]').click(); })(%r)" % name)
+
+
+def case_instsnest3348():
+    """Credits Importer 3.348.0 (collected item F-INSTSNEST, decided 2026-12-18; rule S841 extended; S794) – Discogs notes "Concert recorded in 2019." and
+    "Recorded: July 11th, 2019 at Casa Verda, Girona." (own test data; two dates of the recordings, one within the other), Dan Malvo's alto and baritone
+    saxophone put on the release level with ⑃:
+    A) ⑃, then "Apply": one row on the release for each instrument, with 2019-07-11 (until 3.347.0 a row with 2019 and one with 2019-07-11); the family
+       row on the recordings 2019-07-11.
+    B) "Apply", then ⑃: the same (until 3.347.0 the family row got 2019).
+    C) Neighbour – two dates beside each other ("Recorded: July 11th, 2019." and "Overdubs recorded: August 2nd, 2019."): a row on the release for each
+       date and instrument, as before."""
+    NOTES = 'Concert recorded in 2019.\nRecorded: July 11th, 2019 at Casa Verda, Girona.'
+    PEOPLE = [['Dan Malvo', 'Alto Saxophone, Baritone Saxophone', 5101], ['Bo Grey', 'Bass', 5102]]
+
+    def go(order):
+        def steps(pg):
+            for s in order:
+                (_via_insts(pg, 'Dan Malvo') if s == 'insts' else _via_apply(pg))
+            return {'rows': [x for x in pg.evaluate(VIA_ROWS) if x.startswith('Dan Malvo')]}
+        return steps
+    a = _via348(NOTES, PEOPLE, steps=go(['insts', 'apply']))
+    b = _via348(NOTES, PEOPLE, steps=go(['apply', 'insts']))
+    c = _via348('Recorded: July 11th, 2019.\nOverdubs recorded: August 2nd, 2019.', PEOPLE, steps=go(['apply', 'insts']))
+    results = []
+    for k, o in (('A', a), ('B', b)):
+        print(f'{k})', o['rows'])
+        rel = [x for x in o['rows'] if ' | release | ' in x]
+        rec = [x for x in o['rows'] if ' | recording | ' in x]
+        results.append(len(rel) == 2 and all(x.endswith('| 2019-07-11') for x in rel) and len(rec) == 1 and rec[0].endswith('| 2019-07-11'))
+    print('C)', c['rows'])
+    rel = [x for x in c['rows'] if ' | release | ' in x]
+    results.append(len(rel) == 4 and sorted(x.rsplit('| ', 1)[1] for x in rel) == ['2019-07-11', '2019-07-11', '2019-08-02', '2019-08-02'])
+    errs = a['errs'] + b['errs'] + c['errs']
+    print('Fehler:', errs)
+    results.append(not errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_prodconcert3348():
+    """Credits Importer 3.348.0 (collected item F-PRODCONCERT, decided 2026-12-18; rule D028 extended; D029) – a performance as what was produced:
+    A) In Node (own words): "Concert produced by Grec Festival de Barcelona 2019", "Concert production: …", "Production of the concert: …", "Show produced
+       by …" and in German, Spanish, French, Italian ("Konzert produziert von", "Konzertproduktion", "Produktion des Konzerts", "Concierto producido por",
+       "Producción del concierto", "Concert produit par", "Production du concert", "Concerto prodotto da", "Produzione del concerto"): the date the
+       production's, marked as a concert's (until 3.347.0 the recording session's).
+    B) Neighbours: "Recorded at the concert produced by …", "Recorded at Abbey Road, produced by George Martin, 12 March 1969", "Live concert at Grec
+       Festival, 2019" – the recording session's; "Album produced 2019", "Produced by Ann Lee 2019", "Produktion: Ann Lee, 2019" – the production's, no
+       concert; "Concert recorded and produced by Ann Lee 2019" – both, joined (D020).
+    C) Discogs: notes "Concert produced by Grec Festival de Barcelona 2019." and "Recorded: July 11th, 2019 at Casa Verda.", "Producer [Concert Produced
+       By]" Fest Sol and "Producer" Agu Ferr – "Apply": Fest Sol's producer row 2019, Agu Ferr's none; Dan Malvo's alto saxophone 2019-07-11 (D029: the
+       text has a date of the recording).
+       The notes' own credit "Concert produced by Grec Festival de Barcelona" names the concert too: its producer row 2019.
+    D) Neighbour: "Concert production 2019." (no producer named) and both only "Producer" – both 2019.
+    E) Neighbour (D029): the notes only "Concert produced by Ann Lee, 2019." – the producers of the concert (Ann Lee of the notes, Fest Sol) 2019, Agu Ferr
+       none, the alto saxophone 2019 too."""
+    import os
+    import subprocess
+    node = r"""
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => m.findDates(t).map((d) => [d.hint || '', d.hints || [], !!d.concert]))));
+"""
+    YES = ['Concert produced by Grec Festival de Barcelona 2019', 'Concert production: Ann Lee, 2019', 'Production of the concert: Ann Lee, 2019',
+           'Show produced by Ann Lee 2019', 'Konzert produziert von Ann Lee, 2019', 'Konzertproduktion: Ann Lee 2019', 'Produktion des Konzerts: Ann Lee 2019',
+           'Concierto producido por Ann Lee en 2019', 'Producción del concierto: Ann Lee, 2019', 'Concert produit par Ann Lee en 2019',
+           'Production du concert : Ann Lee, 2019', 'Concerto prodotto da Ann Lee nel 2019', 'Produzione del concerto: Ann Lee, 2019']
+    NO_REC = ['Recorded at the concert produced by Ann Lee, 2019', 'Recorded at Abbey Road, produced by George Martin, 12 March 1969', 'Live concert at Grec Festival, 2019']
+    NO_PROD = ['Album produced 2019', 'Produced by Ann Lee 2019', 'Produktion: Ann Lee, 2019']
+    BOTH = ['Concert recorded and produced by Ann Lee 2019']
+    out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(YES + NO_REC + NO_PROD + BOTH)], capture_output=True, text=True,
+                         env={**os.environ, 'DCI_OFF': '[]'})
+    if out.returncode:
+        print(out.stderr[-1500:])
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    got = json.loads(out.stdout)
+    for t, r in zip(YES + NO_REC + NO_PROD + BOTH, got):
+        print('  ', t, '→', r)
+    g = iter(got)
+    results = [all(next(g) == [['production', [], True]] for _ in YES)]
+    results.append(all(next(g) == [['performance', [], False]] for _ in NO_REC) and all(next(g) == [['production', [], False]] for _ in NO_PROD)
+                   and next(g) == [['production', ['performance', 'production'], False]])
+    print('A)', results[0], '| B)', results[1])
+    PEOPLE = [['Dan Malvo', 'Alto Saxophone', 5101], ['Fest Sol', 'Producer [Concert Produced By]', 5104], ['Agu Ferr', 'Producer', 5105]]
+    REC = 'Concert produced by Grec Festival de Barcelona 2019.\nRecorded: July 11th, 2019 at Casa Verda.'
+
+    def steps(pg):
+        _via_apply(pg)
+        return {'rows': [x for x in pg.evaluate(VIA_ROWS) if x.split(' | ')[0] in ('Dan Malvo', 'Fest Sol', 'Agu Ferr', 'Grec Festival de Barcelona', 'Ann Lee')]}
+    c = _via348(REC, PEOPLE, steps=steps)
+    d = _via348('Concert production 2019.\nRecorded: July 11th, 2019 at Casa Verda.', [PEOPLE[0], ['Fest Sol', 'Producer', 5104], PEOPLE[2]], steps=steps)
+    e = _via348('Concert produced by Ann Lee, 2019.', PEOPLE, steps=steps)
+    print('C)', c['rows'])
+    results.append(sorted(c['rows']) == ['Agu Ferr | producer | recording | ', 'Dan Malvo | alto saxophone | recording | 2019-07-11', 'Fest Sol | producer | recording | 2019',
+                                         'Grec Festival de Barcelona | producer | recording | 2019'])
+    print('D)', d['rows'])
+    results.append(sorted(d['rows']) == ['Agu Ferr | producer | recording | 2019', 'Dan Malvo | alto saxophone | recording | 2019-07-11', 'Fest Sol | producer | recording | 2019'])
+    print('E)', e['rows'])
+    results.append(sorted(e['rows']) == ['Agu Ferr | producer | recording | ', 'Ann Lee | producer | recording | 2019', 'Dan Malvo | alto saxophone | recording | 2019',
+                                         'Fest Sol | producer | recording | 2019'])
+    errs = c['errs'] + d['errs'] + e['errs']
+    print('Fehler:', errs)
+    results.append(not errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_pooldelrows3348():
+    """Credits Importer 3.348.0 (collected item F-POOLDELROWS, decided 2026-12-18; rules S948, S959 extended; S596) – Discogs notes "Recorded: July 11th,
+    2019 at Casa Verda." and "Overdubs recorded: August 2nd, 2019." (own test data), "Apply" (each row split into one for each day), Dan Malvo's
+    saxophones put on the release level with ⑃ (a row for each day and instrument), Lia Marte's first drums row given a date typed (2019-09-01), the
+    studio Abbey Road given the August date from the pool by hand:
+    A) August deleted from the pool ("Delete" in its window): Dan's rows on the release for it gone (one for each instrument left, July), Bo Grey's bass
+       one row again (July), Lia's typed date stays, the studio without a date; the matrix without its cell; the message "… deleted – from 6 rows as
+       well; ↶ …" (until 3.347.0 every row kept "2019-08-02").
+    B) "↶" in the bar of the matrix ("↶ Delete"): August in the pool again, the rows as before.
+    C) S948 off: the rows keep "2019-08-02" as a date of their own, as until 3.347.0."""
+    NOTES = 'Recorded: July 11th, 2019 at Casa Verda.\nOverdubs recorded: August 2nd, 2019.'
+    PEOPLE = [['Dan Malvo', 'Alto Saxophone, Baritone Saxophone', 5101], ['Bo Grey', 'Bass', 5102], ['Lia Marte', 'Drums', 5103]]
+    CELLS = "document.querySelectorAll('.dci-dm-col[data-dmcol=performance] .dci-dm-cell').length"
+    OPEN = "(() => { const t = document.querySelector('.dci-pools-toggle'); if (t && t.getAttribute('aria-expanded') === 'false') t.click(); })()"
+    MSG = "[...document.querySelectorAll('.dci-msg, [data-el=messages] li, .dci-messages li')].map(x => x.textContent.trim()).filter(t => /deleted – from/.test(t)).slice(0, 1)"
+
+    def steps(off):
+        def run(pg):
+            _via_apply(pg)
+            _via_insts(pg, 'Dan Malvo')
+            pid = pg.evaluate("window.__S.datePool.find(p => p.begin.month === 8).id")
+            pg.evaluate("""(id) => { const S = window.__S; const d = S.datePool.find(p => p.id === id);
+              const lia = S.rows.find(r => (S.artists.get(r.artistKey) || {}).name === 'Lia Marte' && r.date && r.date.bm == 7); lia.date = { by: '2019', bm: '9', bd: '1', mx: false };
+              const ar = S.rows.find(r => (S.artists.get(r.artistKey) || {}).name === 'Abbey Road Studios'); ar.date = { by: '2019', bm: '8', bd: '2', poolId: id, mx: false }; window.__dciDraw && window.__dciDraw(); }""", pid)
+            o = {'r0': pg.evaluate(VIA_ROWS)}
+            _via_click(pg, OPEN)
+            o['c0'] = pg.evaluate(CELLS)
+            _via_click(pg, "(id => [...document.querySelectorAll('[data-act=pool-edit]')].find(x => x.dataset.id === id && !x.dataset.cell).click())(%r)" % pid)
+            _via_click(pg, "document.querySelector('[data-el=form-pop] [data-act=pool-remove]').click()")
+            o['r1'] = pg.evaluate(VIA_ROWS)
+            o['msg'] = pg.evaluate(MSG)
+            o['pool1'] = pg.evaluate("window.__S.datePool.map(p => p.begin.month)")
+            _via_click(pg, OPEN)
+            o['c1'] = pg.evaluate(CELLS)
+            if not off:
+                o['undo'] = pg.evaluate("(() => { const b = document.querySelector('[data-act=dm-undo]'); return b ? [b.disabled, b.textContent.trim()] : null; })()")
+                _via_click(pg, "document.querySelector('[data-act=dm-undo]').click()")
+                o['r2'] = pg.evaluate(VIA_ROWS)
+                o['pool2'] = pg.evaluate("window.__S.datePool.map(p => p.begin.month)")
+            return o
+        return run
+    on = _via348(NOTES, PEOPLE, steps=steps(False))
+    off = _via348(NOTES, PEOPLE, off=('S948',), steps=steps(True))
+    pick = lambda rows, *names: sorted(x for x in rows if x.split(' | ')[0] in names)  # noqa: E731
+    print('Vorher:', pick(on['r0'], 'Dan Malvo', 'Bo Grey', 'Lia Marte', 'Abbey Road Studios'), on['c0'])
+    print('A)', pick(on['r1'], 'Dan Malvo', 'Bo Grey', 'Lia Marte', 'Abbey Road Studios'), on['c1'], on['msg'], on['pool1'])
+    results = [pick(on['r1'], 'Dan Malvo') == ['Dan Malvo | alto saxophone | release | 2019-07-11', 'Dan Malvo | instrument | recording | 2019-07-11',
+                                               'Dan Malvo | saxophone | release | 2019-07-11']
+               and pick(on['r1'], 'Bo Grey') == ['Bo Grey | bass | recording | 2019-07-11']
+               and 'Lia Marte | drums (drum set) | recording | 2019-09-01' in on['r1'] and not any('2019-08-02' in x for x in on['r1'])
+               and pick(on['r1'], 'Abbey Road Studios') == ['Abbey Road Studios | recorded at | recording | ']
+               and on['c0'] == 2 and on['c1'] == 1 and on['pool1'] == [7] and len(on['msg']) == 1 and 'from 6 rows as well' in on['msg'][0]]
+    print('B)', on.get('undo'), pick(on.get('r2') or [], 'Dan Malvo', 'Bo Grey', 'Abbey Road Studios'), on.get('pool2'))
+    results.append(on.get('undo') == [False, '↶ Delete'] and on.get('r2') == on['r0'] and on.get('pool2') == [7, 8])
+    print('C) aus:', pick(off['r1'], 'Dan Malvo', 'Bo Grey', 'Abbey Road Studios'), off['msg'])
+    results.append(sum('2019-08-02' in x for x in off['r1']) == 6 and not off['msg'])
+    errs = on['errs'] + off['errs']
+    print('Fehler:', errs)
+    results.append(not errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

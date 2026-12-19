@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-19 | 3.348.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
@@ -195,6 +196,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-19
+
+### Import 3.348.0
+
+Dates and festivals (decided 2026-12-18; each an extension of a rule there is – no rule of its own, its switch is the rule's).
+
+- **⑃ with dates within one another** (F-INSTSNEST; S841, S794): "on the release level + instrument family on the tracks" takes of dates within one another – 2019 and 2019-07-11 – the most precise alone: one row on the release for each instrument, the family row on the recordings that date too, before or after "Apply" (until 3.347.0 a row with 2019 and one with 2019-07-11, the family row with 2019).
+- **A concert as what was produced** (F-PRODCONCERT; D028; D029): "Concert produced by Grec Festival de Barcelona 2019", "Concert production: …", "production of the concert", "Konzert produziert von", "Konzertproduktion", "producción del concierto", "production du concert", "produzione del concerto" (concert, show, performance, gig, festival): the date is the production's (until 3.347.0 the recording session's, "Concert" counting as a word of a recording) – and only of the producers whose credit names the concert ("Producer [Concert Produced By]", the notes' "Concert produced by …"), when there are such, else of all. The words of the production in the other languages of the word lists too (Produktion, producción, produzione, prodotto, produção, productie, producerad). D029 unchanged: with a date of the recording in the text it goes to the recordings no more.
+- **A date deleted from the pool goes from the rows** (F-POOLDELROWS; S948, S959; S596): "Delete" in the window of a date takes it from every row that has it from the pool – given by the matrix or dragged there –, without a question: the rows the matrix split for it are one again, its copies on the release level of ⑃ go, its cell goes; the matrix as last applied gives those rows their dates; a date typed into a row stays; a message says from how many rows. "↶" in the bar of the matrix brings it back, the dates of the rows too. Until 3.347.0 the rows kept its value as a date of their own.
+- **A festival as a credit is an event** (F-FESTCREDIT; S056, S024; before S969): an entry of any source whose name is a festival's ("Producer [Concert Produced By] – Grec Festival De Barcelona"; not a place such as "Royal Festival Hall") has the tag "Event", a click: Label, Artist, Event again (at "Event" as the source gives it). Below its head MusicBrainz's events of its name whose time holds a date of the recordings (the column Performance of the date matrix) are offered – never set; a click makes the entry that event: "recorded at" on the recordings (with videos as S132 asks), its rows of the source left out (MusicBrainz has no producer of an event), "↶ As the source gives it" brings them back. None found, or no date of the recordings: said there, the entry stays as the source gives it. A festival credited as a label ("Produced By") becomes no artist (S969). "commissioned" by the event on the works as a suggestion (S024) only when MusicBrainz has it for an event – on 2026-12-18 it has not (between event and work only "premiere").
+- Tests: `instsnest3348`, `prodconcert3348`, `pooldelrows3348` (t_notes_dates), `festcredit3348` (t_notes_companies) – each fails on 3.347.0.
 
 ## 2026-12-18
 

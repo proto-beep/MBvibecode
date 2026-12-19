@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.347.0
+// @version      3.348.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.347.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.347.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.348.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.348.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.347.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.348.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1859,6 +1859,8 @@
       "date.end": "End date",
       "date.save": "Save",
       "date.remove": "Delete",
+      "date.removedRows.one": "Date {date} deleted – from {n} row as well; ↶ in the bar of the date matrix brings it back",
+      "date.removedRows.other": "Date {date} deleted – from {n} rows as well; ↶ in the bar of the date matrix brings it back",
       "date.formHint": "As in MusicBrainz: year, month and day in separate fields; month and day can stay empty. For a single day or year (e.g. ℗ 1998), enter the same begin and end date (⇣ copies it). You can also paste a date as MusicBrainz shows it, e.g. “from 2015-01-26 until 2015-01-27”, “in 2015-01” or “on 2015-01-26”.",
       "date.errBegin": "The begin date is not valid.",
       "date.errEnd": "The end date is not valid.",
@@ -1870,6 +1872,8 @@
       "log.pcYearPlaced": "℗/© year {year} of the notes suggested in the column ℗/© of the date matrix",
       "log.dateOwn": "Date pool: {date} for this column only (shared before with “{from}”)",
       "log.dateRemoved": "Date deleted: {date}",
+      "log.dateRemovedRows.one": "Date deleted: {date} – from {n} row (S948)",
+      "log.dateRemovedRows.other": "Date deleted: {date} – from {n} rows (S948)",
       "match.searchArtist": "Search artists",
       "th.date": "Date",
       "date.poolNew": "+ New date",
@@ -2036,6 +2040,10 @@
       "log.festivalFrom": "  … from the sentence “{line}”",
       "log.mentionPooled": "Mentioned date {date} taken into the date pool",
       "log.festivalAdded": "Event added: {name}",
+      "log.festKind": "{name}: as {kind} (a festival, S056)",
+      "log.festCreditFound": "{name}: a festival – events of MusicBrainz whose time holds the date of the recordings ({date}): {n} (S056)",
+      "log.festCreditTaken": "{name}: the event “{event}” now – recorded at; its rows of the source left out: {n} (S056)",
+      "log.festCreditBack": "{name}: as the source gives it again (S056)",
       "festival.inMb": "In MusicBrainz the release (or all its recordings) is already linked with the event “{name}” – the festival hint is left out.",
       "festival.inMbSome": "In MusicBrainz tracks {tracks} are already linked with the event “{name}” – the hint below is for the other tracks.",
       "log.festivalInMb": "Festival: MusicBrainz already has the event “{name}” ({tracks})",
@@ -2044,6 +2052,14 @@
       "log.eventLinkedTyped": "Event linked – its rows on the recordings at once (recorded at / video shot at): {name}",
       "date.suggPerformance": "The date of the performance ({date}) – filmed there (a live recording)",
       "festival.placeHint": "Festival recording “{name}”: MusicBrainz prefers the event to the place – the event is linked to its place. Add the event (offered above, or with “Add entry manually”).",
+      "festcredit.kindTitle": "{kind} – a festival: click for {next} (in turn: {list})",
+      "festcredit.offers": "A festival – an event in MusicBrainz. Its events whose time holds the date of the recordings ({date}) – nothing is set:",
+      "festcredit.addTitle": "This entry becomes the event: “recorded at” on the recordings; its rows of the source are left out (MusicBrainz has no producer of an event)",
+      "festcredit.none": "A festival – an event in MusicBrainz: none of this name whose time holds the date of the recordings ({date}). The entry stays as the source gives it (the tag: Event → Label → Artist).",
+      "festcredit.noDate": "A festival – an event in MusicBrainz: without a date of the recordings no event is offered. The entry stays as the source gives it (the tag: Event → Label → Artist).",
+      "festcredit.linked": "“{name}” is the event “{event}” of MusicBrainz now: recorded at – its rows of the source left out ({n}; MusicBrainz has no producer of an event).",
+      "festcredit.back": "↶ As the source gives it",
+      "festcredit.backTitle": "Back to the entry as the source gives it: its rows again, the event’s rows gone",
       "festival.placeBoth": "The event “{event}” is linked – MusicBrainz links an event to its place, so “{place}” needs no relationship of its own here.",
       "festival.placeSkip": "Place → Skip",
       "log.festPlaceSkipped": "Place on “Skip” (its event is linked): {name}",
@@ -3128,6 +3144,7 @@
       "log.pluralPick": "“{word}”: {list} (S957)",
       "log.dmSinglesBack": "{date}: the {n} single dates one cell again (S958)",
       "log.dmUndone": "Date matrix: taken back – {what} (S959)",
+      "log.dmUndoRowsKept": "Date matrix: taken back without the rows – they were changed since (S948, S959)",
       "log.entryReset": "{name}: back to the import ({n} rows) (S960)",
       "log.nameGuessBack": "“{seg}”: no instrument of {of} any more – a person again, asked (S961)",
       "log.nameGuessAgain": "{name}: asked again whether a person (S961)",
@@ -6974,7 +6991,7 @@
     { id: 'S021', where: 'applyLiveDefault, linkAttrsOf, liveHint', note: '"live" is preselected on new links recording → work (a new work, or a work linked here) when the release group is marked Live in MusicBrainz, Discogs calls the release live (format, "recorded live" in the notes), or the track title says so ("(live)", "[live]", "(live at …)", "– live"), or a "Live Recording By" credit names the track (the whole release without track list); unticking takes it back. Links that exist in MusicBrainz keep their attributes: "live" is only offered there ("li?"). Since 3.325.0 also a title "(live, Maxwell’s, Hoboken, NJ, 17 January 1991)" or "- Live, …" (S912)' },
     { id: 'S022', where: 'notesTrackCredits, matchEntry, applyNotesTrackCredits', note: 'Track lists in the Discogs notes ("XYZ Publishing (1, 4, 6)", "Published by X (tracks 1–3)", "Written by Y (2, 5)", "Tracks 1, 4 & 6 published by Z"): a track group in the pool; when the name is an entry of the dashboard (compared generously: case, accents, spaces, hyphens, punctuation, "&"/"and", Ltd./GmbH/Inc. …, one typo; as a last step without generic words like Publishing, Music, Verlag – marked "similar"), its work-level roles get these tracks as a suggestion (dashed, ✓ keeps, × takes out), ahead of the personal publisher evidence (S014). Credits Discogs gives on these tracks already are left alone; unknown names only give the track group' },
     { id: 'S023', where: 'dropTracksOnMatrix', note: 'A track group dropped onto the works matrix: onto an attribute in the head of the track column (the links of these tracks get it, the others lose it), onto a role of a column (that role only for the works of these tracks) or onto a column head (all its roles); with Shift added instead. Relationships and attributes already in MusicBrainz stay' },
-    { id: 'S024', where: 'suggestCommissioned', note: '"Commissioned By" (R099, C037) without a track list: "commissioned" is suggested on all works (dashed, yellow; ✓ keeps it, × takes it out, it is staged like the others). With a track list it is set on the works of those tracks' },
+    { id: 'S024', where: 'suggestCommissioned', note: '"Commissioned By" (R099, C037) without a track list: "commissioned" is suggested on all works (dashed, yellow; ✓ keeps it, × takes it out, it is staged like the others). With a track list it is set on the works of those tracks; since 3.348.0 (F-FESTCREDIT) also by the event a festival credit was made (S056) – only when MusicBrainz has "commissioned" for an event (on 2026-12-18 it has not: between event and work only "premiere" – then no suggestion)' },
     { id: 'S019', where: 'repeatedDetails', note: 'Details that only repeat the role in another word form are no role credit: "Mixed By [Mixing]", "Mastered By [Mastering]", "Music By [All Music By]", "Recorded By [Recording]"; "[Cover Photo]" stays' },
     { id: 'S026', where: 'loadRelease, suppRow, mediumOfRow (MEDIUM_WORDS)', note: 'A credit for a medium the MusicBrainz release does not have ("Vinyl LP mastering", "Mastered By [Vinyl]", "Lacquer Cut By" on a release of Digital Media) is no row: it is listed as left out on purpose, with the reason. "Vinyl LP mastering and digital mastering by X" keeps the digital mastering. A medium word of a text that fits the release is no role credit (3.21.4)' },
     { id: 'S027', where: 'titleScope, tracksByTitles (TEXT_TITLE_SCOPE)', note: 'Tracks named by their titles in a text (T036: "Piano in ‘A\' and \'B\' is a contribution by X", "Guitar on “Song”: Y"): each title is looked for among the tracks of the source (a pasted text: MusicBrainz\'s, Bandcamp: the album\'s) – case, accents and punctuation do not count, one letter more, less or other is allowed; a title not found is shown as "not matched", its tracks are chosen by hand (3.22.0)' },
@@ -7641,7 +7658,7 @@
     { id: 'S837', where: 'dmWholeOf, dmWholeComp, dmWholeSet, dmWholeHtml, matrixCellHtml (dm-whole), placeSeparateDays', note: 'Date matrix (3.313.0; collected item F-DATEWHOLE, decided 2026-12-09 – the draft on the design canvas; D022, D035, D045, S611, S825): a cell with a date of the whole – a period, dates listed ("2025 & 2026", "June 16 & 19") – asks "Which date for the recordings?" ("… the works?" in Composition) with its answers as buttons, the one in force filled: "The period: 2016-11-27 – 2016-11-29", "Only the month: 2016-11" / "Only the year: 2026" (where the dates share one; the exact dates on the release level with D035), "n single days / years", "None – release level only". A line below says what it does ("Recordings: 2016-11 · Release level: 2016-11-27, …"). The answer set at the import follows the two questions of the dates (S836); a click changes this cell. Dates listed that share nothing are one cell of the release level (their day set). The tick "Release level" and the ▾ of such a cell are gone; a cell of the release level that belongs to it is marked "Release level". A single date keeps its tick. Off: the tick and the ▾ as until 3.312.0; since 3.340.0 the single days keep the question (S958), and ↶ in the bar takes any change of the matrix back (S959)' },
     { id: 'S838', where: 'levelCol (OTHER_COLS), placeSeparateDays', note: 'Dates (3.313.0; collected item F-QS-OTHERTRAP, variant a, decided 2026-12-09; S825, S826, D035): Mix, Production and Composition follow "the exact dates – the release level" only with their tick ("also for mix, production, composition", S826). Without it (the default) their date of the whole stays on the recordings and works as written – "composed and produced between February 2025 and April 2026": 2025-02 – 2026-04 on every recording and work; dates listed as one period ("2025 & 2026": 2025 – 2026, a row a date, never a row twice). 3.310.0 – 3.312.0 such a date went nowhere without the tick: nothing in common for the recordings, and no row of the release took it. A period at a producer or composer says when the work was done; only for a performance a period on every track says too much. Off: as 3.312.0' },
     { id: 'S839', where: 'dmWholeHtml (dm-lost)', note: 'Date matrix (3.313.0; collected item F-QS-OTHERTRAP, answer Z1 of 2026-12-09; S837, S779, S780, S826): a date of the release level that no relationship takes – no row of its column on the release, none of the ticks that put rows there – is said at its cell: "No relationship on the release level takes this date – it stays in the pool." The recordings do not get it instead' },
-    { id: 'S841', where: 'finestDates, dateWithin, dmNestedIn, applyMatrixColumn, matrixCellHtml (dm-nested)', note: 'Date matrix (3.314.0; collected item F-DATENEST, decided 2026-12-09; S015, D013): dates of the same tracks of a column of which one lies within another – 2023 beside 2023-12 beside 2023-12-10 – give one relationship with the most precise; the cell of the date that gives way says so ("Lies within 2023-12 – not used"). Different dates beside each other – two days, two sessions – stay one relationship each. Until 3.313.0 each date its own relationship: "double bass" twice, with 2023 and with 2023-12 (a year of Wikipedia beside the month of the notes). Off: as until 3.313.0' },
+    { id: 'S841', where: 'finestDates, dateWithin, dmNestedIn, applyMatrixColumn, matrixCellHtml (dm-nested), instsMatrixGroups (3.348.0)', note: 'Date matrix (3.314.0; collected item F-DATENEST, decided 2026-12-09; S015, D013): dates of the same tracks of a column of which one lies within another – 2023 beside 2023-12 beside 2023-12-10 – give one relationship with the most precise; the cell of the date that gives way says so ("Lies within 2023-12 – not used"). Different dates beside each other – two days, two sessions – stay one relationship each. Until 3.313.0 each date its own relationship: "double bass" twice, with 2023 and with 2023-12 (a year of Wikipedia beside the month of the notes). Off: as until 3.313.0; since 3.348.0 (collected item F-INSTSNEST) also at ⑃ "on the release level + instrument family on the tracks" (S794): one row on the release for each instrument with the most precise date, the family row on the recordings that date too – before or after "Apply" (until 3.347.0 a row for each date – 2019 and 2019-07-11 –, the family row with the first)' },
     { id: 'S842', where: 'matrixHtml (dmColShown, dmAddColHtml; dm-addcol-menu, dm-addcol, dm-closecol), onDropOn (data-dmdrop "+")', note: 'Date matrix (3.315.0; collected item F-DATECOLS, variant B, decided 2026-12-10): a column only once it has a date – the recording session always; at the end "＋ Column": a list of every kind not shown, those with rows of this release first (with their number), then the others; a date dropped on it (or "＋ another column" while a date is picked) opens the list and goes into the kind chosen; a column opened so is for this release only (`open` of the matrix) and closes with × while it is empty; the columns in the order of the work (DATE_COL_ORDER). Off: all columns as until 3.314.0 (Composition and Production only with dates)' },
     { id: 'S843', where: 'DATE_GROUPS (editing, remix, arrangement, translation, liner, video; performance: label, SESSION_TYPES), dateGroups, groupPrefix, liveRow, videoRow, otherCols, POOL_SYMBOLS', note: 'Date matrix (3.315.0; collected items F-DATEARRANGE, F-DATEREMIX, F-DATEENGINEER, F-DATETRANSLATE, F-DATEFILM, F-DATEPROGRAM, F-DATELINER, decided 2026-12-10): columns of their own for Editing (editor, edited at / in), Remix (remixer, remixed at / in), Arrangement (arranger, instrument / vocal arranger, orchestrator), Translation (translator, liner notes translated), Liner notes (release level) and Video (video director, cinematographer, animation, choreographer, its crew, video shot at / in – not of a live recording); "Performance" is "Recording session" (the pool\'s dates named "Performance n" stay its own) and takes the engineers, programming, sound design and the place of a video of a live recording too; the tick "also for mix, production, composition" (S826) is "also for the other columns" – editing, remix, arrangement, translation, video too (an arranger of listed years like a composer). Off: the columns and names as until 3.314.0' },
     { id: 'S844', where: 'dmCellsHtml, dmRelBlockHtml, splitDaysHtml, matrixCellHtml (inBlock), dm-period', note: 'Date matrix (3.315.0; collected item F-DATECOLS, variant A of the order of the cells, decided 2026-12-10): the cells of the release level that belong to a question of a date of the whole (S837) stand right below it, indented, under "↳ Release level – the 3 recording sessions: …" (other columns: "the exact dates"); a period among them says "split into n days" in words (until 3.314.0 behind ▾), its days stay on the release level. Off: the cells in the order they were made' },
@@ -7747,7 +7764,7 @@
     { id: 'S945', where: 'pkgMediaCount (PKG_COUNT_WORDS, PKG_COUNT_MEDIA), BANDCAMP.toRelease (bcPkgArts: count), label hint (hint.mediaCount)', note: 'Editions (3.336.0; collected item F-MEDIACOUNT, decided 2026-12-15; S293): an edition on Bandcamp that names a number of media – "2xLP", "2 x CD", "2LP", "double vinyl", "Triple LP", "Doppel-LP", "doble vinilo", "double vinyle", "doppio vinile", "vinil duplo", "dubbel-LP", "podwójny winyl" – in its title, its kind or its text, of the release\'s format, while MusicBrainz has another number of media of that format: a hint below the sources ("The Bandcamp edition “Utopioid 2xLP” names 2 media (“2xLP”) – this release has 1 vinyl medium in MusicBrainz"). An edition of another format is another edition: nothing. Off: no hint' },
     { id: 'S946', where: 'ED_SUBJECT (readClause), LEFTOUT_TABLE (r3336v)', note: 'Editions (3.336.0; collected item F-THISISVERSION, decided 2026-12-15; S293, S517): the edition as the subject before "<verb> by" – "This is the North American version pressed by Hidden Deity Records.", "The vinyl edition pressed by …", "This is the European version, mixed by …" – is no part of the credit (until 3.335.0 "Pressed By [This is the North American version]"): the company pressed (S293 binds it to the edition\'s medium), the subject left out as the edition. A version for one region alone – "The European version", "US pressing", "Die europäische Version", "La versión norteamericana", "La version européenne", "versione europea", "Europese versie" … in every language of the word lists – left out as the edition, no hint of a country. Off: as until 3.335.0' },
     { id: 'S947', where: 'versionOfLine (ED_VERSION_OF), editionTitleLine (ED_TITLE_FMT), pkgWordsLine (PKG_W_MORE), LEFTOUT_TABLE (r3336)', note: 'Editions (3.336.0; collected items F-PKGSLIM, F-VERSIONOF, F-EDITIONTITLE, F-SENDGIFT, F-COPIESSENT, decided 2026-12-15; S893, S517, S181): lines of an edition left out with their reason instead of "not recognized" – "Slim CD wallet", "Slimline jewel case", "Triple LP box with booklet" (the package, S519\'s hint; no comparison with MusicBrainz\'s packaging: Bandcamp\'s words are not standardized); "Deluxe gatefold double vinyl version of Utopioid" (… version / edition / pressing of the release\'s title, in every language of the word lists: the edition); "Utopioid CD", "Utopioid Cassette Tape", "Utopioid 2xLP" (the release\'s title and a format: the title of an edition); "Send as Gift" and its other languages (Bandcamp\'s button: the shop); "(50 copies sent to Europe for direct distribution …" (a part of the edition sent somewhere: the edition, no offer of the distributor). A credit in the line stays one ("Remastered version of Utopioid by …"). Off: as until 3.335.0' },
-    { id: 'S948', where: 'rowsBackPass (refresh), applyMatrix (applied), applyMatrixAgain, applyMatrixColumn (only), instsToTrack (instsBackDates), loadRelease (rowsBackOn)', note: 'Dates (3.337.0; collected items F-ROWSBACK, F-INSTSDATELOST, decided 2026-12-15; S339, S938, S794, S015): rows that come back on a level of their own – from Skip (the entry, a scope, a source switched off, "about", the notes, uncredited, a level chosen by hand) or from the release level of ⑃ ("as given", "Keep them on the tracks") – get the date of the date matrix as it was last applied: one step for every way back, checked after every action. Until 3.336.0 each way brought the row back as it was before it left – a date "Apply" gave meanwhile was lost (⑃ put the instruments on the release as soon as the source was read, "Apply" came later, "as given" gave them none; "Skip" → "Apply" → "↺ Take again" none either). The matrix keeps its last "Apply": a change made after it and not applied does not come with. A date of the row\'s own – typed, dropped from the pool, given in the source\'s line – stays (decided: by hand comes first); the tracks as the matrix splits them. The matrix never applied: the date ⑃\'s row on the recordings had for their tracks (one date). Said in the log. Off: as until 3.336.0; also after "↶ Import" at an entry (S960) and a source switched on at it again (S962)' },
+    { id: 'S948', where: 'rowsBackPass (refresh), applyMatrix (applied), applyMatrixAgain, applyMatrixColumn (only), instsToTrack (instsBackDates), loadRelease (rowsBackOn), removePoolEntry, poolDateOffRows (3.348.0)', note: 'Dates (3.337.0; collected items F-ROWSBACK, F-INSTSDATELOST, decided 2026-12-15; S339, S938, S794, S015): rows that come back on a level of their own – from Skip (the entry, a scope, a source switched off, "about", the notes, uncredited, a level chosen by hand) or from the release level of ⑃ ("as given", "Keep them on the tracks") – get the date of the date matrix as it was last applied: one step for every way back, checked after every action. Until 3.336.0 each way brought the row back as it was before it left – a date "Apply" gave meanwhile was lost (⑃ put the instruments on the release as soon as the source was read, "Apply" came later, "as given" gave them none; "Skip" → "Apply" → "↺ Take again" none either). The matrix keeps its last "Apply": a change made after it and not applied does not come with. A date of the row\'s own – typed, dropped from the pool, given in the source\'s line – stays (decided: by hand comes first); the tracks as the matrix splits them. The matrix never applied: the date ⑃\'s row on the recordings had for their tracks (one date). Said in the log. Off: as until 3.336.0; also after "↶ Import" at an entry (S960) and a source switched on at it again (S962); since 3.348.0 (collected item F-POOLDELROWS, decided 2026-12-18) also a date deleted from the pool ("Delete" in its window, S596): it goes from every row that has it from the pool – given by the matrix or dragged onto the row –, without a question: rows the matrix split for it are one again, its copies on the release level of ⑃ go, its cells in the matrix go; the matrix as last applied, without it, gives those rows their dates; a date typed into a row stays; a message says it ("Date 2019 deleted – from 5 rows"). Until 3.347.0 the rows kept its value as a date of their own; off: so again' },
     { id: 'S949', where: 'COMPANY_TERMS, COMPANY_INDEX, sentenceLangs, shapes3248 (companyTermLine), byRoles (glass mastering)', note: 'Companies (3.338.0; collected item F-PRESSEDLANG, decided 2026-12-16; T028, T039, S633): the roles of the making of a release in every language of the word lists – pressed, manufactured, printed, distributed, glass mastered and the countries of them: "Prensado por X", "Pressé par X", "Stampato da X", "Gepresst von/bei X", "Geperst door X", "Tłoczone przez X", "Fabricado por X", "Hergestellt bei X", "Impreso por X", "Gedruckt von X", "Vertrieben von X", "Hecho en México", "Gedruckt in Deutschland" – and as a word before a colon or a dash ("Pressung: X", "Pressage : X", "Druck: X", "Pressing: X"): read as the role in English at the start of a line or a sentence, before a name (a capital or a digit); a word of prose stays ("Druck und Gestaltung von …"). The words count for the languages of a text (S634). "Glass mastered by X" is the company\'s glass mastering (until 3.337.0 a person\'s "Mastered By [Glass]"). Until 3.337.0 only English (and a few words of distribution, T028). Off: as until 3.337.0' },
     { id: 'S950', where: 'findRowType (canRoleCredit)', note: 'Role credits (3.338.0; collected item F-CREDITTYPE, decided 2026-12-16; R073, S318): the role word itself as the credit – "Typography", "Lettering", "Calligraphy", "Desktop publishing" (R073: graphic design, else design) – takes the type of its rule that can hold it: design with the task "typography". MusicBrainz\'s graphic design (of a release) has no field for it, so the word was lost (S318). The rule\'s first type stays where it can take the credit, and for a credit cleared by hand. Off: as until 3.337.0' },
     { id: 'S951', where: 'editNoteBlock (S.noteLines), renderPreview (preview.noteOnly), clineHtml (cl.creditToNote)', note: 'Role credits (3.338.0; collected item F-CREDITTYPE, decided 2026-12-16; S318, S943, S944): a detail of a type that has no field for it – "Liner Notes [Essay]", "Mastered By [Vinyl]", "Remix [Club Mix]", "Conductor [Choir]", "Orchestrated By [Strings]" – is a line of the edit note again ("Not stored in MB", as until 3.182.0) instead of being left out in silence; the precise type stays (never a more general one only to keep a detail). The short line of the row says “essay” → edit note; the preview "edit note only". Not asked how to write it (S318); a language alone is no credit at all (S943). Off: left out in silence, as from 3.183.0 to 3.337.0' },
@@ -7758,7 +7775,7 @@
     { id: 'S956', where: 'PLURAL_TERMS, PLURAL_INDEX, mapRole, questionRuleFor (pluralOf)', note: 'Instruments (3.339.0; collected item F-PLURALASK, decided 2026-12-16; S005, Q001, Q002, Q004, Q014, Q029, Q006, Q017 – Q021, Q031, Q032): the plural of the word of a question of an instrument asks the same question – "guitars" (Q002), "basses" (Q001), "bass guitars" (Q004), "bouzoukis", "acoustic basses", "altos", "tenors", "baritones", "sopranos", "bugles", "laúdes", "harps", "EVIs", in every language of the word lists ("Gitarren", "guitarras", "guitares", "chitarre", "gitaren", "Harfen", "arpas" …; table PLURAL_TERMS). In English the credit stays as written (“guitars”), in another language a translation (no credit, S025). Until 3.338.0 only the word as written was asked ("Gitarren" was, "guitars" and "Bass Guitars" were not). Not the other way round ("horns" is its own question, Q013); "keyboards" is not asked (keyboard is an instrument of MusicBrainz); "voices" as before (S815). Off: as until 3.338.0' },
     { id: 'S957', where: 'pluralHeads, pluralBoxHtml (pl-pick, pl-track), pluralPick, pluralTrack, pluralRestPass, instrumentAskHtml (plural.hint)', note: 'Instruments (3.339.0; collected item F-PLURALTRACKS, decided 2026-12-16; S956): a plural asked ("guitars": several guitars over the tracks) takes more than one answer – after the first one a box at the entry lists the answers to tick, each a row of its own with its tracks (all tracks of the credit at first, each track to tick); the tracks no answer has keep the word of the question ("guitar" credited “guitars”, a row of its own), the word itself ticked takes them. An answer ticked again goes; the last one stays. A relationship question the same (Q006 "altos": viola and alto saxophone). A singular has one answer, as before. Off: one answer, as until 3.338.0' },
     { id: 'S958', where: 'markSingles, dmWholeOf (singleOf), dmWholeSet, matrixCellHtml (singleLead), dm-choose, dm-lcd, dm-period', note: 'Date matrix (3.340.0; collected item F-DMSINGLEBACK, decided 2026-12-16; S837): the single days of a date of the whole – "2 single dates" of its question, the single days of a cell to choose or of the ▾ of a period – keep the question of the date they came from: the first of them shows it, "2 single dates" pressed; another answer ("The period", "Only the year", "None – release level only") makes them one cell again (their track groups and studios together). Until 3.339.0 the question was gone with the click – no way back. Off: as until 3.339.0' },
-    { id: 'S959', where: 'dmUndoBefore, dmUndo, dmUndoHtml (dm-undo), onClick, onDropOn, onKeydown', note: 'Date matrix (3.340.0; collected item F-DMUNDO, decided 2026-12-16): "↶" in the bar of the date matrix – and Ctrl/⌘+Z while the focus is in it, not in a field – takes back the last change of the matrix, the date pool and the track pool: any button there (single dates, a cell or a track group removed, a period split into days, the pool cleared, an answer, an edit) and a date or a track group dragged there; no limit while the dashboard is open (a new import starts anew); the button says what it takes back ("↶ 2 single dates"). "Apply" has none: it can be given again after any change. A date dragged onto an entry keeps its own ↶ in the message (since 3.78.0). Off: no ↶ in the bar' },
+    { id: 'S959', where: 'dmUndoBefore, dmUndo, dmUndoHtml (dm-undo), onClick, onDropOn, onKeydown', note: 'Date matrix (3.340.0; collected item F-DMUNDO, decided 2026-12-16): "↶" in the bar of the date matrix – and Ctrl/⌘+Z while the focus is in it, not in a field – takes back the last change of the matrix, the date pool and the track pool: any button there (single dates, a cell or a track group removed, a period split into days, the pool cleared, an answer, an edit) and a date or a track group dragged there; no limit while the dashboard is open (a new import starts anew); the button says what it takes back ("↶ 2 single dates"). "Apply" has none: it can be given again after any change. A date dragged onto an entry keeps its own ↶ in the message (since 3.78.0). Off: no ↶ in the bar; since 3.348.0 (F-POOLDELROWS, S948) "↶" after a date deleted from the pool brings the dates of the rows back too – not when the rows were changed since (then the matrix and the pools only, said in the log)' },
     { id: 'S960', where: 'resetRecOf, entryFreshTake, finishRemember, rememberFresh (a), restoreRemembered (rememberMade), importExtra, applySupplement (suppBirth), entryResetRecs, entryResetCan, entryResetHtml (entry-reset), entryResetSet, entryFieldsBack, entryReset, dropDone (label), dropUndo (staleKey, merges)', note: 'Entries (3.341.0; collected item F-ENTRYRESET, decided 2026-12-16; S948, S409, S412, S339): "↶ Import" in the head of every entry after an import – the entry as the import gives it now: its rows as they came (the source\'s, those the import added after reading it, those taken from an added source), with the quick switches as they stand (the rules keep what the rows were up to date; ⑃ "on the release level", S339, placed anew) and the dates of the date matrix as it was last applied (S948). Everything changed at the entry goes: levels, tracks, roles, instruments, credits, role credits, answers, Skip, its link to MusicBrainz, dates dropped or written, rows added, split off, copied or removed, rows moved to or from it (back to their entry, as they came), a join (the entry joined comes back as the import gave it; the join is no longer remembered for the release), the sources switched off at it (S962). An entry created in MusicBrainz from the dashboard stays linked. What is remembered for the release (⚙ "Remember changes") forgets the changes of the entry with the next save – the import brings it as the source gives it. Other entries, the date matrix, the pools and the works stay. The message has "↷ Restore": one step back, while nothing changed since. Off: no button; a link of a free text remembered (S964) comes back with it; since 3.346.0 (S973) what the added sources changed is put on the rows and entries as they came again; since 3.347.0 only at an entry that changed (S974); it switches off the sources added after the import and the switches of its rows (S975)' },
     { id: 'S961', where: 'nameGuessInst (ngBack), nameGuessBack (ng-back), ng-person (ngWas), nameGuessPersonBack (ng-person-back), ngDoneHtml, nameGuessNo (ngNoLine), unskipEntry, holderGuessNo (pcBack), holderGuessBack (pc-back), pcBackHtml, rmxTake (rmxTook, rmxOfTook), rmxUntake (rmx-untake), rmxHtml', note: 'Entries (3.341.0; collected item F-ANSWERBACK, decided 2026-12-16; S758, S759, S760, S200, S762, S763): every answer at an entry has its way back. "An instrument of …" of a name guess: ↶ at the entry the rows went to ("“Nasheet Waits drums” read as an instrument of Eric Revis · ↶ A person") – the rows back at their entry, the question again (until 3.340.0 ↶ only in the message, gone with the next one); "A person": "↶ Ask again"; "Not a person" (✕ of a name written small): taking the entry again (Skip) takes its line out of those not recognized and asks again. ✕ of two holders ("one holder of the whole name"): "↶ Two holders" at the entry – the other entry and its rows back, the question again. "Take" of the remixer of a title: "✓ The remixer is taken · ↶ Take back" – on Skip again with the question, its "remix of" not taken any more. The other answers have their way back already: pressed beside the others, or with "✓ answered · Show" (S762, S763). Off: as until 3.340.0' },
     { id: 'S962', where: 'entryOriginsHtml, esrcKeys, esrcCan, esrcBadgeHtml (esrc-toggle), entrySrcApply, entrySrcToggle, esrcOffHtml, remapRow, levelOf, unskipEntry, uncrTake, setWorksRowsSkipped, instsToTrack, rememberSnapshot, restoreRemembered', note: 'Entries (3.341.0; collected item F-ENTRYSRC, decided 2026-12-16; S201): an entry with rows of two or more sources (Discogs, Bandcamp, a text, text from images, Wikipedia, YouTube – not MusicBrainz) has the logos in its head as switches: one switched off, the rows only that source gives for the entry go on Skip, said at the row ("Left out at the entry: only Discogs gives it"); a row another source names too stays, with that source\'s mark; one source stays on. On again: the rows back on their level (the dates of the matrix: S948); a level chosen at such a row takes it. Remembered with the release (new rows of that source held too); "↶ Import" (S960) switches them on again. The logos of the rows stay links to the source. Off: the logos are links, as until 3.340.0; since 3.346.0 (S973) also the values an added source changed at the entry\'s rows and at the entry (its name, its link) go back and come again; since 3.347.0 (S975) Ctrl/⌘ + click on the logos, which are links again, at the entry and at each row' },
@@ -7768,7 +7785,7 @@
     { id: 'S966', where: 'ANNO_JOB_PREFIX, annoCleanOn (⚙ Settings → Beta, dci-beta-annoclean), annoLineItems, saveAnnoJob (staging), initAnnoJobArm ("Enter edit"), runAnnoJob (the release page), annoHave, annoCleanPlan, annoSummary, annoBox, initAnnoEditSeed (/release/<mbid>/edit-annotation)', note: 'Annotation (3.343.0; collected item F-ANNOCLEAN, decided 2026-12-16; beta, off by default; S723, S965): after "Enter edit" (the job of the staging armed at the submission, as the comments of live recordings): once MusicBrainz has the relationships, the release page reads the annotation afresh and holds each line against what MusicBrainz has now – a line all of whose credits are relationships of the release (its © / ℗ too; the lines of Harmony\'s "=== Credits from Bandcamp ===") can go, a heading whose lines all go goes with them; a line held only in part stays; a line whose relationships wait for the vote stays (said). A box on the release page lists them; "Edit the annotation …" opens MusicBrainz\'s form with the new text and a summary ("Removed 3 lines the relationships of the release now hold …" – nothing of the one who submits it) filled in: you check and submit it. Off: nothing is asked or changed' },
     { id: 'S967', where: 'TEXT.parse (dateAreaLine: DA_VERBS, DA_COUNTRIES; foreignPlaceLines)', note: 'Texts (3.344.0; collected item F-DATEAREA, decided 2026-12-18; S171, S665, S313; C038 – C043, C062): "Recorded 30th May 2011, Oberstammheim, Switzerland." – a sentence of an activity (recorded, mixed, mastered, edited, engineered, produced – in every language of the word lists) whose date is followed, without a preposition, by "town, country", "town, region, country" or a country alone – the last part a country in any of those languages (Switzerland, Schweiz, Suisse, Svizzera, Suiza, Zwitserland …) – is read as "Recorded in Oberstammheim, Switzerland": an area of the activity (two verbs: each). In the other languages also with a preposition after the date ("Aufgenommen am 30. Mai 2011 in Oberstammheim, Schweiz", "Enregistré le 30 mai 2011 à …", "Grabado el 30 de mayo de 2011 en …"); S665 no longer takes such a date for a place ("Aufgenommen im Mai 2011 in …"). Not: no country after a bare comma (a name after a date may be a person\'s), a part with figures, a role, a name of the release\'s credits, a word of places (S171\'s: "Studio Nord"); S313 still leaves the area out where the source names a place of the same activity. The date is read from the line as written, as before. Off: only English with "in"' },
     { id: 'S968', where: 'leftOutForMedium, companyLeftOutForMedium (medBound), medHold, the import (credits, companies), suppRow, uncrHtml (medium.ask), the lines left out (takeBtn)', note: 'Editions (3.344.0; collected item F-MEDIUMTAKE, decided 2026-12-18; S026, S886, S707): a row for a medium the release has not – a part of a physical edition on a digital release ("Insert card design by Nathan Youngblood", S886), a lacquer cut or a vinyl mastering on a CD (S026) – from any source (the import, a text, an added source) is no longer dropped: held on Skip at its entry ("Named for insert card only – this release: Digital Media. … Take it anyway?", "Take"), its line among those left out with its reason and "＋ To the dashboard" (taken: "✓ in the dashboard"), as the lines of an edition\'s text (S707). Off: dropped as until 3.343.0' },
-    { id: 'S969', where: 'companyRuleOfRow, producerRow, labelRoleTypes, kindTypesOf, setCompanyEntityType, labelProducerPass (refresh), note.labelProducer', note: 'Labels (3.344.0; collected item F-LABELROLE, decided 2026-12-18; S193, C015, C020, C021, C036): the role of an entry that is a label (found so, or switched by hand) takes the label type of the company rule of the same role, its details apart – recorded → recording, mixed → mix, mastered → mastering (what MusicBrainz has of a label); until 3.343.0 a role with details ("Mixed By [Stereo]") found none and went on Skip. A producer has none: MusicBrainz has no producer of a label ("produced for" is work for it) – its credit goes to an artist of the same name: the entry itself when it has nothing else, else a new entry beside it; looked up by the name in MusicBrainz (the hits offered), said at the row ("From the label to an artist of the same name …"). Also Discogs\'s "Produced By" of a company (C036; until 3.343.0 "misc" of the label). Once per row: switched back by hand, it stays. Off: as until 3.343.0' },
+    { id: 'S969', where: 'companyRuleOfRow, producerRow, labelRoleTypes, kindTypesOf, setCompanyEntityType, labelProducerPass (refresh), note.labelProducer', note: 'Labels (3.344.0; collected item F-LABELROLE, decided 2026-12-18; S193, C015, C020, C021, C036): the role of an entry that is a label (found so, or switched by hand) takes the label type of the company rule of the same role, its details apart – recorded → recording, mixed → mix, mastered → mastering (what MusicBrainz has of a label); until 3.343.0 a role with details ("Mixed By [Stereo]") found none and went on Skip. A producer has none: MusicBrainz has no producer of a label ("produced for" is work for it) – its credit goes to an artist of the same name: the entry itself when it has nothing else, else a new entry beside it; looked up by the name in MusicBrainz (the hits offered), said at the row ("From the label to an artist of the same name …"). Also Discogs\'s "Produced By" of a company (C036; until 3.343.0 "misc" of the label). Once per row: switched back by hand, it stays. Off: as until 3.343.0; since 3.348.0 not an entry whose name is a festival\'s (S056, F-FESTCREDIT): an event' },
     { id: 'S970', where: 'yellPaint (autoskip-why), autoSkipWhy, CSS', note: 'Entries (3.345.0; collected item F-AUTOSKIPWHY, decided 2026-12-18; S905): an entry greyed because all its roles are on Skip says so beside its "Skip": "all roles left out" – why, role by role, in its tooltip (and read out): MusicBrainz has it, for a medium the release has not (S968), its source switched off (S962), held until taken (a question at the entry), no relationship of this kind of entry for it ("MusicBrainz has no relationship for “Edited By” (kind: label)"), set on Skip by hand, else by a rule of the import. The grey stays (S905). Off: grey only, as until 3.344.0' },
     { id: 'S971', where: 'nextLevel (level-next), evLevelNext, evLevelBtn', note: 'Entries (3.345.0; collected item F-LEVELCYCLE, decided 2026-12-18; item 81, Z-CLV, S905): the click on the level of a row or an event goes only through its levels ("Work" → "Release" → "Work" of a publisher; "Recording" → "Release" → "Recording"), never onto Skip – that is "Skip" of the entry, "×" of a role or the levels of the row unfolded; from Skip a click goes back to the first level; with one level only the word, no button. Until 3.344.0 Skip was in the circle ("Work" → "Skip": a publisher\'s only row on Skip greyed its entry). Off: as until 3.344.0' },
     { id: 'S972', where: 'LEAVE_WARN_KEY (dci-leave-warn), leaveWarnOn, leaveOk, leaveAtStake, the beforeunload of the page, the arm of "Enter edit", importDone (S.importedAt), the reset (panic), remember-reload, ⚙ Settings → General → Import (leave-warn)', note: 'Page (3.345.0; collected item F-LEAVEWARN, decided 2026-12-18): after an import the browser asks before the page goes – closed, reloaded, left (its own words; a page may give none) – while something would be lost: a relationship staged in the editor and not submitted, or one of the dashboard not on Skip and not in MusicBrainz; also with "Remember changes" (it keeps the dashboard\'s, not the editor\'s). Not before an import, not when nothing would be lost, not after "Enter edit" (15 s – MusicBrainz may keep the page when it says no), not when the script loads the page itself (a file missing, the reset, "Remember" again). ⚙ Settings → General → Import: "Ask before the page goes after an import" (on by default). Off: no question, as until 3.344.0' },
@@ -7939,7 +7956,7 @@
     { id: 'S061', where: 'TEXT.parse (readClause; TEXT_SOFTWARE)', note: 'Texts (3.38.17): a line "With …" names what the release\'s artist plays – "With Apple Logic, Sequential PX, flutes, lap steel, bells and objects": its instruments and voices the release\'s artist\'s (several artists: offered to each), words that may be instruments asked as in a list (S051); a name in it a guest ("with Oliver Lake": guest performer; "with Oliver Lake on saxophone" / "(saxophone)": guest saxophone); music software (T056) is left out ("software"). A line with a colon ("With Strings: …") and a make before a name ("Gibson Les Paul") are no such guests. Off: such a line is read as before (mostly not recognized)' },
     { id: 'S060', where: 'personCase, personCaseOf, groupCredits, entryNameHtml, caseBackHtml, setCaseUp, sourceCreditFor', note: 'A person\'s name all in capitals ("TORBEN SNEKKESTAD", "ABBA") and a name variation in capitals ("LAKE") in normal case – "Torben Snekkestad" – from every source (Discogs names and their spellings, texts, text from cover art, the Discogs notes, Bandcamp): a word of three letters or more with a vowel (also Cyrillic, Greek); two letters ("DJ", "MC"), letters without a vowel ("BMS") and initials stay, a particle between the names is small ("Paco de Lucía"). "↺ in capitals" in the head of the entry takes the spelling of the source again, also as the "credited as" of its roles (one typed by hand stays), and back. Linked to a MusicBrainz name all in capitals ("ABBA", "MF DOOM"): that name is shown, the source\'s capitals are the "credited as" ("DOOM"; none for "ABBA"). Persons only (3.38.12); since 3.336.0 a spelling in capitals that is the person\'s initials ("SOC", "AJ") stays as written (S941)' },
     { id: 'S057', where: 'personCopyright, mergePersonCopyrights, suggestByName', note: '℗ / © of a person Discogs lists as a label (3.37.10): a company entry with a person\'s name and only ℗ / © rows ("Copyright © – Martin Davidson", "Phonographic Copyright ℗ – Martin Davidson") whose Discogs link MusicBrainz does not know – a person of that name in the dashboard (another Discogs credit) takes the rows (artist–release copyright, phonographic copyright; the row says so, "As the label instead" gives them back); an artist of that name linked in this release becomes the entry\'s MB entity; otherwise the name is searched: artists and labels of that name, each named as such' },
-    { id: 'S056', where: 'findFestivals, festivalHtml', note: 'Festival recordings (3.37.8): a sentence of the text or the notes with a festival (T055) – "… during the du Maurier, Ltd. International Jazz Festival Vancouver" – gives a hint above the entries: MusicBrainz prefers the event to the place (the event is linked to its place); with a date in the sentence, MusicBrainz\'s events of that name whose time holds the date are offered – never set, a click adds one as an entry' },
+    { id: 'S056', where: 'findFestivals, festivalHtml, festNameIs, festCreditOf, festKindTagHtml, festKindCycle, festCreditPass (refresh), festCreditLook, festCreditHtml, festCreditTake, festCreditBack, festEventRows (3.348.0)', note: 'Festival recordings (3.37.8): a sentence of the text or the notes with a festival (T055) – "… during the du Maurier, Ltd. International Jazz Festival Vancouver" – gives a hint above the entries: MusicBrainz prefers the event to the place (the event is linked to its place); with a date in the sentence, MusicBrainz\'s events of that name whose time holds the date are offered – never set, a click adds one as an entry; since 3.348.0 (collected item F-FESTCREDIT, decided 2026-12-18) also a festival as a credit – an entry of any source whose name is a festival\'s (these words, with a capital, not a place\'s: "Royal Festival Hall"): its tag says "Event" and switches Event → Label → Artist (at Event as the source gives it; a label or an artist as S193 switches an entry); MusicBrainz\'s events of its name word for word (as S130 compares them) whose time holds a date of the recordings (the column Performance of the date matrix, the most precise) are offered below its head – never set; a click makes the entry that event: "recorded at" (videos as S132 asks), its rows of the source left out (MusicBrainz has no producer of an event), "↶ As the source gives it" brings them back. None found, or no date: the entry stays as the source gives it, said there. Before S969: a festival credited as a label becomes no artist' },
     { id: 'S055', where: 'TEXT.parse (readClause; TEXT_GUEST_HEAD, TEXT_FEAT_HEAD)', note: 'Texts (3.37.2): "Special Guest: M. Osswald on Sax and Clarinet" – the words before the colon are no person (T053): "Special Guest(s)", "Guest(s)" (and in German, French, Spanish) give the attribute guest to the instruments and voices of the names after it (a name without roles: performer, guest), "featuring", "feat.", "with" give none; "NAME on X and Y" (instruments or voices) gives them to the name, also without such a word. Before: "Special Guest" was read as the name and "M. Osswald on Sax" as a role credit' },
     { id: 'S025', where: 'mapRole, roleCreditFor (FOREIGN_TERMS)', note: 'An instrument or voice in German, Spanish or French (T034: "Schlagzeug", "batería", "batterie") is mapped as its English term and gets no role credit – it is a translation, MusicBrainz\'s own name is used ("Flügel" → grand piano, "batterie" → drums (drum set), not credited "drums"; 3.21.2)' },
     { id: 'S011', where: 'roleCreditFor, caseCredit (ART_TYPES, GENERIC_WORDS)', note: 'Artwork role credits are in lower case; instrument models keep their capitals ("Fender Rhodes"); from 3.34.28 with S052 only proper names (MusicBrainz\'s and T052) and models with digits' },
@@ -11383,7 +11400,7 @@
     { id: 'D031', note: 'The word naming the group of a date in the whole sentence before it (3.102.0; collected item Z-DATP): "This was recorded by Norwegian State radio, at the Hennie-Onstad art centre outside Oslo on September 11th 1983." – "recorded" more than 80 characters before the date (until 3.101.0 only those 80 counted); at most 300 characters' },
     { id: 'D030', note: 'One date for several groups (3.95.0; collected item Z-DPD): "composed and produced between February 2025 and April 2026" is one entry of the date pool named for all its groups ("Production · Composition 1") in each of their columns – changed in the pool, for all; changed in a cell of one column, that cell gets a date of its own' },
     { id: 'D029', note: 'The date of the production is the recording\'s too (3.95.0; collected item Z-PRD): with no date of the recording in the text, a date after "produced" / "production" also goes to Performance (the recordings and their instruments) – not the date of "composed"; a date of the recording wins' },
-    { id: 'D028', note: 'Dates of composition and production (3.84.0; collected item Z-BTW): "composed", "produced", "production" before a date name the groups Composition and Production (columns of the date matrix, shown while they have dates) – a word of a recording in the same sentence wins unless they are joined ("Recorded at …, produced by …, 12 March 1969" stays Performance; "composed and produced between …" both)' },
+    { id: 'D028', note: 'Dates of composition and production (3.84.0; collected item Z-BTW): "composed", "produced", "production" before a date name the groups Composition and Production (columns of the date matrix, shown while they have dates) – a word of a recording in the same sentence wins unless they are joined ("Recorded at …, produced by …, 12 March 1969" stays Performance; "composed and produced between …" both); since 3.348.0 (collected item F-PRODCONCERT, decided 2026-12-18; prodNounAt, concertProducerRow) a performance that is what was produced – "Concert produced by …", "Concert production: …", "production of the concert", "Konzert produziert von …", "Konzertproduktion", "producción del concierto", "production du concert", "produzione del concerto" (concert, show, performance, gig, festival) – is no word of a recording: the production\'s (until 3.347.0 the recording session\'s); its date only to the producers whose credit names the concert ("Producer [Concert Produced By]", "Concert production:"), when there are such – else to all. The words of the production in the languages of the word lists too (Produktion, producción, produzione, prodotto, produção, productie, producerad). D029 unchanged' },
     { id: 'D027', note: 'A date with a year of two digits, "9/17/26", "17/9/26" (3.79.0; collected item Z-VEN): as D003 (month or day first by the country of the release, the one above 12 decides), the year in this century unless that would be after this year (then the last)' },
     { id: 'D026', note: 'Photographs of the concert (3.79.0; collected item Z-PHC; off by default, a quick switch): with D025 the concert\'s date goes into the pool named for them and is only suggested at their row; with this switch their row gets it – unless the text names a date of their own (it has priority)' },
     { id: 'D035', note: 'The year first with dots or slashes – "2024.12.15", "2024/12/15" – and in Japanese – "2024年12月15日", "2024年12月" (3.147.0; collected item Z-YMDDOT)' },
@@ -12035,6 +12052,21 @@
     }
     return chain;
   }
+  /**
+   * [F-PRODCONCERT] (3.348.0, D028) A performance as what was produced – "Concert produced by …", "Concert production: …", "production of the
+   * concert", "Konzert produziert von …", "Konzertproduktion", "Produktion des Konzerts", "concierto producido por …", "producción del concierto",
+   * "production du concert", "produzione del concerto": the noun right before the word of the production (or one word with it), or after it with
+   * "of the" and the like. → [start, end] of the noun in `text`, or null.
+   */
+  const PROD_NOUNS = String.raw`(?:concerts?|konzert(?:e|en|s)?|performances?|conciertos?|concert[oi]|konsert(?:en|er)?|shows?|gigs?|festivals?)`;
+  const PROD_NOUN_BEFORE = new RegExp(String.raw`(?:(?<![\p{L}])(${PROD_NOUNS})[\s-]*|(konzert|konsert))$`, 'iu');
+  const PROD_NOUN_AFTER = new RegExp(String.raw`^\s+(?:(?:of|for)\s+(?:the|this|that|a)\s+|(?:the|this|that)\s+|(?:des|der|dem|den|das|eines)\s+|(?:del|de\s+la|de\s+los|de\s+las|du|des)\s+|de\s+l['’]\s*|(?:dello|della|dei|degli|di)\s+|(?:do|da|dos|das)\s+|(?:van\s+(?:het|de)|av)\s+)(${PROD_NOUNS})(?![\p{L}])`, 'iu');
+  function prodNounAt(text, a, b) {
+    const pre = String(text).slice(0, a).match(PROD_NOUN_BEFORE);
+    if (pre) return [pre.index, pre.index + (pre[1] || pre[2]).length];
+    const post = String(text).slice(b).match(PROD_NOUN_AFTER);
+    return post ? [b + post[0].length - post[1].length, b + post[0].length] : null;
+  }
   function findDates(text, { usOrder = false, noRel = false } = {}) {
     const src = String(text || '');
     const taken = [];
@@ -12170,6 +12202,17 @@
             words.push({ key: 'performance', index: 0, end: 0 });
           }
         }
+        // [F-PRODCONCERT] (3.348.0, D028) a performance that is what was produced – "Concert produced by Grec Festival 2019", "production of the
+        // concert … 2019" – is no word of a recording: the production's (until 3.347.0 the recording session's)
+        const prodObj = ruleOn('D028') ? words.filter((w) => w.key === 'performance' && words.some((p) => p.key === 'production' && (prodNounAt(before, p.index, p.end) || [])[0] === w.index)) : [];
+        if (prodObj.length) {
+          const rest = words.filter((w) => !prodObj.includes(w));
+          words.splice(0, words.length, ...rest);
+          if (prodObj.some((w) => w.index === at)) {
+            const last = [...rest].sort((x, y) => y.index - x.index)[0];
+            if (last) [at, hint, hintWord] = [last.index, last.key, before.slice(last.index, last.end)];
+          }
+        }
         // [D020] (3.28.5) words joined by "and", "&" or commas before it: each names a group of the date
         const chain = [];
         if (hint && ruleOn('D020')) {
@@ -12190,6 +12233,8 @@
           hint = 'performance';
           chain.length = 0;
         }
+        // ((F-PRODCONCERT) the date of the production of a concert: the producers whose credit names it – applyMatrixColumn)
+        const concertProd = hint === 'production' && ruleOn('D028') && (prodObj.length > 0 || !!prodNounAt(before, at, at + hintWord.length));
         // [D018] (3.28.5) a year of a release or issue: left out, unless another word of the chain names a group
         if (hint === 'issue' && ruleOn('D018')) {
           const other = chain.filter((k) => k !== 'issue');
@@ -12201,7 +12246,7 @@
         const doubled = ruleOn('D015') && /©\s*©/.test(seg);
         if (doubled) hint = 'copyright';
         found.push({ index: a, text: m[0], rule: doubled ? `${mt.id} · D015` : mt.id, value: { begin: v.begin, end: v.end, ended: v.ended }, alt: v.alt || null, order: v.order || '',
-          multi: v.multi || null, days: v.days || null, consecutive: !!v.consecutive, ...(v.rel ? { rel: v.rel } : {}),
+          multi: v.multi || null, days: v.days || null, consecutive: !!v.consecutive, ...(v.rel ? { rel: v.rel } : {}), ...(concertProd ? { concert: true } : {}),
           hint: artHint(hint, hintWord, before), ...(artHint(hint, hintWord, before) === 'artwork' ? { art: artKindOf(hintWord) } : {}), hints: doubled ? ['copyright'] : hints.length > 1 ? hints : [], snippet: src.slice(Math.max(0, a - 40), Math.min(src.length, b + 20)).replace(/\s+/g, ' ').trim() });
       }
     }
@@ -45369,6 +45414,190 @@
     return hit.length / small.size >= 0.75;
   }
   const FEST_GENRE = /^(?:jazz|rock|folk|blues|pop|metal|punk|soul|funk|music|musik|musique|classical|electronic|world|new|open|air|summer|winter|international|internacional)$/;
+
+  // --- [F-FESTCREDIT] (3.348.0, S056, S024; before S969) a festival credited as such ---------------------------------------------------------------
+  /**
+   * A name that is a festival's: the words of S056 (festival, Festspiele, Jazzfest), a capital, not a place's ("Royal Festival Hall", "Festspielhaus"),
+   * not an ensemble's ("Budapest Festival Orchestra", "Festival Strings Lucerne").
+   * An entry with such a name – an artist or a company of any source ("Producer [Concert Produced By] – Grec Festival de Barcelona") – is an event:
+   * MusicBrainz has no producer of an event; the entry made that event keeps its way back (`festBack`).
+   */
+  const FEST_NOT_ENSEMBLE = /\b(?:strings|sinfonietta|orquestra|kammerorchester|big\s+band|collective|quartetto|quintetto)\b/i;
+  const festNameIs = (n) => { const x = String(n || ''); return TEXT_FESTIVAL_WORDS.test(x) && /\p{Lu}/u.test(x) && !TEXT_PLACE_WORDS.test(x) && !TEXT_PLACE_WORDS_DE.test(x)
+    && !BK_ENSEMBLE_ANY.test(x) && !FEST_NOT_ENSEMBLE.test(x); };
+  const festCreditOf = (a) => ruleOn('S056') && !!a && (!!a.festBack || (!a.other && !a.artl && festNameIs(a.name)));
+  /** Whether its tag switches Event → Label → Artist: not linked to anything else (an event made of it keeps the switch). */
+  const festCreditCan = (a) => festCreditOf(a) && (!a.mbid || !!a.festBack);
+  const FEST_KINDS = ['event', 'label', 'artist'];
+  const festKindNow = (a) => (a.festBack ? 'event' : a.festEv || 'event');
+  function festKindTagHtml(a) {
+    const now = festKindNow(a);
+    const next = FEST_KINDS[(FEST_KINDS.indexOf(now) + 1) % FEST_KINDS.length];
+    const text = tr(`entity.${now}`);
+    const label = text.charAt(0).toUpperCase() + text.slice(1);
+    const title = tr('festcredit.kindTitle', { kind: tr(`entity.${now}`), next: tr(`entity.${next}`), list: FEST_KINDS.map((k) => tr(`entity.${k}`)).join(' → ') });
+    return `<button type="button" class="dci-kind-tag dci-kind-cycle" data-act="fest-kind" data-el="fest-kind" title="${esc(title)}" aria-label="${esc(title)}">${esc(label)}</button>`;
+  }
+  /** The kind tag clicked: Event → Label → Artist → Event – as the source gives it at "Event"; a label or an artist as S193 switches an entry. */
+  function festKindCycle(a) {
+    if (a.festBack) festCreditBack(a);
+    const now = a.festEv || 'event';
+    const next = FEST_KINDS[(FEST_KINDS.indexOf(now) + 1) % FEST_KINDS.length];
+    if (!a.festFrom) a.festFrom = entryKind(a);
+    const kind = next === 'event' ? a.festFrom : next;
+    if (kind !== entryKind(a) && !switchEntryKind(a, kind)) return;
+    a.festEv = next;
+    log('info', 'festKind', { name: a.name, kind: tr(`entity.${next}`) });
+    renderGroups();
+    refresh();
+    if (next !== 'event') {
+      suggestByName([a]).then(() => {
+        if ((a.festEv || 'event') !== next) return;
+        rerenderGroup(a);
+        refresh();
+      }).catch(showError);
+    }
+  }
+  /** The dates of the recordings: the column Performance of the date matrix – of dates within one another the most precise (S841). */
+  function festRecDates() {
+    const list = dm().cells.filter((c) => c.col === 'performance' && !c.alt).flatMap(cellEntriesOf).filter((e) => e && e.begin && e.begin.year);
+    return finestDates(list.filter((e, k) => list.findIndex((x) => x.id === e.id) === k));
+  }
+  /**
+   * After every action (refresh): an entry of a festival at "Event" not looked up for the dates of the recordings yet – MusicBrainz's events of its
+   * name (without the year) asked for. → true when one has no date to look for (drawn anew)
+   */
+  function festCreditPass() {
+    if (!ruleOn('S056') || !S.release) return false;
+    let changed = false;
+    let dates = null;
+    let key = '';
+    for (const a of S.artists.values()) {
+      if (!festCreditCan(a) || a.festBack || (a.festEv || 'event') !== 'event' || !S.rows.some((r) => r.artistKey === a.key)) continue;
+      if (dates === null) {
+        dates = festRecDates();
+        key = dates.map((d) => `${d.id}:${formatDateValue(d)}`).join(',');
+      }
+      if (a.festLook && a.festLook.key === key) continue;
+      a.festLook = { key, dates: dates.length ? dates : null, offers: [], done: !dates.length };
+      if (!dates.length) {
+        changed = true;
+        continue;
+      }
+      festCreditLook(a, a.festLook).catch((e) => console.warn('[Credits-Importer] festival credit', e));
+    }
+    return changed;
+  }
+  /** Its events: of its name word for word (as S056 and S130 compare them), their time holding a date of the recordings – offered, never set. */
+  async function festCreditLook(a, look) {
+    const seq = importSeq;
+    const words = String(a.name || '').split(/\s+/).filter((w) => !/^\d{4}$/.test(w) && !FEST_PARTICLE.test(w)).join(' ');
+    const q = luceneWords(words);
+    const data = q ? await mbWs(`event?query=${encodeURIComponent(`event:(${q})`)}&limit=25`, { background: true }).catch(() => null) : null;
+    if (seq !== importSeq || a.festLook !== look) return;
+    const spans = look.dates.map((d) => [dayKey(d.begin, false), dayKey(d.end && d.end.year ? d.end : d.begin, true)]);
+    look.offers = ((data && data.events) || []).filter((e) => {
+      const ls = e['life-span'] || {};
+      const b = lsKey(ls.begin, false);
+      const en = lsKey(ls.end || ls.begin, true);
+      return b && en && spans.some(([from, to]) => b <= to && en >= from) && festNameAlike(e.name, a.name);
+    }).slice(0, 5).map((e) => ({ mbid: e.id, name: e.name, period: [e['life-span'] && e['life-span'].begin, e['life-span'] && e['life-span'].end].filter(Boolean).join(' – '),
+      comment: [e.disambiguation, e.type].filter(Boolean).join(', ') }));
+    look.done = true;
+    log('info', 'festCreditFound', { name: a.name, n: look.offers.length, date: look.dates.map(formatDateValue).join(', ') });
+    rerenderGroup(a);
+    refresh();
+  }
+  /** The line below the head of the entry: its events offered (or why none), or the event it was made – with the way back. */
+  function festCreditHtml(a) {
+    if (a.festBack) {
+      return `<p class="dci-sub dci-fest-credit" data-el="fest-credit">${esc(tr('festcredit.linked', { name: a.name, event: a.mbName || a.name, n: a.festBack.rows.length }))}
+        <button type="button" class="dci-small" data-act="festcredit-back" title="${esc(tr('festcredit.backTitle'))}">${esc(tr('festcredit.back'))}</button></p>`;
+    }
+    if (festKindNow(a) !== 'event' || a.mbid || !a.festLook || !a.festLook.done) return '';
+    const look = a.festLook;
+    if (!look.dates) return `<p class="dci-sub dci-fest-credit" data-el="fest-credit">${esc(tr('festcredit.noDate', { name: a.name }))}</p>`;
+    const date = look.dates.map(formatDateValue).join(', ');
+    if (!look.offers.length) return `<p class="dci-sub dci-fest-credit" data-el="fest-credit">${esc(tr('festcredit.none', { name: a.name, date }))}</p>`;
+    return `<div class="dci-festival-offers dci-fest-credit" data-el="fest-credit"><span class="dci-sub">${esc(tr('festcredit.offers', { name: a.name, date }))}</span> ${look.offers.map((o) => `<button type="button" class="dci-small dci-kind-event"
+      data-act="festcredit-add" data-mbid="${esc(o.mbid)}" title="${esc([o.comment, tr('festcredit.addTitle')].filter(Boolean).join(' – '))}">${esc(tr('festival.add', { name: o.name, period: o.period || '?' }))}</button>`).join(' ')}</div>`;
+  }
+  const FEST_BACK_FIELDS = ['other', 'company', 'entityType', 'mbid', 'mbName', 'mbComment', 'status', 'manual', 'matchTouched', 'candidates', 'nameHits', 'aliasHits', 'personHit', 'editing', 'error'];
+  /**
+   * An event offered clicked: the entry is that event – its rows of the source go (MusicBrainz has no producer of an event, kept for the way back),
+   * "recorded at" the event (with videos as S132 asks, as a festival's event of the text); "commissioned" by it on all works as a suggestion only when
+   * MusicBrainz has that relationship for an event (S024).
+   */
+  async function festCreditTake(a, o) {
+    if (a.festBack) return;
+    const rows = S.rows.filter((r) => r.artistKey === a.key);
+    const fields = Object.fromEntries(FEST_BACK_FIELDS.filter((k) => k in a).map((k) => [k, a[k]]));
+    a.festBack = { fields, rows: rows.map((r) => [S.rows.indexOf(r), r]) };
+    S.rows = S.rows.filter((r) => r.artistKey !== a.key);
+    Object.assign(a, { other: true, company: false, entityType: 'event', mbid: o.mbid.toLowerCase(), mbName: o.name, mbComment: o.comment || '', status: 'manual', manual: true, matchTouched: true,
+      candidates: [], nameHits: null, aliasHits: null, personHit: null, editing: false, error: '' });
+    let row;
+    try {
+      row = await addEntryByMbid(o.mbid);
+    } catch (err) {
+      festCreditBack(a);
+      renderGroups();
+      refresh();
+      throw err;
+    }
+    festEventRows(row);
+    const lt = ruleOn('S024') ? typesFor('work', 'event').find((x) => norm(x.name) === 'commissioned') : null;
+    if (lt) {
+      const w = makeRow(a.key, { manual: true });
+      Object.assign(w, { entityType: 'event', other: true, types: [lt.name], typeOptions: null, notes: [], linkTypeId: lt.id });
+      levelOf(w, 'work');
+      w.tracks = new Set(selIdx());
+      Object.assign(w, { suggest: { source: 'commissioned', tracks: new Set(w.tracks) }, confirmed: new Set() });
+      S.rows.push(w);
+      resolveRowType(w);
+    }
+    log('ok', 'festCreditTaken', { name: a.name, event: o.name, n: rows.length });
+    renderGroups();
+    renderSource();
+    refresh();
+  }
+  /** Back as the source gives it: the event's rows go, the entry and its rows as they were. */
+  function festCreditBack(a) {
+    const b = a.festBack;
+    if (!b) return;
+    const gone = new Set(S.rows.filter((r) => r.artistKey === a.key).map((r) => r.id));
+    S.rows = S.rows.filter((r) => r.artistKey !== a.key);
+    if (S.evAsk && gone.has(S.evAsk)) S.evAsk = null;
+    for (const k of FEST_BACK_FIELDS) {
+      if (k in b.fields) a[k] = b.fields[k];
+      else delete a[k];
+    }
+    delete a.festBack;
+    b.rows.sort((x, y) => x[0] - y[0]).forEach(([k, r]) => S.rows.splice(Math.min(k, S.rows.length), 0, r));
+    a.festEv = 'event';
+    log('info', 'festCreditBack', { name: a.name });
+  }
+  /**
+   * [Z-EVA] (3.85.0, S132) A festival's event added (offered for the text, a live head or a festival credited – F-FESTCREDIT): "recorded at" – with
+   * videos too, "video shot at" on those (a row each). ((3.88.0, review) with S136 and without S132: at once all the same)
+   */
+  function festEventRows(row) {
+    if (row && row.entityType === 'event' && !ruleOn('S132') && ruleOn('S136')) eventLinked(S.artists.get(row.artistKey), [row]);
+    else if (row && row.entityType === 'event' && ruleOn('S132')) {
+      // ((review) also a release of videos only (all "video shot at"); a question of another event stays
+      const types = evAskTypes();
+      const prev = S.evAsk;
+      S.evAsk = row.id;
+      if (!types.length) renderEvAsk();
+      else {
+        answerEvAsk(types.includes('recorded at') && types.includes('video shot at') ? 'both' : types[0]);
+        if (prev && prev !== row.id && S.rows.some((r) => r.id === prev)) {
+          S.evAsk = prev;
+          renderEvAsk();
+        }
+      }
+    }
+  }
   /**
    * [Z-FEV] (3.85.0, S130) The aliases and the time of a linked event (looked up once; the hint drawn again then) – { aliases, span }.
    * ((review) an error: looked up again later)
@@ -48230,6 +48459,7 @@
     const look = [];
     for (const a of [...S.artists.values()]) {
       if (!a.company || entryKind(a) !== 'label' || a.other || a.manual || a.artl) continue;
+      if (festCreditOf(a)) continue; // ([F-FESTCREDIT] 3.348.0, S056) a festival's name: an event, no artist
       const rows = S.rows.filter((r) => r.artistKey === a.key && !r.lpSeen);
       if (!rows.length) continue;
       rows.forEach((r) => { r.lpSeen = true; });
@@ -48489,6 +48719,7 @@
   const ETC_KINDS = ['label', 'place', 'area', 'artist'];
   const etcKinds = (a) => (a && a.company && !a.mbid && !a.artl ? ETC_KINDS.filter((k) => S.rows.some((r) => r.artistKey === a.key && r.typeOptions && (r.typeOptions[k] || []).length)) : []);
   const kindTagHtml = (a) => {
+    if (festCreditCan(a)) return festKindTagHtml(a); // [F-FESTCREDIT] (3.348.0, S056) Event → Label → Artist
     const { type } = groupKindOf(a);
     const text = tr(`entity.${type}`);
     const label = text.charAt(0).toUpperCase() + text.slice(1);
@@ -52110,6 +52341,7 @@
         ${a.other ? '' : boxOpen.dsup(a) ? taskBoxHtml('dsup', true, dsupBoxHtml(a)) : dsupBoxHtml(a)}
         ${ruleOn('S713') ? (boxOpen.rc(a) ? taskBoxHtml('rc', false, rcHtml(a)) : boxFold(a, 'rc', rcHtml(a))) : ''}
         ${isPlaceEntry(a) ? festPlaceHtml(a) : ''}
+        ${festCreditOf(a) ? festCreditHtml(a) : ''}
         ${tasksHtml(a, allRows)}
         ${a.aka && a.akaOk && !a.company && !a.mbid && (ruleOn('S127') || ruleOn('S386')) ? `<p class="dci-sub dci-aka-note" data-el="aka-note">${esc(tr(a.latin && a.aka === a.latin ? 'latin.note' : CJK_RE.test(a.aka) ? 'aka.noteCjk' : 'aka.note', { name: a.rawName || a.name, aka: a.aka }))}</p>` : ''}
         ${a.affil && !a.company && ruleOn('S262') ? `<p class="dci-sub dci-affil-note" data-el="affil-note">${esc(tr('affil.note', { name: a.rawName || a.name, org: a.affil }))}</p>` : ''}
@@ -54643,9 +54875,16 @@
     return x ? cellEntriesOf(x).find((d) => dateWithin(e, d)) : null;
   }
 
+  /** [F-PRODCONCERT] (3.348.0, D028) A row whose credit names a concert, a show, a performance, a festival ("Producer [Concert Produced By]"). */
+  const CONCERT_CREDIT = new RegExp(String.raw`(?<![\p{L}])(?:${PROD_NOUNS}|konzert\p{L}*|konsert\p{L}*|festspiele)(?![\p{L}])`, 'iu');
+  const concertProducerRow = (r) => CONCERT_CREDIT.test([r.raw, ...(r.mods || []), r.roleCredit].filter(Boolean).join(' · '));
   function applyMatrixColumn(group, cells, report, only = null) {
     // ([F-ROWSBACK] 3.337.0, S948) `only`: the rows back on their level – the others as they are
     const inGroup = (r) => r.level !== 'skip' && (!only || only.has(r.id)) && (dateGroupOf(r) || {}).key === group.key;
+    // [F-PRODCONCERT] (3.348.0, D028) a date of the production of a concert ("Concert produced by … 2019"): the producers whose credit names the
+    // concert ("Producer [Concert Produced By]", "Concert production:"), when there are such – else all
+    const concertOnly = group.key === 'production' && ruleOn('D028') && cells.some((c) => c.concert)
+      && S.rows.some((r) => r.level !== 'skip' && (dateGroupOf(r) || {}).key === group.key && concertProducerRow(r));
     // 1. Back to the state before the previous run
     const spare = new Map();
     for (const r of [...S.rows]) {
@@ -54684,7 +54923,8 @@
       const company = !!(a && a.company);
       const sid = company ? studioId(a) : '';
       // [S016] A cell naming studios leaves the other studios alone (people's rows are not affected by it)
-      const mine = cells.filter((c) => (!company || !c.studios.length || c.studios.includes(sid)) && (group.key !== 'artwork' || artFits(c, r)));
+      const mine = cells.filter((c) => (!company || !c.studios.length || c.studios.includes(sid)) && (group.key !== 'artwork' || artFits(c, r))
+        && (!concertOnly || !c.concert || concertProducerRow(r)));
       if (hasDateInput(r.date) && !r.date.mx) {
         const own = formatDateValue(validateDateFields(r.date).value);
         if (mine.length && !mine.some((c) => formatDateValue(cellEntry(c)) === own)) report.kept.push(r);
@@ -54940,6 +55180,7 @@
         // ([F-APARTFROM] 3.316.0, S848) the tracks of a part of "… apart from …" stay with its date also on the release level – its question may put it on them
         m.cells.push({ id: newCellId(), col: group.key, date: cellDate.id, tgs: relOnly && !x.exceptOwn ? [] : tg ? [tg.id] : [], studios, auto: true, ...(relOnly ? { rel: true } : {}), ...(cellDate !== e ? { lcdOf: e.id } : {}),
           ...(group.key === 'performance' && !keys0.includes('performance') ? { viaProd: true } : {}), // ((review) D029: no concert
+          ...(group.key === 'production' && x.concert ? { concert: true } : {}), // ([F-PRODCONCERT] 3.348.0, D028) of a concert
           ...(group.key === 'artwork' && x.art ? { art: x.art } : {}) });
         placed++;
       });
@@ -57159,16 +57400,59 @@
     const d = S.datePool.find((x) => x.id === id);
     if (!d) return;
     S.datePool = S.datePool.filter((x) => x.id !== id);
-    // Rows keep their values as their own dates, only the reference to the pool entry goes.
-    S.rows.forEach((r) => { if (r.date && r.date.poolId === id) Object.assign(r.date, { poolId: null, mx: false }); });
+    // [F-POOLDELROWS] (3.348.0, S948) the date goes from the rows that have it from the pool (S948); until 3.347.0 they kept its value as their own date
+    const n = ruleOn('S948') ? poolDateOffRows(id) : 0;
+    // Rows keep their values as their own dates, only the reference to the pool entry goes. (S948 off)
+    if (!ruleOn('S948')) S.rows.forEach((r) => { if (r.date && r.date.poolId === id) Object.assign(r.date, { poolId: null, mx: false }); });
     S.workPlan.forEach((p) => { if (p.date && p.date.poolId === id) p.date.poolId = null; });
     renderWorks();
     savePool();
     S.poolForm = null;
-    log('info', 'dateRemoved', { date: poolLabel(d) });
+    log('info', n ? 'dateRemovedRows' : 'dateRemoved', { date: poolLabel(d), n });
+    if (n) showMessage('info', 'date.removedRows', { date: poolLabel(d), n });
     renderDates();
     renderGroups();
     refresh();
+  }
+
+  /**
+   * [F-POOLDELROWS] (3.348.0, S948, S959; decided 2026-12-18) A date deleted from the pool ("Delete" in its window, S596) goes from every row that has
+   * it from the pool – given by the date matrix or dragged onto the row –, without a question: rows the matrix split for it are one again, its
+   * copies on the release level of ⑃ go, its cells in the matrix go; then the matrix as it was last applied, without it, gives those rows their
+   * dates (S948). A date typed into a row (none of the pool) stays. "↶" in the bar of the matrix takes it back, the rows' dates too (S959). Until
+   * 3.347.0 the rows kept its value as a date of their own (the release level of ⑃ with "2019" after "2019" was deleted). → the rows that had it
+   */
+  function poolDateOffRows(id) {
+    const m = dmClean();
+    if (m.applied) m.applied = m.applied.filter((c) => c.date !== id);
+    const has = (r) => !!(r.date && r.date.poolId === id);
+    const hit = S.rows.filter(has);
+    const before = (r) => !!(r.instsPrev && r.instsPrev.date && r.instsPrev.date.poolId === id);
+    const insts = uniq(S.rows.filter((r) => has(r) || before(r)).map((r) => r.artistKey)).map((k) => S.artists.get(k)).filter((a) => a && a.insts === 'release');
+    if (!hit.length && !insts.length) return 0;
+    for (const r of S.rows) {
+      if (has(r)) Object.assign(r, { date: null, dateOpen: false });
+      if (before(r)) r.instsPrev.date = null;
+    }
+    // ⑃ on the release level: put there again from the matrix without the date – its rows for it go
+    instsQuiet = true;
+    try {
+      for (const a of insts) {
+        instsToTrack(a);
+        instsToRelease(a);
+      }
+    } finally {
+      instsQuiet = false;
+    }
+    // the rows of the matrix: as it was last applied, without the date (the rows it split for it one again)
+    const cells = m.applied || (!m.dirty && S.rows.some((r) => r.date && r.date.mx) ? m.cells : null);
+    const only = new Set();
+    for (const r of hit) {
+      if (!S.rows.includes(r) || r.instsPrev || r.instsAuto || r.instsCopy) continue;
+      [r.id, r.mxOrigin, r.mxRelOf].filter(Boolean).forEach((x) => only.add(x));
+    }
+    if (cells && only.size) applyMatrixAgain(only, cells.filter((c) => c.date !== id));
+    return hit.length;
   }
 
   function tracksCell(row) {
@@ -58520,6 +58804,7 @@
     dropStaleEntrySkip(); // [Z-SK] (3.40.17, review)
     if (rowsBackPass()) renderGroups(); // [F-ROWSBACK] (3.337.0, S948)
     if (labelProducerPass()) renderGroups(); // [F-LABELROLE] (3.344.0, S969)
+    if (festCreditPass()) renderGroups(); // [F-FESTCREDIT] (3.348.0, S056)
     memberRecheck(); // [Z-MEMBERINST] (3.141.0, S239)
     plateNone(); // [Z-PLT] (3.89.0, S141)
     if (videoPlacePass()) renderGroups(); // [Z-VIDEOPLACE] (3.213.0, S430)
@@ -63721,7 +64006,9 @@
     const by = new Map();
     for (const i of [...tracks].sort((x, y) => x - y)) {
       const list = cells.filter((c) => { const t = cellTracks(c); return !t || t.has(i); }).flatMap(cellEntriesOf).filter(Boolean);
-      const dates = list.filter((e, k) => list.findIndex((x) => x.id === e.id) === k);
+      // ([F-INSTSNEST] 3.348.0, S841) of dates within one another the most precise alone – one row on the release, not one for 2019 and one for
+      // 2019-07-11; the family row on the recordings the most precise too (until 3.347.0 the first: 2019)
+      const dates = finestDates(list.filter((e, k) => list.findIndex((x) => x.id === e.id) === k));
       const key = dates.map((d) => d.id).join(',');
       if (!by.has(key)) by.set(key, { key, dates, date: dates.length ? { ...fieldsFromDate(dates[0]), poolId: dates[0].id, mx: true } : null, tracks: new Set() });
       by.get(key).tracks.add(i);
@@ -73486,17 +73773,22 @@
       return '';
     }
   };
-  function dmUndoBefore(label) {
+  // ([F-POOLDELROWS] 3.348.0, S959) the rows' dates, to compare with later
+  const dmRowsMark = () => S.rows.map((r) => `${r.id}:${r.level}:${r.date ? fieldsText(r.date) : ''}:${[...(r.tracks || [])].join('.')}`).join('|');
+  function dmUndoBefore(label, rows = false) {
     if (!ruleOn('S959') || !S.initialized) return;
     let snap;
     try {
-      snap = { dm: structuredClone(dm()), pool: structuredClone(S.datePool), tpool: structuredClone(S.trackPool), sig: dmUndoSig(), label: String(label || '').replace(/\s+/g, ' ').trim().slice(0, 40) };
+      snap = { dm: structuredClone(dm()), pool: structuredClone(S.datePool), tpool: structuredClone(S.trackPool), sig: dmUndoSig(), label: String(label || '').replace(/\s+/g, ' ').trim().slice(0, 40),
+        // [F-POOLDELROWS] (3.348.0, S948) a date deleted from the pool: the rows it was taken from come back with it
+        rows: rows && ruleOn('S948') ? dropSnapshot() : null };
     } catch {
       return;
     }
     setTimeout(() => {
       if (!S.dmUndo) S.dmUndo = [];
       if (dmUndoSig() === snap.sig) return;
+      if (snap.rows) snap.rowsAfter = dmRowsMark();
       S.dmUndo.push(snap);
       renderDates();
     }, 0);
@@ -73504,6 +73796,11 @@
   function dmUndo() {
     const snap = (S.dmUndo || []).pop();
     if (!snap) return;
+    // ([F-POOLDELROWS] 3.348.0, S948) the rows as they were – unless they were changed since (then the matrix and the pools only, said in the log)
+    if (snap.rows && snap.rowsAfter === dmRowsMark()) {
+      S.rows = snap.rows.rows.map(([r, c]) => restoreFields(r, c));
+      S.filledDates = snap.rows.filled;
+    } else if (snap.rows) log('info', 'dmUndoRowsKept', {});
     S.dm = snap.dm;
     S.datePool = snap.pool;
     S.trackPool = snap.tpool;
@@ -73513,6 +73810,7 @@
     saveTrackPool();
     log('info', 'dmUndone', { what: snap.label || '' });
     renderDates();
+    if (snap.rows) renderGroups();
     refresh();
   }
   function dmUndoHtml() {
@@ -74802,7 +75100,7 @@
     S.lastActEl = btn;
     const act = btn.dataset.act;
     // [F-DMUNDO] (3.340.0, S959) a click in the date matrix or the pools: its state before, kept when the click changed it
-    if (ruleOn('S959') && act !== 'dm-undo' && act !== 'dm-apply' && $('dates') && $('dates').contains(btn)) dmUndoBefore(btn.getAttribute('aria-label') || btn.textContent || act);
+    if (ruleOn('S959') && act !== 'dm-undo' && act !== 'dm-apply' && $('dates') && $('dates').contains(btn)) dmUndoBefore(btn.getAttribute('aria-label') || btn.textContent || act, act === 'pool-remove');
     if (act === 'dm-undo') {
       dmUndo();
       return;
@@ -74861,6 +75159,27 @@
         }
         break;
       }
+      // [F-FESTCREDIT] (3.348.0, S056) a festival credited as such: its kind, an event offered for it, back as the source gives it
+      case 'fest-kind':
+        if (artist) festKindCycle(artist);
+        break;
+      case 'festcredit-add': {
+        const o = artist && artist.festLook && artist.festLook.offers.find((x) => x.mbid === btn.dataset.mbid);
+        if (!o) break;
+        btn.disabled = true;
+        festCreditTake(artist, o).catch((err) => {
+          btn.disabled = false;
+          showError(err);
+        });
+        break;
+      }
+      case 'festcredit-back':
+        if (artist && artist.festBack) {
+          festCreditBack(artist);
+          renderGroups();
+          refresh();
+        }
+        break;
       case 'festival-add': {
         const mbid = btn.dataset.mbid;
         const offer = [...(S.festivals || []).flatMap((f) => f.offers), ...(S.liveHeads || []).flatMap((h) => h.offers)].find((o) => o.mbid === mbid); // ([Z-LIVEEVENT] 3.147.0)
@@ -74869,23 +75188,7 @@
           // ((3.147.0, review) every offer of that MBID (a festival's and a live head's)
           for (const x of [...(S.festivals || []).flatMap((f) => f.offers), ...(S.liveHeads || []).flatMap((h) => h.offers)]) if (x.mbid === mbid) x.added = true;
           log('ok', 'festivalAdded', { name: offer ? offer.name : mbid });
-          // [Z-EVA] (3.85.0, S132) a festival's recording: "recorded at" – with videos too, "video shot at" on those (a row each)
-          // ((3.88.0, review) with S136 and without S132: at once all the same)
-          if (row && row.entityType === 'event' && !ruleOn('S132') && ruleOn('S136')) eventLinked(S.artists.get(row.artistKey), [row]);
-          else if (row && row.entityType === 'event' && ruleOn('S132')) {
-            // ((review) also a release of videos only (all "video shot at"); a question of another event stays
-            const types = evAskTypes();
-            const prev = S.evAsk;
-            S.evAsk = row.id;
-            if (!types.length) renderEvAsk();
-            else {
-              answerEvAsk(types.includes('recorded at') && types.includes('video shot at') ? 'both' : types[0]);
-              if (prev && prev !== row.id && S.rows.some((r) => r.id === prev)) {
-                S.evAsk = prev;
-                renderEvAsk();
-              }
-            }
-          }
+          festEventRows(row); // [Z-EVA] (3.85.0, S132) "recorded at" (with videos, as asked)
           renderSource();
         }, (err) => {
           btn.disabled = false;
