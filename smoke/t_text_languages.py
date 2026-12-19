@@ -975,4 +975,61 @@ def case_polish3259():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+NODE3349 = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated; };
+const isCompanyRole = (role) => /recorded at|mixed at|mastered at/i.test(role);
+const parse = (t) => m.SOURCES.text.parse(t, { isRole, isCompanyRole, resolveTracks: () => null, resolveTitles: () => null, artistNames: [], trackCount: 8 });
+const role = (c) => { const p = m.parseRoles(c.role)[0]; const r = p ? m.mapRole(p.base, p.mods) : {}; return [c.who.name, (r.types || []).join('+'), r.credit || '', (c.details || []).join('+')].join(' | '); };
+const out = {};
+for (const t of JSON.parse(process.argv[3])) { const r = parse(t); out[t] = [...r.credits.map(role), ...(r.unrecognized.length ? ['UNREC'] : [])]; }
+console.log(JSON.stringify(out));
+"""
+
+
+def case_textreader3349():
+    """Credits Importer 3.349.0 (collected items F-CONCERTROLE, F-VIDEOREC, F-LANGVERSION, decided 2026-12-18; rules R026, R110, S943 extended) – in Node,
+    a text (own test data, as the booklet of "Via Augusta" writes it):
+    A) "Concert production: Ann Lee", "Concert producer: …", "Concert produced by …" and in German, Spanish, French, Italian ("Konzertproduktion",
+       "Producción del concierto", "Production du concert", "Produzione del concerto"): producer credited "concert production" (until 3.348.0 not
+       recognized). Neighbour: "Production: Ann Lee" – producer, no role credit.
+    B) "Video recording: Lucas Caraba", "Video recording by …" and "Videoaufnahme", "Grabación de vídeo", "Enregistrement vidéo", "Registrazione video":
+       miscellaneous support credited with the task (until 3.348.0 not recognized). Neighbour: "Video by: Ann Lee" – video director (R076).
+    C) Right below "Liner notes: Bea Moll": "English version: Tom Field", "Deutsche Fassung: Ida Kern", "Versión en inglés: Lo Pez" – liner notes with the
+       language as their detail (no role credit, S943; until 3.348.0 not recognized); "Translation: Uma Rossi" – a translation as before (R004).
+       Neighbour: "English version: Tom Field" without the line of the liner notes – not recognized.
+    D) S943 off: "English version:" below the liner notes not recognized, as until 3.348.0."""
+    import json
+    import subprocess
+    A = ['Concert production: Ann Lee', 'Concert producer: Ann Lee', 'Concert produced by Ann Lee', 'Konzertproduktion: Ann Lee', 'Producción del concierto: Ann Lee',
+         'Production du concert : Ann Lee', 'Produzione del concerto: Ann Lee', 'Production: Ann Lee']
+    B = ['Video recording: Lucas Caraba', 'Video recording by Lucas Caraba', 'Videoaufnahme: Lucas Caraba', 'Grabación de vídeo: Lucas Caraba',
+         'Enregistrement vidéo : Lucas Caraba', 'Registrazione video: Lucas Caraba', 'Video by: Ann Lee']
+    C = ['Liner notes: Bea Moll\nEnglish version: Tom Field\nDeutsche Fassung: Ida Kern\nVersión en inglés: Lo Pez\nTranslation: Uma Rossi', 'English version: Tom Field']
+    run = lambda off, texts: json.loads(subprocess.run(['node', '-e', NODE3349, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off), json.dumps(texts)],  # noqa: E731
+                                                     capture_output=True, text=True).stdout or 'null')
+    on = run([], A + B + C)
+    off = run(['S943'], C[:1])
+    if on is None or off is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for t in A + B + C:
+        print('  ', t.replace('\n', ' / '), '→', on[t])
+    results = [all(on[t] == ['Ann Lee | producer | concert production | '] for t in A[:-1]) and on[A[-1]] == ['Ann Lee | producer |  | ']]
+    print('A)', results[-1])
+    vid = [on[t] for t in B[:-1]]
+    results.append(all(len(v) == 1 and v[0].startswith('Lucas Caraba | misc | ') and v[0].split(' | ')[2] for v in vid) and on[B[-1]] == ['Ann Lee | video director |  | '])
+    print('B)', results[-1])
+    results.append(on[C[0]] == ['Bea Moll | liner notes |  | ', 'Tom Field | liner notes |  | English version', 'Ida Kern | liner notes |  | Deutsche Fassung',
+                                'Lo Pez | liner notes |  | Versión en inglés', 'Uma Rossi | translator |  | '] and on[C[1]] == ['UNREC'])
+    print('C)', results[-1])
+    print('D) aus:', off)
+    results.append(off[C[0]] == ['Bea Moll | liner notes |  | ', 'Uma Rossi | translator |  | ', 'UNREC'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

@@ -9173,4 +9173,236 @@ def case_leavewarn3345():
     return all(results)
 
 
+def case_linertranslator3349():
+    """Credits Importer 3.349.0 (collected item F-LANGVERSION, decided 2026-12-18; rule S598 extended; S943, Q007) – Discogs "Liner Notes – Bea Moll",
+    "Translated By – Uma Rossi", "Guitar – Gil Gray" (own test data), the entries as a matrix by event, MusicBrainz's liner notes with the attribute
+    translator:
+    A) ▾ at Bea Moll's chip "liner notes": "☐ translator (translated liner notes)" above the levels; a click: the attribute on (☑ in the menu); again:
+       off.
+    B) Uma Rossi (the question Q007 answered "liner notes (translator)" at once): ☑ in the menu of her chip; a click: off – liner notes without it.
+    C) Neighbour: the chip of the guitar has no such entry.
+    D) S598 off: no ▾, no switch."""
+    import copy
+    lts0, linked0 = copy.deepcopy(H.LTS), copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    attrs0 = copy.deepcopy(H.ATTRS)
+    H.attr(1018, 'translator', 1018)
+    H.LTS[24]['attributes']['1018'] = {'min': 0, 'max': None}
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    orig = H.discogs_release
+    main0 = H.MAIN
+    view0 = H.ENTRIES_VIEW
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Bea Moll', 'Liner Notes', 5201), ex('Uma Rossi', 'Translated By', 5202), ex('Gil Gray', 'Guitar', 5203)]
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    SEC = "(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name); return g ? 'section[data-group=\"' + g.dataset.group + '\"]' : ''; }"
+    FLAGS = "(name) => window.__S.rows.filter(r => (window.__S.artists.get(r.artistKey) || {}).name === name && r.level !== 'skip').map(r => (r.types || []).join('+') + ':' + [...r.flags].sort().join(','))"
+    MENU = "(sel) => { const b = document.querySelector(sel + ' [data-act=em-chipattr]'); return b ? [b.getAttribute('aria-pressed'), b.textContent.replace(/\\s+/g, ' ').trim()] : null; }"
+
+    def go(off=()):
+        H.discogs_release = rel
+        H.ENTRIES_VIEW = 'matrix'
+        with sync_playwright() as p:
+            H.RULES_OFF = list(off)
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            try:
+                pg, errs = H.open_mb_edit(H.new_context(b), companion=False, view='compact')
+            finally:
+                H.RULES_OFF = []
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            o = {}
+
+            def menu(name):
+                sec = pg.evaluate(SEC, name)
+                btn = pg.locator(f'{sec} .dci-em-chip .dci-em-chiplv, {sec} .dci-em-chip .dci-em-chipq').first
+                if not btn.count():
+                    return sec, None
+                if btn.get_attribute('aria-expanded') != 'true':
+                    btn.evaluate('b => b.click()')
+                    pg.wait_for_timeout(150)
+                    H.wait_still(pg, "document.body.innerHTML", 10, 300)
+                return sec, pg.evaluate(MENU, sec)
+
+            def toggle(sec):
+                pg.evaluate("(sel) => document.querySelector(sel + ' [data-act=em-chipattr]').click()", sec)
+                pg.wait_for_timeout(150)
+                H.wait_still(pg, "document.body.innerHTML", 10, 300)
+            sec, o['b0'] = menu('Bea Moll')
+            if o['b0']:
+                toggle(sec)
+                o['b1'] = pg.evaluate(FLAGS, 'Bea Moll')
+                o['bchip'] = pg.evaluate("(sel) => document.querySelector(sel + ' .dci-em-chipname').textContent.replace(/\\s+/g, ' ').trim()", sec)
+                _, o['b1m'] = menu('Bea Moll')
+                toggle(sec)
+                o['b2'] = pg.evaluate(FLAGS, 'Bea Moll')
+            sec, o['u0'] = menu('Uma Rossi')
+            o['u0f'] = pg.evaluate(FLAGS, 'Uma Rossi')
+            if o['u0']:
+                toggle(sec)
+                o['u1'] = pg.evaluate(FLAGS, 'Uma Rossi')
+            _, o['g0'] = menu('Gil Gray')
+            o['lv'] = pg.evaluate("document.querySelectorAll('.dci-em-chiplv, .dci-em-chipq').length")
+            o['errs'] = errs
+            b.close()
+            return o
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    try:
+        on = go()
+        off = go(('S598',))
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.ENTRIES_VIEW = view0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.ATTRS.clear()
+        H.ATTRS.update(attrs0)
+        for k, v in linked0.items():
+            H.LINKED[k] = v
+    print('A)', on.get('b0'), on.get('b1'), on.get('bchip'), on.get('b1m'), on.get('b2'))
+    results = [on.get('b0') == ['false', '☐ translator (translated liner notes)'] and on.get('b1') == ['liner notes:translator']
+               and on.get('b1m') == ['true', '☑ translator (translated liner notes)'] and on.get('b2') == ['liner notes:']]
+    print('B)', on.get('u0'), on.get('u0f'), on.get('u1'))
+    results.append(on.get('u0') == ['true', '☑ translator (translated liner notes)'] and on.get('u0f') == ['liner notes:translator'] and on.get('u1') == ['liner notes:'])
+    print('C)', on.get('g0'))
+    results.append(on.get('g0') is None)
+    print('D) aus:', off.get('b0'), off.get('lv'))
+    results.append(off.get('b0') is None)
+    print('Fehler:', on['errs'] + off['errs'])
+    results.append(not on['errs'] and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_affil3349():
+    """Credits Importer 3.349.0 (collected items F-AFFILKIND, F-AFFILPLACE, decided 2026-12-18; rule S262 extended; S127, S735, S313, S571) – Discogs
+    "Producer [Concert Production] – Tallmoor" and notes (own test data, read as every free text): "Concert production: Marta Ilves (Tallmoor)",
+    "Mastering: Ann Mixer (StudioKAI)", "Mastered at Abbey Lane", "Mixing: Tom Rand (Elmhouse)", "Recorded at Casa Verda", "Guitar: Wojciech Stecko
+    (Mindheal)", "Mixed by Frank Jacobsen – Nord Studio":
+    A) The kind of each name in brackets by the person's roles, a button at the entry: Tallmoor a label (producer; until 3.348.0 an artist name),
+       StudioKAI a place, Elmhouse a place (mixing), Mindheal an artist (guitar – searched as before, S127).
+    B) Tallmoor of Discogs: no entry of its own while the bracket is a label (its producer row on Skip, said why).
+    C) StudioKAI: held on Skip – another place of mastering is named (Abbey Lane): "This is the studio of Ann Mixer, but another place of this work is
+       named …" with "Take anyway" (until 3.348.0 "mastered at" twice); Elmhouse "mixed at" stays (only a place of the recording named); Nord Studio
+       after the dash (S735) too.
+    D) "Take anyway" at StudioKAI: mastered at on the release, it stays taken.
+    E) Marta Ilves's button: Place (nothing of a studio), Artist – Tallmoor of Discogs an artist of its own (its producer row back), Label again.
+       Tom Rand's button: Artist – Elmhouse "mixed at" on Skip ("as an artist – no place"); Label; Place – back.
+    F) A text added later ("＋ Add a source") names "Mixed at Studio Nord": Elmhouse and Nord Studio held on Skip with "Take anyway".
+    G) S262 off: Tallmoor the artist name of Marta Ilves (S127, as until 3.348.0), StudioKAI mastered at beside Abbey Lane, Tallmoor of
+       Discogs a producer of its own."""
+    import json
+    orig = H.discogs_release
+    main0 = H.MAIN
+    NOTES = ('Concert production: Marta Ilves (Tallmoor)\nMastering: Ann Mixer (StudioKAI)\nMastered at Abbey Lane\nMixing: Tom Rand (Elmhouse)\n'
+             'Recorded at Casa Verda\nGuitar: Wojciech Stecko (Mindheal)\nMixed by Frank Jacobsen – Nord Studio\n')
+
+    def rel():
+        d = orig()
+        d['notes'] = NOTES
+        d['extraartists'] = [{'name': 'Tallmoor', 'anv': '', 'role': 'Producer [Concert Production]', 'tracks': '', 'id': 5301, 'join': ''}]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    NAMES = ('Marta Ilves', 'Ann Mixer', 'Tom Rand', 'Wojciech Stecko', 'Frank Jacobsen', 'Tallmoor', 'StudioKAI', 'Abbey Lane', 'Elmhouse', 'Casa Verda', 'Nord Studio', 'Studio Nord')
+    ROWS = """(names) => { const S = window.__S; return S.rows.filter(r => names.includes((S.artists.get(r.artistKey) || {}).name)).map(r => [(S.artists.get(r.artistKey) || {}).name,
+      (r.types || []).join('+'), r.level, r.apKind ? 'kind:' + r.apKind : r.apAsk ? 'ask' : r.affilSame ? 'same' : r.uncrTaken ? 'taken' : ''].join(' | ')).sort(); }"""
+    KINDS = """() => [...document.querySelectorAll('[data-el=affil-note]')].map(n => [n.closest('section.dci-group').querySelector('.dci-gname strong').textContent.trim(),
+      n.querySelector('[data-act=affil-kind]') ? n.querySelector('[data-act=affil-kind]').textContent.trim() : ''])"""
+    ASKS = "[...document.querySelectorAll('[data-el=uncr]')].map(n => [n.closest('section.dci-group').querySelector('.dci-gname strong').textContent.trim(), n.textContent.replace(/\\s+/g, ' ').trim()])"
+    SEC = "(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name); return g ? 'section[data-group=\\\"' + g.dataset.group + '\\\"]' : ''; }"
+
+    def go(off=()):
+        H.discogs_release = rel
+        with sync_playwright() as p:
+            H.RULES_OFF = list(off)
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            try:
+                pg, errs = H.open_mb_edit(H.new_context(b), companion=False, view='full')
+            finally:
+                H.RULES_OFF = []
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+
+            def click(js):
+                pg.evaluate(js)
+                pg.wait_for_timeout(150)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+
+            def kind(name):
+                click("(n => { const s = (%s)(n); document.querySelector(s + ' [data-act=affil-kind]').click(); })(%s)" % (SEC, json.dumps(name)))
+                return [pg.evaluate(KINDS), pg.evaluate(ROWS, list(NAMES))]
+            o = {'k0': pg.evaluate(KINDS), 'r0': pg.evaluate(ROWS, list(NAMES)), 'a0': pg.evaluate(ASKS),
+                 'why': pg.evaluate("(n => { const s = (%s)(n); const g = s && document.querySelector(s); return g ? g.innerHTML.replace(/\\s+/g, ' ') : ''; })('Tallmoor')" % SEC)}
+            if not off:
+                click("(n => { const s = (%s)(n); document.querySelector(s + ' [data-el=uncr] [data-act=uncr-take]').click(); })('StudioKAI')" % SEC)
+                o['r1'] = pg.evaluate(ROWS, list(NAMES))
+                o['m'] = [kind('Marta Ilves') for _ in range(3)]
+                o['t'] = [kind('Tom Rand') for _ in range(3)]
+                H.open_supp(pg)
+                pg.click('[data-act=supp-text]')
+                H.settle(pg, 200)
+                pg.fill('[data-f=text-src]', 'Mixed at Studio Nord')
+                pg.click('[data-act=supp-text-load]')
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                click("(() => { const x = document.querySelector('[data-act=supp-apply]'); if (x && !x.disabled) x.click(); })()")
+                H.wait_still(pg, "document.body.innerHTML", 15, 500)
+                o['r2'] = pg.evaluate(ROWS, list(NAMES))
+            o['errs'] = errs
+            b.close()
+            return o
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    try:
+        on = go()
+        off = go(('S262',))
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+    results = []
+    print('A)', on['k0'])
+    results.append(sorted(on['k0']) == [['Ann Mixer', 'Place'], ['Marta Ilves', 'Label'], ['Tom Rand', 'Place'], ['Wojciech Stecko', 'Artist']])
+    r0 = on['r0']
+    print('   Zeilen:', r0)
+    print('B)', [x for x in r0 if x.startswith('Tallmoor')])
+    results.append([x for x in r0 if x.startswith('Tallmoor')] == ['Tallmoor | producer | skip | same'] and 'the name in brackets after Marta Ilves' in on['why'])
+    print('C)', on['a0'])
+    results.append('StudioKAI | mastered at | skip | ask' in r0 and 'Abbey Lane | mastered at | release | ' in r0 and 'Elmhouse | mixed at | recording | ' in r0
+                   and 'Nord Studio | mixed at | recording | ' in r0
+                   and any(n == 'StudioKAI' and 'This is the studio of Ann Mixer, but another place of this work is named (Abbey Lane: mastered at)' in t for n, t in on['a0']))
+    print('D)', [x for x in on.get('r1', []) if x.startswith('StudioKAI')])
+    results.append([x for x in on.get('r1', []) if x.startswith('StudioKAI')] == ['StudioKAI | mastered at | release | taken'])
+    m, t = on.get('m') or [], on.get('t') or []
+    km = [dict((n, k) for n, k in x[0])['Marta Ilves'] for x in m]
+    el = [[y for y in x[1] if y.startswith('Tallmoor')] for x in m]
+    print('E) Marcela:', km, el)
+    kt = [dict((n, k) for n, k in x[0])['Tom Rand'] for x in t]
+    elm = [[y for y in x[1] if y.startswith('Elmhouse')] for x in t]
+    print('   Tom:', kt, elm)
+    results.append(km == ['Place', 'Artist', 'Label'] and el == [['Tallmoor | producer | skip | same'], ['Tallmoor | producer | recording | '], ['Tallmoor | producer | skip | same']]
+                   and kt == ['Artist', 'Label', 'Place'] and elm == [['Elmhouse | mixed at | skip | kind:artist'], ['Elmhouse | mixed at | skip | kind:label'], ['Elmhouse | mixed at | recording | ']])
+    print('F)', [x for x in on.get('r2', []) if x.split(' | ')[0] in ('Elmhouse', 'Studio Nord', 'Nord Studio')])
+    results.append('Elmhouse | mixed at | skip | ask' in on.get('r2', []) and 'Studio Nord | mixed at | recording | ' in on.get('r2', [])
+                   and 'Nord Studio | mixed at | skip | ask' in on.get('r2', []))
+    print('G) aus:', off['k0'], [x for x in off['r0'] if x.split(' | ')[0] in ('StudioKAI', 'Abbey Lane', 'Tallmoor')])
+    results.append(off['k0'] == [] and 'Abbey Lane | mastered at | release | ' in off['r0'] and 'Tallmoor | producer | recording | ' in off['r0'])
+    print('Fehler:', on['errs'] + off['errs'])
+    results.append(not on['errs'] and not off['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

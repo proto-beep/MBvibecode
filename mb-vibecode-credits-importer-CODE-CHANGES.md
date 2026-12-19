@@ -22,6 +22,15 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.349.0 · 2026-12-19
+
+- R026 (F-CONCERTROLE): the mapping's pattern of R026 with "concert production", "concert producer", "concert produced by" …; its code credits them "concert production". ROLE_TERMS (T039): "Concert Production" in the languages of the word lists.
+- R110 (F-VIDEOREC): the mapping's pattern of R110 with "video recording", "video recording by", "video recorded by", "recorded on video by", "video recordist"; ROLE_TERMS: "Video Recording".
+- S943, S598 (F-LANGVERSION): `LANG_NAMES_MORE` and `TRANSLATION_LANG` before the text adapter; `LANG_FOLD`, `LANG_WORDS`, `langWordOk`, `LANG_VERSION_HEAD`, `langVersionHead`, `linerHead`, `langVersionLines` (`parseState`); `chipTranslatorHtml` in `emChipLevelMenuHtml`, the click `em-chipattr` (log `chipAttrOn`, `chipAttrOff`).
+- S262 with S127, S735, S920 (F-AFFILKIND, F-AFFILPLACE): the reading of a text keeps an artist name in brackets as the bracket's too (`P.affilPlain`, `affilPlain` of a credit), the place of a studio's role also for such a name; `groupCredits` (`affilPlain`), `groupCompanies` and the company entries (`affilOf`); `AFFIL_KINDS`, `AFFIL_STUDIO_ROLE`, `AFFIL_ORG_ROLE`, `affilKindDefault`, `affilFieldsOf` (`newPersonEntry`, the entries of an added source), `affilKindOf`, `affilNoteHtml`, `affilKindCycle` (click `affil-kind`), `suggestByName` (`akaProbe`: MusicBrainz asked by the bracket of a label or a place by default; log `affilKindMb`), `affilPass` (refresh; row fields `apKind`, `apLevel`, `apAsk`, `affilSame`, `asLevel`); `uncrHtml` (`affilPlace.ask`), `autoSkipWhy` (`asw.affilKind`, `asw.affilSame`). Entry fields `affilPlain`, `affilKind0`, `affilKind`, `affilAka`.
+- Register: the notes of S943, S598, S262, S127, S818, S735, S920; of R026, R110 in the mapping. Texts `em.translator`, `em.translatorTitle`, `log.chipAttrOn`, `log.chipAttrOff`, `affil.kindTitle`, `affil.is.*`, `affilPlace.ask`, `asw.affilKind`, `asw.affilSame`, `log.affilKind`.
+- Tests `textreader3349` (t_text_languages), `linertranslator3349`, `affil3349` (t_entries); adjusted `krakow3216`, `krakow3233`, `holder3302`.
+
 ## Import 3.348.0 · 2026-12-19
 
 - S841 (F-INSTSNEST): `instsMatrixGroups` takes `finestDates` of the dates of a track.

@@ -34,7 +34,7 @@ def _concept(rel):
 PEOPLE = {9101: ('Hebert Cruz', 'Hebert Cruz'), 9102: ('Mario Burbano', 'Mario Burbano'), 9103: ('Lucia Martinez', 'Lucía Martínez')}
 
 
-def _run(p, off):
+def _run(p, off, take=False):
     """The CD imported (the release group Live), the live comments switched on: rows, ignored lines, the short tracks, the live comments."""
     K.setup('A', live=True, people=PEOPLE, discogs=_concept)
     H.RULES_OFF = list(off)
@@ -44,6 +44,10 @@ def _run(p, off):
         pg.click('[data-act=livecom-yes]')
     H.wait_for(pg, "!!document.querySelector('[data-el=livecom] tr[data-livecom], [data-el=livecom] tr[data-livecom-group]')", 30)
     H.wait_still(pg, "(document.querySelector('[data-el=livecom]') || {}).innerHTML", 15, 600)
+    # ([F-AFFILPLACE] 3.349.0, S262) the studio of the engineer held on Skip as S571 holds it: "Take anyway" – recorded at it as with S571 off until 3.348.0
+    if take and pg.evaluate("(() => { const g = [...document.querySelectorAll('section.dci-group')].find(s => /^DTS/.test(s.querySelector('.dci-gname strong').textContent.trim()));"
+                            " const b = g && g.querySelector('[data-el=uncr] [data-act=uncr-take]'); if (b) b.click(); return !!b; })()"):
+        H.wait_still(pg, "document.body.innerHTML", 15, 600)
     out = {'rows': pg.evaluate(K.ROWS), 'ign': pg.evaluate("((window.__S.release || {}).ignored || []).map(x => [x.text, x.why])"),
            'short': pg.evaluate(SHORT, SETS), 'alone': pg.evaluate(LIVE_ALONE), 'groups': pg.evaluate(LIVE_GROUPS),
            'q028': pg.evaluate("[...document.querySelectorAll('[data-question=Q028]')].length"), 'errs': errs}
@@ -91,17 +95,17 @@ def case_krakow3233():
                        and cd.get('Mario Burbano') == [(['creative direction'], 'release_group', 'concept')]
                        and len(cd.get('Lucia Martinez') or []) == 1 and cd['Lucia Martinez'][0][0] == [] and o['q028'] >= 1)
         results.append(not o['errs'])
-        o2 = _run(p, ['S571'])
+        o2 = _run(p, ['S571'], take=True)  # ([F-AFFILPLACE] 3.349.0) S262 holds the studio too – taken anyway
         g2 = o2['groups']
         print('C) S571 off:', g2, o2['alone'])
         results.append(len(g2) == 1 and g2[0][1] == '▸ 17 tracks' and g2[0][2] == 'live, 2018-10: Kraków, Poland' and g2[0][3] is True
                        and 'Places in the same area: ' in g2[0][4] and g2[0][4].count('Places in the same area') == 1
                        and [x[1] for x in o2['alone']] == ['live, 2018-10-13: Kraków, Poland'])
-        o3 = _run(p, ['S571', 'S570'])
+        o3 = _run(p, ['S571', 'S570'], take=True)
         g3 = o3['groups']
         print('C) S571, S570 off:', g3, o3['alone'])
         results.append(len(g3) == 1 and g3[0][1] == '▸ 17 tracks' and g3[0][3] is False and g3[0][5] == 1 and g3[0][4].count('Different places') == 1)
-        o4 = _run(p, ['S568', 'S569', 'S570', 'S571', 'S572'])
+        o4 = _run(p, ['S568', 'S569', 'S570', 'S571', 'S572'], take=True)
         dts4 = [(r['raw'], r['level']) for r in o4['rows'] if r['company'] and r['name'].startswith('DTS') and r['level'] != 'skip']
         cd4 = sorted((x['types'][:1], x['credit']) for x in o4['rows'] if x['name'] == 'Hebert Cruz' and x['level'] != 'skip')
         print('E)', dts4, o4['short'][:2], len(o4['groups']), len(o4['alone']), cd4)

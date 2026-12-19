@@ -3719,7 +3719,8 @@ def case_holder3302():
             r = {k: pg.evaluate(READ, v) for k, v in T.items()}
             for k in T:
                 print(k + ')', r[k])
-            results.append(r['a']['c'] == ['James Quinlan|Licensed From', 'James Quinlan|Phonographic Copyright (p)', 'James Quinlan|Produced By [Concert]']
+            # ([F-CONCERTROLE] 3.349.0, R026) "Concert produced by": the producer credited "concert production" (until 3.348.0 "Produced By [Concert]")
+            results.append(r['a']['c'] == ['James Quinlan|Concert produced By', 'James Quinlan|Licensed From', 'James Quinlan|Phonographic Copyright (p)']
                            and r['a']['co'] == ['Don Cherry Estate|Licensed From', 'WEWANTSOUNDS|Copyright (c)'] and not r['a']['un'])
             results.append(r['b']['c'] == ['Tom Test|Copyright (c)', 'Tom Test|Guitar', 'Tom Test|Phonographic Copyright (p)']
                            and r['b']['co'] == ['WV Sorcerer Productions|Copyright (c)', 'WV Sorcerer Productions|Phonographic Copyright (p)'] and not r['b']['un'])
@@ -3732,7 +3733,7 @@ def case_holder3302():
             b, pg, errs = page(p, off=['S777'])
             e = {k: pg.evaluate(READ, T[k]) for k in ('a', 'b')}
             print('E)', e)
-            results.append(e['a']['c'] == ['James Quinlan|Produced By [Concert]'] and 'James Quinlan|Phonographic Copyright (p)' in e['a']['co']
+            results.append(e['a']['c'] == ['James Quinlan|Concert produced By'] and 'James Quinlan|Phonographic Copyright (p)' in e['a']['co']
                            and e['b']['c'] == ['Tom Test|Guitar'] and 'Tom Test|Copyright (c)' in e['b']['co'] and not errs)
             b.close()
     finally:

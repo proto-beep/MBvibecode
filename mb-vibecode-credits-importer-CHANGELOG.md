@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-19 | 3.348.0 | – |
+| 2026-12-19 | 3.348.0 – 3.349.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
@@ -198,6 +198,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-19
+
+### Import 3.349.0
+
+The reader of texts and the name in brackets (decided 2026-12-18; each an extension of a rule there is – no rule of its own, its switch is the rule's).
+
+- **"Concert production:"** (F-CONCERTROLE; R026; T039): "Concert production", "Concert producer", "Concert produced by" – in the languages of the word lists too ("Konzertproduktion", "Producción del concierto", "Production du concert", "Produzione del concerto" …) – producer, credited "concert production" as Discogs's "Producer [Concert Production]"; its date the concert's production (D028, 3.348.0). Until 3.348.0 not recognized.
+- **"Video recording:"** (F-VIDEOREC; R110; S263, S296): "Video recording", "Video recording by", "Video recorded by" ("Videoaufnahme", "Grabación de vídeo", "Enregistrement vidéo", "Registrazione video" …) – the camera work: miscellaneous support with the task as written, as "Filmed by"; "Video by" stays the video director (R076). Until 3.348.0 not recognized.
+- **"English version:" below "Liner notes:"** (F-LANGVERSION; S943): a line of a version in a language – "English version:", "Deutsche Fassung:", "Versión en inglés:", "Version anglaise:", "Versione inglese:", "Versão em inglês:", "Engelse versie:" – right below a line of the liner notes: the liner notes of that person, the language no role credit, no translator ("[English Version]" of a source stays the language only, as since 3.336.0; "Translation:" is the question Q007 as before). Until 3.348.0 not recognized.
+- **"translator" at the chip** (F-LANGVERSION; S598; Q007): the menu (▾) of a chip of the liner notes switches "translator" on and off – "translated liner notes", also those of "Translated By".
+- **The name in brackets after a person** (F-AFFILKIND; S262 with S127, S735, S920, S302): "Marta Ilves (Tallmoor)", "Kenji Arai (StudioKAI)" – information about that person, no entry of its own; the entry says what it is with a button: Label → Place → Artist. Label: no relationship, a hint (the person's roles of the production or the organisation; a company's name); Place: "recorded at", "mixed at", "mastered at" of the person's roles of a studio (their default; a company's name that is no studio's stays a label); Artist: a name of the person's own or a group, searched in MusicBrainz as S127 (the roles of playing and writing; and whenever MusicBrainz has a person or a group of exactly that name, S818 – "Nakaya Koichi (Nasca Car)"). Until 3.348.0 a name without words of a company was always the artist name. The same name as a credit of its own (Discogs "Producer [Concert Production] – Tallmoor"): no entry of its own while the bracket is a label or a place – an artist with its relationship as "Artist".
+- **The studio of a person only where no place of that work is named** (F-AFFILPLACE; S262, S735, S920; as S313 for an area): the place of a bracket, a dash or "for" is held on Skip with "Take anyway" where another place of the same work is named – by the source's companies, the notes, a text, a source added later ("Mastering: Ann Mixer (StudioKAI)" beside "Mastered at Abbey Lane": until 3.348.0 "mastered at" twice); another work named does not hold it.
+- Tests: `textreader3349` (t_text_languages), `linertranslator3349`, `affil3349` (t_entries) – each fails on 3.348.0. Adjusted: `krakow3216` (t_notes_companies) and `krakow3233` (t_twosources: the off runs take the studio anyway) – the studio of the engineer held where the notes or Discogs name the places of the recording; `holder3302` (t_text_lists) – "Concert produced by" the producer credited "concert production".
 
 ### Import 3.348.0
 
