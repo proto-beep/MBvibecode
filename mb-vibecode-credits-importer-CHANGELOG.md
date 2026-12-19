@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-19 | 3.348.0 – 3.350.0 | – |
+| 2026-12-19 | 3.348.0 – 3.351.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
@@ -198,6 +198,15 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-19
+
+### Import 3.351.0
+
+Questions and names (decided 2026-12-19; each an extension of a rule there is – no rule of its own, its switch is the rule's).
+
+- **Quotations: musical or lyrical, and without a work named** (F-QUOTESTRAD; S873 with S902, S453 and the quotation below a title of 3.49.0): the kind of each quotation by what is known – the sentence says the words are quoted ("lyrics", "words", "Liedtext", "letra", "paroles", "testo"): "quotes lyrics from"; the music ("melody", "theme", "motif", "riff"): "quotes music from"; else by the track – nobody sings there and its work has no language of lyrics: musical; a voice, a lyricist or a language of lyrics: both offered ("music", "lyrics"), none suggested; switched with ⇄ before ✓. "Quotes from X by Y" below a title is "quotes lyrics from" by itself only when the words are said (until 3.350.0 always). "Tracks 1, 3, and 5 use quotes from traditional fishing songs …" (also "contain quotes from", "quote", "zitieren", "citan", "citent", "citano") – no work named: a mark at those tracks with a search and a field for the link or MBID of a work of MusicBrainz; taken, the suggestion to confirm. Until 3.350.0 not recognized.
+- **Names one letter apart** (F-NAMETYPO; S409 after S050, with S411, S412): "Luisa Kern" beside "Luise Kern" – a letter missing, one more, another one or two swapped, in one word of four letters or more – asked at the entry with fewer rows: "Is “Luisa Kern” the same person as “Luise Kern”?" – "Join" (the dialog of S412; each row keeps its spelling, credited so once linked) or "Not the same" (kept with the release). Never joined by itself; not two linked to different artists of MusicBrainz.
+- **The release's own group** (F-GROUPSELF; S889, S900, S909; S242): "All music by Agustí Fernández Ensemble" on the release of that group – the group first, without a search ("in this release: release artist"), its member whose name the credited one begins with after it ("member of …"); until 3.350.0 the member only (S909 read the name as a longer name of the member). Linked as every name MusicBrainz links to this release once ("found in this release", S242); the member stays offered to switch. A word of an ensemble after the member's name of another group ("… Trio") – searched by its name, no member. ⚙ Settings → Sources → "Link an artist of the release of the same name at once" (off): linked also where S242 does not link.
+- Tests: `groupself3351`, `nametypo3351`, `quotestrad3351` (t_sources_bandcamp) – each fails on 3.350.0. Adjusted: `exceptworks`, `exceptworks2` (t_text_lists) – "End quote from … by …" a suggestion to confirm; `labelpage` (t_sources_bandcamp) – the release's own artist without a search, the other Yunclas no more.
 
 ### Import 3.350.0
 

@@ -530,8 +530,8 @@ def case_labelpage():
     own link are searched by name.
     A) A Bandcamp album of Yunclas on the page of the label "Grabaciones Autobombo" (its "data-band"): Yunclas gets no
        Bandcamp link (the page is not his), so not "no MB artist with this Bandcamp link" – he is searched by name: the
-       release's artist Yunclas first, marked "release artist" ([3.37.1] "in this release: release artist", E5a), then the other
-       Yunclas; nothing assigned. The entry says
+       release's artist Yunclas first, marked "release artist" ([3.37.1] "in this release: release artist", E5a) – (3.351.0, F-GROUPSELF, S889)
+       the release's own artist without a search, so the other Yunclas no more; nothing assigned. The entry says
        whose page it is (with a link) and names MusicBrainz's label with that page, "a label of this release ✓"; the source
        line says "on the Bandcamp page of Grabaciones Autobombo", the log too. A click on the suggestion assigns it.
     B) In Node: the account's name from "data-band" (else "og:site_name"); the artist's own page ("The Test Band" for Test
@@ -603,7 +603,7 @@ def case_labelpage():
         print('   Hinweis:', yun['page'], yun['pageLink'])
         print('   Quelle:', src, '\n   Protokoll:', logs)
         ok_a = 'Bandcamp' not in yun['head'] and 'Not assigned to a MusicBrainz entry yet' in yun['match'] and 'dci-st-missing' in yun['cls'] \
-            and yun['sugg'][:2] == ['Yunclas in this release: release artist', 'Yunclas (Spanish rapper)'] \
+            and yun['sugg'] == ['Yunclas in this release: release artist'] \
             and 'The Bandcamp page of this album belongs to Grabaciones Autobombo – not Yunclas\'s own page' in yun['page'] and yun['pageLink'] == PAGE \
             and 'in MusicBrainz: label Grabaciones Autobombo – a label of this release ✓' in yun['page'] \
             and 'on the Bandcamp page of Grabaciones Autobombo' in src \
@@ -663,7 +663,7 @@ console.log(JSON.stringify({ names, own: id('Test Band', 'The Test Band'), frien
         others = {k: v['sugg'] for k, v in g.items() if k != 'Yunclas' and v['sugg']}
         print('C) Yunclas (Discogs):', yd['head'], '|', yd['match'], '| Vorschläge:', yd['sugg'], '| andere mit Vorschlägen:', others)
         # ([Z-SRCTAG] 3.127.0) the source a badge in the head, its page a text link "Discogs artist ↗" beside the match
-        ok_c = yd.get('badges') == ['dg'] and 'No artist in MusicBrainz has this Discogs link' in yd['match'] and yd['sugg'][:2] == ['Yunclas in this release: release artist', 'Yunclas (Spanish rapper)'] \
+        ok_c = yd.get('badges') == ['dg'] and 'No artist in MusicBrainz has this Discogs link' in yd['match'] and yd['sugg'] == ['Yunclas in this release: release artist'] \
             and not others
         results.append(ok_c)
         print('A)', ok_a, '| B)', ok_b, '| C)', ok_c)
@@ -8167,6 +8167,196 @@ def case_bctext3350():
                    and not a['errs'])
     print('B)', b['act'], b['unrec'])
     results.append(b['act'] == ['Ann Lee | composer | 6', 'Bea Moll | composer | 1,2,5', 'Ivo Brand | writer | 3,4', 'Tom Field | composer | 1,2,5'] and not b['unrec'] and not b['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+GS3351_GROUP = H.uid('eeeeeeee', 3511)
+GS3351_MEMBER = H.uid('eeeeeeee', 3512)
+GS3351_TRIO = H.uid('eeeeeeee', 3513)
+
+
+def _gs3351(p, credits, act, init='', off=()):
+    """A Bandcamp album of the group "Kiro Vela Ensemble" (in MusicBrainz, its member Kiro Vela; another group "Kiro Vela Trio"), the artist searches
+    recorded."""
+    keep = (list(H.RELEASE_AC), dict(H.ARTIST_INFO), dict(H.ARTIST_RELS), dict(H.MB_SEARCH))
+    H.RELEASE_AC[:] = [(GS3351_GROUP, 'Kiro Vela Ensemble', 'Kiro Vela Ensemble', '', 'Group')]
+    H.ARTIST_INFO[GS3351_GROUP] = {'name': 'Kiro Vela Ensemble', 'type': 'Group'}
+    H.ARTIST_RELS[GS3351_GROUP] = [('member of band', 'backward', GS3351_MEMBER, 'Kiro Vela')]
+    H.MB_SEARCH['artist'] = [{'id': GS3351_GROUP, 'name': 'Kiro Vela Ensemble', 'type': 'Group', 'score': 100, 'disambiguation': ''},
+                             {'id': GS3351_MEMBER, 'name': 'Kiro Vela', 'type': 'Person', 'score': 90, 'disambiguation': ''},
+                             {'id': GS3351_TRIO, 'name': 'Kiro Vela Trio', 'type': 'Group', 'score': 100, 'disambiguation': ''}]
+    searched = []
+    ws0 = H.ws_search
+
+    def ws(kind, query):
+        if kind == 'artist':
+            searched.append(urllib.parse.parse_qs(query).get('query', [''])[0])
+        return ws0(kind, query)
+    H.ws_search = ws
+    try:
+        o = bc3222(p, 'https://kirovela.bandcamp.com/album/vias', credits, 'A live album of the ensemble.', titles=['Uno', 'Dos', 'Tres'], band='Kiro Vela Ensemble',
+                   off=list(off), act=act, init=init)
+        o['searched'] = list(searched)
+        return o
+    finally:
+        H.ws_search = ws0
+        H.RELEASE_AC[:] = keep[0]
+        H.ARTIST_INFO.clear(); H.ARTIST_INFO.update(keep[1])
+        H.ARTIST_RELS.clear(); H.ARTIST_RELS.update(keep[2])
+        H.MB_SEARCH.clear(); H.MB_SEARCH.update(keep[3])
+
+
+def case_groupself3351():
+    """Credits Importer 3.351.0 (collected item F-GROUPSELF, decided 2026-12-19; S889, S900, S909; S242): the album of the group "Kiro Vela Ensemble" (own test
+    data) says "All music by Kiro Vela Ensemble" – the release's own group; MusicBrainz has its member "Kiro Vela".
+    A) The entry offers the group first ("in this release: release artist"), the member after it ("member of … – in MusicBrainz “Kiro Vela”"), without a
+       search of the name; linked with the group as every name MusicBrainz links to this release once (S242, "found in this release") – the member
+       stays offered to switch. Until 3.350.0 only the member (S909), nothing linked.
+    B) S242 off: offered, not linked (one click); with ⚙ Settings → Sources → "Link an artist of the release of the same name at once" linked, the
+       member still offered.
+    C) Neighbour: "Arranged by Kiro Vela Trio" – another group with a word of an ensemble after the member's name: searched by its name (the trio), no
+       member offered (until 3.350.0 the member Kiro Vela, S909)."""
+    def act(pg):
+        H.settle(pg, 2500)
+        return pg.evaluate("Object.fromEntries([...window.__S.artists.values()].filter(a => /Kiro Vela/.test(a.name)).map(a => [a.name, { hits: (a.nameHits || []).map(h => [h.name, h.disambiguation || '', !!h.release]), mbid: a.mbid || '', status: a.status }]))")
+    results = []
+    cred = 'Kiro Vela - piano\nLia Marte - drums\n\nAll music by Kiro Vela Ensemble\nArranged by Kiro Vela Trio'
+    with sync_playwright() as p:
+        a = _gs3351(p, cred, act)
+        b = _gs3351(p, cred, act, off=['S242'])
+        b2 = _gs3351(p, cred, act, off=['S242'], init="localStorage.setItem('dci-rel-self-link', 'true');")
+    ea, eb, eb2 = (x['act'].get('Kiro Vela Ensemble', {}) for x in (a, b, b2))
+    names = lambda e: [h[0] for h in e.get('hits', [])]  # noqa: E731
+    print('A)', ea, '| gesucht:', a['searched'])
+    results.append(names(ea) == ['Kiro Vela Ensemble', 'Kiro Vela'] and ea['hits'][1][1] == 'member of Kiro Vela Ensemble – in MusicBrainz “Kiro Vela”'
+                   and ea.get('mbid') == GS3351_GROUP and not any('ensemble' in q.lower() for q in a['searched']) and not a['errs'])
+    print('B)', eb, '|', eb2)
+    results.append(names(eb) == ['Kiro Vela Ensemble', 'Kiro Vela'] and not eb.get('mbid') and eb2.get('mbid') == GS3351_GROUP and names(eb2) == ['Kiro Vela Ensemble', 'Kiro Vela']
+                   and not b['errs'] and not b2['errs'])
+    tr = a['act'].get('Kiro Vela Trio', {})
+    print('C)', tr)
+    results.append(any(h[0] == 'Kiro Vela Trio' for h in tr.get('hits', [])) and not any(h[0] == 'Kiro Vela' for h in tr.get('hits', [])) and any('trio' in q.lower() for q in a['searched']))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_nametypo3351():
+    """Credits Importer 3.351.0 (collected item F-NAMETYPO, decided 2026-12-19; S409, S411, S412, after S050): a Bandcamp album (own test data) writes
+    "Luise Kern" (alto saxophone, liner notes) and once "Luisa Kern" (graphic design).
+    A) The entry "Luisa Kern" (fewer rows) asks: "Is “Luisa Kern” the same person as “Luise Kern”? …" with "Join" and "Not the same"; "Luise Kern" does
+       not. "Join" (the dialog of S412, "yes"): one entry Luise Kern, its row of the graphic design keeps the spelling "Luisa Kern" (its credit once linked, S411).
+    B) "Not the same": the question gone – also after the dashboard is drawn again.
+    C) Neighbours: "Tom Field" and "Tom Fjold" (two letters) – no question; "Ann Lee" and "Ann Lea" (a word of three letters) – no question."""
+    cred = ('Luise Kern - alto saxophone\nTom Field - guitar\nTom Fjold - bass\nAnn Lee - drums\nAnn Lea - percussion\n\nGraphic Design by Luisa Kern\n'
+            'Liner notes: Luise Kern')
+    ASKS = "[...document.querySelectorAll('[data-el=typo-peer]')].map(p => [p.closest('section.dci-group').querySelector('.dci-gname strong').textContent.trim(), p.textContent.replace(/\\s+/g, ' ').trim()])"
+    ROWS = "window.__S.rows.filter(r => r.level !== 'skip').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || [])[0], r.credit || r.anv || '']).filter(x => /Kern/.test(x[0])).map(x => x.join(' | ')).sort()"
+
+    def act_join(pg):
+        H.settle(pg, 2500)
+        asks = pg.evaluate(ASKS)
+        pg.evaluate("document.querySelector('[data-el=typo-peer] [data-act=typo-join]').click()")
+        H.wait_for(pg, "!!document.querySelector('#dci-overlay [data-el=ask]:not([hidden]) [data-ask]')", 15)
+        btns = pg.evaluate("[...document.querySelectorAll('#dci-overlay [data-el=ask] [data-ask]')].map(b => b.dataset.ask)")
+        pg.evaluate("[...document.querySelectorAll('#dci-overlay [data-el=ask] [data-ask]')].find(b => b.dataset.ask !== 'no' && b.dataset.ask !== '' && b.dataset.ask !== 'cancel').click()")
+        H.settle(pg, 1500)
+        return {'asks': asks, 'btns': btns, 'rows': pg.evaluate(ROWS), 'names': pg.evaluate("[...window.__S.artists.values()].filter(a => window.__S.rows.some(r => r.artistKey === a.key)).map(a => a.name).filter(n => /Kern/.test(n))"),
+                'asks2': pg.evaluate(ASKS)}
+
+    def act_no(pg):
+        H.settle(pg, 2500)
+        pg.evaluate("document.querySelector('[data-el=typo-peer] [data-act=typo-no]').click()")
+        H.settle(pg, 1000)
+        a1 = pg.evaluate(ASKS)
+        pg.evaluate("document.querySelector('[data-act=entries-view]') && 0")
+        return {'asks': a1, 'kept': pg.evaluate("Object.keys(localStorage).filter(k => k.startsWith('dci-typo-no') || /typo/.test(localStorage.getItem(k) || '')).length")}
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://luisekern.bandcamp.com/album/vento', cred, 'An album.', titles=['Uno', 'Dos'], band='Luise Kern', act=act_join)
+        b = bc3222(p, 'https://luisekern.bandcamp.com/album/vento', cred, 'An album.', titles=['Uno', 'Dos'], band='Luise Kern', act=act_no)
+    print('A)', a['act'])
+    results.append(len(a['act']['asks']) == 1 and a['act']['asks'][0][0] == 'Luisa Kern' and 'the same person as “Luise Kern”' in a['act']['asks'][0][1]
+                   and a['act']['names'] == ['Luise Kern'] and 'Luise Kern | graphic design | Luisa Kern' in a['act']['rows'] and not a['act']['asks2'] and not a['errs'])
+    print('B)', b['act'])
+    results.append(b['act']['asks'] == [] and not b['errs'])
+    print('C) (in A: no question at Tom Field, Tom Fjold, Ann Lee, Ann Lea)')
+    results.append(not any(x[0] in ('Tom Field', 'Tom Fjold', 'Ann Lee', 'Ann Lea') for x in a['act']['asks']))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+QT3351_WORK = H.uid('eeeeeeee', 3521)
+
+
+def case_quotestrad3351():
+    """Credits Importer 3.351.0 (collected item F-QUOTESTRAD, decided 2026-12-19; S873, S902): a Bandcamp album (own test data) – "Tracks 1, 3, and 5 use
+    quotes from traditional fishing songs sung at the harbour." beside "All music by Bea Moll and Tom Field.".
+    A) No voice on the album: a mark at tracks 1, 3 and 5 ("no work named", a search, a field for the work) – the line left out as a quotation (until
+       3.350.0 not recognized); the MBID of a work typed at track 1 and taken: the suggestion "quotes music from" with ⇄, confirmed with ✓ – musical.
+    B) Bea Moll sings ("alto saxophone, voice"): taken, both offered (music, lyrics), no ✓ until one is chosen; "lyrics" chosen – "quotes lyrics from".
+    C) "… use quotes from the lyrics of traditional songs" – lyrical suggested (the words said), voice or not.
+    D) S873 off: the line not recognized, no mark."""
+    base = 'Bea Moll - alto saxophone{v}\nTom Field - acoustic guitar\n\n{q}\nAll music by Bea Moll and Tom Field.'
+    QA = 'Tracks 1, 3, and 5 use quotes from traditional fishing songs sung at the harbour.'
+    QC = 'Tracks 1 and 3 use quotes from the lyrics of traditional songs.'
+    REL = "JSON.stringify([...(window.__S.workRels || new Map()).entries()].map(([i, v]) => [i + 1, v.filter(x => x.kind === 'music').map(x => [x.title, x.state, !!x.confirmed, x.lyr === undefined ? null : x.lyr])]))"
+
+    def take(pg):
+        H.wait_for(pg, "!!document.querySelector('[data-wstate=unnamed] [data-f=wq-work]')", 30)
+        marks = pg.evaluate("[...document.querySelectorAll('[data-wstate=unnamed]')].length")
+        pg.evaluate(f"(() => {{ const i = document.querySelector('[data-wstate=unnamed] [data-f=wq-work]'); i.value = 'https://musicbrainz.org/work/{QT3351_WORK}'; i.parentElement.querySelector('[data-act=wq-link]').click(); }})()")
+        H.wait_for(pg, "!!document.querySelector('.dci-mx-arrsugg')", 20)
+        return marks
+
+    def act_a(pg):
+        H.settle(pg, 2500)
+        marks = take(pg)
+        sugg = pg.evaluate("document.querySelector('.dci-mx-arrsugg').textContent.replace(/\\s+/g, ' ').trim()")
+        has_switch = pg.evaluate("!!document.querySelector('.dci-mx-arrsugg [data-act=wq-kind]')")
+        pg.evaluate("document.querySelector('.dci-mx-arrsugg [data-act=arr-ok]').click()")
+        H.settle(pg, 800)
+        return {'marks': marks, 'sugg': sugg, 'switch': has_switch, 'rel': json.loads(pg.evaluate(REL))}
+
+    def act_b(pg):
+        H.settle(pg, 2500)
+        take(pg)
+        btns = pg.evaluate("[...document.querySelectorAll('.dci-mx-arrsugg button')].map(b => b.dataset.act + ':' + (b.dataset.kind || ''))")
+        pg.evaluate("document.querySelector('.dci-mx-arrsugg [data-act=wq-kind][data-kind=lyrics]').click()")
+        H.settle(pg, 600)
+        sugg = pg.evaluate("document.querySelector('.dci-mx-arrsugg').textContent.replace(/\\s+/g, ' ').trim()")
+        pg.evaluate("document.querySelector('.dci-mx-arrsugg [data-act=arr-ok]').click()")
+        H.settle(pg, 800)
+        return {'btns': btns, 'sugg': sugg, 'rel': json.loads(pg.evaluate(REL))}
+
+    def act_c(pg):
+        H.settle(pg, 2500)
+        take(pg)
+        return {'sugg': pg.evaluate("document.querySelector('.dci-mx-arrsugg').textContent.replace(/\\s+/g, ' ').trim()")}
+
+    def act_d(pg):
+        H.settle(pg, 2500)
+        return {'marks': pg.evaluate("[...document.querySelectorAll('[data-wstate=unnamed]')].length"), 'rel': json.loads(pg.evaluate(REL))}
+    H.WORK_TITLES[QT3351_WORK] = 'Ogum'
+    results = []
+    titles = ['Corre', 'Luz', 'Agua', 'Vento', 'Fogo']
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://beamoll.bandcamp.com/album/orixa', base.format(v='', q=QA), 'A duo album.', titles=titles, band='Bea Moll & Tom Field', act=act_a)
+        b = bc3222(p, 'https://beamoll.bandcamp.com/album/orixa', base.format(v=', voice', q=QA), 'A duo album.', titles=titles, band='Bea Moll & Tom Field', act=act_b)
+        c = bc3222(p, 'https://beamoll.bandcamp.com/album/orixa', base.format(v=', voice', q=QC), 'A duo album.', titles=titles, band='Bea Moll & Tom Field', act=act_c)
+        d = bc3222(p, 'https://beamoll.bandcamp.com/album/orixa', base.format(v='', q=QA), 'A duo album.', titles=titles, band='Bea Moll & Tom Field', act=act_d, off=['S873'])
+    H.WORK_TITLES.pop(QT3351_WORK, None)
+    print('A)', a['act'], a['unrec'], [x for x in a['ign'] if x[1] == 'quote'])
+    ra = dict((k, v) for k, v in a['act']['rel'])
+    results.append(sorted(ra) == [1, 3, 5] and ra[1] == [['traditional fishing songs', 'found', True, False]] and ra[3] == [['traditional fishing songs', 'unnamed', False, None]]
+                   and 'quotes music from' in a['act']['sugg'] and a['act']['switch'] and [QA, 'quote'] in a['ign'] and not a['unrec'] and not a['errs'])
+    print('B)', b['act'])
+    rb = dict((k, v) for k, v in b['act']['rel'])
+    results.append(b['act']['btns'] == ['wq-kind:music', 'wq-kind:lyrics'] and 'quotes lyrics from' in b['act']['sugg'] and rb[1] == [['traditional fishing songs', 'found', True, True]] and not b['errs'])
+    print('C)', c['act'])
+    results.append('quotes lyrics from' in c['act']['sugg'] and not c['errs'])
+    print('D)', d['act'], d['unrec'])
+    results.append(d['act']['marks'] == 0 and d['act']['rel'] == [] and QA in d['unrec'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

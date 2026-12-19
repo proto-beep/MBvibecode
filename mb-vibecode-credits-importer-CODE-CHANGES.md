@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.351.0 · 2026-12-19
+
+- S873 with S902, S453 (F-QUOTESTRAD): in the reader of texts `QUOTE_LYRICS`, `QUOTE_MUSIC`, `quoteSaid` (the quotes get `said`), `QUOTE_TW`, `QUOTE_NUMS`, `QUOTE_UNNAMED` (quotes `unnamed` with `what`); `addWorkNotes` – the quotation below a title only "lyrics" by itself when said (`conv`), the unnamed ones with the state `unnamed`; `quoteLyr`, `trackVoiced`; `arrSuggHtml` with the choice (`wq-kind`) and ⇄; `workNotesHtml` the mark of an unnamed quotation with its field (`wq-link`); `arr-ok` fixes `r.lyr`; the staging and the edit note take "lyrical quotation" for `r.lyr`.
+- S409 (F-NAMETYPO): `TYPO_NO_KEY` (prefix `typo-no` of the release), `oneLetterOff`, `typoKey`, `typoPeer`, `typoPeerHtml`; clicks `typo-join` (`mergeAsk`), `typo-no` (`S.typoNo`, kept with the release).
+- S889, S900, S909 (F-GROUPSELF): in `suggestByName` the release's own artist of the name first (`relSelf`), the member after it; `memberByPart(…, ensembleOk)` – S909 not with a word of an ensemble after the member's name; `REL_SELF_KEY`, `relSelfLink`, `linkRelSelf` (after `linkInRelease`); the setting `rel-self-link` (topic Sources, in the profiles).
+- Register: the notes of S889, S909, S900, S409, S050, S873, S902, S453. Texts `settings.relSelfLink`, `settings.relSelfLinkTitle`, `log.groupSelf`, `log.groupSelfLinked`, `typo.ask`, `typo.join`, `typo.joinTitle`, `typo.no`, `log.typoNo`, `quotesugg.ofLyrics`, `quotesugg.ofWhich`, `quotesugg.askTitleLyrics`, `quotesugg.askTitleWhich`, `quotesugg.okBtnTitleLyrics`, `quotesugg.okTitleLyrics`, `quotesugg.pickMusic`, `quotesugg.pickLyrics`, `quotesugg.toMusic`, `quotesugg.toLyrics`, `wnote.quoteUnnamed`, `wnote.noWorkNamed`, `wnote.workLinkPh`, `wnote.workLinkAria`, `wnote.workLink`, `log.quoteKind`, `log.quoteWorkLinked`, `log.quoteWorkBad`.
+- Tests `groupself3351`, `nametypo3351`, `quotestrad3351` (t_sources_bandcamp); adjusted `exceptworks`, `exceptworks2`, `labelpage`.
+
 ## Import 3.350.0 · 2026-12-19
 
 - S437 with S387 (F-ROLELISTNAME): `ROLELIST_SEP`, `roleListName` (a list of roles – `listRoles`, else the heads of `colonActs` – before a name of two to four words) read first in `readUnit`; in the pass of foreign lines (S633) `foreignListName` gives "<roles> by <name>".
