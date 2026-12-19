@@ -3761,7 +3761,8 @@ def case_krakow3216():
     A) "Recorded: October 11-12, 2018 at the Alchemia Club, Kraków (CD#1, CD#2, CD#3)" / "October 13, 2018 at Radio Kraków (CD#4)":
        Alchemia Club on tracks 1–3, Radio Kraków on track 4; 2018-10-13 a date of Performance.
     B) "Recorded, mixed and mastered by [...] (DTS Studio)": Mix Guy (Discogs: Mixed By) recording, mix and mastering; DTS Studio recorded,
-       mixed and mastered at; no entry "Elided Credited".
+       mixed and mastered at; no entry "Elided Credited". (3.349.0, F-AFFILPLACE) "recorded at" DTS Studio held on Skip – the notes name the places of
+       the recording (Alchemia Club, Radio Kraków) –, mixed and mastered at it stay.
     C) "Andrew Diamond guitar & zither" (zither unknown here): Andrew Diamond guitar (no entry "& zither"); "Overdubs recorded at Electric
        Lady": Electric Lady recorded at, credited "overdubs".
     D) "Incl. Bonustracks "Curved Nothing" and "Song One"": a message names "Curved Nothing" (not on the release), not "Song One".
@@ -3813,7 +3814,7 @@ def case_krakow3216():
             results.append(any(r[0] == 'Alchemia Club' and r[2] == [0, 1, 2] for r in rows) and any(r[0] == 'Radio Kraków' and r[2] == [3] for r in rows)
                            and any(x[1] == '2018-10-13' and x[0].startswith('Performance') for x in pool))
             print('B)', [r for r in rows if r[0] in ('Mix Guy', 'DTS Studio')], names, ign.count('copyrightYear'))
-            results.append(has(rows, 'Mix Guy', 'recording') and has(rows, 'Mix Guy', 'mix') and has(rows, 'Mix Guy', 'mastering') and has(rows, 'DTS Studio', 'recorded at')
+            results.append(has(rows, 'Mix Guy', 'recording') and has(rows, 'Mix Guy', 'mix') and has(rows, 'Mix Guy', 'mastering') and not has(rows, 'DTS Studio', 'recorded at') and has(rows, 'DTS Studio', 'mixed at')
                            and has(rows, 'DTS Studio', 'mastered at') and 'Elided Credited' not in names)
             print('C)', [r for r in rows if r[0] in ('Andrew Diamond', 'Electric Lady')], [n for n in names if n.startswith('&')])
             results.append(has(rows, 'Andrew Diamond', 'instrument') and not [n for n in names if n.startswith('&')] and any(r[0] == 'Electric Lady' and r[3] == 'overdubs' for r in rows))
