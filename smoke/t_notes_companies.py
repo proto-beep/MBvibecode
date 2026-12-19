@@ -4928,4 +4928,152 @@ def case_annoclean3343():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_festcredit3348():
+    """Credits Importer 3.348.0 (collected item F-FESTCREDIT, decided 2026-12-18; rules S056, S024 extended; before S969) – a festival as a credit: Discogs
+    "Producer [Concert Produced By] – Grec Festival De Barcelona", notes "Recorded: July 11th, 2019 at Casa Verda, Girona." (own test data); MusicBrainz's
+    events "Grec Festival de Barcelona 2019" (2019-06-27 – 2019-07-31), "… 2018" and "Barcelona Jazz Festival 2019":
+    A) The entry's tag says "Event" (a button); below its head only the event of 2019 is offered (not 2018: its time holds no date of the recordings;
+       not the jazz festival: another name); its producer row as the source gives it; nothing set.
+    B) The event clicked: the entry is that event (the colour of events), its row "recorded at" on the recordings, the producer row gone; the line says
+       so with "↶ As the source gives it"; no "commissioned" (MusicBrainz has none between event and work).
+    C) "↶ As the source gives it": the producer row again, the offer again.
+    D) The tag: Label (the producer row on Skip – MusicBrainz has no producer of a label), Artist (the producer row), Event (the offer).
+    E) Neighbours: the festival a company "Commissioned By" (kept as a label, S199) – an event too; an orchestra "Budapest Festival Orchestra" and "Royal
+       Festival Hall Orchestra" – no tag of a festival; notes of 2017 – "none of this name whose time holds the date of the recordings (2017-07-11)"; no
+       notes – "without a date of the recordings no event is offered".
+    F) MusicBrainz with "commissioned" between event and work (made up for the test): after the click a row "commissioned" of the event on the works,
+       a suggestion (S024).
+    G) S056 off: an artist, no tag of a festival, no line."""
+    import copy
+    E1, E2, E3 = H.uid('fefefefe', 11), H.uid('fefefefe', 12), H.uid('fefefefe', 13)
+    lts0, linked0 = copy.deepcopy(H.LTS), copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
+    events0, comp0 = copy.deepcopy(H.MB_SEARCH.get('event')), dict(H.COMPANIES)
+    H.MB_SEARCH['event'] = [{'id': E1, 'name': 'Grec Festival de Barcelona 2019', 'disambiguation': '', 'type': 'Festival', 'life-span': {'begin': '2019-06-27', 'end': '2019-07-31'}},
+                            {'id': E2, 'name': 'Grec Festival de Barcelona 2018', 'disambiguation': '', 'type': 'Festival', 'life-span': {'begin': '2018-06-28', 'end': '2018-07-31'}},
+                            {'id': E3, 'name': 'Barcelona Jazz Festival 2019', 'disambiguation': '', 'type': 'Festival', 'life-span': {'begin': '2019-07-01', 'end': '2019-07-20'}}]
+    H.COMPANIES[1031] = ('event', E1, 'Grec Festival de Barcelona 2019')
+    H.lt(9001, H.uid('9e9e9e9e', 1), 'recorded at', 'event', 'recording', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    orig = H.discogs_release
+    main0 = H.MAIN
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+    FEST = 'Grec Festival De Barcelona'
+    ENT = """(() => { const gs = [...document.querySelectorAll('section.dci-group')].filter(s => /Grec Festival/.test(s.querySelector('.dci-gname').textContent));
+      const g = gs[0]; if (!g) return null; const tag = g.querySelector('.dci-kind-tag'); const fc = g.querySelector('[data-el=fest-credit]');
+      return { n: gs.length, event: g.classList.contains('dci-kind-event'), tag: tag && [tag.tagName, tag.textContent.trim()], line: fc ? fc.textContent.replace(/\\s+/g, ' ').trim() : '',
+        offers: [...g.querySelectorAll('[data-act=festcredit-add]')].map(b => b.textContent.trim()) }; })()"""
+    ROWS = """() => { const S = window.__S; return S.rows.filter(r => /Grec Festival/.test((S.artists.get(r.artistKey) || {}).name || '')).map(r => [(r.types || []).join('+') || '–', r.level,
+      r.entityType || 'artist', r.suggest ? r.suggest.source : ''].join(' | ')); }"""
+    TAGS = """[...document.querySelectorAll('section.dci-group')].map(s => [s.querySelector('.dci-gname').textContent.replace(/\\s+/g, ' ').trim(),
+      (s.querySelector('.dci-kind-tag') || {}).tagName || ''])"""
+
+    def run(notes, people, steps, companies=None, off=()):
+        def rel():
+            d = orig()
+            d['notes'] = notes
+            d['extraartists'] = [ex(*x) for x in people]
+            if companies is not None:
+                d['companies'] = d['companies'] + companies
+            for t in d['tracklist']:
+                t['extraartists'] = []
+            return d
+        H.discogs_release = rel
+        with sync_playwright() as p:
+            H.RULES_OFF = list(off)
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            try:
+                pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+            finally:
+                H.RULES_OFF = []
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            out = steps(pg)
+            out['errs'] = errs
+            b.close()
+            return out
+
+    def click(pg, js, wait=None):
+        pg.evaluate(js)
+        if wait:
+            H.wait_for(pg, wait, 20)
+        pg.wait_for_timeout(100)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+
+    NOTES = 'Recorded: July 11th, 2019 at Casa Verda, Girona.'
+    PEOPLE = [['Dan Malvo', 'Alto Saxophone', 5101], [FEST, 'Producer [Concert Produced By]', 5104]]
+
+    def main(pg):
+        H.wait_for(pg, "!!document.querySelector('[data-el=fest-credit]')", 20)
+        o = {'a': pg.evaluate(ENT), 'ar': pg.evaluate(ROWS)}
+        click(pg, "document.querySelector('[data-act=festcredit-add]').click()", "!!document.querySelector('[data-act=festcredit-back]')")
+        o['b'], o['br'] = pg.evaluate(ENT), pg.evaluate(ROWS)
+        click(pg, "document.querySelector('[data-act=festcredit-back]').click()")
+        o['c'], o['cr'] = pg.evaluate(ENT), pg.evaluate(ROWS)
+        o['d'] = []
+        for _ in range(3):
+            click(pg, "document.querySelector('[data-act=fest-kind]').click()")
+            o['d'].append([pg.evaluate(ENT), pg.evaluate(ROWS)])
+        return o
+
+    def look(pg):
+        H.wait_still(pg, "document.body.innerHTML", 10, 600)
+        return {'e': pg.evaluate(ENT), 'tags': pg.evaluate(TAGS)}
+
+    def take(pg):
+        H.wait_for(pg, "!!document.querySelector('[data-act=festcredit-add]')", 20)
+        click(pg, "document.querySelector('[data-act=festcredit-add]').click()", "!!document.querySelector('[data-act=festcredit-back]')")
+        return {'r': pg.evaluate(ROWS)}
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    results = []
+    try:
+        m = run(NOTES, PEOPLE, main)
+        co = run(NOTES, PEOPLE[:1] + [['Budapest Festival Orchestra', 'Orchestra', 5107], ['Royal Festival Hall Orchestra', 'Orchestra', 5108]], look,
+                 companies=[{'name': FEST, 'entity_type_name': 'Commissioned By', 'id': 7301, 'catno': ''}])
+        y17 = run('Recorded: July 11th, 2017 at Casa Verda, Girona.', PEOPLE, look)
+        nod = run('', PEOPLE, look)
+        g = run(NOTES, PEOPLE, look, off=('S056',))
+        H.lt(9002, H.uid('9e9e9e9e', 2), 'commissioned', 'event', 'work', ())
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+        f = run(NOTES, PEOPLE, take)
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        for k, v in linked0.items():
+            H.LINKED[k] = v
+        H.MB_SEARCH['event'] = events0
+        H.COMPANIES.clear()
+        H.COMPANIES.update(comp0)
+    print('A)', m['a'], m['ar'])
+    results.append(m['a'] and m['a']['tag'] == ['BUTTON', 'Event'] and m['a']['offers'] == ['+ Grec Festival de Barcelona 2019 (2019-06-27 – 2019-07-31)']
+                   and '(2019-07-11)' in m['a']['line'] and m['ar'] == ['producer | recording | artist | '])
+    print('B)', m['b'], m['br'])
+    results.append(m['b'] and m['b']['event'] and m['b']['line'].startswith('“Grec Festival De Barcelona” is the event “Grec Festival de Barcelona 2019” of MusicBrainz now')
+                   and m['br'] == ['recorded at | recording | event | '])
+    print('C)', m['c'], m['cr'])
+    results.append(m['c'] and not m['c']['event'] and m['c']['offers'] == m['a']['offers'] and m['cr'] == m['ar'])
+    print('D)', m['d'])
+    d = m['d']
+    results.append([x[0]['tag'][1] for x in d] == ['Label', 'Artist', 'Event'] and d[0][1] == ['– | skip | label | '] and d[1][1] == ['producer | recording | artist | ']
+                   and d[2][1] == ['producer | recording | artist | '] and d[2][0]['offers'] == m['a']['offers'] and not d[0][0]['line'] and not d[1][0]['line'])
+    print('E)', co['e'], [x for x in co['tags'] if 'Festival' in (x[0] or '')], '|', y17['e'], '|', nod['e'])
+    results.append(co['e'] and co['e']['n'] == 1 and co['e']['tag'] == ['BUTTON', 'Event'] and co['e']['offers'] == m['a']['offers']
+                   and ['ArtistBudapest Festival Orchestra', 'SPAN'] in co['tags'] and ['ArtistRoyal Festival Hall Orchestra', 'SPAN'] in co['tags']
+                   and y17['e'] and y17['e']['offers'] == [] and 'none of this name whose time holds the date of the recordings (2017-07-11)' in y17['e']['line']
+                   and nod['e'] and 'without a date of the recordings no event is offered' in nod['e']['line'])
+    print('F)', f['r'])
+    results.append(sorted(f['r']) == ['commissioned | work | event | commissioned', 'recorded at | recording | event | '])
+    print('G) aus:', g['e'])
+    results.append(g['e'] and g['e']['tag'] == ['SPAN', 'Artist'] and not g['e']['line'])
+    errs = m['errs'] + co['errs'] + y17['errs'] + nod['errs'] + g['errs'] + f['errs']
+    print('Fehler:', errs)
+    results.append(not errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
