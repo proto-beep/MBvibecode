@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-19 | 3.348.0 – 3.349.0 | – |
+| 2026-12-19 | 3.348.0 – 3.350.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
@@ -198,6 +198,17 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-19
+
+### Import 3.350.0
+
+The reader of texts (decided 2026-12-19; each an extension of a rule there is – no rule of its own, its switch is the rule's).
+
+- **A list of roles before a name** (F-ROLELISTNAME; S437 with S387, S633, S858): "Recording, Mixing & Mastering Tom Field", "Mixing & Mastering Tom Field", in the languages of the word lists too ("Aufnahme, Mix & Mastering …", "Grabación, mezcla y masterización …") – each role the name's. Until 3.349.0 an entry "Mastering Tom Field" with the first role only, or not recognized. "… by Tom Field", "Mixed & Mastered at …" as before.
+- **A sentence of names after a credit** (F-NAMEPERIOD; T029): "Graphic Design by Ida Kern. Uma Rossi", "Design: Ida Kern. Uma Rossi" – both names (until 3.349.0 the second lost, or one name "Ida Kern. Uma Rossi"). Initials ("J. Smith"), "Thanks to …", a credit of its own and a word alone end the sentence as before.
+- **Sentences of the writers of tracks** (F-COMPOSEDSENT; T036 with S027, S872): "Track 6 (Antonio) is a composition by Ann Lee." – composer of track 6 (a title in brackets that names a track decides; "was composed by", "were written by" – writer); "All other music by Bea Moll and Tom Field." – composer of the tracks no other writer of the text names, before or after it; in German, Spanish, French, Italian, Portuguese too. Until 3.349.0 not recognized.
+- **Headings** (F-HEADINGWORDS; S269, S462): "Artist", "Künstler", "Musiker", "Artistas", "Músicos", "Musiciens", "Artisti" above a lineup, "Produktion", "Producción", "Produzione", "Produção" above credits – left out as headings (until 3.349.0 not recognized); "Production: Ann Lee" stays a credit.
+- **A press text** (F-PRESSTEXT; S072, as S747): "Press Text by …", "Pressetext:", "Texto de prensa de …", "Texte de presse :", "Comunicato stampa di …" – left out with its reason, "a press text – MusicBrainz has no relationship for it" (until 3.349.0 not recognized).
+- Tests: `textreader3350` (t_text_languages, in Node), `bctext3350` (t_sources_bandcamp) – each fails on 3.349.0.
 
 ### Import 3.349.0
 
