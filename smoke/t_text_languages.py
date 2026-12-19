@@ -996,7 +996,7 @@ def case_textreader3349():
     A) "Concert production: Ann Lee", "Concert producer: …", "Concert produced by …" and in German, Spanish, French, Italian ("Konzertproduktion",
        "Producción del concierto", "Production du concert", "Produzione del concerto"): producer credited "concert production" (until 3.348.0 not
        recognized). Neighbour: "Production: Ann Lee" – producer, no role credit.
-    B) "Video recording: Lucas Caraba", "Video recording by …" and "Videoaufnahme", "Grabación de vídeo", "Enregistrement vidéo", "Registrazione video":
+    B) "Video recording: Luca Arvel", "Video recording by …" and "Videoaufnahme", "Grabación de vídeo", "Enregistrement vidéo", "Registrazione video":
        miscellaneous support credited with the task (until 3.348.0 not recognized). Neighbour: "Video by: Ann Lee" – video director (R076).
     C) Right below "Liner notes: Bea Moll": "English version: Tom Field", "Deutsche Fassung: Ida Kern", "Versión en inglés: Lo Pez" – liner notes with the
        language as their detail (no role credit, S943; until 3.348.0 not recognized); "Translation: Uma Rossi" – a translation as before (R004).
@@ -1006,8 +1006,8 @@ def case_textreader3349():
     import subprocess
     A = ['Concert production: Ann Lee', 'Concert producer: Ann Lee', 'Concert produced by Ann Lee', 'Konzertproduktion: Ann Lee', 'Producción del concierto: Ann Lee',
          'Production du concert : Ann Lee', 'Produzione del concerto: Ann Lee', 'Production: Ann Lee']
-    B = ['Video recording: Lucas Caraba', 'Video recording by Lucas Caraba', 'Videoaufnahme: Lucas Caraba', 'Grabación de vídeo: Lucas Caraba',
-         'Enregistrement vidéo : Lucas Caraba', 'Registrazione video: Lucas Caraba', 'Video by: Ann Lee']
+    B = ['Video recording: Luca Arvel', 'Video recording by Luca Arvel', 'Videoaufnahme: Luca Arvel', 'Grabación de vídeo: Luca Arvel',
+         'Enregistrement vidéo : Luca Arvel', 'Registrazione video: Luca Arvel', 'Video by: Ann Lee']
     C = ['Liner notes: Bea Moll\nEnglish version: Tom Field\nDeutsche Fassung: Ida Kern\nVersión en inglés: Lo Pez\nTranslation: Uma Rossi', 'English version: Tom Field']
     run = lambda off, texts: json.loads(subprocess.run(['node', '-e', NODE3349, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off), json.dumps(texts)],  # noqa: E731
                                                      capture_output=True, text=True).stdout or 'null')
@@ -1021,7 +1021,7 @@ def case_textreader3349():
     results = [all(on[t] == ['Ann Lee | producer | concert production | '] for t in A[:-1]) and on[A[-1]] == ['Ann Lee | producer |  | ']]
     print('A)', results[-1])
     vid = [on[t] for t in B[:-1]]
-    results.append(all(len(v) == 1 and v[0].startswith('Lucas Caraba | misc | ') and v[0].split(' | ')[2] for v in vid) and on[B[-1]] == ['Ann Lee | video director |  | '])
+    results.append(all(len(v) == 1 and v[0].startswith('Luca Arvel | misc | ') and v[0].split(' | ')[2] for v in vid) and on[B[-1]] == ['Ann Lee | video director |  | '])
     print('B)', results[-1])
     results.append(on[C[0]] == ['Bea Moll | liner notes |  | ', 'Tom Field | liner notes |  | English version', 'Ida Kern | liner notes |  | Deutsche Fassung',
                                 'Lo Pez | liner notes |  | Versión en inglés', 'Uma Rossi | translator |  | '] and on[C[1]] == ['UNREC'])
