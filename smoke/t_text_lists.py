@@ -307,8 +307,10 @@ def case_exceptworks():
     """Credits Importer 3.49.0 (collected item Z-EXC; Q-ev, Q-ff, Q-fg, Q-fh, Q-fi): the same text pasted in the dashboard.
     A) Writer W composer and lyricist only of track 1 (the works matrix), Kevin Toney writer of track 2, the writers and the arranger of
        track 4 on it; The Blackbyrds and The New Rotary Connection no entry (no performers of this release).
-    B) The works matrix: track 2 "Cover – originally performed by The Blackbyrds"; track 3 "Quotes lyrics from “Space Is the Place”
-       (Sun Ra)" with the work found in MusicBrainz; track 4 an arrangement – "Arrangement of “Song Four”" with the original found.
+    B) The works matrix: track 2 "Cover – originally performed by The Blackbyrds"; track 4 an arrangement – "Arrangement of “Song Four”" with the
+       original found. (3.351.0, F-QUOTESTRAD) Track 3's "End quote from Space Is the Place by Sun Ra" says nothing of the words: a suggestion to
+       confirm once the track has a work – its new work has a language of lyrics: music or lyrics, none suggested; the lyrics chosen and
+       confirmed (✓) here.
     C) New works for tracks 2–4, staged: track 2's link with "cover" (567), track 4's without; the work of track 3 "quotes lyrics
        from" Space Is the Place (1047, it is entity0), the original of track 4 "has arrangement" its new work (350, the original is
        entity0); the edit note names the covers and the arrangement. (Review of 3.49.0: the original entity0 by its id – the new work has
@@ -352,13 +354,22 @@ def case_exceptworks():
         H.wait_for(pg, f"{NOTES}.every(n => n[2] !== 'search')", 30)
         n = pg.evaluate(NOTES)
         print('B)', n)
-        results.append([x[:3] for x in n] == [['1', 'cover', ''], ['2', 'quote', 'found'], ['3', 'cover', ''], ['3', 'arrangement', 'found']]
-                       and 'The Blackbyrds' in n[0][3] and 'Space Is the Place' in n[1][3])
+        results.append([x[:3] for x in n] == [['1', 'cover', ''], ['3', 'cover', ''], ['3', 'arrangement', 'found']]
+                       and 'The Blackbyrds' in n[0][3])
         for i in (1, 2, 3):
             btn = pg.query_selector(f'tr[data-work="{i}"] [data-act=work-pending]')
             if btn:
                 btn.click()
                 H.settle(pg, 400)
+        # ([F-QUOTESTRAD] 3.351.0) the suggestion of track 3 (its new work has a language of lyrics: music or lyrics, none suggested) – the lyrics chosen,
+        # confirmed
+        sg = pg.evaluate("(() => { const s = document.querySelector('tr[data-work=\"2\"] .dci-mx-arrsugg'); return s ? s.textContent.replace(/\s+/g, ' ').trim() : ''; })()")
+        print('   Vorschlag:', sg)
+        results.append('quotes music or lyrics from Space Is the Place' in sg)
+        pg.evaluate("document.querySelector('tr[data-work=\"2\"] .dci-mx-arrsugg [data-act=wq-kind][data-kind=lyrics]').click()")
+        H.settle(pg, 400)
+        pg.evaluate("document.querySelector('tr[data-work=\"2\"] .dci-mx-arrsugg [data-act=arr-ok]').click()")
+        H.settle(pg, 400)
         H.stage_click(pg, least=3500)
         pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
         H.settle(pg, 800)
@@ -480,14 +491,16 @@ End quote from Space Is the Place by Sun Ra
         st = apply(pg)
         lines = [ln for ln in st['note'].split('\n') if 'not found' in ln]
         print('   Notiz:', lines)
-        results.append([x[:3] for x in n if x[1] != 'cover'] == [['1', 'arrangement', 'noWriter'], ['2', 'quote', 'error']]
+        # ([F-QUOTESTRAD] 3.351.0) the quotation a suggestion now: no mark while the track has no work
+        results.append([x[:3] for x in n if x[1] != 'cover'] == [['1', 'arrangement', 'noWriter']]
                        and not any('Song Two' in x for x in H.WORK_QUERIES) and not lines)
         paste(pg, 'Thanks to all our friends.', 0)
         n2 = pg.evaluate(NOTES)
         st2 = apply(pg, '2')
         tail = st2['note'].split('Script:')[-1]
         print('C)', n2, [ln for ln in tail.split('\n') if 'Cover' in ln or 'Arrangement' in ln or 'Quotes' in ln])
-        results.append(n2 == [] and 'Cover:' not in tail and 'Arrangement:' not in tail)
+        # ([F-QUOTESTRAD] 3.351.0) the suggestion of the quotation stays through another import (as those of S453) – its search failed
+        results.append([x[:3] for x in n2] == [['2', 'music', 'error']] and 'Cover:' not in tail and 'Arrangement:' not in tail)
         print('Fehler:', errs)
         results.append(not errs)
         b.close()
@@ -512,7 +525,8 @@ End quote from Space Is the Place by Sun Ra
         H.wait_for(pg, f"{NOTES}.length > 0 && {NOTES}.every(n => n[2] !== 'search')", 30)
         n3 = pg.evaluate(NOTES)
         print('D)', [x[:3] for x in n3])
-        results.append([x[:3] for x in n3] == [['1', 'cover', ''], ['2', 'quote', 'found'], ['3', 'cover', ''], ['3', 'arrangement', 'found']])
+        # ([F-QUOTESTRAD] 3.351.0) the quotation a suggestion: no mark while track 3 has no work
+        results.append([x[:3] for x in n3] == [['1', 'cover', ''], ['3', 'cover', ''], ['3', 'arrangement', 'found']])
         print('Fehler:', errs)
         results.append(not errs)
         b.close()
