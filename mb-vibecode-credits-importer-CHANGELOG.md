@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-20 | 3.353.0 | – |
 | 2026-12-19 | 3.348.0 – 3.352.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
@@ -196,6 +197,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-20
+
+### Import 3.353.0
+
+The question before the page goes, at "Enter edit" (reported 2026-12-20; an extension of S972 – no rule of its own, its switch is S972's).
+
+- **No question while MusicBrainz takes the edits** (F-LEAVEEDIT; S972): after "Enter edit" the browser no longer asks before the page goes, however long MusicBrainz takes (until 3.352.0 only for 15 seconds – a long submission, many relationships, asked after all). The question is back once the page is used again – a field changed, a button, a link or a field clicked: MusicBrainz said no and the page stayed –, or after 30 minutes.
+- **"Enter edit" known outside a form too** (F-LEAVEEDIT): a submit button beside the edit note counts, also where the page holds no form around them (a page that sends its edits itself) – not a button of a dialog, not one of the script's windows. Everything done at "Enter edit" knows it the same way: the question, the live comments (S723), the annotation (S966), the arrangement comments, the statistics, the count of the release page (S218).
+- Tests: `leaveedit3353` (t_entries) – fails on 3.352.0; `leavewarn3345` adjusted (the question back once the page is used again, not after 15 s).
 
 ## 2026-12-19
 

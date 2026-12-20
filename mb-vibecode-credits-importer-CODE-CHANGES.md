@@ -22,6 +22,13 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.353.0 · 2026-12-20
+
+- S972 (F-LEAVEEDIT): `editSubmitOf(e)` – "Enter edit": the form holding the edit note submitted, or a click on its submit button; outside a form a button marked `type="submit"` or `.submit` with the edit note a few levels up (not in a dialog, not in `#dci-overlay`, `#dci-log`, `#dci-rules`). Used by the five arms (`initAnnoJobArm`, `initArrComArm`, `initLiveJobArm`, `initStatJobArm`, `initAfterEditArm`) and the arm of the question, in place of the same four lines in each.
+- S972 (F-LEAVEEDIT): the arm sets `S.leaveEditAt` / `S.leaveEditBy` instead of `leaveOk(15000)`; `leaveEditOn()` (at most `LEAVE_EDIT_MS`, 30 minutes) holds the question in `beforeunload`; `leaveEditUse` (capture `input`, `change`, `click`; only `isTrusted`, 1 s after the arm, not the button of "Enter edit") ends it.
+- Register: the note of S972.
+- Test `leaveedit3353` (t_entries); `leavewarn3345` adjusted.
+
 ## Import 3.352.0 · 2026-12-19
 
 - S007, S056 (F-FESTHALL): `FEST_PLACE_MORE` beside `TEXT_PLACE_WORDS`; `addCompanyEntry` leaves a festival out only without a word of places (`festPlace`); `festNameIs` not with one.
