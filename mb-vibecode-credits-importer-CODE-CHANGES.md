@@ -22,6 +22,16 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.350.0 · 2026-12-19
+
+- S437 with S387 (F-ROLELISTNAME): `ROLELIST_SEP`, `roleListName` (a list of roles – `listRoles`, else the heads of `colonActs` – before a name of two to four words) read first in `readUnit`; in the pass of foreign lines (S633) `foreignListName` gives "<roles> by <name>".
+- T029 (F-NAMEPERIOD): `personLike`, `namesOnly`; `firstSentence` keeps a sentence of names only right after names (as a list); `namesScoped` splits "Ida Kern. Uma Rossi" into two names of persons.
+- T036, S027, S872 (F-COMPOSEDSENT): `TRK_WORD`, `TRK_NUMS`, `COMPOSED_VERB`, `COMPOSED_TRACK_RE`, `ALL_OTHER_RE`, `andNames`, `composedLines350` (in `freeTextPre`, after `exceptByLines318`); `finishOtherTracks` (in `stageFinish`, before `finishTracks`) gives "All other …" the tracks no other writer names (credits marked `allOther`).
+- S269, S462 (F-HEADINGWORDS): `LINEUP_HEADING_MORE`, `SECTION_HEADING_MORE` beside `CREDITS_HEADING`, `SECTION_HEADING`.
+- S072 (F-PRESSTEXT): `PRESS_TEXT_BY` beside `WEBSITE_BY`; left out as `pressText`.
+- Register: the notes of S437, S387, T029, T036, S872, S027, S269, S462, S072, S747. Text `ignored.why.pressText`.
+- Tests `textreader3350` (t_text_languages), `bctext3350` (t_sources_bandcamp).
+
 ## Import 3.349.0 · 2026-12-19
 
 - R026 (F-CONCERTROLE): the mapping's pattern of R026 with "concert production", "concert producer", "concert produced by" …; its code credits them "concert production". ROLE_TERMS (T039): "Concert Production" in the languages of the word lists.

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.349.0",
+  "version": "3.350.0",
   "about": "MB x Vibecode: Credits Importer – the texts of its dashboard in German, Spanish and French (English, the base of the keys and what shows when a text or this file is missing, stays in the script). Loaded by the script (@resource languages). Placeholders {name} are filled in by the script; keys ending in .one / .other are plural forms.",
   "de": {
     "title": "Credits Importer",
@@ -40,6 +40,7 @@
     "log.tcpSurnameOne": "„{word}“ nach einem Titel: {name} (die einzige Person dieses Namens im Dashboard oder am Release)",
     "log.tcpSurnameAsk": "„{word}“ nach einem Titel: mehrere Personen dieses Namens – {list}; am Eintrag gefragt",
     "ignored.why.website": "eine Website – keine Beziehung von MusicBrainz",
+    "ignored.why.pressText": "ein Pressetext – MusicBrainz hat dafür keine Beziehung",
     "ignored.why.nowhere": "kein Ort genannt",
     "gap.none": "Discogs: Seine Credits scheinen schon in MusicBrainz zu sein (nach Namen gezählt).",
     "gap.missing.one": "Discogs: Etwa {n} Beziehung seiner Credits ist noch nicht in MusicBrainz.",
@@ -6038,6 +6039,7 @@
     "log.tcpSurnameOne": "«{word}» tras un título: {name} (la única persona con ese nombre en el panel o en la publicación)",
     "log.tcpSurnameAsk": "«{word}» tras un título: varias personas con ese nombre – {list}; se pregunta en la entrada",
     "ignored.why.website": "un sitio web – ninguna relación de MusicBrainz",
+    "ignored.why.pressText": "un texto de prensa: MusicBrainz no tiene relación para eso",
     "ignored.why.nowhere": "no se nombra ningún lugar",
     "gap.none": "Discogs: sus créditos parecen estar ya en MusicBrainz (contados por nombres).",
     "gap.missing.one": "Discogs: en MusicBrainz aún falta alrededor de {n} relación de sus créditos.",
@@ -12033,6 +12035,7 @@
     "log.tcpSurnameOne": "« {word} » après un titre : {name} (la seule personne de ce nom dans le tableau de bord ou la parution)",
     "log.tcpSurnameAsk": "« {word} » après un titre : plusieurs personnes de ce nom – {list} ; demandé à l’entrée",
     "ignored.why.website": "un site web – aucune relation de MusicBrainz",
+    "ignored.why.pressText": "un texte de presse – MusicBrainz n’a pas de relation pour cela",
     "ignored.why.nowhere": "aucun lieu nommé",
     "gap.none": "Discogs : ses crédits semblent déjà être dans MusicBrainz (comptés par noms).",
     "gap.missing.one": "Discogs : environ {n} relation de ses crédits n’est pas encore dans MusicBrainz.",

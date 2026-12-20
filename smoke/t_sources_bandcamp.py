@@ -8124,4 +8124,51 @@ def case_mediumtake3344():
     return all(results)
 
 
+BC3350_TITLES = ['Corre', 'Luz', 'Agua', 'Vento', 'Fogo', 'Antonio']
+BC3350_CREDITS = '''Artist
+Bea Moll - alto saxophone
+Tom Field - acoustic guitar
+
+Track 6 (Antonio) is a composition by Ann Lee.
+All other music by Bea Moll and Tom Field.
+
+Produktion:
+Recorded in June 2025 at Casa Verda
+Recording, Mixing & Mastering Uma Rossi
+Editing Bea Moll
+Graphic Design by Ida Kern. Ivo Brand
+Press Text by Tim Holt'''
+BC3350_PARA = '''Bea Moll - alto saxophone
+Tom Field - acoustic guitar
+
+All other music by Bea Moll and Tom Field. Track 2 (Antonio) is a composition by Ann Lee. Tracks 3 and 4 were written by Ivo Brand.'''
+
+
+def case_bctext3350():
+    """Credits Importer 3.350.0 (collected items F-ROLELISTNAME, F-NAMEPERIOD, F-COMPOSEDSENT, F-HEADINGWORDS, F-PRESSTEXT, decided 2026-12-19) – the
+    credits of a Bandcamp album as such a page writes them (own test data; 6 tracks, track 6 "Antonio"):
+    A) Ann Lee composer of track 6, Bea Moll and Tom Field of tracks 1–5; Uma Rossi recording engineer, mix and mastering; Ida Kern and Ivo Brand graphic
+       design; "Artist", "Produktion:" headings, "Press Text by Tim Holt" left out with its reason; nothing not recognized (until 3.349.0: five lines not
+       recognized, an entry "Mastering Uma Rossi", Ivo Brand lost).
+    B) The sentences in one paragraph, "All other music by …" first: Ann Lee on track 6 (the title decides), Ivo Brand writer of 3 and 4, Bea Moll and Tom
+       Field composers of 1, 2 and 5."""
+    def act(pg):
+        H.settle(pg, 2500)
+        return pg.evaluate("window.__S.rows.filter(r => r.level !== 'skip' && !(r.types || []).includes('instrument')).map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || [])[0], [...r.tracks].sort((a, b) => a - b).map(x => x + 1).join(',')].join(' | ')).sort()")
+    results = []
+    with sync_playwright() as p:
+        a = bc3222(p, 'https://beamoll.bandcamp.com/album/canto', BC3350_CREDITS, 'A duo album.', titles=BC3350_TITLES, band='Bea Moll & Tom Field', act=act)
+        b = bc3222(p, 'https://beamoll.bandcamp.com/album/canto', BC3350_PARA, 'A duo album.', titles=BC3350_TITLES, band='Bea Moll & Tom Field', act=act)
+    print('A)', a['act'], a['unrec'], a['ign'])
+    results.append(a['act'] == ['Ann Lee | composer | 6', 'Bea Moll | composer | 1,2,3,4,5', 'Bea Moll | editor | 1,2,3,4,5,6', 'Casa Verda | recorded at | 1,2,3,4,5,6',
+                                'Ida Kern | graphic design | 1,2,3,4,5,6', 'Ivo Brand | graphic design | 1,2,3,4,5,6', 'Tom Field | composer | 1,2,3,4,5',
+                                'Uma Rossi | mastering | 1,2,3,4,5,6', 'Uma Rossi | mix | 1,2,3,4,5,6', 'Uma Rossi | recording | 1,2,3,4,5,6']
+                   and not a['unrec'] and ['Artist', 'heading'] in a['ign'] and ['Produktion:', 'heading'] in a['ign'] and ['Press Text by Tim Holt', 'pressText'] in a['ign']
+                   and not a['errs'])
+    print('B)', b['act'], b['unrec'])
+    results.append(b['act'] == ['Ann Lee | composer | 6', 'Bea Moll | composer | 1,2,5', 'Ivo Brand | writer | 3,4', 'Tom Field | composer | 1,2,5'] and not b['unrec'] and not b['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

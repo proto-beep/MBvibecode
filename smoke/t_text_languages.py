@@ -996,7 +996,7 @@ def case_textreader3349():
     A) "Concert production: Ann Lee", "Concert producer: …", "Concert produced by …" and in German, Spanish, French, Italian ("Konzertproduktion",
        "Producción del concierto", "Production du concert", "Produzione del concerto"): producer credited "concert production" (until 3.348.0 not
        recognized). Neighbour: "Production: Ann Lee" – producer, no role credit.
-    B) "Video recording: Lucas Caraba", "Video recording by …" and "Videoaufnahme", "Grabación de vídeo", "Enregistrement vidéo", "Registrazione video":
+    B) "Video recording: Luca Arvel", "Video recording by …" and "Videoaufnahme", "Grabación de vídeo", "Enregistrement vidéo", "Registrazione video":
        miscellaneous support credited with the task (until 3.348.0 not recognized). Neighbour: "Video by: Ann Lee" – video director (R076).
     C) Right below "Liner notes: Bea Moll": "English version: Tom Field", "Deutsche Fassung: Ida Kern", "Versión en inglés: Lo Pez" – liner notes with the
        language as their detail (no role credit, S943; until 3.348.0 not recognized); "Translation: Uma Rossi" – a translation as before (R004).
@@ -1006,8 +1006,8 @@ def case_textreader3349():
     import subprocess
     A = ['Concert production: Ann Lee', 'Concert producer: Ann Lee', 'Concert produced by Ann Lee', 'Konzertproduktion: Ann Lee', 'Producción del concierto: Ann Lee',
          'Production du concert : Ann Lee', 'Produzione del concerto: Ann Lee', 'Production: Ann Lee']
-    B = ['Video recording: Lucas Caraba', 'Video recording by Lucas Caraba', 'Videoaufnahme: Lucas Caraba', 'Grabación de vídeo: Lucas Caraba',
-         'Enregistrement vidéo : Lucas Caraba', 'Registrazione video: Lucas Caraba', 'Video by: Ann Lee']
+    B = ['Video recording: Luca Arvel', 'Video recording by Luca Arvel', 'Videoaufnahme: Luca Arvel', 'Grabación de vídeo: Luca Arvel',
+         'Enregistrement vidéo : Luca Arvel', 'Registrazione video: Luca Arvel', 'Video by: Ann Lee']
     C = ['Liner notes: Bea Moll\nEnglish version: Tom Field\nDeutsche Fassung: Ida Kern\nVersión en inglés: Lo Pez\nTranslation: Uma Rossi', 'English version: Tom Field']
     run = lambda off, texts: json.loads(subprocess.run(['node', '-e', NODE3349, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off), json.dumps(texts)],  # noqa: E731
                                                      capture_output=True, text=True).stdout or 'null')
@@ -1021,13 +1021,109 @@ def case_textreader3349():
     results = [all(on[t] == ['Ann Lee | producer | concert production | '] for t in A[:-1]) and on[A[-1]] == ['Ann Lee | producer |  | ']]
     print('A)', results[-1])
     vid = [on[t] for t in B[:-1]]
-    results.append(all(len(v) == 1 and v[0].startswith('Lucas Caraba | misc | ') and v[0].split(' | ')[2] for v in vid) and on[B[-1]] == ['Ann Lee | video director |  | '])
+    results.append(all(len(v) == 1 and v[0].startswith('Luca Arvel | misc | ') and v[0].split(' | ')[2] for v in vid) and on[B[-1]] == ['Ann Lee | video director |  | '])
     print('B)', results[-1])
     results.append(on[C[0]] == ['Bea Moll | liner notes |  | ', 'Tom Field | liner notes |  | English version', 'Ida Kern | liner notes |  | Deutsche Fassung',
                                 'Lo Pez | liner notes |  | Versión en inglés', 'Uma Rossi | translator |  | '] and on[C[1]] == ['UNREC'])
     print('C)', results[-1])
     print('D) aus:', off)
     results.append(off[C[0]] == ['Bea Moll | liner notes |  | ', 'Uma Rossi | translator |  | ', 'UNREC'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+NODE3350 = r"""
+const off = JSON.parse(process.argv[2]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated; };
+const isCompanyRole = (role) => /recorded at|mixed at|mastered at/i.test(role);
+const TITLES = ['Corre', 'Luz', 'Agua', 'Vento', 'Fogo', 'Antonio', 'Terra', 'Mar'];
+const resolveTitles = (ts) => { const idx = new Set(); const un = []; ts.forEach((t) => { const k = TITLES.findIndex((x) => x.toLowerCase() === String(t).toLowerCase()); if (k >= 0) idx.add(k); else un.push(t); }); return { indexes: idx, unresolved: un }; };
+const parse = (t) => m.SOURCES.text.parse(t, { isRole, isCompanyRole, resolveTracks: () => null, resolveTitles, artistNames: [], trackCount: 8 });
+const out = {};
+for (const t of JSON.parse(process.argv[3])) {
+  const r = parse(t);
+  out[t] = { c: r.credits.map((c) => { const p = m.parseRoles(c.role)[0]; const mr = p ? m.mapRole(p.base, p.mods) : {}; return [c.who.name, (mr.types || []).join('+'), c.tracks && !c.tracks.all ? (c.tracks.indexes || []).map((k) => k + 1).join(',') : 'all'].join(' | '); }),
+    co: (r.companies || []).map((c) => `${c.who.name} | ${c.role}`), u: r.unrecognized, i: (r.ignored || []).map((x) => `${x.text} | ${x.why}`) };
+}
+console.log(JSON.stringify(out));
+"""
+
+
+def case_textreader3350():
+    """Credits Importer 3.350.0 (collected items F-ROLELISTNAME, F-NAMEPERIOD, F-COMPOSEDSENT, F-HEADINGWORDS, F-PRESSTEXT, decided 2026-12-19; extensions
+    of S437, T029, T036 with S872, S269 and S462, S072) – in Node, the lines of a text (own test data, as a Bandcamp page writes them; 8 tracks, track 6
+    "Antonio"):
+    A) "Recording, Mixing & Mastering Tom Field", "Mixing & Mastering Tom Field", "Aufnahme, Mix & Mastering Tom Field", "Grabación, mezcla y
+       masterización Ana Ruiz Gil": each role the name's (until 3.349.0 an entry "Mastering Tom Field" with one role, or not recognized). Neighbours:
+       "Mastering Tom Field" – one role; "Recording, Mixing & Mastering by Tom Field" – as before; "Mixed & Mastered at Casa Verda" – a place.
+    B) "Graphic Design by Ida Kern. Uma Rossi" and "Design: Ida Kern. Uma Rossi" – two names (until 3.349.0 the second lost, or one name "Ida Kern. Uma
+       Rossi"), "… Uma Rossi and Bea Moll." – three. Neighbours: "Graphic Design by J. Smith" – one name; "Photos by Ida Kern. Thanks to Bea Moll." –
+       thanks; "Design by Ida Kern. Berlin." – Ida Kern alone.
+    C) "Track 6 (Antonio) is a composition by Ann Lee." with "All other music by Bea Moll and Tom Field." – Ann Lee composer of track 6, Bea Moll and Tom
+       Field of the others (until 3.349.0 not recognized); the same in German, Spanish, French, Italian, Portuguese; "Tracks 2 and 4 were written by Ann
+       Lee." – writer of 2 and 4; the order the other way round; "Track 2 (Antonio) …" – the title decides: track 6. Neighbour: "All other music by Bea
+       Moll." alone – all tracks.
+    D) "Artist" above a lineup, "Produktion:", "Producción", "Produzione:" above credits – headings (until 3.349.0 not recognized). Neighbours:
+       "Production: Ann Lee", "Produktion: Ann Lee" – a credit.
+    E) "Press Text by Tim Holt", "Pressetext: Tim Holt", "Texto de prensa de Tim Holt", "Texte de presse : Tim Holt", "Comunicato stampa di Tim Holt" –
+       left out, "a press text" (until 3.349.0 not recognized). Neighbour: "Liner notes by Tim Holt" – liner notes.
+    F) The rules off (S437, S872, S269, S462, S072): as until 3.349.0."""
+    import json
+    import subprocess
+    A = ['Recording, Mixing & Mastering Tom Field', 'Mixing & Mastering Tom Field', 'Aufnahme, Mix & Mastering Tom Field', 'Grabación, mezcla y masterización Ana Ruiz Gil']
+    An = ['Mastering Tom Field', 'Recording, Mixing & Mastering by Tom Field', 'Mixed & Mastered at Casa Verda']
+    B = ['Graphic Design by Ida Kern. Uma Rossi', 'Design: Ida Kern. Uma Rossi', 'Graphic Design by Ida Kern. Uma Rossi and Bea Moll.']
+    Bn = ['Graphic Design by J. Smith', 'Photos by Ida Kern. Thanks to Bea Moll.', 'Design by Ida Kern. Berlin.']
+    C = ['Track 6 (Antonio) is a composition by Ann Lee.\nAll other music by Bea Moll and Tom Field.',
+         'Der Track 6 ist eine Komposition von Ann Lee.\nAlle anderen Stücke von Bea Moll und Tom Field.',
+         'El tema 6 es una composición de Ann Lee.\nToda la demás música de Bea Moll y Tom Field.',
+         'Le morceau 6 est une composition de Ann Lee.\nToutes les autres musiques de Bea Moll et Tom Field.',
+         'Il brano 6 è una composizione di Ann Lee.\nTutta l\'altra musica di Bea Moll e Tom Field.',
+         'A faixa 6 é uma composição de Ann Lee.\nTodas as outras músicas de Bea Moll e Tom Field.',
+         'All other music by Bea Moll and Tom Field. Track 2 (Antonio) is a composition by Ann Lee.']
+    Cw = 'Tracks 2 and 4 were written by Ann Lee.'
+    Cn = 'All other music by Bea Moll.'
+    D = ['Artist\nAnn Lee - piano', 'Produktion:\nMixed by Ann Lee', 'Producción\nMixed by Ann Lee', 'Produzione:\nMixed by Ann Lee']
+    Dn = ['Production: Ann Lee', 'Produktion: Ann Lee']
+    E = ['Press Text by Tim Holt', 'Pressetext: Tim Holt', 'Texto de prensa de Tim Holt', 'Texte de presse : Tim Holt', 'Comunicato stampa di Tim Holt']
+    En = 'Liner notes by Tim Holt'
+    run = lambda off, texts: json.loads(subprocess.run(['node', '-e', NODE3350, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(off), json.dumps(texts)],  # noqa: E731
+                                                     capture_output=True, text=True).stdout or 'null')
+    on = run([], A + An + B + Bn + C + [Cw, Cn] + D + Dn + E + [En])
+    off = run(['S437', 'S872', 'S269', 'S462', 'S072'], [A[0], C[0], D[0], D[1], E[0]])
+    if on is None or off is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for t, v in on.items():
+        print('  ', t.replace('\n', ' / '), '→', v['c'], v['co'], v['u'], v['i'])
+    rec3 = lambda n: ['%s | recording+engineer | all' % n, '%s | mix | all' % n, '%s | mastering | all' % n]  # noqa: E731
+    results = [on[A[0]]['c'] == rec3('Tom Field') and on[A[1]]['c'] == ['Tom Field | mix | all', 'Tom Field | mastering | all']
+               and on[A[2]]['c'] == rec3('Tom Field') and on[A[3]]['c'] == rec3('Ana Ruiz Gil') and not any(on[t]['u'] for t in A)
+               and on[An[0]]['c'] == ['Tom Field | mastering | all'] and on[An[1]]['c'] == rec3('Tom Field')
+               and on[An[2]]['co'] == ['Casa Verda | Mixed At', 'Casa Verda | Mastered At'] and not on[An[2]]['c']]
+    print('A)', results[-1])
+    names = lambda t: [x.split(' | ')[0] for x in on[t]['c']]  # noqa: E731
+    results.append(names(B[0]) == ['Ida Kern', 'Uma Rossi'] and names(B[1]) == ['Ida Kern', 'Uma Rossi'] and names(B[2]) == ['Ida Kern', 'Uma Rossi', 'Bea Moll']
+                   and names(Bn[0]) == ['J. Smith'] and names(Bn[1]) == ['Ida Kern'] and any('thanks' in x for x in on[Bn[1]]['i']) and names(Bn[2]) == ['Ida Kern'])
+    print('B)', results[-1])
+    other = '1,2,3,4,5,7,8'
+    want = ['Ann Lee | composer | 6', f'Bea Moll | composer | {other}', f'Tom Field | composer | {other}']
+    # (the types of a writing credit: the first one the role's – composer of "composition", writer of "written")
+    nt = lambda xs: sorted(x.replace('composer+writer', 'composer').replace('writer+composer', 'writer') for x in xs)  # noqa: E731
+    c_ok = all(nt(on[t]['c']) == want and not on[t]['u'] for t in C)
+    results.append(c_ok and nt(on[Cw]['c']) == ['Ann Lee | writer | 2,4'] and nt(on[Cn]['c']) == ['Bea Moll | composer | all'])
+    print('C)', results[-1], [on[t]['c'] for t in C[:1]], on[Cw]['c'], on[Cn]['c'])
+    results.append(all(any(x.endswith('| heading') for x in on[t]['i']) and not any(u in ('Artist', 'Produktion:', 'Producción', 'Produzione:') for u in on[t]['u']) for t in D)
+                   and all(on[t]['c'] == ['Ann Lee | producer | all'] for t in Dn))
+    print('D)', results[-1], [on[t]['c'] for t in Dn])
+    results.append(all(on[t]['i'] == [f'{t} | pressText'] and not on[t]['u'] and not on[t]['c'] for t in E) and on[En]['c'] == ['Tim Holt | liner notes | all'])
+    print('E)', results[-1])
+    print('F) aus:', {t.replace('\n', ' / '): (v['c'], v['u']) for t, v in off.items()})
+    results.append(off[A[0]]['c'] == ['Mastering Tom Field | recording+engineer | all'] and off[C[0]]['c'] == [] and C[0].split('\n')[0] in off[C[0]]['u']
+                   and 'Artist' in off[D[0]]['u'] and 'Produktion:' in off[D[1]]['u'] and off[E[0]]['u'] == [E[0]])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
