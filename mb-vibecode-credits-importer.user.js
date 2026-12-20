@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.351.0
+// @version      3.352.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.351.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.351.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.352.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.352.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.351.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.352.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2053,6 +2053,7 @@
       "log.mentionPooled": "Mentioned date {date} taken into the date pool",
       "log.festivalAdded": "Event added: {name}",
       "log.festKind": "{name}: as {kind} (a festival, S056)",
+      "log.kindKept": "{name}: as {kind} – as chosen before for this release (S940)",
       "log.festCreditFound": "{name}: a festival – events of MusicBrainz whose time holds the date of the recordings ({date}): {n} (S056)",
       "log.festCreditTaken": "{name}: the event “{event}” now – recorded at; its rows of the source left out: {n} (S056)",
       "log.festCreditBack": "{name}: as the source gives it again (S056)",
@@ -7017,7 +7018,7 @@
     { id: 'S004', where: 'roleRules (design rule)', note: '"design" anywhere in a role or its details: type design, the other words (without "design", "by") are the wording' },
     { id: 'S005', where: 'instrumentAskHtml, roleCreditFor (QUESTION_RULES)', note: 'Plain instrument family ("Bass", "Guitar"): the word stays as role credit, and the row asks which instrument it is (rules Q001 …); since 3.339.0 also the plural of the word, with more than one answer (S956, S957)' },
     { id: 'S006', where: 'loadRelease', note: 'Arrangement credits go to the works matrix when Discogs names writing credits' },
-    { id: 'S007', where: 'loadRelease (companies)', note: '"Companies, etc." with "Festival" in the name are not taken over (a festival is an event in MusicBrainz)' },
+    { id: 'S007', where: 'loadRelease (companies), FEST_PLACE_MORE (3.352.0)', note: '"Companies, etc." with "Festival" in the name are not taken over (a festival is an event in MusicBrainz); since 3.352.0 (collected item F-FESTHALL, decided 2026-12-19) not a place with a festival in its name – a word of places ("Royal Festival Hall", "Festspielhaus", "Teatro del Festival", "Salle du Festival"): a place as any other (until 3.351.0 left out). A festival\'s name without such a word is left out as before' },
     { id: 'S008', where: 'sourceCreditFor, syncSourceCredits', note: '"Credited as": the Discogs name whenever it differs from the MusicBrainz name' },
     { id: 'S009', where: 'roleCreditFor', note: 'Role credits never contain Discogs brackets: details come before the role ("Coordinator [Tour]" → "tour coordinator")' },
     { id: 'S010', where: 'withoutBy, wordingCredit', note: 'Trailing "by" is never taken over ("Photography By" → photography)' },
@@ -7797,7 +7798,7 @@
     { id: 'S937', where: 'writerPubsLink, writerPubRels, pubCore (PUBLISHER_NAME_WORDS), suggestByName (pubC), matchHtmlInner (viaWriterPubOf), statLinkOf, startCompanyCreate (LABEL_TYPE_PUBLISHER), computePublisherEvidence (pubSuggest)', note: 'Publishers (3.335.0; collected item F-WRITERPUBLINK, decided 2026-12-15; S925, S014, S142, T044): a publisher of the dashboard without a link of its own – of any source: the bracket of a writer ("Sabir Mateen (Ribas, BMI)", S925), "Published by …" of a text, a publisher of Discogs MusicBrainz has not by its link – is linked to the personal publisher of its writer in MusicBrainz (the relationship "personal publisher") whose name is the same, also without its words of publishers and its legal form ("Ribas" – "Ribas Music"; PUBLISHER_NAME_WORDS of the mapping file: Music, Publishing, Songs, Verlag, Éditions musicales, Ediciones, Edizioni, Uitgeverij, Förlag, Wydawnictwo … in every language of the word lists): the writer the source names it of, else any writer of the release linked in MusicBrainz; the entry says "personal publisher of … in MusicBrainz". Several such labels: offered first. None (the writer not linked, or no such relationship): the search by its name as before – a label of its name with a word of publishers more or less is a suggestion (similar). "Create label …" of a company that only publishes: the type "Publisher" and – of a writer the source names – the comment "publisher for <writer>", as MusicBrainz writes it. Off: as until 3.334.0' },
     { id: 'S938', where: 'instsEarly, instsEarlyUndo, instsEarlyRedo, instsAutoRefresh, instsAutoFits, instsAutoPut, rememberedSnap, loadRelease, applySupplement', note: 'Instruments (3.335.0; collected item F-INSTSEARLY, decided 2026-12-15; S339, S830, S490, S537, S382, S217): the quick switch "Instruments → release level" (S339) as soon as the source is read – before the entries are looked up in MusicBrainz (until 3.334.0 at the end of the import). After the lookups those put early are taken back for the track artists of MusicBrainz (S078) and put again when they still fit – in one go, nothing drawn in between; one that does not fit any more stays on its tracks (said in the log). Not a person with instruments of the source on tracks of their own besides (the lineup of Discogs against its single tracks, asked later – S217): at the end as before; not when an import stored for the release comes back (its answers first, as before). An added source ("＋ Add a source", what is taken over) that changes a person\'s instruments: the switch for that person again, as the settings say (S830). Chosen by hand stays. Off: at the end of the import only, as until 3.334.0; since 3.337.0 a date the matrix gives after the switch is no longer lost when the instruments go back to their tracks (S948)' },
     { id: 'S939', where: 'FOREIGN_AMBIG, langAskFor, langAskList, abbrAskHtml, abbrAskText, addCreditRows, suppRow', note: 'Texts (3.335.0; collected item F-NLWORDS, decided 2026-12-15; T034, S025, S634, S678, S166): the words of instruments of every language of the word lists count in every text, whatever its language ("Jane Roe – slagwerk", "trummor", "perkusja" alone in a line – as since 3.257.0). A word that is another instrument in another language – "gaita": Spanish bagpipes, Portuguese harmonica (the only one of the table) – is the instrument of the language of the text (its other words, T069: "gaita, bajo" Spanish); in neither or in both it is asked at the row as an abbreviation is (S166), its languages named ("Spanish: bagpipes · Portuguese: harmonica"). Off: always the last of the table (bagpipes), as until 3.334.0' },
-    { id: 'S940', where: 'BONUS_PICK_KEY, supp-bonus-pick, supp-bonus-change, suppBonusTitles (picked), loadRelease, freshForget', note: 'Sources together (3.335.0; collected item F-BONUSPICKKEEP, decided 2026-12-15; S931, S929): the answer to "which track of … is it?" (S931) is kept with the import of the release while ⚙ Settings → Remember is on ("Remember changes and import settings per release" – no setting of its own); the source shows each track decided so ("“Blue” of this release = track 5 of Bandcamp (your answer)") with "change": the answer forgotten, the source read again, the question again. Forgotten with "↻ Repeat afresh" and "Delete stored import …" (of all releases: "Forget all remembered releases …"); "↻ Repeat, keeping my changes" keeps it. Off: only while the dashboard is open, as until 3.334.0' },
+    { id: 'S940', where: 'BONUS_PICK_KEY, supp-bonus-pick, supp-bonus-change, suppBonusTitles (picked), loadRelease, freshForget', note: 'Sources together (3.335.0; collected item F-BONUSPICKKEEP, decided 2026-12-15; S931, S929): the answer to "which track of … is it?" (S931) is kept with the import of the release while ⚙ Settings → Remember is on ("Remember changes and import settings per release" – no setting of its own); the source shows each track decided so ("“Blue” of this release = track 5 of Bandcamp (your answer)") with "change": the answer forgotten, the source read again, the question again. Forgotten with "↻ Repeat afresh" and "Delete stored import …" (of all releases: "Forget all remembered releases …"); "↻ Repeat, keeping my changes" keeps it. Off: only while the dashboard is open, as until 3.334.0; since 3.352.0 the same way: the kinds chosen of the name in brackets (S262) and of a festival (S056)' },
     { id: 'S941', where: 'nameInitials, initialsFit, groupCredits, TEXT.parse (initialsOf)', note: 'Names (3.336.0; collected item F-INITIALSCAPS, decided 2026-12-15; S060, S063): a spelling in capitals that is the initials of the person\'s name stays as written – "SOC" of Sean O\'Carroll, "BSC" of Beatrix Schlepp-Conway, "GS", "AJ", "S.O.C." (until 3.335.0 S060 wrote "Soc", "Aj": a word of three letters with a vowel). The initials of a name: the first letter of each word and of each part after a hyphen or an apostrophe, both forms ("O\'Carroll" → O or OC), a particle between the names may be left out ("Paula de Lima" → PL, PDL). The same initials in a text name their person (S063: "BSC", "SOC" – until 3.335.0 only "GS"). A name in capitals that is no initials ("LAKE", "TORBEN SNEKKESTAD") as before. Every source. Off: as until 3.335.0' },
     { id: 'S942', where: 'splitEngineerTasks (taskOf)', note: 'Roles (3.336.0; collected item F-ENGTASKS, decided 2026-12-15; S018, Z-ENGRR, T008): a task with the word of engineers after it is that task – "Engineer [Recording & Mixing Engineer]" and "Engineer [Recording Engineer, Mixing Engineer]" are recording and mix, a row each without a role credit, as "Engineer [Mix, Recording]" (until 3.335.0 one engineer credited "recording & mixing engineer", with the question about its capitals); the word after the last part goes to each. "Engineer [Assistant]", "Engineer [Sound & Light]" as before. Off: as until 3.335.0' },
     { id: 'S943', where: 'roleCreditForInner (langOnly), langDetail, LANG_NAMES_MORE, TRANSLATION_LANG, langVersionLines, langVersionHead, linerHead (3.349.0)', note: 'Role credits (3.336.0; collected item F-LANGNOCREDIT, decided 2026-12-15; Z-ENGTR, S318): a detail that only names a language – "Liner Notes [English]", "Vocals [German]", "[English Version]", "[en español]", the names of languages in every language of the word lists – is the role credit of no role (as "Translated By [English]" since 3.109.0); an instrument keeps it ("Guitar [Spanish]", "Horn [English]" name instruments). Off: as until 3.335.0; since 3.349.0 (collected item F-LANGVERSION, decided 2026-12-18) also a line of a text "English version: Tom Field", "Deutsche Fassung:", "Versión en inglés:", "Version anglaise:", "Versione inglese:", "Versão em inglês:", "Engelse versie:" right below a line of the liner notes: the liner notes of that person, the language no role credit, no translator ("[English Version]" of a source stays the language only)' },
@@ -7861,7 +7862,7 @@
     { id: 'S295', where: 'textExtras, addNotesCompanies, BANDCAMP.toRelease', note: 'Every free text alike (3.163.0; proposals F-NOTESRESULTS and F-BCABOUT of review run 2): what a text names besides credits and companies – a series (S164), ensembles (S162), live heads (S264), covers and quotes of tracks, headings of groups – is taken from the Discogs notes too (only people, companies and "I played …" were), and on Bandcamp also from "about" (covers, quotes, ensembles and groups with S049 on; a series always) and the texts of the editions. A series Discogs lists itself is not taken twice' },
     { id: 'S293', where: 'TEXT.parse (tidyLines; DIST_LINE, SHOP_LINES), BANDCAMP.toRelease (pkgMediumWord, PKG_MEDIUM_ROLE, PKG_ASK_TYPES), companyLeftOutForMedium, leftOutForMedium, pkgAskSkip, uncrHtml', note: 'Editions (3.161.0; collected item Z-VINYLONLY): "Exclusive EU distribution via Hiraeth Records:", "EU distribution: X", "Vinyl distribution: X", "Digital distribution by X" are the distributor – a medium named before "distribution" binds it to that medium; "Orange / Black Splatter Vinyl LP" and "Estimated shipping: February 2027" are what a shop writes (no date). What the text of an edition on Bandcamp says of its making – distributed, manufactured, pressed, printed, duplicated, lacquer cut, glass mastered – holds for that medium only: left out, and listed so, when the MusicBrainz release has no such medium (the same company in the album\'s credits holds for all). Photographs and liner notes named only in an edition\'s text: taken for a release of that medium; for another one (the digital release) a suggestion – "named only in the text of the edition “…”" with "Take" –, unless the page names a digital booklet or the images as part of the download. Since 3.320.0 a part of a physical edition ("Insert card design by X") on a digital release is left out too (S886); since 3.336.0 the edition as the subject ("This is the North American version pressed by …") is no part of the credit (S946); a number of media the edition names against MusicBrainz\'s: a hint (S945)' },
     { id: 'S263', where: 'R119, VIDEO_CREDITS (T067), videoCreditsHtml', note: 'Roles (3.147.0; collected item Z-VIDEOCREW; a quick switch, on): the credits of a video MusicBrainz has no type for (colorist, stage, lighting, hair and make-up, set design, video editor …) are miscellaneous support credited as written; off: left out (Skip) – then only what MusicBrainz has a type for is taken (cinematographer, animation, choreographer, VJ, video appearance, sound for "PA", producer for "Live Production", design for "Title Logo"). "mappings" at the switch shows them all' },
-    { id: 'S262', where: 'TEXT.parse (namesScoped, addCredit), AFFIL_ORG, the entry\'s head, affilKindDefault, affilFieldsOf, affilKindOf, affilNoteHtml, affilKindCycle, affilPass (refresh), uncrHtml (apAsk) (3.349.0)', note: 'Texts (3.146.0; collected item Z-AFFIL): a company in brackets after a person – "Saki Ichijo (WWW)", "Soushi Mizuno (StudioMASS)", "Akitsune Hirayama (Bayon Production)" (words of a company, a short word in capitals, "&", a name written together) – is no part of the name and no artist name (S127): a note at the entry names it; after a role of a studio (mastering, mix, recording, engineering) it is the place of that role too ("mastered at StudioMASS"); since 3.349.0 (collected items F-AFFILKIND, F-AFFILPLACE, decided 2026-12-18; S127, S735, S920, S302, S313) the name in brackets after a person – a company\'s by its words or not ("Marta Ilves (Tallmoor)") – is information about that person, no entry of its own; its kind at the entry, a click: Label → Place → Artist. Label: no relationship, the hint only (the person\'s roles of the production or the organisation, a company\'s name); Place: "recorded at", "mixed at", "mastered at" of the person\'s roles of a studio (their default; a company\'s name that is no studio\'s stays a label); Artist: a name of the person\'s own or a group – searched in MusicBrainz as S127 (the roles of playing and writing; a person or a group of exactly that name in MusicBrainz makes it "Artist" by default, S818). The same name as a credit of its own of a source (an artist) has no entry of its own while the bracket is a label or a place (its rows on Skip, said why) – an artist of its own as "Artist". The place of a bracket, a dash (S735) or "for" (S920) only where no place of that work is named – by the source\'s companies, the notes, a text or a source added later: else held on Skip with "Take anyway" (as S313 leaves out an area; as S571 for the studio of a recording engineer, for every work and source); another work named does not hold it' },
+    { id: 'S262', where: 'TEXT.parse (namesScoped, addCredit), AFFIL_ORG, the entry\'s head, affilKindDefault, affilFieldsOf, affilKindOf, affilNoteHtml, affilKindCycle, affilPass (refresh), uncrHtml (apAsk) (3.349.0), KIND_KEEP_KEY, kindKeepSet, affilKindRestore, affilKindClear (3.352.0)', note: 'Texts (3.146.0; collected item Z-AFFIL): a company in brackets after a person – "Saki Ichijo (WWW)", "Soushi Mizuno (StudioMASS)", "Akitsune Hirayama (Bayon Production)" (words of a company, a short word in capitals, "&", a name written together) – is no part of the name and no artist name (S127): a note at the entry names it; after a role of a studio (mastering, mix, recording, engineering) it is the place of that role too ("mastered at StudioMASS"); since 3.349.0 (collected items F-AFFILKIND, F-AFFILPLACE, decided 2026-12-18; S127, S735, S920, S302, S313) the name in brackets after a person – a company\'s by its words or not ("Marta Ilves (Tallmoor)") – is information about that person, no entry of its own; its kind at the entry, a click: Label → Place → Artist. Label: no relationship, the hint only (the person\'s roles of the production or the organisation, a company\'s name); Place: "recorded at", "mixed at", "mastered at" of the person\'s roles of a studio (their default; a company\'s name that is no studio\'s stays a label); Artist: a name of the person\'s own or a group – searched in MusicBrainz as S127 (the roles of playing and writing; a person or a group of exactly that name in MusicBrainz makes it "Artist" by default, S818). The same name as a credit of its own of a source (an artist) has no entry of its own while the bracket is a label or a place (its rows on Skip, said why) – an artist of its own as "Artist". The place of a bracket, a dash (S735) or "for" (S920) only where no place of that work is named – by the source\'s companies, the notes, a text or a source added later: else held on Skip with "Take anyway" (as S313 leaves out an area; as S571 for the studio of a recording engineer, for every work and source); another work named does not hold it; since 3.352.0 (collected item F-AFFILKEEP, decided 2026-12-19; as S940) the kind chosen by hand is kept with the import of the release while ⚙ Settings → Remember is on – after a reload the bracket is that kind again; "↶ Import" (S960) forgets it' },
     { id: 'S261', where: 'TEXT.parse (freeTextPre)', note: 'Texts (3.146.0; collected item Z-ARTDETAIL): what is in brackets after a name of the artwork names its kind – "artwork by florence giroud (watercolors, drawings) and pierre bujeau (infographic)": watercolours, drawings, paintings, ink … illustration, an infographic design, layout or lettering graphic design, photos photography – with the words in brackets as the role credit' },
     { id: 'S260', where: 'TEXT.parse (freeTextPre)', note: 'Texts (3.146.0; collected item Z-LOGOOF): "<the release\'s artist> logo by X" ("omertà logo by jérémie sauvage") – design with the attribute logo' },
     { id: 'S259', where: 'TEXT.parse (freeTextPre)', note: 'Texts (3.146.0; collected item Z-HELPOF): "… mixed by A and B, with the help of C" (helped by, assisted by) – C the same role with the attribute assistant; a track named after "on" without quotation marks ("… on change") is that track when its title is exactly that of one of the release\'s tracks – for every role, and "Guitar by X on “Change”" too' },
@@ -7970,7 +7971,7 @@
     { id: 'S156', where: 'wnewOn, wnewOff, removeReplacedLinks (applyPlan), arrangementSuggest', note: 'Works matrix (3.98.0; collected item Z-WNEW): a work linked in MusicBrainz has a greyed "＋ New" – a new work of the same title instead (an arrangement of a traditional tune is a work of its own): it gets the attributes of the old link, "arrangement of" the old work is suggested (yellow, staged only once confirmed with ✓), and the old link is removed in the relationship editor once the new one is staged; "↺" keeps the linked work' },
     { id: 'S155', where: 'msynMerge, msynCreditsOf, msynApply (planImport)', note: 'Instruments (3.97.0; collected item Z-MSYN): off – several models of one instrument of an entry on a recording ("Synthesizer (Juno 6)", "Synthesizer (Multipoly)") are one instrument with their role credits joined by commas ("Juno 6, Multipoly"), per recording, for every instrument and also with "One row each". On: each role credit a relationship of its own – MusicBrainz does not allow it (an instrument once per relationship, no second relationship that differs only in its role credit), so it cannot be switched on yet' },
     { id: 'S153', where: 'rowOpts (INSTRUMENTAL_RE)', note: 'New works (3.97.0; collected item Z-WTS2): a track whose title says "instrumental" ("(Instrumental)", "Instrumental Version") – its new work gets the lyrics language [No lyrics] while its languages are not chosen by hand' },
-    { id: 'S081', where: 'workSuggestion, workSuggestHtml', note: 'New works (3.52.0): a work type and a lyrics language suggested from the works of the artists in MusicBrainz that the works matrix reads (from 3 works on) – each the one of more than half of them, "no work type" and "no lyrics language" too (the languages of a work together); a value without such a majority is not suggested. Yellow in the head of the matrix and at the rows: "Accept" fills it in for all new works (each can still be changed); not accepted, neither type nor language of it is filled in' },
+    { id: 'S081', where: 'workSuggestion, workSuggestHtml, mx-defaults (data-from="wts") (3.352.0)', note: 'New works (3.52.0): a work type and a lyrics language suggested from the works of the artists in MusicBrainz that the works matrix reads (from 3 works on) – each the one of more than half of them, "no work type" and "no lyrics language" too (the languages of a work together); a value without such a majority is not suggested. Yellow in the head of the matrix and at the rows: "Accept" fills it in for all new works (each can still be changed); not accepted, neither type nor language of it is filled in; since 3.352.0 (collected item F-WTSCHANGE, decided 2026-12-19) "Change …" answers the suggestion: it goes (with its marks at the rows), the defaults open – what is chosen there, or nothing, is filled into every new work (until 3.351.0 it stayed while nothing was changed there). The role codes are a setting only (⚙ Settings → Works matrix), no longer beside the defaults of new works' },
     // [3.51.0] collected item Z-PCR
     { id: 'S080', where: 'sourceCreditFor, withoutAreaTail', note: 'Places and labels (3.51.0): the town or country after a comma in the name at the source – "Sound Development Studio, Zürich" – is no "credited as" when the rest is MusicBrainz\'s name ("Sound Development Studio": none) or the end is the area the source gives (the name without it); kept when it is part of MusicBrainz\'s name ("Studio, Zürich" for "Studio Zürich")' },
     // [3.50.0] collected items Z-PRO, Z-TAR
@@ -7997,7 +7998,7 @@
     { id: 'S061', where: 'TEXT.parse (readClause; TEXT_SOFTWARE)', note: 'Texts (3.38.17): a line "With …" names what the release\'s artist plays – "With Apple Logic, Sequential PX, flutes, lap steel, bells and objects": its instruments and voices the release\'s artist\'s (several artists: offered to each), words that may be instruments asked as in a list (S051); a name in it a guest ("with Oliver Lake": guest performer; "with Oliver Lake on saxophone" / "(saxophone)": guest saxophone); music software (T056) is left out ("software"). A line with a colon ("With Strings: …") and a make before a name ("Gibson Les Paul") are no such guests. Off: such a line is read as before (mostly not recognized)' },
     { id: 'S060', where: 'personCase, personCaseOf, groupCredits, entryNameHtml, caseBackHtml, setCaseUp, sourceCreditFor', note: 'A person\'s name all in capitals ("TORBEN SNEKKESTAD", "ABBA") and a name variation in capitals ("LAKE") in normal case – "Torben Snekkestad" – from every source (Discogs names and their spellings, texts, text from cover art, the Discogs notes, Bandcamp): a word of three letters or more with a vowel (also Cyrillic, Greek); two letters ("DJ", "MC"), letters without a vowel ("BMS") and initials stay, a particle between the names is small ("Paco de Lucía"). "↺ in capitals" in the head of the entry takes the spelling of the source again, also as the "credited as" of its roles (one typed by hand stays), and back. Linked to a MusicBrainz name all in capitals ("ABBA", "MF DOOM"): that name is shown, the source\'s capitals are the "credited as" ("DOOM"; none for "ABBA"). Persons only (3.38.12); since 3.336.0 a spelling in capitals that is the person\'s initials ("SOC", "AJ") stays as written (S941)' },
     { id: 'S057', where: 'personCopyright, mergePersonCopyrights, suggestByName', note: '℗ / © of a person Discogs lists as a label (3.37.10): a company entry with a person\'s name and only ℗ / © rows ("Copyright © – Martin Davidson", "Phonographic Copyright ℗ – Martin Davidson") whose Discogs link MusicBrainz does not know – a person of that name in the dashboard (another Discogs credit) takes the rows (artist–release copyright, phonographic copyright; the row says so, "As the label instead" gives them back); an artist of that name linked in this release becomes the entry\'s MB entity; otherwise the name is searched: artists and labels of that name, each named as such' },
-    { id: 'S056', where: 'findFestivals, festivalHtml, festNameIs, festCreditOf, festKindTagHtml, festKindCycle, festCreditPass (refresh), festCreditLook, festCreditHtml, festCreditTake, festCreditBack, festEventRows (3.348.0)', note: 'Festival recordings (3.37.8): a sentence of the text or the notes with a festival (T055) – "… during the du Maurier, Ltd. International Jazz Festival Vancouver" – gives a hint above the entries: MusicBrainz prefers the event to the place (the event is linked to its place); with a date in the sentence, MusicBrainz\'s events of that name whose time holds the date are offered – never set, a click adds one as an entry; since 3.348.0 (collected item F-FESTCREDIT, decided 2026-12-18) also a festival as a credit – an entry of any source whose name is a festival\'s (these words, with a capital, not a place\'s: "Royal Festival Hall"): its tag says "Event" and switches Event → Label → Artist (at Event as the source gives it; a label or an artist as S193 switches an entry); MusicBrainz\'s events of its name word for word (as S130 compares them) whose time holds a date of the recordings (the column Performance of the date matrix, the most precise) are offered below its head – never set; a click makes the entry that event: "recorded at" (videos as S132 asks), its rows of the source left out (MusicBrainz has no producer of an event), "↶ As the source gives it" brings them back. None found, or no date: the entry stays as the source gives it, said there. Before S969: a festival credited as a label becomes no artist' },
+    { id: 'S056', where: 'findFestivals, festivalHtml, festNameIs, festCreditOf, festKindTagHtml, festKindCycle, festCreditPass (refresh), festCreditLook, festCreditHtml, festCreditTake, festCreditBack, festEventRows (3.348.0)', note: 'Festival recordings (3.37.8): a sentence of the text or the notes with a festival (T055) – "… during the du Maurier, Ltd. International Jazz Festival Vancouver" – gives a hint above the entries: MusicBrainz prefers the event to the place (the event is linked to its place); with a date in the sentence, MusicBrainz\'s events of that name whose time holds the date are offered – never set, a click adds one as an entry; since 3.348.0 (collected item F-FESTCREDIT, decided 2026-12-18) also a festival as a credit – an entry of any source whose name is a festival\'s (these words, with a capital, not a place\'s: "Royal Festival Hall"): its tag says "Event" and switches Event → Label → Artist (at Event as the source gives it; a label or an artist as S193 switches an entry); MusicBrainz\'s events of its name word for word (as S130 compares them) whose time holds a date of the recordings (the column Performance of the date matrix, the most precise) are offered below its head – never set; a click makes the entry that event: "recorded at" (videos as S132 asks), its rows of the source left out (MusicBrainz has no producer of an event), "↶ As the source gives it" brings them back. None found, or no date: the entry stays as the source gives it, said there. Before S969: a festival credited as a label becomes no artist; since 3.352.0 (F-AFFILKEEP) the kind of a festival chosen by hand (a label, an artist) kept with the import of the release as well; (F-FESTHALL, S007) a name with a word of places of the Romance languages too ("Teatro del Festival", "Salle du Festival") is a place, no festival' },
     { id: 'S055', where: 'TEXT.parse (readClause; TEXT_GUEST_HEAD, TEXT_FEAT_HEAD)', note: 'Texts (3.37.2): "Special Guest: M. Osswald on Sax and Clarinet" – the words before the colon are no person (T053): "Special Guest(s)", "Guest(s)" (and in German, French, Spanish) give the attribute guest to the instruments and voices of the names after it (a name without roles: performer, guest), "featuring", "feat.", "with" give none; "NAME on X and Y" (instruments or voices) gives them to the name, also without such a word. Before: "Special Guest" was read as the name and "M. Osswald on Sax" as a role credit' },
     { id: 'S025', where: 'mapRole, roleCreditFor (FOREIGN_TERMS)', note: 'An instrument or voice in German, Spanish or French (T034: "Schlagzeug", "batería", "batterie") is mapped as its English term and gets no role credit – it is a translation, MusicBrainz\'s own name is used ("Flügel" → grand piano, "batterie" → drums (drum set), not credited "drums"; 3.21.2)' },
     { id: 'S011', where: 'roleCreditFor, caseCredit (ART_TYPES, GENERIC_WORDS)', note: 'Artwork role credits are in lower case; instrument models keep their capitals ("Fender Rhodes"); from 3.34.28 with S052 only proper names (MusicBrainz\'s and T052) and models with digits' },
@@ -9034,6 +9035,8 @@
   // [T051] Texts (3.34.18): the words of places – "Recorded in Guruguru Brain studio, Rotterdam" names a place (recorded at),
   // not an area (collected item 137b); only with a word in capitals besides it ("my studio", "a church" stay as they were)
   const TEXT_PLACE_WORDS = MAP.TEXT_PLACE_WORDS;
+  // [F-FESTHALL] (3.352.0, S007, S056) words of places of the Romance languages beside TEXT_PLACE_WORDS: a name with a festival and one of them is a place
+  const FEST_PLACE_MORE = /(?<![\p{L}])(?:teatro|sala|auditorio|th[ée][âa]tre|salle|palais|palau|palacio|palazzo|arène|arena)(?![\p{L}])/iu;
   // [Z-LJTEXT] (3.140.0, S232) the German words of places, for a place after its city ("in Berlin, Haus der Berliner Festspiele, …") only
   const TEXT_PLACE_WORDS_DE = /(?<![\p{L}])(?:haus|halle|saal|philharmoni[ae]|konzerthaus|festspielhaus|kulturhaus)(?![\p{L}])/iu;
   // [Z-LJTEXT] (3.140.0, S232) a part of a place named after it – "Grosse Bühne", "Kleiner Saal", "Main Stage", "Studio 2", "Room A"
@@ -31956,7 +31959,7 @@
   // the stores of one release (the key ends with its MBID), and those of all releases in one (keyed by the MBID)
   // [3.37.5] 'ocr': the window "Text from cover art" as it was left (item 155)
   const REL_PREFIXES = ['date-pool', 'track-pool', 'date-matrix', 'about-off', 'notes-off', 'bc-off', 'src-off', 'works-skip', 'remember', 'ocr', 'yell', 'edition', 'unk-off',
-    'bonus-pick', 'typo-no'];
+    'bonus-pick', 'typo-no', 'kind-keep'];
   const REL_KEY_RE = new RegExp(`^dci-(${REL_PREFIXES.join('|')}):([0-9a-f-]{36})$`);
   const REL_MAPS = ['dci-source-pick', 'dci-media-sel', 'dci-ocr-frames', 'dci-removed-in-editor']; // ([Z-GAPREFRESH2] 3.135.0, review) forgotten with the release
   // the maps while nothing is remembered: the choices hold in this tab only
@@ -32208,6 +32211,9 @@
   const BONUS_PICK_KEY = `dci-bonus-pick:${releaseMbid}`;
   // [F-NAMETYPO] (3.351.0, S409) "Not the same person" of two names one letter apart, for this release: ["<name>|<name>", …]
   const TYPO_NO_KEY = `dci-typo-no:${releaseMbid}`;
+  // [F-AFFILKEEP] (3.352.0, S262, S056; as S940) the kinds chosen by hand, for this release: { "affil|<name>": "label" | "place" | "artist",
+  // "fest|<name>": "event" | "label" | "artist" }
+  const KIND_KEEP_KEY = `dci-kind-keep:${releaseMbid}`;
   const SRC_OFF_KEY = `dci-src-off:${releaseMbid}`;
   S.srcOff = new Set([...(relRead(SRC_OFF_KEY, []) || []), ...(relRead(BC_OFF_KEY, []) || []).map((k) => `bandcamp|${k}`)]);
   S.trackPool = relRead(TRACKPOOL_KEY, null) || [];
@@ -43185,10 +43191,56 @@
     return `<p class="dci-sub dci-affil-note" data-el="affil-note"><button type="button" class="dci-kind-tag dci-kind-cycle dci-kind-${kind === 'artist' ? 'artist' : kind}" data-act="affil-kind" data-el="affil-kind" title="${esc(title)}" aria-label="${esc(title)}">${esc(label)}</button> ${esc(tr(`affil.is.${kind}`, { name: a.rawName || a.name, org: a.affil }))}</p>`;
   }
   /** The kind clicked: the next one – "Artist" searches MusicBrainz by the name in brackets too (S127), the others not. */
+  /**
+   * [F-AFFILKEEP] (3.352.0, S262, S056; as S940) A kind chosen by hand – of the name in brackets (Label / Place / Artist) or of a festival (Event / Label
+   * / Artist) – kept with the import of the release while ⚙ Settings → Remember is on (no switch of its own); "↶ Import" (S960) forgets it.
+   */
+  const kindKeepKey = (what, a) => `${what}|${norm(a.rawName || a.name)}`;
+  function kindKeepSet(what, a, kind) {
+    const all = { ...(relRead(KIND_KEEP_KEY, {}) || {}) };
+    if (kind) all[kindKeepKey(what, a)] = kind;
+    else delete all[kindKeepKey(what, a)];
+    relWrite(KIND_KEEP_KEY, Object.keys(all).length ? all : null);
+  }
+  const kindKept = (what, a) => (relRead(KIND_KEEP_KEY, {}) || {})[kindKeepKey(what, a)] || '';
+  /** [F-AFFILKEEP] (3.352.0) "↶ Import": the kind of the name in brackets as the import gives it (by the person's roles), not restored again. */
+  function affilKindClear(a) {
+    if (!a || !a.affil || a.company) return;
+    a.affilKindKept = true;
+    if (!a.affilKind) return;
+    delete a.affilKind;
+    if (affilKindOf(a) === 'artist') {
+      a.aka = a.affilAka || a.affil;
+      delete a.akaOk;
+    } else if (a.aka && norm(a.aka) === norm(a.affilAka || a.affil)) {
+      a.affilAka = a.aka;
+      delete a.aka;
+      delete a.akaOk;
+    }
+  }
+  /** [F-AFFILKEEP] (3.352.0) The kind of the name in brackets as chosen before (once per entry and import). */
+  function affilKindRestore(a) {
+    if (a.affilKindKept || a.affilKind || !ruleOn('S262')) return false;
+    a.affilKindKept = true;
+    const k = kindKept('affil', a);
+    if (!k || !AFFIL_KINDS.includes(k) || k === affilKindOf(a)) return false;
+    a.affilKind = k;
+    if (k === 'artist') {
+      a.aka = a.affilAka || a.affil;
+      delete a.akaOk;
+    } else if (a.aka && norm(a.aka) === norm(a.affilAka || a.affil)) {
+      a.affilAka = a.aka;
+      delete a.aka;
+      delete a.akaOk;
+    }
+    log('info', 'kindKept', { name: a.rawName || a.name, kind: tr(`entity.${k}`) });
+    return true;
+  }
   function affilKindCycle(a) {
     const now = affilKindOf(a);
     const next = AFFIL_KINDS[(AFFIL_KINDS.indexOf(now) + 1) % AFFIL_KINDS.length];
     a.affilKind = next;
+    kindKeepSet('affil', a, next); // [F-AFFILKEEP] (3.352.0)
     if (next === 'artist') {
       a.aka = a.affilAka || a.affil;
       delete a.akaOk;
@@ -43213,6 +43265,12 @@
   function affilPass() {
     if (!ruleOn('S262') || !S.release) return false;
     let changed = false;
+    // ([F-AFFILKEEP] 3.352.0) the kinds chosen before
+    const restored = [...S.artists.values()].filter((a) => a.affil && !a.company && !a.other && affilKindRestore(a));
+    if (restored.length) {
+      changed = true;
+      restored.filter((a) => a.affilKind === 'artist' && !a.mbid).forEach((a) => suggestByName([a]).then(() => { rerenderGroup(a); refresh(); }).catch(showError));
+    }
     const persons = [...S.artists.values()].filter((a) => a.affil && !a.company && !a.other);
     const personOf = (nm) => persons.find((x) => [x.rawName, x.name].some((n) => n && norm(n) === norm(nm)));
     const actOf = (r) => norm(rowTypeName(r) || '');
@@ -44076,7 +44134,10 @@
   function addCompanyEntry(g, rel, leftOutKeys) {
     // [S007]
     const commissioned = (r) => norm(r.role) === 'commissioned by';
-    if (ruleOn('S007') && (/festival/i.test(g.name || '') || /festival/i.test(g.rawName || ''))) {
+    // ([F-FESTHALL] 3.352.0, S007) not a place whose name has a festival in it – a word of places ("Royal Festival Hall", "Festspielhaus", "Teatro del
+    // Festival"): a place as any other (until 3.351.0 left out)
+    const festPlace = (n) => TEXT_PLACE_WORDS.test(n) || TEXT_PLACE_WORDS_DE.test(n) || FEST_PLACE_MORE.test(n);
+    if (ruleOn('S007') && (/festival/i.test(g.name || '') || /festival/i.test(g.rawName || '')) && !festPlace(String(g.name || g.rawName || ''))) {
       // [Z-EXCEPTC] (3.125.0, S199; review) a festival that commissioned works: that role kept (a label), its others left out
       const kept = ruleOn('S199') ? g.roles.filter(commissioned) : [];
       if (!kept.length) {
@@ -45929,7 +45990,8 @@
    * MusicBrainz has no producer of an event; the entry made that event keeps its way back (`festBack`).
    */
   const FEST_NOT_ENSEMBLE = /\b(?:strings|sinfonietta|orquestra|kammerorchester|big\s+band|collective|quartetto|quintetto)\b/i;
-  const festNameIs = (n) => { const x = String(n || ''); return TEXT_FESTIVAL_WORDS.test(x) && /\p{Lu}/u.test(x) && !TEXT_PLACE_WORDS.test(x) && !TEXT_PLACE_WORDS_DE.test(x)
+  // ([F-FESTHALL] 3.352.0, S007) the words of places of other languages too ("Teatro del Festival", "Salle du Festival") – a place, no festival
+  const festNameIs = (n) => { const x = String(n || ''); return TEXT_FESTIVAL_WORDS.test(x) && /\p{Lu}/u.test(x) && !TEXT_PLACE_WORDS.test(x) && !TEXT_PLACE_WORDS_DE.test(x) && !FEST_PLACE_MORE.test(x)
     && !BK_ENSEMBLE_ANY.test(x) && !FEST_NOT_ENSEMBLE.test(x); };
   const festCreditOf = (a) => ruleOn('S056') && !!a && (!!a.festBack || (!a.other && !a.artl && festNameIs(a.name)));
   /** Whether its tag switches Event → Label → Artist: not linked to anything else (an event made of it keeps the switch). */
@@ -45953,6 +46015,7 @@
     const kind = next === 'event' ? a.festFrom : next;
     if (kind !== entryKind(a) && !switchEntryKind(a, kind)) return;
     a.festEv = next;
+    kindKeepSet('fest', a, next === 'event' ? '' : next); // [F-AFFILKEEP] (3.352.0)
     log('info', 'festKind', { name: a.name, kind: tr(`entity.${next}`) });
     renderGroups();
     refresh();
@@ -45976,6 +46039,19 @@
   function festCreditPass() {
     if (!ruleOn('S056') || !S.release) return false;
     let changed = false;
+    // ([F-AFFILKEEP] 3.352.0) the kind of a festival chosen before (a label, an artist): switched again, once per entry and import
+    for (const a of [...S.artists.values()]) {
+      if (a.festKindKept || a.festEv || !festCreditCan(a)) continue;
+      a.festKindKept = true;
+      const k = kindKept('fest', a);
+      if (!['label', 'artist'].includes(k)) continue;
+      if (!a.festFrom) a.festFrom = entryKind(a);
+      if (k !== entryKind(a) && !switchEntryKind(a, k)) continue;
+      a.festEv = k;
+      log('info', 'kindKept', { name: a.name, kind: tr(`entity.${k}`) });
+      changed = true;
+      suggestByName([a]).then(() => { if ((a.festEv || 'event') === k) { rerenderGroup(a); refresh(); } }).catch(showError);
+    }
     let dates = null;
     let key = '';
     for (const a of S.artists.values()) {
@@ -70898,7 +70974,7 @@
       <span>${esc(tr('matrix.suggestNewLabel'))} <strong>${esc(text)}</strong></span>
       <span class="dci-sub">${esc(tr('matrix.suggestFrom', { names: sg.names.slice(0, 3).join(', '), parts: from }))}</span>
       <button type="button" class="dci-small dci-wts-ok" data-act="mx-wts-accept">${esc(tr('matrix.suggestAccept'))}</button>
-      <button type="button" class="dci-small" data-act="mx-defaults" aria-expanded="${!!S.mxDefaultsOpen}">${esc(tr('matrix.suggestChange'))}</button>
+      <button type="button" class="dci-small" data-act="mx-defaults" data-from="wts" aria-expanded="${!!S.mxDefaultsOpen}">${esc(tr('matrix.suggestChange'))}</button>
       <span class="dci-sub">${esc(own ? tr('matrix.suggestIfNotOwn', { what: defaultsSummary() }) : tr('matrix.suggestIfNot'))}</span></div>`;
   }
 
@@ -72160,7 +72236,6 @@
     const mrows = matrixRows();
     const cols = matrixColumns();
     const missing = S.mbTracks.filter((x) => matrixTrack(x) && !worksForTrack(x.idx).length).length;
-    const codesSelect = `<label>${esc(tr('matrix.codes'))} <select data-f="mx-codes">${['names', 'cisac', 'gema'].map((c) => `<option value="${c}" ${S.roleCodes === c ? 'selected' : ''}>${esc(tr(`matrix.codes.${c}`))}</option>`).join('')}</select></label>`;
     // [3.18.0] the head: fold / unfold, "Skip works matrix" (or "Take works matrix again"), what it holds while folded
     const folded = S.worksFolded;
     const skipped = S.worksSkip;
@@ -72203,7 +72278,6 @@
       ${!skipped && !folded && cols.length ? mxLegendHtml() : ''}
       ${!skipped && !folded ? magicPopHtml() : ''}
       ${!skipped && !folded && S.mxDefaultsOpen ? `<div class="dci-wh-pop dci-works-bar" data-el="works-defaults">
-        ${codesSelect}
         <label>${esc(tr('works.type'))} <select data-f="work-type">${workOptionsHtml(S.workOptions.types, S.workDefaults.typeId)}</select>${typeAutoHtml(S.workDefaults)}</label>
         <label>${esc(tr('works.lang'))} ${languagesHtml(S.workDefaults.languageIds, 'default')}</label>
         <span class="dci-sub ${['form', 'page-full'].includes(S.workOptions.source) ? '' : 'dci-warn'}">${esc(tr(['form', 'page-full'].includes(S.workOptions.source) ? 'works.optionsHint' : 'works.optionsPartial',
@@ -72601,6 +72675,14 @@
         S.mxMoreOpen = !S.mxMoreOpen;
         break;
       case 'mx-defaults':
+        // [F-WTSCHANGE] (3.352.0, S081) "Change …" of the suggestion answers it: the suggestion goes (with its marks at the rows), the defaults open – what is
+        // chosen there, or nothing, is filled into the new works (until 3.351.0 it stayed while nothing was changed there)
+        if (btn.dataset.from === 'wts' && ruleOn('S081') && S.workSuggestShown) {
+          defaultsByHand();
+          S.mxDefaultsOpen = true;
+          scheduleRemember();
+          break;
+        }
         S.mxDefaultsOpen = !S.mxDefaultsOpen;
         if (wmxCompact()) S.mxMoreOpen = false; // (3.165.0) its button is under ⋯: that closes as the defaults open
         break;
@@ -74807,7 +74889,10 @@
     keys.forEach((k) => S.joinUndos.delete(k));
     // what was confirmed at them: open again
     const aks = [...E.values()].flatMap((x) => [yellEntryKey(x), norm(x.rawName || x.name)]);
+    // ([F-AFFILKEEP] 3.352.0) the kinds chosen by hand: forgotten
+    E.forEach((x) => { kindKeepSet('affil', x, ''); kindKeepSet('fest', x, ''); });
     E.forEach(entryFieldsBack);
+    E.forEach(affilKindClear); // ([F-AFFILKEEP] 3.352.0) the kind of the name in brackets as the import gives it
     aks.push(...[...E.values()].flatMap((x) => [yellEntryKey(x), norm(x.rawName || x.name)]));
     if (S.yellDone) {
       [...S.yellDone].filter((k) => aks.some((ak) => ak && (k.includes(`:${ak}|`) || k.endsWith(`:${ak}`) || k.endsWith(`|${ak}`)))).forEach((k) => S.yellDone.delete(k));

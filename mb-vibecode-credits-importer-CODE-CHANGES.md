@@ -22,6 +22,15 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.352.0 · 2026-12-19
+
+- S007, S056 (F-FESTHALL): `FEST_PLACE_MORE` beside `TEXT_PLACE_WORDS`; `addCompanyEntry` leaves a festival out only without a word of places (`festPlace`); `festNameIs` not with one.
+- S262, S056, S940 (F-AFFILKEEP): `KIND_KEEP_KEY` (prefix `kind-keep` of the release), `kindKeepKey`, `kindKeepSet`, `kindKept`, `affilKindRestore` (in `affilPass`), `affilKindClear` (in `entryReset`); `affilKindCycle` and `festKindCycle` keep the kind; `festCreditPass` switches a festival to the kind kept.
+- S081 (F-WTSCHANGE): the button "Change …" of the suggestion `data-from="wts"`; the click `mx-defaults` from it calls `defaultsByHand` and opens the defaults.
+- The role codes: `codesSelect` gone from the head of the works matrix (the field stays in ⚙ Settings → Works matrix).
+- Register: the notes of S007, S262, S056, S940, S081. Text `log.kindKept`.
+- Tests `festhall3352` (t_notes_companies), `kindkeep3352` (t_entries), `wtschange3352` (t_works_more).
+
 ## Import 3.351.0 · 2026-12-19
 
 - S873 with S902, S453 (F-QUOTESTRAD): in the reader of texts `QUOTE_LYRICS`, `QUOTE_MUSIC`, `quoteSaid` (the quotes get `said`), `QUOTE_TW`, `QUOTE_NUMS`, `QUOTE_UNNAMED` (quotes `unnamed` with `what`); `addWorkNotes` – the quotation below a title only "lyrics" by itself when said (`conv`), the unnamed ones with the state `unnamed`; `quoteLyr`, `trackVoiced`; `arrSuggHtml` with the choice (`wq-kind`) and ⇄; `workNotesHtml` the mark of an unnamed quotation with its field (`wq-link`); `arr-ok` fixes `r.lyr`; the staging and the edit note take "lyrical quotation" for `r.lyr`.

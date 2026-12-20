@@ -9405,4 +9405,89 @@ def case_affil3349():
     return all(results)
 
 
+def case_kindkeep3352():
+    """Credits Importer 3.352.0 (collected item F-AFFILKEEP, decided 2026-12-19; S262, S056 as S940) – Discogs notes "Mastering: Ann Mixer (StudioKAI)"
+    and the credit "Producer [Concert Produced By] – Sol Festival De Verano" (own test data), ⚙ Settings → Remember on:
+    A) The name in brackets switched by hand: Place → Artist; the festival: Event → Label.
+    B) The page loaded again: StudioKAI an artist, the festival a label – as chosen (until 3.351.0 back to Place and Event); the log says so.
+    C) The kind clicked once more (Label), then "↶ Import" at Ann Mixer: the kind as the import gives it (Place), forgotten – the next page has Place
+       again.
+    D) Remember off: the next page has Place and Event (nothing kept)."""
+    import json
+    orig = H.discogs_release
+
+    def rel():
+        d = orig()
+        d['notes'] = 'Mastering: Ann Mixer (StudioKAI)\nRecorded at Casa Verda\n'
+        d['extraartists'] = [{'name': 'Sol Festival De Verano', 'anv': '', 'role': 'Producer [Concert Produced By]', 'tracks': '', 'id': 5351, 'join': ''}]
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    KINDS = """() => [...document.querySelectorAll('[data-el=affil-note] [data-act=affil-kind], [data-el=fest-kind]')].map(n => [n.closest('section.dci-group').querySelector('.dci-gname strong').textContent.trim(),
+      n.textContent.trim()])"""
+    SEC = "(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === name); return g ? 'section[data-group=\\\"' + g.dataset.group + '\\\"]' : ''; }"
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+
+    def page(ctx):
+        pg, errs = H.open_mb_edit(ctx, companion=False, view='full')
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 500)
+        return pg, errs
+
+    def click(pg, name, sel):
+        pg.evaluate("(n => { const s = (%s)(n); document.querySelector(s + ' %s').click(); })(%s)" % (SEC, sel, json.dumps(name)))
+        pg.wait_for_timeout(150)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+    res = {}
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            for remember in (True, False):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                ctx.add_init_script("localStorage.setItem('dci-remember-on', '%s');" % ('true' if remember else 'false'))
+                pg, errs = page(ctx)
+                k0 = pg.evaluate(f"({KINDS})()")
+                click(pg, 'Ann Mixer', '[data-act=affil-kind]')
+                click(pg, 'Sol Festival De Verano', '[data-el=fest-kind]')
+                k1 = pg.evaluate(f"({KINDS})()")
+                pg.close()
+                pg2, errs2 = page(ctx)
+                k2 = pg2.evaluate(f"({KINDS})()")
+                logs2 = [x for x in pg2.evaluate(LOGS) if 'chosen before' in x]
+                r = {'k0': k0, 'k1': k1, 'k2': k2, 'logs2': logs2, 'errs': errs + errs2}
+                if remember:
+                    # ("↶ Import" after a change of this page: the kind clicked once more – Label)
+                    click(pg2, 'Ann Mixer', '[data-act=affil-kind]')
+                    has_reset = pg2.evaluate("(n => { const s = (%s)(n); return !!document.querySelector(s + ' [data-act=entry-reset]'); })('Ann Mixer')" % SEC)
+                    if has_reset:
+                        click(pg2, 'Ann Mixer', '[data-act=entry-reset]')
+                    r['k3'] = pg2.evaluate(f"({KINDS})()")
+                    r['reset'] = has_reset
+                    pg2.close()
+                    pg3, errs3 = page(ctx)
+                    r['k4'] = pg3.evaluate(f"({KINDS})()")
+                    r['errs'] += errs3
+                res[remember] = r
+                b.close()
+    finally:
+        H.discogs_release = orig
+    a = res[True]
+    print('A)', a['k0'], '→', a['k1'])
+    results = [['Ann Mixer', 'Place'] in a['k0'] and ['Sol Festival De Verano', 'Event'] in a['k0'] and ['Ann Mixer', 'Artist'] in a['k1'] and ['Sol Festival De Verano', 'Label'] in a['k1']]
+    print('B)', a['k2'], a['logs2'])
+    results.append(['Ann Mixer', 'Artist'] in a['k2'] and ['Sol Festival De Verano', 'Label'] in a['k2'] and len(a['logs2']) == 2)
+    print('C)', a.get('reset'), a.get('k3'), a.get('k4'))
+    results.append(a.get('reset') and ['Ann Mixer', 'Place'] in a['k3'] and ['Ann Mixer', 'Place'] in a['k4'] and ['Sol Festival De Verano', 'Label'] in a['k4'] and not a['errs'])
+    d = res[False]
+    print('D) aus:', d['k2'])
+    results.append(['Ann Mixer', 'Place'] in d['k2'] and ['Sol Festival De Verano', 'Event'] in d['k2'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

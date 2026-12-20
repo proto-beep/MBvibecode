@@ -3532,4 +3532,60 @@ def case_indexsuite3311():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_wtschange3352():
+    """Credits Importer 3.352.0 (collected item F-WTSCHANGE, decided 2026-12-19; rule S081 extended; the role codes): the suggestion for new works from the
+    works of the release artist (3 Song in English, 1 Aria in [No lyrics] – own test data, as case wts).
+    A) "Change …" of the suggestion: the yellow line goes, the defaults open – without "Role codes" (a setting only); nothing chosen there (until 3.351.0
+       the line stayed while nothing was changed).
+    B) The new works staged: without a type and a language – nothing was chosen.
+    C) ⚙ Settings → Works matrix: "Role codes" there as before."""
+    TB = H.uid('dddddddd', 60)
+    keep = (list(H.RELEASE_AC), dict(H.ARTIST_WORKS))
+    H.RELEASE_AC[:] = [(TB, 'Test Band', 'Test Band', '')]
+    H.ARTIST_WORKS.update({TB: [{'id': H.uid('cccccccc', 120 + k), 'title': f'Elsewhere {k}', 'type': t, 'languages': [lg], 'aliases': []}
+                                for k, (t, lg) in enumerate([('Song', 'eng'), ('Song', 'eng'), ('Aria', 'zxx'), ('Song', 'eng')])]})
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    LINE = "(() => { const x = document.querySelector('[data-el=works] [data-el=works-suggest]'); return x ? x.textContent.replace(/\\s+/g, ' ').trim() : null; })()"
+    STAGED = """(() => MB.relationshipEditor.state.added.filter(r => r.linkTypeID === 278 && !r.entity1.gid).map(r => [r.entity1.name, r.entity1.typeID,
+      (r.entity1.languages || []).map(l => l.language.id)]).sort())()"""
+    results = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
+            H.settle(pg, 400)
+            a0 = pg.evaluate(LINE)
+            pg.locator('[data-el=works] [data-el=works-suggest] [data-act=mx-defaults]').evaluate('b => b.click()')
+            H.settle(pg, 400)
+            a1 = [pg.evaluate(LINE), pg.evaluate("!!document.querySelector('[data-el=works] [data-el=works-defaults]')"),
+                  pg.evaluate("!!document.querySelector('[data-el=works] [data-el=works-defaults] [data-f=mx-codes]')"),
+                  pg.evaluate("(document.querySelector('[data-el=works] select[data-f=work-type]') || {}).value"),
+                  [x for x in pg.evaluate(LOGS) if 'your' in x.lower() or 'defaults' in x.lower()][-1:]]
+            print('A)', a0, '→', a1)
+            results.append(a0 is not None and 'Song · English' in a0 and a1[0] is None and a1[1] and not a1[2] and a1[3] == '')
+            pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()')
+            H.settle(pg, 400)
+            H.stage_click(pg, least=3500)
+            pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
+            H.settle(pg, 300)
+            b0 = pg.evaluate(STAGED)
+            print('B)', b0)
+            results.append(len(b0) == 3 and all(x[1] is None and x[2] == [] for x in b0))
+            H.open_settings(pg, 'works')
+            c0 = pg.evaluate("!!document.querySelector('[data-el=settings] select[data-f=mx-codes]')")
+            print('C)', c0, '| Fehler:', errs)
+            results.append(c0 and not errs)
+            b.close()
+    finally:
+        H.RELEASE_AC[:] = keep[0]
+        H.ARTIST_WORKS.clear(); H.ARTIST_WORKS.update(keep[1])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

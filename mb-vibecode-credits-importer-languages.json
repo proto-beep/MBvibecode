@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.351.0",
+  "version": "3.352.0",
   "about": "MB x Vibecode: Credits Importer – the texts of its dashboard in German, Spanish and French (English, the base of the keys and what shows when a text or this file is missing, stays in the script). Loaded by the script (@resource languages). Placeholders {name} are filled in by the script; keys ending in .one / .other are plural forms.",
   "de": {
     "title": "Credits Importer",
@@ -205,6 +205,7 @@
     "log.mentionPooled": "Erwähntes Datum {date} in den Datenpool übernommen",
     "log.festivalAdded": "Event hinzugefügt: {name}",
     "log.festKind": "{name}: als {kind} (ein Festival, S056)",
+    "log.kindKept": "{name}: als {kind} – wie zuvor für dieses Release gewählt (S940)",
     "log.festCreditFound": "{name}: ein Festival – Events von MusicBrainz, deren Zeit das Datum der Aufnahmen hält ({date}): {n} (S056)",
     "log.festCreditTaken": "{name}: jetzt das Event „{event}“ – recorded at; seine Zeilen der Quelle ausgelassen: {n} (S056)",
     "log.festCreditBack": "{name}: wieder, wie die Quelle ihn gibt (S056)",
@@ -6231,6 +6232,7 @@
     "log.mentionPooled": "Fecha mencionada {date} pasada al grupo de fechas",
     "log.festivalAdded": "Evento añadido: {name}",
     "log.festKind": "{name}: como {kind} (un festival, S056)",
+    "log.kindKept": "{name}: como {kind} – como se eligió antes para esta publicación (S940)",
     "log.festCreditFound": "{name}: un festival – eventos de MusicBrainz cuyo tiempo contiene la fecha de las grabaciones ({date}): {n} (S056)",
     "log.festCreditTaken": "{name}: ahora el evento «{event}» – recorded at; sus filas de la fuente omitidas: {n} (S056)",
     "log.festCreditBack": "{name}: de nuevo como la da la fuente (S056)",
@@ -12254,6 +12256,7 @@
     "log.mentionPooled": "Date mentionnée {date} reprise dans le groupe de dates",
     "log.festivalAdded": "Événement ajouté : {name}",
     "log.festKind": "{name} : comme {kind} (un festival, S056)",
+    "log.kindKept": "{name} : comme {kind} – comme choisi avant pour cette parution (S940)",
     "log.festCreditFound": "{name} : un festival – événements de MusicBrainz dont la période contient la date des enregistrements ({date}) : {n} (S056)",
     "log.festCreditTaken": "{name} : maintenant l’événement « {event} » – recorded at ; ses lignes de la source omises : {n} (S056)",
     "log.festCreditBack": "{name} : de nouveau telle que la source la donne (S056)",

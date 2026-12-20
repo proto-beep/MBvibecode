@@ -5077,4 +5077,54 @@ def case_festcredit3348():
     return all(results)
 
 
+def case_festhall3352():
+    """Credits Importer 3.352.0 (collected item F-FESTHALL, decided 2026-12-19; rule S007 extended): Discogs's companies "Recorded At – Royal Festival
+    Hall", "Recorded At – Teatro del Festival", "Mastered At – Sol Festival" (own test data).
+    A) Royal Festival Hall and Teatro del Festival – places with their rows "recorded at" (until 3.351.0 left out as festivals), no festival as a credit
+       (S056); Sol Festival left out as before (a festival is an event in MusicBrainz).
+    B) S007 off: all three taken."""
+    orig = H.discogs_release
+    comps = [{'name': 'Royal Festival Hall', 'entity_type_name': 'Recorded At', 'id': 7351, 'catno': ''},
+             {'name': 'Teatro del Festival', 'entity_type_name': 'Recorded At', 'id': 7352, 'catno': ''},
+             {'name': 'Sol Festival', 'entity_type_name': 'Mastered At', 'id': 7353, 'catno': ''}]
+
+    def rel():
+        d = orig()
+        d['companies'] = d['companies'] + comps
+        return d
+    ROWS = """() => { const S = window.__S; return S.rows.filter(r => /Festival/.test((S.artists.get(r.artistKey) || {}).name || '')).map(r => [(S.artists.get(r.artistKey) || {}).name,
+      (r.types || []).join('+')].join(' | ')).sort(); }"""
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    out = []
+    H.discogs_release = rel
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    try:
+        with sync_playwright() as p:
+            for off in ([], ['S007']):
+                H.RULES_OFF = list(off)
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                try:
+                    pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, f"{LOGS}.some(x => /Import complete/.test(x))", 60)
+                H.settle(pg, 1500)
+                out.append((pg.evaluate(f"({ROWS})()"), [x for x in pg.evaluate(LOGS) if 'Festival' in x and 'festival' in x.lower()], errs))
+                b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+    print('A)', out[0][0], out[0][1])
+    results = [out[0][0] == ['Royal Festival Hall | recorded at', 'Teatro del Festival | recorded at'] and not out[0][2]
+               and not any(x.startswith('Teatro del Festival: a festival') or x.startswith('Royal Festival Hall: a festival') for x in out[0][1])]
+    print('B) aus:', out[1][0])
+    results.append(out[1][0] == ['Royal Festival Hall | recorded at', 'Sol Festival | mastered at', 'Teatro del Festival | recorded at'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

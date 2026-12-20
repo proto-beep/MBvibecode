@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-19 | 3.348.0 – 3.351.0 | – |
+| 2026-12-19 | 3.348.0 – 3.352.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
 | 2026-12-16 | 3.338.0 – 3.343.0 | – |
 | 2026-12-15 | 3.328.0 – 3.337.0 | – |
@@ -198,6 +198,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-19
+
+### Import 3.352.0
+
+Companies, the name in brackets, the works matrix (decided 2026-12-19; each an extension of a rule there is – no rule of its own, its switch is the rule's).
+
+- **A place with a festival in its name** (F-FESTHALL; S007, S056): "Recorded At – Royal Festival Hall", "Teatro del Festival", "Festspielhaus" – a word of places: a place as any other (until 3.351.0 left out as a festival); no festival as a credit either. A festival's name without such a word is left out as before.
+- **The kinds chosen by hand kept** (F-AFFILKEEP; S262, S056, as S940): the kind of the name in brackets (Label / Place / Artist) and of a festival (Event / Label / Artist) – kept with the import of the release while ⚙ Settings → Remember is on; after a reload as chosen (until 3.351.0 back to the default); "↶ Import" forgets it.
+- **"Change …" answers the suggestion for new works** (F-WTSCHANGE; S081): the yellow line goes, the defaults open – what is chosen there, or nothing, is filled into every new work (until 3.351.0 the line stayed while nothing was changed there).
+- **The role codes only in the settings**: "Role codes" is no longer beside the defaults of new works – ⚙ Settings → Works matrix, as before.
+- Tests: `festhall3352` (t_notes_companies), `kindkeep3352` (t_entries), `wtschange3352` (t_works_more) – each fails on 3.351.0.
 
 ### Import 3.351.0
 
