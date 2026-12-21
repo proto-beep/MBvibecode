@@ -9760,4 +9760,201 @@ def case_freshlinks3354():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_mbbusy3355():
+    """Credits Importer 3.355.0 (collected item F-MBBUSY, decided 2026-12-21; rule S976) – MusicBrainz busy (the test release of Discogs; its answers
+    "Retry-After: 1" to keep the test short):
+    A) The look-up of the links answers 503 twice, then as always: asked again after the time MusicBrainz says – the entries linked, the log says
+       "MusicBrainz is busy (HTTP 503)" (until 3.354.0 the same, but after four tries in about 10 s the import stopped); 429 the same.
+    B) The look-ups of the links keep answering 503: the footer counts down "MusicBrainz is busy – next try in n s" with "Skip"; skipped, the import
+       goes on – its entries "not looked up yet" with "Look up again", a message for all; no search by their names instead (S242). MusicBrainz
+       answers again: "Look up again" links them.
+    C) The release itself keeps answering 503: the import stops, its message has "Try again"; MusicBrainz answers again: the import comes.
+    D) Neighbour: an entry MusicBrainz does not have (Ann Rep) is "not found" as always, not "not looked up"."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    arts0 = dict(H.ARTISTS)
+    H.ARTISTS.pop(3008, None)  # Ann Rep: not in MusicBrainz
+    ENT = """() => Object.fromEntries([...window.__S.artists.values()].filter(a => !a.company).map(a => [a.name, [a.mbid || '', a.status, !!a.notLooked, (a.nameHits || []).length]]))"""
+    LOG = "(re) => [...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => new RegExp(re).test(t))"
+    DONE = "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))"
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            def page():
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                return b, pg, errs
+            # A) twice busy, then answered
+            H.WS_BUSY[:] = [[r'^/ws/2/url\?', 1, 503, 1], [r'^/ws/2/url\?', 1, 429, 1]]
+            b, pg, errs = page()
+            H.open_dashboard(pg)
+            H.wait_for(pg, DONE, 90)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            out['a'] = pg.evaluate(ENT)
+            out['alog'] = pg.evaluate(LOG, 'MusicBrainz is busy')
+            out['aerr'] = pg.evaluate(LOG, '^Error')
+            b.close()
+            # B) busy until skipped
+            H.WS_BUSY[:] = [[r'^/ws/2/url\?', 999, 503, 1]]
+            b, pg, errs2 = page()
+            pg.click('#dci-open')  # (not open_dashboard: it waits for the checks, which wait for MusicBrainz)
+            H.wait_for(pg, "(() => { const x = document.querySelector('[data-el=foot-busy]'); return x && !x.hidden; })()", 60)
+            out['bbusy'] = pg.evaluate("document.querySelector('[data-el=foot-busy]').textContent.replace(/\\s+/g, ' ').trim()")
+            pg.click('[data-act=mb-busy-skip]')
+            H.wait_for(pg, DONE, 90)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            pg.wait_for_timeout(4500)  # (no try by itself after Skip)
+            out['b'] = pg.evaluate(ENT)
+            out['bhead'] = pg.evaluate("[...document.querySelectorAll('[data-el=not-looked]')].length")
+            out['bmsg'] = pg.evaluate("[...document.querySelectorAll('.dci-msg')].map(m => m.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /not looked up/.test(t))")
+            H.WS_BUSY[:] = []
+            pg.click('.dci-msg [data-act=relook-all]')
+            H.wait_still(pg, "document.body.innerHTML", 10, 600)
+            pg.wait_for_timeout(1500)
+            H.wait_still(pg, "document.body.innerHTML", 10, 600)
+            out['b2'] = pg.evaluate(ENT)
+            b.close()
+            # C) the release itself busy
+            H.WS_BUSY[:] = [[rf'^/ws/2/release/{H.REL}\?', 999, 503, 1]]
+            b, pg, errs3 = page()
+            pg.click('#dci-open')
+            H.wait_for(pg, "[...document.querySelectorAll('.dci-msg')].some(m => /busy/.test(m.textContent))", 120)
+            out['cmsg'] = pg.evaluate("[...document.querySelectorAll('.dci-msg')].filter(m => /busy/.test(m.textContent)).map(m => [...m.querySelectorAll('button')].map(x => x.dataset.act))")
+            H.WS_BUSY[:] = []
+            pg.click('.dci-msg [data-act=mb-busy-retry]')
+            H.wait_for(pg, DONE, 90)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            out['c'] = pg.evaluate(ENT)
+            out['errs'] = errs + errs2 + errs3
+            b.close()
+    finally:
+        H.WS_BUSY[:] = []
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+    for k, v in out.items():
+        print(k, v)
+    a, b_, b2, c = out['a'], out['b'], out['b2'], out['c']
+    BASS = H.ARTISTS[3001][0]
+    results.append(a['Bass Man'][:2] == [BASS, 'linked'] and len(out['alog']) >= 1 and not out['aerr'] and a['Ann Rep'][1] == 'missing' and not a['Ann Rep'][2])
+    results.append('next try in' in out['bbusy'] and b_['Bass Man'][:3] == ['', 'missing', True] and b_['Bass Man'][3] == 0 and out['bhead'] >= 5
+                   and len(out['bmsg']) == 1 and b2['Bass Man'][:3] == [BASS, 'linked', False] and not any(v[2] for v in b2.values()))
+    results.append(any('mb-busy-retry' in x for x in out['cmsg']) and c['Bass Man'][:2] == [BASS, 'linked'] and not out['errs'])
+    results.append(b2['Ann Rep'][1] == 'missing' and not b2['Ann Rep'][2])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_ambighelp3355():
+    """Credits Importer 3.355.0 (collected item F-AMBIGHELP a–c, decided 2026-12-21; rule S242; E5a) – two artists "Bass Man" in MusicBrainz with the
+    link of Discogs artist 3001; the second (bassist) plays on track 2 in MusicBrainz:
+    A) The choice: the bassist first (in the list too), "in this release: …" below it – not chosen; each with ↗ to its page; "Probably a duplicate
+       in MusicBrainz" said.
+    B) Neighbour: an entry with one artist of its link (Guitar Guy) linked as always, nothing said.
+    C) S242 off: the choice as until 3.354.0 – in the order MusicBrainz gives them, no ↗, no hint."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    B2 = H.uid('dddddddd', 3355)
+    H.URL_EXTRA[('artist', 3001)] = [{'target-type': 'artist', 'artist': {'id': B2, 'name': 'Bass Man', 'disambiguation': 'bassist'}}]
+    H.MB_EXTRA[H.REC[1]] = [{'target-type': 'artist', 'type': 'instrument', 'type-id': H.LTS[148]['gid'], 'attributes': ['bass'], 'attribute-values': {},
+                             'artist': {'id': B2, 'name': 'Bass Man'}}]
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === '{}')"
+    GET = f"""(name) => {{ const s = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === name);
+      const sel = s.querySelector('[data-f=artist-pick]'); const help = s.querySelector('[data-el=ambig-help]');
+      return {{ opts: sel ? [...sel.options].map(o => [o.value, o.textContent.trim()]) : null, value: sel ? sel.value : null,
+        help: help ? help.textContent.replace(/\\s+/g, ' ').trim() : '', links: help ? [...help.querySelectorAll('a.dci-ambig-go')].map(x => [x.getAttribute('href'), x.target]) : [],
+        status: [...window.__S.artists.values()].find(a => a.name === name).status }}; }}"""
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            for k, off in (('a', ()), ('c', ('S242',))):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                out[k] = pg.evaluate(GET, 'Bass Man')
+                out[k + 'g'] = pg.evaluate(GET, 'Guitar Guy')
+                out[k + 'errs'] = errs
+                b.close()
+    finally:
+        H.URL_EXTRA.pop(('artist', 3001), None)
+        H.MB_EXTRA.pop(H.REC[1], None)
+    for k, v in out.items():
+        print(k, v)
+    a, c = out['a'], out['c']
+    BASS = H.ARTISTS[3001][0]
+    results.append(a['status'] == 'ambiguous' and [o[0] for o in a['opts']] == ['', B2, BASS] and a['opts'][1][1] == 'Bass Man (bassist)' and a['value'] == ''
+                   and 'Bass Man (bassist) ↗ in this release: instrument on “Song Two”' in a['help']
+                   and a['links'] == [[f'/artist/{B2}', '_blank'], [f'/artist/{BASS}', '_blank']] and 'Probably a duplicate in MusicBrainz' in a['help'] and not out['aerrs'])
+    results.append(out['ag']['status'] == 'linked' and out['ag']['help'] == '')
+    results.append(c['status'] == 'ambiguous' and [o[0] for o in c['opts']] == ['', BASS, B2] and not c['links'] and c['help'] == '')
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_srclink3355():
+    """Credits Importer 3.355.0 (collected item F-SRCLINK, decided 2026-12-21; rule S618) – "Add a source" of the test release (Discogs), which also
+    links a Bandcamp album in MusicBrainz:
+    A) ↗ after the Bandcamp album – its address, a new tab, "Open … (new tab)"; "Text …" and "Images …" without.
+    B) Discogs release 39123499 typed and added: its chip "✓ added" with ↗ to https://www.discogs.com/release/39123499.
+    C) S618 off: no ↗."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ALBUM = 'https://lenaholt.bandcamp.com/album/testalbum'
+    H.MB_EXTRA[H.REL] = [{'target-type': 'url', 'type': 'purchase for download', 'url': {'resource': ALBUM}}]
+    orig = H.discogs_release
+    other = orig()
+    other.update({'id': 39123499, 'uri': 'https://www.discogs.com/release/39123499'})
+    H.DG_API['/releases/39123499'] = other
+    GO = """() => [...document.querySelectorAll('.dci-suppbar a.dci-supp-go')].map(a => [a.getAttribute('href'), a.target, a.title, (a.previousElementSibling || {}).textContent ? a.previousElementSibling.textContent.replace(/\\s+/g, ' ').trim() : ''])"""
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            for k, off in (('a', ()), ('c', ('S618',))):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                H.open_supp(pg)
+                out[k] = pg.evaluate(GO)
+                if k == 'a':
+                    pg.fill('[data-f=supp-url]', '39123499')
+                    pg.click('[data-act=supp-url]')
+                    H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Added source: Discogs/.test(li.textContent))", 60)
+                    H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                    H.open_supp(pg)
+                    out['b'] = pg.evaluate(GO)
+                out[k + 'errs'] = errs
+                b.close()
+    finally:
+        H.MB_EXTRA.pop(H.REL, None)
+        H.DG_API.pop('/releases/39123499', None)
+    for k, v in out.items():
+        print(k, v)
+    a = out['a']
+    results.append(any(x[0] == ALBUM and x[1] == '_blank' and x[2].startswith('Open Bandcamp') for x in a) and not any('Text' in x[3] or 'Images' in x[3] for x in a)
+                   and not out['aerrs'])
+    results.append(any(x[0] == 'https://www.discogs.com/release/39123499' for x in out['b']))
+    results.append(out['c'] == [] and not out['cerrs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

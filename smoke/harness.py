@@ -418,6 +418,12 @@ YT_PAGES = {}
 RELEASE_AC = []
 # [3.17.3] lookups to fail: {'release': n} – the next n lookups of the release answer 503; [3.49.0] {'worksearch': n} – work searches 400
 WS_FAIL = {}
+# [3.355.0] (F-MBBUSY) MusicBrainz busy: [[pattern, n, status, retry_after]] – the next n requests to /ws/2/ whose path and query match the pattern
+# answer that status (503, 429) with "Retry-After" (None: without); requests made: WS_BUSY_HITS
+WS_BUSY = []
+WS_BUSY_HITS = []
+# [3.355.0] (F-AMBIGHELP) more entries of MusicBrainz with a link of Discogs: ('artist' | 'label', Discogs id) → [relations of the url]
+URL_EXTRA = {}
 
 
 def yt_desc_html(description):
@@ -803,6 +809,7 @@ def ws_url(query):
         if kind == 'label' and i in COMPANIES:
             et, gid, name = COMPANIES[i]
             rels.append({'target-type': et, et: {'id': gid, 'name': name, 'disambiguation': ''}})
+        rels += URL_EXTRA.get((kind, i), [])  # [3.355.0] (F-AMBIGHELP)
         if rels:
             out.append({'resource': res, 'relations': rels})
     return {'urls': out} if out else None
@@ -1270,6 +1277,14 @@ def install_routes(ctx):
             return route.fulfill(body=ANNO_EDIT_PAGE, content_type='text/html')
         if p == '/release/add':
             return route.fulfill(body=mb_release_editor_page('add'), content_type='text/html')
+        # [3.355.0] (F-MBBUSY) MusicBrainz busy for some requests
+        if p.startswith('/ws/2/') and WS_BUSY:
+            full = p + ('?' + u.query if u.query else '')
+            for b in WS_BUSY:
+                if b[1] > 0 and re.search(b[0], full):
+                    b[1] -= 1
+                    WS_BUSY_HITS.append((full, b[2]))
+                    return route.fulfill(status=b[2], body='{}', content_type='application/json', headers={'Retry-After': str(b[3])} if b[3] is not None else {})
         # [3.107.0, Z-ITREE] an instrument's "type of" relationships (when the tree of the workflow is not there)
         m = re.match(r'/ws/2/instrument/([0-9a-f-]{36})$', p)
         if m:

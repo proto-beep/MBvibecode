@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-21 | 3.354.0 | – |
+| 2026-12-21 | 3.354.0 – 3.355.0 | – |
 | 2026-12-20 | 3.353.0 | – |
 | 2026-12-19 | 3.348.0 – 3.352.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
@@ -200,6 +200,17 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-21
+
+### Import 3.355.0
+
+MusicBrainz busy, the pages of the sources, entries doubled in MusicBrainz (reported 2026-12-20/21, decided 2026-12-21). New rule S976; S618 and S242 extended.
+
+- **MusicBrainz busy: waiting, not stopping** (F-MBBUSY; new rule S976; S356, S557, S963): an answer 503 – or 429, "too many requests" (the page, other tabs and scripts of the same address count too) – is asked again after the time MusicBrainz says ("Retry-After"), else after 2, 4, 8, 16, 30, 30, 30 seconds (about two minutes). The footer counts down: "MusicBrainz is busy – next try in n s" with "Skip". After a 503 one request every 2 s for the rest of the run (until then 1.1 s). Until 3.354.0 four tries in about 10 s, then the import stopped.
+- **"Not looked up yet", not "not found"** (F-MBBUSY; S976, S242, S964): an entry whose link or name could not be looked up – MusicBrainz still busy, or the waiting skipped – says "not looked up yet" with "Look up again" (and a message with "Look up again" for all); it is not searched by its name instead and not linked by its name in the release, as if MusicBrainz had nothing. Once the requests are done these entries are looked up once more by themselves (not after "Skip"). Until 3.354.0 they were "not found" without a word.
+- **"Try again"** (F-MBBUSY; S976): an import that stops all the same (the release itself not answered) says so with "Try again" – the import repeated, what was changed kept.
+- **↗ to the page of each source** (F-SRCLINK; S618): in "Add a source" a small ↗ after each source with a page of its own – a release of Discogs, an album of Bandcamp, a video of YouTube, an article of Wikipedia (all languages: its item of Wikidata), the source added ("✓ added"), the sources of the other releases – opens it in a new tab. "Text …" and "Images …" have none.
+- **Entries doubled in MusicBrainz** (F-AMBIGHELP a–c; S242; E5a): several entries of MusicBrainz with the same link of the source – the one MusicBrainz already has in this release (its artist credit, a relationship) first, marked "in this release: …" (not chosen), each with ↗ to its page, and "Probably a duplicate in MusicBrainz – … check them (merging stays with you)".
+- Tests: `mbbusy3355`, `ambighelp3355`, `srclink3355` (t_entries) – each fails on 3.354.0. The harness answers busy for chosen requests (`WS_BUSY`) and gives a link of Discogs to more entries (`URL_EXTRA`).
 
 ### Import 3.354.0
 
