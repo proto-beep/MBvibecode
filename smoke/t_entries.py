@@ -9957,4 +9957,250 @@ def case_srclink3355():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_whois3356():
+    """Credits Importer 3.356.0 (collected item F-LINKDOUBT, decided 2026-12-21; rule S977) – who is it (own test data): Bass Man, linked by his link of
+    Discogs, performs as "Low End", was a member of "The Test Band", Norway, born 1960, two aliases.
+    A) ⓘ beside the artist of MusicBrainz in the head of the entry; clicked: the pop-up says "Asking MusicBrainz …", then "performs as: Low End" first,
+       "member of: The Test Band (former)", "Norway · 1960 –", the aliases folded at the end ("Aliases (2)").
+    B) Asked once: opened again, no request more.
+    C) Neighbour: a company (Sony) has no ⓘ; S977 off: none at all."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    BASS = H.ARTISTS[3001][0]
+    LOW, BAND = H.uid('dddddddd', 33561), H.uid('dddddddd', 33562)
+    H.ARTIST_INFO[BASS] = {'name': 'Bass Man', 'type': 'Person', 'life-span': {'begin': '1960'}, 'area': {'name': 'Norway'},
+                           'aliases': [{'name': 'B. Man'}, {'name': 'Bassman'}]}
+    rels0 = list(H.ARTIST_RELS.get(BASS, []))
+    H.ARTIST_RELS[BASS] = [('member of band', 'forward', BAND, 'The Test Band', True), ('is person', 'forward', LOW, 'Low End')]
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === name)"
+    TIP = "(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden ? [...t.children].map(x => x.textContent.replace(/\\s+/g, ' ').trim()) : null; })()"
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            for k, off in (('a', ()), ('c', ('S977',))):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                out[k + 'btn'] = pg.evaluate(f"(() => {{ const s = ({SEC})('Bass Man'); const b = s && s.querySelector('[data-tip-from=who]'); return b ? [b.dataset.mbid, b.getAttribute('aria-label')] : null; }})()")
+                out[k + 'sony'] = pg.evaluate(f"!!(({SEC})('Sony') || document).querySelector('[data-tip-from=who]')")
+                if k == 'a':
+                    n0 = len(H.ARTIST_LOOKUPS)
+                    pg.evaluate(f"({SEC})('Bass Man').querySelector('[data-tip-from=who]').click()")
+                    out['loading'] = pg.evaluate(TIP)
+                    H.wait_for(pg, "(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden && /performs as/.test(t.textContent); })()", 20)
+                    out['tip'] = pg.evaluate(TIP)
+                    out['al'] = pg.evaluate("(() => { const d = document.querySelector('#dci-infotip details'); return d ? [d.open, d.querySelector('summary').textContent, d.textContent] : null; })()")
+                    out['n1'] = len([x for x in H.ARTIST_LOOKUPS[n0:] if x[0] == BASS])
+                    pg.keyboard.press('Escape')
+                    H.settle(pg, 300)
+                    pg.evaluate(f"({SEC})('Bass Man').querySelector('[data-tip-from=who]').click()")
+                    H.settle(pg, 600)
+                    out['n2'] = len([x for x in H.ARTIST_LOOKUPS[n0:] if x[0] == BASS])
+                    out['tip2'] = pg.evaluate(TIP)
+                out[k + 'errs'] = errs
+                b.close()
+    finally:
+        H.ARTIST_INFO.pop(BASS, None)
+        H.ARTIST_RELS[BASS] = rels0
+        if not rels0:
+            H.ARTIST_RELS.pop(BASS, None)
+    for k, v in out.items():
+        print(k, v)
+    tip = out['tip'] or []
+    results.append(out['abtn'] == [BASS, 'Who is “Bass Man” in MusicBrainz?'] and out['loading'] in (['Asking MusicBrainz …'], tip) and not out['aerrs'])
+    results.append(len(tip) == 5 and tip[0].startswith('Bass Man') and tip[1] == 'performs as: Low End' and tip[2] == 'member of: The Test Band (former)'
+                   and tip[3] == 'Norway · 1960 –' and tip[4].startswith('Aliases (2)') and out['al'] and out['al'][0] is False)
+    results.append(out['n1'] == 1 and out['n2'] == 1 and out['tip2'] == tip)
+    results.append(out['asony'] is False and out['cbtn'] is None and not out['cerrs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_linkdoubt3356():
+    """Credits Importer 3.356.0 (collected item F-LINKDOUBT, decided 2026-12-21; rule S977) – the test release of 2001 (Discogs), its artists found by
+    their links of Discogs, own test data in MusicBrainz:
+    A) Keys Guy (synth on track 2) died 1990: "Check the link" – "died 1990 – more than a year before the recording (2001)"; Guitar Guy born 1995:
+       "born 1995 – younger than ten at the recording (2001)"; Drum Guy is "ドラム" in MusicBrainz, no alias "Drum Guy": "in MusicBrainz “ドラム” – no
+       alias “Drum Guy”". The links stay; one search for all of them.
+    B) Neighbours: Bass Man (nothing odd) and Ann Rep (died 1990, but MusicBrainz has a comment for her) say nothing; Photo Guy (born 1995 – the photos
+       are on the release, not on the recordings) nothing; Drum Guy with the alias "Drum Guy" nothing.
+    C) S977 off: nothing said, no search."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    arts0 = dict(H.ARTISTS)
+    G = {k: H.ARTISTS[k][0] for k in (3001, 3002, 3003, 3004, 3006, 3008)}
+    H.ARTISTS[3004] = (G[3004], 'ドラム')
+    info = {G[3003]: {'life-span': {'begin': '1931', 'end': '1990'}}, G[3002]: {'life-span': {'begin': '1995'}}, G[3006]: {'life-span': {'begin': '1995'}},
+            G[3008]: {'life-span': {'begin': '1931', 'end': '1990'}, 'disambiguation': 'A&R'}}
+    H.ARTIST_INFO.update(info)
+    DOUBT = """() => Object.fromEntries([...window.__S.artists.values()].filter(a => !a.company).map(a => [a.name, [a.mbid || '', a.status,
+      (a.linkDoubt || []).join(' | '), (() => { const s = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === a.name);
+      const x = s && s.querySelector('[data-el=link-doubt]'); return x ? x.textContent.trim() : ''; })()]]))"""
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            for k, off, alias in (('a', (), False), ('b', (), True), ('c', ('S977',), False)):
+                H.ALIASES[G[3004]] = ['Drum Guy'] if alias else []
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.on('request', lambda r, k=k: out.setdefault(k + 'q', []).append(r.url) if '/ws/2/artist?query=' in r.url and 'arid' in r.url else None)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                pg.wait_for_timeout(800)
+                out[k] = pg.evaluate(DOUBT)
+                out[k + 'errs'] = errs
+                b.close()
+    finally:
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+        for g in info:
+            H.ARTIST_INFO.pop(g, None)
+        H.ALIASES.pop(G[3004], None)
+    for k, v in out.items():
+        print(k, v)
+    a, b_, c = out['a'], out['b'], out['c']
+    results.append(a['Keys Guy'][:3] == [G[3003], 'linked', 'died 1990 – more than a year before the recording (2001)'] and a['Keys Guy'][3] == 'Check the link'
+                   and a['Guitar Guy'][2] == 'born 1995 – younger than ten at the recording (2001)'
+                   and a['ドラム' if 'ドラム' in a else 'Drum Guy'][2] == 'in MusicBrainz “ドラム” – no alias “Drum Guy”' and len(out.get('aq', [])) == 1 and not out['aerrs'])
+    results.append(a['Bass Man'][2] == '' and a['Ann Rep'][2] == '' and a['Photo Guy'][2] == '' and b_['Drum Guy'][2] == '' and b_['Keys Guy'][2] != '')
+    results.append(all(v[2] == '' and v[3] == '' for v in c.values()) and not out.get('cq') and not out['cerrs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_reedq3356():
+    """Credits Importer 3.356.0 (decided 2026-12-21; question rule Q039, S005) – own test data: "Reed Trumpet – Bass Man", "Brass Trumpet – Guitar Guy",
+    "Trumpet – Keys Guy"; the notes "Mika Sand – reed trumpet".
+    A) "Reed Trumpet" is set as trumpet credited "reed trumpet" and asks: or single reed (Discogs's credit and the line of the notes alike);
+       "single reed" chosen: single reed credited "reed trumpet".
+    B) Neighbours: "Brass Trumpet" and "Trumpet" are not asked (a trumpet, "brass trumpet" its credit; no rule for other group words).
+    C) Q039 off: "Reed Trumpet" a trumpet credited "reed trumpet", nothing asked – as until 3.355.0."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    for k, n in enumerate(['trumpet', 'single reed']):
+        H.attr(9800 + k, n, 14, 14)
+    H.LINKED['link_attribute_type'] = {str(k): v for k, v in H.ATTRS.items()}
+    orig = H.discogs_release
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Bass Man', 'Reed Trumpet', 3001), ex('Guitar Guy', 'Brass Trumpet', 3002), ex('Keys Guy', 'Trumpet', 3003)]
+        d['notes'] = 'Mika Sand – reed trumpet'
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    ROWS = """() => Object.fromEntries(window.__S.rows.filter(r => r.level !== 'skip' && (r.types || [])[0] === 'instrument').map(r => [(window.__S.artists.get(r.artistKey) || {}).name,
+      [r.primaryText || '', r.roleCredit || '', (() => { const s = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === (window.__S.artists.get(r.artistKey) || {}).name);
+        const q = s && s.querySelector('.dci-bass-ask'); return q ? [q.dataset.question, ...[...q.querySelectorAll('[data-act=instr-pick]')].map(b => b.dataset.instr)].join(',') : ''; })()]]))"""
+    results = []
+    out = {}
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            for k, off in (('a', ()), ('c', ('Q039',))):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                out[k] = pg.evaluate(ROWS)
+                if k == 'a':
+                    pg.evaluate("""(() => { const s = [...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Bass Man');
+                      s.querySelector('.dci-bass-ask [data-act=instr-pick][data-instr="single reed"]').click(); })()""")
+                    H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                    out['a2'] = pg.evaluate(ROWS)
+                out[k + 'errs'] = errs
+                b.close()
+    finally:
+        H.discogs_release = orig
+    for k, v in out.items():
+        print(k, v)
+    a, a2, c = out['a'], out['a2'], out['c']
+    results.append(a['Bass Man'] == ['trumpet', 'reed trumpet', 'Q039,single reed'] and a['Mika Sand'] == ['trumpet', 'reed trumpet', 'Q039,single reed']
+                   and a2['Bass Man'][:2] == ['single reed', 'reed trumpet'] and not out['aerrs'])
+    results.append(a['Guitar Guy'] == ['trumpet', 'brass trumpet', ''] and a['Keys Guy'][2] == '' and a['Keys Guy'][0] == 'trumpet')
+    results.append(c['Bass Man'] == ['trumpet', 'reed trumpet', ''] and not out['cerrs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_artcopy3356():
+    """Credits Importer 3.356.0 (collected item F-ARTCOPYDATE, decided 2026-12-21; rules S090, S278) – own test data: "Artwork [Inside Cover And CD Art,
+    © 1994] – Bass Man", "Painting [Paintings, © 1995] – Guitar Guy", "Design [Layout] – Keys Guy"; the notes "Cover painting by Mika Sand (© 1996)."
+    and "℗ © 2001 Test Label".
+    A) The © year the date of that art relationship: Bass Man artwork 1994 credited "inside cover and cd art", Guitar Guy illustration 1995 credited
+       "paintings", Mika Sand illustration 1996 credited "cover painting" (until 3.355.0 no date – "© 1994" in the credit, or lost).
+    B) Neighbours: "Design [Layout]" no date; the date pool has 2001 as ℗/© (the label's line), not 1996.
+    C) S090 and S278 off: as until 3.355.0."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    orig = H.discogs_release
+    ex = lambda name, role, i: {'name': name, 'anv': '', 'role': role, 'tracks': '', 'id': i, 'join': ''}  # noqa: E731
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Bass Man', 'Artwork [Inside Cover And CD Art, © 1994]', 3001), ex('Guitar Guy', 'Painting [Paintings, © 1995]', 3002),
+                             ex('Keys Guy', 'Design [Layout]', 3003)]
+        d['notes'] = 'Cover painting by Mika Sand (© 1996).\n℗ © 2001 Test Label'
+        d['companies'] = []
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    ROWS = """() => Object.fromEntries(window.__S.rows.filter(r => r.level !== 'skip' && !(r.types || []).some(t => /copyright/.test(t))).map(r => [(window.__S.artists.get(r.artistKey) || {}).name,
+      [(r.types || [])[0], r.roleCredit || '', r.date ? [r.date.by, r.date.ey].join('-') : '']]))"""
+    POOL = "() => window.__S.datePool.map(d => [d.begin ? d.begin.year : '', d.name || ''])"
+    results = []
+    out = {}
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            for k, off in (('a', ()), ('c', ('S090', 'S278'))):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                out[k] = pg.evaluate(ROWS)
+                out[k + 'pool'] = pg.evaluate(POOL)
+                out[k + 'errs'] = errs
+                b.close()
+    finally:
+        H.discogs_release = orig
+    for k, v in out.items():
+        print(k, v)
+    a, c = out['a'], out['c']
+    results.append(a['Bass Man'][1:] == ['inside cover and cd art', '1994-1994'] and a['Guitar Guy'][1:] == ['paintings', '1995-1995']
+                   and a['Mika Sand'][1:] == ['cover painting', '1996-1996'] and not out['aerrs'])
+    results.append(a['Keys Guy'][2] == '' and [x[0] for x in out['apool']] == [2001])
+    results.append(c['Bass Man'][2] == '' and 1996 in [x[0] for x in out['cpool']] and not out['cerrs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

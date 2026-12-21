@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.355.0
+// @version      3.356.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.355.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.355.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.356.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.356.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.355.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.356.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -968,6 +968,20 @@
       "match.relook": "Look up again",
       "match.relookAll": "Look up again",
       "match.dupHint": "Probably a duplicate in MusicBrainz – the same {src} link on several entries; check them (merging stays with you):",
+      "who.aria": "Who is “{name}” in MusicBrainz?",
+      "who.loading": "Asking MusicBrainz …",
+      "who.error": "MusicBrainz did not answer – try again later.",
+      "who.performsAs": "performs as",
+      "who.nameOf": "performance name of",
+      "who.memberOf": "member of",
+      "who.members": "members",
+      "who.former": "(former)",
+      "who.aliases": "Aliases ({n})",
+      "who.nothing": "MusicBrainz says nothing more of it.",
+      "who.check": "Check the link",
+      "who.doubtDied": "died {year} – more than a year before the recording ({rec})",
+      "who.doubtYoung": "born {year} – younger than ten at the recording ({rec})",
+      "who.doubtScript": "in MusicBrainz “{mb}” – no alias “{name}”",
       "match.linked": "found via {src} link",
       "match.as": "as",
       "match.viaMapping": "from the mapping file (by the video)",
@@ -3201,6 +3215,8 @@
       "log.notLooked": "{name}: not looked up yet – MusicBrainz was busy (S976)",
       "log.relookAuto": "{n} entries not looked up: asked once more (S976)",
       "log.relookDone": "Looked up again: {n} of {of} linked (S976)",
+      "log.linkDoubt": "{name}: linked by its link to {mb} – check the link: {why} (S977)",
+      "log.artCopyDate": "{name}: the © year {year} of the artwork – the date of that relationship (S090)",
       "log.ownWorkFound": "{n} work(s) made here in the editor now in MusicBrainz – your own: not locked (S083)",
       "log.pendingMade": "“{title}”: the new work made here is in MusicBrainz now – not made again (S083)",
       "log.pcCompilation": "{name}: ℗ of the compilation – on the release (S470)",
@@ -7043,7 +7059,7 @@
     { id: 'S002', where: 'mapRoleInner, DETAIL_FLAGS', note: 'Details "Additional", "Guest", "Solo" tick checkboxes ("Additional Musicians", "Additional Personnel" and misspellings such as "Additonal" count as "Additional"); "Uncredited" is noted' },
     { id: 'S003', where: 'mapRole', note: 'A medium in front of a role ("CD Produced By", "LP Mastered By") puts it on the release' },
     { id: 'S004', where: 'roleRules (design rule)', note: '"design" anywhere in a role or its details: type design, the other words (without "design", "by") are the wording' },
-    { id: 'S005', where: 'instrumentAskHtml, roleCreditFor (QUESTION_RULES)', note: 'Plain instrument family ("Bass", "Guitar"): the word stays as role credit, and the row asks which instrument it is (rules Q001 …); since 3.339.0 also the plural of the word, with more than one answer (S956, S957)' },
+    { id: 'S005', where: 'instrumentAskHtml, roleCreditFor (QUESTION_RULES)', note: 'Plain instrument family ("Bass", "Guitar"): the word stays as role credit, and the row asks which instrument it is (rules Q001 …); since 3.339.0 also the plural of the word, with more than one answer (S956, S957); since 3.356.0 "Reed Trumpet" (Q039, decided 2026-12-21): single reed or trumpet, either credited "reed trumpet" – only these words' },
     { id: 'S006', where: 'loadRelease', note: 'Arrangement credits go to the works matrix when Discogs names writing credits' },
     { id: 'S007', where: 'loadRelease (companies), FEST_PLACE_MORE (3.352.0)', note: '"Companies, etc." with "Festival" in the name are not taken over (a festival is an event in MusicBrainz); since 3.352.0 (collected item F-FESTHALL, decided 2026-12-19) not a place with a festival in its name – a word of places ("Royal Festival Hall", "Festspielhaus", "Teatro del Festival", "Salle du Festival"): a place as any other (until 3.351.0 left out). A festival\'s name without such a word is left out as before' },
     { id: 'S008', where: 'sourceCreditFor, syncSourceCredits', note: '"Credited as": the Discogs name whenever it differs from the MusicBrainz name' },
@@ -7164,7 +7180,7 @@
     { id: 'S111', where: 'exportStats, importStats, statsCsv', note: 'The statistics of this browser exported and imported (3.76.0, ⚙ Settings → Cache): JSON keeps every record whole – to import it in another browser (a record there already, the same id: skipped; so the same statistics can be kept in several browsers); CSV is one line per relationship, separated by semicolons – to read in a spreadsheet, not to import. Each export and import goes into the log of imports and exports (⚙ Settings → General)' },
     // [3.62.0] collected items Z-LVD, Z-CVA
     { id: 'S089', where: 'liveProposals, stagedWorkLinkDate', note: 'Live recordings (3.62.0): the date of the comment as the seed script (ROpdebee) takes it – the dates of "recorded at" / "recorded in" together with those of the links of the recording with its works that are staged (a link\'s own date, else the recording date of the track: its performance rows); two different dates are a conflict. Before only of "recorded at" / "in": "live: Loft, Köln, Germany" without the date of the pool' },
-    { id: 'S090', where: 'MAP.COVER_DETAIL, R063, roleCreditForInner', note: 'Discogs (3.62.0): "Cover [Cover Art]" / "[Art]" is artwork credited "cover art" (before "cover"); "[Painting]", "[Cover Painting]", "[Illustration]", "[Drawing]" illustration, "[Photo]" / "[Photography]" photography – without a credit; "[Layout]" design credited "layout"; another detail artwork credited "cover …" (the exceptions in the mapping: COVER_DETAIL; "[Design]" stays design credited "cover design", S037)' },
+    { id: 'S090', where: 'MAP.COVER_DETAIL, R063, roleCreditForInner, artCopyPass (3.356.0)', note: 'Discogs (3.62.0): "Cover [Cover Art]" / "[Art]" is artwork credited "cover art" (before "cover"); "[Painting]", "[Cover Painting]", "[Illustration]", "[Drawing]" illustration, "[Photo]" / "[Photography]" photography – without a credit; "[Layout]" design credited "layout"; another detail artwork credited "cover …" (the exceptions in the mapping: COVER_DETAIL; "[Design]" stays design credited "cover design", S037); since 3.356.0 (collected item F-ARTCOPYDATE, decided 2026-12-21) the year after "©" in the bracket of an art role – "Artwork [Inside Cover And CD Art, © 1994]", "Painting [Paintings, © 1995]" – is the date of that relationship; the rest of the bracket the role credit (until 3.355.0 "© 1994" stayed in the credit, or went)' },
     // [3.60.0] collected item Z-TCP
     { id: 'S088', where: 'TEXT.parse (readLine0), groupCredits, applyTitleComposerRole, titleComposerBarHtml, searchTitleComposerWorks', note: 'Texts (3.60.0): a track of a track list with its composers in brackets – "2 Bonu (Oliver Lake)", "8. Paix (Tarbaby)", "Sometimes It Snows In April (Prince)" (the title one track of the release, the brackets names) – the names write that track: writer or composer, as the switch above the works matrix says (its default from the genres of the source: jazz, improvised, new and classical music composer, pop, rock, metal … and unknown writer); a group stays the group. In the background the works of that title by an artist of each name are looked up and offered for the track (every one found, not only of one artist). Since 3.318.0 only with the quick switch "Composers from titles" (S869, off by default)' },
     // [3.59.0] collected item Z-TBY
@@ -7190,7 +7206,7 @@
     { id: 'S275', where: 'TEXT.parse (end)', note: 'Texts (3.154.0; collected item Z-LOWERCASE): a name written small ("mixed by tangerine dream", "edgar froese") is the name of the text or of the release\'s artist written with capitals, whatever its case – the band when it is called so' },
     { id: 'S276', where: 'TEXT.parse (end)', note: 'Texts (3.154.0; collected item Z-COVERCO): "cover by cooke-key associates, london" – a company (associates, design, studio, graphics, Ltd …) for the cover is its design ("cover design"); the one word after it its town, no person' },
     { id: 'S277', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.154.0; collected item Z-INSIDECOVER): "inside cover photography by monique", "Back cover photo: X" – the role with the part of the cover as its detail: photography credited "inside cover"' },
-    { id: 'S278', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.154.0; collected item Z-PUBLINE): "Published by … ℗ 1976 … © 1995 …" in one line – the publisher (the works) and each ℗ / © a line of its own with its year (the © year no date of the recordings)' },
+    { id: 'S278', where: 'tidyLines (TEXT.parse), dateSuggestions, artCopyPass (3.356.0)', note: 'Texts (3.154.0; collected item Z-PUBLINE): "Published by … ℗ 1976 … © 1995 …" in one line – the publisher (the works) and each ℗ / © a line of its own with its year (the © year no date of the recordings); since 3.356.0 (F-ARTCOPYDATE) "Cover painting by X (© 1995)" – a © year in brackets after an art credit – is the date of that relationship, not a ℗/© date of the release in the date pool' },
     { id: 'S279', where: 'TEXT.parse (end)', note: 'Texts (3.154.0; collected item Z-LINERSIG): the signature below an essay – "Mark Prendergast, London, November 1993" – is the liner notes of that person; the date that of the liner notes (no date of the recordings)' },
     { id: 'S280', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.154.0; collected item Z-OCRESSAY): an essay broken into short lines (a scan) is one paragraph – a line of six words or more without a colon, not ended by a sentence, the next one going on in small letters –, read as prose and left out (S203); titles of albums in it are no credits. Never joined: credits ("by", "recorded at …", "Name – role"), lines "With …", lines of tracks' },
     { id: 'S281', where: 'tidyLines, TEXT.parse (end), labelHintHtml', note: 'Texts (3.154.0; collected item Z-OCRTRACKCHECK): a track list with lengths ("1. Stratosfear 10:00") is no credit – compared with MusicBrainz\'s tracks (titles as words, lengths 5 s apart at most): "fits" or what differs, above the entries; its lines left out. Only a list of its own (no lines between its tracks) and titles without brackets – the composers of a track stay its credits (S180)' },
@@ -7862,6 +7878,7 @@
     { id: 'S974', where: 'ER_VIEW, erTouch (the click, change and drop of the overlay), erMoved, entryChanged, erRemembered (finishRemember), entryResetHtml, applySupplement, suppLinkEntry, rowSrcToggle, srcSwitchEvent', note: 'Entries (3.347.0; collected item F-RESETWHEN, decided 2026-12-18; S960): "↶ Import" only at an entry that changed – a click or a change in it (not one that only shows, opens or folds), a row moved to or from it, what an added source changed or added at it, a source switched there (S975), changes remembered for the release; the quick switches of "Mapping rules" and the date matrix do not count. Gone after "↶ Import", back with "↷ Restore". Off: at every entry after an import, as until 3.346.0' },
     { id: 'S975', where: 'esrcOffsOf, rowOffsOf, srcBadgeHtml (data-sw), entryOriginsHtml, rowOriginsHtml, rowSrcToggle, srcSwitchEvent (Ctrl/⌘ + click, Ctrl/⌘ + Enter), entrySrcToggle, entrySrcApply, lyOffOf, lyApplyEntry, esrcOffHtml (noteRow, lyNoteRow), entryReset, restoreRemembered, MILESTONES 3.347.0', note: 'Sources (3.347.0; collected item F-SRCTOGGLE, decided 2026-12-18; S962, S973, S960; milestone "Sources on and off per entry and per row"): the logos in the head of an entry are links to the source again (as until 3.340.0); Ctrl/⌘ + click (Ctrl/⌘ + Enter) switches a source off or on at the entry – greyed, struck through – with what S962 and S973 do. The logos of a row the same for the row (a line of the entry matrix: its rows): off – what that source changed at it back as before it, the row on Skip when only it gives it; a source off at the entry can be on at a row. One source of an entry and of a row stays on – a switch remembered for a source not added this time holds nothing back. "↶ Import" (S960): the switches of the rows go; the sources added after the import ("＋ Add a source") are switched off at the entry, those of the import stay on – Ctrl/⌘ + click on a logo brings its rows and what it changed back. The switches of the rows are remembered with the release. Off: the logos of the head are switches of their own (S962), the rows\' links only' },
     { id: 'S976', where: 'mbWsNet (MB_BUSY_WAITS, MBB, retryAfterSec, mbBusyWait, drawBusy, mbBusySkip), mbRunEnd (renderRun), resolveArtists, suggestByName, relookEntries, notLookedMsg, showError (mb-busy-retry), the footer (foot-busy)', note: 'Import (3.355.0; collected item F-MBBUSY, decided 2026-12-21; S356, S557, S963, S242, S964): MusicBrainz busy – HTTP 503, or 429 – is asked again after the time it says ("Retry-After"), else after 2, 4, 8, 16, 30, 30, 30 seconds (about two minutes); the footer counts down "MusicBrainz is busy – next try in n s" with "Skip"; after a 503 one request every 2 s for the rest of the run. Skip ends the waiting: the look-ups of other entries of this run are left. The import does not stop for a look-up of an entry: an entry whose link or name could not be looked up is "not looked up yet" – not "not found", not searched by its name instead (S242), not linked by its name in this release – with "Look up again" at it and in a message for all; once the requests are done they are looked up once more by themselves (not after Skip). An import that stops all the same (the release itself not answered) says so with "Try again" (Repeat import, keep my changes). Off: four tries in about 10 s, then the import stops, as until 3.354.0' },
+    { id: 'S977', where: 'WHO, whoLoad, whoTipHtml, whoBtnHtml, infoTipShow (data-tip-from "who"), linkDoubtCheck, linkDoubtHtml, scriptOf, recYearOf (resolveArtists)', note: 'Entries (3.356.0; collected item F-LINKDOUBT, decided 2026-12-21; E5a, S793, S541, S963): who is it – ⓘ beside a linked artist opens the dashboard\'s pop-up with what MusicBrainz says of it: "performs as" / "performance name of" first (the relationship "is person"), then "member of" (a group: its members), the area and the dates of its life, its aliases folded at the end (often only other spellings); asked when it opens (one request, about a second), kept as the look-ups (S963). An artist found by its link of Discogs without a comment in MusicBrainz says "Check the link" where something does not fit – died more than a year before the recording or younger than ten at it (who plays or sings on the recordings: the date of its rows, else the release\'s year), or its name in MusicBrainz in another script with no alias as read (a name read in Latin letters, its entry in Hebrew letters); the link stays. Asked together after the import: a search by their MBIDs, 25 a search, three at most (about 3 s). Off: neither' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -26168,6 +26185,9 @@
     while ((m = re.exec(notes))) {
       const year = Number(m[2]);
       if (year < 1000 || seen.has(year)) continue;
+      // [F-ARTCOPYDATE] (3.356.0, S278) "Cover painting by X (© 1995)": the year of that artwork, not a ℗/© date of the release
+      const before = notes.slice(notes.lastIndexOf('\n', m.index) + 1, m.index);
+      if (ruleOn('S278') && /^©|^\(c\)/i.test(m[1]) && /[([]\s*$/.test(before) && ART_WORD_RE.test(before)) continue;
       seen.add(year);
       out.push({ source: 'copyright', begin: { year, month: null, day: null }, category: 'copyright' });
     }
@@ -45850,6 +45870,7 @@
     }
     notLookedMsg(); // [F-MBBUSY] (3.355.0, S976)
     refresh();
+    linkDoubtCheck(asked).catch((e) => console.warn('[Credits-Importer] link doubt', e)); // [F-LINKDOUBT] (3.356.0, S977)
   }
 
   /** [F-MBBUSY] (3.355.0, S976) The entries not looked up yet: a message with "Look up again" for all (gone when none is left). */
@@ -45879,6 +45900,113 @@
     });
     for (const [source, only] of bySrc) await resolveArtists({ source, only });
     log('info', 'relookDone', { n: todo.filter((a) => !a.notLooked && a.mbid).length, of: todo.length });
+  }
+
+  /**
+   * [F-LINKDOUBT] (3.356.0, S977; E5a, S793, S541, S963) Who is it: ⓘ beside a linked artist opens the dashboard's pop-up with what MusicBrainz says of
+   * it – "performs as" / "performance name of" first (the relationship "is person"), then "member of" (a group: its members), the area and the dates of
+   * its life, its aliases folded at the end (often only other spellings). Asked when it opens (one request, about a second), kept as the look-ups.
+   */
+  const WHO = new Map();
+  function whoLoad(mbid) {
+    if (!mbid || WHO.has(mbid)) return;
+    WHO.set(mbid, 'loading');
+    mbWs(`artist/${mbid}?inc=artist-rels+aliases`, { prio: true, as: 'whoIs' })
+      .then((d) => { WHO.set(mbid, d || 'error'); whoRedraw(mbid); }, () => { WHO.set(mbid, 'error'); whoRedraw(mbid); });
+  }
+  function whoRedraw(mbid) {
+    if (infoTipCur && infoTipCur.isConnected && infoTipCur.dataset.tipFrom === 'who' && infoTipCur.dataset.mbid === mbid) infoTipShow(infoTipCur);
+  }
+  function whoTipHtml(mbid) {
+    const d = WHO.get(mbid);
+    if (!d || d === 'loading') return `<p>${esc(tr('who.loading'))}</p>`;
+    if (d === 'error') return `<p>${esc(tr('who.error'))}</p>`;
+    const rels = (d.relations || []).filter((r) => r['target-type'] === 'artist' && r.artist);
+    const names = (list) => uniq(list.map((r) => `${r.artist.name}${r.artist.disambiguation ? ` (${r.artist.disambiguation})` : ''}${r.ended ? ` ${tr('who.former')}` : ''}`)).join(', ');
+    const by = (type, dir) => rels.filter((r) => norm(r.type) === type && r.direction === dir);
+    const out = [`<p class="dci-who-h"><strong>${esc(d.name || '')}</strong>${d.disambiguation ? ` <span class="dci-disamb">(${esc(d.disambiguation)})</span>` : ''}${d.type ? ` · ${esc(d.type)}` : ''}</p>`];
+    const line = (key, list) => { if (list.length) out.push(`<p><span class="dci-who-k">${esc(tr(key))}:</span> ${esc(names(list))}</p>`); };
+    // (MusicBrainz: "Kieran Hebden performs as Four Tet" – the person forward, the performance name backward)
+    line('who.performsAs', by('is person', 'forward'));
+    line('who.nameOf', by('is person', 'backward'));
+    line('who.memberOf', by('member of band', 'forward'));
+    line('who.members', by('member of band', 'backward'));
+    const ls = d['life-span'] || {};
+    const area = (d.area || {}).name || '';
+    const life = ls.begin || ls.end ? `${ls.begin || '?'} – ${ls.end || ''}`.trim() : '';
+    if (area || life) out.push(`<p>${esc([area, life].filter(Boolean).join(' · '))}</p>`);
+    const al = uniq((d.aliases || []).map((x) => String((x && x.name) || '').trim()).filter((x) => x && x !== d.name));
+    if (al.length) out.push(`<details class="dci-who-al"><summary>${esc(tr('who.aliases', { n: al.length }))}</summary><p>${esc(al.join(' · '))}</p></details>`);
+    if (out.length === 1) out.push(`<p>${esc(tr('who.nothing'))}</p>`);
+    return out.join('');
+  }
+  /** [F-LINKDOUBT] (3.356.0, S977) The ⓘ of a linked artist (persons and groups; not companies, places, events). */
+  const whoBtnHtml = (a) => (ruleOn('S977') && a && a.mbid && !a.company && !a.other
+    ? ` <button type="button" class="dci-infotip dci-who" data-act="infotip" data-tip-from="who" data-mbid="${esc(a.mbid)}" aria-expanded="false" aria-label="${esc(tr('who.aria', { name: a.mbName || a.name }))}">ⓘ</button>` : '');
+  /** [F-LINKDOUBT] (3.356.0, S977) "Check the link" beside an artist found by its link that may be someone else – the reasons in its tooltip. */
+  const linkDoubtHtml = (a) => (ruleOn('S977') && a && a.mbid && (a.linkDoubt || []).length && a.linkDoubt.mbid === a.mbid
+    ? ` <span class="dci-badge dci-badge-warn" data-el="link-doubt" tabindex="0" title="${esc(a.linkDoubt.join('\n'))}">${esc(tr('who.check'))}</span>` : '');
+
+  /** [F-LINKDOUBT] (3.356.0, S977) The dominant script of a name (Latin, Hebrew, Cyrillic …); '' without letters. */
+  const SCRIPTS = ['Latin', 'Cyrillic', 'Greek', 'Hebrew', 'Arabic', 'Han', 'Hiragana', 'Katakana', 'Hangul', 'Thai', 'Devanagari', 'Georgian', 'Armenian'];
+  const SCRIPT_RES = SCRIPTS.map((k) => [k, new RegExp(`\\p{Script=${k}}`, 'u')]);
+  function scriptOf(name) {
+    const n = new Map();
+    for (const ch of String(name || '')) {
+      const hit = SCRIPT_RES.find(([, re]) => re.test(ch));
+      if (hit) n.set(hit[0], (n.get(hit[0]) || 0) + 1);
+    }
+    return [...n].sort((x, y) => y[1] - x[1])[0]?.[0] || '';
+  }
+  /** [F-LINKDOUBT] (3.356.0, S977) The year an entry's recordings were made: its rows on the recordings with a date, else the release's year. */
+  function recYearOf(a) {
+    const ys = S.rows.filter((r) => r.artistKey === a.key && r.level === 'recording' && r.date && /^\d{4}$/.test(String(r.date.by || ''))).map((r) => Number(r.date.by));
+    if (ys.length) return Math.min(...ys);
+    return (S.releaseDateMb && S.releaseDateMb.year) || Number(String((S.release || {}).released || '').slice(0, 4)) || 0;
+  }
+  /**
+   * [F-LINKDOUBT] (3.356.0, S977) The artists found by their link of Discogs, without a comment of MusicBrainz: what MusicBrainz says of them asked
+   * together (a search by their MBIDs, 25 a search, three at most – about 3 s an import) and "Check the link" where something does not fit – died more
+   * than a year before the recording, younger than ten at the recording (both for who plays or sings on the recordings), or the name in MusicBrainz
+   * in another script with no alias as read (a name read in Latin letters, its entry in Hebrew letters). The link stays.
+   */
+  async function linkDoubtCheck(list) {
+    if (!ruleOn('S977')) return;
+    const todo = list.filter((a) => a.status === 'linked' && a.mbid && !a.company && !a.other && !a.mbComment && !a.matchTouched && a.dId
+      && entrySource(a) === DISCOGS && !(a.linkDoubt && a.linkDoubt.mbid === a.mbid)).slice(0, 75);
+    for (let i = 0; i < todo.length; i += 25) {
+      const chunk = todo.slice(i, i + 25);
+      let d = null;
+      try {
+        d = await mbWs(`artist?query=${encodeURIComponent(chunk.map((a) => `arid:${a.mbid}`).join(' OR '))}&limit=25`, { background: true, as: 'linkDoubt' });
+      } catch (e) {
+        return;
+      }
+      const byId = new Map(((d && d.artists) || []).map((x) => [x.id, x]));
+      for (const a of chunk) {
+        const x = byId.get(a.mbid);
+        if (!x || x.disambiguation) continue;
+        const why = [];
+        const rec = recYearOf(a);
+        const plays = S.rows.some((r) => r.artistKey === a.key && r.level === 'recording');
+        const ls = x['life-span'] || {};
+        const by = Number(String(ls.begin || '').slice(0, 4)) || 0;
+        const ey = Number(String(ls.end || '').slice(0, 4)) || 0;
+        if (rec && plays && ey && ey < rec - 1) why.push(tr('who.doubtDied', { year: ey, rec }));
+        if (rec && plays && by && by > rec - 10) why.push(tr('who.doubtYoung', { year: by, rec }));
+        const read = a.name || '';
+        const sr = scriptOf(read);
+        const sm = scriptOf(x.name);
+        const fold = (v) => nameKey(String(v || ''));
+        if (sr && sm && sr !== sm && ![x.name, ...((x.aliases || []).map((y) => y && y.name))].some((v) => v && fold(v) === fold(read))) {
+          why.push(tr('who.doubtScript', { mb: x.name, name: read }));
+        }
+        if (!why.length) continue;
+        a.linkDoubt = Object.assign(why, { mbid: a.mbid });
+        log('warn', 'linkDoubt', { name: a.name, mb: x.name, why: why.join('; ') });
+        updateGroupHeader(a);
+      }
+    }
   }
 
   /**
@@ -46310,6 +46438,49 @@
    */
   const PC_COMPILATION_RE = new RegExp(String.raw`(?:^|[^\p{L}])(?:compilation|zusammenstellung|kompilation|compilación|recopilación|compilazione|compilatie|compilação|kompilacja|sammanställning|samling|kokoelma)\s*[:,]?\s*(?:℗|Ⓟ|\(p\))`
     + String.raw`|(?:℗|Ⓟ|\(p\))[^.;\n]{0,60}[^\p{L}](?:this|diese|dieser|cette|esta|questa|deze|denna|tämä)\s+(?:compilation|zusammenstellung|kompilation|compilación|recopilación|compilazione|compilatie|compilação|kompilacja|sammanställning|samling|kokoelma)(?![\p{L}])`, 'iu');
+  /**
+   * [F-ARTCOPYDATE] (3.356.0, S090, S278; S019, S009) The year after "©" in the bracket of an art role – "Artwork [Inside Cover And CD Art, © 1994]",
+   * "Painting [Paintings, © 1995]" – or in brackets after an art credit of a text ("Cover painting by X (© 1995)"): the date of that relationship; the
+   * rest of the bracket the role credit as before; not a ℗/© date of the release (dateSuggestions). Once per row; a date of its own stays.
+   */
+  const ART_COPY_TYPES = new Set(['artwork', 'design', 'illustration', 'graphic design', 'photography', 'design/illustration', 'art direction']);
+  const ART_COPY_RE = /(?:©|\(c\))\s*((?:1[89]|20)\d{2})\b/i;
+  const ART_WORD_RE = /\b(?:art(?:work)?|cover|paint(?:ing|ings|ed)|drawings?|illustrat(?:ion|ions|ed)|photos?|photograph(?:s|y|ed)?|designs?|designed|graphics?)\b/i;
+  function artCopyPass() {
+    if (!ruleOn('S090')) return false;
+    let changed = false;
+    for (const r of S.rows) {
+      if (r.acDone || r.level === 'skip') continue;
+      r.acDone = true;
+      if (!(r.types || []).some((t) => ART_COPY_TYPES.has(norm(t)))) continue;
+      const br = (String(r.raw || '').match(/\[([^\]]*)\]/) || [])[1] || '';
+      let m = br.match(ART_COPY_RE);
+      if (!m && ruleOn('S278')) {
+        for (const x of r.srcRefs || []) {
+          const l = String((x && x.line) || '');
+          const k = l.search(/[([]\s*(?:©|\(c\))\s*(?:1[89]|20)\d{2}\s*[)\]]/i);
+          if (k >= 0 && ART_WORD_RE.test(l.slice(0, k))) {
+            m = l.slice(k).match(ART_COPY_RE);
+            break;
+          }
+        }
+      }
+      if (!m) continue;
+      const y = Number(m[1]);
+      const was = String(r.roleCredit || '');
+      const credit = was.replace(/\s*,?\s*(?:©|\(c\))\s*(?:1[89]|20)\d{2}\b\s*/i, ' ').replace(/\s+,/g, ',').replace(/^[\s,]+|[\s,]+$/g, '').trim();
+      if (credit !== was && !r.creditTouched) r.roleCredit = credit;
+      if (!hasDateInput(r.date)) {
+        r.date = { by: String(y), bm: '', bd: '', ey: String(y), em: '', ed: '', ended: false, poolId: null };
+        r.dateOpen = true;
+      }
+      r.artCopy = y;
+      log('info', 'artCopyDate', { name: (S.artists.get(r.artistKey) || {}).name || '', year: y });
+      changed = true;
+    }
+    return changed;
+  }
+
   function pcLevelPass() {
     let changed = false;
     for (const r of S.rows) {
@@ -49488,7 +49659,7 @@
         return `<span class="dci-badge dci-badge-ok">${esc(tr('match.linkedWord'))}</span>
         ${a.company || a.other ? `<span class="dci-sub">${esc(tr(`entity.${a.entityType}`))}</span>` : ''}
         <a class="dci-mblink" href="/${esc(path)}/${esc(a.mbid)}" target="_blank" rel="noopener" title="${esc(tr('link.mbTitle'))}">${mbMarkHtml()}${esc(a.mbName)}</a>
-        ${a.mbComment ? `<span class="dci-disamb">(${esc(a.mbComment)})</span>` : ''}
+        ${a.mbComment ? `<span class="dci-disamb">(${esc(a.mbComment)})</span>` : ''}${whoBtnHtml(a)}${linkDoubtHtml(a)}
         <button type="button" class="dci-textbtn" data-act="artist-edit">${esc(tr('match.change'))}</button>
         <span class="dci-sub dci-match-via" data-el="match-via">${esc(okText)}</span>`;
       }
@@ -49496,7 +49667,7 @@
       return `<span class="dci-badge dci-badge-ok"${short ? ` title="${esc(okText)}"` : ''}>${esc(short ? tr('match.linkedShort') : okText)}</span>
         ${a.company || a.other ? `<span class="dci-sub">${esc(tr(`entity.${a.entityType}`))}</span>` : ''}
         <span class="dci-sub dci-mbas">${esc(tr('match.as'))}</span> <a class="dci-mblink" href="/${esc(path)}/${esc(a.mbid)}" target="_blank" rel="noopener" title="${esc(tr('link.mbTitle'))}">${mbMarkHtml()}${esc(a.mbName)}</a>
-        ${a.mbComment ? `<span class="dci-disamb">(${esc(a.mbComment)})</span>` : ''}
+        ${a.mbComment ? `<span class="dci-disamb">(${esc(a.mbComment)})</span>` : ''}${whoBtnHtml(a)}${linkDoubtHtml(a)}
         <button type="button" class="dci-textbtn" data-act="artist-edit">${esc(tr('match.change'))}</button>`;
     }
     if (a.status === 'ambiguous') {
@@ -54624,6 +54795,15 @@
     return null;
   }
 
+  /**
+   * ([F-ARTCOPYDATE] 3.356.0, S278) A year of the notes that is no date of the recordings or the release: after "©" in brackets after an art credit
+   * ("Cover painting by X (© 1995)" – that artwork's).
+   */
+  function dateOfArtNote(src, i) {
+    const pre = src.slice(src.lastIndexOf('\n', Math.max(0, i - 1)) + 1, i);
+    return ruleOn('S278') && /[([]\s*(?:©|\(c\))\s*$/i.test(pre) && ART_WORD_RE.test(pre.replace(/[([]\s*(?:©|\(c\))\s*$/i, ''));
+  }
+
   function datesWithContext(src0, mentioned = null) {
     const src = joinByBreak(src0); // [Z-BYBREAKDATE] (3.187.0)
     const list = findDates(src, { usOrder: usDateOrder() }).map((x, i, all) => {
@@ -54674,7 +54854,7 @@
       return { ...x, sentence, tracks, medium, ...(media && media.length > 1 ? { media } : {}), studios: studiosInText(sentence).map((a) => a.key), ...(exceptOwn ? { exceptOwn } : {}) };
     // [Z-EXCEPTC] (3.125.0, S199) the year of a commission ("composed and commissioned for the 2025 Roadburn Festival") is the date of
     // the commission (its row), not of the composition
-    }).filter((x) => !(ruleOn('S199') && COMMISSION_BEFORE_DATE.test(src.slice(Math.max(0, x.index - 60), x.index))));
+    }).filter((x) => !(ruleOn('S199') && COMMISSION_BEFORE_DATE.test(src.slice(Math.max(0, x.index - 60), x.index))) && !dateOfArtNote(src, x.index));
     const out = [];
     for (const x of list) {
       // [Z-FESTCTX] (3.128.0, S209) a year alone in a long sentence of a story (another album: "my dream became true at the 2017 … Festival")
@@ -56868,14 +57048,17 @@
     }
     // [Z-SUPPTIP] (3.245.0, S618) the text of an added source's chip made now (what was taken over meanwhile counts)
     const tip = btn.dataset.tipFrom === 'supp' ? suppTipText() : btn.dataset.tip;
-    el.classList.toggle('dci-infotip-wide', btn.dataset.tipFrom === 'supp');
+    // [F-LINKDOUBT] (3.356.0, S977) who the linked artist is: asked now, drawn again when the answer comes
+    const who = btn.dataset.tipFrom === 'who' ? btn.dataset.mbid : '';
+    if (who) whoLoad(who);
+    el.classList.toggle('dci-infotip-wide', btn.dataset.tipFrom === 'supp' || !!who);
     // ([Z-INFOTIP2] 3.260.0, S691) the pointer may go into it (its covers, its lists) – as into the other tooltips
     el.classList.remove('dci-tip2');
     el.classList.toggle('dci-tip-in', tipOn());
     // [Z-EDITIONART] (3.252.0, S652) the covers to compare
     const edRow = btn.dataset.tipFrom === 'edition' && S.rows.find((r) => String(r.id) === String(btn.dataset.row) && r.edAsk);
     el.classList.toggle('dci-infotip-ed', !!edRow);
-    el.innerHTML = edRow ? editionTipHtml(edRow) : String(tip || '').split(/\n+/).filter((x) => x.trim()).map((p) => `<p${/^•/.test(p.trim()) ? ' class="dci-tip-li"' : ''}>${esc(p.trim())}</p>`).join('');
+    el.innerHTML = who ? whoTipHtml(who) : edRow ? editionTipHtml(edRow) : String(tip || '').split(/\n+/).filter((x) => x.trim()).map((p) => `<p${/^•/.test(p.trim()) ? ' class="dci-tip-li"' : ''}>${esc(p.trim())}</p>`).join('');
     el.style.zIndex = String(topZ + 2);
     el.hidden = false;
     infoTipCur = btn;
@@ -59765,6 +59948,7 @@
     if (labelProducerPass()) renderGroups(); // [F-LABELROLE] (3.344.0, S969)
     if (festCreditPass()) renderGroups(); // [F-FESTCREDIT] (3.348.0, S056)
     if (pcLevelPass()) renderGroups(); // [F-PCLEVEL] (3.354.0, S470, S297)
+    if (artCopyPass()) renderGroups(); // [F-ARTCOPYDATE] (3.356.0, S090, S278)
     pubEvidenceAgain(); // [F-WORKPUB] (3.354.0, S014)
     if (affilPass()) renderGroups(); // [F-AFFILKIND] [F-AFFILPLACE] (3.349.0, S262)
     memberRecheck(); // [Z-MEMBERINST] (3.141.0, S239)
@@ -90936,6 +91120,9 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-supp-go, .dci-ambig-go { text-decoration: none; }
       .dci-supp-go { margin: 0 calc(var(--u, 1px) * 4) 0 calc(var(--u, 1px) * -2); padding: 0 calc(var(--u, 1px) * 2); font-size: calc(var(--u, 1px) * 12); color: #2b5fa8; }
       .dci-ambig-help { display: block; margin-top: calc(var(--u, 1px) * 3); }
+      .dci-who { border: 0; background: none; padding: 0 calc(var(--u, 1px) * 2); cursor: pointer; color: var(--muted); font: inherit; }
+      #dci-infotip .dci-who-k { font-weight: 600; }
+      #dci-infotip .dci-who-al summary { cursor: pointer; }
       #dci-overlay .dci-ambig-linked { font-weight: 600; font-style: normal; color: var(--ok); }
       .dci-badge-warn { background: #fff8db; color: #7a5a00; }
       .dci-foot-busy .dci-textbtn { color: inherit; font-weight: 600; }

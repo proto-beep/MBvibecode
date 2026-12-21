@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.355.0",
+  "version": "3.356.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343","S779","S780","S826","S830","S869"]},
   "CHECKBOX_DETAILS": [
@@ -28,6 +28,7 @@
     {"id":"Q014","base":"bouzouki","credit":"bouzouki","options":["bouzouki","irish bouzouki"],"children":true,"note":"Plain \"Bouzouki\" (3.105.0; collected item Z-BZK): which bouzouki? – the bouzouki itself and every kind of it in MusicBrainz's instrument tree (as written while the tree is not there); 3.107.0 (Z-ITREE): the kinds from the instruments' \"type of\" relationships"},
     {"id":"Q004","base":"bass guitar","credit":"bass guitar","options":["bass guitar","electric bass guitar","acoustic bass guitar"],"note":"Plain \"Bass Guitar\": which bass guitar? Without a choice it stays bass guitar"},
     {"id":"Q013","base":"horns","credit":"horns","options":["horn","brass","wind instruments"],"preset":"horn","note":"\"Horns\" (3.42.3, Q-dh, Q-dm): horn credited \"horns\" – set at once – or brass credited \"horns\" (a horn section); (3.97.0, Z-QGTR) or wind instruments credited \"horns\" (brass and saxophones)"},
+    {"id":"Q039","base":"reed trumpet","credit":"reed trumpet","options":["single reed","trumpet"],"preset":"trumpet","note":"\"Reed Trumpet\" (3.356.0; decided 2026-12-21): a trumpet with a single reed – set as trumpet (as until 3.355.0), the row asks: or single reed; either credited \"reed trumpet\". Only these words (no rule for other group words before an instrument)"},
     {"id":"Q029","base":"acoustic bass","credit":"acoustic bass","default":"bass","options":["acoustic bass guitar","double bass","bass"],"suggest":{"double bass":["jazz","classical","blues","bluegrass","rockabilly","swing","tango","klezmer"]},"suggestElse":"acoustic bass guitar","note":"\"Acoustic Bass\", \"Bass [Acoustic]\" (3.266.0; collected item Z-ACBASS, S702): an acoustic bass guitar, a double bass or the bass? Until answered it stays bass credited \"acoustic bass\"; the genres of the release (Discogs genres and styles, Bandcamp tags) put the likely one first: double bass for jazz, classical, blues, bluegrass, rockabilly, swing, tango, klezmer – else acoustic bass guitar"}
   ],
   "TYPE_QUESTIONS": [
