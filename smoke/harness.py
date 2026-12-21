@@ -1365,11 +1365,12 @@ def install_routes(ctx):
                 return route.fulfill(status=400, body='{"error": "bad query"}', content_type='application/json')
             ids = set(re.findall(r'arid:([0-9a-f-]{36})', q))
             # [3.49.0] also by the names of its artists (artist:"Sun Ra")
-            names = set(n.lower() for n in re.findall(r'artist:"([^"]+)"', q))
+            names = set(fold(n) for n in re.findall(r'artist:"([^"]+)"', q))
 
-            # [3.63.0] as the search of MusicBrainz: a phrase is found in a longer name too (artist:"Monk" → "Thelonious Monk")
+            # [3.63.0] as the search of MusicBrainz: a phrase is found in a longer name too (artist:"Monk" → "Thelonious Monk"); ([3.357.0] its letters
+            # with and without accents alike: "Handel" → "Georg Friedrich Händel")
             def in_name(name):
-                tok = name.lower().split()
+                tok = fold(name).split()
                 return any(tok[k:k + len(n.split())] == n.split() for n in names for k in range(len(tok)))
             return json_route(route, {'works': [dict(w, score=100) for w in WORK_SEARCH
                                                 if any(r.get('artist', {}).get('id') in ids or in_name(r.get('artist', {}).get('name', '')) for r in w.get('relations', []))]})

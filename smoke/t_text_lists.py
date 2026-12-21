@@ -4926,4 +4926,82 @@ def case_rmxback3341():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_bluetext3357():
+    """Credits Importer 3.357.0 (collected items F-RUNONLABELS, F-PHOTONOTES, F-MIXBY, F-DURINGFEST, F-EVENTSTAFF, F-BANDHEAD, F-POEMLYR, F-FRAGQUOTE;
+    decided 2026-12-21; rules S269, S277, S849, S378, S056, S087, S315, S873) – in Node, a text written as Barry Guy's "The Blue Shroud" is (own words,
+    names made up): the credits in one paragraph, the about text with a poem and fragments, track 2 named with two works.
+    A) "… Lea Sommer Photos: …" and "… 2019) Cover art and graphic design: …" – lines of their own: liner notes, photography, cover art, graphic design;
+       each photographer with the rest of the bracket as credit, its year as date ("live at Kranich-Festival", 2018).
+    B) "Mixed by A and B, Hamburg, April 10, 11, 2019, and by C, May 2, 3, 2019." – A and B with April 10–11, C with May 2–3, mixed in Hamburg; no
+       person "Hamburg" or "April 10".
+    C) "… during the Kranich Festival Hamburg organised by … at the Ludwig Weber Concert Studio of North Radio." – recorded at that studio; the
+       organiser and "Festival director: …, Curator: …, Coordination: …" left out with their reasons; nothing not recognized.
+    D) "Nordlicht Ensemble" alone above the lineup: the heading of the group, its three members.
+    E) The about text: Mette Holm "poem" (the question of poems); track 2 quotes "Canon in D" (Johann Pachelbel) and "Lascia ch’io pianga" (G.F. Handel).
+    F) Neighbours: "Mixed by Max Weller, Jonas Pohl." two persons; "A poem by Mette Holm is printed in the booklet." no poem; "Anna Berg: Voice, Kai
+       Lund: Voice" (no role before the second colon), "Studio Nord" above a lineup (no word of a group) and "Recorded at the Hall of North Radio during
+       the tour." (a name of seven words with small words in it) as with the rules off.
+    G) The rules off: as 3.356.0."""
+    js = r"""
+const off = JSON.parse(process.argv[3]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated; };
+const isCompanyRole = (role) => /copyright|phonographic|published|rights society|recorded at|recorded in|mixed at|mixed in/i.test(role) && !!m.mapCompanyRole(role).rule;
+const titles = ['Nordlicht', 'Trailer (Part 2 *** J. Pachelbel, “Canon in D” *** G.F. Handel “Lascia ch’io pianga”)'];
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((text) => {
+  const r = m.SOURCES.text.parse(text, { isRole, isCompanyRole, resolveTracks: () => null, trackCount: 2, artistNames: ['Anna Berg'], titleNames: titles, trackTitles: titles, tracks: titles.map((t) => ({ title: t })) });
+  return { credits: r.credits.map((x) => [x.who.name, x.role, x.roleCredit || '', x.date ? [x.date.by, x.date.bm || '', x.date.bd || '', x.date.ed || ''].join('-') : '']),
+    companies: r.companies.map((x) => [x.who.name, x.role]), unrec: r.unrecognized, ignored: r.ignored.map((i) => i.why),
+    quotes: (r.quotes || []).map((q) => [[...q.scope.set].join(','), q.work, q.by]), groups: (r.groups || []).map((g) => [g.name, (g.members || []).length]) };
+})));"""
+    CREDITS = ('Nordlicht Ensemble\n\nAnna Berg: Voice, Director\nTom Ries: Voice\nKai Lund: Voice\n\nComposition by Anna Berg (GEMA). Recorded March 3, 4, 2019, during '
+               'the Kranich Festival Hamburg organised by the North Music Foundation at the Ludwig Weber Concert Studio of North Radio. Festival director: Paul '
+               'Wiese, Curator: Lea Sommer, Coordination: Ida Krone. Recording engineers: Max Weller and Jonas Pohl. Mixed by Max Weller and Jonas Pohl, Hamburg, '
+               'April 10, 11, 2019, and by Ole Brandt, May 2, 3, 2019. Liner notes: Anna Berg, Lea Sommer Photos: Nina Falk (Portrait Anna Berg), Jan Roth (live at '
+               'Kranich-Festival 2018), Eva Stern (photo of the band, 2019) Cover art and graphic design: Lukas Mohr. Produced by Anna Berg.')
+    ABOUT = ('Anna Berg weaves baroque music and a poem by the Danish writer Mette Holm into the piece. She has turned the poem into songs for the singer Tom '
+             'Ries. Fragments of compositions by Johann Pachelbel and G.F. Handel are woven into the work.')
+    NB = ['Mixed by Max Weller, Jonas Pohl.', 'A poem by Mette Holm is printed in the booklet.', 'Anna Berg: Voice, Kai Lund: Voice',
+          'Studio Nord\n\nAnna Berg: Voice\nTom Ries: Voice', 'Recorded at the Hall of North Radio during the tour.']
+    OFF = ['S269', 'S277', 'S849', 'S378', 'S056', 'S087', 'S873', 'Q009']
+
+    def run(texts, off=()):
+        out = subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts), json.dumps(list(off))], capture_output=True, text=True)
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return json.loads(out.stdout)
+    got = run([CREDITS, ABOUT] + NB)
+    old = run([CREDITS, ABOUT] + NB, OFF)
+    if got is None or old is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    a, e = got[0], got[1]
+    for k, x in enumerate(got):
+        print(k, x)
+    cr = {(c[0], c[1]): c[2:] for c in a['credits']}
+    results = []
+    results.append(cr.get(('Nina Falk', 'Photos')) == ['Portrait Anna Berg', ''] and cr.get(('Jan Roth', 'Photos')) == ['live at Kranich-Festival', '2018---']
+                   and cr.get(('Eva Stern', 'Photos')) == ['photo of the band', '2019---'] and ('Lukas Mohr', 'Cover art') in cr and ('Lukas Mohr', 'graphic design') in cr
+                   and ('Lea Sommer', 'Liner notes') in cr)
+    results.append(cr.get(('Max Weller', 'Mixed By')) == ['', '2019-4-10-11'] and cr.get(('Jonas Pohl', 'Mixed By')) == ['', '2019-4-10-11']
+                   and cr.get(('Ole Brandt', 'Mixed By')) == ['', '2019-5-2-3'] and ['Hamburg', 'Mixed In'] in a['companies']
+                   and not any(c[0] in ('Hamburg', 'April 10') for c in a['credits']))
+    results.append(['Ludwig Weber Concert Studio of North Radio', 'Recorded At'] in a['companies'] and 'festOrganiser' in a['ignored'] and 'eventStaff' in a['ignored']
+                   and not a['unrec'])
+    results.append(a['groups'] == [['Nordlicht Ensemble', 3]])
+    results.append(e['credits'] == [['Mette Holm', 'Poem', 'poem', '']] and e['quotes'] == [['1', 'Canon in D', 'Johann Pachelbel'], ['1', 'Lascia ch’io pianga', 'G.F. Handel']])
+    n = got[2:]
+    on = old[2:]
+    results.append([c[0] for c in n[0]['credits']] == ['Max Weller', 'Jonas Pohl'] and not n[1]['credits'] and n[2] == on[2] and not n[3]['groups'] and n[3] == on[3]
+                   and n[4] == on[4] and not n[4]['companies'])
+    oa, oe = old[0], old[1]
+    print('G)', oa['unrec'], oe['credits'], oe['quotes'], oa['groups'])
+    results.append(any('Photos:' in u for u in oa['unrec']) and not oe['credits'] and not oe['quotes'] and not oa['groups'] and any(c[0] == 'Hamburg' for c in oa['credits']))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

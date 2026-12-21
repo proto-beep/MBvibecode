@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-21 | 3.354.0 – 3.356.0 | – |
+| 2026-12-21 | 3.354.0 – 3.357.0 | – |
 | 2026-12-20 | 3.353.0 | – |
 | 2026-12-19 | 3.348.0 – 3.352.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
@@ -200,6 +200,20 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-21
+
+### Import 3.357.0
+
+"The Blue Shroud" (Barry Guy, Bandcamp) read whole – eight kinds of lines of free texts, for every source of a text (decided 2026-12-21). Extensions of S269, S277, S849, S378, S056, S087, S315, S873 – no rule of their own.
+
+- **A role in the middle of a line** (F-RUNONLABELS; S269): "… Mira Holm Photos: …", "… 2015) Cover art and graphic design: …" – without a full stop before it the whole line was lost (liner notes, photos, cover art, graphic design); now a line of its own from there. Only a role of the register (one or joined) or a head of a work, with a capital after a small letter, a digit or a closing bracket; not the first colon of the part, not in brackets or quotation marks.
+- **Photographers with notes** (F-PHOTONOTES; S277): "Photos: A (Portrait Barry Guy), B (live at Unerhört-Festival 2015), C (photo of the band, 2015)" – each name photography, the rest of its bracket its credit, a year in it the date of the photography (not a date of the release in the date pool); the bracket no place, no festival.
+- **Two groups at work, with their towns and days** (F-MIXBY; S849): "Mixed by A and B, Warsaw, February 16, 17, 2016, and by C, March 15, 16, 2016." – mixed in Warsaw, A and B with February 16–17, C with March 15–16 (until 3.356.0 "Warsaw" and "February 16" were persons, C was missing).
+- **Recorded during a festival, at a place** (F-DURINGFEST; S378): "Recorded …, during the Ad Libitum Festival Warsaw organised by … at the Witold Lutoslawski Concert Studio of Polish Radio." – recorded at that place (a name of a place of seven or eight words with "of", each word with a capital or a particle, is a name too – until 3.356.0 six words at most); "organised by …" no credit, left out with its reason; the hint of the festival as before.
+- **Who ran the festival** (F-EVENTSTAFF; S056): "Festival director: …, Curator: …, Coordination: …" left out with its reason (until 3.356.0 not recognized) and no hint of a festival of its own – neither from a photographer's bracket.
+- **The band above its lineup** (F-BANDHEAD; S087): a line alone above "Name: roles" without a colon – "Blue Shroud Band" – is the heading of the group when its name ends with a word of a group or is a part of the release's artist; a band with a name of its own is a heading also with a colon (not "The Band:", "Horn Section:").
+- **A poem turned into songs** (F-POEMLYR; S315, R107, Q009): "… a poem by the writer X … turned the poem into songs …" – the poet credited "poem", asked: the words of the works, a poem in the booklet or read out (only when the text says the poem became songs).
+- **Fragments of works in a track's title** (F-FRAGQUOTE; S873, S453, S902): "Fragments of compositions by Biber and J.S. Bach are mingled into …" with "H.I.F. Biber, “The carrying of the cross”" and "J.S. Bach “Agnus Dei”" in the title of track 2 – that track's work "quotes music from" those works (MusicBrainz's of that composer, offered with ✓). A composer named with initials is the one of the full name in MusicBrainz ("J.S. Bach" – "Johann Sebastian Bach", "G.F. Handel" – "Georg Friedrich Händel").
+- Tests: `bluetext3357` (t_text_lists, Node), `bluedash3357` (t_sources_bandcamp) – texts written as "The Blue Shroud" is, in own words and with made-up names; both fail on 3.356.0. The harness's work search compares names without accents, as MusicBrainz's.
 
 ### Import 3.356.0
 

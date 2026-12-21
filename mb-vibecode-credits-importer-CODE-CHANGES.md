@@ -22,6 +22,16 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.357.0 · 2026-12-21
+
+- Text reader, `tidyLines` (before the shapes of a lineup): `runOnLabels` (S269; `colonRoleHead`, `colonActs`, `openAt`), `photoNoteLine` (S277; `P.photoNotes`), `mixByLine` (S849; `dayListDate`, `P.creditDates`, the town written "in …"), `duringFestLine` (S378; `P.ignored` why `festOrganiser`), `eventStaffLine` (S056; `STAFF_SENT`, why `eventStaff`), `bandHeadLines` (S087).
+- `finishPlaces`: the notes of photographers and the days of `P.creditDates` on their credits; `proseWorks` – `POEM_BY` / `POEM_SONGS` (a credit "Poem", credited "poem", R107 → Q009) and `FRAG_BY` (quotes of the works in quotation marks after a composer's surname in the titles of `ctx0.tracks`, with `tracks`).
+- `looksLikeName`: `nameWords` – 8 words for a name of a place with "of" whose words have capitals or are particles (S378). `groupHeading`: a band with a name of its own (S087).
+- `dateOfArtNote` (since 3.356.0): also a year in the bracket of a photographer (S277). `findFestivals`: not in a photographer's bracket, not "Festival director:" and its kind.
+- `composerFits(n, mb)` in `findWorkRels` (S873): the same surname, initials for given names, letters with and without accents; the search also by the surname of a name with initials.
+- Register: notes of S269, S277, S849, S378, S056, S087, S315, S873; texts (`ignored.why.festOrganiser`, `ignored.why.eventStaff`) in en, de, es, fr.
+- Harness: the work search folds names (`fold`). Tests `bluetext3357` (t_text_lists), `bluedash3357` (t_sources_bandcamp).
+
 ## Import 3.356.0 · 2026-12-21
 
 - S977 (F-LINKDOUBT, new): `WHO` (mbid → the answer of `artist/<mbid>?inc=artist-rels+aliases`), `whoLoad`, `whoTipHtml`, `whoBtnHtml` (ⓘ `data-tip-from="who"` in the head of a linked artist, both looks of it), `infoTipShow` draws it (wide) and again when the answer comes (`whoRedraw`). "is person" forward: "performs as", backward: "performance name of"; "member of band" forward: "member of", backward: "members".
