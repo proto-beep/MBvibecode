@@ -5127,4 +5127,81 @@ def case_festhall3352():
     return all(results)
 
 
+def pc3354_types():
+    """The ℗ and © relationships of persons and labels the harness lacks (MusicBrainz: label–recording 867, artist–recording 869, artist–release 710,
+    709)."""
+    H.lt(867, 'fd841726-ba3c-47f7-af8e-6734ab6243ff', 'phonographic copyright', 'label', 'recording', ())
+    H.lt(869, '7fd5fbc0-fbf4-4d04-be23-417d50a4dc30', 'phonographic copyright', 'artist', 'recording', ())
+    H.lt(710, '01d3488d-8d2a-4cff-9226-5250404db4dc', 'phonographic copyright', 'artist', 'release', ())
+    H.lt(709, '730b5251-7432-4896-8fc6-e1cba943bfe1', 'copyright', 'artist', 'release', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+
+
+def case_pclevel3354():
+    """Credits Importer 3.354.0 (collected item F-PCLEVEL, decided 2026-12-21; rules S297, R091, S470, C001) – own test data, a Discogs release:
+    "Phonographic Copyright (p) – Lena Holt" for tracks 1, 2, the same for Tilo Brack (no tracks), the company "Phonographic Copyright (p) – Sony",
+    the notes "This compilation ℗ 2026 Nordwind Records." and "Diese Zusammenstellung ℗ 2026 Hafenklang Tonträger.".
+    A) ℗ without tracks on all recordings, persons as labels: Tilo Brack and Sony on tracks 1–4 (until 3.353.0 Tilo Brack on the release); with
+       tracks on those recordings: Lena Holt 1, 2.
+    B) "This compilation ℗ …" (English, German) on the release: the copyright of the compilation (until 3.353.0 on the recordings).
+    C) The quick switch S297 on: ℗ without tracks on the release, persons and labels alike; Lena Holt (tracks 1, 2) stays on these recordings.
+    D) S470 off: the compilation lines as other ℗ (on the recordings)."""
+    pc3354_types()
+    orig = H.discogs_release
+    ex = lambda name, role, i, t='': {'name': name, 'anv': '', 'role': role, 'tracks': t, 'id': i, 'join': ''}  # noqa: E731
+
+    def rel():
+        d = orig()
+        d['extraartists'] = [ex('Lena Holt', 'Phonographic Copyright (p)', 3541, '1, 2'), ex('Tilo Brack', 'Phonographic Copyright (p)', 3542), ex('Jon Ferr', 'Bass', 3543)]
+        d['companies'] = [{'name': 'Sony', 'entity_type_name': 'Phonographic Copyright (p)', 'id': 1001, 'catno': ''}]
+        d['notes'] = 'This compilation ℗ 2026 Nordwind Records.\nDiese Zusammenstellung ℗ 2026 Hafenklang Tonträger.'
+        for t in d['tracklist']:
+            t['extraartists'] = []
+        return d
+    ROWS = """(() => { const out = {}; window.__S.rows.filter(r => r.level !== 'skip' && /phonographic/.test((r.types || []).join(' '))).forEach(r => {
+      const n = (window.__S.artists.get(r.artistKey) || {}).name; (out[n] = out[n] || []).push(r.level + (r.level === 'recording' ? ':' + [...r.tracks].sort().map(i => i + 1).join(',') : '')); });
+      return out; })()"""
+    results = []
+    out = {}
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    H.discogs_release = rel
+
+    def run(b, rules=None):
+        ctx = H.new_context(b)
+        if rules:
+            ctx.add_init_script(f"if (location.host === 'musicbrainz.org') localStorage.setItem('dci-rules-off', JSON.stringify({rules}));")
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        got = pg.evaluate(ROWS)
+        log = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /℗ of/.test(t))")
+        ctx.close()
+        return got, log, errs
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            out['a'], out['alog'], out['aerrs'] = run(b)
+            out['c'], out['clog'], out['cerrs'] = run(b, "['+S297']")
+            out['d'], _, out['derrs'] = run(b, "['S470']")
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.MAIN = main0
+    for k, v in out.items():
+        print(k, v)
+    a, c, d = out['a'], out['c'], out['d']
+    ALL = 'recording:1,2,3,4'
+    results.append(a.get('Tilo Brack') == [ALL] and a.get('Sony') == [ALL] and a.get('Lena Holt') == ['recording:1,2'] and not out['aerrs'])
+    results.append(a.get('Nordwind Records') == ['release'] and a.get('Hafenklang Tonträger') == ['release']
+                   and any('Nordwind Records: ℗ of the compilation' in t for t in out['alog']))
+    results.append(c.get('Tilo Brack') == ['release'] and c.get('Sony') == ['release'] and c.get('Lena Holt') == ['recording:1,2']
+                   and c.get('Nordwind Records') == ['release'] and not out['cerrs'])
+    results.append(d.get('Nordwind Records') == [ALL] and d.get('Hafenklang Tonträger') == [ALL] and not out['derrs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
