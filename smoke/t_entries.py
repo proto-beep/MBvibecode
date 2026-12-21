@@ -9144,9 +9144,9 @@ def case_leavewarn3345():
             pg.evaluate("""() => { document.body.insertAdjacentHTML('beforeend', '<form id="dci-t-form" onsubmit="return false"><textarea name="rel.edit_note"></textarea><button type="submit">Enter edit</button></form>'); }""")
             pg.evaluate("document.querySelector('#dci-t-form button').click()")
             sent = pg.evaluate(ASK)
-            pg.evaluate("() => { window.__S.leaveOkUntil = 0; }")
+            pg.evaluate("() => { window.__S.leaveOkUntil = 0; window.__S.leaveEditAt = 0; }")
             again = pg.evaluate(ASK)
-            print('B) nach Enter edit:', sent, '| 15 s später:', again)
+            print('B) nach Enter edit:', sent, '| die Seite wieder benutzt:', again)
             results.append(sent is False and again is True)
             # C) nothing to lose
             pg.evaluate("() => { const keep = window.__S.rows.map(r => r.level); window.__keep = keep; window.__S.rows.forEach(r => { r.level = 'skip'; }); }")
@@ -9486,6 +9486,97 @@ def case_kindkeep3352():
     d = res[False]
     print('D) aus:', d['k2'])
     results.append(['Ann Mixer', 'Place'] in d['k2'] and ['Sol Festival De Verano', 'Event'] in d['k2'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_leaveedit3353():
+    """Credits Importer 3.353.0 (collected item F-LEAVEEDIT, reported 2026-12-20; rule S972 extended):
+    A) "Enter edit" in a form: no question – 20 s later still none (MusicBrainz still at it; until 3.352.0 the question came after 15 s).
+    B) "Enter edit" outside a form, beside the edit note (a page that sends its edits itself): no question (until 3.352.0 it asked).
+    C) The page used again after it – a field typed into (MusicBrainz said no and the page stayed): the question is back; a click by a script keeps
+       it held, the user's click on a button of the dashboard ends it; 30 minutes after "Enter edit" it is back too.
+    D) Neighbours: a submit button away from the edit note, and one in a dialog beside it, are no "Enter edit" – the question stays.
+    E) The other work at "Enter edit" knows it the same way: staged, the button outside a form arms the job of the statistics (E8)."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ASK = "(() => { const e = new Event('beforeunload', { cancelable: true }); window.dispatchEvent(e); return e.defaultPrevented; })()"
+    LATER = "(ms) => { const S = window.__S; ['leaveOkUntil', 'leaveEditAt'].forEach((k) => { if (S[k]) S[k] -= ms; }); }"
+    FREE = "() => { window.__S.leaveOkUntil = 0; window.__S.leaveEditAt = 0; }"
+    results = []
+    keep = H.LEAVE_WARN
+    H.LEAVE_WARN = True
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.settle(pg, 1200)
+            pg.evaluate(FREE)
+            base = pg.evaluate(ASK)
+            # A) in a form, then 20 s
+            pg.evaluate("""() => { document.body.insertAdjacentHTML('beforeend', '<form id="t-form" onsubmit="return false"><textarea name="rel.edit_note"></textarea><button type="submit" id="t-in">Enter edit</button></form>'); }""")
+            pg.evaluate("document.getElementById('t-in').click()")
+            a0 = pg.evaluate(ASK)
+            pg.evaluate(LATER, 20000)
+            a1 = pg.evaluate(ASK)
+            print('A) nach dem Import:', base, '| nach Enter edit (Formular):', a0, '| 20 s später:', a1)
+            results.append(base is True and a0 is False and a1 is False)
+            # B) outside a form, beside the edit note
+            pg.evaluate(FREE)
+            pg.evaluate("""() => { document.getElementById('content').insertAdjacentHTML('beforeend', '<div class="row no-label"><button class="submit positive" type="submit" id="t-out">Enter edit</button></div>'); }""")
+            pg.evaluate("document.getElementById('t-out').click()")
+            b0 = pg.evaluate(ASK)
+            pg.evaluate(LATER, 20000)
+            b1 = pg.evaluate(ASK)
+            print('B) nach Enter edit ohne Formular:', b0, '| 20 s später:', b1)
+            results.append(b0 is False and b1 is False)
+            # C) used again
+            H.settle(pg, 1200)
+            pg.fill('#edit-note-text', 'Typed after a refusal')
+            c0 = pg.evaluate(ASK)
+            pg.evaluate("document.getElementById('t-out').click()")
+            H.settle(pg, 1200)
+            pg.evaluate("document.querySelector('.dci-head [data-act=settings-open]').click()")
+            c1 = pg.evaluate(ASK)
+            pg.click('.dci-head [data-act=settings-open]')
+            H.settle(pg, 300)
+            c2 = pg.evaluate(ASK)
+            pg.evaluate("document.getElementById('t-out').click()")
+            pg.evaluate(LATER, 31 * 60000)
+            c3 = pg.evaluate(ASK)
+            print('C) Feld getippt:', c0, '| Klick eines Skripts:', c1, '| Klick im Dashboard:', c2, '| nach 31 Minuten:', c3)
+            results.append(c0 is True and c1 is False and c2 is True and c3 is True)
+            # D) neighbours
+            pg.evaluate(FREE)
+            pg.evaluate("""() => { document.body.insertAdjacentHTML('beforeend', '<div id="t-far"><button type="submit" id="t-farbtn">Go</button></div>');
+              document.getElementById('content').insertAdjacentHTML('beforeend', '<div role="dialog"><button type="submit" id="t-dlg">Done</button></div>'); }""")
+            pg.evaluate("document.getElementById('t-farbtn').click()")
+            d0 = pg.evaluate(ASK)
+            pg.evaluate("document.getElementById('t-dlg').click()")
+            d1 = pg.evaluate(ASK)
+            print('D) Knopf fern der Notiz:', d0, '| Knopf eines Dialogs:', d1)
+            results.append(d0 is True and d1 is True)
+            # E) the statistics' job armed by the button outside a form
+            H.stage_click(pg, least=2500)
+            pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
+            H.settle(pg, 800)
+            n = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0 && r.entity1).length")
+            pg.evaluate(f"localStorage.removeItem('dci-stat-job:{H.REL}')")
+            pg.evaluate("document.getElementById('t-out').click()")
+            H.settle(pg, 600)
+            job = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-stat-job:{H.REL}') || 'null')")
+            armed = bool(job and job.get('armedAt') and len(((job.get('rec') or {}).get('rels')) or []) > 0)
+            print('E) gestagt:', n, '| Auftrag der Statistik:', armed)
+            results.append(n > 0 and armed)
+            print('Fehler:', errs)
+            results.append(not errs)
+            b.close()
+    finally:
+        H.LEAVE_WARN = keep
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

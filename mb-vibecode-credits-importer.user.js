@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.352.0
+// @version      3.353.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.352.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.352.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.353.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.353.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.352.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.353.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -7830,7 +7830,7 @@
     { id: 'S969', where: 'companyRuleOfRow, producerRow, labelRoleTypes, kindTypesOf, setCompanyEntityType, labelProducerPass (refresh), note.labelProducer', note: 'Labels (3.344.0; collected item F-LABELROLE, decided 2026-12-18; S193, C015, C020, C021, C036): the role of an entry that is a label (found so, or switched by hand) takes the label type of the company rule of the same role, its details apart – recorded → recording, mixed → mix, mastered → mastering (what MusicBrainz has of a label); until 3.343.0 a role with details ("Mixed By [Stereo]") found none and went on Skip. A producer has none: MusicBrainz has no producer of a label ("produced for" is work for it) – its credit goes to an artist of the same name: the entry itself when it has nothing else, else a new entry beside it; looked up by the name in MusicBrainz (the hits offered), said at the row ("From the label to an artist of the same name …"). Also Discogs\'s "Produced By" of a company (C036; until 3.343.0 "misc" of the label). Once per row: switched back by hand, it stays. Off: as until 3.343.0; since 3.348.0 not an entry whose name is a festival\'s (S056, F-FESTCREDIT): an event' },
     { id: 'S970', where: 'yellPaint (autoskip-why), autoSkipWhy, CSS', note: 'Entries (3.345.0; collected item F-AUTOSKIPWHY, decided 2026-12-18; S905): an entry greyed because all its roles are on Skip says so beside its "Skip": "all roles left out" – why, role by role, in its tooltip (and read out): MusicBrainz has it, for a medium the release has not (S968), its source switched off (S962), held until taken (a question at the entry), no relationship of this kind of entry for it ("MusicBrainz has no relationship for “Edited By” (kind: label)"), set on Skip by hand, else by a rule of the import. The grey stays (S905). Off: grey only, as until 3.344.0' },
     { id: 'S971', where: 'nextLevel (level-next), evLevelNext, evLevelBtn', note: 'Entries (3.345.0; collected item F-LEVELCYCLE, decided 2026-12-18; item 81, Z-CLV, S905): the click on the level of a row or an event goes only through its levels ("Work" → "Release" → "Work" of a publisher; "Recording" → "Release" → "Recording"), never onto Skip – that is "Skip" of the entry, "×" of a role or the levels of the row unfolded; from Skip a click goes back to the first level; with one level only the word, no button. Until 3.344.0 Skip was in the circle ("Work" → "Skip": a publisher\'s only row on Skip greyed its entry). Off: as until 3.344.0' },
-    { id: 'S972', where: 'LEAVE_WARN_KEY (dci-leave-warn), leaveWarnOn, leaveOk, leaveAtStake, the beforeunload of the page, the arm of "Enter edit", importDone (S.importedAt), the reset (panic), remember-reload, ⚙ Settings → General → Import (leave-warn)', note: 'Page (3.345.0; collected item F-LEAVEWARN, decided 2026-12-18): after an import the browser asks before the page goes – closed, reloaded, left (its own words; a page may give none) – while something would be lost: a relationship staged in the editor and not submitted, or one of the dashboard not on Skip and not in MusicBrainz; also with "Remember changes" (it keeps the dashboard\'s, not the editor\'s). Not before an import, not when nothing would be lost, not after "Enter edit" (15 s – MusicBrainz may keep the page when it says no), not when the script loads the page itself (a file missing, the reset, "Remember" again). ⚙ Settings → General → Import: "Ask before the page goes after an import" (on by default). Off: no question, as until 3.344.0' },
+    { id: 'S972', where: 'LEAVE_WARN_KEY (dci-leave-warn), leaveWarnOn, leaveOk, leaveAtStake, the beforeunload of the page, the arm of "Enter edit", importDone (S.importedAt), the reset (panic), remember-reload, ⚙ Settings → General → Import (leave-warn), editSubmitOf, LEAVE_EDIT_MS, leaveEditOn, leaveEditUse (3.353.0)', note: 'Page (3.345.0; collected item F-LEAVEWARN, decided 2026-12-18): after an import the browser asks before the page goes – closed, reloaded, left (its own words; a page may give none) – while something would be lost: a relationship staged in the editor and not submitted, or one of the dashboard not on Skip and not in MusicBrainz; also with "Remember changes" (it keeps the dashboard\'s, not the editor\'s). Not before an import, not when nothing would be lost, not after "Enter edit" (15 s – MusicBrainz may keep the page when it says no), not when the script loads the page itself (a file missing, the reset, "Remember" again). ⚙ Settings → General → Import: "Ask before the page goes after an import" (on by default). Off: no question, as until 3.344.0. Since 3.353.0 (collected item F-LEAVEEDIT, reported 2026-12-20): after "Enter edit" no question while MusicBrainz is at it – held until the page is used again (a field changed, a button, link or field clicked by the user, not by a script, not "Enter edit" itself: MusicBrainz said no and the page stayed) or for 30 minutes; until 3.352.0 15 s, so a long submission asked after all. "Enter edit" is also a submit button outside a form beside the edit note (an element a few levels up holds both; not in a dialog, not in the script\'s windows) – known the same way by everything done at "Enter edit" (editSubmitOf: the jobs of S723, S966, the arrangement comments, the statistics E8, the count S218)' },
     { id: 'S973', where: 'LY_ORIGIN, LY_GET, LY_SET, LY_CMP, lyOwnOf (compareSupplement), lyKeyOf, lyStart, lyEnd, lyWait, lyLinkDone, lyValue, lyBirthRow, lyOffOf, lyApply, lyApplyRow, lyApplyEntry, lyRebase, lyOffHas; applySupplement (differ, precise, name), dropPerformerTracks, suppLinkEntry, rowOrigins, entryOrigins, srcBadgeHtml (off), rowOriginsHtml, entrySrcApply, entrySrcToggle, esrcOffHtml (lyoff), suppNoteLines, entryReset; ROW_OWN_FIELDS, ENTRY_RESET_KEEP', note: 'Sources (3.346.0; collected item F-SRCLAYERS, decided 2026-12-18; S962, S960, S148, S576, S604, S932; milestone with 3.347.0): what each added source changes is kept apart, as a layer of the row or entry – the source, the field, its value before and after, and what the source says itself: the tracks of a row (more, fewer, others; "all tracks" of the source imported, S932; the tracks a performer gives up to an instrument of the added source, S576), the more precise instrument or voice, the fuller name of an entry and the link it finds (S604, also the link of the same name at the added source). A source switched off at the entry (S962): each field it changed goes back to its value before – only while the field still has the source\'s value (a change of yours wins; "↶ Import" sets everything back); the row says "As before Bandcamp: its switch is off at the entry"; a row only that source gives on Skip (S962); its logo at the rows it confirms greyed; nothing of it in the edit note. On again: its values back (unless changed since). The source imported switched off at a row an added source changed: what the added source says applies (else Skip). Two sources on one field: the later on top. "↶ Import" (S960): the layers on the rows and entries as they came. The layers of a row are remembered with the release (⚙ "Remember changes"); a release remembered before 3.346.0 has none: the switches as before until it is imported again. Off: as until 3.345.0 – the switch holds rows only; since 3.347.0 (S975) also a source switched off at a row' },
     { id: 'S974', where: 'ER_VIEW, erTouch (the click, change and drop of the overlay), erMoved, entryChanged, erRemembered (finishRemember), entryResetHtml, applySupplement, suppLinkEntry, rowSrcToggle, srcSwitchEvent', note: 'Entries (3.347.0; collected item F-RESETWHEN, decided 2026-12-18; S960): "↶ Import" only at an entry that changed – a click or a change in it (not one that only shows, opens or folds), a row moved to or from it, what an added source changed or added at it, a source switched there (S975), changes remembered for the release; the quick switches of "Mapping rules" and the date matrix do not count. Gone after "↶ Import", back with "↷ Restore". Off: at every entry after an import, as until 3.346.0' },
     { id: 'S975', where: 'esrcOffsOf, rowOffsOf, srcBadgeHtml (data-sw), entryOriginsHtml, rowOriginsHtml, rowSrcToggle, srcSwitchEvent (Ctrl/⌘ + click, Ctrl/⌘ + Enter), entrySrcToggle, entrySrcApply, lyOffOf, lyApplyEntry, esrcOffHtml (noteRow, lyNoteRow), entryReset, restoreRemembered, MILESTONES 3.347.0', note: 'Sources (3.347.0; collected item F-SRCTOGGLE, decided 2026-12-18; S962, S973, S960; milestone "Sources on and off per entry and per row"): the logos in the head of an entry are links to the source again (as until 3.340.0); Ctrl/⌘ + click (Ctrl/⌘ + Enter) switches a source off or on at the entry – greyed, struck through – with what S962 and S973 do. The logos of a row the same for the row (a line of the entry matrix: its rows): off – what that source changed at it back as before it, the row on Skip when only it gives it; a source off at the entry can be on at a row. One source of an entry and of a row stays on – a switch remembered for a source not added this time holds nothing back. "↶ Import" (S960): the switches of the rows go; the sources added after the import ("＋ Add a source") are switched off at the entry, those of the import stay on – Ctrl/⌘ + click on a logo brings its rows and what it changed back. The switches of the rows are remembered with the release. Off: the logos of the head are switches of their own (S962), the rows\' links only' },
@@ -27681,14 +27681,38 @@
     const t0 = Date.now();
     const iv = setInterval(() => { if (fill() || Date.now() - t0 > 10000) clearInterval(iv); }, 300);
   }
+  /**
+   * [F-LEAVEEDIT] (3.353.0, S972) "Enter edit" of MusicBrainz – what submits the edit note: the form that holds it submitted, or a click on its submit
+   * button; also a submit button outside a form beside the edit note (an element a few levels up holds both: a page that sends its edits itself – until
+   * 3.352.0 only inside a form). Not a button of a dialog, not one of the script's own windows. Shared by everything done at "Enter edit": the question
+   * before the page goes (S972), the jobs of the live comments (S723), of the annotation (S966), of the arrangement comments, of the statistics (E8) and
+   * the count of the release page (S218). → the button or the form, or null
+   */
+  function editSubmitOf(e) {
+    const t = e && e.target;
+    if (!t || typeof t.closest !== 'function') return null;
+    const noteIn = (el) => !!el.querySelector('#edit-note-text, textarea[name$="edit_note"]');
+    if (e.type === 'submit') {
+      const form = t.tagName === 'FORM' ? t : t.closest('form');
+      return form && noteIn(form) ? form : null;
+    }
+    const btn = t.closest('button, input[type=submit]');
+    if (!btn || btn.type !== 'submit' || btn.closest('#dci-overlay, #dci-log, #dci-rules, [role="dialog"], .dialog')) return null;
+    if (btn.form) return noteIn(btn.form) ? btn : null;
+    // (outside a form a button submits nothing by itself: only one marked so – type="submit", or MusicBrainz's class "submit")
+    if (btn.getAttribute('type') !== 'submit' && !btn.classList.contains('submit')) return null;
+    let n = btn.parentElement;
+    for (let k = 0; k < 6 && n && n !== document.body && n !== document.documentElement; k++, n = n.parentElement) {
+      if (noteIn(n)) return btn;
+    }
+    return null;
+  }
+
   /** (S966) "Enter edit" arms the job written at the staging: with what is submitted (to know when MusicBrainz has it). */
   function initAnnoJobArm(mbid, snapshot) {
     const key = `${ANNO_JOB_PREFIX}${String(mbid).toLowerCase()}`;
     const arm = (e) => {
-      const t = e.target;
-      const form = t && (t.tagName === 'FORM' ? t : t.closest && t.closest('form'));
-      if (!form || !form.querySelector('#edit-note-text, textarea[name$="edit_note"]')) return;
-      if (e.type === 'click' && !(t.closest('button[type=submit], input[type=submit]'))) return;
+      if (!editSubmitOf(e)) return; // ([F-LEAVEEDIT] 3.353.0, S972) "Enter edit", in a form or beside the edit note
       const job = readJson('localStorage', key, null);
       if (!job || job.done || !annoCleanOn() || (job.armedAt && Date.now() - job.armedAt < 5000)) return;
       let rec = null;
@@ -27913,10 +27937,7 @@
   function initArrComArm(mbid) {
     const key = `${ARRCOM_JOB_PREFIX}${String(mbid).toLowerCase()}`;
     const arm = (e) => {
-      const t = e.target;
-      const form = t && (t.tagName === 'FORM' ? t : t.closest && t.closest('form'));
-      if (!form || !form.querySelector('#edit-note-text, textarea[name$="edit_note"]')) return;
-      if (e.type === 'click' && !(t.closest('button[type=submit], input[type=submit]'))) return;
+      if (!editSubmitOf(e)) return; // ([F-LEAVEEDIT] 3.353.0, S972) "Enter edit", in a form or beside the edit note
       const job = readJson('localStorage', key, null);
       if (!job || job.done || (job.armedAt && Date.now() - job.armedAt < 5000)) return;
       writeJson('localStorage', key, { ...job, armedAt: Date.now() });
@@ -28242,10 +28263,7 @@
   function initLiveJobArm(mbid, logFn = null) {
     const key = `${LIVE_JOB_PREFIX}${String(mbid).toLowerCase()}`;
     const arm = (e) => {
-      const t = e.target;
-      const form = t && (t.tagName === 'FORM' ? t : t.closest && t.closest('form'));
-      if (!form || !form.querySelector('#edit-note-text, textarea[name$="edit_note"]')) return;
-      if (e.type === 'click' && !(t.closest('button[type=submit], input[type=submit]'))) return;
+      if (!editSubmitOf(e)) return; // ([F-LEAVEEDIT] 3.353.0, S972) "Enter edit", in a form or beside the edit note
       const job = readJson('localStorage', key, null);
       if (!job || job.done || (job.armedAt && Date.now() - job.armedAt < 5000)) return;
       writeJson('localStorage', key, { ...job, armedAt: Date.now() });
@@ -28627,10 +28645,7 @@
   function initStatJobArm(mbid, snapshot, logFn = null) {
     const key = `${STAT_JOB_PREFIX}${String(mbid).toLowerCase()}`;
     const arm = (e) => {
-      const t = e.target;
-      const form = t && (t.tagName === 'FORM' ? t : t.closest && t.closest('form'));
-      if (!form || !form.querySelector('#edit-note-text, textarea[name$="edit_note"]')) return;
-      if (e.type === 'click' && !(t.closest('button[type=submit], input[type=submit]'))) return;
+      if (!editSubmitOf(e)) return; // ([F-LEAVEEDIT] 3.353.0, S972) "Enter edit", in a form or beside the edit note
       if (!statsOn()) return;
       const prev = readJson('localStorage', key, null);
       if (prev && prev.armedAt && Date.now() - prev.armedAt < 5000) return;
@@ -28662,10 +28677,7 @@
   function initAfterEditArm() {
     let at = 0;
     const arm = (e) => {
-      const t = e.target;
-      const form = t && (t.tagName === 'FORM' ? t : t.closest && t.closest('form'));
-      if (!form || !form.querySelector('#edit-note-text, textarea[name$="edit_note"]')) return;
-      if (e.type === 'click' && !(t.closest('button[type=submit], input[type=submit]'))) return;
+      if (!editSubmitOf(e)) return; // ([F-LEAVEEDIT] 3.353.0, S972) "Enter edit", in a form or beside the edit note
       // [F-NOTESTAGED] (3.152.0) the edit note as the editor is now – what was taken out there by hand is no longer named –, before
       // MusicBrainz reads it (also without the dashboard: Credit fill)
       try {
@@ -51119,6 +51131,23 @@
   const leaveWarnOn = () => ruleOn('S972') && readJson('localStorage', LEAVE_WARN_KEY, true) !== false;
   /** (S972) The page goes on purpose for a while (ms): "Enter edit", the script's own reload. */
   const leaveOk = (ms = 60000) => { S.leaveOkUntil = Date.now() + ms; };
+  /**
+   * [F-LEAVEEDIT] (3.353.0, S972) After "Enter edit" no question while MusicBrainz is at it: the page goes when MusicBrainz has the edits, however long
+   * that takes (until 3.352.0 15 s – a long submission asked after all). The question is back once the page is used again – a field changed, a button,
+   * a link or a field clicked (by the user, not by a script; not "Enter edit" itself) – MusicBrainz said no and the page stayed –, or after 30 minutes.
+   */
+  const LEAVE_EDIT_MS = 30 * 60000;
+  const leaveEditOn = () => !!S.leaveEditAt && Date.now() - S.leaveEditAt < LEAVE_EDIT_MS;
+  function leaveEditUse(e) {
+    if (!S.leaveEditAt || !e.isTrusted || Date.now() - S.leaveEditAt < 1000) return;
+    if (e.type === 'click') {
+      const t = e.target;
+      const c = t && typeof t.closest === 'function' && t.closest('button, a[href], input, select, textarea, label, summary, [role="button"], [data-act], [contenteditable="true"]');
+      if (!c || c === S.leaveEditBy) return;
+    }
+    S.leaveEditAt = 0;
+    S.leaveEditBy = null;
+  }
   /** (S972) Something lost if the page went now: staged and not submitted, or a row of the dashboard to stage (not in MusicBrainz, not on Skip). */
   const leaveAtStake = () => !!S.release && ((S.staged && S.staged.size > 0) || S.rows.some((r) => r.level !== 'skip' && !r.existingAll && !r.other));
 
@@ -87385,24 +87414,25 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
   /**
    * [F-LEAVEWARN] (3.345.0, S972) After an import the browser asks before the page goes (closed, reloaded, left) – its own words, a page may give
    * none – while something would be lost: a relationship staged in the editor and not submitted, or one of the dashboard not staged yet ("Remember
-   * changes" keeps the dashboard's, not the editor's). Not before an import, not after "Enter edit" (the page goes on purpose; back after 15 s when
-   * it stays – MusicBrainz said no), not when the script loads the page itself. ⚙ Settings → General → Import (on by default).
+   * changes" keeps the dashboard's, not the editor's). Not before an import, not after "Enter edit" (the page goes on purpose; back once the page is
+   * used again – MusicBrainz said no –, F-LEAVEEDIT 3.353.0), not when the script loads the page itself. ⚙ Settings → General → Import (on by default).
    */
   window.addEventListener('beforeunload', (e) => {
-    if (!leaveWarnOn() || !S.importedAt || Date.now() < (S.leaveOkUntil || 0) || !leaveAtStake()) return;
+    if (!leaveWarnOn() || !S.importedAt || Date.now() < (S.leaveOkUntil || 0) || leaveEditOn() || !leaveAtStake()) return;
     e.preventDefault();
     e.returnValue = '';
   });
   {
+    // ([F-LEAVEEDIT] 3.353.0) held while MusicBrainz is at it, not for 15 s; "Enter edit" outside a form too (editSubmitOf)
     const armLeave = (e) => {
-      const t = e.target;
-      const form = t && (t.tagName === 'FORM' ? t : t.closest && t.closest('form'));
-      if (!form || !form.querySelector('#edit-note-text, textarea[name$="edit_note"]')) return;
-      if (e.type === 'click' && !(t.closest('button[type=submit], input[type=submit]'))) return;
-      leaveOk(15000);
+      const by = editSubmitOf(e);
+      if (!by) return;
+      S.leaveEditAt = Date.now();
+      S.leaveEditBy = e.type === 'submit' ? (e.submitter || null) : by;
     };
     document.addEventListener('submit', armLeave, true);
     document.addEventListener('click', armLeave, true);
+    ['input', 'change', 'click'].forEach((k) => document.addEventListener(k, leaveEditUse, true));
   }
   document.addEventListener('keydown', (e) => {
     // [F-LEVELKEY] (3.329.0, S927) Ctrl/⌘ + Enter (or Space) on a level – as Ctrl/⌘ + click (S619): a copy of the row on that level
