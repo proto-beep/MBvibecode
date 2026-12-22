@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-21 | 3.354.0 | – |
 | 2026-12-20 | 3.353.0 | – |
 | 2026-12-19 | 3.348.0 – 3.352.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
@@ -197,6 +198,20 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-21
+
+### Import 3.354.0
+
+Five corrections (reported and decided 2026-12-20/21): the date of a role moved to another level, the publisher of an answer on an existing work, works made in the editor as one's own, remembered links after a deleted import, the level of ℗. Extensions of S598, S083, S014, S904, S964, S297, S470 and R091 – no rule of their own.
+
+- **A role moved to another level takes its date there** (F-CHIPDATE; S598, S948): ▾ at a chip → another level puts the role into the event of that level with the date the date matrix gives it there (as rows that come back, S948; a date of its own – typed, dropped from the pool – stays) and the same tracks; with none, a new event (the menu says "→ new event"). Until 3.353.0 it went into the first event of that level and took its date: a ℗ of 2026 moved to the recordings got the "2025-06" of an instrument there, a producer without a date moved to the release the date of the © beside it.
+- **The answer "Publisher" reaches an existing work** (F-WORKPUB; S083, S014, S904, S142): what the user makes or chooses for the works – the answer "Publisher" to "2026 X BMI", a publisher's works ticked by hand, a role added with "＋ Another role", a level set to the works by hand – is kept on the works of its tracks and staged on an existing work too (only what MusicBrainz has not there). Until 3.353.0 S014 took the works away when no writer had the publisher in MusicBrainz, and an existing work was locked (S083). What the import suggests by itself stays as it was.
+- **Why nothing is added, said** (F-WORKPUB; S083, S014): the lines of an entry (compact, matrix) say "n× not added: the work exists in MusicBrainz …" or "no work: no writer has this publisher in MusicBrainz – tick its works in the works matrix" where until 3.353.0 they were empty; the footer counts them – 🔒 and the number, "n not added (existing works) – …" its tooltip. A publisher linked after the release was read (by hand, from a search, its link pasted) has its evidence looked up again, as when the release is read; until 3.353.0 it kept "not in MusicBrainz" until "Check" in the works matrix was clicked.
+- **Works made here in the editor are one's own** (F-OWNWORK; S083): a new work the dashboard makes in the editor (✨, MusicBrainz creates it at "Enter edit") is noted when staged, by its recording and title; at the next import that recording's work of that title is one's own – not locked, the log says so (until 3.353.0 only works made with the form). The new work kept from before for that track is not made again – until 3.353.0 it came back with the kept changes: a second work of the same title.
+- **Remembered links after "Delete stored import"** (F-FRESHLINKS; S964, S717, S410): after "Delete stored import" or "Start afresh" the names of this release are not linked by what is remembered – offered as the first suggestion ("chosen on …"), linked with a click – until they are linked again. Nothing is forgotten for other releases of the page or label; an entry with a link of its own (a credit of Discogs, a page of Bandcamp) is linked as always.
+- **℗ on the recordings, the compilation's on the release** (F-PCLEVEL; S297, S470, R091, C001): ℗ of a person (R091, also a holder S777 makes an artist) goes on the recordings as a label's (until 3.353.0 on the release) – of all tracks, or of the tracks its source names; "This compilation ℗ …" ("Diese Zusammenstellung ℗ …", "Esta recopilación ℗ …" – the languages of the word lists; "℗ … this compilation" too) on the release. The quick switch S297 puts ℗ without tracks on the release for persons and labels alike; a ℗ that names its tracks stays on them.
+- Tests: `chipdate3354`, `workpub3354` (t_sources_bandcamp), `ownwork3354`, `freshlinks3354` (t_entries), `pclevel3354` (t_notes_companies) – each fails on 3.353.0.
 
 ## 2026-12-20
 

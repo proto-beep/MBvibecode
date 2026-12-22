@@ -22,6 +22,18 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.354.0 · 2026-12-21
+
+- S598 (F-CHIPDATE): `chipLevelTarget(m, rows, lv, evKey)` – the event key a role gets on the level `lv` (its tracks as `emChipLevel` sets them; a date of the matrix: `matrixEntryFor` for that level, `p:<id>` / none / `'split'` → no target; else `dateKeyOf`) and the event with exactly that key; used by `emChipLevel` and `emChipLevelMenuHtml` in place of the first event of the level.
+- S083 (F-WORKPUB): `workUserRow(row)` – `manual`, `yhTook`, `pubTouched`, or `levelTouched` on the works; exempts the row from `lockedOut` and the locked branch of `computePlan` (the existing-relationship checks stay). `yhAnswer`: the answer "Published By" sets `pubTouched` and all selected tracks.
+- S083, S014 (F-WORKPUB): `pubNoWriter(row)` – a publishing row on the works of a linked label (`pubEvidence.state` 'checked' / 'none') without tracks, not touched; its reason `status.pubNoWriter` at the row, in `updateEntryMatrixStatus` (the compact line and the lines of the matrix, with `status.workLocked`); the footer span `data-el="sum-locked"` (🔒 `LOCK_SVG` and the number; `sum.locked`, `sum.lockedTitle` its tooltip and name).
+- S014 (F-WORKPUB): `pubEvidence.of` – the MBID and kind its evidence was looked up for; `pubEvidenceAgain()` (called by `refresh`) runs `computePublisherEvidence` again when a publisher's MBID or kind changed since (linked by hand, from a search, by a pasted link; unlinked), then draws the works matrix again.
+- S083 (F-OWNWORK): `OWN_PENDING_KEY` ('dci-own-works-pending'), `rememberPendingOwn(rec, title)` at the staging of an item of origin 'pending' on a recording; `pendingOwnResolve()` at the start of `syncCreatedWorks` – the work of that recording with that title `rememberOwnWork`, the note dropped (kept 90 days at most); log `ownWorkFound`. `restoreWorks`: a kept plan of origin 'pending' whose track has a work of that title in MusicBrainz is not restored (log `pendingMade`).
+- S964 (F-FRESHLINKS): `LC_FRESH_KEY` ('dci-lc-fresh', release MBID → time), `lcFreshMark(id)` after `forgetRelease` in `forgetImport` and `freshForget`, `lcFreshAt()`; `lcLinksApply` links a record of the same scope only when it was noted (`at`, else `on`) after that time – else it is the first suggestion (log `lcFreshOffer`); `lcLinksNote` writes `at`.
+- S297, R091, S470 (F-PCLEVEL): R091 level "recording" in the mapping; `extraOf` puts it on the release when S297 is on; `pcLevelPass()` in `refresh` (once per row, `pcLv`; not a level set by hand): `PC_COMPILATION_RE` on the row's lines → release (log `pcCompilation`); S297 on and the source names its tracks (`dAllTracks === false`) → recording (log `pcTracks`).
+- Register: notes of S598, S083, S904, S964, S297, S470; texts in en, de, es, fr.
+- Tests `chipdate3354`, `workpub3354` (t_sources_bandcamp), `ownwork3354`, `freshlinks3354` (t_entries), `pclevel3354` (t_notes_companies).
+
 ## Import 3.353.0 · 2026-12-20
 
 - S972 (F-LEAVEEDIT): `editSubmitOf(e)` – "Enter edit": the form holding the edit note submitted, or a click on its submit button; outside a form a button marked `type="submit"` or `.submit` with the edit note a few levels up (not in a dialog, not in `#dci-overlay`, `#dci-log`, `#dci-rules`). Used by the five arms (`initAnnoJobArm`, `initArrComArm`, `initLiveJobArm`, `initStatJobArm`, `initAfterEditArm`) and the arm of the question, in place of the same four lines in each.

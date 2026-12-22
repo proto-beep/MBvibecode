@@ -8361,4 +8361,156 @@ def case_quotestrad3351():
     return all(results)
 
 
+def case_chipdate3354():
+    """Credits Importer 3.354.0 (collected item F-CHIPDATE, reported 2026-12-21; rules S598, S948) – own test data, a Bandcamp album: "Recorded June 12,
+    2025 at Studio Nordlicht by Mika Sand.", the lineup, "℗ 2026 Lena Holt", "© 2026 Lena Holt"; the date matrix applied, the entries as a matrix.
+    A) Lena Holt's ℗ (on the recordings by F-PCLEVEL) moved with ▾ of its chip to the release: into the event of the © (2026), the date 2026.
+    B) Back to the recordings: its own event with the date the matrix gives it there (2026) – until 3.353.0 into the event of her alto saxophone and
+       its date (2025-06), the ℗ date lost.
+    C) Neighbour: "Produced by Lena Holt." (on the recordings, no date of the matrix) moved to the release: a new event without a date (the menu says
+       so) – until 3.353.0 into the event of the © and its date 2026."""
+    CREDITS = ('Recorded June 12, 2025 at Studio Nordlicht by Mika Sand.\nMixed by Mika Sand.\n\nLena Holt – alto saxophone\nJon Ferr – double bass\n'
+               'Tilo Brack – drums\n\nAll music by Lena Holt.\nProduced by Lena Holt.\n\n℗ 2026 Lena Holt\n© 2026 Lena Holt')
+    H.lt(867, 'fd841726-ba3c-47f7-af8e-6734ab6243ff', 'phonographic copyright', 'label', 'recording', ())
+    H.lt(869, '7fd5fbc0-fbf4-4d04-be23-417d50a4dc30', 'phonographic copyright', 'artist', 'recording', ())
+    H.lt(710, '01d3488d-8d2a-4cff-9226-5250404db4dc', 'phonographic copyright', 'artist', 'release', ())
+    H.lt(709, '730b5251-7432-4896-8fc6-e1cba943bfe1', 'copyright', 'artist', 'release', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    ROWS = """() => Object.fromEntries(window.__S.rows.filter(r => r.level !== 'skip' && (window.__S.artists.get(r.artistKey) || {}).name === 'Lena Holt' && r.level !== 'work')
+      .map(r => [(r.types || [])[0], [r.level, r.date ? [r.date.by, r.date.bm || '', r.date.bd || ''].join('-') : '', (window.__S.datePool.find(d => d.id === (r.date || {}).poolId) || {}).id || '']]))"""
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Lena Holt')"
+    EVS = f"() => {{ const s = {SEC}; return [...s.querySelectorAll('.dci-em-chip')].map(c => [c.querySelector('.dci-em-chipname').textContent.trim(), (c.closest('[data-ev]') || {{ dataset: {{}} }}).dataset.ev || '']); }}"
+
+    def move(pg, role, to):
+        pg.evaluate(f"""(role) => {{ const s = {SEC}; const c = [...s.querySelectorAll('.dci-em-chip')].find(c => c.querySelector('.dci-em-chipname').textContent.trim().startsWith(role));
+          c.querySelector('.dci-em-chiplv').click(); }}""", role)
+        H.settle(pg, 300)
+        menu = pg.evaluate(f"""() => {{ const s = {SEC}; return [...s.querySelectorAll('.dci-em-lvmenu .dci-em-lvopt')].map(b => [b.dataset.to, b.disabled, (b.querySelector('small') || {{ textContent: '' }}).textContent.trim()]); }}""")
+        pg.evaluate(f"""(to) => {{ const s = {SEC}; s.querySelector(`.dci-em-lvmenu [data-act=em-chiplevel][data-to=${{to}}]`).click(); }}""", to)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return menu
+
+    def act(pg):
+        out = {}
+        pg.evaluate("document.querySelector('[data-act=dm-apply]') && document.querySelector('[data-act=dm-apply]').click()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['0'] = pg.evaluate(ROWS)
+        if out['0'].get('phonographic copyright', [''])[0] != 'release':
+            out['m0'] = move(pg, 'phonographic copyright', 'release')
+            out['0b'] = pg.evaluate(ROWS)
+        else:
+            out['m0'] = None
+        out['evA'] = pg.evaluate(EVS)
+        out['mB'] = move(pg, 'phonographic copyright', 'recording')
+        out['B'] = pg.evaluate(ROWS)
+        out['evB'] = pg.evaluate(EVS)
+        out['C0'] = pg.evaluate(ROWS)
+        out['mC'] = move(pg, 'producer', 'release' if out['C0'].get('producer', [''])[0] != 'release' else 'recording')
+        out['C'] = pg.evaluate(ROWS)
+        out['evC'] = pg.evaluate(EVS)
+        return out
+    results = []
+    view0 = H.ENTRIES_VIEW
+    H.ENTRIES_VIEW = 'matrix'
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://lenaholt.bandcamp.com/album/testalbum', CREDITS, '', band='Lena Holt', act=act,
+                       init="localStorage.setItem('dci-view', JSON.stringify('compact'));")
+    finally:
+        H.ENTRIES_VIEW = view0
+    a = o['act']
+    for k, v in a.items():
+        print(k, v)
+    pool = {x[0]: x for x in o['pool']}
+    print('pool', o['pool'], o['errs'])
+    pc0 = a.get('0b') or a['0']
+    ev = dict(a['evA'])
+    # A) on the release, with the ©: the same event, 2026
+    results.append(pc0['phonographic copyright'][:2] == ['release', '2026--'] and pc0['copyright'][:2] == ['release', '2026--']
+                   and ev.get('phonographic copyright') == ev.get('copyright') and not o['errs'])
+    # B) back on the recordings: 2026, not the saxophone's 2025-06-12; not its event
+    evb = dict(a['evB'])
+    results.append(a['B']['phonographic copyright'][:2] == ['recording', '2026--'] and a['B']['instrument'][:2] == ['recording', '2025-06-12']
+                   and evb.get('phonographic copyright') != evb.get('alto saxophone'))
+    # C) the producer (no date of the matrix) on the release: a new event without a date – not the event of the © (2026)
+    evc = dict(a['evC'])
+    menu_c = {x[0]: x for x in a['mC']}
+    results.append(a['C0']['producer'][:2] == ['recording', ''] and a['C']['producer'][:2] == ['release', ''] and evc.get('producer') != evc.get('copyright')
+                   and menu_c.get('release', [0, 0, ''])[2] == '→ new event')
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_workpub3354():
+    """Credits Importer 3.354.0 (collected item F-WORKPUB, reported 2026-12-21; rules S083, S014, S904) – own test data, a Bandcamp album of two
+    tracks: "2026 Kranich Musikverlag GEMA" (a year and a holder: the question ℗, © or publisher); Kranich Musikverlag a label in MusicBrainz no
+    writer has; track 1's work exists in MusicBrainz (Writer W), track 2 has none.
+    A) The answer "Publisher": a row on the works of both tracks – kept (until 3.353.0 S014 took them away: no work, nothing staged).
+    B) Staged: the publishing of Kranich Musikverlag on the existing work of track 1 (what MusicBrainz has not there) – until 3.353.0 locked.
+    C) Neighbour: the same release with the company "Published By – Kranich Musikverlag" of Discogs (the import's own suggestion, S014): no work
+       ticked, the line of the entry says why ("no work: no writer has this publisher …"); the footer counts nothing for it."""
+    CREDITS = 'Recorded at Studio Nordlicht 2026.\nMastered by Mika Sand.\n2026 Kranich Musikverlag GEMA'
+    K = H.uid('eeeeeeee', 3540)
+    H.lt(208, '8a6c3e3a-0000-4000-8000-000000000208', 'publishing', 'label', 'work', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    H.COMPANIES[3540] = ('label', K, 'Kranich Musikverlag')
+    ROWS = """() => window.__S.rows.filter(r => r.level !== 'skip' && (window.__S.artists.get(r.artistKey) || {}).name === 'Kranich Musikverlag')
+      .map(r => [(r.types || []).join('/'), r.level, [...r.tracks].sort().map(i => i + 1).join(','), !!r.pubTouched])"""
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Kranich Musikverlag')"
+
+    def act(pg):
+        out = {}
+        out['ent'] = pg.evaluate("(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Kranich Musikverlag'); return a ? [a.mbid || '', a.status, a.entityType || '', !!a.yh] : null; })()")
+        out['hits'] = pg.evaluate("(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Kranich Musikverlag'); return a ? (a.nameHits || []).map(h => h.mbid) : null; })()")
+        pg.evaluate(f"(() => {{ const s = {SEC}; const b = s && s.querySelector('[data-act=name-use][data-mbid=\"{K}\"]'); if (b) b.click(); }})()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['ask'] = pg.evaluate(f"(() => {{ const s = {SEC}; return s ? [...s.querySelectorAll('[data-act^=yh-]')].map(b => b.dataset.act) : null; }})()")
+        pg.evaluate(f"(() => {{ const s = {SEC}; const b = s && s.querySelector('[data-act=yh-pub]'); if (b) b.click(); }})()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        pg.wait_for_timeout(800)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['rows'] = pg.evaluate(ROWS)
+        out['status'] = pg.evaluate(f"(() => {{ const s = {SEC}; return s ? [...s.querySelectorAll('.dci-status')].map(x => x.textContent.trim()).filter(Boolean) : null; }})()")
+        out['ent2'] = pg.evaluate("(() => { const a = [...window.__S.artists.values()].find(x => x.name === 'Kranich Musikverlag'); return a ? [a.mbid || '', a.status, a.entityType || '', JSON.stringify(a.candidates || []).slice(0, 300), a.searchName || '', a.companyName || '', a.error || ''] : null; })()")
+        out['plan'] = pg.evaluate(f"(window.__S.plan || []).filter(it => JSON.stringify(it).includes('{K}')).map(it => JSON.stringify(it).slice(0, 300))")
+        H.stage_click(pg, least=2500)
+        pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
+        H.settle(pg, 800)
+        out['log'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).slice(-6)")
+        out['staged'] = pg.evaluate(f"""MB.relationshipEditor.state.added.filter(r => [r.entity0, r.entity1].some(e => e && e.gid === '{K}'))
+          .map(r => [r.linkTypeID, (r.entity0.gid === '{K}' ? r.entity1 : r.entity0).gid, (r.entity0.gid === '{K}' ? r.entity1 : r.entity0).entityType])""")
+        return out
+    def act2(pg):
+        out = {}
+        pg.evaluate(f"(() => {{ const s = {SEC}; const b = s && s.querySelector('[data-act=name-use][data-mbid=\"{K}\"]'); if (b) b.click(); }})()")
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        # (the publisher's writers looked up after it is linked – a request of its own; under load it takes a while)
+        try:
+            H.wait_for(pg, f"(() => {{ const s = {SEC}; return !!s && [...s.querySelectorAll('.dci-status')].some(x => /no work/.test(x.textContent)); }})()", 20)
+        except Exception:
+            pass
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        out['rows'] = pg.evaluate(ROWS)
+        out['status'] = pg.evaluate(f"(() => {{ const s = {SEC}; return s ? [...s.querySelectorAll('.dci-status')].map(x => x.textContent.trim()).filter(Boolean) : null; }})()")
+        out['sum'] = pg.evaluate("(document.querySelector('[data-el=sum-locked]') || { getAttribute: () => '' }).getAttribute('aria-label') || ''")
+        return out
+    results = []
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://lenaholt.bandcamp.com/album/testalbum', CREDITS, '', titles=['Song One', 'Song Two'], band='Lena Holt', act=act)
+            o2 = bc3222(p, 'https://lenaholt.bandcamp.com/album/testalbum', 'Recorded at Studio Nordlicht 2026.\nPublished by Kranich Musikverlag.', '',
+                        titles=['Song One', 'Song Two'], band='Lena Holt', act=act2)
+    finally:
+        H.COMPANIES.pop(3540, None)
+    a = o['act']
+    for k, v in a.items():
+        print(k, v)
+    print('errs', o['errs'])
+    results.append(bool(a['ask']) and 'yh-pub' in a['ask'] and [r[1:] for r in a['rows']] == [['work', '1,2', True]] and a['ent2'][0] == K and not o['errs'])
+    results.append([208, H.WORK1, 'work'] in a['staged'])
+    c = o2['act']
+    print('C)', c, o2['errs'])
+    results.append([r[1:] for r in c['rows']] == [['work', '', False]] and any('no work: no writer has this publisher' in x for x in c['status']) and not o2['errs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

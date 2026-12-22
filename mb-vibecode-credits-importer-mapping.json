@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "3.353.0",
+  "version": "3.354.0",
   "about": "MB x Vibecode: Credits Importer – the data of its mapping register (role rules, company roles, questions, tables and word lists, the quick switches). Loaded by the script (@resource mapping); the rules with code stay in the script. Regular expressions are {\"$re\": source, \"$flags\": flags}, sets {\"$set\": [...]}, maps {\"$map\": [[key, value], ...]}.",
   "DEFAULT_OFF_RULES": {"$set":["D023","S452","S046","D026","S114","S155","S160","S297","S339","S343","S779","S780","S826","S830","S869"]},
   "CHECKBOX_DETAILS": [
@@ -273,7 +273,7 @@
     {"id":"R088","kind":"simple","note":"","re":{"$re":"^(legal|lawyer|legal representation)$","$flags":""},"types":["legal representation"],"level":"release"},
     {"id":"R089","kind":"simple","note":"","re":{"$re":"^(coordinator|co-ordinator|coordination|co-ordination|production coordinator|project coordinator)$","$flags":""},"types":["production coordinator"],"level":"release"},
     {"id":"R090","kind":"simple","note":"","re":{"$re":"^(copyright|copyright \\(c\\))$","$flags":""},"types":["copyright"],"level":"release"},
-    {"id":"R091","kind":"simple","note":"","re":{"$re":"^(phonographic copyright|phonographic copyright \\(p\\))$","$flags":""},"types":["phonographic copyright"],"level":"release"},
+    {"id":"R091","kind":"simple","note":"℗ of a person on the recordings, as a label's (C001); the quick switch S297 puts both on the release (3.354.0, F-PCLEVEL; until 3.353.0 on the release)","re":{"$re":"^(phonographic copyright|phonographic copyright \\(p\\))$","$flags":""},"types":["phonographic copyright"],"level":"recording"},
     {"id":"R092","kind":"simple","note":"","re":{"$re":"^(published by|publisher|publishing)$","$flags":""},"types":["publishing"],"level":"release"},
     {"id":"R093","kind":"simple","note":"","re":{"$re":"^(licensed from|licensor)$","$flags":""},"types":["licensor"],"level":"release"},
     {"id":"R094","kind":"simple","note":"","re":{"$re":"^audio director$","$flags":""},"types":["audio director"],"level":"release"},

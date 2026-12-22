@@ -9581,4 +9581,183 @@ def case_leaveedit3353():
     return all(results)
 
 
+def case_ownwork3354():
+    """Credits Importer 3.354.0 (collected items F-OWNWORK, F-WORKPUB; reported 2026-12-21; rule S083) – the test release (Discogs: "Composed By –
+    Writer Z" on track 3, "Written-By – Writer W" on tracks 1, 2; track 1's work exists in MusicBrainz with Writer W as composer):
+    A) A new work for track 3 made in the dashboard (✨, created by MusicBrainz at "Enter edit") and staged: its recording and title noted.
+    B) The page loaded again, MusicBrainz has made the work (a new MBID, no composer yet): it is one's own – Writer Z's composer planned on it,
+       not locked; the log says so (until 3.353.0 locked: "not added: the work exists in MusicBrainz"). The new work kept for track 3 is not made
+       again (until 3.353.0 a second "Song Three" planned with the kept changes).
+    C) Neighbour: the work of track 1, not made here, stays locked – nothing of Writer W planned on it (his lyricist); the footer says it: 🔒 n,
+       "n not added (existing works) – …" its tooltip (new in 3.354.0)."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    NEW = H.uid('cccccccc', 3354)
+    # what is planned for an entry's rows on the works: [work MBID, type] of the plan; the rows' "not added" (locked) from the status of the works
+    PLAN = """(name) => { const S = window.__S; const keys = [...S.artists.values()].filter(a => a.name === name).map(a => a.key);
+      return (S.plan || []).filter(it => it.row && keys.includes(it.row.artistKey) && it.target && it.target.kind === 'work')
+        .map(it => [(it.target.work || {}).gid || it.target.gid || '', it.typeName || (it.lt || {}).name || '']); }"""
+    results = []
+    out = {}
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            pg, errs = H.open_mb_edit(ctx, companion=False)
+            pg.on('dialog', lambda d: d.accept())
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            out['z0'] = pg.evaluate(PLAN, 'Writer Z')
+            pg.locator('tr[data-work="2"] [data-act=work-pending]').evaluate('b => b.click()')
+            H.settle(pg, 400)
+            H.stage_click(pg, least=3000)
+            pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
+            H.settle(pg, 1000)
+            out['noted'] = pg.evaluate("JSON.parse(localStorage.getItem('dci-own-works-pending') || '[]').map(x => [x.rec, x.title])")
+            H.submit_staged(pg)
+            # B) MusicBrainz made the work
+            H.MB_EXTRA[H.REC[2]] = [{'target-type': 'work', 'type': 'performance', 'type-id': H.LTS[278]['gid'], 'attributes': [],
+                                     'work': {'id': NEW, 'title': 'Song Three', 'relations': []}}]
+            pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")
+            pg.reload()
+            pg.add_script_tag(content=H.MAIN)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            out['z1'] = pg.evaluate(PLAN, 'Writer Z')
+            out['w1'] = pg.evaluate(PLAN, 'Writer W')
+            out['own'] = pg.evaluate(f"[JSON.parse(localStorage.getItem('dci-own-works') || '[]').includes('{NEW}'), (JSON.parse(localStorage.getItem('dci-own-works-pending') || 'null') || []).length]")
+            out['log'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /made here in the editor/.test(t))")
+            out['made'] = pg.evaluate("[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /Song Three/.test(t))")
+            out['sum'] = pg.evaluate("(document.querySelector('[data-el=sum-locked]') || { getAttribute: () => '' }).getAttribute('aria-label') || ''")
+            out['errs'] = errs
+            b.close()
+    finally:
+        H.MB_EXTRA.pop(H.REC[2], None)
+    for k, v in out.items():
+        print(k, v)
+    results.append([H.REC[2], 'Song Three'] in out['noted'])
+    results.append(out['z1'] == [[NEW, 'composer']] and out['own'][0] is True and len(out['log']) == 1 and any('not made again' in t for t in out['made'])
+                   and not out['errs'])
+    results.append(not any(x[0] == H.WORK1 for x in out['w1']) and re.match(r'^\d+ not added \(existing works?\) – ', out['sum']) is not None)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_freshlinks3354():
+    """Credits Importer 3.354.0 (collected item F-FRESHLINKS, reported 2026-12-21; rule S964; S717, S410) – own test data as lookuplinks3342: "Mastered
+    by Sam Lee." on a release of the Discogs label 7001 (two artists "Sam Lee" in MusicBrainz), Jane Doe linked by her Discogs page:
+    A) "Sam Lee (engineer)" chosen by hand, the page loaded again: linked at once (as since 3.342.0).
+    B) "Delete stored import": the import after it does not link Sam Lee by what is remembered – "Sam Lee (engineer)" the first suggestion,
+       "chosen on <date>", the log says why; Jane Doe (her link of Discogs) linked as always (until 3.353.0 Sam Lee linked again at once).
+    C) Linked again by hand, the page loaded again: linked at once.
+    D) "↻ Repeat import" → "Start afresh" (S410) the same as B.
+    E) S964 off: nothing remembered, nothing offered by it."""
+    orig, rel, S1, S2 = lc_release()
+    J = H.uid('dddddddd', 3420)
+    arts0 = dict(H.ARTISTS)
+    H.ARTISTS[3420] = (J, 'Jane Doe')
+    search0 = {k: list(v) for k, v in H.MB_SEARCH.items()}
+    H.MB_SEARCH.setdefault('artist', [])
+    H.MB_SEARCH['artist'] += [{'id': S1, 'name': 'Sam Lee', 'disambiguation': 'drummer', 'score': 100}, {'id': S2, 'name': 'Sam Lee', 'disambiguation': 'engineer', 'score': 100}]
+    lc0 = H.LOOKUP_CACHE
+    H.LOOKUP_CACHE = True
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(s => ((s.querySelector('.dci-gname strong') || {}).textContent || '').trim() === 'Sam Lee')"
+    SAM = f"""(() => {{ const S = window.__S; const a = [...S.artists.values()].find(x => x.name === 'Sam Lee'); const j = [...S.artists.values()].find(x => x.name === 'Jane Doe'); const s = {SEC};
+      return [a.mbid || '', a.status, s && s.querySelector('[data-el=match-via]') ? s.querySelector('[data-el=match-via]').textContent.trim() : '',
+        (a.nameHits || []).map(h => h.mbid), s ? [...s.querySelectorAll('[data-el=lc-sugg]')].map(x => x.textContent.trim()) : [], j ? j.mbid || '' : '']; }})()"""
+    LOG = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /offered, not linked/.test(t))"
+    DONE = "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))"
+    results = []
+    out = {}
+    H.discogs_release = rel
+    try:
+        with sync_playwright() as p:
+            def page(off=()):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.on('dialog', lambda d: d.accept())
+                return b, pg, errs
+
+            def load(pg, first=True):
+                pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")
+                if not first:
+                    pg.reload()
+                    pg.add_script_tag(content=H.MAIN)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, DONE, 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+
+            def pick(pg):
+                pg.evaluate(f"{SEC}.querySelector('[data-act=name-use][data-mbid=\"{S2}\"]').click()")
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                pg.wait_for_timeout(600)
+
+            def again(pg):
+                H.wait_for(pg, DONE, 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                pg.wait_for_timeout(600)
+            b, pg, errs = page()
+            load(pg)
+            pick(pg)
+            load(pg, False)
+            out['a'] = pg.evaluate(SAM)
+            # B) delete the stored import
+            pg.evaluate(f"sessionStorage.removeItem('dci-log:{H.REL}')")
+            H.src_menu(pg, 'forget-open')
+            pg.click('[data-act=forget-do]')
+            pg.wait_for_timeout(800)
+            again(pg)
+            out['b'] = pg.evaluate(SAM)
+            out['blog'] = pg.evaluate(LOG)
+            # C) linked again by hand
+            pick(pg)
+            load(pg, False)
+            out['c'] = pg.evaluate(SAM)
+            # D) start afresh
+            pg.click('#dci-overlay [data-act=repeat-open]')
+            H.settle(pg, 200)
+            pg.evaluate("(() => { const x = document.querySelector('[data-el=repeat] input[data-f=repeat-keep][value=fresh]'); x.checked = true; document.querySelector('[data-act=repeat-do]').click(); })()")
+            pg.wait_for_timeout(800)
+            again(pg)
+            out['d'] = pg.evaluate(SAM)
+            out['errs'] = errs
+            b.close()
+            # E) off
+            b, pg, errs2 = page(off=('S964',))
+            load(pg)
+            pick(pg)
+            load(pg, False)
+            out['e'] = pg.evaluate(SAM)
+            out['errs2'] = errs2
+            b.close()
+    finally:
+        H.discogs_release = orig
+        H.LOOKUP_CACHE = lc0
+        H.MAIN = main0
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(search0)
+    for k, v in out.items():
+        print(k, v)
+    a, b_, c, d, e = out['a'], out['b'], out['c'], out['d'], out['e']
+    results.append(a[0] == S2 and a[2].startswith('linked as on '))
+    results.append(b_[0] == '' and b_[3][:1] == [S2] and any(x.startswith('chosen on ') for x in b_[4]) and b_[5] == J and len(out['blog']) == 1 and not out['errs'])
+    results.append(c[0] == S2 and c[2].startswith('linked as on '))
+    results.append(d[0] == '' and d[3][:1] == [S2] and any(x.startswith('chosen on ') for x in d[4]) and d[5] == J)
+    results.append(not e[2].startswith('linked as on ') and not e[4] and not out['errs2'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
