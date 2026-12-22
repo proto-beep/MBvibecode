@@ -3588,4 +3588,157 @@ def case_wtschange3352():
     return all(results)
 
 
+def case_workfail3358():
+    """Credits Importer 3.358.0 (collected item F-WORKFAIL, reported 2026-12-22; rules S976, S498) – the work search of a track fails (the test release
+    without works; MusicBrainz answers the search of "Song Two" with HTTP 502). Until 3.357.0 "✨ Answer all" said "its search is still running" for good:
+    A) It fails once: asked once more by itself after the others – "Song Two" is among the answers, nothing left open.
+    B) It keeps failing: the works matrix says which track, with "Search again"; the preview says that the search failed, with what MusicBrainz answered.
+       "＋ New work": a new work for it among the answers, ticked, its tick focused; the preview opened anew: not taken any more. MusicBrainz answers
+       again: "Search again" in the preview – among the answers by itself, the line of the matrix gone.
+    C) Neighbour: the search really runs (MusicBrainz busy, waited for): "its search is still running" without buttons; done, the answer comes into the
+       open preview without a click.
+    D) A work planned for the track, kept through a reload of the page, then taken back: looked for now (until 3.357.0 never).
+    E) S976 off: not asked again by itself, no line in the matrix; "✨ Answer all" says it all the same (S498)."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    ws0 = H.ws_release
+
+    def ws(full=False):
+        d = ws0(full)
+        for m in d.get('media', []):
+            for t in m.get('tracks', []):
+                r = t.get('recording', {})
+                r['relations'] = [x for x in r.get('relations', []) if x.get('target-type') != 'work']
+        return d
+    PAT = r'^/ws/2/work\?query=.*Song(?:%20|\+| )Two'
+    ITEMS = "[...document.querySelectorAll('[data-el=magic-item]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim())"
+    SKIP = """[...document.querySelectorAll('[data-el=magic-skip]')].map(x => [x.dataset.why, x.firstChild.textContent.replace(/\\s+/g, ' ').trim(),
+      [...x.querySelectorAll('button')].map(b => b.dataset.act)])"""
+    LINE = "(document.querySelector('[data-el=search-failed]') || { textContent: '' }).textContent.replace(/\\s+/g, ' ').trim()"
+    IDLE = "!window.__S.searchRunning && window.__S.workSearch.size > 0"
+    two = lambda xs: [x for x in xs if 'Song Two' in x]
+    results, errs_all = [], []
+
+    def page(p, off=()):
+        H.RULES_OFF = list(off)
+        H.WS_BUSY_HITS[:] = []
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        ctx.add_init_script("localStorage.setItem('dci-aw-ask', '0'); localStorage.setItem('dci-magic-level', JSON.stringify('balanced'));")
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        errs_all.append(errs)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        return b, pg
+
+    def ready(pg):
+        H.open_dashboard(pg)
+        H.wait_for(pg, IDLE, 60)
+        H.settle(pg, 1500)
+
+    def magic(pg):
+        pg.locator('[data-el=works] [data-act=magic-open]').first.evaluate('b => b.click()')
+        H.wait_for(pg, "!!document.querySelector('[data-el=magic-item]')", 20)
+        H.settle(pg, 600)
+
+    H.ws_release = ws
+    try:
+        with sync_playwright() as p:
+            # A) once
+            H.WS_BUSY[:] = [[PAT, 1, 502, None]]
+            b, pg = page(p)
+            ready(pg)
+            magic(pg)
+            a = (two(pg.evaluate(ITEMS)), pg.evaluate(SKIP), pg.evaluate(LINE), len(H.WS_BUSY_HITS))
+            print('A)', a)
+            results.append(len(a[0]) == 1 and 'create a new work' in a[0][0] and a[1:] == ([], '', 1))
+            b.close()
+            # B) again and again
+            H.WS_BUSY[:] = [[PAT, 99, 502, None]]
+            b, pg = page(p)
+            ready(pg)
+            line = pg.evaluate(LINE)
+            hits = len(H.WS_BUSY_HITS)
+            magic(pg)
+            H.wait_for(pg, IDLE, 30)
+            H.settle(pg, 500)
+            sk = pg.evaluate(SKIP)
+            print('B)', line, hits, sk)
+            results.append(line.startswith('! The work search failed for 1 track (1.2).') and 'Search again' in line and hits == 2 and len(H.WS_BUSY_HITS) == 3)
+            results.append(len(sk) == 1 and sk[0][0] == 'failed' and 'its search failed' in sk[0][1] and 'HTTP 502' in sk[0][1] and sk[0][2] == ['mx-search-again', 'magic-take']
+                           and not two(pg.evaluate(ITEMS)))
+            pg.locator('[data-act=magic-take]').first.evaluate('b => b.click()')
+            H.settle(pg, 400)
+            took = (two(pg.evaluate(ITEMS)), pg.evaluate(SKIP), pg.evaluate("(() => { const x = document.activeElement; return [x.dataset.f || '', x.dataset.key || '', !!x.checked]; })()"),
+                    pg.evaluate("document.querySelector('[data-act=magic-apply]').textContent.trim()"))
+            print('   ＋ New work:', took)
+            results.append(len(took[0]) == 1 and took[1] == [] and took[2] == ['magic-item', 'work|1', True] and '(4)' in took[3])
+            pg.locator('[data-act=magic-cancel]').first.evaluate('b => b.click()')
+            magic(pg)
+            H.wait_for(pg, IDLE, 30)
+            H.settle(pg, 500)
+            anew = [x[0] for x in pg.evaluate(SKIP)]
+            H.WS_BUSY[:] = []
+            pg.locator('[data-el=magic-preview] [data-act=mx-search-again]').first.evaluate('b => b.click()')
+            H.wait_for(pg, IDLE, 30)
+            H.settle(pg, 500)
+            after = (two(pg.evaluate(ITEMS)), pg.evaluate(SKIP), pg.evaluate(LINE))
+            print('   anew:', anew, '| Search again:', after)
+            results.append(anew == ['failed'] and len(after[0]) == 1 and after[1:] == ([], ''))
+            b.close()
+            # C) really running
+            H.WS_BUSY[:] = [[PAT, 1, 503, 8]]
+            b, pg = page(p)
+            pg.click('#dci-open')
+            H.wait_for(pg, "(window.__S.workSearch.get(1) || {}).state === 'loading' && [...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            pg.locator('[data-el=works] [data-act=magic-open]').first.evaluate('b => b.click()')
+            H.wait_for(pg, "!!document.querySelector('[data-el=magic-skip]')", 20)
+            run = [x for x in pg.evaluate(SKIP) if 'Song Two' in x[1]]
+            H.wait_for(pg, IDLE, 60)
+            H.settle(pg, 800)
+            done = (two(pg.evaluate(ITEMS)), pg.evaluate(SKIP))
+            print('C)', run, done)
+            results.append(len(run) == 1 and run[0][0] == 'searching' and 'still running' in run[0][1] and run[0][2] == [] and len(done[0]) == 1 and done[1] == [])
+            b.close()
+            # D) a planned work taken back after a reload
+            H.WS_BUSY[:] = []
+            b, pg = page(p)
+            ready(pg)
+            pg.evaluate("(() => { const x = document.querySelector('tr[data-work=\"1\"] [data-act=work-pending]') || document.querySelector('[data-act=mx-rows-each]'); if (x) x.click(); })()")
+            H.settle(pg, 600)
+            print('D) planned:', pg.evaluate("[...window.__S.workPlan.keys()]"), pg.evaluate("[...document.querySelectorAll('[data-el=works] tr[data-work]')].map(r => r.dataset.work)"))
+            pg.wait_for_timeout(1500)
+            pg.reload()
+            pg.add_script_tag(content=H.MAIN)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            ready(pg)
+            kept = pg.evaluate("[[...window.__S.workPlan.keys()], window.__S.workSearch.has(1)]")
+            pg.evaluate("(() => { const x = document.querySelector('tr[data-work=\"1\"] [data-act=work-unplan]'); if (x) x.click(); })()")
+            H.wait_ok(pg, "window.__S.workSearch.has(1) && !window.__S.searchRunning", 8)
+            H.settle(pg, 500)
+            magic(pg)
+            back = (pg.evaluate("[[...window.__S.workPlan.keys()], (window.__S.workSearch.get(1) || {}).state || '']"), two(pg.evaluate(ITEMS)), pg.evaluate(SKIP))
+            print('   kept:', kept, '| taken back:', back)
+            results.append(kept == [[1], False] and back[0] == [[], 'done'] and len(back[1]) == 1 and back[2] == [])
+            b.close()
+            # E) S976 off
+            H.WS_BUSY[:] = [[PAT, 99, 502, None]]
+            b, pg = page(p, off=['S976'])
+            ready(pg)
+            line, hits = pg.evaluate(LINE), len(H.WS_BUSY_HITS)
+            magic(pg)
+            sk = pg.evaluate(SKIP)
+            print('E)', repr(line), hits, sk)
+            results.append(line == '' and hits == 1 and [x[0] for x in sk] == ['failed'])
+            b.close()
+            print('Fehler:', errs_all)
+            results.append(not any(errs_all))
+    finally:
+        H.ws_release = ws0
+        H.WS_BUSY[:] = []
+        H.RULES_OFF = []
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

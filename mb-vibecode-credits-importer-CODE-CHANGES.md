@@ -22,6 +22,15 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.358.0 · 2026-12-22
+
+- S976 (F-WORKFAIL): `autoSearchWorks(only = null)` – a queue (`S.searchQueue`); a failed search goes to its end once per import (`S.workRetried`, at least 3 s later; not `skipped`; `busy` again: the other second tries left). `only`: the tracks of "Search again", without the question for many tracks; while a run goes on they join its queue. Off: no second try, no line.
+- `workSearchWhy(i)`: '' | 'searching' | 'failed' | 'placeholder' | 'unsearched'; `failedWorkSearches()`; `searchFailedHtml()` (`data-el="search-failed"`, `data-act="mx-search-again"`, `data-tracks`: none = all failed).
+- `runWorkSearch`: the state 'error' carries `skipped`, `busy`; log `workSearchError` (with the track) instead of `error`. `scheduleWorkRecheck`: also tracks without a work that are 'unsearched' (not after "stop").
+- S498: `magicPlan` – `pickFor(i, lead)` with `workSearchWhy`, `openWhy` for the tracks of one title, `skip(…, is)`; `S.magicTake` (`data-act="magic-take"`, key as `magicKey`), cleared when the preview opens and when its answers are given; `magicSkippedHtml` with the buttons.
+- Register: notes of S976, S498; texts in en, de, es, fr.
+- Test `workfail3358` (t_works_more).
+
 ## Import 3.357.0 · 2026-12-21
 
 - Text reader, `tidyLines` (before the shapes of a lineup): `runOnLabels` (S269; `colonRoleHead`, `colonActs`, `openAt`), `photoNoteLine` (S277; `P.photoNotes`), `mixByLine` (S849; `dayListDate`, `P.creditDates`, the town written "in …"), `duringFestLine` (S378; `P.ignored` why `festOrganiser`), `eventStaffLine` (S056; `STAFF_SENT`, why `eventStaff`), `bandHeadLines` (S087).

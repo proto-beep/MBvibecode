@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
 | 2026-12-20 | 3.353.0 | – |
 | 2026-12-19 | 3.348.0 – 3.352.0 | – |
@@ -198,6 +199,19 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-22
+
+### Import 3.358.0
+
+A work search that failed (reported 2026-12-22): "✨ Answer all" said "its search is still running" for good, with nothing to choose (F-WORKFAIL). Extensions of S976 and S498 – no rule of their own.
+
+- **Asked once more by itself** (S976): a work search MusicBrainz answered with an error (HTTP 500, 502 …) or not at all is asked again after the searches of the other tracks, once per import – not one whose waiting was skipped. Until 3.357.0 the track stayed without an answer; only the log had the error, without the track.
+- **Said, with "Search again"** (S976): still failed, the works matrix says "The work search failed for n tracks (…)" with "Search again"; the log names the track. "✨ Answer all" asks again when it opens.
+- **The reason as it is** (S498): the preview of "✨ Answer all" says "its search is still running" only while it runs. A search that failed says so with what MusicBrainz answered, one that was not made says "not looked up yet" – both with "Search again" / "Search now" –, a title like "[untitled]" that it is not looked up.
+- **A new work all the same** (S498): "＋ New work" beside such a track (from "balanced" on) puts a new work for it among the answers, ticked. Whether MusicBrainz has the work was not checked then.
+- **A planned work taken back** (S976): a track that had a new work planned when the searches ran (kept from before) is looked for once that work is taken back; until 3.357.0 it never was.
+- Tests: `workfail3358` (t_works_more) – fails on 3.357.0; `exceptworks2` (t_text_lists) lets every work search fail (a failed one is asked twice now).
 
 ## 2026-12-21
 

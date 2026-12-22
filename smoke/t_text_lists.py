@@ -475,7 +475,7 @@ End quote from Space Is the Place by Sun Ra
         b.close()
     H.MB_EXTRA.pop(H.REC[2], None)
     H.MB_EXTRA.pop(H.REC[3], None)
-    H.WS_FAIL['worksearch'] = 3
+    H.WS_FAIL['worksearch'] = 99  # ([3.358.0] F-WORKFAIL: a search that failed is asked once more – all of them fail, until 0 below)
     with sync_playwright() as p:
         b = p.chromium.launch(args=H.LAUNCH_ARGS)
         ctx = H.new_context(b)
