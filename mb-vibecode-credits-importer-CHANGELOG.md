@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-21 | 3.354.0 – 3.355.0 | – |
+| 2026-12-21 | 3.354.0 – 3.356.0 | – |
 | 2026-12-20 | 3.353.0 | – |
 | 2026-12-19 | 3.348.0 – 3.352.0 | – |
 | 2026-12-18 | 3.344.0 – 3.347.0 | – |
@@ -200,6 +200,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-21
+
+### Import 3.356.0
+
+Who an artist is, the © year of an artwork, "Reed Trumpet" (decided 2026-12-21). New rule S977; S090, S278, S005 extended; question rule Q039.
+
+- **Who is it?** (F-LINKDOUBT; new rule S977; E5a, S793, S541, S963): ⓘ beside a linked artist opens the dashboard's pop-up with what MusicBrainz says of it – "performs as" / "performance name of" first, then "member of" (a group: its members), the area and the dates of its life, its aliases folded at the end (often only other spellings). Asked when it opens (one request, about a second), kept as the look-ups.
+- **"Check the link"** (F-LINKDOUBT; S977): an artist found by its link of Discogs, without a comment in MusicBrainz, says "Check the link" where something does not fit – died more than a year before the recording or younger than ten at it (for who plays or sings on the recordings: the date of its rows, else the year of the release), or its name in MusicBrainz in another script with no alias as read (a name read in Latin letters, its entry in Hebrew letters). The link stays; the reasons are its tooltip. One search after the import for up to 25 such artists, three at most (about 3 s).
+- **The © year of an artwork is its date** (F-ARTCOPYDATE; S090, S278): "Artwork [Inside Cover And CD Art, © 1994]", "Painting [Paintings, © 1995]" – the year after "©" in the bracket of an art role is the date of that relationship, the rest of the bracket its credit (until 3.355.0 "© 1994" stayed in the credit, or was lost); in a text "Cover painting by X (© 1995)" the same – and the year is no ℗/© date of the release in the date pool.
+- **"Reed Trumpet" asks** (Q039; S005): single reed or trumpet, either credited "reed trumpet" (until 3.355.0 a trumpet). Only these words – other group words before an instrument ("Brass Trumpet") stay as they were.
+- Tests: `whois3356`, `linkdoubt3356`, `reedq3356`, `artcopy3356` (t_entries) – each fails on 3.355.0. The harness's search by MBID gives what `ARTIST_INFO` has (dates of life, area, type, comment).
 
 ### Import 3.355.0
 

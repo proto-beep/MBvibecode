@@ -726,7 +726,9 @@ def ws_search(kind, query):
     if by_id and kind in ('artist', 'label', 'place'):
         pool = list(ARTISTS.values()) if kind == 'artist' else [(g, n) for et, g, n in COMPANIES.values() if et == kind]
         pool += [(x['id'], x['name']) for x in MB_SEARCH.get(kind, [])]
-        hits = [{'id': g, 'name': n, 'score': 100, 'aliases': [{'name': a} for a in ALIASES.get(g, [])]} for g, n in pool if g in by_id]
+        # ([3.356.0] F-LINKDOUBT) with what ARTIST_INFO has of it: the dates of its life, its area, type and comment (as MusicBrainz's search)
+        hits = [{'id': g, 'name': n, 'score': 100, 'aliases': [{'name': a} for a in ALIASES.get(g, [])],
+                 **{k: v for k, v in ARTIST_INFO.get(g, {}).items() if k in ('life-span', 'area', 'type', 'disambiguation')}} for g, n in pool if g in by_id]
         return {kind + 's': hits, 'count': len(hits)}
     words = re.search(r':\(([^)]*)\)', q)
     if words:

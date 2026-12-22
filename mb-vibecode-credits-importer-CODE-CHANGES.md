@@ -22,6 +22,15 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.356.0 · 2026-12-21
+
+- S977 (F-LINKDOUBT, new): `WHO` (mbid → the answer of `artist/<mbid>?inc=artist-rels+aliases`), `whoLoad`, `whoTipHtml`, `whoBtnHtml` (ⓘ `data-tip-from="who"` in the head of a linked artist, both looks of it), `infoTipShow` draws it (wide) and again when the answer comes (`whoRedraw`). "is person" forward: "performs as", backward: "performance name of"; "member of band" forward: "member of", backward: "members".
+- S977: `linkDoubtCheck(list)` at the end of `resolveArtists` (not waited for) – the artists linked by a link of Discogs without a comment; a search `artist?query=arid:… OR …` (25 a search, 75 at most); `recYearOf(a)` (its rows on the recordings with a date, else the release's year), `scriptOf(name)` (the script with the most letters); `a.linkDoubt` (the reasons, with the MBID they are for) → `linkDoubtHtml` (`data-el="link-doubt"`), log `linkDoubt`.
+- S090, S278 (F-ARTCOPYDATE): `artCopyPass()` in `refresh` (once per row, `acDone`): an art row (`ART_COPY_TYPES`) with "© year" in the bracket of its raw role or in brackets after an art word of its line – its date that year (when it has none), "© year" out of its credit; `dateSuggestions` leaves out a © year in brackets after an art word (`ART_WORD_RE`).
+- Q039 (mapping, QUESTION_RULES): "reed trumpet" – single reed or trumpet, credited "reed trumpet".
+- Register: S977; notes of S090, S278, S005; texts in en, de, es, fr.
+- Harness: the search by MBID with `life-span`, `area`, `type`, `disambiguation` of `ARTIST_INFO`. Tests `whois3356`, `linkdoubt3356`, `reedq3356`, `artcopy3356` (t_entries).
+
 ## Import 3.355.0 · 2026-12-21
 
 - S976 (F-MBBUSY, new): `mbWsNet` – 503 and 429 waited for (`retryAfterSec`, else `MB_BUSY_WAITS` 2, 4, 8, 16, 30, 30, 30 s; at most 60 s a wait) with `mbBusyWait` (the countdown `drawBusy` in the footer element `data-el="foot-busy"`, "Skip" `data-act="mb-busy-skip"` → `mbBusySkip`); `MBB.slow` adds 0.82 of the gap after a busy answer (about 2 s); `MBB.skip` makes the look-ups of other entries (the paths of `LC_MB_RE`, not the release's) fail at once (`mbBusyErr(true)`). Errors carry `mbBusy` and `skipped`. Off: as until 3.354.0.
