@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.356.0
+// @version      3.357.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.356.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.356.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.357.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.357.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.356.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.357.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -763,6 +763,8 @@
       "ignored.why.akaLine": "says who the artist is (“… aka …”) – read for the names",
       "ignored.why.cover": "the original performers of a cover – no credit of this release (“cover” on the link of its work)",
       "ignored.why.quote": "a quote of another work – its work “quotes lyrics from” it (works matrix)",
+      "ignored.why.festOrganiser": "who organised the festival – no credit of the recordings",
+      "ignored.why.eventStaff": "who ran the festival – no credit of the recordings",
       "wnote.cover": "Cover – originally performed by {by}: “cover” on the link of its work (the original)",
       "wnote.arranged": "An arrangement of a song originally performed by {by}: a work of its own, “arrangement of” the original",
       "wnote.arrangementOf": "Arrangement of “{title}” ({by}):",
@@ -7186,7 +7188,7 @@
     // [3.59.0] collected item Z-TBY
     { id: 'S085', where: 'TEXT.parse (nameRoles, readLine0)', note: 'Texts (3.59.0): a name and its roles without a dash or colon – "Eric Revis double bass", "Dana Murray percussion on “Dance Of The Evil Toys”" (two to four words with capitals, then roles in small letters the register knows) – read as "Name - roles"; a role with its own tracks in brackets after the roles – "Orrin Evans piano (vocals on “Blessed Ones”)" – is a credit of its own on those tracks (before: not recognized, or "Orrin Evans piano" as a name)' },
     { id: 'S086', where: 'tracksByTitles', note: 'Texts (3.59.0): a title named by its start, whole words – "Blessed Ones" for "Blessed Ones The Eternal Truth" – is that track when only one title starts so (two words or six letters at least)' },
-    { id: 'S087', where: 'TEXT.parse (groupHeading, readLine), checkGroupMembers', note: 'Texts (3.59.0): the heading of a group above its members – "Tarbaby:" alone in a line (words with capitals, no role, not "Special guests:") – is left out (no credit), so is a separator line ("+"); the names below it up to an empty line or a separator are its members: an info says which of them MusicBrainz does not have as members of the group ("member of band"; the group among the release\'s artists or the entries)' },
+    { id: 'S087', where: 'TEXT.parse (groupHeading, readLine), checkGroupMembers, bandHeadLines, groupHeading (3.357.0)', note: 'Texts (3.59.0): the heading of a group above its members – "Tarbaby:" alone in a line (words with capitals, no role, not "Special guests:") – is left out (no credit), so is a separator line ("+"); the names below it up to an empty line or a separator are its members: an info says which of them MusicBrainz does not have as members of the group ("member of band"; the group among the release\'s artists or the entries); since 3.357.0 (collected item F-BANDHEAD, decided 2026-12-21; Barry Guy "The Blue Shroud") also a line alone above the lineup without a colon – "Blue Shroud Band" –, when its name ends with a word of a group (Band, Orchestra, Ensemble, Trio …) or is a part of the release\'s artist; a band with a name of its own ("Blue Shroud Band:") is a heading too (not "The Band:", "Horn Section:")' },
     // [3.58.0] collected item Z-DBR
     { id: 'S084', where: 'joinDetail, instrumentCandidates, roleCreditOptions, descriptiveCredit, descriptiveVoice, roleCreditForInner', note: 'Discogs (3.58.0): a detail in brackets that describes an instrument – "Piano [Acoustic]", "Bass [Fretless]" – comes before it: MusicBrainz\'s instrument of that name where it has one ("Piano [Upright]" → upright piano), else the instrument credited with both ("acoustic piano"); a word the detail repeats is written once ("Piano [Acoustic Piano]" → acoustic piano, not "acoustic piano piano"). Only details of generic words of MusicBrainz\'s instrument names – a make or model ("Synthesizer [Moog]", "Guitar [Gibson Les Paul]") keeps its own role credit, so does an instrument with a make ("Fender Rhodes [Acoustic]") and a translation. Voices too: "Vocals [Backing]" → background vocals credited "backing vocals" (before: "vocals"). The role credit is marked; a click on it gives Discogs\'s short form ("acoustic", "backing").' },
     // [3.57.0] collected item Z-NWA
@@ -7197,7 +7199,7 @@
     { id: 'S266', where: 'parseRoleNotation (bracketRole), corrHtml', note: 'Roles (3.153.0; collected item Z-BRACKETROLE): a detail that is another kind of the same role – "Executive-Producer [Associate Producer]" – is the role (a slip of Discogs\'s): read as "Associate Producer", said at the row' },
     { id: 'S267', where: 'addNotesCompanies (placeCredit)', note: 'Places (3.153.0; collected item Z-STUDIONAME): a studio of the notes or a text written otherwise than Discogs\'s entry of it ("EastSide Sound" – "East Side Sound"): Discogs\'s linked entry, credited as the text writes it' },
     { id: 'S268', where: 'TEXT.parse (end)', note: 'Texts (3.153.0; collected item Z-SURNAMES): a surname alone ("All tracks written by Franke / Froese / Baumann") is the one full name of the same text ending with it (Chris Franke), credited as written; "All tracks written by" a writer on the works (R098)' },
-    { id: 'S269', where: 'tidyLines (TEXT.parse), LINEUP_HEADING_MORE (3.350.0)', note: 'Texts (3.153.0; collected items Z-PERSONNELHEAD, Z-SEMICOLON, Z-OCRLINEJOIN): "Personnel:" (line-up, musicians, Besetzung) before a list is no part of it; a paragraph of credits with semicolons is a line per part ("recording engineer: otto" in the middle); a line of roles broken after "/", "&", "and" – "Peter Baumann: Bass /" above "Guitar, Mouth Organ" – is one line; since 3.350.0 (collected item F-HEADINGWORDS, decided 2026-12-19) also "Artist", "Artists", "Künstler", "Musiker", "Artistas", "Músicos", "Artistes", "Musiciens", "Artisti", "Musicisti" alone in a line (a colon or not): a heading, left out as such (until 3.349.0 not recognized)' },
+    { id: 'S269', where: 'tidyLines (TEXT.parse), LINEUP_HEADING_MORE (3.350.0), runOnLabels (3.357.0)', note: 'Texts (3.153.0; collected items Z-PERSONNELHEAD, Z-SEMICOLON, Z-OCRLINEJOIN): "Personnel:" (line-up, musicians, Besetzung) before a list is no part of it; a paragraph of credits with semicolons is a line per part ("recording engineer: otto" in the middle); a line of roles broken after "/", "&", "and" – "Peter Baumann: Bass /" above "Guitar, Mouth Organ" – is one line; since 3.350.0 (collected item F-HEADINGWORDS, decided 2026-12-19) also "Artist", "Artists", "Künstler", "Musiker", "Artistas", "Músicos", "Artistes", "Musiciens", "Artisti", "Musicisti" alone in a line (a colon or not): a heading, left out as such (until 3.349.0 not recognized); since 3.357.0 (collected item F-RUNONLABELS, decided 2026-12-21; Barry Guy "The Blue Shroud") a role with its colon in the middle of a line, no full stop before it – "… Mira Holm Photos: …", "… 2015) Cover art and graphic design: …" – a line of its own from there (a role of the register, one or joined, or a head of a work; with a capital after a small letter, a digit or a closing bracket; not the first colon of the part; not in brackets or quotation marks)' },
     { id: 'S270', where: 'TEXT.parse (readClause)', note: 'Texts (3.153.0; collected item Z-CAPSTITLE): the release\'s title as the subject – "FRAG NICHT NACH SONNENSCHEIN was recorded at …", in capitals or not – is the album (no person), as "The album was …"' },
     { id: 'S271', where: 'TEXT.parse (end)', note: 'Texts (3.153.0; collected item Z-PROMOPROSE): a sentence that describes the music – "Expect a heavy dose of psychedelic riffs, deep-space grooves and pure sonic destruction" – is left out ("a description of the music"), not "not recognized": it speaks of the music (riffs, grooves, sound, album, songs …); no name, no role, no instrument, no title of the release or its tracks, nothing about how it was made, no guests, no quote (S244)' },
     { id: 'S272', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.153.0; collected item Z-DASHASIDE): an aside between two dashes in a sentence – "recorded at the bands home studio in - the capital of Finnish psychedelic rock - Tampere, Finland" – is read apart: the sentence around it, the aside as a line of its own (a name in it is read); one that gives nothing is left out ("an aside")' },
@@ -7205,7 +7207,7 @@
     { id: 'S274', where: 'studiosInText', note: 'Dates (3.153.0; collected item Z-RECSENTDATE): a date in the sentence of the recordings ("recorded … in Tampere, Finland in February 2026", "tracked in March 2025") is the time of the recordings – the performance (instruments, voices, "recorded by", "recorded in") of all tracks, not only of the town; mix and mastering keep no date' },
     { id: 'S275', where: 'TEXT.parse (end)', note: 'Texts (3.154.0; collected item Z-LOWERCASE): a name written small ("mixed by tangerine dream", "edgar froese") is the name of the text or of the release\'s artist written with capitals, whatever its case – the band when it is called so' },
     { id: 'S276', where: 'TEXT.parse (end)', note: 'Texts (3.154.0; collected item Z-COVERCO): "cover by cooke-key associates, london" – a company (associates, design, studio, graphics, Ltd …) for the cover is its design ("cover design"); the one word after it its town, no person' },
-    { id: 'S277', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.154.0; collected item Z-INSIDECOVER): "inside cover photography by monique", "Back cover photo: X" – the role with the part of the cover as its detail: photography credited "inside cover"' },
+    { id: 'S277', where: 'tidyLines (TEXT.parse), photoNoteLine, finishPlaces, dateOfArtNote, findFestivals (3.357.0)', note: 'Texts (3.154.0; collected item Z-INSIDECOVER): "inside cover photography by monique", "Back cover photo: X" – the role with the part of the cover as its detail: photography credited "inside cover"; since 3.357.0 (collected item F-PHOTONOTES, decided 2026-12-21; Barry Guy "The Blue Shroud") "Photos: A (Portrait B), C (live at X-Festival 2015), D (photo of the band, 2015)" – each name photography, the rest of its bracket its credit, a year in it the date of the photography (not a date of the release in the date pool); the bracket no place (S437) and no festival (S056)' },
     { id: 'S278', where: 'tidyLines (TEXT.parse), dateSuggestions, artCopyPass (3.356.0)', note: 'Texts (3.154.0; collected item Z-PUBLINE): "Published by … ℗ 1976 … © 1995 …" in one line – the publisher (the works) and each ℗ / © a line of its own with its year (the © year no date of the recordings); since 3.356.0 (F-ARTCOPYDATE) "Cover painting by X (© 1995)" – a © year in brackets after an art credit – is the date of that relationship, not a ℗/© date of the release in the date pool' },
     { id: 'S279', where: 'TEXT.parse (end)', note: 'Texts (3.154.0; collected item Z-LINERSIG): the signature below an essay – "Mark Prendergast, London, November 1993" – is the liner notes of that person; the date that of the liner notes (no date of the recordings)' },
     { id: 'S280', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.154.0; collected item Z-OCRESSAY): an essay broken into short lines (a scan) is one paragraph – a line of six words or more without a colon, not ended by a sentence, the next one going on in small letters –, read as prose and left out (S203); titles of albums in it are no credits. Never joined: credits ("by", "recorded at …", "Name – role"), lines "With …", lines of tracks' },
@@ -7237,7 +7239,7 @@
     { id: 'S312', where: 'TEXT.parse (bookletLines), mediaOfHeading (MEDIA_HEAD_LINE)', note: 'Texts (3.178.0; Z-MEDIAHEAD): a line only of media – "CD#1, CD#2, CD#3, CD#4", "CD 5", "Disc 1–3:" – on a release that has them: the lines below it, up to an empty line or the next such heading, hold for the tracks of those media ("Recorded: November 27-29, 2016 at Alchemia Club, Kraków" – the place on the tracks of CD 1–4), unless a line names tracks of its own. The dates of these lines get the same tracks (D037). Every free text' },
     { id: 'S313', where: 'mapCompanyRole (C038–C045, C055, C057–C068), TEXT.parse (end: areaCovered), addNotesCompanies', note: 'Areas (3.179.0; collected items Z-AREARELS, Z-PRINTEDIN; a quick switch, on): every relationship between a release, a recording or a work and an area that MusicBrainz has is read from a text – "Recorded in Kraków", "Mixed in Berlin", "Printed in the UK", "Made in Germany" / "Manufactured in the EU" (manufactured in), "Lacquer cut in", "Programmed in", "Edited in", "Transferred in", and the writing: "Written in", "Composed in", "Lyrics written in", "Libretto written in", "Revised in", "Translated in", "Arranged in" (on the works first; the level of an entry can be switched as always). An area is not taken where the same text or source names a place or a company of the same activity ("Printed by X", "Recorded at Y", "Manufactured by Z"): that is more precise – the area is left out with this reason. Off: no relationship to an area is read' },
     { id: 'S314', where: 'ownArrangers, arrComProposals', note: 'Arrangement works (3.180.0; collected item Z-ARRGEN): an arranger named for a work with a known writer stays on the recordings and no work is made for the arrangement (S307; the level of the entry can be switched). An arrangement as a work of its own is made on a click: "＋ New" at a track whose work MusicBrainz has plans a new work with "arrangement of" that work to confirm (✓; S156) – once confirmed, the new work gets the disambiguation "<arrangers> arrangement" from the arrangers credited for the track, offered in the footer as for arrangements of traditional tunes (S158)' },
-    { id: 'S315', where: 'classicalLines (CL_BASED), addWorkNotes, planWorkLinks, arrSuggHtml', note: 'Works (3.180.0; collected item Z-BASEDON): what a text says a work is based on – below the heading of a work in a classical track list a line "Comedy by Edmond Haraucourt, after Shakespeare", "Poem by …", "after …", "nach …", "d\'après …" – is looked up in MusicBrainz: a work of the heading\'s title (without its opus) by that author. Only when it is found, "based on" that work is suggested below the first of the heading\'s tracks in the works matrix, yellow, and staged only once confirmed with ✓ – for the suite of the heading when it is one (once MusicBrainz has the suite), else for the track\'s new work. Nothing is created for the work it is based on; a suggestion not confirmed is no open point' },
+    { id: 'S315', where: 'classicalLines (CL_BASED), addWorkNotes, planWorkLinks, arrSuggHtml, proseWorks (POEM_BY, POEM_SONGS) (3.357.0)', note: 'Works (3.180.0; collected item Z-BASEDON): what a text says a work is based on – below the heading of a work in a classical track list a line "Comedy by Edmond Haraucourt, after Shakespeare", "Poem by …", "after …", "nach …", "d\'après …" – is looked up in MusicBrainz: a work of the heading\'s title (without its opus) by that author. Only when it is found, "based on" that work is suggested below the first of the heading\'s tracks in the works matrix, yellow, and staged only once confirmed with ✓ – for the suite of the heading when it is one (once MusicBrainz has the suite), else for the track\'s new work. Nothing is created for the work it is based on; a suggestion not confirmed is no open point; since 3.357.0 (collected item F-POEMLYR, decided 2026-12-21; Barry Guy "The Blue Shroud") "… a poem by the writer X … turned the poem into songs …" – the poet credited "poem" (R107: the question Q009 – the words of the works, a poem in the booklet or read out), only when the text says the poem became songs (turned, set to music, vertont …)' },
     { id: 'S316', where: 'tidyLines (TEXT.parse)', note: 'Texts (3.183.0; collected item Z-BYBREAK): a line that ends with "by" (von, par, por) is read as one line with the next line that is not empty – "All music composed and recorded by" above "Stefano Musso in Spring 2023."; not when the line below has a colon or a "by" of its own' },
     { id: 'S317', where: 'tidyLines (BK_ORIG_ART, BK_ART_TECH), R130, Q027', note: 'Texts (3.183.0; collected item Z-ARTWORKLINE): "Original artwork - Albert Irvin, COMET, 1988 / Screenprint with woodblock, edition of 75, Advanced Graphics, London" – the name after the heading is the artist of the picture ("Original artwork": artwork suggested, illustration to choose – Q027); the title and year of the picture, its technique, edition and printer – in the line or in the lines below – are left out ("the picture on the cover"). Until 3.182.0 the heading became a name and "woodblock" an instrument. Since 3.320.0 also "Original art on each cover (300) by X" (S882)' },
     { id: 'S318', where: 'creditHasNoField, roleCreditFor, editNoteBlock', note: 'Role credits (3.183.0; collected item Z-NOCREDITTYPE): a detail of a type that has no field for a role credit in MusicBrainz – "Liner Notes [Spanish]": liner notes take neither "credited as" nor a task – is left out: the relationship is staged without it, its spelling is not asked ("Written small …"), and it is no line "Not stored in MB" of the edit note (the preview of the staging says "left out"). Off: as until 3.182.0; since 3.336.0 no role credit shown either, in the chip of an event and the short line of a row (S944); a language alone is no role credit of any role (S943); since 3.338.0 a detail that says something is a line of the edit note again (S951), and the role word itself takes the type that can hold it (S950)' },
@@ -7300,7 +7302,7 @@
     { id: 'S375', where: 'TEXT.parse (initialWriterLines)', note: 'Texts (3.199.0; collected item Z-INITIALWRITERS): a line of the track list with its writers by their initials and its publishers – "Flashflood (J.Froese/E.Froese) TDI /Warner/Chappel" –: the writers of that track (the names of the text with that initial and surname, "Jerome Froese"; else as printed and found by MusicBrainz\'s search), its publishers TDI and Warner/Chappel (a "/" with a space beside it separates them; big publishers as the quick switch says), each once with all its tracks' },
     { id: 'S376', where: 'TEXT.parse (bookletMore)', note: 'Texts (3.199.0; collected item Z-ARTWORKMORE): "CD Label image by X" – artwork credited "CD label image"; "CD Front Cover by X ( from the "…" Series)" – the cover (the series left out); "Sleeve Booklet Photography by A and B" – photography; "Original Mask Sculpture and various other instruments designed and created by X" – left out with its reason' },
     { id: 'S377', where: 'TEXT.parse (bookletMore)', note: 'Texts (3.199.0; collected item Z-REMASTERPREFIX): words of a technique before mastering – "High definition digital remastering by Simon Heyworth at Chop \'Em Out", "DQC™ Mastering by Jerome Froese at Eastgate Studios" – are no part of it: the (re)mastering, its studio' },
-    { id: 'S378', where: 'TEXT.parse (bookletMore)', note: 'Texts (3.199.0; collected item Z-LIVEQUOTEPLACE): "Recorded live on April 23th 1997 at the "Dome Muziki i Tanca" in the city of Zabrze in Poland during …" – recorded live at the place in quotation marks, in its town (the date from the dates of the text)' },
+    { id: 'S378', where: 'TEXT.parse (bookletMore), duringFestLine, looksLikeName (nameWords) (3.357.0)', note: 'Texts (3.199.0; collected item Z-LIVEQUOTEPLACE): "Recorded live on April 23th 1997 at the "Dome Muziki i Tanca" in the city of Zabrze in Poland during …" – recorded live at the place in quotation marks, in its town (the date from the dates of the text); since 3.357.0 (collected item F-DURINGFEST, decided 2026-12-21; Barry Guy "The Blue Shroud") "Recorded October 17, 18, 2015, during the Ad Libitum Festival Warsaw organised by the Polish Music Council Foundation at the Witold Lutoslawski Concert Studio of Polish Radio." – recorded at that place (a name of a place of seven or eight words with "of" is a name too); "organised by …" no credit (left out, said why); the hint of the festival as before' },
     { id: 'S379', where: 'TEXT.parse (bookletMore)', note: 'Texts (3.199.0; collected item Z-TOURCREW): the crew of a tour below its heading ("Tangerine Dream Crew on the European Tour 1997") is left out with its reason, until an empty line – stage monitoring, technicians, light, catering, drivers, booking, agents, promoters, merchandising, PR; "Recording engineer and FOH Mix: Dave Dixon" – the recording engineer, "FOH Mix" (the sound for the audience) left out with its reason' },
     { id: 'S380', where: 'TEXT.parse (bookletMore)', note: 'Texts (3.199.0; collected item Z-LOGOTEXT): what a booklet prints besides credits is left out with its reason – a logo\'s lettering (a label of the release in capitals, "CARDINAL FUZZ"; "TDI International Production" of the company of ℗/©), the release\'s title alone ("REPAIR"), a heading of a lineup or performance ("The concert music performance:", "Tangerine Dream\'s lineup on this live recording:", "… LIVE Recording "Tournado""), "Please visit the official … homepage: …", "This Live set runs without breaks or pauses.", what software was used' },
     { id: 'S381', where: 'applyTrackArtistTracks, bandTrackFor', note: 'Track artists (3.200.0; collected item Z-TARRECORDING): S078 reads the artists of each recording too, not only of the track – classical crediting gives the track to the composer and the recording to who plays ("Passacaglia in G minor" by H. I. F. Biber, recorded by Maya Homburger): her violin, credited for the whole release, goes onto the tracks whose track or recording names her (1-2, 2-4, 3-7) and those of the band (CD 5), not onto all 37. Off: the track\'s artists only, as until 3.199.0' },
@@ -7751,7 +7753,7 @@
     { id: 'S846', where: 'bySetting, rulesTables', note: 'Rules (3.315.0; decided 2026-12-09, deviation 5 of 3.313.0): D045 is set by the question of the quick switches "Dates listed with “and” or commas are …" (a number) – its tick in "Mapping rules" can no longer switch it off (disabled, with the reason); the rule stays for the tests of before. Off: the tick switches it as in 3.313.0 and 3.314.0' },
     { id: 'S847', where: 'leftOutHtml (lineHtml: ign-town)', note: 'Texts (3.315.0; collected item F-LEFTOUTLOOK (1), decided 2026-12-08, deviation 6 of 3.312.0; S835, S483, S761): in the list of the lines left out the town after a studio ("Colorsound Studio, Paris") is dotted, its tooltip "Paris only helps to find Colorsound Studio – no relationship of its own" (until 3.314.0 not marked). Off: not marked' },
     { id: 'S848', where: 'exceptParts, exceptTracksAt, TEXT.parse (freeTextFacts316), datesWithContext, liveNotesTracks', note: 'Texts (3.316.0; collected item F-APARTFROM, decided 2026-12-10; Barry Guy "Plays"; D021, S021): "Live recordings from the seventies apart from “Memo I“ recorded on August 1, 2000, by Tryggvi Tryggvason and “Anaklasis”, live recording from 2003." – what is said before "apart from" (except, other than, außer, excepto, sauf …) is of every other track, each part from a title in quotation marks of its track: Tryggvi Tryggvason recorded track 4 (until 3.315.0 all tracks, and "Live Recording" a person), its date 2000-08-01 that track\'s, 2003 that of "Anaklasis", the seventies the others\'; live: the others and "Anaklasis". Parts without a credit and what is said of all are dates of the recordings (left out so). All free texts' },
-    { id: 'S849', where: 'TEXT.parse (freeTextFacts316), cityPersonOf, cityHitsOrder, areaCountry, suggestByName', note: 'Places (3.316.0; collected item F-NAMECITY, decided 2026-12-10, N1 – N4; S472, S483, S761, S824): "All tracks mastered by Ferran Conangla, Barcelona." – the town after the name of studio work (mastered, remastered, mixed, remixed, recorded, engineered, edited, produced, arranged; also "… by Name (Town)", "Name – mastering, Town") is where it was done: the area "mastered in" (release) or "recorded in", "mixed in" … (the tracks of the role), entered directly; the name alone the person (until 3.315.0 "Barcelona" was a second person). Only a town: a country stays where the person is from (left out, origin); a name of the text or a release artist stays a person. Of several towns of that name the one in the country of the person in MusicBrainz first, then of the release, then of another area of the import; else the question of the entry' },
+    { id: 'S849', where: 'TEXT.parse (freeTextFacts316), cityPersonOf, cityHitsOrder, areaCountry, suggestByName, mixByLine, dayListDate (3.357.0)', note: 'Places (3.316.0; collected item F-NAMECITY, decided 2026-12-10, N1 – N4; S472, S483, S761, S824): "All tracks mastered by Ferran Conangla, Barcelona." – the town after the name of studio work (mastered, remastered, mixed, remixed, recorded, engineered, edited, produced, arranged; also "… by Name (Town)", "Name – mastering, Town") is where it was done: the area "mastered in" (release) or "recorded in", "mixed in" … (the tracks of the role), entered directly; the name alone the person (until 3.315.0 "Barcelona" was a second person). Only a town: a country stays where the person is from (left out, origin); a name of the text or a release artist stays a person. Of several towns of that name the one in the country of the person in MusicBrainz first, then of the release, then of another area of the import; else the question of the entry; since 3.357.0 (collected item F-MIXBY, decided 2026-12-21; Barry Guy "The Blue Shroud") "Mixed by A and B, Warsaw, February 16, 17, 2016, and by C, March 15, 16, 2016." – the town after the names the place of the work (mixed in Warsaw), the days no names, "and by C" the same role, each group\'s days the date of its credits (until 3.356.0 "Warsaw" and "February 16" were persons, C missing)' },
     { id: 'S850', where: 'TEXT.parse (freeTextFacts316)', note: 'Texts (3.316.0; collected item F-PROSEPHOTO, decided 2026-12-10; Z-INSIDECOVER): "The two photographs on the inside of the gatefold record sleeve are by the great photographer Jim Four." – photography of Jim Four, credited "inside gatefold" (cover, inside cover, back cover, booklet as the sentence says); until 3.315.0 the sentence was prose only' },
     { id: 'S851', where: 'TEXT.parse (freeTextFacts316, proseSugg), promoAskSkip', note: 'Works (3.316.0; collected item F-PROSEWORKBY, decided 2026-12-10; S320): "… the Clown in despair in “Ausdrücke – Rondo für einen Clown” by Hubert Stuppner." – a title of a track in quotation marks and "by" a name in a sentence: the composer of the work of that track, a suggestion – held on Skip, the sentence in the lines left out offers it ("＋ Add"). The title as the release has it, its start, or its head before " – " / ":"' },
     { id: 'S852', where: 'TEXT.parse (freeTextFacts316)', note: 'Texts (3.316.0; collected item F-SIGNAMEONLY, decided 2026-12-10; S279, S796): a name alone below prose in the first person ("In my studio, various archive recordings …", then "Barry Guy"; below it nothing, "credits" or "released …") signs it – the liner notes of that person (S279 takes only a signature with a date; until 3.315.0 "Barry Guy" was left out as the release\'s artist)' },
@@ -7774,7 +7776,7 @@
     { id: 'S870', where: 'titleCitiesOf (personNames), findTitleCities', note: 'Track titles (3.318.0; collected item F-TITLECITYNAME, decided 2026-12-11; S805): the names in brackets after the titles of a live release ("Essay (Luca Lombardi)") are cities only where MusicBrainz has an area of that name – not a person of the release, not a composer read from them (S869). Until 3.317.0 each name "recorded in" its track' },
     { id: 'S871', where: 'TEXT.parse (titleAlias, titleSpelled, resolveTitles), sourceContext (trackTitles)', note: 'Texts (3.318.0; collected item F-TITLEFUZZY, decided 2026-12-11; Winter Boogie, Bandcamp): a numbered line of a text\'s track list written a little otherwise than its track ("6. Trinkle Tinkle" – "Trincle Tincle" in MusicBrainz; the same number, at most three letters apart, a quarter of the title) is that track: left out as a title of the track list with MusicBrainz\'s spelling (a hint), its spelling a second title of the track for exceptions and quotations ("except “Trinkle Tinkle” by …"). Until 3.317.0 not recognized' },
     { id: 'S872', where: 'TEXT.parse (exceptByLines318, EXCEPT_BY_WORD), composedLines350, finishOtherTracks (3.350.0)', note: 'Texts (3.318.0; collected item F-EXCEPTBY, decided 2026-12-11; Winter Boogie): "All Music by Alexander von Schlippenbach (GEMA) and Paal Nilssen-Love (TONO) except “Trinkle Tinkle” by Thelonious Monk." – the names before the exception on the other tracks, the names after it on the tracks it names (titles in quotation marks, "track 6"); "except", "apart from", "save for", "other than", "außer", "excepto", "salvo", "sauf", "tranne"; its own verb ("…, except “T” composed by X"), names in brackets ("except “T” (X)"). A rights society in brackets after a name is no entry. Until 3.317.0 the first name on all tracks, the others lost, the societies on Skip. All free texts. Since 3.323.0 a web address in the line is never part of a name – a profile the link of the name before it (T032); since 3.350.0 (F-COMPOSEDSENT, T036) the exception in sentences of their own: "All other music by Bea Moll and Tom Field." ("All other tracks by", "Alle anderen Stücke von", "Toda la demás música de", "Toutes les autres musiques de", "Tutta l\'altra musica di", "Todas as outras músicas de") – composer of the tracks no other writer of the text names, before or after it ("Track 6 (Antonio) is a composition by Ann Lee."); none named: all tracks. Until 3.349.0 not recognized' },
-    { id: 'S873', where: 'TEXT.parse (moreTextLine), quoteSaid, QUOTE_UNNAMED, quoteLyr, trackVoiced, arrSuggHtml (wq-kind), workNotesHtml (wq-link) (3.351.0)', note: 'Works (3.318.0; collected item F-QUOTESLINE, decided 2026-12-11; Winter Boogie; S453): "Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk." – the work of each track named "quotes music from" the works named (MusicBrainz\'s of that composer, offered in yellow as S453, staged with ✓); also "“Song” quotes “X” (Y)", "with a quote from", "zitiert", "cita", "cite". The composer is not credited on the track\'s work. Until 3.317.0 not recognized; since 3.351.0 (collected item F-QUOTESTRAD, decided 2026-12-19; S902, S453) the kind of each quotation by what is known – the sentence says the words are quoted ("lyrics", "words", "verses", "Liedtext", "letra", "paroles", "testo"): "quotes lyrics from"; the music ("melody", "theme", "motif", "riff", "Melodie", "melodía", "mélodie", "melodia"): "quotes music from"; else by the track – nobody sings there and its work has no language of lyrics: musical; a voice, a lyricist or a language of lyrics: both offered, none suggested –, switched (⇄) before it is confirmed; the same for "Quotes from X by Y" below a title (until 3.350.0 "quotes lyrics from" by itself, now so only when the words are said, else to confirm). Quotations without a work named – "Tracks 1, 3, and 5 use quotes from traditional fishing songs …" (also "contain quotes from", "quote", "zitieren", "citan", "citent", "citano") – a mark at those tracks (S902): no work named, a search and a field for the link of a work of MusicBrainz – chosen, the suggestion to confirm; nothing staged without one. Until 3.350.0 not recognized' },
+    { id: 'S873', where: 'TEXT.parse (moreTextLine), quoteSaid, QUOTE_UNNAMED, quoteLyr, trackVoiced, arrSuggHtml (wq-kind), workNotesHtml (wq-link) (3.351.0), proseWorks (FRAG_BY) (3.357.0)', note: 'Works (3.318.0; collected item F-QUOTESLINE, decided 2026-12-11; Winter Boogie; S453): "Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk." – the work of each track named "quotes music from" the works named (MusicBrainz\'s of that composer, offered in yellow as S453, staged with ✓); also "“Song” quotes “X” (Y)", "with a quote from", "zitiert", "cita", "cite". The composer is not credited on the track\'s work. Until 3.317.0 not recognized; since 3.351.0 (collected item F-QUOTESTRAD, decided 2026-12-19; S902, S453) the kind of each quotation by what is known – the sentence says the words are quoted ("lyrics", "words", "verses", "Liedtext", "letra", "paroles", "testo"): "quotes lyrics from"; the music ("melody", "theme", "motif", "riff", "Melodie", "melodía", "mélodie", "melodia"): "quotes music from"; else by the track – nobody sings there and its work has no language of lyrics: musical; a voice, a lyricist or a language of lyrics: both offered, none suggested –, switched (⇄) before it is confirmed; the same for "Quotes from X by Y" below a title (until 3.350.0 "quotes lyrics from" by itself, now so only when the words are said, else to confirm). Quotations without a work named – "Tracks 1, 3, and 5 use quotes from traditional fishing songs …" (also "contain quotes from", "quote", "zitieren", "citan", "citent", "citano") – a mark at those tracks (S902): no work named, a search and a field for the link of a work of MusicBrainz – chosen, the suggestion to confirm; nothing staged without one. Until 3.350.0 not recognized; since 3.357.0 (collected item F-FRAGQUOTE, decided 2026-12-21; Barry Guy "The Blue Shroud") "Fragments of compositions by Biber and J.S. Bach are mingled into …" – a work in quotation marks after a composer\'s name in the title of a track ("H.I.F. Biber, “The carrying of the cross”") is quoted by that track\'s work (offered with ✓, S902)' },
     { id: 'S874', where: 'TEXT.parse (tidyLines)', note: 'Texts (3.318.0; collected item F-LAYOUTSPACE, decided 2026-12-11; Winter Boogie): "Cover and lay out by Lasse Marhaug", "lay-out", "Lay-Out" – the layout (design), credited as written in small letters ("lay out", "lay-out"; since 3.319.0, F-LAYOUTCREDIT – until then "layout"). Until 3.317.0 not recognized' },
     { id: 'S875', where: 'headNounCands (AND_WORDS_ALL), splitRoles (a role known whole; the \'and\' of the text\'s languages, S634)', note: 'Roles (3.319.0; collected item F-ANDLASTWORD, decided 2026-12-11; Diles que no me maten; S035, S634, S629): roles joined by "and" in a language of the word lists – "Batería y sintetizador", "Voz e chitarra", "Basse et chœurs", "Bass und Gesang" (and, y, und, et, e, en, och, oraz, og, i, &, +) – are never one instrument by the last word (S035): they are read one by one. An instrument MusicBrainz has whole ("pipe and tabor", "flauta y tamboril") stays one, in a list too ("Voz, flauta y tamboril"); another role known whole only where a part alone is no role ("Words and Music": writer; "Music and Lyrics" stays two). A hyphen is no "and" ("sticks-and-stones"), nor a sign between letters ("A & R Consultant"). Until 3.318.0 "Raúl Ponce Ramírez- Batería y sintetizador" was one instrument (synthesizer, MusicBrainz\'s alias "sintetizador") and the line was not recognized' },
     { id: 'S876', where: 'textExtras (named)', note: 'Texts (3.319.0; collected item F-QUOTEDEDUP, decided 2026-12-11; Winter Boogie; S295, S873): two quotations or covers of one line are two – "Track 1 has quotes from “Green Chimneys”, track 3 from “Reflections”; both by Thelonious Monk." gives both (the same line in the credits and in "about" stays one). Until 3.318.0 the second was taken for the first, by its line' },
@@ -8043,7 +8045,7 @@
     { id: 'S061', where: 'TEXT.parse (readClause; TEXT_SOFTWARE)', note: 'Texts (3.38.17): a line "With …" names what the release\'s artist plays – "With Apple Logic, Sequential PX, flutes, lap steel, bells and objects": its instruments and voices the release\'s artist\'s (several artists: offered to each), words that may be instruments asked as in a list (S051); a name in it a guest ("with Oliver Lake": guest performer; "with Oliver Lake on saxophone" / "(saxophone)": guest saxophone); music software (T056) is left out ("software"). A line with a colon ("With Strings: …") and a make before a name ("Gibson Les Paul") are no such guests. Off: such a line is read as before (mostly not recognized)' },
     { id: 'S060', where: 'personCase, personCaseOf, groupCredits, entryNameHtml, caseBackHtml, setCaseUp, sourceCreditFor', note: 'A person\'s name all in capitals ("TORBEN SNEKKESTAD", "ABBA") and a name variation in capitals ("LAKE") in normal case – "Torben Snekkestad" – from every source (Discogs names and their spellings, texts, text from cover art, the Discogs notes, Bandcamp): a word of three letters or more with a vowel (also Cyrillic, Greek); two letters ("DJ", "MC"), letters without a vowel ("BMS") and initials stay, a particle between the names is small ("Paco de Lucía"). "↺ in capitals" in the head of the entry takes the spelling of the source again, also as the "credited as" of its roles (one typed by hand stays), and back. Linked to a MusicBrainz name all in capitals ("ABBA", "MF DOOM"): that name is shown, the source\'s capitals are the "credited as" ("DOOM"; none for "ABBA"). Persons only (3.38.12); since 3.336.0 a spelling in capitals that is the person\'s initials ("SOC", "AJ") stays as written (S941)' },
     { id: 'S057', where: 'personCopyright, mergePersonCopyrights, suggestByName', note: '℗ / © of a person Discogs lists as a label (3.37.10): a company entry with a person\'s name and only ℗ / © rows ("Copyright © – Martin Davidson", "Phonographic Copyright ℗ – Martin Davidson") whose Discogs link MusicBrainz does not know – a person of that name in the dashboard (another Discogs credit) takes the rows (artist–release copyright, phonographic copyright; the row says so, "As the label instead" gives them back); an artist of that name linked in this release becomes the entry\'s MB entity; otherwise the name is searched: artists and labels of that name, each named as such' },
-    { id: 'S056', where: 'findFestivals, festivalHtml, festNameIs, festCreditOf, festKindTagHtml, festKindCycle, festCreditPass (refresh), festCreditLook, festCreditHtml, festCreditTake, festCreditBack, festEventRows (3.348.0)', note: 'Festival recordings (3.37.8): a sentence of the text or the notes with a festival (T055) – "… during the du Maurier, Ltd. International Jazz Festival Vancouver" – gives a hint above the entries: MusicBrainz prefers the event to the place (the event is linked to its place); with a date in the sentence, MusicBrainz\'s events of that name whose time holds the date are offered – never set, a click adds one as an entry; since 3.348.0 (collected item F-FESTCREDIT, decided 2026-12-18) also a festival as a credit – an entry of any source whose name is a festival\'s (these words, with a capital, not a place\'s: "Royal Festival Hall"): its tag says "Event" and switches Event → Label → Artist (at Event as the source gives it; a label or an artist as S193 switches an entry); MusicBrainz\'s events of its name word for word (as S130 compares them) whose time holds a date of the recordings (the column Performance of the date matrix, the most precise) are offered below its head – never set; a click makes the entry that event: "recorded at" (videos as S132 asks), its rows of the source left out (MusicBrainz has no producer of an event), "↶ As the source gives it" brings them back. None found, or no date: the entry stays as the source gives it, said there. Before S969: a festival credited as a label becomes no artist; since 3.352.0 (F-AFFILKEEP) the kind of a festival chosen by hand (a label, an artist) kept with the import of the release as well; (F-FESTHALL, S007) a name with a word of places of the Romance languages too ("Teatro del Festival", "Salle du Festival") is a place, no festival' },
+    { id: 'S056', where: 'findFestivals, festivalHtml, festNameIs, festCreditOf, festKindTagHtml, festKindCycle, festCreditPass (refresh), festCreditLook, festCreditHtml, festCreditTake, festCreditBack, festEventRows (3.348.0), eventStaffLine (3.357.0)', note: 'Festival recordings (3.37.8): a sentence of the text or the notes with a festival (T055) – "… during the du Maurier, Ltd. International Jazz Festival Vancouver" – gives a hint above the entries: MusicBrainz prefers the event to the place (the event is linked to its place); with a date in the sentence, MusicBrainz\'s events of that name whose time holds the date are offered – never set, a click adds one as an entry; since 3.348.0 (collected item F-FESTCREDIT, decided 2026-12-18) also a festival as a credit – an entry of any source whose name is a festival\'s (these words, with a capital, not a place\'s: "Royal Festival Hall"): its tag says "Event" and switches Event → Label → Artist (at Event as the source gives it; a label or an artist as S193 switches an entry); MusicBrainz\'s events of its name word for word (as S130 compares them) whose time holds a date of the recordings (the column Performance of the date matrix, the most precise) are offered below its head – never set; a click makes the entry that event: "recorded at" (videos as S132 asks), its rows of the source left out (MusicBrainz has no producer of an event), "↶ As the source gives it" brings them back. None found, or no date: the entry stays as the source gives it, said there. Before S969: a festival credited as a label becomes no artist; since 3.352.0 (F-AFFILKEEP) the kind of a festival chosen by hand (a label, an artist) kept with the import of the release as well; (F-FESTHALL, S007) a name with a word of places of the Romance languages too ("Teatro del Festival", "Salle du Festival") is a place, no festival; since 3.357.0 (collected item F-EVENTSTAFF, decided 2026-12-21; Barry Guy "The Blue Shroud") "Festival director: …, Curator: …, Coordination: …" – who ran the festival – is left out with its reason (until 3.356.0 not recognized), and gives no hint of a festival of its own; neither does a festival in the bracket of a photographer (F-PHOTONOTES)' },
     { id: 'S055', where: 'TEXT.parse (readClause; TEXT_GUEST_HEAD, TEXT_FEAT_HEAD)', note: 'Texts (3.37.2): "Special Guest: M. Osswald on Sax and Clarinet" – the words before the colon are no person (T053): "Special Guest(s)", "Guest(s)" (and in German, French, Spanish) give the attribute guest to the instruments and voices of the names after it (a name without roles: performer, guest), "featuring", "feat.", "with" give none; "NAME on X and Y" (instruments or voices) gives them to the name, also without such a word. Before: "Special Guest" was read as the name and "M. Osswald on Sax" as a role credit' },
     { id: 'S025', where: 'mapRole, roleCreditFor (FOREIGN_TERMS)', note: 'An instrument or voice in German, Spanish or French (T034: "Schlagzeug", "batería", "batterie") is mapped as its English term and gets no role credit – it is a translation, MusicBrainz\'s own name is used ("Flügel" → grand piano, "batterie" → drums (drum set), not credited "drums"; 3.21.2)' },
     { id: 'S011', where: 'roleCreditFor, caseCredit (ART_TYPES, GENERIC_WORDS)', note: 'Artwork role credits are in lower case; instrument models keep their capitals ("Fender Rhodes"); from 3.34.28 with S052 only proper names (MusicBrainz\'s and T052) and models with digits' },
@@ -13607,7 +13609,11 @@
     const ART_SIZE = /^\d+(?:[.,]\d+)?\s*(?:x|×|by)\s*\d+(?:[.,]\d+)?(?:\s*(?:x|×|by)\s*\d+(?:[.,]\d+)?)?\s*(?:cm|mm|m|in|inch|inches|ft|feet|zoll|pulgadas|pouces|pollici|polegadas|"|”|″)?\.?$/iu;
     const ART_TECHNIQUE = /^(?:acrylics?|oils?|oil paint|watercolou?rs?|gouache|ink|indian ink|pencil|graphite|charcoal|tempera|pastels?|mixed media|collage|photograph|c-print|giclée|screenprint|lithograph|etching|woodcut)(?:\s+(?:and|&)\s+\p{L}+)?(?:\s+on\s+(?:canvas|paper|board|wood|linen|panel|card|cardboard))?\.?$/iu;
     const artPart = (n) => ruleOn('S916') && (ART_SIZE.test(String(n).trim()) || ART_TECHNIQUE.test(String(n).trim()));
-    const looksLikeName = (n) => !!n && !artPart(n) && n.length <= 60 && n.split(' ').length <= 6 && !/https?:|www\./.test(n) && (!/\d{3,}/.test(n) || studioNumber(n)) && (ruleOn('S396') ? !/@[\w-]+\.\w|^@|\s@/.test(n) : !/@/.test(n)) && /\p{L}/u.test(n);
+    // ([F-DURINGFEST] 3.357.0, S378) the name of a place of seven or eight words with "of" in it, each word with a capital or a particle – "Witold
+    // Lutoslawski Concert Studio of Polish Radio" – is one too (until 3.356.0 six words at most; "Hall of North Radio during the tour" is none)
+    const nameWords = (n) => (ruleOn('S378') && TEXT_PLACE_WORDS.test(n) && /\s(?:of|de|del|della|der|des|di|du|van|von)\s/i.test(n)
+      && String(n).trim().split(/\s+/).every((w) => /^\p{Lu}/u.test(w) || /^(?:of|the|de|del|della|der|des|di|du|van|von|la|le|y|and|&)$/i.test(w)) ? 8 : 6);
+    const looksLikeName = (n) => !!n && !artPart(n) && n.length <= 70 && n.split(' ').length <= nameWords(n) && (n.length <= 60 || nameWords(n) > 6) && !/https?:|www\./.test(n) && (!/\d{3,}/.test(n) || studioNumber(n)) && (ruleOn('S396') ? !/@[\w-]+\.\w|^@|\s@/.test(n) : !/@/.test(n)) && /\p{L}/u.test(n);
 
     /**
      * [3.7.0] A place and its area: "Loft in Cologne, june 16/17 2018" and "Loft, Cologne" → { name: 'Loft',
@@ -17708,6 +17714,195 @@
       if (add.length) out = [...out, '', ...uniq(add)];
       return out;
     }
+    /** (3.357.0) Inside brackets or quotation marks at the end of this text (an open one not closed). */
+    const openAt = (t) => {
+      let d = 0;
+      let q = 0;
+      for (const ch of String(t || '')) {
+        if (ch === '(' || ch === '[') d++;
+        else if ((ch === ')' || ch === ']') && d) d--;
+        else if (ch === '“' || ch === '„') q++;
+        else if (ch === '”' && q) q--;
+      }
+      return d > 0 || q > 0 || (String(t || '').match(/"/g) || []).length % 2 === 1;
+    };
+    /**
+     * [F-RUNONLABELS] (3.357.0, S269; S144, S321) A role with its colon in the middle of a line, no full stop before it – "… Mira Holm Photos:
+     * …", "… 2015) Cover art and graphic design: …": a line of its own from there. Only a role of the register (one or joined, colonRoleHead) or a head
+     * of a work ("Recording:"), with a capital, after a small letter, a digit or a closing bracket; not the first colon of the part, not in brackets or
+     * quotation marks; not a part of a longer role ("Cover Design"); not in a line of parts with signs between them (T054). → the parts
+     */
+    function runOnLabels(P, line) {
+      const out = [];
+      let rest = String(line || '');
+      // (a line of parts with signs between them – "Cover-Photo: X » Photos: Y « Cover Design: Z" – is read part by part as before, T054)
+      if (/[»«|•·]/.test(rest)) return [rest];
+      for (let guard = 0; guard < 12 && /:\s+\S/.test(rest); guard++) {
+        let cut = -1;
+        const re = /:\s+\S/g;
+        let m;
+        while (cut < 0 && (m = re.exec(rest))) {
+          const before = rest.slice(0, m.index);
+          if (!/:\s/.test(before) || openAt(before)) continue;
+          const words = before.split(/\s+/);
+          for (let n = Math.min(6, words.length - 1); n >= 1 && cut < 0; n--) {
+            const head = words.slice(-n).join(' ');
+            const prev = words.slice(0, -n).join(' ');
+            if (!/^\p{Lu}/u.test(head) || /[:;,.]$/.test(prev) || !/[\p{Ll}\d)\]”"’]$/u.test(prev)) continue;
+            const longer = words.length - n - 1 >= 0 ? `${words[words.length - n - 1]} ${head}` : '';
+            if (!/^[\p{L}][\p{L} &+/'’.-]*$/u.test(head) || (longer && /^\p{Lu}[\p{L} &+/'’.-]*$/u.test(longer) && colonRoleHead(P, longer))) continue;
+            if (colonRoleHead(P, head) || colonActs(head)) cut = before.length - head.length;
+          }
+        }
+        if (cut <= 0) break;
+        out.push(rest.slice(0, cut).trim());
+        rest = rest.slice(cut).trim();
+      }
+      out.push(rest);
+      return out.filter(Boolean);
+    }
+    /**
+     * [F-PHOTONOTES] (3.357.0, S277; S091, S437, S056) "Photos: A (Portrait B), C (live at X-Festival 2015), D (photo of the band, 2015)": each name
+     * photography – the rest of its bracket its credit, a year in it the date of the photography (P.photoNotes, finishPlaces); the bracket no place
+     * (S437) and no festival (S056). → the line without the brackets
+     */
+    const PHOTO_HEAD = /^(\s*(?:photos?|photographs?|photography|photo\s+credits?|fotos?|fotografien?|fotograf[íi]as?|photographies?|fotografie)\s*:\s*)(.+?)\s*(\.?)\s*$/iu;
+    function photoNoteLine(P, line) {
+      const m = String(line || '').match(PHOTO_HEAD);
+      if (!m) return line;
+      const items = [];
+      let d = 0;
+      let cur = '';
+      for (const ch of m[2]) {
+        if (ch === '(') d++;
+        if (ch === ')' && d) d--;
+        if (ch === ',' && !d) { items.push(cur.trim()); cur = ''; } else cur += ch;
+      }
+      items.push(cur.trim());
+      const parts = items.map((x) => x.match(/^(\p{Lu}[^()]{1,60}?)\s*(?:\(([^()]{1,100})\))?$/u));
+      if (parts.some((x) => !x) || !parts.some((x) => x[2])) return line;
+      for (const x of parts) {
+        if (!x[2]) continue;
+        const year = (x[2].match(/(?<!\d)((?:19|20)\d{2})(?!\d)/) || [])[1] || '';
+        const credit = x[2].replace(/(?<!\d)(?:19|20)\d{2}(?!\d)/, ' ').replace(/\s*,\s*(?=,|$)|^\s*,\s*/g, '').replace(/\s+/g, ' ').replace(/[,\s]+$/, '').trim();
+        P.photoNotes.set(norm(x[1].trim()), { credit, year, note: x[2] });
+      }
+      return `${m[1]}${parts.map((x) => x[1].trim()).join(', ')}${m[3]}`;
+    }
+    /** (3.357.0) "April 10, 11, 2019", "10, 11 April 2019", "April 10–11, 2019" → the date fields of the first to the last day, or null. */
+    function dayListDate(t) {
+      const x = String(t || '').trim().replace(/\s+/g, ' ');
+      let m = x.match(/^(\p{L}+)\.? (\d{1,2})((?:\s*(?:,|and|&|–|-)\s*\d{1,2})*),? ((?:19|20)\d{2})$/u);
+      let mon;
+      let d1;
+      let d2;
+      let y;
+      if (m) {
+        mon = MONTH_BY_NAME.get(m[1].toLowerCase());
+        d1 = m[2];
+        d2 = ((m[3] || '').match(/(\d{1,2})\s*$/) || [])[1] || m[2];
+        y = m[4];
+      } else if ((m = x.match(/^(\d{1,2})\.?((?:\s*(?:,|and|&|–|-)\s*\d{1,2}\.?)*) (\p{L}+)\.?,? ((?:19|20)\d{2})$/u))) {
+        mon = MONTH_BY_NAME.get(m[3].toLowerCase());
+        d1 = m[1];
+        d2 = ((m[2] || '').match(/(\d{1,2})\.?\s*$/) || [])[1] || m[1];
+        y = m[4];
+      }
+      if (!mon || !y || Number(d1) > 31 || Number(d2) > 31) return null;
+      const mm = String(mon);
+      return { by: y, bm: mm, bd: String(Number(d1)), ey: y, em: mm, ed: String(Number(d2)) };
+    }
+    /**
+     * [F-MIXBY] (3.357.0, S849, S420) "Mixed by A and B, Warsaw, February 16, 17, 2016, and by C, March 15, 16, 2016." – the town after the names the
+     * place of the work (as S849), the days no names, "and by C" the same role; each group's days the date of its credits (P.creditDates). Only a
+     * sentence of studio work with a town or days after its names (the town one word – two with "New", "San" … –, after a list that ends with "and");
+     * the town written "in <town>" (as "Mixed by A in Warsaw": mixed in).
+     */
+    const MIXBY_VERB = /\b(Mixed|Mastered|Remixed|Remastered|Recorded|Engineered|Edited)\s+by\s+([^.;]+?)\.(?=\s|$)/gu;
+    function mixByLine(P, line) {
+      return String(line || '').replace(MIXBY_VERB, (all, verb, body) => {
+        const groups = body.split(/,?\s+and\s+by\s+/i);
+        const out = [];
+        let changed = groups.length > 1;
+        for (const g of groups) {
+          const segs = g.split(/\s*,\s*/).filter(Boolean);
+          let k = segs.length;
+          let date = null;
+          for (let i = 1; i < segs.length; i++) {
+            const dd = dayListDate(segs.slice(i).join(', '));
+            if (dd) { date = dd; k = i; break; }
+          }
+          let town = '';
+          const names = segs.slice(0, k);
+          const last = names[names.length - 1] || '';
+          if (names.length >= 2 && /^\p{Lu}[\p{L}'’-]+$|^(?:New|San|Santa|Saint|St\.?|Los|Las|Rio|Buenos|Tel|Hong|Kuala)\s+\p{Lu}[\p{L}'’-]+$/u.test(last)
+            && (date || /\s(?:and|&)\s/i.test(names[names.length - 2])) && names.length <= 3) {
+            town = last;
+            names.pop();
+          }
+          if (date || town) changed = true;
+          if (!names.length) return all;
+          const who = names.join(', ');
+          if (date) who.split(/\s*(?:,|\band\b|&)\s*/i).filter(Boolean).forEach((n) => P.creditDates.set(`${norm(n)}|${verb.toLowerCase()}`, date));
+          out.push(`${verb} by ${who}${town ? ` in ${town}` : ''}.`);
+        }
+        return changed ? out.join(' ') : all;
+      });
+    }
+    /**
+     * [F-DURINGFEST] (3.357.0, S378; S056, S130, S131) "Recorded October 17, 18, 2015, during the Ad Libitum Festival Warsaw organised by the Polish Music
+     * Council Foundation at the Witold Lutoslawski Concert Studio of Polish Radio." – recorded at that place on those days; "organised by …" no credit
+     * (left out, said why); the hint of the festival as before (S056 reads the text as written).
+     */
+    const FEST_WORD = new RegExp(TEXT_FESTIVAL_WORDS.source, 'iu');
+    function duringFestLine(P, line) {
+      return String(line || '').replace(/\b(Recorded(?:\s+live)?)\s+([^.]*?),?\s+during\s+(?:the\s+)?([^.]+?)\s+(?:(?:organi[sz]ed|presented|hosted|curated|promoted|run)\s+by\s+([^.]+?)\s+)?at\s+((?:the\s+)?\p{Lu}[^.]*?)(?=\.(?:\s|$)|$)/gu,
+        (all, verb, days, fest, org, place) => {
+          if (!FEST_WORD.test(fest) || /\bat\s/i.test(fest)) return all;
+          if (org) P.ignored.push({ text: `${fest} – organised by ${org.trim()}`, why: 'festOrganiser' });
+          return `${verb} ${days.trim()} at ${place.trim()}`;
+        });
+    }
+    /**
+     * [F-EVENTSTAFF] (3.357.0, S056; S370) "Festival director: Tomas Ferro, Curator: Mira Holm, Coordination: Ines Vale." – who ran the
+     * festival, no credit of the recordings: left out, said why. A sentence only of such heads with their names (director of a festival or of the
+     * art, curator, coordination, organisation …), the festival named in it or before it.
+     */
+    const STAFF_HEAD = String.raw`(?:(?:festival|artistic|concert|event|programme|program|music)\s+(?:director|directors|manager|management|organi[sz]er|organi[sz]ers|production)|curators?|curated|curation|co-?ordination|co-?ordinators?|organi[sz]ation|organi[sz]ers?|festival\s+team|press)`;
+    const STAFF_SENT = new RegExp(String.raw`(^|[.!?]\s+)(${STAFF_HEAD}\s*:\s*[^.:]+?(?:,\s*${STAFF_HEAD}\s*:\s*[^.:,]+?)*)\.(?=\s|$)`, 'giu');
+    function eventStaffLine(P, line, before) {
+      return String(line || '').replace(STAFF_SENT, (all, lead, sent, at, whole) => {
+        const ahead = `${before || ''} ${String(whole).slice(0, at)}`;
+        if (!FEST_WORD.test(sent) && !FEST_WORD.test(ahead)) return all;
+        P.ignored.push({ text: sent.trim(), why: 'eventStaff' });
+        return lead;
+      });
+    }
+    /**
+     * [F-BANDHEAD] (3.357.0, S087; S113, S114, S889, S242) A line alone above the lineup – "Blue Shroud Band", no colon –: the heading of the group (S087,
+     * its members said), when its name ends with a word of a group (Band, Orchestra, Ensemble, Trio …) or is a part of the release's artist (the whole
+     * of it stays its title line). The next line that is not empty and the one below it "Name: roles".
+     */
+    function bandHeadLines(P, lines) {
+      const out = [...lines];
+      const isLineup = (t) => !!t && P.NAME_ROLES.test(t) && !/^\p{Lu}[\p{L} ]{0,30}\s+by\s/u.test(t);
+      for (let k = 0; k < out.length; k++) {
+        const t = String(out[k] == null ? '' : out[k]).trim();
+        if (!t || /[:.;,!?\d]/.test(t) || !/^\p{Lu}/u.test(t) || t.split(/\s+/).length > 6 || (k > 0 && String(out[k - 1] || '').trim())) continue;
+        let j = k + 1;
+        if (j < out.length && !String(out[j] || '').trim()) j++;
+        if (!isLineup(String(out[j] || '').trim()) || !isLineup(String(out[j + 1] || '').trim())) continue;
+        // (the release's artist itself is its title line, as before – "Nordlicht Quartett" above the lineup of the Nordlicht Quartett)
+        if ((P.artistNames || []).some((n) => n && norm(n) === norm(t))) continue;
+        const own = (P.artistNames || []).some((n) => n && (norm(n).includes(norm(t)) || norm(t).includes(norm(n))));
+        if (!own && !BAND_WORD.test(t.split(/\s+/).slice(-2).join(' '))) continue;
+        if ((P.titleKeys || new Set()).has(norm(t))) continue;
+        out[k] = `${t}:`;
+        if (j === k + 2) out.splice(k + 1, 1);
+      }
+      return out;
+    }
+
     function tidyLines(P, lines0) {
       P.shaped = new Set();
       const keep = (t, raw0) => {
@@ -17752,6 +17947,23 @@
           return l;
         });
       }
+      // [F-RUNONLABELS] [F-PHOTONOTES] [F-MIXBY] [F-DURINGFEST] [F-EVENTSTAFF] (3.357.0, S269, S277, S849, S378, S056) the lines of "The Blue Shroud"
+      // (Barry Guy, 2016) and their kind – a role in the middle of a line, a list of photographers with notes, the work of two groups with their towns and
+      // days, a recording during a festival, who ran the festival
+      if (ruleOn('S269')) lines0 = lines0.flatMap((l) => { const parts = runOnLabels(P, String(l == null ? '' : l)); return parts.length > 1 ? parts.map((t) => keep(t, l)) : [l]; });
+      if (ruleOn('S277')) lines0 = lines0.map((l) => { const t = photoNoteLine(P, String(l == null ? '' : l)); return t === String(l) ? l : keep(t, l); });
+      if (ruleOn('S849')) lines0 = lines0.map((l) => { const t = mixByLine(P, String(l == null ? '' : l)); return t === String(l) ? l : keep(t, l); });
+      if (ruleOn('S378')) lines0 = lines0.map((l) => { const t = duringFestLine(P, String(l == null ? '' : l)); return t === String(l) ? l : keep(t, l); });
+      if (ruleOn('S056')) {
+        let seen = '';
+        lines0 = lines0.map((l) => {
+          const t0 = String(l == null ? '' : l);
+          const t = eventStaffLine(P, t0, seen).replace(/\s{2,}/g, ' ').trim();
+          seen = `${seen} ${t0}`.slice(-400);
+          return t === t0.trim() ? l : keep(t, l);
+        });
+      }
+      if (ruleOn('S087')) lines0 = bandHeadLines(P, lines0);
       // [3.248.0] (S626, S627, S629, S630) the shapes of a lineup first: tracks without the word "tracks", a hyphen after a name, a full stop
       // between roles, a name above the lines of its roles
       const lines1 = shapes3248(P, ruleOn('S709') ? headedFirstNames(P, lines0, keep) : lines0, keep);
@@ -21637,7 +21849,11 @@
         && !/\d/.test(nm) && !CREDITS_HEADING.test(nm) && !TEXT_MONTH_WORD.test(nm) && !TEXT_PLACE_WORDS.test(nm) && !regionOf(nm)
         && !isRole(P, cap(nm)) && !isRole(P, cap(nm.replace(/(?<=[^s])s$/i, ''))) && !(/(?:ed|ing|ion)$/i.test(nm) && isRole(P, `${cap(nm)} By`))
         && !TEXT_NOT_NAME.test(nm.replace(/^the\s+/i, '')) && !PUBLISHER_HEAD.test(t)
-        && !/\b(?:guests?|gäste|gast|featuring|feat|with|band|musicians|personnel|credits|thanks|line-?up|ensemble|tracks?|side|disc|cd|lp|section|bonus|part|volume|vol|set|act|movement)\b/i.test(nm);
+        && (!/\b(?:guests?|gäste|gast|featuring|feat|with|band|musicians|personnel|credits|thanks|line-?up|ensemble|tracks?|side|disc|cd|lp|section|bonus|part|volume|vol|set|act|movement)\b/i.test(nm)
+          // ([F-BANDHEAD] 3.357.0, S087) a band with a name of its own – "Blue Shroud Band", "Nordlicht Ensemble" –, not "The Band", "Horn Section"
+          || (ruleOn('S087') && words.length >= 2 && BAND_WORD.test(words[words.length - 1])
+            && words.slice(0, -1).filter((w) => !/^(?:the|our|my|his|her|their|full|complete|whole|backing|house|guest|special|big)$/i.test(w)).length >= 1
+            && !/\b(?:guests?|gäste|gast|featuring|feat|with|musicians|personnel|credits|thanks|line-?up|tracks?|side|disc|cd|lp|section|bonus|part|volume|vol|set|act|movement|horn|string|brass|rhythm)\b/i.test(words.slice(0, -1).join(' '))));
     };
 
     /**
@@ -23603,7 +23819,65 @@
       });
     }
     /** [F-PARSESTAGES] (3.193.0) Stage 4, part 4: places, areas, the tracks of scans, companies of the cover, signatures, names written small, surnames. */
+    /**
+     * [F-POEMLYR] (3.357.0, Q009, R107; S315) "… a poem by the writer X … turned the poem into songs …" – the poet as
+     * "poem" (Q009 asks: the words of the works, a poem in the booklet or read out); only when the text says the poem became songs (turned, set to
+     * music, vertont, convertido en canciones …). [F-FRAGQUOTE] (3.357.0, S873; S453, S902) "Fragments of compositions by Biber and J.S. Bach are
+     * mingled into …" – a work in quotation marks after a composer's name in the title of a track ("H.I.F. Biber, “The carrying of the cross”"): that
+     * track's work quotes music from it (MusicBrainz's work of that composer of that title, offered with ✓).
+     */
+    const POEM_BY = /\b(?:a|an|the|his|her|their|one|ein(?:em|es)?|un|una|une|uno)\s+(?:poems?|gedichts?|gedichte|poema|poemas|poème|poèmes|poesia|poesie)\s+(?:by|von|de|di|par|por|van)\s+(?:(?:the\s+|der\s+|des\s+|la\s+|le\s+|el\s+)?[\p{L}-]+\s+){0,3}?((?:\p{Lu}\.\s*){1,3}\p{Lu}[\p{L}'’-]+|\p{Lu}[\p{L}'’-]+(?:\s+(?:\p{Lu}\.\s*)?\p{Lu}[\p{L}'’-]+){1,3})/u;
+    const POEM_SONGS = /\b(?:(?:transform(?:ed|s|ing)?|turn(?:ed|s|ing)?|made|make|adapt(?:ed|s)?|set|sets|setting)\s+(?:the|this|that|her|his|their|these)\s+poems?\s+(?:in)?to\s+(?:[\p{L}-]+\s+){0,3}?(?:songs?|music|lieder)|(?:das|dieses|ihr|sein)\s+gedicht\s+(?:[\p{L}-]+\s+){0,4}?(?:vertont|in\s+lieder|zu\s+liedern)|(?:convirti[óo]|transform[óo])\s+(?:el|ese|este)\s+poema\s+en\s+canciones|(?:transform[ée]|mis)\s+(?:le|ce)\s+po[èe]me\s+en\s+(?:chansons|musique)|(?:trasformato|messo)\s+(?:la|questa)\s+poesia\s+in\s+(?:canzoni|musica))\b/iu;
+    const FRAG_BY = /\b(?:fragments?|excerpts?|quotations?|quotes|snippets?|fragmente|zitate|fragmentos|citas)\s+(?:of|from|aus|von|de|des)\s+(?:(?:the\s+)?(?:compositions?|works?|pieces?|music|kompositionen|werken|werke|obras|œuvres|oeuvres|composiciones)\s+)?(?:by|of|von|de|par|por)\s+(.+?)\s+(?:are|is|were|was|have\s+been|has\s+been|sind|wurden|werden|son|fueron|sont)\s+(?:[\p{L}]+\s+)?(?:mingled|woven|weaved|interwoven|integrated|incorporated|embedded|blended|quoted|mixed|eingewoben|verwoben|eingeflochten|zitiert|entretejidos|tejidos|citados|mêlés|tissés|intégrés|cités)\b/iu;
+    function proseWorks(P) {
+      const text = String(P.text || '');
+      if (ruleOn('Q009') && ruleOn('R107')) {
+        const pm = text.match(POEM_BY);
+        if (pm && POEM_SONGS.test(text) && looksLikeName(pm[1])) {
+          const sentence = (text.slice(0, pm.index + pm[0].length).match(/[^.\n]*$/) || [''])[0] + (text.slice(pm.index + pm[0].length).match(/^[^.\n]*\.?/) || [''])[0];
+          P.line0 = sentence.trim();
+          P.curLine = P.line0;
+          if (!P.credits.some((c) => norm((c.who || {}).name) === norm(pm[1]) && /^poem/i.test(String(c.role || '')))) addCredit(P, pm[1], 'Poem', null, { roleCredit: 'poem' });
+        }
+      }
+      if (ruleOn('S873')) {
+        const fm = text.match(FRAG_BY);
+        const names = fm ? fm[1].split(/\s*(?:,|\band\b|&|\bund\b|\by\b|\bet\b)\s*/i).map((x) => x.trim()).filter((x) => /^\p{Lu}/u.test(x)) : [];
+        const titles = Array.isArray(P.ctx0 && P.ctx0.tracks) ? P.ctx0.tracks.map((t) => String((t && t.title) || '')) : [];
+        for (const by of names) {
+          const sur = by.split(/[\s.]+/).filter(Boolean).pop();
+          if (!sur || sur.length < 3) continue;
+          titles.forEach((ti, k) => {
+            const re = new RegExp(`(?<![\\p{L}])${sur.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*,?\\s*["“„«]([^"”“»]{2,80})["”“»]`, 'gu');
+            for (const q of ti.matchAll(re)) {
+              const work = q[1].replace(/\s+/g, ' ').trim();
+              if (P.quotes.some((x) => x.work === work && x.scope && x.scope.set && x.scope.set.has(k))) continue;
+              P.quotes.push({ scope: { set: new Set([k]), spec: `track ${k + 1}` }, title: `track ${k + 1}`, tracks: [k], work, by, line: fm[0], kind: 'music', said: 'music' });
+            }
+          });
+        }
+        if (P.quotes.some((x) => x.line === (fm && fm[0])) && !P.ignored.some((y) => y.why === 'quote' && y.text === fm[0])) P.ignored.push({ text: fm[0], why: 'quote' });
+      }
+    }
+
     function finishPlaces(P) {
+      // [F-PHOTONOTES] [F-MIXBY] (3.357.0, S277, S849) a photographer's note and the days of a group's work on their credits
+      if (P.photoNotes && P.photoNotes.size) {
+        P.credits.forEach((c) => {
+          const pn = P.photoNotes.get(norm((c.who && c.who.name) || ''));
+          if (!pn || !/^photo/i.test(String(c.base || c.role || ''))) return;
+          if (pn.credit && !c.roleCredit) c.roleCredit = pn.credit;
+          if (pn.year && !c.date) c.date = { by: pn.year, ey: pn.year };
+        });
+      }
+      if (P.creditDates && P.creditDates.size) {
+        P.credits.forEach((c) => {
+          const v = String(c.base || c.role || '').toLowerCase().split(/\s+/)[0];
+          const d = P.creditDates.get(`${norm((c.who && c.who.name) || '')}|${v}`);
+          if (d && !c.date) c.date = { ...d };
+        });
+      }
+      proseWorks(P); // [F-POEMLYR] [F-FRAGQUOTE] (3.357.0)
       // [Z-DT-HANDMADE] (3.223.0, S513) the designer of a handmade package credited with its part ("sleeve")
       if (P.lineRoleCredit) P.credits.forEach((c) => { const rc = P.lineRoleCredit.get(norm(P.rawOf.get(c.line) || c.line || '')); if (rc && !c.roleCredit) c.roleCredit = rc; });
       // [Z-DT-MADEIN] (3.223.0, S511) "Made in Brisbane, Australia 2016": the year is that of the making – the row's date
@@ -24152,6 +24426,8 @@
       }
       P.affilOf = new Map(); // [Z-AFFIL] (3.146.0, S262) name → the company in brackets after it
       P.affilPlain = new Set(); // [F-AFFILKIND] (3.349.0, S262) the names whose bracket is no company's by its words ("Marta Ilves (Tallmoor)")
+      P.photoNotes = new Map(); // [F-PHOTONOTES] (3.357.0, S277) a photographer (norm) → { credit, year, note } of its bracket
+      P.creditDates = new Map(); // [F-MIXBY] (3.357.0, S849) "name|verb" → the date of that credit
       // [S041] (3.30.7) the release's artist as the band, or "the band", "we" (collected item 96)
       P.bandNames = new Set(P.artistNames.map((n) => norm(n)).filter(Boolean));
       // [S073] (3.42.3) the titles of the release and its tracks (no person)
@@ -46267,6 +46543,11 @@
       const notRec = !FEST_RECORDING.test(sentence) || storySentence(sentence);
       if (notRec && ruleOn('S209') && !ruleOn('S220')) continue;
       const at = sentence.indexOf(m[0]);
+      // ([F-PHOTONOTES] 3.357.0, S277) a festival in the bracket of a photographer ("Ada Brink (live at Unerhört-Festival 2015)"): where the photo
+      // was taken, no festival of the recordings; ([F-EVENTSTAFF] 3.357.0) "Festival director: …" – who ran it, said in the sentence of the festival
+      const pre = sentence.slice(0, Math.max(0, at));
+      if (ruleOn('S277') && PHOTO_LIST_AT.test(pre)) continue;
+      if (/^\s*[\p{L}-]*\s*(?:director|directors|manager|management|team|office|organi[sz]ers?|organi[sz]ation|production|press)\s*:/iu.test(sentence.slice(at + m[0].length))) continue;
       const name = festivalName(sentence.slice(0, Math.max(0, at)), m[0], sentence.slice(at + m[0].length));
       // (a place of that name is no festival: "Royal Festival Hall", "Festival Theatre")
       if (!/\p{Lu}/u.test(name) || seen.has(norm(name)) || TEXT_PLACE_WORDS.test(name)) continue;
@@ -54801,8 +55082,14 @@
    */
   function dateOfArtNote(src, i) {
     const pre = src.slice(src.lastIndexOf('\n', Math.max(0, i - 1)) + 1, i);
-    return ruleOn('S278') && /[([]\s*(?:©|\(c\))\s*$/i.test(pre) && ART_WORD_RE.test(pre.replace(/[([]\s*(?:©|\(c\))\s*$/i, ''));
+    if (ruleOn('S278') && /[([]\s*(?:©|\(c\))\s*$/i.test(pre) && ART_WORD_RE.test(pre.replace(/[([]\s*(?:©|\(c\))\s*$/i, ''))) return true;
+    // ([F-PHOTONOTES] 3.357.0, S277) a year in the bracket of a photographer ("(photo of the band, 2015)") – that photograph's; not the bracket after a
+    // title ("Cover Photo: "Lodge" (1985)" – the cover's year)
+    return ruleOn('S277') && PHOTO_LIST_AT.test(pre);
   }
+  /** ([F-PHOTONOTES] 3.357.0, S277) In the bracket after a name of a list of photographers ("Photos: A (…), B (…"). */
+  const PHOTO_LIST_AT = new RegExp(String.raw`(?:[Pp]hotos?|[Pp]hotographs?|[Pp]hotography|[Pp]hoto\s+[Cc]redits?|[Ff]otos?|[Ff]otografien?|[Ff]otograf[íi]as?|[Pp]hotographies?|PHOTOS?)\s*:\s*`
+    + String.raw`(?:\p{Lu}[^():]{0,60}?\([^()]*\)\s*,\s*)*\p{Lu}[\p{L}'’.\- ]{1,60}?\s*\([^()]*$`, 'u');
 
   function datesWithContext(src0, mentioned = null) {
     const src = joinByBreak(src0); // [Z-BYBREAKDATE] (3.187.0)
@@ -62774,6 +63061,20 @@
    * or – linked – their id). ((3.49.0, review) never by the title alone – without a name it is left to a search by hand; a failed search
    * is no "not found")
    */
+  /**
+   * ([F-FRAGQUOTE] 3.357.0, S873) A composer as a text names him and as MusicBrainz does: the same name, or the same surname with initials for the given
+   * names – "J.S. Bach" and "Johann Sebastian Bach", "G.F. Handel" and "Georg Friedrich Händel" (letters with and without accents alike).
+   */
+  function composerFits(n, mb) {
+    if (norm(n) === norm(mb)) return true;
+    if (!ruleOn('S873')) return false;
+    const f = (x) => foldWord(String(x || '')).toLowerCase().replace(/\.$/, '');
+    const a = String(n || '').replace(/\.(?=\S)/g, '. ').split(/\s+/).filter(Boolean);
+    const b = String(mb || '').split(/\s+/).filter(Boolean);
+    if (a.length < 2 || b.length < 2 || a.length !== b.length || f(a[a.length - 1]) !== f(b[b.length - 1])) return false;
+    return a.slice(0, -1).every((w, k) => { const x = f(w); const y = f(b[k]); return x.length === 1 ? y.startsWith(x) : x === y; });
+  }
+
   async function findWorkRels() {
     for (const [i, list] of S.workRels || []) {
       for (const r of list) {
@@ -62784,18 +63085,20 @@
           r.state = 'noWriter';
           continue;
         }
-        const who = [...ids.map((x) => `arid:${x}`), ...names.map((n) => `artist:${lucenePhrase(n)}`)];
+        // ([F-FRAGQUOTE] 3.357.0, S873) a name with initials ("J.S. Bach") also by its surname
+        const sur = ruleOn('S873') ? names.filter((n) => /\p{Lu}\./u.test(n)).map((n) => n.split(/[\s.]+/).filter(Boolean).pop()).filter(Boolean) : [];
+        const who = [...ids.map((x) => `arid:${x}`), ...names.map((n) => `artist:${lucenePhrase(n)}`), ...uniq(sur).map((n) => `artist:${lucenePhrase(n)}`)];
         const q = `work:${lucenePhrase(r.title)} AND (${who.join(' OR ')})`;
         try {
           const data = await mbWsIdle(`work?query=${encodeURIComponent(q)}&limit=10`);
           const hit = ((data && data.works) || []).find((w) => norm(w.title) === norm(r.title)
-            && (w.relations || []).some((x) => x.artist && (ids.includes(x.artist.id) || names.some((n) => norm(n) === norm(x.artist.name)))));
+            && (w.relations || []).some((x) => x.artist && (ids.includes(x.artist.id) || names.some((n) => composerFits(n, x.artist.name)))));
           r.found = hit ? { gid: hit.id, title: hit.title, writers: uniq((hit.relations || []).filter((x) => x.artist).map((x) => x.artist.name)) } : null;
           // [Z-QUOTEWORKS] (3.217.0, S453) every work of that composer of exactly that title (a part of a larger work only when it is one of
           // its own): to choose from
           if (r.kind === 'music') {
             r.candidates = ((data && data.works) || []).filter((w) => norm(w.title) === norm(r.title)
-              && (w.relations || []).some((x) => x.artist && names.some((n) => norm(n) === norm(x.artist.name))))
+              && (w.relations || []).some((x) => x.artist && names.some((n) => composerFits(n, x.artist.name))))
               .map((w) => ({ gid: w.id, title: w.title, disambiguation: w.disambiguation || '' }));
           }
           r.state = hit ? 'found' : 'none';

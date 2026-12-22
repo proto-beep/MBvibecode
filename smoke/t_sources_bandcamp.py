@@ -8513,4 +8513,68 @@ def case_workpub3354():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_bluedash3357():
+    """Credits Importer 3.357.0 (collected items F-RUNONLABELS, F-PHOTONOTES, F-MIXBY, F-DURINGFEST, F-EVENTSTAFF, F-BANDHEAD, F-POEMLYR, F-FRAGQUOTE;
+    decided 2026-12-21) – the dashboard, a Bandcamp album written as "The Blue Shroud" is (own words, names made up; the text of bluetext3357), track 1
+    named with two works by Pachelbel and Handel, MusicBrainz has those works:
+    A) The rows: photography of Jan Roth credited "live at Kranich-Festival" with 2018, of Eva Stern "photo of the band" with 2019; the mix of Max Weller
+       with April 10–11, 2019, of Ole Brandt with May 2–3, 2019; Hamburg mixed in; the studio recorded at; Mette Holm asks (poem); nothing not recognized.
+    B) One hint of a festival: Kranich Festival Hamburg (not "Festival director", not the photographer's Kranich-Festival); the date pool without 2018 and
+       without a year 2019 alone (the photographers' years).
+    C) Track 1's work: "quotes music from" Canon in D and Lascia ch’io pianga – offered to confirm (✓).
+    D) The rules off: as 3.356.0 – the lines not recognized, no quotations."""
+    CREDITS = ('Nordlicht Ensemble\n\nAnna Berg: Voice, Director\nTom Ries: Voice\nKai Lund: Voice\n\nComposition by Anna Berg (GEMA). Recorded March 3, 4, 2019, during '
+               'the Kranich Festival Hamburg organised by the North Music Foundation at the Ludwig Weber Concert Studio of North Radio. Festival director: Paul '
+               'Wiese, Curator: Lea Sommer, Coordination: Ida Krone. Recording engineers: Max Weller and Jonas Pohl. Mixed by Max Weller and Jonas Pohl, Hamburg, '
+               'April 10, 11, 2019, and by Ole Brandt, May 2, 3, 2019. Liner notes: Anna Berg, Lea Sommer Photos: Nina Falk (Portrait Anna Berg), Jan Roth (live at '
+               'Kranich-Festival 2018), Eva Stern (photo of the band, 2019) Cover art and graphic design: Lukas Mohr. Produced by Anna Berg.')
+    ABOUT = ('Anna Berg weaves baroque music and a poem by the Danish writer Mette Holm into the piece. She has turned the poem into songs for the singer Tom '
+             'Ries. Fragments of compositions by Johann Pachelbel and G.F. Handel are woven into the work.')
+    TITLES = ['Trailer (Part 2 *** J. Pachelbel, “Canon in D” *** G.F. Handel “Lascia ch’io pianga”)', 'Nordlicht']
+    PA, HA = H.uid('5a5a5a5a', 3571), H.uid('5a5a5a5a', 3572)
+    CW, LW = H.uid('cccccccc', 3571), H.uid('cccccccc', 3572)
+    lts0 = dict(H.LTS)
+    H.lt(1050, 'c8283596-6ad1-4e09-8d49-3a7f7a1b1050', 'musical quotation', 'work', 'work', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    ws0 = list(H.WORK_SEARCH)
+    comp = lambda g, n: [{'target-type': 'artist', 'type': 'composer', 'artist': {'id': g, 'name': n}}]  # noqa: E731
+    H.WORK_SEARCH[:] = [{'id': CW, 'title': 'Canon in D', 'aliases': [], 'relations': comp(PA, 'Johann Pachelbel')},
+                        {'id': LW, 'title': 'Lascia ch’io pianga', 'aliases': [], 'relations': comp(HA, 'Georg Friedrich Händel')}]
+    H.JS_WORKS.update({CW: (73571, 'Canon in D'), LW: (73572, 'Lascia ch’io pianga')})
+    ROWS = """() => window.__S.rows.filter(r => r.level !== 'skip' && /photo|mix|poem|recorded at/i.test(r.raw)).map(r => [(window.__S.artists.get(r.artistKey) || {}).name, r.raw,
+      r.roleCredit || '', r.date ? [r.date.by, r.date.bm || '', r.date.bd || '', r.date.ed || ''].join('-') : '', (r.notes || []).includes('askType') || !!r.askType])"""
+
+    def act(pg):
+        H.settle(pg, 2500)
+        return {'rows': pg.evaluate(ROWS), 'fest': pg.evaluate("(window.__S.festivals || []).map(f => f.name)"),
+                'sugg': pg.evaluate("[...document.querySelectorAll('.dci-mx-arrsugg')].map(n => n.textContent.replace(/\\s+/g, ' ').trim())")}
+    results = []
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://nordlicht.bandcamp.com/album/testalbum', CREDITS, ABOUT, titles=TITLES, band='Anna Berg', act=act)
+            off = bc3222(p, 'https://nordlicht.bandcamp.com/album/testalbum', CREDITS, ABOUT, titles=TITLES, band='Anna Berg', act=act,
+                         off=['S269', 'S277', 'S849', 'S378', 'S056', 'S087', 'S873', 'Q009'])
+    finally:
+        H.WORK_SEARCH[:] = ws0
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED['link_type'] = {str(k2): v for k2, v in H.LTS.items()}
+    a = o['act']
+    for k in ('rows', 'fest', 'sugg'):
+        print(k, a[k])
+    print('unrec', o['unrec'], 'pool', o['pool'], o['errs'])
+    rows = {(r[0], r[1]): r[2:] for r in a['rows']}
+    results.append(rows.get(('Jan Roth', 'Photos')) == ['live at Kranich-Festival', '2018---', False] and rows.get(('Eva Stern', 'Photos')) == ['photo of the band', '2019---', False]
+                   and rows.get(('Max Weller', 'Mixed By'), [''])[1] == '2019-4-10-11' and rows.get(('Ole Brandt', 'Mixed By'), [''])[1] == '2019-5-2-3'
+                   and ('Hamburg', 'Mixed In') in rows and ('Ludwig Weber Concert Studio of North Radio', 'Recorded At') in rows
+                   and rows.get(('Mette Holm', 'Poem'), [0, 0, False])[2] is True and not o['unrec'] and not o['errs'])
+    years = [x[0] for x in o['pool']]
+    results.append(a['fest'] == ['Kranich Festival Hamburg'] and not any(y.startswith('2018') for y in years) and '2019--' not in years)
+    results.append(any('Canon in D' in x for x in a['sugg']) and any('Lascia' in x for x in a['sugg']))
+    b = off['act']
+    print('D)', off['unrec'], b['fest'])
+    results.append(len(off['unrec']) >= 3 and not b['sugg'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())
