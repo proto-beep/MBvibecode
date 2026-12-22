@@ -22,6 +22,15 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.355.0 · 2026-12-21
+
+- S976 (F-MBBUSY, new): `mbWsNet` – 503 and 429 waited for (`retryAfterSec`, else `MB_BUSY_WAITS` 2, 4, 8, 16, 30, 30, 30 s; at most 60 s a wait) with `mbBusyWait` (the countdown `drawBusy` in the footer element `data-el="foot-busy"`, "Skip" `data-act="mb-busy-skip"` → `mbBusySkip`); `MBB.slow` adds 0.82 of the gap after a busy answer (about 2 s); `MBB.skip` makes the look-ups of other entries (the paths of `LC_MB_RE`, not the release's) fail at once (`mbBusyErr(true)`). Errors carry `mbBusy` and `skipped`. Off: as until 3.354.0.
+- S976: `resolveArtists` – addresses not answered (`unlooked`) give their entries `notLooked` (status 'missing', no candidates; log `notLooked`); the steps after the look-ups (aliases, searches by name, links in the release, remembered links …) only for the rest; `notLookedMsg` (message `msg.notLooked` with `relook-all`). `suggestByName`: a busy error makes `notLooked`. `relookEntries(list)` looks them up again by their own sources; `mbRunEnd` (from `renderRun` when the requests are done) resets `MBB` and once per import (`S.mbRetried`) looks up those not skipped after 3 s. `matchHtml`: "not looked up yet" with `data-act="relook"`. `showError`: a busy error with the action `mb-busy-retry` (`repeatImport(true)`, or `init` when the release of MusicBrainz was not read).
+- S618 (F-SRCLINK): `suppPageUrl(source, id, url)`, `suppGo(url, label)` – ↗ (`a.dci-supp-go`, a new tab) after the buttons of `suppBarHtml` and in the chip `on()` of an added source.
+- S242 (F-AMBIGHELP): `matchHtml` (ambiguous) – the candidates sorted by `S.linked` (those in the release first; the option says "in this release: …"), `data-el="ambig-help"` with a link ↗ per candidate (`a.dci-ambig-go`) and `match.dupHint` when they come from one link.
+- Register: S976; notes of S618, S242; texts in en, de, es, fr.
+- Harness: `WS_BUSY`, `WS_BUSY_HITS`, `URL_EXTRA`. Tests `mbbusy3355`, `ambighelp3355`, `srclink3355` (t_entries).
+
 ## Import 3.354.0 · 2026-12-21
 
 - S598 (F-CHIPDATE): `chipLevelTarget(m, rows, lv, evKey)` – the event key a role gets on the level `lv` (its tracks as `emChipLevel` sets them; a date of the matrix: `matrixEntryFor` for that level, `p:<id>` / none / `'split'` → no target; else `dateKeyOf`) and the event with exactly that key; used by `emChipLevel` and `emChipLevelMenuHtml` in place of the first event of the level.

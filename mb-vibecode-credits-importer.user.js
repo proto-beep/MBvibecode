@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.354.0
+// @version      3.355.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.354.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.354.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.355.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.355.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.354.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.355.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -487,6 +487,7 @@
       "supp.imagesTitle": "Text from images as an added source: the artwork, the back cover, a booklet, a Discogs release's images",
       "supp.urlPh": "or another: Discogs release (URL or ID), Bandcamp album or track URL, YouTube video URL or Wikipedia article",
       "supp.urlLoad": "Add",
+      "supp.goTitle": "Open {name} (new tab)",
       "supp.sameAsLoaded": "That is the source loaded already.",
       "supp.textTitle": "Paste a text (booklet, liner notes …) and add it as a second source",
       "supp.hint": "The loaded source stays decisive. What only the second one has is a suggestion; nothing is used by itself.",
@@ -962,6 +963,11 @@
       "log.entryTaken.other": "{name} taken again: {n} rows back on their levels",
       "group.addRoleShort": "＋ role",
       "match.searching": "Looking up MB {kind} …",
+      "match.notLooked": "not looked up yet",
+      "match.notLookedTitle": "MusicBrainz was busy when this entry was to be looked up – it is not “not found”",
+      "match.relook": "Look up again",
+      "match.relookAll": "Look up again",
+      "match.dupHint": "Probably a duplicate in MusicBrainz – the same {src} link on several entries; check them (merging stays with you):",
       "match.linked": "found via {src} link",
       "match.as": "as",
       "match.viaMapping": "from the mapping file (by the video)",
@@ -1641,9 +1647,16 @@
       "msg.noteMissing": "The edit note field was not found. Please add the {src} source yourself.",
       "msg.pendingWorks.one": "{n} work created here earlier is not linked to its recording in MusicBrainz yet. Its link is staged in the dashboard again.",
       "msg.pendingWorks.other": "{n} works created here earlier are not linked to their recordings in MusicBrainz yet. Their links are staged in the dashboard again.",
+      "msg.notLooked.one": "{n} entry not looked up yet – MusicBrainz was busy.",
+      "msg.notLooked.other": "{n} entries not looked up yet – MusicBrainz was busy.",
+      "mbBusy.wait": "MusicBrainz is busy – next try in {n} s",
+      "mbBusy.skip": "Skip",
+      "mbBusy.skipTitle": "Stop waiting: the look-ups of other entries are left for later (“Look up again”)",
+      "mbBusy.retry": "Try again",
       "msg.toEditor": "To the editor",
       "err.mbHttp": "The MusicBrainz API responded with HTTP {status}.",
       "err.mbBusy": "The MusicBrainz API is busy (HTTP 503). Please try again shortly.",
+      "err.mbSkipped": "MusicBrainz was not asked: the waiting was skipped while it was busy.",
       "err.mbNet": "MusicBrainz did not answer (no connection, or no answer in 30 seconds). Please try again.",
       "err.entity": "Entry {mbid} not found (HTTP {status}).",
       "err.discogsLimit": "Discogs rate limit reached. Please wait a minute and try again.",
@@ -3183,6 +3196,11 @@
       "log.lcCleared": "Look-ups kept: {n} cleared (S963)",
       "log.lcLinked": "{name}: linked to {mb} as on {date} (S964)",
       "log.lcFreshOffer": "{name}: linked to {mb} before ({date}) – offered, not linked: the stored import was deleted (S964)",
+      "log.mbBusySlow": "MusicBrainz is busy (HTTP {status}) – asked again after a pause; one request every 2 s for now (S976)",
+      "log.mbSkipped": "Waiting for MusicBrainz skipped – the look-ups of other entries are left for later (S976)",
+      "log.notLooked": "{name}: not looked up yet – MusicBrainz was busy (S976)",
+      "log.relookAuto": "{n} entries not looked up: asked once more (S976)",
+      "log.relookDone": "Looked up again: {n} of {of} linked (S976)",
       "log.ownWorkFound": "{n} work(s) made here in the editor now in MusicBrainz – your own: not locked (S083)",
       "log.pendingMade": "“{title}”: the new work made here is in MusicBrainz now – not made again (S083)",
       "log.pcCompilation": "{name}: ℗ of the compilation – on the release (S470)",
@@ -7487,7 +7505,7 @@
     { id: 'S615', where: 'specialByName (SPECIAL_ARTIST_WORDS), writersForTrack', note: 'Entries (3.245.0; collected item Z-UNKNOWNARTIST): a person named only "Unknown Artist", "Unknown", "Anonymous", "Anon.", "Traditional" or "Trad." (Discogs: "Words By [18th Century Haiku] – Unknown Artist") is MusicBrainz\'s [unknown], [anonymous] or [traditional] at once, without a search (a link of the source to another MusicBrainz artist wins); the form of a new work ("Add work", also of a suite) gives such an artist no credit – [unknown], not "Unknown Artist" (staging does so since 3.99.0). Switched off: looked up by its name; the form of a new work with the name of the source as credit; since 3.338.0 a real name stays the credit of a special purpose artist (S953)' },
     { id: 'S616', where: 'tidyLines (BK_ART_TECH)', note: 'Texts (3.245.0; collected item Z-WOODBLOCK2): a technique of a picture before "artwork by" ("Woodblock printing album artwork by RYOCK", "Linocut cover artwork by …") is read as such (S486) also where a word of it is an instrument of MusicBrainz – "wood block" made the line one not recognized on musicbrainz.org. Switched off: as until 3.244.0' },
     { id: 'S617', where: 'buildOverlay (manual-open .dci-me-only, .dci-manual-keep), CSS', note: 'Layout (3.245.0; collected item Z-ENTRYMB): "＋ Entry" is "＋ MB" (the mark of the links to MusicBrainz entries: from 3.265.0 the MusicBrainz logo, S701) in every view, not only with the pools in one line (S606) – "Entry" in its tooltip and for screen readers; it stays in the slim head while the entries are scrolled down (S567 hid it); ([Z-MBTIP] 3.266.0) its tooltip shows always – the button is only signs, "＋" and the logo –, not only with "Help" (head → More), like that of any button of a symbol. Switched off: "＋ Entry", hidden in the slim head, its tooltip only with "Help"' },
-    { id: 'S618', where: 'suppTipText, suppItemLine, suppBarHtml (chip dci-infotip), applySupplement (sp.taken), infoTipShow', note: 'Sources (3.245.0; collected item Z-SUPPTIP): the chip "✓ added" of an added source has a tooltip of its own (as S597: at once on hovering, on the keyboard\'s focus or a tap) with what came from it – of Wikipedia the articles read and the values of their infobox (recorded, studio, venue, producer, label, genres) –, what was taken over (each line: name, relationship, tracks), how many rows it confirmed, what still waits in its table, how many lines were not recognized. Switched off: no tooltip' },
+    { id: 'S618', where: 'suppTipText, suppItemLine, suppBarHtml (chip dci-infotip), applySupplement (sp.taken), infoTipShow, suppPageUrl, suppGo (3.355.0)', note: 'Sources (3.245.0; collected item Z-SUPPTIP): the chip "✓ added" of an added source has a tooltip of its own (as S597: at once on hovering, on the keyboard\'s focus or a tap) with what came from it – of Wikipedia the articles read and the values of their infobox (recorded, studio, venue, producer, label, genres) –, what was taken over (each line: name, relationship, tracks), how many rows it confirmed, what still waits in its table, how many lines were not recognized. Switched off: no tooltip; since 3.355.0 (collected item F-SRCLINK, decided 2026-12-21) a small ↗ after each source of "Add a source" that has a page – a release of Discogs, an album of Bandcamp, a video of YouTube, an article of Wikipedia (all languages: its item of Wikidata), the address typed, the source added, the sources of the other releases – opens it in a new tab; "Text …" and "Images …" have none' },
     { id: 'S619', where: 'levelCopy, levelCopyAfter, evCopyLevel, levelCopyKey, levelCell, compact line (level-next), evLevelBtn, the menus of the levels (em-evlevel-pick, em-chiplevel)', note: 'Entries (3.245.0; collected item Z-LEVELCTRL): Ctrl + click (Mac: ⌘ + click) on a level leaves the row where it is and adds a copy on that level – in the compact line the next level the row can have (Skip left out), in the full row the level clicked, at the level of an event (by event) all its roles on the next level (a new event), in the menus of the levels the level clicked. The copy is a role of its own there (compared with MusicBrainz, its date, its tracks, staged with the others). A role the level has already (the same person, type and instrument) is not doubled; a level without such a relationship is said. Switched off: Ctrl + click is a click. Since 3.329.0 by the keyboard too: Ctrl/⌘ + Enter (S927)' },
     { id: 'S620', where: 'wikiEarlyStart, wikiInImport, wikiBackground, loadSupplement (pre, prio), lookupUrls (prio), loadRelease (the order of the background)', note: 'Import (3.246.0; collected item Z-ORDER): Wikipedia in the background (Z-WIKIBG) is read at the start of the import, beside the source (other servers – no time of MusicBrainz\'s queue), and compared within the import, before "Import complete": its names are looked up right after those of the source, ahead of the steps in the background (it waits for the reading at most 5 s, else after the import as before). With "⚡ Fast" the import does not wait: compared after it, still first. The background then: events, the works of the tracks, the sources of the other editions and the home studio, the works of the artists last. Switched off: Wikipedia read and compared after "Import complete", its look-ups behind those of the other steps – as until 3.245.0' },
     { id: 'S621', where: 'loadArtistWorks (worksOnly), awDupPick, awCountLoad (S.awRecMine), matchArtistWorks (works.viaRecordedBy), runArtistWorks (messages), the settings (Works)', note: 'Works of the artists (3.247.0; collected item Z-AWNOREC): only MusicBrainz\'s list of an artist\'s works is read ("work?artist=", as the tab "Works" – it has the works of the artist\'s recordings too), with the relationships of the artists: a work this artist has a relationship to is "linked" (written, arranged …), any other "recorded by" (without the title of the recording); the recordings of the artist are not read any more (until 3.246.0 page by page after the works: "906 recordings, 100 read so far"). The limit of the setting and "a large catalogue" count works. Several works of exactly a track\'s title (S496, S538): of each, one request for its recordings – those by the release\'s artists and the artists read decide first, then how many MusicBrainz links. Switched off: the recordings read after the works, as until 3.246.0. Since 3.323.0 its request shared with S897' },
@@ -7843,6 +7861,7 @@
     { id: 'S973', where: 'LY_ORIGIN, LY_GET, LY_SET, LY_CMP, lyOwnOf (compareSupplement), lyKeyOf, lyStart, lyEnd, lyWait, lyLinkDone, lyValue, lyBirthRow, lyOffOf, lyApply, lyApplyRow, lyApplyEntry, lyRebase, lyOffHas; applySupplement (differ, precise, name), dropPerformerTracks, suppLinkEntry, rowOrigins, entryOrigins, srcBadgeHtml (off), rowOriginsHtml, entrySrcApply, entrySrcToggle, esrcOffHtml (lyoff), suppNoteLines, entryReset; ROW_OWN_FIELDS, ENTRY_RESET_KEEP', note: 'Sources (3.346.0; collected item F-SRCLAYERS, decided 2026-12-18; S962, S960, S148, S576, S604, S932; milestone with 3.347.0): what each added source changes is kept apart, as a layer of the row or entry – the source, the field, its value before and after, and what the source says itself: the tracks of a row (more, fewer, others; "all tracks" of the source imported, S932; the tracks a performer gives up to an instrument of the added source, S576), the more precise instrument or voice, the fuller name of an entry and the link it finds (S604, also the link of the same name at the added source). A source switched off at the entry (S962): each field it changed goes back to its value before – only while the field still has the source\'s value (a change of yours wins; "↶ Import" sets everything back); the row says "As before Bandcamp: its switch is off at the entry"; a row only that source gives on Skip (S962); its logo at the rows it confirms greyed; nothing of it in the edit note. On again: its values back (unless changed since). The source imported switched off at a row an added source changed: what the added source says applies (else Skip). Two sources on one field: the later on top. "↶ Import" (S960): the layers on the rows and entries as they came. The layers of a row are remembered with the release (⚙ "Remember changes"); a release remembered before 3.346.0 has none: the switches as before until it is imported again. Off: as until 3.345.0 – the switch holds rows only; since 3.347.0 (S975) also a source switched off at a row' },
     { id: 'S974', where: 'ER_VIEW, erTouch (the click, change and drop of the overlay), erMoved, entryChanged, erRemembered (finishRemember), entryResetHtml, applySupplement, suppLinkEntry, rowSrcToggle, srcSwitchEvent', note: 'Entries (3.347.0; collected item F-RESETWHEN, decided 2026-12-18; S960): "↶ Import" only at an entry that changed – a click or a change in it (not one that only shows, opens or folds), a row moved to or from it, what an added source changed or added at it, a source switched there (S975), changes remembered for the release; the quick switches of "Mapping rules" and the date matrix do not count. Gone after "↶ Import", back with "↷ Restore". Off: at every entry after an import, as until 3.346.0' },
     { id: 'S975', where: 'esrcOffsOf, rowOffsOf, srcBadgeHtml (data-sw), entryOriginsHtml, rowOriginsHtml, rowSrcToggle, srcSwitchEvent (Ctrl/⌘ + click, Ctrl/⌘ + Enter), entrySrcToggle, entrySrcApply, lyOffOf, lyApplyEntry, esrcOffHtml (noteRow, lyNoteRow), entryReset, restoreRemembered, MILESTONES 3.347.0', note: 'Sources (3.347.0; collected item F-SRCTOGGLE, decided 2026-12-18; S962, S973, S960; milestone "Sources on and off per entry and per row"): the logos in the head of an entry are links to the source again (as until 3.340.0); Ctrl/⌘ + click (Ctrl/⌘ + Enter) switches a source off or on at the entry – greyed, struck through – with what S962 and S973 do. The logos of a row the same for the row (a line of the entry matrix: its rows): off – what that source changed at it back as before it, the row on Skip when only it gives it; a source off at the entry can be on at a row. One source of an entry and of a row stays on – a switch remembered for a source not added this time holds nothing back. "↶ Import" (S960): the switches of the rows go; the sources added after the import ("＋ Add a source") are switched off at the entry, those of the import stay on – Ctrl/⌘ + click on a logo brings its rows and what it changed back. The switches of the rows are remembered with the release. Off: the logos of the head are switches of their own (S962), the rows\' links only' },
+    { id: 'S976', where: 'mbWsNet (MB_BUSY_WAITS, MBB, retryAfterSec, mbBusyWait, drawBusy, mbBusySkip), mbRunEnd (renderRun), resolveArtists, suggestByName, relookEntries, notLookedMsg, showError (mb-busy-retry), the footer (foot-busy)', note: 'Import (3.355.0; collected item F-MBBUSY, decided 2026-12-21; S356, S557, S963, S242, S964): MusicBrainz busy – HTTP 503, or 429 – is asked again after the time it says ("Retry-After"), else after 2, 4, 8, 16, 30, 30, 30 seconds (about two minutes); the footer counts down "MusicBrainz is busy – next try in n s" with "Skip"; after a 503 one request every 2 s for the rest of the run. Skip ends the waiting: the look-ups of other entries of this run are left. The import does not stop for a look-up of an entry: an entry whose link or name could not be looked up is "not looked up yet" – not "not found", not searched by its name instead (S242), not linked by its name in this release – with "Look up again" at it and in a message for all; once the requests are done they are looked up once more by themselves (not after Skip). An import that stops all the same (the release itself not answered) says so with "Try again" (Repeat import, keep my changes). Off: four tries in about 10 s, then the import stops, as until 3.354.0' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -7891,7 +7910,7 @@
     { id: 'S245', where: 'drumsSetCredit, FIXED_ROLE_CREDITS (T007), QUICK_SWITCHES', note: 'Roles (3.144.0; collected item Z-DRUMSQS): every spelling of drums that gives drums (drum set) – "Drums", "Drum", "dr", "ds", "drs" – is credited "drums" (MusicBrainz names the instrument "drums (drum set)"; until 3.143.0 "Drums" alone, by T007); a quick switch, on by default. Off: drums (drum set) without a role credit' },
     { id: 'S244', where: 'reviewQuotes, reviewSource, TEXT.parse, BANDCAMP.linerNotes', note: 'Texts (3.144.0; collected item Z-REVIEW): a press quote – a paragraph of prose in quotation marks followed by its source, a medium ("(THE WIRE / October 2026)", "— Pitchfork"; not a person: that signs liner notes), or with a rating ("4.5 / 5.0", ★★★★) – gives no credit and no liner notes: it is left out, folded, as "review (press quote)" with its source line; in a text of prose (two paragraphs of it or press quotes at least) its short whole sentences are prose too. All free texts' },
     { id: 'S243', where: 'ocrClean', note: 'Text from cover art (3.144.0; collected item Z-PIPE): a single "|" or "¦" at the start or the end of a line the text recognition read is a stroke of the artwork – taken out ("Spirit Room Series Vol.247 |" → a series, S164). Only for the text from cover art: in other texts a "|" is meant' },
-    { id: 'S242', where: 'resolveArtists, linkInRelease, suggestByName', note: 'Entries (3.144.0; collected item Z-NOIDNAME): a credit of a name only (Discogs without a link to an artist) is looked up by its name, as a name of a text; MusicBrainz links exactly one entry of its kind with exactly this name in this release already (a relationship, the artist credit, the label): linked to it, "found in this release (…)". All sources. Since 3.332.0 also evidence of "Only link" (S934)' },
+    { id: 'S242', where: 'resolveArtists, linkInRelease, suggestByName, matchHtml (ambiguous: dci-ambig-help) (3.355.0)', note: 'Entries (3.144.0; collected item Z-NOIDNAME): a credit of a name only (Discogs without a link to an artist) is looked up by its name, as a name of a text; MusicBrainz links exactly one entry of its kind with exactly this name in this release already (a relationship, the artist credit, the label): linked to it, "found in this release (…)". All sources. Since 3.332.0 also evidence of "Only link" (S934). Since 3.355.0 (collected item F-AMBIGHELP a–c, decided 2026-12-21; E5a): several entries of MusicBrainz with the same link of the source – the one MusicBrainz has in this release (its artist credit, a relationship) first, marked "in this release: …" below the list, not chosen; each with ↗ to its page; "Probably a duplicate in MusicBrainz" said – merging them stays with the user' },
     { id: 'S241', where: 'statMore, statsMoreCards, uniqHtml, globalCoreParts, stats/global_stats.py', note: 'Statistics (3.142.0; collected item Z-UNIQ): "Linked entries" – how many different artists, labels, places, areas, events and works the submissions linked (each once), of them made new with the dashboard; in "Global" (the edit dump) the different ones of all users' },
     { id: 'S240', where: 'questionOptions', note: 'Questions of instruments (3.142.0; collected item Z-INSTTOP): the word as written first among the answers – "bass" before electric bass guitar, double bass …, "guitar" before electric guitar … – when MusicBrainz has it as an instrument (an answer set at once – "Horns" – keeps its order)' },
     { id: 'S239', where: 'startArtistCreate, checkGroupMembers, memberRecheck, groupMbidOf, checkGroupOf, TEXT.parse (lineOfItsOwn)', note: 'Members (3.141.0; collected item Z-MEMBERINST): "Create artist" fills in "member of band" with the member\'s instruments and voices also for a group of the Discogs profile that is an artist of the release (or an entry of the dashboard); a group of the text linked only later (by hand, or found later): its members checked then; a band of the release with its members in one line – "Band X: A (guitar), B (bass)", "Band X (A – guitar, B – bass)" – each member\'s roles and the members of the group (S213)' },
@@ -29016,6 +29035,56 @@
   // of one a second); the queue holds its next request back while one of those waits and while a form of MusicBrainz is open in
   // the dashboard (its searches slowed everything down – at most five minutes)
   let mbPrio = 0;
+  /**
+   * [F-MBBUSY] (3.355.0, S976; S356, S557, S963) MusicBrainz busy – 503, or 429 ("too many requests"; the page, other tabs and scripts of the same
+   * address count too): asked again after what MusicBrainz says ("Retry-After"), else after 2, 4, 8, 16, 30, 30, 30 seconds (about two minutes in
+   * all), the countdown in the footer with "Skip"; after a 503 one request every 2 s for the rest of the run (until 1.1 s). Skip ends the waiting:
+   * the request waiting fails, the look-ups of other entries of this run are left (their entries "not looked up yet", S976 in resolveArtists).
+   * Until 3.354.0 four tries in about 10 s, then the import stopped. MBB.slow and MBB.skip end when the requests are done (renderRun).
+   */
+  const MB_BUSY_WAITS = [2, 4, 8, 16, 30, 30, 30];
+  const MBB = { slow: false, skip: false, waits: new Set() };
+  const mbBusyErr = (skipped) => Object.assign(new Error(tr(skipped ? 'err.mbSkipped' : 'err.mbBusy')), { mbBusy: true, skipped: !!skipped });
+  function retryAfterSec(res) {
+    const v = res && res.headers && res.headers.get ? res.headers.get('Retry-After') : '';
+    if (!v) return 0;
+    const n = Number(v);
+    if (Number.isFinite(n)) return Math.max(0, n);
+    const t = Date.parse(v);
+    return Number.isFinite(t) ? Math.max(0, Math.round((t - Date.now()) / 1000)) : 0;
+  }
+  function mbBusyWait(sec) {
+    const w = { until: Date.now() + sec * 1000 };
+    MBB.waits.add(w);
+    drawBusy();
+    return new Promise((resolve) => {
+      const iv = setInterval(() => {
+        if (!MBB.skip && Date.now() < w.until) { drawBusy(); return; }
+        clearInterval(iv);
+        MBB.waits.delete(w);
+        drawBusy();
+        resolve();
+      }, 250);
+    });
+  }
+  function drawBusy() {
+    const box = S.overlay && S.overlay.querySelector('[data-el="foot-busy"]');
+    if (!box) return;
+    const on = MBB.waits.size > 0 && !MBB.skip;
+    if (box.hidden === on) box.hidden = !on;
+    if (!on) return;
+    const left = Math.max(0, ...[...MBB.waits].map((w) => w.until - Date.now()));
+    const t = box.querySelector('[data-el="foot-busy-t"]');
+    const text = tr('mbBusy.wait', { n: Math.max(1, Math.ceil(left / 1000)) });
+    if (t && t.textContent !== text) t.textContent = text;
+  }
+  /** [F-MBBUSY] (3.355.0, S976) "Skip" at the countdown: the waiting ends; the look-ups of other entries of this run are left for later. */
+  function mbBusySkip() {
+    if (MBB.skip) return;
+    MBB.skip = true;
+    log('warn', 'mbSkipped');
+    drawBusy();
+  }
   // [F-LOOKUPCACHE] (3.342.0, S963) the answers about other entries from the store, the rest from MusicBrainz
   function mbWs(path, opts = {}) {
     const k = lcOn() ? lcMbKey(String(path)) : '';
@@ -29045,10 +29114,18 @@
       // ([Z-TIMING] 3.230.0, S557) its time in the queue: the pause of one a second and the answer
       return timed('mb', run1(), caller);
     };
+    // ([F-MBBUSY] 3.355.0, S976) a look-up of another entry (a link, a search, an entry): left when "Skip" was clicked
+    const other = LC_MB_RE.test(String(path)) && !/(?:recording|work|release|release-group)-rels|recordings|releases/.test(String(path));
     const run1 = async () => {
-      for (let attempt = 0; attempt < 4; attempt++) {
-        const wait = lastMbRequest + 1100 - Date.now();
+      const busyOn = ruleOn('S976');
+      let netFail = 0;
+      for (let attempt = 0; ; attempt++) {
+        if (busyOn && MBB.skip && other) throw mbBusyErr(true);
+        // ([F-MBBUSY] 3.355.0, S976) after a 503 about 2 s between requests: the gap of one a second and 0.82 of it again
+        const next = lastMbRequest + 1100;
+        const wait = next + (busyOn && MBB.slow ? Math.round((next - lastMbRequest) * 0.82) : 0) - Date.now();
         if (wait > 0) await sleep(wait);
+        if (busyOn && MBB.skip && other) throw mbBusyErr(true);
         lastMbRequest = Date.now();
         const url = `/ws/2/${path}${path.includes('?') ? '&' : '?'}fmt=json`;
         // ((Fable review, 3.151.0) no answer in 30 s or the network down: once more, then said in words – a request that never
@@ -29058,21 +29135,32 @@
           const signal = window.AbortSignal && window.AbortSignal.timeout ? { signal: window.AbortSignal.timeout(30000) } : {};
           res = await fetch(url, { headers: { Accept: 'application/json' }, ...signal });
         } catch (e) {
-          if (attempt < 1) {
+          if (netFail++ < 1) {
             await sleep(1500);
             continue;
           }
           throw new Error(tr('err.mbNet'));
         }
+        if (busyOn && (res.status === 503 || res.status === 429)) {
+          if (!MBB.slow) {
+            MBB.slow = true;
+            log('warn', 'mbBusySlow', { status: res.status });
+          }
+          if (attempt >= MB_BUSY_WAITS.length) throw mbBusyErr(false);
+          const ra = retryAfterSec(res);
+          await mbBusyWait(Math.min(60, Math.max(1, ra || MB_BUSY_WAITS[attempt])));
+          if (MBB.skip) throw mbBusyErr(true);
+          continue;
+        }
         if (res.status === 503) {
           await sleep(1500 * (attempt + 1));
+          if (attempt >= 3) throw new Error(tr('err.mbBusy'));
           continue;
         }
         if (res.status === 404) return null;
         if (!res.ok) throw new Error(tr('err.mbHttp', { status: res.status }));
         return res.json();
       }
-      throw new Error(tr('err.mbBusy'));
     };
     const run = run0;
     let p;
@@ -32400,10 +32488,31 @@
         Object.assign(RUN, { active: false, finished: true, started: 0, done: 0 });
         drawRun();
         timingLog(); // ([Z-TIMING] 3.230.0, S557)
+        mbRunEnd(); // [F-MBBUSY] (3.355.0, S976)
       }, RUN.idleMs);
     }
     drawRun();
   }
+  /**
+   * [F-MBBUSY] (3.355.0, S976) The requests done: the pace and "Skip" back to normal; entries whose look-up failed (not skipped) looked up once more
+   * by themselves, once per import, a few seconds later.
+   */
+  function mbRunEnd() {
+    const skipped = MBB.skip;
+    Object.assign(MBB, { slow: false, skip: false });
+    drawBusy();
+    if (!ruleOn('S976') || skipped || S.mbRetried) return;
+    const list = [...S.artists.values()].filter((a) => a.notLooked && !a.notLookedSkip);
+    if (!list.length) return;
+    S.mbRetried = true;
+    setTimeout(() => {
+      const still = list.filter((a) => a.notLooked);
+      if (!still.length) return;
+      log('info', 'relookAuto', { n: still.length });
+      relookEntries(still).catch(showError);
+    }, 3000);
+  }
+
   function drawRun() {
     if (!S.overlay) return;
     const box = $('foot-run');
@@ -38276,7 +38385,9 @@
   function showError(e) {
     // [Z-DGAUTH] (3.264.0, S695) Discogs without an access (or with one it rejects): the way to ⚙ → Source pages beside it
     const dgAcc = e && (e.dgReason === 'need' || e.dgReason === 'rejected') && ruleOn('S695');
-    showMessage('error', 'raw', { text: e.message }, dgAcc ? { action: { act: 'dg-acc-go', label: 'conn.dgGo' } } : {});
+    // [F-MBBUSY] (3.355.0, S976) MusicBrainz busy: "Try again" – the import repeated, what was changed kept
+    const busy = e && e.mbBusy && ruleOn('S976');
+    showMessage('error', 'raw', { text: e.message }, dgAcc ? { action: { act: 'dg-acc-go', label: 'conn.dgGo' } } : busy ? { action: { act: 'mb-busy-retry', label: 'mbBusy.retry' } } : {});
     log('error', 'error', { text: e.message });
     console.error('[Discogs-Credits]', e);
   }
@@ -41429,6 +41540,19 @@
     return out.join('\n');
   }
 
+  /**
+   * [F-SRCLINK] (3.355.0, S618) The page of a source of "Add a source": its address ('' without one) – a release of Discogs, an album of Bandcamp, a video,
+   * an article of Wikipedia (all languages: the item of Wikidata), the one typed, the one added, those of the other releases. ↗ beside it opens it.
+   */
+  function suppPageUrl(source, id, url = '') {
+    if (url) return String(url);
+    const k = typeof source === 'string' ? source : (source && source.id) || '';
+    if (k === 'discogs' && /^\d+$/.test(String(id))) return DISCOGS.releaseUrl(id);
+    if (k === 'wikipedia' && id) return String(id).startsWith('auto:') ? WIKIPEDIA.wikidataUrl(String(id).slice(5)) : WIKIPEDIA.pageUrl(String(id));
+    return /^https?:\/\//.test(String(id || '')) ? String(id) : '';
+  }
+  const suppGo = (url, label) => (url && ruleOn('S618') ? `<a class="dci-supp-go" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(tr('supp.goTitle', { name: label }))}" aria-label="${esc(tr('supp.goTitle', { name: label }))}">↗</a>` : '');
+
   function suppBarHtml() {
     if (!S.release || !S.rows.length) return '';
     const sp = S.supp;
@@ -41436,23 +41560,26 @@
     // [Z-SUPPICONS] (3.141.0) each with the symbol of its source
     const ico = (k) => (k ? srcIconHtml(k) : '');
     // [Z-SUPPTIP] (3.245.0, S618) the chip of the source added: what came from it in a tooltip of its own (made when it is shown)
-    const on = (label, k = '') => `${ruleOn('S618') ? `<button type="button" class="dci-supp-on dci-infotip" data-act="infotip" data-tip-from="supp" aria-expanded="false" aria-label="${esc(tr('supptip.aria', { name: label }))}">`
-      : '<span class="dci-supp-on">'}${ico(k)}${esc(label)} ✓ ${esc(tr('supp.on'))}${ruleOn('S618') ? '</button>' : '</span>'}
+    const on = (label, k = '', url = '') => `${ruleOn('S618') ? `<button type="button" class="dci-supp-on dci-infotip" data-act="infotip" data-tip-from="supp" aria-expanded="false" aria-label="${esc(tr('supptip.aria', { name: label }))}">`
+      : '<span class="dci-supp-on">'}${ico(k)}${esc(label)} ✓ ${esc(tr('supp.on'))}${ruleOn('S618') ? '</button>' : '</span>'}${suppGo(url, label)}
       <button type="button" class="dci-textbtn" data-act="supp-remove">${esc(tr('supp.remove'))}</button>`;
-    const links = S.sourceLinks.filter((l) => !isCurrent(l)).map((l) => (sp && sp.source.id === l.source && sp.id === l.id ? on(sourceLinkLabel(l), SRC_OF_LINK[l.source])
-      : `<button type="button" class="dci-supp-btn" data-act="supp-load" data-link="${esc(`${l.source}|${l.id}`)}">＋ ${ico(SRC_OF_LINK[l.source])}${esc(sourceLinkLabel(l))}</button>`));
+    // ([F-SRCLINK] 3.355.0, S618) ↗ after each source with a page of its own
+    const urlOf = (l) => suppPageUrl(l.source, l.id, l.url);
+    const links = S.sourceLinks.filter((l) => !isCurrent(l)).map((l) => (sp && sp.source.id === l.source && sp.id === l.id ? on(sourceLinkLabel(l), SRC_OF_LINK[l.source], urlOf(l))
+      : `<button type="button" class="dci-supp-btn" data-act="supp-load" data-link="${esc(`${l.source}|${l.id}`)}">＋ ${ico(SRC_OF_LINK[l.source])}${esc(sourceLinkLabel(l))}</button>${suppGo(urlOf(l), sourceLinkLabel(l))}`));
     const text = sp && sp.source === TEXT && !sp.ocr ? on(`${TEXT.name}: ${sp.rel.title || tr('source.textNoTitle')}`, 'text')
       : `<button type="button" class="dci-supp-btn" data-act="supp-text" title="${esc(tr('supp.textTitle'))}">＋ ${ico('text')}${esc(tr('supp.text'))}</button>`;
     // [3.8.0] A source the release does not link to: a typed Discogs release or Bandcamp album
-    const typedOn = sp && sp.typed && sp.source !== WIKIPEDIA ? on(sourceLinkLabel({ source: sp.source.id, id: sp.id }), SRC_OF_LINK[sp.source.id]) : '';
+    const typedOn = sp && sp.typed && sp.source !== WIKIPEDIA ? on(sourceLinkLabel({ source: sp.source.id, id: sp.id }), SRC_OF_LINK[sp.source.id], suppPageUrl(sp.source, sp.id, sp.url)) : '';
     // [Z-WIKI] (3.149.0) the Wikipedia articles of the release (group); [Z-WIKIBG] the articles of its Wikidata item in all seven languages
     const wikiOn = (id) => sp && sp.source === WIKIPEDIA && sp.id === id;
     const wikiLabel = (l) => `Wikipedia ${l.id.replace(':', ': ')}`;
-    const wikis = [...(S.wikiLinks || []).map((l) => (wikiOn(l.id) ? on(wikiLabel(l), 'wp')
-      : `<button type="button" class="dci-supp-btn" data-act="supp-load" data-link="${esc(`wikipedia|${l.id}`)}">＋ ${ico('wp')}${esc(wikiLabel(l))}</button>`)),
-    ...(S.wikiQid ? [wikiOn(`auto:${S.wikiQid}`) ? on(tr('wiki.allLangs'), 'wp')
-      : `<button type="button" class="dci-supp-btn" data-act="supp-load" data-link="${esc(`wikipedia|auto:${S.wikiQid}`)}" title="${esc(tr('wiki.allLangsTitle', { langs: WIKIPEDIA.LANGS.join(', ') }))}">＋ ${ico('wp')}${esc(tr('wiki.allLangs'))}</button>`] : [])];
-    const wikiTyped = sp && sp.source === WIKIPEDIA && sp.typed ? on(wikiLabel({ id: sp.id }), 'wp') : '';
+    const wikiUrl = (id, url = '') => suppPageUrl('wikipedia', id, url);
+    const wikis = [...(S.wikiLinks || []).map((l) => (wikiOn(l.id) ? on(wikiLabel(l), 'wp', wikiUrl(l.id, l.url))
+      : `<button type="button" class="dci-supp-btn" data-act="supp-load" data-link="${esc(`wikipedia|${l.id}`)}">＋ ${ico('wp')}${esc(wikiLabel(l))}</button>${suppGo(wikiUrl(l.id, l.url), wikiLabel(l))}`)),
+    ...(S.wikiQid ? [wikiOn(`auto:${S.wikiQid}`) ? on(tr('wiki.allLangs'), 'wp', wikiUrl(`auto:${S.wikiQid}`))
+      : `<button type="button" class="dci-supp-btn" data-act="supp-load" data-link="${esc(`wikipedia|auto:${S.wikiQid}`)}" title="${esc(tr('wiki.allLangsTitle', { langs: WIKIPEDIA.LANGS.join(', ') }))}">＋ ${ico('wp')}${esc(tr('wiki.allLangs'))}</button>${suppGo(wikiUrl(`auto:${S.wikiQid}`), tr('wiki.allLangs'))}`] : [])];
+    const wikiTyped = sp && sp.source === WIKIPEDIA && sp.typed ? on(wikiLabel({ id: sp.id }), 'wp', wikiUrl(sp.id)) : '';
     // [Z-SUPPALL] (3.131.0) the images too – artwork, back cover, booklet, a Discogs release's: the window of the text from cover art (its
     // text a supplement of this import)
     const images = !S.ocrOn ? '' : sp && sp.ocr ? on(tr('supp.images'), 'ocr')
@@ -41461,7 +41588,7 @@
     const rgl = ruleOn('S433') ? (S.rgLinks || []).filter((l) => !(sp && sp.typed && sp.source.id === l.source && String(sp.id) === String(l.id))) : [];
     const rgShown = S.rgAll ? rgl : rgl.slice(0, RG_SHOWN);
     const rg = !rgl.length ? '' : `<button type="button" class="dci-supp-btn dci-supp-rgbtn" data-act="rg-src-toggle" aria-expanded="${!!S.rgOpen}" title="${esc(tr('rgsrc.title'))}">＋ ${esc(tr('rgsrc.button', { n: rgl.length }))}</button>`;
-    const rgList = !rgl.length || !S.rgOpen ? '' : `<div class="dci-supp-rg" role="group" aria-label="${esc(tr('rgsrc.title'))}">${rgShown.map((l) => `<button type="button" class="dci-supp-btn" data-act="supp-load" data-rg="1" data-link="${esc(`${l.source}|${l.id}`)}">＋ ${ico(SRC_OF_LINK[l.source])}${esc(rgLinkLabel(l))}</button>`).join(' ')}
+    const rgList = !rgl.length || !S.rgOpen ? '' : `<div class="dci-supp-rg" role="group" aria-label="${esc(tr('rgsrc.title'))}">${rgShown.map((l) => `<button type="button" class="dci-supp-btn" data-act="supp-load" data-rg="1" data-link="${esc(`${l.source}|${l.id}`)}">＋ ${ico(SRC_OF_LINK[l.source])}${esc(rgLinkLabel(l))}</button>${suppGo(urlOf(l), rgLinkLabel(l))}`).join(' ')}
       ${rgl.length > rgShown.length ? `<button type="button" class="dci-textbtn" data-act="rg-src-all">${esc(tr('rgsrc.more', { n: rgl.length - rgShown.length }))}</button>` : ''}</div>`;
     // [F-LINKONLY] (3.331.0, S933) the mode: compare (as before) or only link
     const lm = ruleOn('S933') && S.suppMode === 'link';
@@ -44381,6 +44508,8 @@
     }
     // [Z-TIMING] (3.230.0, S557) the times of this import from here
     Object.assign(TIMING, { at: Date.now(), ready: 0, by: new Map(), n: 0, logged: 0 });
+    Object.assign(MBB, { slow: false, skip: false }); // [F-MBBUSY] (3.355.0, S976) a new import: the normal pace, nothing skipped
+    S.mbRetried = false;
     // [S058] (3.38.7) "⇅" holds for the text (or release) it was chosen for
     // [S058] (3.38.12) another release: the names above – or the reading "⇅" took when it was remembered
     if (!S.release || S.source !== source || String(S.release.id) !== String(id)) S.stackUp = rememberedStackUp(`${source.id}:${id}`);
@@ -45568,7 +45697,11 @@
         } else if (!a.mbid) log('info', 'nameNone', { name: a.name }); // [Z-LOGMORE] (3.128.0) the search found nothing
       } catch (e) {
         console.warn('[Credits-Importer] name search', a.name, e);
-        log('warn', 'nameFailed', { name: a.name, error: (e && e.message) || String(e) }); // [Z-LOGMORE] (3.128.0)
+        if (e && e.mbBusy && ruleOn('S976')) {
+          // [F-MBBUSY] (3.355.0, S976) MusicBrainz busy (or skipped): not looked up yet
+          Object.assign(a, { notLooked: true, notLookedSkip: !!e.skipped, nameHits: null });
+          log('warn', 'notLooked', { name: a.name });
+        } else log('warn', 'nameFailed', { name: a.name, error: (e && e.message) || String(e) }); // [Z-LOGMORE] (3.128.0)
       }
     }
   }
@@ -45584,7 +45717,7 @@
    * supplementing the first, stage 2); only: these entries (default: all pending ones).
    */
   async function resolveArtists({ source = S.source, only = null } = {}) {
-    const pending = (only || [...S.artists.values()]).filter((a) => a.status === 'pending');
+    let pending = (only || [...S.artists.values()]).filter((a) => a.status === 'pending');
     for (const a of pending.filter((x) => !x.dId)) {
       a.status = 'missing';
       updateGroupHeader(a);
@@ -45604,6 +45737,7 @@
       byUrl.get(urlOf(a)).push(a);
     });
     const found = { artist: new Map(), label: new Map() };
+    const unlooked = new Map(); // ([F-MBBUSY] 3.355.0, S976) the addresses MusicBrainz could not be asked about: url → skipped
     // [Z-ORDER2] (3.262.0, S694) Wikipedia read already beside the import (S620): its Wikidata addresses in the same requests (up to 100 a request)
     const wpEarly = !only && source === S.source ? wikiUrlsEarly(source) : null;
     if (wpEarly) log('info', 'wikiUrlsWith', { n: wpEarly.artist.length + wpEarly.label.length });
@@ -45626,12 +45760,19 @@
               (await lookupUrls([u], kind, source.urlKey)).forEach((v, k) => found[kind].set(k, v));
             } catch (e2) {
               console.warn('[Discogs-Credits]', u, e2);
+              if (e2 && e2.mbBusy && ruleOn('S976')) unlooked.set(u, !!e2.skipped); // [F-MBBUSY] (3.355.0)
             }
           }
         }
       }
     }
     for (const [url, a] of [...byUrl].flatMap(([u, list]) => list.map((x) => [u, x]))) {
+      // [F-MBBUSY] (3.355.0, S976) not asked (MusicBrainz busy, or skipped): "not looked up yet" – not "not found", no search by its name instead
+      if (unlooked.has(url)) {
+        Object.assign(a, { status: 'missing', candidates: [], notLooked: true, notLookedSkip: unlooked.get(url) });
+        log('warn', 'notLooked', { name: a.name });
+        continue;
+      }
       a.candidates = found[a.company ? 'label' : 'artist'].get(url) || [];
       if (a.company) {
         // Only MB labels or places that fit at least one of this company's roles
@@ -45677,6 +45818,9 @@
         else log('warn', 'artistMissing', { name: a.name, ek: entryKinds(a), src: sourceLabel(entrySource(a)) });
       }
     }
+    // ([F-MBBUSY] 3.355.0, S976) the steps after the look-ups: only for what MusicBrainz was asked about
+    const asked = pending;
+    pending = pending.filter((a) => !a.notLooked);
     specialByName(pending); // [Z-UNKNOWNARTIST] (3.245.0, S615)
     await akaPersonLink(pending); // [F-AKAPERSON] (3.307.0, S793)
     // Not found by their own link: try their aliases at the source
@@ -45700,11 +45844,41 @@
     await andPlaceSplit(pending); // [Z-ANDPLACE] (3.215.0, S435)
     await studioCityCheck(pending); // [F-STUDIOCITYWORD] (3.319.0, S879)
     recByDefault(pending); // [F-RECBYLABEL] (3.307.0, S795)
-    for (const a of pending) {
+    for (const a of asked) {
       if (a.company) rerenderGroup(a);
       else updateGroupHeader(a);
     }
+    notLookedMsg(); // [F-MBBUSY] (3.355.0, S976)
     refresh();
+  }
+
+  /** [F-MBBUSY] (3.355.0, S976) The entries not looked up yet: a message with "Look up again" for all (gone when none is left). */
+  function notLookedMsg() {
+    if (!ruleOn('S976')) return;
+    const n = [...S.artists.values()].filter((a) => a.notLooked).length;
+    S.messages = (S.messages || []).filter((m) => m.key !== 'msg.notLooked');
+    if (n) showMessage('warn', 'msg.notLooked', { n }, { action: { act: 'relook-all', label: 'match.relookAll' } });
+    else renderMessages();
+  }
+  /**
+   * [F-MBBUSY] (3.355.0, S976) "Look up again": the entries not looked up looked up as at the import – by their links, else by their names – each
+   * by its own source.
+   */
+  async function relookEntries(list) {
+    const todo = list.filter((a) => a.notLooked);
+    if (!todo.length) return;
+    for (const a of todo) {
+      Object.assign(a, { status: 'pending', notLooked: false, notLookedSkip: false, candidates: [], nameHits: null, error: '' });
+      updateGroupHeader(a);
+    }
+    const bySrc = new Map();
+    todo.forEach((a) => {
+      const src = entrySource(a);
+      if (!bySrc.has(src)) bySrc.set(src, []);
+      bySrc.get(src).push(a);
+    });
+    for (const [source, only] of bySrc) await resolveArtists({ source, only });
+    log('info', 'relookDone', { n: todo.filter((a) => !a.notLooked && a.mbid).length, of: todo.length });
   }
 
   /**
@@ -49289,6 +49463,12 @@
       ${a.error ? `<div class="dci-err">${esc(a.error)}</div>` : ''}${mbsHtml(a)}`;
 
     if (a.status === 'pending') return `<span class="dci-badge">${esc(tr('match.searching', { kind: kindWord(a) }))}</span>`; // [Z-MBSKIND] (3.143.0)
+    // [F-MBBUSY] (3.355.0, S976) MusicBrainz was busy: not looked up yet – "Look up again" (the field to link it by hand as always)
+    if (a.notLooked && !a.mbid && !a.editing && ruleOn('S976')) {
+      return `<span class="dci-badge dci-badge-warn" data-el="not-looked" title="${esc(tr('match.notLookedTitle'))}">${esc(tr('match.notLooked'))}</span>
+        <button type="button" class="dci-small" data-act="relook">${esc(tr('match.relook'))}</button>
+        <button type="button" class="dci-textbtn" data-act="artist-edit">${esc(tr('match.change'))}</button>`;
+    }
     if (a.editing) return editor('match.changeLabel');
     if (a.status === 'linked' || a.status === 'manual' || a.status === 'created') {
       const path = entityPath(a.company || a.other ? a.entityType : 'artist');
@@ -49320,13 +49500,24 @@
         <button type="button" class="dci-textbtn" data-act="artist-edit">${esc(tr('match.change'))}</button>`;
     }
     if (a.status === 'ambiguous') {
+      // [F-AMBIGHELP] (3.355.0, S242; E5a) several entries of MusicBrainz with the same link: the one MusicBrainz has in this release first (in the
+      // list too), marked "in this release: …" below it – not chosen –, each with ↗ to its page; "probably a duplicate in MusicBrainz" – merging them
+      // stays with the user
+      const ah = ruleOn('S242');
+      const inRel = (c) => (ah ? ((S.linked || new Map()).get(c.mbid) || {}).where || null : null);
+      const cands = ah ? [...a.candidates].sort((x, y) => (inRel(y) ? 1 : 0) - (inRel(x) ? 1 : 0)) : a.candidates;
+      const dup = ah && !a.tcpSurname && a.dId && cands.length > 1;
+      const help = !ah ? '' : `<div class="dci-sub dci-ambig-help" data-el="ambig-help">${dup ? `${esc(tr('match.dupHint', { src: sourceLabel(linkSource(a)) }))} ` : ''}${cands.map((c) => {
+        const w = inRel(c);
+        return `<a class="dci-ambig-go" href="/${esc(entityPath(a.company || a.other ? c.entityType || a.entityType : 'artist'))}/${esc(c.mbid)}" target="_blank" rel="noopener" title="${esc(tr('link.mbTitle'))}">${esc(c.name)}${c.disambiguation ? ` (${esc(c.disambiguation)})` : ''} ↗</a>${w ? ` <span class="dci-similar dci-ambig-linked" title="${esc(tr('match.linkedTitle', { where: w.join(', ') }))}">${esc(tr('match.markLinked', { where: w.slice(0, 2).join(', ') }))}</span>` : ''}`;
+      }).join(' · ')}</div>`;
       // [Z-TCPMULTI] (3.117.0) a surname alone: which of the persons of that name
       // ((review) and another one: "change")
       return `${a.tcpSurname ? `<span class="dci-sub">${esc(tr('tcp.surnameAsk', { word: a.name }))}</span> <button type="button" class="dci-textbtn" data-act="artist-edit">${esc(tr('match.change'))}</button> ` : ''}<span class="dci-badge dci-badge-bad">${esc(tr(a.tcpSurname ? 'tcp.surnameBadge' : 'match.ambiguous', { kinds: kindWord(a, true, candKinds(a)), src: sourceLabel(linkSource(a)) }))}</span>
         <select data-f="artist-pick" aria-label="${esc(tr('match.pick'))}">
           <option value="">${esc(tr('match.pick'))}</option>
-          ${a.candidates.map((c) => `<option value="${esc(c.mbid)}">${esc(c.name)}${c.disambiguation ? ` (${esc(c.disambiguation)})` : ''}${a.company ? ` – ${esc(tr(`entity.${c.entityType}`))}` : ''}</option>`).join('')}
-        </select>`;
+          ${cands.map((c) => `<option value="${esc(c.mbid)}">${esc(c.name)}${c.disambiguation ? ` (${esc(c.disambiguation)})` : ''}${a.company ? ` – ${esc(tr(`entity.${c.entityType}`))}` : ''}</option>`).join('')}
+        </select>${help}`;
     }
     return editor(linkWhyKey(a));
   }
@@ -76318,6 +76509,23 @@
       case 'dg-acc-go':
         openSettingsAt('discogs', '[data-dgacc="token"]');
         break;
+      // [F-MBBUSY] (3.355.0, S976) "Skip" at the countdown; "Try again" of the message; "Look up again" at an entry and for all
+      case 'mb-busy-skip':
+        mbBusySkip();
+        break;
+      case 'mb-busy-retry':
+        // (the release of MusicBrainz itself not read: the dashboard's start again)
+        if (S.release) repeatImport(true).catch(showError);
+        else init().catch(showError);
+        break;
+      case 'relook': {
+        const a = artistOf(btn);
+        if (a) relookEntries([a]).catch(showError);
+        break;
+      }
+      case 'relook-all':
+        relookEntries([...S.artists.values()].filter((a) => a.notLooked)).catch(showError);
+        break;
       case 'io-filter':
         S.ioFilter = { '-': 'E', E: 'I', I: '-' }[S.ioFilter || '-'];
         S.ioOpen = true;
@@ -81402,6 +81610,8 @@
             <button type="button" class="dci-iconbtn" data-act="help-mode" title="${esc(tr('help.off'))}" aria-label="${esc(tr('help.off'))}">${ico('close')}</button></div>
           <div class="dci-foot-bar">
             <span class="dci-foot-run" data-el="foot-run" role="status" hidden><span class="dci-foot-run-t"></span></span>
+            <span class="dci-foot-busy" data-el="foot-busy" role="status" hidden><span data-el="foot-busy-t"></span>
+              <button type="button" class="dci-textbtn" data-act="mb-busy-skip" title="${esc(tr('mbBusy.skipTitle'))}">${esc(tr('mbBusy.skip'))}</button></span>
             <div class="dci-sum" data-el="sum"></div>
             <span class="dci-yell" data-el="yell" role="status"></span>
             <span class="dci-foot-chips" data-el="foot-chips" role="status" aria-live="polite"></span>
@@ -87945,6 +88155,7 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
     // (the yellow grounds written as colours: as the suggestions)
     `${DK_OV} .dci-waiting, ${DK_OV} input.dci-from-dg, ${DK_OV} .dci-row.dci-unmapped > td, ${DK_OV} .dci-foot-chip-warn { background: var(--sugg-bg); border-color: var(--sugg-line); }`,
     `${DK_OV} .dci-waiting, ${DK_OV} .dci-foot-chip-warn, ${DK_OV} input.dci-from-dg { color: var(--sugg-ink); }`,
+    `${DK_OV} .dci-foot-busy, ${DK_OV} .dci-badge-warn { background: var(--sugg-bg); border-color: var(--sugg-line); color: var(--sugg-ink); }`, // [F-MBBUSY] (3.355.0)
     // [Z-FOOT] (3.97.0) the run in the footer
     `${DK_OV} .dci-foot-run { color: var(--sugg-ink); border-color: var(--sugg-line); background: linear-gradient(to right, #5a4a1c var(--run, 0%), var(--sugg-bg) var(--run, 0%)); }`,
     `${DK_OV} .dci-foot-run.dci-foot-run-done { color: #bfe8cc; border-color: #3f7d55; background: #1f3a29; }`,
@@ -90720,6 +90931,14 @@ segField(tr('settings.chrome'), 'chrome-mode', 'mode', ['words', 'symbols'], S.c
       .dci-foot-chips:empty { display: none; }
       .dci-foot-chip { border: 1px solid; border-radius: 999px; padding: 1px calc(var(--u, 1px) * 8); font: inherit; font-size: calc(var(--u, 1px) * 12); line-height: 1.5; white-space: nowrap; cursor: pointer; }
       .dci-foot-chip-warn { background: #fff8db; color: #7a5a00; border-color: #e8d48a; }
+      .dci-foot-busy { display: inline-flex; align-items: baseline; gap: calc(var(--u, 1px) * 6); border: 1px solid #e8d48a; border-radius: 999px; padding: 1px calc(var(--u, 1px) * 8); background: #fff8db; color: #7a5a00; font-size: calc(var(--u, 1px) * 12); white-space: nowrap; }
+      .dci-foot-busy[hidden] { display: none; }
+      .dci-supp-go, .dci-ambig-go { text-decoration: none; }
+      .dci-supp-go { margin: 0 calc(var(--u, 1px) * 4) 0 calc(var(--u, 1px) * -2); padding: 0 calc(var(--u, 1px) * 2); font-size: calc(var(--u, 1px) * 12); color: #2b5fa8; }
+      .dci-ambig-help { display: block; margin-top: calc(var(--u, 1px) * 3); }
+      #dci-overlay .dci-ambig-linked { font-weight: 600; font-style: normal; color: var(--ok); }
+      .dci-badge-warn { background: #fff8db; color: #7a5a00; }
+      .dci-foot-busy .dci-textbtn { color: inherit; font-weight: 600; }
       .dci-sum-locked { display: inline-flex; align-items: center; gap: calc(var(--u, 1px) * 2); } /* [F-WORKPUB] (3.354.0) 🔒 n */
       .dci-sum-locked .dci-lock { width: 1em; height: 1em; }
       .dci-foot-chip-info { background: #eef4ff; color: #2b3f73; border-color: #c3d3f2; }
