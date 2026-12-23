@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-23 | 3.359.0 – 3.360.0 | – |
+| 2026-12-23 | 3.359.0 – 3.361.0 | – |
 | 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
 | 2026-12-20 | 3.353.0 | – |
@@ -202,6 +202,25 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-23
+
+### Import 3.361.0
+
+Roles (review of all rules for contradictions, 2026-12-22; decided 2026-12-23). Extensions of existing rules; one new question (Q040).
+
+- **Several heads in one line** (F-HEADSPLIT; S120): "Mixing: A, Mastering: B", "Vocals: A / Guitar: B", "A: vocals, guitar, B: drums", "Guitar - A, Bass - B" – a credit each. Until 3.360.0 only with ";", "|" or "." between them; with a comma "Mastering: B" became a name.
+- **Different credits in one sentence** (F-STATEMENTS; T054, S120): "Recorded by A; Guitar: B", "Produced by A, Engineer: B, C - guitar", "A - guitar / Mixed by B" – joined by ";", "/", "|", "•", "–" or a comma before a new head, each on its own. Until 3.360.0 up to nine of ten such lines lost a name or gave a wrong one.
+- **A task in capitals above its names** (S302): "EXECUTIVE PRODUCERS" / "X & Y", "PHOTOGRAPHY" / "X, Y" in a block of their own – also where the register knows the role; until 3.360.0 only words it did not know.
+- **What was done, without "by"** (F-PARTICIPLE; S076): "Composed: X", "Arranged: X", "Words: X", "Komponiert: X", "X - recorded", "X - mixed, mastered", "X (recorded, mixed)". "Recorded: June 2019" and "Recorded: Studio Nord" stay when and where.
+- **Nouns with the "by" of a language** (F-ROLESBYLANG; S681, S751): "Musik und Arrangement von X", "Música y arreglos de X", "Paroles et musique d'X", "Testi e musica di X", "Tekst en muziek van X", "Musikk og tekst: X". "Gitarre und Arrangement: X" no longer loses the guitar.
+- **"Text" beside the music** (F-TEXTMUSIC; S527): "Musik und Text: X", "Music: A, Text: B", Discogs's "Music By, Text By" – the lyrics. "Text by X" alone stays the liner notes with its question.
+- **"Improvised and recorded by X"** (S504, S546): the performer, credited "improvised", too – as beside three tasks.
+- **Co- and executive production** (F-COPROD; S250, S506, R020, R021): "Co-production by X", "X - co-production" of a person – co-producer; "Executive production by X". A co-production of labels stays left out.
+- **A design that is a role of its own** (F-SOUNDDESIGN; S004, R040, R119): "Sound design by X" – sound effects; "Stage", "Lighting", "Costume", "Set design by X" – miscellaneous support, as with a colon and as the quick switch says.
+- **Editors** (F-EDITOR; T008, R149, Q040): "Engineer [Editing]" – editor, "Engineer [Remastering]" – mastering (re); "Editor: X" alone asks, the editor of the sound taken at once; beside "Cameras: Y" in the same text it is the editor of the film (miscellaneous support), without a question.
+- **"Infographic by X"** (R073), "Text Editor", "Copy Editor" (R095), "Musical production by X" (R026).
+- **Artwork and ℗ / © of one name** (F-ARTHOLDER; S159): one entry – what is chosen by hand, else what MusicBrainz has, else a company's word in the name, else the artist; one click switches it. In Discogs's notes "Design by X" beside "© X" is no longer lost.
+- In the languages of the word lists (T039): co-producer, executive producer, sound, stage, lighting and costume design, infographic.
+- Tests: `heads3361` (t_text_lists, more than 110 lines), `statements3361` (every pair of 33 statements with six signs, 6336 lines), `rolesdash3361` (t_sources_bandcamp, with the script's own defaults) – all fail on 3.360.0.
 
 ### Import 3.360.0
 

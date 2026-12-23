@@ -3537,7 +3537,7 @@ def case_langs3249():
     D) "La vida de alguien más": "Guitarra y Drum Drummachine - Rogelio the IIIrd" – guitar and drum machine; "Voz y letra - Jonás®" – vocals, lyricist.
     E) "e" between tracks: in an Italian line ("guitar nei brani 2 e 5") the tracks 2 and 5; since 3.360.0 (F-TRACKFORMS) between numbers of
        tracks in an English text too (until 3.359.0 not recognized).
-    F) S633 – S636 off: B's sentences not recognized, "cuerdas" a row of its own (as until 3.248.0; the single words of A are S032's)."""
+    F) S633 – S636 (since 3.361.0 with S681) off: B's sentences not recognized, "cuerdas" a row of its own (as until 3.248.0; the single words of A are S032's)."""
     for k, n in enumerate(['wind instruments', 'strings', 'effects', 'trumpet', 'clarinet', 'violin', 'acoustic guitar', 'cello']):
         H.attr(9630 + k, n, 14, 14)
     BAND = 'Diles Que No Me Maten'
@@ -3581,7 +3581,7 @@ def case_langs3249():
         print('E)', [(r[0], r[4]) for r in e['rows']], [(r[0], r[4]) for r in e2['rows']], e2['unrec'])
         results.append([r[4] for r in _rows(e, 'Tom Bell')] == ['2,5'] and [r[4] for r in _rows(e2, 'Tom Bell')] == ['2,5'] and not e2['unrec'] and not e['errs'])
         f = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/escrito-en-agua', AGUA, titles=[f'T{i}' for i in range(1, 11)], band=BAND, page=BAND,
-                   off=['S633', 'S634', 'S635', 'S636'])
+                   off=['S633', 'S634', 'S635', 'S636', 'S681'])
         print('F)', f['unrec'], [r[1] for r in _rows(f, 'Andrés Lupone')])
         results.append('Mezcla y Masterización por Gabriel Tellez.' in f['unrec'] and any(r[1] == 'cuerdas' for r in _rows(f, 'Andrés Lupone')) and not f['errs'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
@@ -8731,6 +8731,114 @@ def case_trackdash3360():
     results.append(lv(d['act'][0]) == {'Ann Lee': 'skip', 'Bo Ek': 'skip', 'Cam Fox': 'skip', 'Dee Gray': 'skip', 'Eli Hart': 'release', 'Pallas': 'skip', 'Optimal': 'skip', 'Print Ost': 'skip',
                                        'Glas West': 'skip', 'Nordvertrieb': 'release'} and not d['errs'])
     results.append(lv(e['act'][0]) == {'Ann Lee': 'recording', 'Bo Ek': 'release', 'Cam Fox': 'recording'})
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_rolesdash3361():
+    """Credits Importer 3.361.0 (collected items F-SOUNDDESIGN, F-COPROD, F-EDITOR, F-TEXTMUSIC, F-IMPROVREC, F-ARTHOLDER; decided 2026-12-23) – the dashboard with the
+    script's own defaults, names made up:
+    A) A Bandcamp text: the types, levels, attributes and role credits of stage, sound and foreign design, co- and executive production, an infographic, "Music: A, Text: B",
+       "Improvised and recorded by".
+    B) Discogs: "Engineer [Editing]" the editor, "Engineer [Remastering]" the mastering (re), "Music By, Text By" composer and lyricist, "Design [Sound]"; "Editor" asked –
+       the sound taken at once as a suggestion, the other answer miscellaneous support credited "editor".
+    C) F-ARTHOLDER: the artwork and ℗ / © of one name, one entry – a person the artist, "Nord Atelier" the label, a name MusicBrainz has as a label the label (linked), one it
+       has as an artist the artist; "As the label" / "As an artist instead" switch all rows, ℗ stays on the recordings; a name that also plays is the artist, without the switch.
+    D) Discogs's notes: "Design by X" beside "© 2024 X" kept (until 3.360.0 lost), one entry."""
+    ROWS = """window.__S.rows.map(r => { const a = window.__S.artists.get(r.artistKey) || {}; return [a.name, a.company ? 'label' : 'artist', (r.types || [])[0] || '', r.level, r.roleCredit || '', [...(r.flags || [])].join('+')].join('|'); })"""
+    ENT = """(name) => { const gs = [...document.querySelectorAll('section.dci-group')].filter(x => ((x.querySelector('.dci-gname strong') || {}).textContent || '').trim() === name);
+      return [gs.length, ...gs.map(g => ((g.querySelector('[data-el=artl]') || {}).textContent || '').replace(/\\s+/g, ' ').trim())]; }"""
+    keep = {k: getattr(H, k) for k in ('SHORT_Q', 'JOIN_DATES', 'LEFTOUT_LOOK', 'DATE_WHOLE', 'DM_COLS')}
+    url = 'https://testband.bandcamp.com/album/testalbum'
+    lts0, search0 = dict(H.LTS), {k: list(v) for k, v in H.MB_SEARCH.items()}
+    results = []
+    H.lt(867, 'fd841726-ba3c-47f7-af8e-6734ab6243ff', 'phonographic copyright', 'label', 'recording', ())
+    for i, name in ((1170, 'artwork'), (1171, 'design'), (1175, 'photography')):
+        H.lt(i, H.uid('1aaa0000', i), name, 'label', 'release', ())
+    LAB, ART = H.uid('1abe3361', 1), H.uid('dddd3361', 1)
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    TEXT = ('Stage design by Bo Ek\nSound design by Cam Fox\nBühnenbild: Dee Gray\nInfographic by Eli Moon\nCo-production by Finn Oak\nExecutive production by Gil Ash\n'
+            'Music: Ann Lee, Text: Ida Orr\nImprovised and recorded by Hal Orr')
+    HOLD = ('Design by Ann Lee\n© 2024 Ann Lee\nArtwork: Nord Atelier\n℗ 2024 Nord Atelier\nPhotos: Blue Moth\n© 2023 Blue Moth\nLayout: Red Fern\n© 2022 Red Fern\n'
+            'Design by Cy Dee\nGuitar: Cy Dee\n© 2021 Cy Dee')
+    try:
+        for k in keep:
+            setattr(H, k, None)
+        H.MB_SEARCH['label'] = [*search0.get('label', []), {'id': LAB, 'name': 'Blue Moth', 'disambiguation': '', 'score': 100, 'aliases': []}]
+        H.MB_SEARCH['artist'] = [*search0.get('artist', []), {'id': ART, 'name': 'Red Fern', 'disambiguation': '', 'score': 100, 'aliases': []}]
+        NAMES = ('Ann Lee', 'Nord Atelier', 'Blue Moth', 'Red Fern', 'Cy Dee')
+
+        def hold(pg):
+            out = {'rows': pg.evaluate(ROWS), 'ent': {n: pg.evaluate(ENT, n) for n in NAMES}}
+            for n in ('Ann Lee', 'Nord Atelier'):
+                pg.evaluate("""(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => ((x.querySelector('.dci-gname strong') || {}).textContent || '').trim() === name);
+                  g.querySelector('[data-act=artl-toggle]').click(); }""", n)
+                H.wait_still(pg, 'document.body.innerHTML', 10, 250)
+            out['rows2'] = pg.evaluate(ROWS)
+            for n in ('Ann Lee', 'Nord Atelier'):
+                pg.evaluate("""(name) => { const g = [...document.querySelectorAll('section.dci-group')].find(x => ((x.querySelector('.dci-gname strong') || {}).textContent || '').trim() === name);
+                  g.querySelector('[data-act=artl-toggle]').click(); }""", n)
+                H.wait_still(pg, 'document.body.innerHTML', 10, 250)
+            out['rows3'] = pg.evaluate(ROWS)
+            return out
+        with sync_playwright() as p:
+            a = bc3222(p, url, TEXT, act=lambda pg: pg.evaluate(ROWS))
+            c = bc3222(p, url, HOLD, act=hold)
+            orig, main0 = H.discogs_release, H.MAIN
+            CR = [('Ann Lee', 'Engineer [Editing]', 33611), ('Bo Ek', 'Engineer [Remastering]', 33612), ('Cam Fox', 'Music By, Text By', 33613), ('Dee Gray', 'Editor', 33614), ('Eli Moon', 'Design [Sound]', 33615)]
+
+            def dg():
+                r = orig()
+                r['notes'], r['companies'] = 'Design by Finn Oak\n© 2024 Finn Oak', []
+                r['extraartists'] = [{'name': n, 'anv': '', 'role': x, 'tracks': '', 'id': i, 'join': ''} for n, x, i in CR]
+                for t in r['tracklist']:
+                    t['extraartists'] = []
+                return r
+            H.discogs_release = dg
+            H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+            try:
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                pg, b_errs = H.open_mb_edit(H.new_context(b), companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+                H.wait_still(pg, 'document.body.innerHTML', 10, 400)
+                b1 = pg.evaluate(ROWS)
+                ask = pg.evaluate("""() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Dee Gray');
+                  return [...g.querySelectorAll('[data-act=type-pick], [data-act=pick-type]')].map(x => x.textContent.replace(/\\s+/g, ' ').trim()); }""")
+                pg.evaluate("""() => { const g = [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === 'Dee Gray');
+                  [...g.querySelectorAll('[data-act=type-pick], [data-act=pick-type]')].find(x => /miscellaneous/.test(x.textContent)).click(); }""")
+                H.wait_still(pg, 'document.body.innerHTML', 10, 300)
+                b2 = pg.evaluate(ROWS)
+                b.close()
+            finally:
+                H.discogs_release, H.MAIN = orig, main0
+    finally:
+        for k, v in keep.items():
+            setattr(H, k, v)
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(search0)
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    print('A)', a['act'], a['unrec'], a['errs'], '\nB)', b1, ask, '\n  ', [x for x in b2 if x.startswith('Dee')], b_errs, '\nC)', c['act'], c['errs'])
+    has = lambda rows, *xs: all(x in rows for x in xs)  # noqa: E731
+    results.append(has(a['act'], 'Bo Ek|artist|misc|release|stage design|', 'Cam Fox|artist|sound effects|release|sound design|', 'Dee Gray|artist|misc|release|stage design|',
+                       'Finn Oak|artist|producer|recording||co', 'Gil Ash|artist|producer|release||executive', 'Ann Lee|artist|composer|work||', 'Ida Orr|artist|lyricist|work||',
+                       'Hal Orr|artist|recording|recording||', 'Hal Orr|artist|performer|recording|improvised|')
+                   and any(x.startswith('Eli Moon|artist|') and x.endswith('|release|infographic|') for x in a['act']) and not a['unrec'] and not a['errs'])
+    results.append(has(b1, 'Ann Lee|artist|editor|recording||', 'Bo Ek|artist|mastering|release||re', 'Cam Fox|artist|composer|work||', 'Cam Fox|artist|lyricist|work||', 'Dee Gray|artist|editor|recording||',
+                       'Eli Moon|artist|sound effects|release|sound design|') and len(ask) == 2 and any(x.startswith('Dee Gray|artist|misc|') and x.endswith('|editor|') for x in b2) and not b_errs)
+    r, e = c['act']['rows'], c['act']['ent']
+    results.append(all(e[n][0] == 1 for n in e) and has(r, 'Ann Lee|artist|design|release||', 'Ann Lee|artist|copyright|release||', 'Nord Atelier|label|artwork|release||',
+                       'Nord Atelier|label|phonographic copyright|recording||', 'Blue Moth|label|photography|release||', 'Blue Moth|label|copyright|release||', 'Red Fern|artist|copyright|release||', 'Cy Dee|artist|copyright|release||',
+                       'Cy Dee|artist|instrument|recording||') and 'nothing says it is a company' in e['Ann Lee'][1] and 'its name is a company' in e['Nord Atelier'][1]
+                   and 'has a label of this name' in e['Blue Moth'][1] and 'has an artist of this name' in e['Red Fern'][1] and e['Cy Dee'][1] == '' and not c['errs'])
+    r2 = c['act']['rows2']
+    results.append(has(r2, 'Ann Lee|label|design|release||', 'Ann Lee|label|copyright|release||', 'Nord Atelier|artist|artwork|release||', 'Nord Atelier|artist|phonographic copyright|recording||') and not any(x.startswith('Ann Lee|artist') for x in r2)
+                   and sorted(c['act']['rows3']) == sorted(r))
+    results.append(has(b1, 'Finn Oak|artist|design|release||', 'Finn Oak|artist|copyright|release||'))
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
