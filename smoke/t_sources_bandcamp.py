@@ -3535,7 +3535,8 @@ def case_langs3249():
     C) "Obrigaggi": "Todas las canciones fueron compuestas y ejecutadas por" / "Diles que no me maten." – composer and performer; "Máster por",
        "Portada por", "Producido y mezclado por"; "Sinte en 4 y 7." the synthesizer on 4 and 7, "Delay en 4" the effects on 4.
     D) "La vida de alguien más": "Guitarra y Drum Drummachine - Rogelio the IIIrd" – guitar and drum machine; "Voz y letra - Jonás®" – vocals, lyricist.
-    E) "e" between tracks: in an Italian line ("guitar nei brani 2 e 5") the tracks 2 and 5; in an English text "e" is no "and" (S634).
+    E) "e" between tracks: in an Italian line ("guitar nei brani 2 e 5") the tracks 2 and 5; since 3.360.0 (F-TRACKFORMS) between numbers of
+       tracks in an English text too (until 3.359.0 not recognized).
     F) S633 – S636 off: B's sentences not recognized, "cuerdas" a row of its own (as until 3.248.0; the single words of A are S032's)."""
     for k, n in enumerate(['wind instruments', 'strings', 'effects', 'trumpet', 'clarinet', 'violin', 'acoustic guitar', 'cello']):
         H.attr(9630 + k, n, 14, 14)
@@ -3578,7 +3579,7 @@ def case_langs3249():
         e = bc3222(p, 'https://other.bandcamp.com/album/it', 'Tom Bell: guitar nei brani 2 e 5', titles=T8, band='Some Band')
         e2 = bc3222(p, 'https://other.bandcamp.com/album/en', 'Tom Bell: guitar on 2 e 5\n\nAnn Lee: bass', titles=T8, band='Some Band')
         print('E)', [(r[0], r[4]) for r in e['rows']], [(r[0], r[4]) for r in e2['rows']], e2['unrec'])
-        results.append([r[4] for r in _rows(e, 'Tom Bell')] == ['2,5'] and [r[4] for r in _rows(e2, 'Tom Bell')] != ['2,5'] and not e['errs'])
+        results.append([r[4] for r in _rows(e, 'Tom Bell')] == ['2,5'] and [r[4] for r in _rows(e2, 'Tom Bell')] == ['2,5'] and not e2['unrec'] and not e['errs'])
         f = bc3222(p, 'https://dilesquenomematen.bandcamp.com/album/escrito-en-agua', AGUA, titles=[f'T{i}' for i in range(1, 11)], band=BAND, page=BAND,
                    off=['S633', 'S634', 'S635', 'S636'])
         print('F)', f['unrec'], [r[1] for r in _rows(f, 'Andrés Lupone')])
@@ -8653,6 +8654,83 @@ def case_taildash3359():
     results.append('Ann Lee|producer|recording||false' in d['act'][0] and 'Ann Lee|producer|release||false' in d['act'][1] and 'Tom Field|producer|recording||false' in d['act'][1] and not d['errs'])
     print('E)', e)
     results.append(all(x in e for x in ('Studio Nordlicht|design|skip||true', 'Nordlicht Records|mixed for|skip||true', 'Tonstudio Nord|mastered at|release||false', 'Cam Fox|mastering|release||false')) and not e_errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_trackdash3360():
+    """Credits Importer 3.360.0 (collected items F-TRACKFORMS, F-PLACETRACKS, F-PCTRACKS, F-MEDIUMROLE, F-ADDPRODLEVEL; decided 2026-12-23) – the dashboard with the
+    script's own defaults, names made up:
+    A) A Bandcamp album: two studios each on its tracks, ℗ of two labels each on its tracks with its year (the date matrix), "(except 2)", "on tracks 1 and 3 by".
+    B) Discogs notes of an LP with the positions A1 – B2: "side A", "(except B2)", "(tracks A1, B1) and … (A2, B2)".
+    C) A CD: "Vinyl mastering", "LP mastered by", "Direct metal mastering" held on Skip with "Take" (S026, S968); "CD mastering", "Pressed by" active.
+    D) Digital Media: "CD mastering", "Pressed by", "Manufactured by", "Printed by", "Glass mastered at" on Skip, "Distributed by" active; on the vinyl of B) "Vinyl
+       mastering" and "Pressed by" active.
+    E) S482: "Additional production" beside an executive producer on the recordings, as the producer."""
+    ROWS = """window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || [])[0] || '', r.level, [...(r.tracks || [])].sort((a, b) => a - b).map(i => i + 1).join(','), !!r.uncrOff].join('|'))"""
+    CELLS = """((window.__S.dm || {}).cells || []).map(c => { const d = window.__S.datePool.find(x => x.id === c.date) || {}; return [c.col, (d.begin || {}).year,
+      (c.tgs || []).map(id => [...(((window.__S.trackPool || []).find(t => t.id === id) || {}).tracks || [])].map(i => i + 1).sort((a, b) => a - b).join(',')).join('/')].join('|'); })"""
+    keep = {k: getattr(H, k) for k in ('SHORT_Q', 'JOIN_DATES', 'LEFTOUT_LOOK', 'DATE_WHOLE', 'DM_COLS')}
+    url = 'https://testband.bandcamp.com/album/testalbum'
+    MED = ('Vinyl mastering by Ann Lee\nLP mastered by Bo Ek\nDirect metal mastering: Cam Fox\nCD mastering by Dee Gray\nMastered by Eli Hart\nPressed by Pallas\nManufactured by Optimal\n'
+           'Printed by Print Ost\nGlass mastered at Glas West\nDistributed by Nordvertrieb')
+    results = []
+    lts0 = dict(H.LTS)
+    H.lt(867, 'fd841726-ba3c-47f7-af8e-6734ab6243ff', 'phonographic copyright', 'label', 'recording', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    try:
+        for k in keep:
+            setattr(H, k, None)
+        with sync_playwright() as p:
+            act = lambda pg: (pg.evaluate(ROWS), pg.evaluate(CELLS))  # noqa: E731
+            a = bc3222(p, url, 'Recorded at Tonstudio Nord (tracks 1, 3) and Studio West (2, 4)\n℗ 2026 Nordlicht Records (tracks 1, 3), ℗ 2020 Blue Barn (tracks 2, 4)\n'
+                       'Guitar: Ann Lee (except 2)\nBass on tracks 1 and 3 by Bo Ek\nTracks 1 & 3 mixed by Cam Fox, 2 & 4 by Dee Gray', act=act)
+            c = bc3222(p, url, MED, act=act, media_format='CD')
+            d = bc3222(p, url, MED, act=act)
+            e = bc3222(p, url, 'Produced by Ann Lee\nExecutive producer: Bo Ek\nAdditional production by Cam Fox', act=act)
+            orig, main0, fmt0 = H.discogs_release, H.MAIN, H.MEDIA_FORMAT
+
+            def lp():
+                r = orig()
+                r['notes'] = ('Recorded at Tonstudio Nord (tracks A1, B1) and Studio West (A2, B2).\nMixed by Ann Lee, side A.\nEdited by Bo Ek (except B2).\n'
+                              'Vinyl mastering by Cam Fox.\nPressed by Pallas.')
+                r['companies'], r['extraartists'] = [], []
+                for k, t in enumerate(r['tracklist'][:4]):
+                    t['position'], t['extraartists'] = ['A1', 'A2', 'B1', 'B2'][k], []
+                return r
+            H.discogs_release, H.MEDIA_FORMAT = lp, '12" Vinyl'
+            H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+            try:
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                pg, b_errs = H.open_mb_edit(H.new_context(b), companion=False)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                b2 = pg.evaluate(ROWS)
+                b.close()
+            finally:
+                H.discogs_release, H.MAIN, H.MEDIA_FORMAT = orig, main0, fmt0
+    finally:
+        for k, v in keep.items():
+            setattr(H, k, v)
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    print('A)', a['act'], a['unrec'], a['errs'], '\nB)', b2, b_errs, '\nC)', c['act'][0], c['errs'], '\nD)', d['act'][0], d['errs'], '\nE)', e['act'][0])
+    has = lambda rows, *xs: all(x in rows for x in xs)  # noqa: E731
+    r, cells = a['act']
+    results.append(has(r, 'Tonstudio Nord|recorded at|recording|1,3|false', 'Studio West|recorded at|recording|2,4|false', 'Nordlicht Records|phonographic copyright|recording|1,3|false',
+                       'Blue Barn|phonographic copyright|recording|2,4|false', 'Ann Lee|instrument|recording|1,3,4|false', 'Bo Ek|instrument|recording|1,3|false',
+                       'Cam Fox|mix|recording|1,3|false', 'Dee Gray|mix|recording|2,4|false') and 'copyright|2026|1,3' in cells and 'copyright|2020|2,4' in cells and not a['unrec'] and not a['errs'])
+    results.append(has(b2, 'Tonstudio Nord|recorded at|recording|1,3|false', 'Studio West|recorded at|recording|2,4|false', 'Ann Lee|mix|recording|1,2|false', 'Bo Ek|editor|recording|1,2,3|false',
+                       'Cam Fox|mastering|release|1,2,3,4|false', 'Pallas|pressed|release|1,2,3,4|false') and not b_errs)
+    lv = lambda rows: {x.split('|')[0]: x.split('|')[2] for x in rows}  # noqa: E731
+    results.append(lv(c['act'][0]) == {'Ann Lee': 'skip', 'Bo Ek': 'skip', 'Cam Fox': 'skip', 'Dee Gray': 'release', 'Eli Hart': 'release', 'Pallas': 'release', 'Optimal': 'release',
+                                       'Print Ost': 'release', 'Glas West': 'release', 'Nordvertrieb': 'release'} and not c['errs'])
+    results.append(lv(d['act'][0]) == {'Ann Lee': 'skip', 'Bo Ek': 'skip', 'Cam Fox': 'skip', 'Dee Gray': 'skip', 'Eli Hart': 'release', 'Pallas': 'skip', 'Optimal': 'skip', 'Print Ost': 'skip',
+                                       'Glas West': 'skip', 'Nordvertrieb': 'release'} and not d['errs'])
+    results.append(lv(e['act'][0]) == {'Ann Lee': 'recording', 'Bo Ek': 'release', 'Cam Fox': 'recording'})
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
