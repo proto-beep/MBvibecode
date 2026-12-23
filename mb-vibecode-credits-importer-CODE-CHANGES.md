@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.363.0 · 2026-12-23
+
+- `lcLinksNote`: `hand` (chosen by hand here or before) and `rel` (the release) at what is remembered; a link of the script does not overwrite a choice by hand. `lcHandLoad` before `linkInRelease`: `a.lcHand`; `a.lcBoth` keeps `lcLinksApply` away. Log `lcHandOffer`.
+- `WHO` by "<kind>/<mbid>", `WHO_INC`; `whoKind`, `whoBtnHtml` (`data-who`, `data-key`); `whoTipHtml(kind, mbid, key)`: "label ownership" seen from the subsidiary is the parent label.
+- `whoDgOf`, `WHO_DG`, `whoDgLoad` (`DISCOGS.person`, `DISCOGS.labelInfo`), `whoDgToggle` (the event "toggle" of the pop-up, captured), `whoDgHtml`.
+- Harness: `LABEL_INFO`, `PLACE_INFO`.
+- Tests `handfirst3363`, `wholabel3363`, `whoprivacy3363`.
+
 ## Import 3.362.0 · 2026-12-23
 
 - `DAYLIST` with "/" and "+", more words for "and" (D013). `exactDays`, `dmPeriodOf` (S841): a day gives way to nothing within a period of exact days; `applyMatrixColumn`, `festRecDates`, `instsMatrixGroups`; text `dm.dayOfPeriod`.

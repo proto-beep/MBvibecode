@@ -9963,7 +9963,7 @@ def case_whois3356():
     A) ⓘ beside the artist of MusicBrainz in the head of the entry; clicked: the pop-up says "Asking MusicBrainz …", then "performs as: Low End" first,
        "member of: The Test Band (former)", "Norway · 1960 –", the aliases folded at the end ("Aliases (2)").
     B) Asked once: opened again, no request more.
-    C) Neighbour: a company (Sony) has no ⓘ; S977 off: none at all."""
+    C) A company (Sony) has its ⓘ too (since 3.363.0: wholabel3363); S977 off: none at all."""
     if 'window.__S = {' not in H.MAIN:
         H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
     BASS = H.ARTISTS[3001][0]
@@ -10017,10 +10017,10 @@ def case_whois3356():
         print(k, v)
     tip = out['tip'] or []
     results.append(out['abtn'] == [BASS, 'Who is “Bass Man” in MusicBrainz?'] and out['loading'] in (['Asking MusicBrainz …'], tip) and not out['aerrs'])
-    results.append(len(tip) == 5 and tip[0].startswith('Bass Man') and tip[1] == 'performs as: Low End' and tip[2] == 'member of: The Test Band (former)'
+    results.append(len(tip) == 6 and tip[5].startswith('Discogs profile') and tip[0].startswith('Bass Man') and tip[1] == 'performs as: Low End' and tip[2] == 'member of: The Test Band (former)'
                    and tip[3] == 'Norway · 1960 –' and tip[4].startswith('Aliases (2)') and out['al'] and out['al'][0] is False)
     results.append(out['n1'] == 1 and out['n2'] == 1 and out['tip2'] == tip)
-    results.append(out['asony'] is False and out['cbtn'] is None and not out['cerrs'])
+    results.append(out['asony'] is True and out['csony'] is False and out['cbtn'] is None and not out['cerrs'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
@@ -10200,6 +10200,200 @@ def case_artcopy3356():
                    and a['Mika Sand'][1:] == ['cover painting', '1996-1996'] and not out['aerrs'])
     results.append(a['Keys Guy'][2] == '' and [x[0] for x in out['apool']] == [2001])
     results.append(c['Bass Man'][2] == '' and 1996 in [x[0] for x in out['cpool']] and not out['cerrs'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_handfirst3363():
+    """Credits Importer 3.363.0 (collected item F-HANDFIRST, decided 2026-12-23; S964, S242) – own test data as lookuplinks3342: "Mastered by Sam Lee." on a release of the
+    Discogs label 7001, two artists "Sam Lee" in MusicBrainz; MusicBrainz has the drummer in this release (miscellaneous support).
+    A) Nothing chosen yet: linked to the drummer, "found in this release" (S242, as before).
+    B) The engineer chosen by hand on another release of the label: nothing linked – both offered, the engineer first ("chosen on <date>"), the drummer marked with where
+       MusicBrainz has him; the log says why. One click links. (Until 3.362.0 the drummer, without a word.)
+    C) The engineer chosen by hand on this very release: linked to him.
+    D) A link the script made (no `hand`) has no such precedence: the drummer as in A – and does not take the place of a choice by hand in what is remembered.
+    E) S964 off: as A."""
+    orig, rel, S1, S2 = lc_release()
+    orig_ws = H.ws_release
+    search0 = {k: list(v) for k, v in H.MB_SEARCH.items()}
+    H.MB_SEARCH.setdefault('artist', [])
+    H.MB_SEARCH['artist'] += [{'id': S1, 'name': 'Sam Lee', 'disambiguation': 'drummer', 'score': 100}, {'id': S2, 'name': 'Sam Lee', 'disambiguation': 'engineer', 'score': 100}]
+    lc0, main0 = H.LOOKUP_CACHE, H.MAIN
+    H.LOOKUP_CACHE = True
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+
+    def ws():
+        d = orig_ws()
+        d['relations'].append({'target-type': 'artist', 'type': 'miscellaneous support', 'attributes': ['task'], 'attribute-values': {'task': 'hospitality'},
+                               'artist': {'id': S1, 'name': 'Sam Lee', 'disambiguation': 'drummer'}})
+        return d
+    SEC = "[...document.querySelectorAll('section.dci-group')].find(s => ((s.querySelector('.dci-gname strong') || {}).textContent || '').trim() === 'Sam Lee')"
+    SAM = f"""(() => {{ const a = [...window.__S.artists.values()].find(x => x.name === 'Sam Lee'); const s = {SEC};
+      return [a.mbid || '', a.status, s && s.querySelector('[data-el=match-via]') ? s.querySelector('[data-el=match-via]').textContent.trim() : '',
+        s ? [...s.querySelectorAll('[data-act=name-use]')].map(b => [b.dataset.mbid, b.textContent.replace(/\\s+/g, ' ').trim()]) : []]; }})()"""
+    DONE = "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))"
+    LOG = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => /was chosen by hand/.test(t))"
+    # what is remembered for the name: read, or written as another release of the label left it
+    REC = """(rec) => new Promise((res, rej) => { const o = indexedDB.open('dci-lookups'); o.onerror = () => rej(o.error); o.onsuccess = () => { const db = o.result; const tx = db.transaction('kv', 'readwrite'); const st = tx.objectStore('kv');
+      const all = st.getAll(); let out = null; all.onsuccess = () => { const x = all.result.find(y => /^link.p.sam/i.test(decodeURIComponent(String(y.k)))); out = x ? JSON.parse(x.t) : null;
+        if (rec && x) { x.t = JSON.stringify(rec); st.put(x); } }; tx.oncomplete = () => { db.close(); res(out); }; tx.onerror = () => rej(tx.error); }; })"""
+    results, out = [], {}
+    H.discogs_release, H.ws_release = rel, ws
+    try:
+        with sync_playwright() as p:
+            def open_(off=()):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.on('dialog', lambda d: d.accept())
+                return b, pg, errs
+
+            def load(pg, first=True):
+                if not first:
+                    # (another release has no stored import of its own: nothing of this one kept but the look-ups)
+                    pg.evaluate("Object.keys(localStorage).filter(k => !/^dci-(rules-off|lang|lc-hours)/.test(k) && /remember|import|rows|choice|state/i.test(k + (localStorage.getItem(k) || '').slice(0, 0))).forEach(k => localStorage.removeItem(k))")
+                    pg.evaluate("sessionStorage.clear()")
+                    pg.reload()
+                    pg.add_script_tag(content=H.MAIN)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, DONE, 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                pg.wait_for_timeout(500)
+            b, pg, errs = open_()
+            load(pg)
+            out['a'] = pg.evaluate(SAM)
+            out['a rec'] = pg.evaluate(REC, None)
+            rec0 = out['a rec'] or []
+            scope = (rec0[0] if rec0 else {}).get('scope', '')
+            now = pg.evaluate('Date.now()')
+            mine = {'mbid': S2, 'mbName': 'Sam Lee', 'mbComment': 'engineer', 'entityType': 'artist', 'scope': scope, 'on': now - 86400000, 'at': now - 86400000}
+            for k, r in (('b', {**mine, 'hand': True, 'rel': H.uid('aaaaaaaa', 99)}), ('c', {**mine, 'hand': True, 'rel': H.REL}), ('d', {**mine, 'rel': H.uid('aaaaaaaa', 99)})):
+                pg.evaluate(REC, [r])
+                load(pg, False)
+                out[k] = pg.evaluate(SAM)
+                out[k + ' log'] = pg.evaluate(LOG)
+                if k == 'b':
+                    pg.evaluate(f"{SEC}.querySelector('[data-act=name-use]').click()")
+                    H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                    pg.wait_for_timeout(500)
+                    out['b click'] = pg.evaluate(SAM)
+                    out['b rec'] = pg.evaluate(REC, None)
+            out['errs'] = errs
+            b.close()
+            b, pg, errs = open_(off=('S964',))
+            load(pg)
+            out['e'] = pg.evaluate(SAM)
+            out['errs2'] = errs
+            b.close()
+    finally:
+        H.discogs_release, H.ws_release = orig, orig_ws
+        H.LOOKUP_CACHE, H.MAIN = lc0, main0
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(search0)
+    for k, v in out.items():
+        print(k, v)
+    rel_ok = lambda x: x[0] == S1 and x[2].startswith('found in this release')  # noqa: E731
+    results.append(rel_ok(out['a']) and bool(scope) and not rec0[0].get('hand'))
+    b_ = out['b']
+    results.append(b_[0] == '' and [x[0] for x in b_[3]][:2] == [S2, S1] and 'chosen on ' in b_[3][0][1] and 'miscellaneous support' in b_[3][1][1] and len(out['b log']) == 1)
+    results.append(out['b click'][0] == S2 and any(x.get('hand') and x['mbid'] == S2 for x in out['b rec'] or []))
+    results.append(out['c'][0] == S2 and not out['c log'])
+    results.append(rel_ok(out['d']) and not out['d log'])
+    results.append(rel_ok(out['e']) and not out['errs'] and not out['errs2'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_wholabel3363():
+    """Credits Importer 3.363.0 (collected item F-WHOLABEL, decided 2026-12-23; S977, S926, S963) – own test data; ⓘ beside linked labels and places as beside artists:
+    A) The label Sony (linked by its Discogs page): "Sony · Original Production", its parent label, "Japan · founded 1946-05", the aliases folded; asked once.
+    B) The Discogs profile below it, folded: not asked before it is opened; then its text (Discogs's markup as words), read once – opened again from what was read.
+    C) The place Abbey: its address, "London · opened 1931", no Discogs profile.
+    D) An artist: his Discogs profile too (his real name first), by the link of his credit.
+    E) S977 off: no ⓘ at labels, places and artists. (The access to Discogs is nowhere but in the header of its requests: whoprivacy3363 in t_discogs.)"""
+    LAB, PLA = H.uid('eeeeeeee', 33631), H.uid('eeeeeeee', 33632)
+    BASS = H.ARTISTS[3001][0]
+    orig, main0, web0, arts0 = H.discogs_release, H.MAIN, dict(H.WEB_URLS), dict(H.ARTISTS)
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1).replace('  function joinByHand(o, m) {', '  window.__dciDraw = () => { renderGroups(); refresh(); };\n  function joinByHand(o, m) {', 1)
+    H.LABEL_INFO[LAB] = {'name': 'Nordlicht Records', 'type': 'Original Production', 'area': {'name': 'Norway'}, 'life-span': {'begin': '1996-05', 'ended': True, 'end': '2004'},
+                         'aliases': [{'name': 'Nordlicht'}], 'relations': [{'target-type': 'label', 'type': 'label ownership', 'direction': 'backward', 'label': {'id': H.uid('eeeeeeee', 7), 'name': 'Big Holding'}},
+                                                                           {'target-type': 'label', 'type': 'label ownership', 'direction': 'forward', 'label': {'id': H.uid('eeeeeeee', 8), 'name': 'Small Child'}},
+                                                                           {'target-type': 'url', 'type': 'discogs', 'url': {'resource': 'https://www.discogs.com/label/7331'}}]}
+    H.PLACE_INFO[PLA] = {'name': 'Studio Nord', 'type': 'Studio', 'address': 'Harbour Road 3', 'area': {'name': 'Bergen'}, 'life-span': {'begin': '1931'}, 'aliases': []}
+    H.ARTIST_INFO[BASS] = {'name': 'Bass Man', 'type': 'Person'}
+    H.DG_API['/labels/7331'] = {'id': 7331, 'name': 'Nordlicht Records', 'profile': 'A small label from [l=Bergen Sound], run by [a=Ola Nord].\r\nFounded in 1996.'}
+    H.DG_API['/artists/3001'] = {'id': 3001, 'name': 'Bass Man', 'realname': 'Bernt Nord', 'profile': 'Plays the bass.'}
+    SEC = "(name) => [...document.querySelectorAll('section.dci-group')].find(s => ((s.querySelector('.dci-gname strong') || {}).textContent || '').trim() === name)"
+    TIP = "(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden ? [...t.children].map(x => (x.tagName === 'DETAILS' ? (x.open ? '▾' : '▸') : '') + x.innerText.replace(/\\s+/g, ' ').trim()) : null; })()"
+    results, out, asked = [], {}, []
+    try:
+        with sync_playwright() as p:
+            for off in ((), ('S977',)):
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                ctx.on('request', lambda r: asked.append(r.url))
+                H.RULES_OFF = list(off)
+                try:
+                    pg, errs = H.open_mb_edit(ctx, companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 500)
+                # (two companies of the import linked by hand to the label and the place above)
+                names = pg.evaluate("""([lab, pla]) => { const co = [...window.__S.artists.values()].filter(x => x.company && window.__S.rows.some(r => r.artistKey === x.key)).slice(0, 2);
+                  [[lab, 'Nordlicht Records', 'label'], [pla, 'Studio Nord', 'place']].forEach(([id, n, et], k) => { Object.assign(co[k], { mbid: id, mbName: n, mbComment: '', status: 'manual', matchTouched: true, entityType: et, dId: null, links: [] }); });
+                  return co.map(x => x.name); }""", [LAB, PLA])
+                pg.evaluate("window.__dciDraw && window.__dciDraw()")
+                out['names'] = names
+                BTN = f"(n) => {{ const s = ({SEC})(n); return s ? s.querySelector('[data-tip-from=who]') : null; }}"
+                out['btn' + '-'.join(off)] = [pg.evaluate(f"(n) => {{ const b = ({BTN})(n); return b ? [b.dataset.who, b.getAttribute('aria-label')] : null; }}", n) for n in (*names, 'Bass Man')]
+                if off:
+                    b.close()
+                    continue
+
+                def tip(n, k):
+                    pg.keyboard.press('Escape')
+                    H.settle(pg, 200)
+                    pg.evaluate(f"(n) => ({BTN})(n).click()", n)
+                    H.wait_for(pg, "(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden && !/Asking MusicBrainz/.test(t.textContent); })()", 20)
+                    out[k] = pg.evaluate(TIP)
+                tip(names[0], 'a')
+                n0 = len([u for u in asked if '/labels/7331' in u])
+                out['dg before'] = n0
+                pg.click('#dci-infotip [data-el=who-dg] summary')
+                H.wait_for(pg, "/Founded in 1996/.test((document.getElementById('dci-infotip') || {}).textContent || '')", 20)
+                out['b'] = pg.evaluate(TIP)
+                out['open'] = pg.evaluate("document.querySelector('#dci-infotip [data-el=who-dg]').open")
+                tip(names[1], 'c')
+                tip(names[0], 'a2')
+                out['asked'] = [len([u for u in asked if '/labels/7331' in u]), len([u for u in asked if f'/ws/2/label/{LAB}' in u])]
+                tip('Bass Man', 'd')
+                pg.click('#dci-infotip [data-el=who-dg] summary')
+                H.wait_for(pg, "/Plays the bass/.test((document.getElementById('dci-infotip') || {}).textContent || '')", 20)
+                out['d2'] = pg.evaluate(TIP)
+                out['errs'] = errs
+                b.close()
+    finally:
+        H.discogs_release, H.MAIN = orig, main0
+        for d, k in ((H.LABEL_INFO, LAB), (H.PLACE_INFO, PLA), (H.ARTIST_INFO, BASS), (H.DG_API, '/labels/7331'), (H.DG_API, '/artists/3001')):
+            d.pop(k, None)
+        H.WEB_URLS.clear()
+        H.WEB_URLS.update(web0)
+        H.ARTISTS.clear()
+        H.ARTISTS.update(arts0)
+    for k, v in out.items():
+        print(k, v)
+    a = out['a']
+    results.append(out['btn'][0] == ['label', 'What MusicBrainz says of “Nordlicht Records”'] and out['btn'][1][0] == 'place' and out['btn'][2] == ['artist', 'Who is “Bass Man” in MusicBrainz?'])
+    results.append(a[:4] == ['Nordlicht Records · Original Production', 'parent label: Big Holding', 'Norway · founded 1996-05 · dissolved 2004', '▸Aliases (1)'] and a[4] == '▸Discogs profile' and len(a) == 5)
+    results.append(out['dg before'] == 0 and out['open'] and out['b'][4] == '▾Discogs profile A small label from Bergen Sound, run by Ola Nord. Founded in 1996.' and out['asked'] == [1, 1])
+    results.append(out['c'] == ['Studio Nord · Studio', 'address: Harbour Road 3', 'Bergen · opened 1931'])
+    results.append(out['d'][-1] == '▸Discogs profile' and out['d2'][-1] == '▾Discogs profile Real name: Bernt Nord Plays the bass.')
+    results.append(out['btnS977'] == [None, None, None] and not out['errs'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

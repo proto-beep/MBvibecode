@@ -629,6 +629,9 @@ ARTIST_RELS = {}
 RELEASE_SEARCH = []
 # [3.54.0] /ws/2/artist/<gid>: what MusicBrainz has of an artist (gid → fields of the answer) and the lookups made (gid, query)
 ARTIST_INFO = {}
+# [3.363.0] (F-WHOLABEL) a label and a place as MusicBrainz's web service gives them: mbid → { name, type, area, life-span, address, aliases, relations }
+LABEL_INFO = {}
+PLACE_INFO = {}
 # [3.332.0] (F-LINKONLY) an artist's relationships to releases: mbid → [release mbid] (the lookup with release-rels gives them)
 ARTIST_RELEASES = {}
 ARTIST_LOOKUPS = []
@@ -1323,6 +1326,8 @@ def install_routes(ctx):
         m = re.match(r'/ws/2/label/([0-9a-f-]{36})', p)
         if m:
             # [3.124.0] (Z-WEBDOM) its web addresses in MusicBrainz (ENTITY_URLS: mbid → [url])
+            if m.group(1) in LABEL_INFO:
+                return json_route(route, {'id': m.group(1), **LABEL_INFO[m.group(1)]})
             return json_route(route, {'id': m.group(1), 'relations': ([r for r in PERSONAL_PUBLISHERS if r['label'] == m.group(1) and False] or [
                 {'target-type': 'artist', 'type': PP_TYPE, 'direction': 'backward', 'begin': r.get('begin'), 'end': r.get('end'),
                  'artist': {'id': r['artist'], 'name': r['name']}} for r in PERSONAL_PUBLISHERS if r['label'] == m.group(1)])
@@ -1383,6 +1388,8 @@ def install_routes(ctx):
                                       'relations': [{'type': 'held at', 'target-type': 'place', 'place': {'id': g, 'name': n}} for g, n in e.get('places', [])]})
         # [3.32.9] a place with its area; an area with its type, ISO codes and the area it is part of (AREA_INFO)
         m = re.match(r'/ws/2/place/([0-9a-f-]{36})$', p)
+        if m and m.group(1) in PLACE_INFO:
+            return json_route(route, {'id': m.group(1), **PLACE_INFO[m.group(1)]})
         if m and m.group(1) in PLACE_AREAS:
             a = AREA_INFO.get(PLACE_AREAS[m.group(1)], {})
             return json_route(route, {'id': m.group(1), 'area': {'id': PLACE_AREAS[m.group(1)], 'name': a.get('name', '')}})
