@@ -18,6 +18,7 @@ Only some cases: `python3 t_text_basics.py freetext names` (names without "case_
 import copy
 import os
 import io
+import re
 import sys
 import threading
 import time
@@ -260,7 +261,12 @@ def run_cases(ns):
             fn()
             # as the suite's runner reads a test: its last line with "Ergebnis" (some say "[part] Ergebnis: OK …")
             result = [l for l in tee.lines + [tee.buf] if 'Ergebnis' in l]
-            ok = bool(result) and 'Ergebnis: OK' in result[-1]
+            # [3.364.0] (F-TESTTRACKPOOL) every part of a case counts, not only its last line (trackpool failed in two of three parts, unseen)
+            ok = bool(result) and 'Ergebnis: OK' in result[-1] and not any('Ergebnis: FEHLER' in l for l in result)
+            said = [l for l in tee.lines + [tee.buf] if re.search(r'(?<![\w„])FEHLER(?![\w“])', l) and 'Ergebnis' not in l]
+            if ok and said:
+                print(f'== {name}: SAGT FEHLER und besteht: {said[0].strip()[:160]}')
+                ok = False
             if not result:
                 print('(nichts zum Auswerten ausgegeben)')
         except Exception:

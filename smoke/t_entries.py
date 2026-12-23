@@ -3957,16 +3957,13 @@ def case_dsupdates3188():
 
 
 def case_dsupask3188():
-    """Credits Importer 3.188.0 (collected item Z-DSUPASK; rule S328): MusicBrainz has Chime Guy with chimes and piano on all four
-    recordings; Discogs names him with "Chaims, Guitar".
-    A) "Chaims" is a slip of spelling of "chimes": the box says so ("looks like “chimes” … nothing to add", with "Not the same") – no
-       question. "Guitar" is a question with its answers: "The same as “chimes”", "The same as “piano”", "Add anyway"; the footer
-       counts one question.
-    B) "The same as “piano”" for the guitar: the line says it is the piano of MusicBrainz, the footer has no question.
-    C) "Not the same" for "Chaims": a question again.
-    (From 3.214.0 with S434 off – the question for every role only the source has, as until 3.213.0; see case_dsupclear3214.)"""
+    """Credits Importer 3.188.0 (collected item Z-DSUPASK; until 3.363.0 rule S328, since 3.364.0 S434's): MusicBrainz has Chime Guy with chimes and piano on all four recordings;
+    Discogs names him with "Chaims, Guitar".
+    A) "Chaims" is a slip of spelling of "chimes": the box says so ("looks like “chimes” … nothing to add", with "Not the same") – no question; the guitar is added.
+    B) "Not the same" for "Chaims": a question – "is the existing “chimes”", "is the existing “piano”", "＋ Add … as a new role"; the footer counts one question.
+    C) "… is the existing “piano”": the line says so, no question left.
+    D) S434 off, by its own id and by S328: the line with "Add anyway" alone, for the guitar too."""
     import copy
-    H.RULES_OFF = ['S434']
     orig = H.discogs_release
     lts0, attrs0, extra0 = copy.deepcopy(H.LTS), copy.deepcopy(H.ATTRS), copy.deepcopy(H.MB_EXTRA)
     linked0 = copy.deepcopy({k: H.LINKED.get(k) for k in ('link_type', 'link_attribute_type')})
@@ -4006,25 +4003,36 @@ def case_dsupask3188():
             H.settle(pg, 600)
             q = pg.evaluate(QUEST)
             print('A)', box, '| Fragen:', q)
+            kinds = lambda bx: sorted(l[0] for l in bx if l[0] in ('same', 'conflict', 'add'))  # noqa: E731
             same = [l for l in box if l[0] == 'same']
-            ask = [l for l in box if l[0] == 'conflict']
-            results.append(len(same) == 1 and 'looks like “chimes”' in same[0][1] and same[0][2] == ['Not the same']
-                           and len(ask) == 1 and ask[0][2] == ['The same as “chimes”', 'The same as “piano”', 'Add anyway'] and q == '1')
+            results.append(kinds(box) == ['add', 'same'] and 'looks like “chimes”' in same[0][1] and same[0][2] == ['Not the same'] and q == '0')
             sec = sec_sel(pg, 'Chime Guy')
-            pg.click(f"{sec} [data-el=dsup] [data-act=dsup-same][data-mb=piano]")
-            H.wait_still(pg, "document.body.innerHTML", 10, 400)
-            box = pg.evaluate(BOX, 'Chime Guy')
-            H.settle(pg, 600)
-            q = pg.evaluate(QUEST)
-            print('B)', [l[:2] for l in box if l[0] in ('same', 'conflict')], '| Fragen:', q)
-            results.append(sum(l[0] == 'same' for l in box) == 2 and not any(l[0] == 'conflict' for l in box) and any('is “piano” on MusicBrainz' in l[1] for l in box) and q == '0')
             pg.locator(f"{sec} [data-el=dsup] [data-act=dsup-notsame]").first.click()
             H.wait_still(pg, "document.body.innerHTML", 10, 400)
-            box = pg.evaluate(BOX, 'Chime Guy')
             H.settle(pg, 600)
-            q = pg.evaluate(QUEST)
-            print('C)', [l[0] for l in box], '| Fragen:', q, '| Fehler:', errs)
-            results.append(sum(l[0] == 'conflict' for l in box) == 1 and q == '1' and not errs)
+            box, q = pg.evaluate(BOX, 'Chime Guy'), pg.evaluate(QUEST)
+            ask = [l for l in box if l[0] == 'conflict']
+            print('B)', ask, '| Fragen:', q)
+            results.append(kinds(box) == ['add', 'conflict'] and ask[0][2] == ['“Chaims” is the existing “chimes” – add nothing', '“Chaims” is the existing “piano” – add nothing', '＋ Add “Chaims” as a new role'] and q == '1')
+            pg.click(f"{sec} [data-el=dsup] [data-act=dsup-same][data-mb=piano]")
+            H.wait_still(pg, "document.body.innerHTML", 10, 400)
+            H.settle(pg, 600)
+            box, q = pg.evaluate(BOX, 'Chime Guy'), pg.evaluate(QUEST)
+            print('C)', [l[:2] for l in box], '| Fragen:', q, '| Fehler:', errs)
+            results.append(kinds(box) == ['add', 'same'] and any('is “piano” on MusicBrainz' in l[1] for l in box) and q == '0' and not errs)
+            for off in ('S434', 'S328'):
+                H.RULES_OFF = [off]
+                try:
+                    pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+                finally:
+                    H.RULES_OFF = []
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                box = pg.evaluate(BOX, 'Chime Guy')
+                print('D)', off, [l for l in box if l[0] != 'mbonly'])
+                results.append(kinds(box) == ['conflict', 'conflict'] and all(l[2] == ['Add anyway'] for l in box if l[0] == 'conflict') and not errs)
             b.close()
     finally:
         H.RULES_OFF = []
@@ -6482,7 +6490,7 @@ def case_dglwords3271():
     """Credits Importer 3.271.0 (collected item Z-DGLWORDS2, rule S710): the lineup of case dglineup3130 with track credits on tracks 2, 3 and 4 (track 4:
     Guitar Guy only) – Bass Man plays on 1, 2 (fewer than the two left out), Drum Guy on 1, 3.
     A) "Bass Man: tracks 1, 2" and "Drum Guy: tracks 1, 3" (not "all tracks except …"); the first answer "Keep as proposed (recommended)" with its line.
-    B) S710 off: "all tracks except 3, 4" and "Combine both (recommended)" as until 3.270.0."""
+    B) S710 off: "all tracks except 3, 4", "More precise everywhere", "Per track", "The lineup's" (since 3.364.0 with what S468 did)."""
     orig = H.discogs_release
     ex = lambda name, role, i, anv='': {'name': name, 'anv': anv, 'role': role, 'tracks': '', 'id': i, 'join': ''}
 
@@ -6518,7 +6526,7 @@ def case_dglwords3271():
                     H.RULES_OFF = []
                 print('B) aus:' if off else 'A)', box, errs)
                 if off:
-                    results.append(bool(box) and any(l.startswith('Bass Man: all tracks except') for l in box['lines']) and box['opts'][0].startswith('Combine both (recommended)'))
+                    results.append(bool(box) and any(l.startswith('Bass Man: all tracks except') for l in box['lines']) and box['opts'] == ['More precise everywhere', 'Per track', "The lineup's"])  # ([3.364.0] S468's part of S710 off too)
                 else:
                     results.append(bool(box) and 'Bass Man: tracks 1, 2' in box['lines'] and 'Drum Guy: tracks 1, 3' in box['lines']
                                    and box['opts'][0] == 'Keep as proposed (recommended) the list above: everyone on the tracks shown, the other credits of the tracks stay' and not errs)

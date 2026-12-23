@@ -617,8 +617,9 @@ def case_trackpool():
     print('Hinweis nach Entfernen:', pg.locator('[data-el=dates] .dci-dm-pending').first.inner_text())
     pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
     print('Nach Entfernen von Performance 2 + Anwenden – Liberty:', lib(pg), '| Scholes:', lib(pg, 'Scholes'))
-    ok1c = sorted(lib(pg)) == sorted([([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '')]) and lib(pg, 'Scholes') == [(list(range(1, 11)), '')]
-    print('[zwei Tage] Ergebnis:', 'OK' if ok1 and ok1b and ok1c and staged == 20 else 'FEHLER', [ok1, ok1b, ok1c], '| Fehler:', errs)
+    ok1c = sorted(lib(pg)) == sorted([([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '')]) and lib(pg, 'Scholes') == [([6, 7, 8, 9, 10], '')]  # (the studio stays on the tracks the notes give it)
+    results = [ok1 and ok1b, ok1c, staged == 20, not errs]
+    print('[zwei Tage]', results, '| Fehler:', errs)
     b.close()
 
     # 2) the second session on two separate days: the matrix asks ("choose"); single days → two rows per track
@@ -627,7 +628,7 @@ def case_trackpool():
     print('Pool:', [re.sub(r'\s+', ' ', c) for c in pg.evaluate("[...document.querySelectorAll('.dci-pchip-date .dci-chip-main')].map(b => __chipText(b))")])
     pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
     print('  vor der Wahl – Liberty:', lib(pg), '|', [m[:60] for m in pg.locator('.dci-msg').all_inner_texts() if 'choose' in m])
-    ok2a = lib(pg) == [([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '')] and pg.locator('.dci-pchip-date').count() == 5
+    ok2a = lib(pg) == [([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '')] and pg.locator('.dci-pchip-date').count() == 6  # (the month the days have in common too)
     pg.click('.dci-dm-choose [data-act=dm-choose][data-pick=single]'); H.settle(pg, 200)
     print('  gewählt „einzeln“:', cells(pg)['performance'])
     pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
@@ -635,7 +636,8 @@ def case_trackpool():
     print('  Scholes Street Studio:', lib(pg, 'Scholes'))
     stage(pg)
     n_lib = pg.evaluate("MB.relationshipEditor.state.added.filter(r => r.entity0.name === 'Liberty Ellman').length")
-    print('[getrennte Tage] Liberty vorgemerkt:', n_lib, '(erwartet 15: 5 + 5×2) |', 'OK' if n_lib == 15 and ok2a else 'FEHLER', '| Fehler:', errs)
+    results += [ok2a, n_lib == 15, not errs]
+    print('[getrennte Tage] Liberty vorgemerkt:', n_lib, '(erwartet 15: 5 + 5×2) |', results[-3:], '| Fehler:', errs)
     b.close()
 
     # 3) "as single dates" for the consecutive days: the period's suggestion is replaced by two single dates
@@ -649,9 +651,12 @@ def case_trackpool():
     pg.locator('[data-act=dm-apply]').first.evaluate('b => b.click()'); H.settle(pg, 400)
     print('  Liberty Ellman:', lib(pg))
     ok3 = len(m) == 3 and sorted(lib(pg)) == sorted([([1, 2, 3, 4, 5], '2025-06-25'), ([6, 7, 8, 9, 10], '2025-06-23'), ([6, 7, 8, 9, 10], '2025-06-24')])
-    print('[einzelne Tage] Ergebnis:', 'OK' if ok3 else 'FEHLER', '| Fehler:', errs)
+    results += [ok3, not errs]
+    print('[einzelne Tage]', results[-2:], '| Fehler:', errs)
     b.close()
     PW.stop()
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
 
 
 def case_reldate():

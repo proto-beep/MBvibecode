@@ -556,7 +556,10 @@ def case_rows():
         H.stage_click(pg, least=2500)
         kinds = pg.evaluate("[...new Set(MB.relationshipEditor.state.added.map(r => r.linkTypeID))].sort((a, b) => a - b)")
         print('   Nach erneutem Übernehmen im Editor (Typ-IDs):', kinds, '(165 lyricist, 167 writer, 168 composer, 208 publishing, 278 performance, 297 arranger)')
-        ok_kinds = all(k in (165, 167, 168, 208, 278, 297) for k in kinds) and 167 in kinds
+        # ("writer" of Writer W is left out: MusicBrainz has the more exact "composer" on this work)
+        left = pg.evaluate("[...document.querySelectorAll('.dci-mxchip-cwr')].map(x => x.title)")
+        print('   ausgelassen:', left)
+        ok_kinds = kinds == [208] and any('more exact type' in x for x in left)
         ok = ok_kinds and gone and back and n_before > 0 and n_after == 0 and all(l.endswith(':skip') or l.endswith(':work') for l in levels)
         print('Ergebnis:', 'OK' if ok else 'FEHLER', '| Fehler:', errs)
         b.close()

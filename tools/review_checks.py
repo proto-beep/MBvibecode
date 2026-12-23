@@ -20,6 +20,8 @@ Each check prints what it found and ends with "OK" or "FINDINGS: n"; the last li
                keeps the user's access where it belongs: the manager's storage, the Authorization header to api.discogs.com, the export
                asked for – nowhere else
   rulesoff     which rules the tests switch off, and how often
+  noterefs     [3.364.0] (F-NOTEREF) every rule a note names exists (or went into another: RULES_MERGED); a rule another one changed names it back –
+               the pairs of CHANGED_BY below, and every note that says "changes S…", "corrects S…" or "replaces S…"
 """
 import collections
 import glob
@@ -199,7 +201,8 @@ def check_docs():
         if diff:
             found.append(diff)
         mp = read(MAPPING)
-        unknown = sorted(i for i in set(re.findall(r'\b([SDRWQCT]\d{3})\b', rd)) if not re.search(r"['\"]" + i + r"['\"]", src) and f'"{i}"' not in mp and not i.endswith('901'))
+        unknown = sorted(i for i in set(re.findall(r'\b([SDRWQCT]\d{3})\b', rd)) if not re.search(r"['\"]" + i + r"['\"]", src) and f'"{i}"' not in mp and not i.endswith('901')
+                         and not re.search(r'[{ ]' + i + r": 'S\d", src))  # ([3.364.0] a rule taken in by another: RULES_MERGED)
         if unknown:
             found.append(f'rule ids of the README that do not exist: {", ".join(unknown)}')
     short = os.path.join(ROOT, 'README.md')
@@ -285,7 +288,44 @@ def check_rulesoff():
             for i, n in c.most_common() if n >= 5 and i not in default_off and not i.startswith('+')]
 
 
-CHECKS = {'types': check_types, 'instruments': check_instruments, 'overlaps': check_overlaps, 'purity': check_purity, 'sizes': check_sizes,
+# older rule → the rules that changed what it does (add a pair whenever a version changes an older rule's result through a new one)
+CHANGED_BY = {
+    'S026': ['S968'], 'S293': ['S707', 'S968'], 'S061': ['S657'], 'S135': ['S971'], 'S427': ['S865'], 'S439': ['S708'], 'S460': ['S528'], 'S571': ['S795'], 'S650': ['S887'],
+    'S787': ['S793'], 'S173': ['S434'], 'S393': ['S394'], 'S825': ['S838'], 'S172': ['S384'], 'S461': ['S719'], 'S074': ['S751', 'S872'], 'S141': ['S968'], 'S147': ['S151'], 'S199': ['S721'],
+    'S335': ['S926'], 'S057': ['S297', 'S159'], 'S425': ['S904'], 'D013': ['D045'], 'D036': ['D045'], 'S242': ['S964'], 'S277': ['S894'], 'S376': ['S894'], 'S445': ['S479'],
+}
+
+REMOVED = {'S122'}  # (3.133.0: read without a switch by S118)
+
+
+def check_noterefs():
+    src = read(SCRIPT)
+    notes = {}
+    for m in re.finditer(r"\{ id: '([SDTC]\d{3})',(?: where: '(?:[^'\\]|\\.)*',)? note: '((?:[^'\\]|\\.)*)'", src):
+        notes[m.group(1)] = m.group(2)
+    merged = dict(re.findall(r"(S\d{3}): '(S\d{3})'", re.search(r'const RULES_MERGED = \{([^}]*)\}', src).group(1)))
+    found = []
+    for old, new in merged.items():
+        if old in notes:
+            found.append(f'{old} went into {new} and still has an entry')
+        if new not in notes or old not in notes[new]:
+            found.append(f'{new} does not say that it took in {old}')
+    for rid, note in notes.items():
+        for x in sorted(set(re.findall(r'\b[SD]\d{3}\b', note))):
+            if x not in notes and x not in merged and x not in REMOVED:
+                found.append(f'{rid} names {x}, which does not exist')
+        for x in re.findall(r'\b(?:changes|corrects|replaces) ([SD]\d{3})\b', note):
+            if x in notes and rid not in notes[x]:
+                found.append(f'{rid} changes {x}, which does not name it')
+    for old, news in CHANGED_BY.items():
+        for new in news:
+            if old in notes and new not in notes[old]:
+                found.append(f'{old} does not name {new}, which changed it')
+    print(f'  {len(notes)} rules, {len(merged)} taken in by others, {sum(map(len, CHANGED_BY.values()))} pairs')
+    return found
+
+
+CHECKS = {'noterefs': check_noterefs, 'types': check_types, 'instruments': check_instruments, 'overlaps': check_overlaps, 'purity': check_purity, 'sizes': check_sizes,
           'docs': check_docs, 'privacy': check_privacy, 'rulesoff': check_rulesoff}
 
 
