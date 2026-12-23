@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-23 | 3.359.0 | – |
 | 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
 | 2026-12-20 | 3.353.0 | – |
@@ -199,6 +200,26 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-23
+
+### Import 3.359.0
+
+Wrong names (review of all rules for contradictions, 2026-12-22; decided 2026-12-23). What stands after the name of a "… by" is read as it already was behind a colon. Extensions of existing rules – none of their own.
+
+- **A date after the name** (F-NAMEDATE; S349, S505, S422): "Mastered by X, August 2022", "X March 3, 2019", "X 3 March 2019", "X 03/2019", "X Spring 2020", "X 2019-03-03", in every language – X alone. Until 3.358.0 "August", "X March 3" or "X Spring" were persons. A month right after one word is a surname ("Mixed by Ann May 2019").
+- **A town or a country** (F-NAMETAIL; S849, S637): "X, Berlin, Germany", "X / Berlin", "X – Berlin", "X (Berlin, 2019)" – mastered in Berlin; a country alone is left out, "USA" and "UK" too. After photographs, artwork and writers the town is left out, with its reason.
+- **A studio** (F-NAMETAIL; S262, S735): "Mixed by X, Tonstudio Nord, Berlin", also with "/", "–", "@" – mixed at; held on Skip where another place of that work is named.
+- **A company** (F-NAMETAIL; S920, S368, S417): "Mixed by X for Nordlicht Records", "Design by X at Remake Design", "Design by X / Remake" – held on Skip with "Take anyway"; until 3.358.0 they vanished without a word. "Produced by X for Y Records" stays "produced for".
+- **The notes of a Discogs release** (S920, S735): the company of a person is held on Skip there too – until 3.358.0 its row was active.
+- **A company's own town** (S849): "Pressed by Nordpress, Diepholz, Germany" – the town with its country is the company's area; until 3.358.0 "Diepholz" was a second company.
+- **Two credits in a sentence** (F-BYATCITY; S202): "Mixed by A at Studio X, Berlin and mastered by B at Studio Y, Hamburg", "Produced by A, B and mixed by C" – both, each with its studio. Until 3.358.0 the second was lost.
+- **Other languages** (S633): "Gemischt von A im Studio Nord, Berlin und gemastert von B", "Enregistré par A à Berlin et mixé par B" – the second credit and the place.
+- **Roles that were read as places** (F-NOTAPLACE; S859): "Studio assistant:", "Radio producer:", "Audio editing:", "House engineer:", "Church organ:" – the role credited as written, or the line not recognized.
+- **The studio of an engineer's role** (S862): "Mixing engineer: X – Studio Nord" – mixed at, "Mastering engineer: X, Studio Nord" – mastered at. Until 3.358.0 always "recorded at".
+- **"featuring" at the start of a line** (F-FEATLINE; S055): "featuring X (saxophone)", "feat. X on saxophone" – the instrument; names alone are left out with their reason.
+- **A level set by hand** (F-HANDLEVEL; S482): "Additional production" set to the release stays there when the import is repeated with the changes kept.
+- Tests: `nametail3359` (t_text_lists, 90 lines and their neighbours), `taildash3359` (t_sources_bandcamp, with the script's own defaults) – both fail on 3.358.0.
 
 ## 2026-12-22
 

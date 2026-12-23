@@ -22,6 +22,16 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.359.0 · 2026-12-23
+
+- `tailOfNames(P, right, { studioWork, art, company })` → `{ names, town, country, studio, company, area, dates }`: the one place for what stands after the names of "… by" (S849, S637, S262, S735, S417, S920); called in `readClause` after the "at" of the clause. `datesOffNames` (S349) puts `§d§` / `§y§` where `findDates` finds a date; `monthOfName` keeps "Ann May 2019" (also for S349's comma and S505).
+- `countryNamed` (the names of the countries by `Intl.DisplayNames` in seven languages, `AREA_ABBR`; not those that are first names), `namedElsewhere` (a person or group of the text or the release), `tailTown`, `tailStudio`, `TAIL_COMPANY`.
+- `P.tailCo`: the company of the person for `addCredit` (S920: `forCo`), its role "mixed for" … for a label, "published by" for a writer. S368 only for a production; other languages' "for".
+- `clauses(P, line)`: "… and <role> by" after a comma begins the next clause (S202). `foreignBy` (S633): a second credit, the words for "at" / "in".
+- `headNoPlace` in `colonSeg` (S859): `HEAD_PERSON`, `HEAD_TASK`, an instrument → `Role [head]`; `headVerbs(head)`: the verbs of the place behind a person's role (S862).
+- `readLine`: "featuring …" (S055). S482 runs before `finishRemember` and leaves `levelTouched` rows.
+- Tests `nametail3359`, `taildash3359`; the latter sets the five switches of the harness to the script's defaults.
+
 ## Import 3.358.0 · 2026-12-22
 
 - S976 (F-WORKFAIL): `autoSearchWorks(only = null)` – a queue (`S.searchQueue`); a failed search goes to its end once per import (`S.workRetried`, at least 3 s later; not `skipped`; `busy` again: the other second tries left). `only`: the tracks of "Search again", without the question for many tracks; while a run goes on they join its queue. Off: no second try, no line.
