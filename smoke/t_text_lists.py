@@ -2740,8 +2740,8 @@ console.log(JSON.stringify({
         not c['un'] and c['ig'].count('scantrack') == 2,
         ['Jerome Froese', 'Written By', [0]] in d['cr'] and ['Edgar Froese', 'Written By', [1]] in d['cr'] and ['TDI', 'Published By', [0, 1]] in d['co']
         and ['Warner/Chappel', 'Published By', [0]] in d['co'] and ['BMG/UFA', 'Published By', [1]] in d['co'] and not d['un'],
-        any(x[0] == 'Amygdalah' and 'CD label image' in x[1] for x in e['cr']) and any(x[0] == 'Edgar Froese' and x[1].startswith('Cover') for x in e['cr'])
-        and ['Jim Rakete', 'Photography By', 'all'] in e['cr'] and 'sculpture' in e['ig'] and not e['un'],
+        any(x[0] == 'Amygdalah' and 'CD label image' in x[1] for x in e['cr']) and any(x[0] == 'Edgar Froese' and x[1] == 'CD Front Cover By' for x in e['cr'])
+        and ['Jim Rakete', 'Sleeve Booklet Photography By', 'all'] in e['cr'] and 'sculpture' in e['ig'] and not e['un'],
         any(x[0] == 'Simon Heyworth' and 'emaster' in x[1] for x in f['cr']) and any(x[0] == 'Jerome Froese' and 'aster' in x[1] for x in f['cr'])
         and any(x[0] == 'Dome Muziki i Tanca' and x[1] == 'Recorded At' for x in f['co']) and not f['un'],
         any(x[0] == 'Dave Dixon' and x[1].lower().startswith('recording engineer') for x in g['cr']) and g['ig'].count('tourCrew') == 3 and 'foh' in g['ig']
@@ -5508,6 +5508,124 @@ def case_statements3361():
     for b in odd:
         print('  anders:', *b, sep='\n     ')
     results.append(not odd and bool(got))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+PARTS3362_JS = HEADS3361_JS.replace("return [(q.types || [])[0] || '?', ...(q.flags || [])].join('+'); }).join('&');",
+                                    "return [[(q.types || [])[0] || '?', ...(q.flags || [])].join('+'), x.guess ? 'asks' : q.credit || ''].filter(Boolean).join('/'); }).join('&');")
+
+
+def parts3362_run(texts, off=()):
+    out = subprocess.run(['node', '-e', PARTS3362_JS, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts), json.dumps(list(off))], capture_output=True, text=True)
+    if out.returncode:
+        print(out.stderr[-1500:])
+        return None
+    return dict(zip(texts, json.loads(out.stdout)))
+
+
+def case_parts3362():
+    """Credits Importer 3.362.0 (collected items F-PARTCREDIT, F-WORDEACH, F-DEDLISTED, F-DAYSLASH, F-DECADETRACKS; decided 2026-12-23) – in Node, names made up.
+    A) F-PARTCREDIT (S894, S277, S376, R068): a part of the cover before a role of the artwork – credited with the whole designation, as written; alone "front cover"; several
+       parts one role; in brackets behind the role; after a ©; German, Spanish, French, Italian. What stays: "Booklet: X" the booklet editor, "Cover: X", "Cover art",
+       "Cover design", "CD artwork" (the medium), "Cover and layout", "Cover, booklet photography", "Cover and liner notes" two roles each.
+    B) S064: "Photo © 2019 X" the photographer, no © of the release; "Design by X © 2019 Y Records" its ©.
+    C) F-WORDEACH (S479, S212, S051): each unknown word of a list on its own – asked as an instrument, a name of fantasy left out, the rest named; before the name and in lists of
+       brackets too; a word alone not recognized; towns in a list named, not asked.
+    D) F-DEDLISTED (S197, S097, S721): a line that says a dedication and nothing else is left out as such, in the languages of the texts; "For Booking Contact", "For my mother",
+       "Per Olov Ek", "Guitar for X" stay listed.
+    E) F-DATELINE (S858, D051): lines that only say when are not "not recognized".
+    F) F-DAYSLASH (D013) and the decades (D051) in findDates.
+    G) The rules off: as 3.361.0 for one line of each."""
+    P, A, L = 'photography', 'artwork', 'illustration'
+    want = {
+        # A
+        **{f'{w} by Ann Lee': [f'Ann Lee|{t}/{w[:1].lower() if w[:2] not in ("CD", "LP") else w[:1]}{w[1:]}', '', 0, ''] for w, t in (
+            ('Inside cover photography', P), ('Inside cover photo', P), ('Front cover photo', P), ('Back cover photography', P), ('Booklet photography', P), ('Cover photography', P), ('Cover photo', P),
+            ('Front cover', A), ('Back cover', A), ('Front cover art', A), ('Back cover art', A), ('CD front cover', A), ('Liner photo', P), ('Tray photo', P), ('Band photo', P), ('Live photos', P),
+            ('Studio photos', P), ('Press photo', P), ('Portrait photo', P), ('Label art', A), ('Cover image', A), ('Cover art', A), ('Cover painting', L), ('Cover design', 'design'), ('Front cover design', 'design'),
+            ('Cover & inner page illustration', L), ('Cover and booklet illustrations', L), ('Front and back cover', A), ('Front, back and inside cover photos', P), ('Sleeve booklet photography', P),
+            ('Cover and booklet design', 'design'), ('CD booklet photos', P))},
+        **{f'{w}: Ann Lee': [f'Ann Lee|{t}/{w.lower()}', '', 0, ''] for w, t in (('Front cover art', A), ('Back cover', A), ('Inside cover', A), ('Liner photos', P), ('Gatefold photo', P), ('Front and back cover', A))},
+        'Ann Lee: front cover photo': ['Ann Lee|photography/front cover photo', '', 0, ''],
+        'Ann Lee - inside cover photography': ['Ann Lee|photography/inside cover photography', '', 0, ''],
+        'Front cover photo: Ann Lee / Back cover photo: Bo Ek': ['Ann Lee|photography/front cover photo; Bo Ek|photography/back cover photo', '', 0, ''],
+        'Photography (booklet) by Ann Lee': ['Ann Lee|photography/booklet photography', '', 0, ''],
+        'Photography (booklet): Ann Lee': ['Ann Lee|photography/booklet photography', '', 0, ''],
+        'Photos (inside) by Ann Lee': ['Ann Lee|photography/inside photos', '', 0, ''],
+        'Photography (front & back) by Ann Lee': ['Ann Lee|photography/front & back photography', '', 0, ''],
+        'Fotos (Booklet): Ann Lee': ['Ann Lee|photography/booklet photos', '', 0, ''],
+        **{f'{w}: Ann Lee': ['Ann Lee|photography/cover photo', '', 0, ''] for w in ('Titelfoto', 'Umschlagfoto', 'Foto de portada', 'Photo de couverture', 'Foto di copertina', 'Foto da capa')},
+        'Coverfoto von Ann Lee': ['Ann Lee|photography/cover photo', '', 0, ''],
+        'Bandfoto: Ann Lee': ['Ann Lee|photography/band photo', '', 0, ''],
+        'Foto da capa por Ann Lee': ['Ann Lee|photography/cover photo', '', 0, ''],
+        'Contraportada: Ann Lee': ['Ann Lee|artwork/back cover', '', 0, ''],
+        'Layout, front and back cover: Ann Lee': ['Ann Lee|design; Ann Lee|artwork/front and back cover', '', 0, ''],
+        'Booklet: Ann Lee': ['Ann Lee|booklet editor', '', 0, ''],
+        'Cover: Ann Lee': ['Ann Lee|artwork/cover', '', 0, ''],
+        'CD artwork by Ann Lee': ['Ann Lee|artwork', '', 0, ''],
+        'LP photos by Ann Lee': ['Ann Lee|photography', '', 0, ''],
+        'Cover and layout by Ann Lee': ['Ann Lee|artwork/cover; Ann Lee|design', '', 0, ''],
+        'Cover, booklet photography by Ann Lee': ['Ann Lee|artwork/cover; Ann Lee|photography/booklet photography', '', 0, ''],
+        'Cover and liner notes by Ann Lee': ['Ann Lee|artwork/cover; Ann Lee|liner notes', '', 0, ''],
+        'Photography (Berlin) by Ann Lee': ['', '', 1, ''],
+        # B
+        'Photo © 2019 Ann Lee': ['Ann Lee|photography', '', 0, ''],
+        'Front cover photo © Ann Lee': ['Ann Lee|photography/front cover photo', '', 0, ''],
+        'Booklet photos © 2019 Ann Lee, used with permission': ['Ann Lee|photography/booklet photos', '', 0, 'permission:used with permission'],
+        'Design by Bo Ek © 2019 Nordlicht Records': ['Bo Ek|design', 'Nordlicht Records|Copyright (c)', 0, ''],
+        '℗ 2019 Nordlicht Records © 2020 Blue Barn': ['', 'Nordlicht Records|Phonographic Copyright (p); Blue Barn|Copyright (c)', 0, ''],
+        # C
+        'Ann Lee: guitar, zorbaphone, speed guru': ['Ann Lee|instrument; Ann Lee|instrument/asks', '', 0, 'fantasy:speed guru (Ann Lee: guitar, zorbaphone, speed guru)'],
+        'Ann Lee (guitar, zorbaphone, speed guru)': ['Ann Lee|instrument; Ann Lee|instrument/asks', '', 0, 'fantasy:speed guru (Ann Lee (guitar, zorbaphone, speed guru))'],
+        'Ann Lee: guitar, zorbaphone, wobblehorn': ['Ann Lee|instrument; Ann Lee|instrument/asks; Ann Lee|instrument/asks', '', 0, ''],
+        'Ann Lee (guitar, zorbaphone), Bo Ek (drums, speed guru)': ['Ann Lee|instrument; Ann Lee|instrument/asks; Bo Ek|instrument', '', 0, 'fantasy:speed guru (Bo Ek)'],
+        'Guitar, bass, zorbaphone: Ann Lee': ['Ann Lee|instrument; Ann Lee|instrument; Ann Lee|instrument/asks', '', 0, ''],
+        'Guitar, bass, zorbaphone by Ann Lee': ['Ann Lee|instrument; Ann Lee|instrument; Ann Lee|instrument/asks', '', 0, ''],
+        'Produced, mixed, dreamed by Ann Lee': ['Ann Lee|producer; Ann Lee|mix', '', 1, ''],
+        'Guitar, Berlin, Hamburg: Ann Lee': ['Ann Lee|instrument', '', 1, ''],
+        'Ann Lee: guitar, Berlin, Hamburg': ['Ann Lee|instrument', '', 1, ''],
+        'Ann Lee: guitar, zorbaphone': ['Ann Lee|instrument; Ann Lee|instrument/asks', '', 0, ''],
+        'Ann Lee: guitar, speed guru': ['Ann Lee|instrument', '', 0, 'fantasy:speed guru (Ann Lee)'],
+        'Ann Lee: zorbaphone': ['', '', 1, ''],
+        'Ann Lee - zorbaphone': ['', '', 1, ''],
+        'Guitar, bass by Ann Lee and Bo Ek': ['Ann Lee|instrument; Ann Lee|instrument; Bo Ek|instrument; Bo Ek|instrument', '', 0, ''],
+        # D
+        **{t: ['', '', 0, f'dedication:{t}'] for t in ('For Ann Lee', 'Written for Ann Lee', 'Composed for Ann Lee', 'For Ann Lee and Bo Ek', 'Für Ann Lee', 'Pour Ann Lee', 'Para Ann Lee', 'Dla Ann Lee',
+                                                       'Compuesto para Ann Lee', 'Écrit pour Ann Lee', 'Scritto per Ann Lee', 'This album is dedicated to Ann Lee and Bo Ek.', 'For Ann Lee (1950–2019)',
+                                                       'Dedicated to Ann Lee', 'In memory of Ann Lee')},
+        **{t: ['', '', 1, ''] for t in ('For my mother', 'For Booking Contact', 'For Sale', 'For Promotional Use Only', 'Per Olov Ek', 'Guitar for Ann Lee', 'Composed for string quartet', 'Recorded for Ann Lee')},
+        # E
+        **{t: ['', '', 0, ''] for t in ('Recorded June 2019', 'Aufgenommen im Mai 2018', 'Mixed in the late 1990s', 'Track 2 recorded in the late 1970s', 'Enregistré en juin 2019')},
+        'Recorded with love': ['', '', 1, ''],
+    }
+    got = parts3362_run(list(want))
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    # (what the switched-off © of a company or a town says is not the point here: the whole line must be equal)
+    bad = [(k, got[k], v) for k, v in want.items() if got[k] != v]
+    for x in bad:
+        print('  anders:', *x, sep='\n     ')
+    off = parts3362_run(['Front cover photo by Ann Lee', 'Ann Lee: guitar, zorbaphone, speed guru', 'Guitar, bass, zorbaphone: Ann Lee', 'For Ann Lee'], ['S894', 'S479', 'S197'])
+    old = [x[:3] for x in (off or {}).values()]
+    print('aus:', old)
+    node = r"""
+global.localStorage = { getItem: () => null, setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const f = (d) => (d ? [d.year, d.month, d.day].filter(Boolean).join('-') : '');
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => m.findDates(t).map((x) => { const v = x.value || x; return x.multi ? x.multi.map((y) => f(y.begin || y) + (y.end && f(y.end) !== f(y.begin) ? '…' + f(y.end) : '')).join(',')
+  : f(v.begin) + (v.end && f(v.end) !== f(v.begin) ? '…' + f(v.end) : ''); }).join(' | '))));"""
+    dates = {'Recorded 16./17./18. Juni 2018': '2018-6-16,2018-6-17,2018-6-18', 'June 16/17/18/19 2018': '2018-6-16,2018-6-17,2018-6-18,2018-6-19', '16+17+18 June 2018': '2018-6-16,2018-6-17,2018-6-18',
+             'June 16/17 2018': '2018-6-16,2018-6-17',
+             '16/18/21 June 2018': '2018-6-16,2018-6-18,2018-6-21', '5/6/2018': '2018-6-5', '2020/2021': '2020…2021', 'in the late 1970s': '1970…1979', 'negli anni settanta': '1970…1979', 'nos anos 70': '1970…1979',
+             'jaren zeventig': '1970…1979', 'på 1970-tallet': '1970…1979'}
+    out = subprocess.run(['node', '-e', node, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(list(dates))], capture_output=True, text=True)
+    d = dict(zip(dates, json.loads(out.stdout))) if not out.returncode else {}
+    for k in dates:
+        print('  ', k, '→', d.get(k))
+    results = [not bad, len(want) > 110, d == dates,
+               'front cover photo' not in old[0][0] and old[1][2] == 1 and old[2][0] == 'Ann Lee|instrument' and old[3][2] == 1]
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

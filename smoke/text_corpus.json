@@ -936,9 +936,7 @@
       "expect": {
         "credits": [],
         "companies": [],
-        "unrecognized": [
-          "Recorded in March 2019"
-        ],
+        "unrecognized": [],
         "ignored": []
       }
     },

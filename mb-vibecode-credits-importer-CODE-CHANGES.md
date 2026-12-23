@@ -22,6 +22,17 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.362.0 · 2026-12-23
+
+- `DAYLIST` with "/" and "+", more words for "and" (D013). `exactDays`, `dmPeriodOf` (S841): a day gives way to nothing within a period of exact days; `applyMatrixColumn`, `festRecDates`, `instsMatrixGroups`; text `dm.dayOfPeriod`.
+- `decade` in `autoPlaceFoundDates`; `decadeLines` in `stagePrefilter`, `decadeBack` for what is shown; `dateOnlyLine` at "not recognized" (S858, D051).
+- `tcompList`, `tcompEvidence`, `tcompWorksCheck`, `tcompAnswer` / `tcompAnswerSet` (`dci-tcomp-answers`: by release, the role only); one yellow item `tcomp`; `besideRows`, `besideAnswer` (`q:beside`).
+- `partCredit` (before the medium in `mapRole`), `partList` for `byRoles` and `listRoles`, `pictureSaid` for the ©; `parseRoleNotation` keeps such a role whole; the bracket behind the role in `tidyLines` (S277); `foreignBy` leaves a role with "da" in it alone.
+- `fantasyOf`, `wordsEach`; `addCredit` splits a role with commas (`P.partUnknown` for the line's "not recognized"); `namesWithRoles` gives `ask`.
+- `dedicationAlone`, `DED_WROTE`.
+- `videoCopyFor`: a mixed release only with "video" in the source.
+- Tests `parts3362`, `datesdash3362`.
+
 ## Import 3.361.0 · 2026-12-23
 
 - `roleHeadLines(P, lines)` in `stagePrefilter`, after `trackFormLines`: `split` (several heads), `heads` (participles before a colon, after a dash, in brackets), `byLang` and `listName` (nouns with "von", "de", "di" …), `improv`. `headRoles` / `byAlone`: the roles of a list with such words; `headNames`: names, no dates, places, countries, titles. The line as written stays in `P.rawOf`.

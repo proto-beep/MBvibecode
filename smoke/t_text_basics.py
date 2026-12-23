@@ -2666,7 +2666,7 @@ def case_booklet3154():
     A) The back of a booklet pasted as a scan reads it: an essay broken into short lines left out as prose (Z-OCRESSAY), its signature
        "Mark Prendergast, London, November 1993" liner notes with that date (Z-LINERSIG); "digital remastering by Simon Heyworth at Chop 'Em Out,
        London" the engineer and the place (Z-REMASTERAT); "cover by cooke-key associates, london" the design of a company, London no person
-       (Z-COVERCO); "inside cover photography by monique" photography credited "inside cover" (Z-INSIDECOVER); "Published by … ℗ 1976 … © 1995 …"
+       (Z-COVERCO); "inside cover photography by monique" photography credited "inside cover photography" (Z-INSIDECOVER; until 3.361.0 "inside cover"); "Published by … ℗ 1976 … © 1995 …"
        the publisher and both labels (Z-PUBLINE); "mixed by tangerine dream" the release's artist Tangerine Dream (Z-LOWERCASE); the track list
        with lengths compared with MusicBrainz – track 4 differs in length (Z-OCRTRACKCHECK). Nothing "not recognized".
     B) (Z-FIRSTNAME) "recording engineer: otto": "Assign first name …" – Otto Ziegler, in the relationships of a release of Tangerine Dream from
@@ -2735,7 +2735,7 @@ Published by Virgin Music (Publishers) Ltd. ℗ 1976 Virgin Records Ltd. © 1995
             print('A)', json.dumps(g, ensure_ascii=False)[:1500], '\n   nicht erkannt:', unrec, '\n   ausgelassen:', ign, '\n   Titelliste:', chk)
             results.append(unrec == [] and g.get('Mark Prendergast') and g['Mark Prendergast'][0][0] == 'liner notes' and '1993-11' in g['Mark Prendergast'][0][3]
                            and g.get('Simon Heyworth') and g['Simon Heyworth'][0][0] == 'mastering' and (g.get("Chop 'Em Out") or [['']])[0][0] == 'mastered at' and g.get('Cooke-Key Associates') and g['Cooke-Key Associates'][0][0] == 'design'
-                           and not any(n.lower() == 'london' for n in g) and g.get('monique') and g['monique'][0][0] == 'photography' and g['monique'][0][1] == 'inside cover'
+                           and not any(n.lower() == 'london' for n in g) and g.get('monique') and g['monique'][0][0] == 'photography' and g['monique'][0][1] == 'inside cover photography'
                            and 'Virgin Music (Publishers) Ltd' in g and 'Virgin Records Ltd' in g and 'Tangerine Dream' in g and 'tangerine dream' not in g
                            and any(x.startswith('When Testalbum appeared') for x in ign) and sum(1 for x in ign if x.startswith(('1. Song', '2. Song', '3. Song', '4. Song'))) == 4
                            and chk.startswith('The track list of the text differs') and '4 “Song Four” 4:10 – MusicBrainz: 3:00' in chk)

@@ -1599,7 +1599,7 @@ Written for Jane Roe."""
         ded = pg.evaluate("[...document.querySelectorAll('[data-el=dedbox]')].map(x => x.textContent.replace(/\\s+/g, ' '))")
         pool = pg.evaluate(f"JSON.parse(localStorage.getItem('dci-date-pool:{H.REL}') || '[]').map(d => [d.name, d.begin.year])")
         print('A) Matrix:', mx, '| nicht erkannt:', unrec, '| Pool:', pool)
-        ok_a = (mx.get('Roadburn Festival') == [['commissioned'], [], [1, 2]] and unrec == ['Written for Jane Roe.']
+        ok_a = (mx.get('Roadburn Festival') == [['commissioned'], [], [1, 2]] and unrec == []
                 and not any(y == 2025 for _, y in pool) and not any(re.search('festival', l, re.I) and re.search('Not used|Festival recording', l) for l in log))
         results.append(ok_a)
         print('B) Roadburn Festival:', rb)
@@ -2315,15 +2315,15 @@ def case_romaoff3318():
     """Credits Importer 3.318.0 (collected item F-TITLECOMPOSER, rule S869): the page of "Roma 1980" with the quick switch "Composers from titles"
     off (its default).
     A) The four lines of its track list with names in brackets ("Track 01. Smatta (Kenny Wheeler) 6:01") left out as lines of the track list –
-       none not recognized, no writer from them; the hint above the lines left out names the switch, its example one of the lines.
-    B) "Read them" in the hint: the switch on and the sources read again – Kenny Wheeler writes 1 and 3, Evan Parker 2, Barry Guy 4; no hint."""
+       none not recognized, no writer from them; since 3.362.0 one question for the list (Kenny Wheeler plays on it).
+    B) "Composers": the sources read again – Kenny Wheeler writes 1 and 3, Evan Parker 2, Barry Guy 4; no hint."""
     WR = "window.__S.rows.filter(r => r.level === 'work' && r.raw === 'Written-By').map(r => [(window.__S.artists.get(r.artistKey) || {}).name, [...r.tracks].sort((a, b) => a - b).map(i => i + 1).join(',')]).sort()"
-    HINT = "(n => n ? n.textContent.replace(/\\s+/g, ' ').trim() : '')(document.querySelector('[data-el=tcomp-hint]'))"
+    HINT = "(n => n ? n.textContent.replace(/\\s+/g, ' ').trim() : '')(document.querySelector('[data-el=tcomp-ask]'))"
 
     def act(pg):
         out = {'hint': pg.evaluate(HINT), 'wr': pg.evaluate(WR)}
         n0 = pg.evaluate("[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length")
-        pg.locator('[data-el=tcomp-hint] [data-act=tcomp-on]').evaluate('b => b.click()')
+        pg.locator('[data-el=tcomp-ask] [data-act=tcomp-answer][data-role=composer]').evaluate('b => b.click()')
         H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length > %d" % n0, 120)
         H.wait_still(pg, "document.body.innerHTML", 10, 400)
         out['wr2'] = pg.evaluate(WR)
@@ -2339,7 +2339,7 @@ def case_romaoff3318():
         print('A) nicht erkannt:', a['unrec'], '| ausgelassen:', tc, '| Autoren:', x['wr'])
         print('   Hinweis:', x['hint'])
         results.append(a['unrec'] == [] and len(tc) == 4 and all('(' in t for t in tc) and x['wr'] == []
-                       and 'Composers from titles' in x['hint'] and 'Smatta (Kenny Wheeler)' in x['hint'] and not a['errs'])
+                       and 'Kenny Wheeler' in x['hint'] and 'Composers' in x['hint'] and not a['errs'])
         print('B) Autoren:', x['wr2'], '| Hinweis:', repr(x['hint2']), '| ausgelassen:', x['ign2'], '| nicht erkannt:', x['unrec2'])
         results.append(x['wr2'] == [['Barry Guy', '4'], ['Evan Parker', '2'], ['Kenny Wheeler', '1,3']] and x['hint2'] == '' and x['ign2'] == 0 and x['unrec2'] == [])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
