@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.357.0
+// @version      3.358.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.357.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.357.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.358.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.358.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.357.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.358.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1833,6 +1833,8 @@
       "log.workCreated": "Work created for track {track}: {title} ({mbid})",
       "log.workSearch.one": "Work search for track {track}: {n} result",
       "log.workSearch.other": "Work search for track {track}: {n} results",
+      "log.workSearchError": "Work search for track {track} failed: {text}",
+      "log.workSearchAgain": "Work search for track {track}: asked once more (S976)",
       "log.workPicked": "Track {track}: work “{title}” chosen for linking",
       "log.titleComposer": "Track {track}: the title names “{said}” – the works of {name} are compared",
       "log.workUnplanned": "Track {track}: planned work link removed",
@@ -3508,6 +3510,14 @@
       "magic.skip.tribute": "a work of the artist of the tribute – check it",
       "magic.skip.level": "one work of this title, not answered at this level",
       "magic.skip.searching": "its search is still running",
+      "magic.skip.failed": "its search failed – {error}",
+      "magic.skip.unsearched": "not looked up yet",
+      "magic.skip.placeholder": "a title without a name is not looked up",
+      "magic.searchAgain": "Search again",
+      "magic.searchNow": "Search now",
+      "magic.searchAgainTitle": "Looks in MusicBrainz for works of this title by the track’s writers",
+      "magic.takeNew": "New work",
+      "magic.takeNewTitle": "A new work for it without the search: it goes up to the answers. Whether MusicBrainz has the work already was not checked",
       "magic.skip.counting": "counting the recordings of its {n} works …",
       "magic.group.same": "One work for several tracks",
       "magic.group.part": "Parts of a suite or a medley",
@@ -4165,6 +4175,8 @@
       "busy.applyProgress": "Staging {i} of {n} …",
       "matrix.searchProgress": "Same-named works: {done} of {total} tracks checked ",
       "matrix.searchCancel": "stop",
+      "matrix.searchFailed.one": "The work search failed for {n} track ({tracks}).",
+      "matrix.searchFailed.other": "The work search failed for {n} tracks ({tracks}).",
       "matrix.awRunning": "Reading the works of {names} – this can take a while.",
       "matrix.awStop": "Stop",
       "matrix.awStopTitle": "Stop reading the works of the artists – what was found so far is kept",
@@ -7403,7 +7415,7 @@
     { id: 'S495', where: 'finishMarks (COUNTRY_NAMES)', note: 'Texts (3.222.0; collected item Z-IZ-JACKETS): "Pressed by Les Disques Garcia, France" – a country after a company in the same line is where it is (its area), no company of its own (until 3.221.0 "France" was a pressing plant)' },
     { id: 'S496', where: 'awDupPick, magicPlan (pickFor), loadArtistWorks (recs), awPack, awUnpack, matchArtistWorks (AW_VERSION_DISAMB)', note: 'Works (3.223.0; collected item Z-AWDUP): several works of exactly a track\'s title (MusicBrainz has "Spirits" twice): "✨ Answer all" (from "balanced") takes the one written by an artist of the release or a writer of the track (on its page), then the one recorded most by the artists read; a disambiguation naming a version (mapping AW_VERSION_DISAMB: "second variation", "alternate version" …) is not the work of the plain title while one without remains. Still a tie: not answered (S498). Switched off: such tracks are not answered, as until 3.222.0' },
     { id: 'S497', where: 'magicPlan (pickFor)', note: 'Works (3.223.0; collected item Z-AWNEAR): a work of exactly the track\'s title (or alias) wins over one only a letter apart ("Spirit" for "Spirits", "Angel" for "Angels"): both are offered in the row, "✨ Answer all" counts only the exact one. Switched off: a tie, as until 3.222.0' },
-    { id: 'S498', where: 'magicPlan (skip), magicSkippedHtml', note: 'Works (3.223.0; collected item Z-AWSKIPHINT): the preview of "✨ Answer all" lists the tracks whose work it leaves open, each with why – several works of the title and none decides, only a similar title, a work of the artist of a tribute, a level too careful, its search still running – to choose by hand in the row' },
+    { id: 'S498', where: 'magicPlan (skip), magicSkippedHtml, workSearchWhy, magic-take, mx-search-again (3.358.0)', note: 'Works (3.223.0; collected item Z-AWSKIPHINT): the preview of "✨ Answer all" lists the tracks whose work it leaves open, each with why – several works of the title and none decides, only a similar title, a work of the artist of a tribute, a level too careful, its search still running – to choose by hand in the row. Since 3.358.0 (F-WORKFAIL) "its search is still running" only while it runs: a search that failed says so with MusicBrainz\'s error, one not made "not looked up yet", a title like "[untitled]" that it is not looked for – the first two with "Search again" / "Search now" and, from "balanced" on, "＋ New work": a new work for the track all the same, among the answers and ticked (until 3.357.0 all of these were "still running" for good, with nothing to choose)' },
     { id: 'S499', where: 'coverLines3223 (split)', note: 'Texts (3.223.0; collected item Z-LJ-SPLIT): a split release – two bands at least, each its name as a heading above its lineup ("CENTRALSTÖDET" / "ULRIK LINDBLOM: electric guitar") and its track lines (numbered anew: "01 KHALIVERA" is track 4): the lineup and the credits below its tracks hold for those tracks only (up to the first empty line after them); the headings are left out (the heading of a group). Lines after that hold for the whole release' },
     { id: 'S500', where: 'coverLines3223 (footnote marks)', note: 'Texts (3.223.0; collected item Z-LJ-TRACKLINES): a footnote mark after a track\'s length ("02 NIGHT FLOWER CODEX (12:36)*"): dropped where no line with that mark gives a credit – such a note ("* BE GLAD FOR THE SONG HAS NO ENDING") is left out as a footnote' },
     { id: 'S501', where: 'coverLines3223 (surnames)', note: 'Texts (3.223.0; collected item Z-LJ-SURNAMES): the surnames of the lineup below a track ("LINDBLOM/JOHANSSON/HUTTUNEN/FRIDLUND ©2016 CENTRALSTÖDET"): its composers, by their full names; the band of the copyright (a heading of a split release or the release\'s artist) a writer too' },
@@ -7879,7 +7891,7 @@
     { id: 'S973', where: 'LY_ORIGIN, LY_GET, LY_SET, LY_CMP, lyOwnOf (compareSupplement), lyKeyOf, lyStart, lyEnd, lyWait, lyLinkDone, lyValue, lyBirthRow, lyOffOf, lyApply, lyApplyRow, lyApplyEntry, lyRebase, lyOffHas; applySupplement (differ, precise, name), dropPerformerTracks, suppLinkEntry, rowOrigins, entryOrigins, srcBadgeHtml (off), rowOriginsHtml, entrySrcApply, entrySrcToggle, esrcOffHtml (lyoff), suppNoteLines, entryReset; ROW_OWN_FIELDS, ENTRY_RESET_KEEP', note: 'Sources (3.346.0; collected item F-SRCLAYERS, decided 2026-12-18; S962, S960, S148, S576, S604, S932; milestone with 3.347.0): what each added source changes is kept apart, as a layer of the row or entry – the source, the field, its value before and after, and what the source says itself: the tracks of a row (more, fewer, others; "all tracks" of the source imported, S932; the tracks a performer gives up to an instrument of the added source, S576), the more precise instrument or voice, the fuller name of an entry and the link it finds (S604, also the link of the same name at the added source). A source switched off at the entry (S962): each field it changed goes back to its value before – only while the field still has the source\'s value (a change of yours wins; "↶ Import" sets everything back); the row says "As before Bandcamp: its switch is off at the entry"; a row only that source gives on Skip (S962); its logo at the rows it confirms greyed; nothing of it in the edit note. On again: its values back (unless changed since). The source imported switched off at a row an added source changed: what the added source says applies (else Skip). Two sources on one field: the later on top. "↶ Import" (S960): the layers on the rows and entries as they came. The layers of a row are remembered with the release (⚙ "Remember changes"); a release remembered before 3.346.0 has none: the switches as before until it is imported again. Off: as until 3.345.0 – the switch holds rows only; since 3.347.0 (S975) also a source switched off at a row' },
     { id: 'S974', where: 'ER_VIEW, erTouch (the click, change and drop of the overlay), erMoved, entryChanged, erRemembered (finishRemember), entryResetHtml, applySupplement, suppLinkEntry, rowSrcToggle, srcSwitchEvent', note: 'Entries (3.347.0; collected item F-RESETWHEN, decided 2026-12-18; S960): "↶ Import" only at an entry that changed – a click or a change in it (not one that only shows, opens or folds), a row moved to or from it, what an added source changed or added at it, a source switched there (S975), changes remembered for the release; the quick switches of "Mapping rules" and the date matrix do not count. Gone after "↶ Import", back with "↷ Restore". Off: at every entry after an import, as until 3.346.0' },
     { id: 'S975', where: 'esrcOffsOf, rowOffsOf, srcBadgeHtml (data-sw), entryOriginsHtml, rowOriginsHtml, rowSrcToggle, srcSwitchEvent (Ctrl/⌘ + click, Ctrl/⌘ + Enter), entrySrcToggle, entrySrcApply, lyOffOf, lyApplyEntry, esrcOffHtml (noteRow, lyNoteRow), entryReset, restoreRemembered, MILESTONES 3.347.0', note: 'Sources (3.347.0; collected item F-SRCTOGGLE, decided 2026-12-18; S962, S973, S960; milestone "Sources on and off per entry and per row"): the logos in the head of an entry are links to the source again (as until 3.340.0); Ctrl/⌘ + click (Ctrl/⌘ + Enter) switches a source off or on at the entry – greyed, struck through – with what S962 and S973 do. The logos of a row the same for the row (a line of the entry matrix: its rows): off – what that source changed at it back as before it, the row on Skip when only it gives it; a source off at the entry can be on at a row. One source of an entry and of a row stays on – a switch remembered for a source not added this time holds nothing back. "↶ Import" (S960): the switches of the rows go; the sources added after the import ("＋ Add a source") are switched off at the entry, those of the import stay on – Ctrl/⌘ + click on a logo brings its rows and what it changed back. The switches of the rows are remembered with the release. Off: the logos of the head are switches of their own (S962), the rows\' links only' },
-    { id: 'S976', where: 'mbWsNet (MB_BUSY_WAITS, MBB, retryAfterSec, mbBusyWait, drawBusy, mbBusySkip), mbRunEnd (renderRun), resolveArtists, suggestByName, relookEntries, notLookedMsg, showError (mb-busy-retry), the footer (foot-busy)', note: 'Import (3.355.0; collected item F-MBBUSY, decided 2026-12-21; S356, S557, S963, S242, S964): MusicBrainz busy – HTTP 503, or 429 – is asked again after the time it says ("Retry-After"), else after 2, 4, 8, 16, 30, 30, 30 seconds (about two minutes); the footer counts down "MusicBrainz is busy – next try in n s" with "Skip"; after a 503 one request every 2 s for the rest of the run. Skip ends the waiting: the look-ups of other entries of this run are left. The import does not stop for a look-up of an entry: an entry whose link or name could not be looked up is "not looked up yet" – not "not found", not searched by its name instead (S242), not linked by its name in this release – with "Look up again" at it and in a message for all; once the requests are done they are looked up once more by themselves (not after Skip). An import that stops all the same (the release itself not answered) says so with "Try again" (Repeat import, keep my changes). Off: four tries in about 10 s, then the import stops, as until 3.354.0' },
+    { id: 'S976', where: 'mbWsNet (MB_BUSY_WAITS, MBB, retryAfterSec, mbBusyWait, drawBusy, mbBusySkip), mbRunEnd (renderRun), resolveArtists, suggestByName, relookEntries, notLookedMsg, showError (mb-busy-retry), the footer (foot-busy), autoSearchWorks, runWorkSearch, workSearchWhy, failedWorkSearches, searchFailedHtml, scheduleWorkRecheck (3.358.0)', note: 'Import (3.355.0; collected item F-MBBUSY, decided 2026-12-21; S356, S557, S963, S242, S964): MusicBrainz busy – HTTP 503, or 429 – is asked again after the time it says ("Retry-After"), else after 2, 4, 8, 16, 30, 30, 30 seconds (about two minutes); the footer counts down "MusicBrainz is busy – next try in n s" with "Skip"; after a 503 one request every 2 s for the rest of the run. Skip ends the waiting: the look-ups of other entries of this run are left. The import does not stop for a look-up of an entry: an entry whose link or name could not be looked up is "not looked up yet" – not "not found", not searched by its name instead (S242), not linked by its name in this release – with "Look up again" at it and in a message for all; once the requests are done they are looked up once more by themselves (not after Skip). An import that stops all the same (the release itself not answered) says so with "Try again" (Repeat import, keep my changes). Off: four tries in about 10 s, then the import stops, as until 3.354.0. Since 3.358.0 (collected item F-WORKFAIL, reported 2026-12-22) the work searches too: one MusicBrainz answered with an error (HTTP 500, 502 …) or not at all is asked once more by itself after the others, once per import (not one whose waiting was skipped); still failed, the works matrix says "The work search failed for n tracks (…)" with "Search again", and "✨ Answer all" asks again when it opens. A track without a work that was not looked for (its planned work taken back) is looked for as well. Switched off: a failed search stays failed until "Search MusicBrainz …" in its row' },
     { id: 'S977', where: 'WHO, whoLoad, whoTipHtml, whoBtnHtml, infoTipShow (data-tip-from "who"), linkDoubtCheck, linkDoubtHtml, scriptOf, recYearOf (resolveArtists)', note: 'Entries (3.356.0; collected item F-LINKDOUBT, decided 2026-12-21; E5a, S793, S541, S963): who is it – ⓘ beside a linked artist opens the dashboard\'s pop-up with what MusicBrainz says of it: "performs as" / "performance name of" first (the relationship "is person"), then "member of" (a group: its members), the area and the dates of its life, its aliases folded at the end (often only other spellings); asked when it opens (one request, about a second), kept as the look-ups (S963). An artist found by its link of Discogs without a comment in MusicBrainz says "Check the link" where something does not fit – died more than a year before the recording or younger than ten at it (who plays or sings on the recordings: the date of its rows, else the release\'s year), or its name in MusicBrainz in another script with no alias as read (a name read in Latin letters, its entry in Hebrew letters); the link stays. Asked together after the import: a search by their MBIDs, 25 a search, three at most (about 3 s). Off: neither' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
@@ -30417,6 +30429,9 @@
     magicNames: new Map(), // [Z-SUITERENAME] (3.196.0) the names of suites changed in the preview of "✨ Answer all"
     suiteRenaming: '', // [Z-SUITERENAME] (3.196.0) the suite whose name is being changed in its line
     sameWork: new Map(), // [Z-SAMEWORK] (3.192.0) the answers to "one work for these tracks?" (key → { answer, before })
+    magicTake: new Set(), // [F-WORKFAIL] (3.358.0, S498) tracks whose search failed: a new work taken all the same ("＋ New work" of the preview)
+    searchQueue: [], // [F-WORKFAIL] (3.358.0, S976) the tracks the running work search still looks for, in their order
+    workRetried: new Set(), // [F-WORKFAIL] (3.358.0, S976) tracks whose failed work search was asked once more by itself (once per import)
     magicSkip: new Set(), // [Z-SUITENO] (3.189.0) the answers of the preview of "✨ Answer all" unticked
     magicNoCover: new Set(), // [Z-MAGICWORDS] (3.220.0, S467) the answers "cover of …" whose "cover" is struck (linked only)
     // [Z-SU] (3.41.2) the works of the suites accepted (key of the suite → { gid "pending:s<n>", title, key })
@@ -44806,6 +44821,7 @@
     Object.assign(TIMING, { at: Date.now(), ready: 0, by: new Map(), n: 0, logged: 0 });
     Object.assign(MBB, { slow: false, skip: false }); // [F-MBBUSY] (3.355.0, S976) a new import: the normal pace, nothing skipped
     S.mbRetried = false;
+    S.workRetried = new Set(); // [F-WORKFAIL] (3.358.0, S976)
     // [S058] (3.38.7) "⇅" holds for the text (or release) it was chosen for
     // [S058] (3.38.12) another release: the names above – or the reading "⇅" took when it was remembered
     if (!S.release || S.source !== source || String(S.release.id) !== String(id)) S.stackUp = rememberedStackUp(`${source.id}:${id}`);
@@ -61317,9 +61333,12 @@
       if (S.searchRunning || !S.workSearch.size) return;
       const changed = [...S.workSearch].filter(([i, s]) => s.state !== 'loading' && !worksForTrack(i).length
         && workSigOf(i) !== (s.sig || '')).map(([i]) => i);
-      if (!changed.length) return;
+      // [F-WORKFAIL] (3.358.0, S976) a track without a work that was not looked for (it had one when the searches ran: planned, then taken
+      // back): now – not after "stop"
+      const missed = ruleOn('S976') && !S.searchCancel && S.mbTracks.some((t) => matrixTrack(t) && !worksForTrack(t.idx).length && workSearchWhy(t.idx) === 'unsearched');
+      if (!changed.length && !missed) return;
       changed.forEach((i) => S.workSearch.delete(i));
-      log('info', 'workRecheck', { n: changed.length });
+      if (changed.length) log('info', 'workRecheck', { n: changed.length });
       autoSearchWorks();
     }, 800);
   }
@@ -61403,8 +61422,9 @@
       S.workSearch.set(i, { state: 'done', results, writers, sig });
       log('info', 'workSearch', { track: trackLabel(track), n: results.length });
     } catch (e) {
-      S.workSearch.set(i, { state: 'error', results: [], writers, error: e.message, sig });
-      log('error', 'error', { text: e.message });
+      // ([F-WORKFAIL] 3.358.0, S976) skipped (its waiting) or MusicBrainz busy; the track named in the log
+      S.workSearch.set(i, { state: 'error', results: [], writers, error: e.message, sig, skipped: !!e.skipped, busy: !!e.mbBusy });
+      log('error', 'workSearchError', { track: trackLabel(track), text: e.message });
     }
     renderWorkRow(i);
   }
@@ -69822,32 +69842,85 @@
     return `<p class="dci-sub" data-el="aw-line">${esc(tr('matrix.awDropped', { names }))} ${btn('mx-aw-go', 'matrix.awGoAgain', 'matrix.awGoTitle')}</p>`;
   }
 
-  async function autoSearchWorks() {
+  /**
+   * [F-WORKFAIL] (3.358.0, S976, S498) Why the work search of a track has no answer: '' – it has one (also "no writers") –, 'searching' (running, or its
+   * turn still to come), 'failed' (MusicBrainz answered with an error, or not at all), 'placeholder' ("[untitled]": not looked for) or 'unsearched'
+   * (stopped, "Not now"). Until 3.357.0 all of them were "its search is still running" in "✨ Answer all".
+   */
+  function workSearchWhy(i) {
+    const x = S.workSearch.get(i);
+    if (x && ['done', 'noWriters'].includes(x.state)) return '';
+    if ((x && x.state === 'loading') || S.searchQueue.includes(i)) return 'searching';
+    if (x && x.state === 'error') return 'failed';
+    return isPlaceholderTitle((S.mbTracks[i] || {}).title) ? 'placeholder' : 'unsearched';
+  }
+  /** [F-WORKFAIL] (3.358.0, S976) The tracks without a work whose search failed. */
+  const failedWorkSearches = () => S.mbTracks.filter((t) => matrixTrack(t) && !worksForTrack(t.idx).length && workSearchWhy(t.idx) === 'failed').map((t) => t.idx);
+  /** [F-WORKFAIL] (3.358.0, S976) In the works matrix: the searches that failed, with "Search again". */
+  function searchFailedHtml() {
+    if (!ruleOn('S976') || S.searchRunning) return '';
+    const xs = failedWorkSearches();
+    if (!xs.length) return '';
+    return `<p class="dci-sub" data-el="search-failed"><span class="dci-bad">!</span> ${esc(tr('matrix.searchFailed', { n: xs.length, tracks: xs.map((i) => trackLabel(S.mbTracks[i])).join(', ') }))}
+      <button type="button" class="dci-textbtn" data-act="mx-search-again" title="${esc(tr('magic.searchAgainTitle'))}">${esc(tr('magic.searchAgain'))}</button></p>`;
+  }
+
+  /**
+   * The same-named works of the tracks without a work, one after the other. `only`: these tracks (by hand, "Search again").
+   * [F-WORKFAIL] (3.358.0, S976) A search that failed is asked once more by itself after the others (at least 3 s later, once per import; not one
+   * whose waiting was skipped; MusicBrainz still busy: the rest of them left) – until 3.357.0 its track stayed without an answer.
+   */
+  async function autoSearchWorks(only = null) {
     // [3.12.1] a search still running (of an import before, or of other writers) runs this one after it
     if (S.searchRunning) {
-      S.searchAgain = true;
+      if (only) {
+        only.filter((i) => !S.searchQueue.includes(i)).forEach((i) => {
+          S.searchQueue.push(i);
+          if (S.searchProgress) S.searchProgress.total++;
+        });
+      } else S.searchAgain = true;
       return;
     }
-    const todo = S.mbTracks.filter((t) => matrixTrack(t) && !isPlaceholderTitle(t.title) && !worksForTrack(t.idx).length && !S.workSearch.has(t.idx));
+    const todo = S.mbTracks.filter((t) => matrixTrack(t) && !worksForTrack(t.idx).length
+      && (only ? only.includes(t.idx) : !isPlaceholderTitle(t.title) && !S.workSearch.has(t.idx)));
     // [3.18.0] the works matrix skipped, "Not now" or the question for many tracks open: no lookups
-    if (!todo.length || !worksLookupsAllowed()) return;
+    if (!todo.length || (!only && !worksLookupsAllowed())) return;
     S.searchRunning = true;
     S.searchCancel = false;
+    S.searchQueue = todo.map((t) => t.idx);
     S.searchProgress = { done: 0, total: todo.length };
-    for (const t of todo) {
-      if (S.searchCancel || worksResting()) break;
-      await runWorkSearch(t.idx);
+    const stop = () => S.searchCancel || (!only && worksResting());
+    const failedAt = new Map();
+    while (S.searchQueue.length && !stop()) {
+      const i = S.searchQueue[0];
+      const at = failedAt.get(i);
+      if (at) {
+        await sleep(Math.max(0, 3000 - (Date.now() - at)));
+        if (stop()) break;
+        log('info', 'workSearchAgain', { track: trackLabel(S.mbTracks[i]) });
+      }
+      await runWorkSearch(i);
+      S.searchQueue = S.searchQueue.filter((k, n) => n > 0 || k !== i);
+      const x = S.workSearch.get(i);
+      const bad = !!x && x.state === 'error';
+      if (bad && !only && !at && !x.skipped && ruleOn('S976') && !S.workRetried.has(i) && !stop()) {
+        S.workRetried.add(i);
+        failedAt.set(i, Date.now());
+        S.searchQueue.push(i);
+        continue;
+      }
+      if (bad && at && x.busy) S.searchQueue = S.searchQueue.filter((k) => !failedAt.has(k));
       S.searchProgress.done++;
       const el = S.overlay && S.overlay.querySelector('[data-el="search-progress"]');
       if (el) el.firstChild.textContent = tr('matrix.searchProgress', S.searchProgress);
     }
     const done = S.searchProgress.done;
     const again = S.searchAgain;
-    Object.assign(S, { searchProgress: null, searchRunning: false, searchAgain: false });
+    Object.assign(S, { searchProgress: null, searchRunning: false, searchAgain: false, searchQueue: [] });
     renderWorks();
     if (!worksResting()) log('ok', 'checksDone', { n: done });
     // [Z-AST] (3.54.0) the import checked: the artists of the statistics not looked up yet, after the dashboard's own requests
-    if (statsOn() && !fastOn()) statArtistsLookup().catch(() => {}); // ([Z-FASTMODE] 3.234.0, S573) not with "⚡ Fast"
+    if (!only && statsOn() && !fastOn()) statArtistsLookup().catch(() => {}); // ([Z-FASTMODE] 3.234.0, S573) not with "⚡ Fast"
     if (again) autoSearchWorks();
   }
 
@@ -72060,15 +72133,23 @@
     // [Z-AWSKIPHINT] (3.223.0, S498) the works ✨ does not answer, with why (shown below its answers)
     S.magicSkipped = [];
     const skipWhy = (cands) => (cands.some((w) => w.loose) ? 'similar' : cands.some((w) => w.tribute) ? 'tribute' : cands.length > 1 ? 'several' : 'level');
-    const skip = (label, i, title, why, cands = [], tracks = 1) => {
-      if (ruleOn('S498')) S.magicSkipped.push({ label, i, title, why, n: new Set(cands.map((w) => w.gid)).size, tracks });
+    const skip = (label, i, title, why, cands = [], tracks = 1, is = [i]) => {
+      if (ruleOn('S498')) S.magicSkipped.push({ label, i, title, why, n: new Set(cands.map((w) => w.gid)).size, tracks, is });
+    };
+    // [F-WORKFAIL] (3.358.0, S498) the searches of these tracks without an answer: why (the one still running first) and which
+    const openWhy = (is) => {
+      const by = is.map((i) => [i, workSearchWhy(i)]);
+      const why = ['searching', 'failed', 'unsearched', 'placeholder'].find((x) => by.some(([, y]) => y === x)) || 'searching';
+      return [why, by.filter(([, y]) => y === why).map(([i]) => i)];
     };
     if (magicKindOn('work')) {
       // the work found for a track by the level: { pick, why, cands } – null while its search runs
-      const pickFor = (i) => {
+      const pickFor = (i, lead = i) => {
         const t = S.mbTracks[i];
-        const search = S.workSearch.get(i);
-        if (!search || !['done', 'noWriters'].includes(search.state)) return null;
+        const open = workSearchWhy(i);
+        // ([F-WORKFAIL] 3.358.0, S498) its search failed, "＋ New work" clicked: a new work all the same
+        if (open && open !== 'searching' && S.magicTake.has(`work|${lead}`)) return { pick: null, why: '', cands: [] };
+        if (open) return null;
         let cands = sameNamed(i);
         const title = normTitle(workTitleOf(t.title));
         // [Z-AWNEAR] (3.223.0, S497) a work of exactly the track's title (or alias): one only a letter apart ("Spirit" for "Spirits") is
@@ -72128,9 +72209,10 @@
           continue;
         }
         // (the search of a track "Song (Alternate Take)" may not find "Song": the first track whose search found one)
-        const rs = open.map(pickFor);
+        const rs = open.map((i) => pickFor(i, open[0]));
         if (rs.some((x) => !x)) {
-          skip(label, open[0], g.title, 'searching', [], open.length);
+          const [why, is] = openWhy(open);
+          skip(label, open[0], g.title, why, [], open.length, is);
           continue;
         }
         const r = rs.find((x) => x.pick) || { pick: null, why: '', cands: rs.flatMap((x) => x.cands) };
@@ -72158,7 +72240,7 @@
         if (!matrixTrack(t) || worksForTrack(i).length || S.workPlan.has(i) || S.workParts.has(i) || taken.has(i)) continue;
         const r = pickFor(i);
         if (!r) {
-          skip(tl(i), i, workTitleOf(t.title), 'searching');
+          skip(tl(i), i, workTitleOf(t.title), openWhy([i])[0]);
           continue;
         }
         const { pick, why, cands } = r;
@@ -72333,6 +72415,7 @@
   async function magicApply() {
     const plan = magicPlan().filter((x) => !S.magicSkip.has(magicKey(x)));
     S.magicSkip.clear();
+    S.magicTake.clear(); // [F-WORKFAIL] (3.358.0, S498)
     S.magicPreview = false;
     if (!plan.length) return;
     const undos = [];
@@ -72382,7 +72465,15 @@
   function magicSkippedHtml() {
     const xs = ruleOn('S498') ? (S.magicSkipped || []) : [];
     if (!xs.length) return '';
-    const li = xs.sort((a, b) => a.i - b.i).map((x) => `<li data-el="magic-skip" data-why="${x.why}">${esc(x.label)} – “${esc(x.title)}”: ${esc(tr(`magic.skip.${x.why}`, { n: x.n }))}</li>`).join('');
+    // [F-WORKFAIL] (3.358.0, S498) a search that failed, or was not made: "Search again" and "＋ New work" (from "balanced" on) right here
+    const more = (x) => {
+      if (!['failed', 'unsearched'].includes(x.why)) return '';
+      const label = tr(x.why === 'failed' ? 'magic.searchAgain' : 'magic.searchNow');
+      return ` <button type="button" class="dci-small" data-act="mx-search-again" data-tracks="${(x.is || [x.i]).join(',')}" title="${esc(tr('magic.searchAgainTitle'))}" aria-label="${esc(`${label}: ${x.title}`)}">${esc(label)}</button>${magicAt('balanced')
+        ? ` <button type="button" class="dci-small" data-act="magic-take" data-key="work|${x.i}" title="${esc(tr('magic.takeNewTitle'))}" aria-label="${esc(`${tr('magic.takeNew')}: ${x.title}`)}">＋ ${esc(tr('magic.takeNew'))}</button>` : ''}`;
+    };
+    const errOf = (x) => ((S.workSearch.get((x.is || [x.i])[0]) || {}).error || '').replace(/\.$/, '');
+    const li = xs.sort((a, b) => a.i - b.i).map((x) => `<li data-el="magic-skip" data-why="${x.why}">${esc(x.label)} – “${esc(x.title)}”: ${esc(tr(`magic.skip.${x.why}`, { n: x.n, error: errOf(x) }))}${more(x)}</li>`).join('');
     const n = xs.reduce((k, x) => k + (x.tracks || 1), 0);
     return `<details class="dci-mx-magicskip" data-el="magic-skipped" open><summary>${esc(tr('magic.skipHead', { n }))}</summary><ul>${li}</ul></details>`;
   }
@@ -73191,6 +73282,7 @@
       ${head}
       ${skipped ? '' : `
       ${S.searchProgress ? `<p class="dci-sub" data-el="search-progress">${esc(tr('matrix.searchProgress', S.searchProgress))}<button type="button" class="dci-textbtn" data-act="mx-search-cancel">${esc(tr('matrix.searchCancel'))}</button></p>` : ''}
+      ${searchFailedHtml()}
       ${awLineHtml()}
       ${cols.length ? '' : `<p class="dci-sub">${esc(trSrc('matrix.empty'))}</p>`}`}
       <div class="dci-mx-hs dci-mx-hs-top" data-mxhs="top" aria-hidden="true" hidden><div></div></div>
@@ -73655,6 +73747,15 @@
       case 'mx-search-cancel':
         S.searchCancel = true;
         return true;
+      // [F-WORKFAIL] (3.358.0, S976, S498) the failed searches once more: of one line of the preview (its tracks), or all
+      case 'mx-search-again': {
+        const inPop = !!btn.closest('[data-el="magic-preview"]');
+        const is = String(btn.dataset.tracks || '').split(',').filter(Boolean).map(Number);
+        autoSearchWorks(is.length ? is : failedWorkSearches()).catch(showError);
+        const b = S.overlay.querySelector(inPop ? '[data-act="magic-apply"]:not([disabled]), [data-act="magic-cancel"]' : '[data-el="works"] [data-act="magic-open"]');
+        if (b) b.focus({ preventScroll: true });
+        return true;
+      }
       // [Z-ARTWORKSSTOP] (3.218.0, S456) "Stop": the works of the artists not read on (what was found kept); "Stop" again: what this search
       // found is discarded (nothing of MusicBrainz – only these suggestions); "Continue": read on from where it stopped (anew after discarding)
       case 'mx-aw-stop':
@@ -77736,6 +77837,12 @@
         S.magicInfo = false;
         S.magicPreview = !S.magicPreview;
         S.magicSkip.clear(); // [Z-SUITENO] (3.189.0) every answer ticked anew
+        S.magicTake.clear(); // [F-WORKFAIL] (3.358.0, S498)
+        // [F-WORKFAIL] (3.358.0, S976) the searches that failed: once more while the preview opens – its list follows
+        if (S.magicPreview && ruleOn('S976')) {
+          const failed = failedWorkSearches();
+          if (failed.length) autoSearchWorks(failed).catch(showError);
+        }
         S.magicNoCover.clear(); // ([Z-MAGICWORDS] 3.220.0) every "cover" anew
         S.magicNames.clear(); // [Z-SUITERENAME] (3.196.0)
         const focus = (sel) => { const b = S.overlay.querySelector(sel); if (b) b.focus({ preventScroll: true }); };
@@ -77751,6 +77858,16 @@
         }
         renderWorks();
         focus('[data-act="magic-open"]');
+        break;
+      }
+      // [F-WORKFAIL] (3.358.0, S498) "＋ New work" at a track whose search failed: among the answers, ticked
+      case 'magic-take': {
+        const k = btn.dataset.key;
+        S.magicTake.add(k);
+        S.magicSkip.delete(k);
+        renderWorks();
+        const b = [...S.overlay.querySelectorAll('[data-f="magic-item"]')].find((x) => x.dataset.key === k) || S.overlay.querySelector('[data-act="magic-apply"]');
+        if (b) b.focus({ preventScroll: true });
         break;
       }
       // [Z-MAGICWORDS] (3.220.0, S467) "cover" of an answer "cover of …": struck – linked only –, or back
