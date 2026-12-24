@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.362.0
+// @version      3.363.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.362.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.362.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.363.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.363.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.362.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.363.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -980,6 +980,19 @@
       "who.former": "(former)",
       "who.aliases": "Aliases ({n})",
       "who.nothing": "MusicBrainz says nothing more of it.",
+      "who.ariaCo": "What MusicBrainz says of “{name}”",
+      "who.parent": "parent label",
+      "who.address": "address",
+      "who.founded": "founded {date}",
+      "who.dissolved": "dissolved {date}",
+      "who.dissolvedNow": "dissolved",
+      "who.opened": "opened {date}",
+      "who.closed": "closed {date}",
+      "who.closedNow": "closed",
+      "who.dgLoading": "Reading its page on Discogs …",
+      "who.dgNone": "Discogs has no profile of it.",
+      "who.dgError": "Discogs did not answer – try again later.",
+      "who.dgReal": "Real name",
       "who.check": "Check the link",
       "who.doubtDied": "died {year} – more than a year before the recording ({rec})",
       "who.doubtYoung": "born {year} – younger than ten at the recording ({rec})",
@@ -3215,6 +3228,7 @@
       "log.lcCleared": "Look-ups kept: {n} cleared (S963)",
       "log.lcLinked": "{name}: linked to {mb} as on {date} (S964)",
       "log.lcFreshOffer": "{name}: linked to {mb} before ({date}) – offered, not linked: the stored import was deleted (S964)",
+      "log.lcHandOffer": "{name}: {mb} was chosen by hand on {date}, MusicBrainz has {other} in this release ({where}) – both offered (S964, S242)",
       "log.mbBusySlow": "MusicBrainz is busy (HTTP {status}) – asked again after a pause; one request every 2 s for now (S976)",
       "log.mbSkipped": "Waiting for MusicBrainz skipped – the look-ups of other entries are left for later (S976)",
       "log.notLooked": "{name}: not looked up yet – MusicBrainz was busy (S976)",
@@ -7883,7 +7897,7 @@
     { id: 'S923', where: 'TEXT.parse (freeTextMarks: CATNO_MAYBE, CATNO_NOT), ignLineAsk, catnoAskHtml, catno-yes, catno-no', note: 'Labels (3.328.0; collected item F-CATNOSHORT, decided 2026-12-14; S895, S196, S249, S165): a line that may be a catalogue number – capitals and a number of one or two digits ("NBEP 2", "ABC-12") – that is neither the release\'s own number in MusicBrainz (left out, S196) nor below its label (asked above the entries, S895): left out and asked at the line among the lines left out ("A catalogue number?") – Yes: a hint above the entries to add it in the release editor (with what MusicBrainz has); No: among the lines not recognized. Only a number named as such is said to be one; a word that is none ("CD 2", "VOL 3", "SIDE 1", "PART 2") stays as it was. Until 3.327.0 not recognized. Off: as until 3.327.0' },
     { id: 'S924', where: 'TEXT.parse (S790: originOf, area), ignLineAsk, origin-area, buildArtistSeed (area)', note: 'Texts (3.328.0; collected item F-NAMESLASHAREA, decided 2026-12-14; S790): where a name comes from – "… by Dask / UK, Tyldesley, Greater Manchester." – stays left out (no relationship of the release), with "＋ As the area of Dask" at its line: the town (the part that is neither a country nor a region – "Tyldesley" –, else the region) is the area of "Create artist" for that entry (MusicBrainz\'s form searches it; the dialog says so); taken: "✓ area of Dask: Tyldesley". Only for an entry not in MusicBrainz. Until 3.327.0 only left out. Off: as until 3.327.0' },
     { id: 'S925', where: 'TEXT.parse (writerPubsOf, writerPubsAdd), groupCompanies, addCompanyEntry (pubOfNames), ppsWriters, ppsSync', note: 'Publishers (3.329.0; collected item F-WRITERPUB, decided 2026-12-14; S014, S142, S045, S161, T045): a writer\'s bracket with a rights society in a line of writers – "All compositions by Daniel Carter, Sabir Mateen (Ribas, BMI), William Parker (Centering Music BMI) and Lou Grassi (Elgee, BMI)", "(Lee Songs-ASCAP)", "(Lee Songs / ASCAP)", "Musik: Jan Berg (Berg Verlag, GEMA)" – names his own publisher: publishing on every work the writer has a credit on, following his writing credits at every change (as S142 for a personal publisher of MusicBrainz – here the source says it, before the publisher is linked too); the society is the release\'s (S045), once; "(PRS, MCPS)" both societies. What of such a bracket is not read ("administered by …") is among the lines left out with its reason – until 3.328.0 the publisher went without a word. A bracket without a society stays as it was. Off: as until 3.328.0; since 3.335.0 found through the personal publishers of its writer in MusicBrainz (S937), its cells kept (F-PUBHANDRESET, S142)' },
-    { id: 'S926', where: 'DISCOGS.labelInfo (profile), dgLabelPageFor, dgLabelFetch, dgProfileHtml, labelFoundedYear, startCompanyCreate, company-create, dg-profile-open', note: 'Labels (3.329.0; decided 2026-12-14; S335): the Discogs page of a label MusicBrainz does not have (it was asked) – its profile folded at its entry ("Discogs profile"), read when it is opened ("Discogs profile · founded 1999"); the year it names the label was founded ("founded in 1999", "established 2003", "gegründet 1999", "fundada en 1999", "fondé en 1999", "opgericht in 1999" …) the begin of "Create label" – the page read first, the dialog says so. Read once per entry and only when wanted, not in the background (it would take Discogs\'s turn from the requests of the import or of a click). Off: as until 3.328.0' },
+    { id: 'S926', where: 'DISCOGS.labelInfo (profile), dgLabelPageFor, dgLabelFetch, dgProfileHtml, labelFoundedYear, startCompanyCreate, company-create, dg-profile-open', note: 'Labels (3.329.0; decided 2026-12-14; S335): the Discogs page of a label MusicBrainz does not have (it was asked) – its profile folded at its entry ("Discogs profile"), read when it is opened ("Discogs profile · founded 1999"); the year it names the label was founded ("founded in 1999", "established 2003", "gegründet 1999", "fundada en 1999", "fondé en 1999", "opgericht in 1999" …) the begin of "Create label" – the page read first, the dialog says so. Read once per entry and only when wanted, not in the background (it would take Discogs\'s turn from the requests of the import or of a click). Off: as until 3.328.0. Since 3.363.0 the profile of linked artists and labels in the pop-up of S977' },
     { id: 'S927', where: 'keydown (LEVEL_COPY_ACTS), levelCopyHint', note: 'Entries (3.329.0; decided 2026-12-14; S619): Ctrl/⌘ + Enter (or Space) on a level does what Ctrl/⌘ + click does – a copy of the row on that level, the row stays (in the full row, the compact line, at an event and in the menus of the levels); the tooltip of a level names both. Off: the keyboard as until 3.328.0' },
     { id: 'S928', where: 'DISCOGS (getJson: readOnce; newImport, forgetRead), loadRelease', note: 'Discogs (3.330.0; decided 2026-12-14; S695, S696): the release on Discogs read once per import – "Load Discogs images" takes what the import read (until 3.329.0 a second request, at the pace of Discogs: 2.5 s or a page of discogs.com). Kept while the dashboard is open, never stored; "↻ Repeat import", "Delete stored import" and the page loaded again read it afresh. Off: as until 3.329.0' },
     { id: 'S929', where: 'unk-off / unk-on (UNK_OFF_KEY), loadRelease', note: 'Tracks (3.330.0; decided 2026-12-14; S731, S768): "Take them off" of the "[unknown]" tracks at the end is kept for the release – the next import takes the credits without tracks off them again and says so ("Put them back" as before); "Put them back" forgets it, "Start afresh" and "Delete stored import" too. Only for the same tracks. Off: asked at every import, as until 3.329.0' },
@@ -7921,7 +7935,7 @@
     { id: 'S961', where: 'nameGuessInst (ngBack), nameGuessBack (ng-back), ng-person (ngWas), nameGuessPersonBack (ng-person-back), ngDoneHtml, nameGuessNo (ngNoLine), unskipEntry, holderGuessNo (pcBack), holderGuessBack (pc-back), pcBackHtml, rmxTake (rmxTook, rmxOfTook), rmxUntake (rmx-untake), rmxHtml', note: 'Entries (3.341.0; collected item F-ANSWERBACK, decided 2026-12-16; S758, S759, S760, S200, S762, S763): every answer at an entry has its way back. "An instrument of …" of a name guess: ↶ at the entry the rows went to ("“Nasheet Waits drums” read as an instrument of Eric Revis · ↶ A person") – the rows back at their entry, the question again (until 3.340.0 ↶ only in the message, gone with the next one); "A person": "↶ Ask again"; "Not a person" (✕ of a name written small): taking the entry again (Skip) takes its line out of those not recognized and asks again. ✕ of two holders ("one holder of the whole name"): "↶ Two holders" at the entry – the other entry and its rows back, the question again. "Take" of the remixer of a title: "✓ The remixer is taken · ↶ Take back" – on Skip again with the question, its "remix of" not taken any more. The other answers have their way back already: pressed beside the others, or with "✓ answered · Show" (S762, S763). Off: as until 3.340.0' },
     { id: 'S962', where: 'entryOriginsHtml, esrcKeys, esrcCan, esrcBadgeHtml (esrc-toggle), entrySrcApply, entrySrcToggle, esrcOffHtml, remapRow, levelOf, unskipEntry, uncrTake, setWorksRowsSkipped, instsToTrack, rememberSnapshot, restoreRemembered', note: 'Entries (3.341.0; collected item F-ENTRYSRC, decided 2026-12-16; S201): an entry with rows of two or more sources (Discogs, Bandcamp, a text, text from images, Wikipedia, YouTube – not MusicBrainz) has the logos in its head as switches: one switched off, the rows only that source gives for the entry go on Skip, said at the row ("Left out at the entry: only Discogs gives it"); a row another source names too stays, with that source\'s mark; one source stays on. On again: the rows back on their level (the dates of the matrix: S948); a level chosen at such a row takes it. Remembered with the release (new rows of that source held too); "↶ Import" (S960) switches them on again. The logos of the rows stay links to the source. Off: the logos are links, as until 3.340.0; since 3.346.0 (S973) also the values an added source changed at the entry\'s rows and at the entry (its name, its link) go back and come again; since 3.347.0 (S975) Ctrl/⌘ + click on the logos, which are links again, at the entry and at each row' },
     { id: 'S963', where: 'lcHours, lcOn, lcDb, lcStore, lcEmpty, lcGet, lcPut, lcCount, lcClear, lcForget, lcForgetHref, lcMbKey, mbWs (mbWsNet), DISCOGS.getJson, httpGet, areaUp, onClick, loadRelease (lcStat, lcHits), timingLog, settingsHtml (stored: lc-hours, lc-clear, stored-clear-all), storedClearAsk, head "More" (stored-clear)', note: 'Look-ups (3.342.0; collected item F-LOOKUPCACHE, decided 2026-12-16; S557, works of the artists since 3.16.0): what MusicBrainz, Discogs and Wikidata answered about other entries is kept in the browser (IndexedDB "dci-lookups") – MusicBrainz: links to entries, searches by name with their suggestions (artists, labels, places, areas, series, events), aliases, memberships, the entries themselves; Discogs: the pages of artists and labels; Wikidata. Never kept: the release, its recordings, works and relationships, the page of the release\'s source. "Nothing found" is never kept. ⚙ Settings → General → Stored: how long (1 hour – 30 days, a day by default, or off) – each use starts the time again –, "Clear look-ups", the works of the artists (days as set under Works) with their "Clear", "Clear all that is kept"; "More" in the head: "Clear stored …", asked in the dashboard (look-ups, works, all). What the script creates in MusicBrainz, and an entry opened from the dashboard to be changed or created, takes its answers out. The log says "34 of 40 look-ups from the store" (and the times of the import, S557). Only public data and MBIDs: the access to Discogs is never in a key or an answer (in the privacy test). Off: everything asked anew, as until 3.341.0' },
-    { id: 'S964', where: 'lcFreeText, lcLinkKey, lcScope, lcLinksApply (resolveArtists), lcLinksNote (refresh), lcLinkedOf, matchHtmlInner (lc.linkedAs), suggestions (lc.chosenOn), lcFreshMark, lcFreshAt (3.354.0)', note: 'Look-ups (3.342.0; collected item F-LOOKUPCACHE; S963): a name of a free text (no link of its own – Bandcamp\'s credits, the notes, a pasted text) linked to an entry of MusicBrainz, by hand or by the script, is remembered with the page it came from – the same page of Bandcamp, the same label of Discogs: there the next import links it at once ("linked as on 12/16/2026", "change" beside it; "↶ Import" brings it so too, S960); elsewhere it is the first suggestion ("chosen on 12/16/2026"). Kept as long as the look-ups, each use starting the time again; cleared with them. Off: not remembered. Since 3.354.0 (collected item F-FRESHLINKS, decided 2026-12-21): after "Delete stored import" or "Start afresh" the names of this release are not linked by what is remembered – offered first ("chosen on …"), a click links – until one is linked again; nothing is forgotten for other releases; an entry with a link of its own (a Discogs credit, a page of Bandcamp) is linked as always' },
+    { id: 'S964', where: 'lcFreeText, lcLinkKey, lcScope, lcLinksApply (resolveArtists), lcLinksNote (refresh), lcLinkedOf, matchHtmlInner (lc.linkedAs), suggestions (lc.chosenOn), lcFreshMark, lcFreshAt (3.354.0), lcHandLoad (3.363.0)', note: 'Look-ups (3.342.0; collected item F-LOOKUPCACHE; S963): a name of a free text (no link of its own – Bandcamp\'s credits, the notes, a pasted text) linked to an entry of MusicBrainz, by hand or by the script, is remembered with the page it came from – the same page of Bandcamp, the same label of Discogs: there the next import links it at once ("linked as on 12/16/2026", "change" beside it; "↶ Import" brings it so too, S960); elsewhere it is the first suggestion ("chosen on 12/16/2026"). Kept as long as the look-ups, each use starting the time again; cleared with them. Off: not remembered. Since 3.354.0 (collected item F-FRESHLINKS, decided 2026-12-21): after "Delete stored import" or "Start afresh" the names of this release are not linked by what is remembered – offered first ("chosen on …"), a click links – until one is linked again; nothing is forgotten for other releases; an entry with a link of its own (a Discogs credit, a page of Bandcamp) is linked as always. Since 3.363.0 (collected item F-HANDFIRST, decided 2026-12-23) it is remembered whether an entry was chosen by hand and on which release: where MusicBrainz has another one of that name in a release of the same page or label, both are offered, the choice by hand first ("chosen on …"), and one click decides (until 3.362.0 the one of the release, without a word); on the very release it was chosen on it wins. A link the script made has no such precedence and does not take the place of a choice by hand' },
     { id: 'S965', where: 'init (the lookup of the release +annotation: S.mbAnnotation), annoPlain, annoCopyrightLines, annoCopyrightsInto (loadRelease), addCompanyEntry (fromAnno), rowOrigins, editNoteBlock', note: 'Annotation (3.343.0; collected item F-ANNOCOPY, decided 2026-12-16; S701, S760, S777, S885): the lookup of the release takes its annotation along; of it only the © / ℗ lines are read, as Harmony writes them – "Copyright: © 2020 A" with a second line "℗ 2020 B" (Spotify), both in one line (Qobuz), "(c)" / "(p)", no sign after "Copyright:" (Tidal: a ©), "… under exclusive license to …" (iTunes: the licensee too), "&#91;" / "&#93;" for brackets, with or without the heading – read as the lines of a text are (the holder and its year as there): copyright, phonographic copyright of the release, their rows marked with the logo of MusicBrainz (from the annotation); the source\'s own © / ℗ of the same holder win, what MusicBrainz has is skipped as always; the edit note names them. Nothing else of the annotation is read; it is not changed (cleaning it: S966, beta). Off: the annotation is not read' },
     { id: 'S966', where: 'ANNO_JOB_PREFIX, annoCleanOn (⚙ Settings → Beta, dci-beta-annoclean), annoLineItems, saveAnnoJob (staging), initAnnoJobArm ("Enter edit"), runAnnoJob (the release page), annoHave, annoCleanPlan, annoSummary, annoBox, initAnnoEditSeed (/release/<mbid>/edit-annotation)', note: 'Annotation (3.343.0; collected item F-ANNOCLEAN, decided 2026-12-16; beta, off by default; S723, S965): after "Enter edit" (the job of the staging armed at the submission, as the comments of live recordings): once MusicBrainz has the relationships, the release page reads the annotation afresh and holds each line against what MusicBrainz has now – a line all of whose credits are relationships of the release (its © / ℗ too; the lines of Harmony\'s "=== Credits from Bandcamp ===") can go, a heading whose lines all go goes with them; a line held only in part stays; a line whose relationships wait for the vote stays (said). A box on the release page lists them; "Edit the annotation …" opens MusicBrainz\'s form with the new text and a summary ("Removed 3 lines the relationships of the release now hold …" – nothing of the one who submits it) filled in: you check and submit it. Off: nothing is asked or changed' },
     { id: 'S967', where: 'TEXT.parse (dateAreaLine: DA_VERBS, DA_COUNTRIES; foreignPlaceLines)', note: 'Texts (3.344.0; collected item F-DATEAREA, decided 2026-12-18; S171, S665, S313; C038 – C043, C062): "Recorded 30th May 2011, Oberstammheim, Switzerland." – a sentence of an activity (recorded, mixed, mastered, edited, engineered, produced – in every language of the word lists) whose date is followed, without a preposition, by "town, country", "town, region, country" or a country alone – the last part a country in any of those languages (Switzerland, Schweiz, Suisse, Svizzera, Suiza, Zwitserland …) – is read as "Recorded in Oberstammheim, Switzerland": an area of the activity (two verbs: each). In the other languages also with a preposition after the date ("Aufgenommen am 30. Mai 2011 in Oberstammheim, Schweiz", "Enregistré le 30 mai 2011 à …", "Grabado el 30 de mayo de 2011 en …"); S665 no longer takes such a date for a place ("Aufgenommen im Mai 2011 in …"). Not: no country after a bare comma (a name after a date may be a person\'s), a part with figures, a role, a name of the release\'s credits, a word of places (S171\'s: "Studio Nord"); S313 still leaves the area out where the source names a place of the same activity. The date is read from the line as written, as before. Off: only English with "in"' },
@@ -7934,7 +7948,7 @@
     { id: 'S974', where: 'ER_VIEW, erTouch (the click, change and drop of the overlay), erMoved, entryChanged, erRemembered (finishRemember), entryResetHtml, applySupplement, suppLinkEntry, rowSrcToggle, srcSwitchEvent', note: 'Entries (3.347.0; collected item F-RESETWHEN, decided 2026-12-18; S960): "↶ Import" only at an entry that changed – a click or a change in it (not one that only shows, opens or folds), a row moved to or from it, what an added source changed or added at it, a source switched there (S975), changes remembered for the release; the quick switches of "Mapping rules" and the date matrix do not count. Gone after "↶ Import", back with "↷ Restore". Off: at every entry after an import, as until 3.346.0' },
     { id: 'S975', where: 'esrcOffsOf, rowOffsOf, srcBadgeHtml (data-sw), entryOriginsHtml, rowOriginsHtml, rowSrcToggle, srcSwitchEvent (Ctrl/⌘ + click, Ctrl/⌘ + Enter), entrySrcToggle, entrySrcApply, lyOffOf, lyApplyEntry, esrcOffHtml (noteRow, lyNoteRow), entryReset, restoreRemembered, MILESTONES 3.347.0', note: 'Sources (3.347.0; collected item F-SRCTOGGLE, decided 2026-12-18; S962, S973, S960; milestone "Sources on and off per entry and per row"): the logos in the head of an entry are links to the source again (as until 3.340.0); Ctrl/⌘ + click (Ctrl/⌘ + Enter) switches a source off or on at the entry – greyed, struck through – with what S962 and S973 do. The logos of a row the same for the row (a line of the entry matrix: its rows): off – what that source changed at it back as before it, the row on Skip when only it gives it; a source off at the entry can be on at a row. One source of an entry and of a row stays on – a switch remembered for a source not added this time holds nothing back. "↶ Import" (S960): the switches of the rows go; the sources added after the import ("＋ Add a source") are switched off at the entry, those of the import stay on – Ctrl/⌘ + click on a logo brings its rows and what it changed back. The switches of the rows are remembered with the release. Off: the logos of the head are switches of their own (S962), the rows\' links only' },
     { id: 'S976', where: 'mbWsNet (MB_BUSY_WAITS, MBB, retryAfterSec, mbBusyWait, drawBusy, mbBusySkip), mbRunEnd (renderRun), resolveArtists, suggestByName, relookEntries, notLookedMsg, showError (mb-busy-retry), the footer (foot-busy), autoSearchWorks, runWorkSearch, workSearchWhy, failedWorkSearches, searchFailedHtml, scheduleWorkRecheck (3.358.0)', note: 'Import (3.355.0; collected item F-MBBUSY, decided 2026-12-21; S356, S557, S963, S242, S964): MusicBrainz busy – HTTP 503, or 429 – is asked again after the time it says ("Retry-After"), else after 2, 4, 8, 16, 30, 30, 30 seconds (about two minutes); the footer counts down "MusicBrainz is busy – next try in n s" with "Skip"; after a 503 one request every 2 s for the rest of the run. Skip ends the waiting: the look-ups of other entries of this run are left. The import does not stop for a look-up of an entry: an entry whose link or name could not be looked up is "not looked up yet" – not "not found", not searched by its name instead (S242), not linked by its name in this release – with "Look up again" at it and in a message for all; once the requests are done they are looked up once more by themselves (not after Skip). An import that stops all the same (the release itself not answered) says so with "Try again" (Repeat import, keep my changes). Off: four tries in about 10 s, then the import stops, as until 3.354.0. Since 3.358.0 (collected item F-WORKFAIL, reported 2026-12-22) the work searches too: one MusicBrainz answered with an error (HTTP 500, 502 …) or not at all is asked once more by itself after the others, once per import (not one whose waiting was skipped); still failed, the works matrix says "The work search failed for n tracks (…)" with "Search again", and "✨ Answer all" asks again when it opens. A track without a work that was not looked for (its planned work taken back) is looked for as well. Switched off: a failed search stays failed until "Search MusicBrainz …" in its row' },
-    { id: 'S977', where: 'WHO, whoLoad, whoTipHtml, whoBtnHtml, infoTipShow (data-tip-from "who"), linkDoubtCheck, linkDoubtHtml, scriptOf, recYearOf (resolveArtists)', note: 'Entries (3.356.0; collected item F-LINKDOUBT, decided 2026-12-21; E5a, S793, S541, S963): who is it – ⓘ beside a linked artist opens the dashboard\'s pop-up with what MusicBrainz says of it: "performs as" / "performance name of" first (the relationship "is person"), then "member of" (a group: its members), the area and the dates of its life, its aliases folded at the end (often only other spellings); asked when it opens (one request, about a second), kept as the look-ups (S963). An artist found by its link of Discogs without a comment in MusicBrainz says "Check the link" where something does not fit – died more than a year before the recording or younger than ten at it (who plays or sings on the recordings: the date of its rows, else the release\'s year), or its name in MusicBrainz in another script with no alias as read (a name read in Latin letters, its entry in Hebrew letters); the link stays. Asked together after the import: a search by their MBIDs, 25 a search, three at most (about 3 s). Off: neither' },
+    { id: 'S977', where: 'WHO, whoLoad, whoTipHtml, whoBtnHtml, infoTipShow (data-tip-from "who"), linkDoubtCheck, linkDoubtHtml, scriptOf, recYearOf (resolveArtists), whoKind, whoDgOf, whoDgLoad, whoDgToggle, whoDgHtml (3.363.0)', note: 'Entries (3.356.0; collected item F-LINKDOUBT, decided 2026-12-21; E5a, S793, S541, S963): who is it – ⓘ beside a linked artist opens the dashboard\'s pop-up with what MusicBrainz says of it: "performs as" / "performance name of" first (the relationship "is person"), then "member of" (a group: its members), the area and the dates of its life, its aliases folded at the end (often only other spellings); asked when it opens (one request, about a second), kept as the look-ups (S963). An artist found by its link of Discogs without a comment in MusicBrainz says "Check the link" where something does not fit – died more than a year before the recording or younger than ten at it (who plays or sings on the recordings: the date of its rows, else the release\'s year), or its name in MusicBrainz in another script with no alias as read (a name read in Latin letters, its entry in Hebrew letters); the link stays. Asked together after the import: a search by their MBIDs, 25 a search, three at most (about 3 s). Off: neither. Since 3.363.0 (collected item F-WHOLABEL, decided 2026-12-23) ⓘ beside linked labels – type, parent label, area, founded and dissolved, aliases – and places – type, address, area, opened and closed, aliases – too; for artists and labels with a page on Discogs (of the credit, else the one MusicBrainz links) "Discogs profile" folded below, read when it is opened, once (S926); the access to Discogs only in the header of that request' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
     { id: 'S469', where: 'dgLineupApply, sendDiscogsStatus', note: 'Lineup and track credits (3.220.0; collected item Z-LOPEZ; S217): a row the answer leaves out (a lineup row on no track any more, a track credit taken into the lineup row) keeps its line at the source – its places go to the person\'s row still there, so the companion marks the line ("Ramón López – percussion" where the titles give him drums on all of his tracks)' },
@@ -7983,7 +7997,7 @@
     { id: 'S245', where: 'drumsSetCredit, FIXED_ROLE_CREDITS (T007), QUICK_SWITCHES', note: 'Roles (3.144.0; collected item Z-DRUMSQS): every spelling of drums that gives drums (drum set) – "Drums", "Drum", "dr", "ds", "drs" – is credited "drums" (MusicBrainz names the instrument "drums (drum set)"; until 3.143.0 "Drums" alone, by T007); a quick switch, on by default. Off: drums (drum set) without a role credit' },
     { id: 'S244', where: 'reviewQuotes, reviewSource, TEXT.parse, BANDCAMP.linerNotes', note: 'Texts (3.144.0; collected item Z-REVIEW): a press quote – a paragraph of prose in quotation marks followed by its source, a medium ("(THE WIRE / October 2026)", "— Pitchfork"; not a person: that signs liner notes), or with a rating ("4.5 / 5.0", ★★★★) – gives no credit and no liner notes: it is left out, folded, as "review (press quote)" with its source line; in a text of prose (two paragraphs of it or press quotes at least) its short whole sentences are prose too. All free texts' },
     { id: 'S243', where: 'ocrClean', note: 'Text from cover art (3.144.0; collected item Z-PIPE): a single "|" or "¦" at the start or the end of a line the text recognition read is a stroke of the artwork – taken out ("Spirit Room Series Vol.247 |" → a series, S164). Only for the text from cover art: in other texts a "|" is meant' },
-    { id: 'S242', where: 'resolveArtists, linkInRelease, suggestByName, matchHtml (ambiguous: dci-ambig-help) (3.355.0)', note: 'Entries (3.144.0; collected item Z-NOIDNAME): a credit of a name only (Discogs without a link to an artist) is looked up by its name, as a name of a text; MusicBrainz links exactly one entry of its kind with exactly this name in this release already (a relationship, the artist credit, the label): linked to it, "found in this release (…)". All sources. Since 3.332.0 also evidence of "Only link" (S934). Since 3.355.0 (collected item F-AMBIGHELP a–c, decided 2026-12-21; E5a): several entries of MusicBrainz with the same link of the source – the one MusicBrainz has in this release (its artist credit, a relationship) first, marked "in this release: …" below the list, not chosen; each with ↗ to its page; "Probably a duplicate in MusicBrainz" said – merging them stays with the user' },
+    { id: 'S242', where: 'resolveArtists, linkInRelease, suggestByName, matchHtml (ambiguous: dci-ambig-help) (3.355.0)', note: 'Entries (3.144.0; collected item Z-NOIDNAME): a credit of a name only (Discogs without a link to an artist) is looked up by its name, as a name of a text; MusicBrainz links exactly one entry of its kind with exactly this name in this release already (a relationship, the artist credit, the label): linked to it, "found in this release (…)". All sources. Since 3.332.0 also evidence of "Only link" (S934). Since 3.355.0 (collected item F-AMBIGHELP a–c, decided 2026-12-21; E5a): several entries of MusicBrainz with the same link of the source – the one MusicBrainz has in this release (its artist credit, a relationship) first, marked "in this release: …" below the list, not chosen; each with ↗ to its page; "Probably a duplicate in MusicBrainz" said – merging them stays with the user. Since 3.363.0 not over an entry chosen by hand for that name on another release of the page or label: both offered (S964)' },
     { id: 'S241', where: 'statMore, statsMoreCards, uniqHtml, globalCoreParts, stats/global_stats.py', note: 'Statistics (3.142.0; collected item Z-UNIQ): "Linked entries" – how many different artists, labels, places, areas, events and works the submissions linked (each once), of them made new with the dashboard; in "Global" (the edit dump) the different ones of all users' },
     { id: 'S240', where: 'questionOptions', note: 'Questions of instruments (3.142.0; collected item Z-INSTTOP): the word as written first among the answers – "bass" before electric bass guitar, double bass …, "guitar" before electric guitar … – when MusicBrainz has it as an instrument (an answer set at once – "Horns" – keeps its order)' },
     { id: 'S239', where: 'startArtistCreate, checkGroupMembers, memberRecheck, groupMbidOf, checkGroupOf, TEXT.parse (lineOfItsOwn)', note: 'Members (3.141.0; collected item Z-MEMBERINST): "Create artist" fills in "member of band" with the member\'s instruments and voices also for a group of the Discogs profile that is an artist of the release (or an entry of the dashboard); a group of the text linked only later (by hand, or found later): its members checked then; a band of the release with its members in one line – "Band X: A (guitar), B (bass)", "Band X (A – guitar, B – bass)" – each member\'s roles and the members of the group (S213)' },
@@ -31065,12 +31079,31 @@
     }
     return '';
   }
+  /**
+   * [F-HANDFIRST] (3.363.0, S964, S242) What was chosen by hand for a name of a free text on this page of Bandcamp or this label, before MusicBrainz's
+   * own links in this release are looked at (linkInRelease): `lcHand` – the choice, `here` – made on this very release (it wins then).
+   */
+  async function lcHandLoad(list) {
+    if (!ruleOn('S964') || !ruleOn('S242') || !lcOn()) return;
+    const scope = lcScope();
+    if (!scope) return;
+    for (const a of list) {
+      if (!lcFreeText(a) || a.mbid || a.matchTouched || !['missing', 'ambiguous'].includes(a.status)) continue;
+      const recs = await lcGet(lcLinkKey(a), { count: false });
+      const h = Array.isArray(recs) ? recs.find((x) => x.scope === scope && x.hand) : null;
+      if (!h) continue;
+      const freshAt = lcFreshAt();
+      const fresh = !!freshAt && (h.at || h.on || 0) < freshAt; // (the stored import was deleted: offered, S964)
+      a.lcHand = { mbid: h.mbid, name: h.mbName, comment: h.mbComment || '', entityType: h.entityType || (a.company ? 'label' : 'artist'), on: h.on || Date.now(), here: !!releaseMbid && h.rel === releaseMbid && !fresh };
+    }
+  }
   async function lcLinksApply(list) {
     if (!ruleOn('S964') || !lcOn()) return 0;
     const scope = lcScope();
     let n = 0;
     for (const a of list) {
       if (!lcFreeText(a) || a.mbid || !['missing', 'ambiguous'].includes(a.status)) continue;
+      if (a.lcBoth) continue; // ([F-HANDFIRST] 3.363.0: the choice by hand and the one of this release, both offered)
       const recs = await lcGet(lcLinkKey(a), { count: false });
       if (!Array.isArray(recs) || !recs.length) continue;
       const same0 = scope ? recs.find((x) => x.scope === scope) : null;
@@ -31105,7 +31138,10 @@
       lcGet(k, { count: false }).then((list) => {
         const old = Array.isArray(list) ? list : [];
         const was = old.find((x) => x.scope === scope && x.mbid === a.mbid);
-        const one = { mbid: a.mbid, mbName: a.mbName || a.name, mbComment: a.mbComment || '', entityType: a.company ? a.entityType || 'label' : 'artist', scope, on: (was && was.on) || Date.now(),
+        // [F-HANDFIRST] (3.363.0) chosen by hand (here, or on an earlier release of the page or label); a link the script made does not take its place
+        const hand = !!a.matchTouched || a.status === 'created' || !!(was && was.hand);
+        if (!hand && old.some((x) => x.scope === scope && x.hand && x.mbid !== a.mbid)) return;
+        const one = { ...(hand ? { hand: true } : {}), ...(releaseMbid ? { rel: releaseMbid } : {}), mbid: a.mbid, mbName: a.mbName || a.name, mbComment: a.mbComment || '', entityType: a.company ? a.entityType || 'label' : 'artist', scope, on: (was && was.on) || Date.now(),
           at: Date.now() }; // ([F-FRESHLINKS] 3.354.0) when it was linked last
         lcPut(k, [one, ...old.filter((x) => x.scope !== scope)].slice(0, 6), true);
       });
@@ -47575,6 +47611,7 @@
     const wikiItem = (a) => a.company && /^Q\d+$/.test(String(a.dId || ''));
     await suggestByName(pending.filter((a) => a.status === 'missing' && (a.dId ? (!a.company || pubByName(a) || plateCompany(a) || bcPage(a) || wikiItem(a)) && !(a.nameHits || []).length
       : source.nameSearch || a.fromNotes || ruleOn('S242'))));
+    await lcHandLoad(pending); // [F-HANDFIRST] (3.363.0, S964)
     linkInRelease(pending); // [Z-NOIDNAME] (3.144.0, S242)
     linkRelSelf(pending); // [F-GROUPSELF] (3.351.0, S889)
     await lcLinksApply(pending); // [F-LOOKUPCACHE] (3.342.0, S964)
@@ -47624,18 +47661,62 @@
    * it – "performs as" / "performance name of" first (the relationship "is person"), then "member of" (a group: its members), the area and the dates of
    * its life, its aliases folded at the end (often only other spellings). Asked when it opens (one request, about a second), kept as the look-ups.
    */
-  const WHO = new Map();
-  function whoLoad(mbid) {
-    if (!mbid || WHO.has(mbid)) return;
-    WHO.set(mbid, 'loading');
-    mbWs(`artist/${mbid}?inc=artist-rels+aliases`, { prio: true, as: 'whoIs' })
-      .then((d) => { WHO.set(mbid, d || 'error'); whoRedraw(mbid); }, () => { WHO.set(mbid, 'error'); whoRedraw(mbid); });
+  const WHO = new Map(); // (by "<kind>/<mbid>")
+  /** What is asked of each kind ([F-WHOLABEL] 3.363.0: labels – with their parent label – and places too); the web addresses for the Discogs page. */
+  const WHO_INC = { artist: 'artist-rels+aliases+url-rels', label: 'label-rels+aliases+url-rels', place: 'aliases' };
+  function whoLoad(kind, mbid) {
+    const k = `${kind}/${mbid}`;
+    if (!mbid || !WHO_INC[kind] || WHO.has(k)) return;
+    WHO.set(k, 'loading');
+    mbWs(`${kind}/${mbid}?inc=${WHO_INC[kind]}`, { prio: true, as: 'whoIs' })
+      .then((d) => { WHO.set(k, d || 'error'); whoRedraw(k); }, () => { WHO.set(k, 'error'); whoRedraw(k); });
   }
-  function whoRedraw(mbid) {
-    if (infoTipCur && infoTipCur.isConnected && infoTipCur.dataset.tipFrom === 'who' && infoTipCur.dataset.mbid === mbid) infoTipShow(infoTipCur);
+  function whoRedraw(k) {
+    if (infoTipCur && infoTipCur.isConnected && infoTipCur.dataset.tipFrom === 'who' && `${infoTipCur.dataset.who}/${infoTipCur.dataset.mbid}` === k) infoTipShow(infoTipCur);
   }
-  function whoTipHtml(mbid) {
-    const d = WHO.get(mbid);
+  /**
+   * [F-WHOLABEL] (3.363.0, S977, S926) The Discogs page of a linked artist or label: the one of its credit (Discogs), else the one MusicBrainz links –
+   * 'artist/123', 'label/45' or ''. Its profile is folded in the pop-up and read when it is opened, once (its answer kept with the look-ups, S963).
+   */
+  const WHO_DG = new Map(); // 'artist/123' → { loading } | { text, real } | { error }
+  let whoDgOpen = '';
+  function whoDgOf(kind, key, d) {
+    if (kind !== 'artist' && kind !== 'label') return '';
+    const e = key ? S.artists.get(key) : null;
+    if (e && /^\d+$/.test(String(e.dId || '')) && entrySource(e) === DISCOGS) return `${e.company ? 'label' : 'artist'}/${e.dId}`;
+    for (const r of (d && d.relations) || []) {
+      const m = r['target-type'] === 'url' && r.url && String(r.url.resource || '').match(/^https?:\/\/(?:www\.)?discogs\.com\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?(artist|label)\/(\d+)/i);
+      if (m) return `${m[1].toLowerCase()}/${m[2]}`;
+    }
+    return '';
+  }
+  function whoDgLoad(dg) {
+    if (WHO_DG.has(dg)) return;
+    WHO_DG.set(dg, { loading: true });
+    const [kind, id] = dg.split('/');
+    const done = (x) => {
+      WHO_DG.set(dg, x);
+      if (infoTipCur && infoTipCur.isConnected && infoTipCur.dataset.tipFrom === 'who') infoTipShow(infoTipCur);
+    };
+    (kind === 'label' ? DISCOGS.labelInfo(id) : DISCOGS.person(id))
+      .then((x) => done(x ? { text: dgProfileText(x.profile), real: String(x.realname || '').trim() } : { error: true }), () => done({ error: true }));
+  }
+  /** (S977) The profile folded in the pop-up: opened, it is read. */
+  function whoDgToggle(e) {
+    const d = e.target && e.target.closest ? e.target.closest('[data-el="who-dg"]') : null;
+    if (!d) return;
+    if (!d.open) { if (whoDgOpen === d.dataset.dg) whoDgOpen = ''; return; }
+    whoDgOpen = d.dataset.dg;
+    whoDgLoad(d.dataset.dg);
+  }
+  function whoDgHtml(dg) {
+    if (!dg) return '';
+    const x = WHO_DG.get(dg);
+    const text = !x || x.loading ? tr('who.dgLoading') : x.error ? tr('who.dgError') : [x.real ? `${tr('who.dgReal')}: ${x.real}` : '', x.text.length > 1200 ? `${x.text.slice(0, 1200)}…` : x.text].filter(Boolean).join('\n') || tr('who.dgNone');
+    return `<details class="dci-who-al" data-el="who-dg" data-dg="${esc(dg)}"${whoDgOpen === dg ? ' open' : ''}><summary>${esc(tr('dgProfile.title'))}</summary><p>${esc(text).replace(/\n/g, '<br>')}</p></details>`;
+  }
+  function whoTipHtml(kind, mbid, key) {
+    const d = WHO.get(`${kind}/${mbid}`);
     if (!d || d === 'loading') return `<p>${esc(tr('who.loading'))}</p>`;
     if (d === 'error') return `<p>${esc(tr('who.error'))}</p>`;
     const rels = (d.relations || []).filter((r) => r['target-type'] === 'artist' && r.artist);
@@ -47648,18 +47729,26 @@
     line('who.nameOf', by('is person', 'backward'));
     line('who.memberOf', by('member of band', 'forward'));
     line('who.members', by('member of band', 'backward'));
+    // ([F-WHOLABEL] 3.363.0) a label: the label it belongs to (MusicBrainz's "label ownership", seen from the subsidiary); a place: its address
+    const up = kind === 'label' ? (d.relations || []).filter((r) => r['target-type'] === 'label' && r.label && norm(r.type) === 'label ownership' && r.direction === 'backward') : [];
+    if (up.length) out.push(`<p><span class="dci-who-k">${esc(tr('who.parent'))}:</span> ${esc(uniq(up.map((r) => `${r.label.name}${r.label.disambiguation ? ` (${r.label.disambiguation})` : ''}${r.ended ? ` ${tr('who.former')}` : ''}`)).join(', '))}</p>`);
+    if (kind === 'place' && d.address) out.push(`<p><span class="dci-who-k">${esc(tr('who.address'))}:</span> ${esc(d.address)}</p>`);
     const ls = d['life-span'] || {};
     const area = (d.area || {}).name || '';
-    const life = ls.begin || ls.end ? `${ls.begin || '?'} – ${ls.end || ''}`.trim() : '';
+    const life = kind !== 'artist' ? [ls.begin ? tr(kind === 'place' ? 'who.opened' : 'who.founded', { date: ls.begin }) : '',
+      ls.end ? tr(kind === 'place' ? 'who.closed' : 'who.dissolved', { date: ls.end }) : ls.ended ? tr(kind === 'place' ? 'who.closedNow' : 'who.dissolvedNow') : ''].filter(Boolean).join(' · ')
+      : ls.begin || ls.end ? `${ls.begin || '?'} – ${ls.end || ''}`.trim() : '';
     if (area || life) out.push(`<p>${esc([area, life].filter(Boolean).join(' · '))}</p>`);
     const al = uniq((d.aliases || []).map((x) => String((x && x.name) || '').trim()).filter((x) => x && x !== d.name));
     if (al.length) out.push(`<details class="dci-who-al"><summary>${esc(tr('who.aliases', { n: al.length }))}</summary><p>${esc(al.join(' · '))}</p></details>`);
     if (out.length === 1) out.push(`<p>${esc(tr('who.nothing'))}</p>`);
+    out.push(whoDgHtml(whoDgOf(kind, key, d)));
     return out.join('');
   }
-  /** [F-LINKDOUBT] (3.356.0, S977) The ⓘ of a linked artist (persons and groups; not companies, places, events). */
-  const whoBtnHtml = (a) => (ruleOn('S977') && a && a.mbid && !a.company && !a.other
-    ? ` <button type="button" class="dci-infotip dci-who" data-act="infotip" data-tip-from="who" data-mbid="${esc(a.mbid)}" aria-expanded="false" aria-label="${esc(tr('who.aria', { name: a.mbName || a.name }))}">ⓘ</button>` : '');
+  /** [F-LINKDOUBT] (3.356.0, S977) The ⓘ of a linked artist; [F-WHOLABEL] (3.363.0) of a label and a place too (not of an area, an event, a series). */
+  const whoKind = (a) => (!a || a.other ? '' : !a.company ? 'artist' : ['label', 'place', 'artist'].includes(a.entityType) ? a.entityType : '');
+  const whoBtnHtml = (a) => (ruleOn('S977') && a && a.mbid && whoKind(a)
+    ? ` <button type="button" class="dci-infotip dci-who" data-act="infotip" data-tip-from="who" data-who="${whoKind(a)}" data-mbid="${esc(a.mbid)}" data-key="${esc(a.key || '')}" aria-expanded="false" aria-label="${esc(tr(whoKind(a) === 'artist' ? 'who.aria' : 'who.ariaCo', { name: a.mbName || a.name }))}">ⓘ</button>` : '');
   /** [F-LINKDOUBT] (3.356.0, S977) "Check the link" beside an artist found by its link that may be someone else – the reasons in its tooltip. */
   const linkDoubtHtml = (a) => (ruleOn('S977') && a && a.mbid && (a.linkDoubt || []).length && a.linkDoubt.mbid === a.mbid
     ? ` <span class="dci-badge dci-badge-warn" data-el="link-doubt" tabindex="0" title="${esc(a.linkDoubt.join('\n'))}">${esc(tr('who.check'))}</span>` : '');
@@ -47875,6 +47964,17 @@
       const kinds = entryKinds(a);
       if ([...(S.linked || new Map()).values()].filter((x) => kinds.includes(x.type) && x.name && nameFit(x.name, a.name) === 'same').length !== 1) continue;
       const h = hits[0];
+      // [F-HANDFIRST] (3.363.0, S964) another one chosen by hand for this name on this page or label: on this very release it wins; on another one both are
+      // offered – the choice first ("chosen on …"), the one of this release beside it –, one click decides (until 3.362.0 the release's, without a word)
+      if (a.lcHand && a.lcHand.mbid !== h.mbid) {
+        if (a.lcHand.here) continue;
+        const own = { mbid: a.lcHand.mbid, name: a.lcHand.name, disambiguation: a.lcHand.comment, entityType: a.lcHand.entityType, lcAt: a.lcHand.on };
+        a.nameHits = [own, h, ...(a.nameHits || []).filter((x) => x.mbid !== own.mbid && x.mbid !== h.mbid)];
+        a.lcBoth = true;
+        const say = (n, c) => (c ? `${n} (${c})` : n);
+        log('info', 'lcHandOffer', { name: a.name, mb: say(own.name, own.disambiguation), date: lcDate(own.lcAt), other: say(h.name, h.disambiguation), where: h.linked.join(', ') });
+        continue;
+      }
       // ((review) with its MBID: another link chosen since is no longer "found in this release")
       Object.assign(a, { status: 'linked', mbid: h.mbid, mbName: h.name, mbComment: h.disambiguation || '', candidates: [h], viaRelease: { mbid: h.mbid, where: h.linked.join(', ') } });
       if (a.company) setCompanyEntityType(a, h.entityType);
@@ -58922,21 +59022,22 @@
       el = document.createElement('div');
       el.id = 'dci-infotip';
       el.setAttribute('role', 'tooltip');
+      el.addEventListener('toggle', whoDgToggle, true); // [F-WHOLABEL] (3.363.0, S977) the Discogs profile opened
       document.body.appendChild(el);
     }
     // [Z-SUPPTIP] (3.245.0, S618) the text of an added source's chip made now (what was taken over meanwhile counts)
     const tip = btn.dataset.tipFrom === 'supp' ? suppTipText() : btn.dataset.tip;
     // [F-LINKDOUBT] (3.356.0, S977) who the linked artist is: asked now, drawn again when the answer comes
     const who = btn.dataset.tipFrom === 'who' ? btn.dataset.mbid : '';
-    if (who) whoLoad(who);
+    if (who) whoLoad(btn.dataset.who || 'artist', who);
     el.classList.toggle('dci-infotip-wide', btn.dataset.tipFrom === 'supp' || !!who);
     // ([Z-INFOTIP2] 3.260.0, S691) the pointer may go into it (its covers, its lists) – as into the other tooltips
     el.classList.remove('dci-tip2');
-    el.classList.toggle('dci-tip-in', tipOn());
+    el.classList.toggle('dci-tip-in', tipOn() || !!who);
     // [Z-EDITIONART] (3.252.0, S652) the covers to compare
     const edRow = btn.dataset.tipFrom === 'edition' && S.rows.find((r) => String(r.id) === String(btn.dataset.row) && r.edAsk);
     el.classList.toggle('dci-infotip-ed', !!edRow);
-    el.innerHTML = who ? whoTipHtml(who) : edRow ? editionTipHtml(edRow) : String(tip || '').split(/\n+/).filter((x) => x.trim()).map((p) => `<p${/^•/.test(p.trim()) ? ' class="dci-tip-li"' : ''}>${esc(p.trim())}</p>`).join('');
+    el.innerHTML = who ? whoTipHtml(btn.dataset.who || 'artist', who, btn.dataset.key || '') : edRow ? editionTipHtml(edRow) : String(tip || '').split(/\n+/).filter((x) => x.trim()).map((p) => `<p${/^•/.test(p.trim()) ? ' class="dci-tip-li"' : ''}>${esc(p.trim())}</p>`).join('');
     el.style.zIndex = String(topZ + 2);
     el.hidden = false;
     infoTipCur = btn;

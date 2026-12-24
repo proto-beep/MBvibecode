@@ -1047,4 +1047,47 @@ def case_lcprivacy3342():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_whoprivacy3363():
+    """Credits Importer 3.363.0 (collected item F-WHOLABEL; S977, S963; Z-DGAUTH) – the privacy test of the Discogs profile in the pop-up "who is it": an import through Discogs'
+    API with a clearly fake access (TESTONLY…), the profile of a linked artist opened:
+    A) His page is read with the access in the header of that request only, once; its text stands in the pop-up.
+    B) The access is nowhere else: not in the pop-up, the look-ups kept (key or answer), the log, the statistics, localStorage, an export – nor in a request to another host."""
+    results = []
+    H.DG_API_AUTH = 'auth'
+    H.DG_API['/artists/3001'] = {'id': 3001, 'name': 'Bass Man', 'realname': 'Bernt Nord', 'profile': 'Plays the bass.'}
+    lc0 = H.LOOKUP_CACHE
+    H.LOOKUP_CACHE = True
+    reqs = []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            ctx.on('request', lambda r: reqs.append((r.url, json.dumps(r.headers))))
+            pg, errs = dg_open(ctx)
+            st = start(pg)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            pg.evaluate("[...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Bass Man').querySelector('[data-tip-from=who]').click()")
+            H.wait_for(pg, "!!document.querySelector('#dci-infotip [data-el=who-dg]')", 20)
+            n0 = len([u for u, _ in reqs if u.startswith('https://api.discogs.com/artists/3001')])
+            pg.evaluate("document.querySelector('#dci-infotip [data-el=who-dg] summary').click()")
+            H.wait_for(pg, "/Plays the bass/.test(document.getElementById('dci-infotip').textContent)", 30)
+            tip = pg.evaluate("document.getElementById('dci-infotip').innerHTML")
+            pg.wait_for_timeout(800)
+            own = [h for u, h in reqs if u.startswith('https://api.discogs.com/artists/3001')]
+            dump = pg.evaluate(IDB_DUMP)
+            blob = dump + pg.evaluate(f"({LOGS}).join('\\n')") + pg.evaluate("JSON.stringify(Object.assign({}, localStorage)) + JSON.stringify(Object.assign({}, sessionStorage))") + tip
+            text0, _, _, _ = export_profiles(pg)
+            leak = [u[:80] for u, h in reqs if FAKE in u + h and not u.startswith('https://api.discogs.com/')]
+            inurl = [u[:80] for u, _ in reqs if FAKE in u]
+            b.close()
+    finally:
+        H.LOOKUP_CACHE = lc0
+        H.DG_API.pop('/artists/3001', None)
+    print('A)', st, n0, len(own), 'Bernt Nord' in tip, 'Plays the bass.' in tip, '| im Kopf:', [FAKE in h for h in own], errs)
+    print('B) Zugang darin:', FAKE in blob, FAKE in text0, leak, inurl, '| Antwort behalten:', 'artists/3001' in dump)
+    results.append(st == 'done' and n0 == 0 and len(own) == 1 and 'Bernt Nord' in tip and 'Plays the bass.' in tip and all(FAKE in h for h in own) and not errs)
+    results.append(FAKE not in blob and FAKE not in text0 and not leak and not inurl and 'artists/3001' in dump)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
 run_cases(globals())

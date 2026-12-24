@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-23 | 3.359.0 – 3.362.0 | – |
+| 2026-12-23 | 3.359.0 – 3.363.0 | – |
 | 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
 | 2026-12-20 | 3.353.0 | – |
@@ -202,6 +202,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-23
+
+### Import 3.363.0
+
+Entries (decided 2026-12-23). Extensions of existing rules – none of their own.
+
+- **What is chosen by hand goes first** (F-HANDFIRST; S964, S242): on another release of the same label or Bandcamp page, where MusicBrainz has someone else of that name in the release, both are offered – the choice by hand first ("chosen on …"), the other marked "in this release: …" –, and one click decides. Until 3.362.0 the one of the release was linked without a word. On the very release it was chosen on, the choice wins. Links the script made have no such precedence.
+- **"Who is it" for labels and places** (F-WHOLABEL; S977): ⓘ beside a linked label shows its type, parent label, area, when it was founded and dissolved, and its aliases; beside a place its type, address, area, when it was opened and closed. Asked when it opens, kept with the look-ups (S963).
+- **The Discogs profile in that pop-up** (F-WHOLABEL; S977, S926): for artists and labels with a page on Discogs, folded and read only when it is opened. The access to Discogs stays in the header of that request.
+- The pop-up's lists open with the pointer with the browser's own tooltips too.
+- Tests: `handfirst3363`, `wholabel3363` (t_entries), `whoprivacy3363` (t_discogs) – all fail on 3.362.0; `whois3356` says the new answer.
 
 ### Import 3.362.0
 
