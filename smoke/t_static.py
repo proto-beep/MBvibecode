@@ -468,7 +468,7 @@ console.log(JSON.stringify({ roles: Object.fromEntries(inp.roles.map((w) => [w, 
             and d.get('DJ Mix series, 2004') == [''] and d.get('Mixed in 2004') == ['mix'] and d.get('Final mix, March 1998') == ['mix'])
     t = got['texts']
     print('D)', t)
-    ok_d = (t.get('Tape: No Problema Tapes / Vinyl: Hiraeth Records') == [[], ['formatLabel']] and t.get('Tape: No Problema Tapes\nVinyl: Hiraeth') == [[], ['formatLabel', 'formatLabel']]
+    ok_d = (t.get('Tape: No Problema Tapes / Vinyl: Hiraeth Records') == [[], ['formatLabel', 'formatLabel']] and t.get('Tape: No Problema Tapes\nVinyl: Hiraeth') == [[], ['formatLabel', 'formatLabel']]
             and t.get('Tape: John Doe') == [[['John Doe', 'Tape']], []] and (t.get('Tape: John Doe\nVinyl: Jane Roe') or [[]])[0] == [['John Doe', 'Tape']])
     ok_e = 'insts-common-on' not in src and '"settings.instsCommon"' not in src and "const QS_NEEDS = { S045: 'S160' };" in src
     print('E)', ok_e)
@@ -711,7 +711,7 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map(run)));
             and ['Berwaldhallen', 'Recorded At'] in c['companies'] and c['ignored'].count('artTitle') == 2 and not c['unrecognized'])
     d = on[4]
     print('D)', d)
-    ok_d = d['credits'] == [['Piers Adams', 'recorders', 'all'], ['Gary Cole', 'Produced By', 'all']] and d['ignored'].count('instruments') == 4 and d['ignored'].count('legal') == 6 and not d['unrecognized']
+    ok_d = d['credits'] == [['Piers Adams', 'recorders', 'all'], ['Gary Cole', 'Produced By', 'all']] and d['ignored'].count('instruments') == 5 and d['ignored'].count('legal') == 6 and not d['unrecognized']
     e = on[5]['credits']
     print('E)', e)
     ok_e = e == [['Robin Ticciati', 'conductor', 'all'], ['Yann Beuron', 'Vocals [Le Récitant]', 'all'], ['Véronique Gens', 'Vocals [Marie]', 'all']]

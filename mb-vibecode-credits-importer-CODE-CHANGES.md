@@ -22,6 +22,19 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.361.0 · 2026-12-23
+
+- `roleHeadLines(P, lines)` in `stagePrefilter`, after `trackFormLines`: `split` (several heads), `heads` (participles before a colon, after a dash, in brackets), `byLang` and `listName` (nouns with "von", "de", "di" …), `improv`. `headRoles` / `byAlone`: the roles of a list with such words; `headNames`: names, no dates, places, countries, titles. The line as written stays in `P.rawOf`.
+- `statements` in `sentenceLines` (T054, S120): the parts of a sentence at a sign or before a new head, only when each is a credit; `P.saidIn` keeps the line they come from; `runOnOf`: two columns run together are left alone.
+- `textBesideMusic` at the end of the parse, and in `parseRoleNotation` for one credit of Discogs (S527).
+- `labelShapes` (S751) leaves lists of roles alone.
+- `COPRODUCTION_LANG`, `coprodPerson` (S250).
+- `mapRoleInner`: a whole design before R062; `byRoles`: "Set and costume design" a design each.
+- `roleRules`: R036 and R047 with a test in code (tasks of an engineer), R149 (`editor` alone); Q040; `askTranslation` takes its suggestion.
+- `artHolderApply` before `mergePersonCopyrights`; `artlToLabel` keeps the level of ℗ / © (`r.artl.holder`); the other kind chosen by hand is remembered (`a.artl.def`). `addNotesPersons`: `holderToo`.
+- Mapping: R020, R021, R026, R040, R073, R095, ENGINEER_TASK_RE, VIDEO_CREDITS, ROLE_TERMS. Texts `artl.why.holder…`, `typeAsk.askEditor`.
+- Tests `heads3361`, `statements3361`, `rolesdash3361`.
+
 ## Import 3.360.0 · 2026-12-23
 
 - `sentenceLines(P, lines)` (T029), before `trackFormLines`: joins "… by X" / "at Y", cuts a line at the ends of its sentences (`cutSentences`, taken out of `sentencesOf`) when two or more are credits (`credit`: a role or a name before a colon, "X - role", "work by X", "work … at Y", ℗ / ©) and at a work behind the names of a colon (`behindNames`, S524). `formRole`, `formVerb`, `FORM_PREP`: the word tests, shared with `trackFormLines`.

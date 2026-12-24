@@ -5335,4 +5335,181 @@ def case_sentences3360():
     return all(results)
 
 
+HEADS3361_JS = NAMETAIL3359_JS.replace("|saxophone)$/i", "|saxophone|synth|keys|percussion|cello)$/i").replace(
+    "return [r.credits.map((x) => `${x.who.name}|${x.role}`).join('; '),", r"""const ty = (x) => m.parseRoles(x.role).map((p) => { const q = m.mapRole(p.base, p.mods); return [(q.types || [])[0] || '?', ...(q.flags || [])].join('+'); }).join('&');
+  const tr = (x) => (x.tracks && x.tracks.indexes ? `(${x.tracks.indexes.map((i) => i + 1).join(',')})` : '');
+  return [r.credits.map((x) => `${x.who.name}|${ty(x)}${tr(x)}`).join('; '),""")
+
+
+def heads3361_run(texts, off=()):
+    out = subprocess.run(['node', '-e', HEADS3361_JS, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts), json.dumps(list(off))], capture_output=True, text=True)
+    if out.returncode:
+        print(out.stderr[-1500:])
+        return None
+    return dict(zip(texts, json.loads(out.stdout)))
+
+
+def case_heads3361():
+    """Credits Importer 3.361.0 (collected items F-HEADSPLIT, F-PARTICIPLE, F-ROLESBYLANG, F-TEXTMUSIC, F-IMPROVREC, F-COPROD, F-SOUNDDESIGN; decided 2026-12-23;
+    rules S120, S076, S546, S504, S527, S681, S751, S250, S506, S004) – in Node, names made up. Each line: "name|MusicBrainz's type+attributes".
+    A) F-HEADSPLIT: several heads in a line between commas and slashes, roles first, names first, both; what stands before the next head goes with it; brackets.
+    B) F-PARTICIPLE: what was done before the colon, after a dash, in brackets – in five languages; dates, places, titles are none of it.
+    C) F-ROLESBYLANG: nouns with "von", "de", "di", "av", "van", "d'", joined by the "and" of nine languages; "Musik und Arrangement: X" keeps the music.
+    D) F-TEXTMUSIC: "Text" beside the music is the lyrics; alone, or with pictures, the liner notes to ask (R100).
+    E) F-IMPROVREC: "Improvised and recorded by" – the performer too, also with a place and a date behind; in three languages; "… at Studio" without a person as before.
+    F) F-COPROD: a person's co-production; the labels' one left out, in the languages too; "executive production".
+    G) F-SOUNDDESIGN: a design that is a role of its own, with "by" as with a colon, in the languages; other designs as before.
+    H) The rules off: as 3.360.0 for a line of each."""
+    V, G, B, D = 'Ann Lee|vocal', 'Bo Ek|instrument', 'Bo Ek|instrument', 'Cam Fox|instrument'
+    want = {
+        # A
+        'Mixing: Ann Lee, Mastering: Bo Ek': ['Ann Lee|mix; Bo Ek|mastering', ''],
+        'Vocals: Ann Lee / Guitar: Bo Ek': [f'{V}; {G}', ''],
+        'Vocals: Ann Lee, Guitar: Bo Ek': [f'{V}; {G}', ''],
+        'Vocals, guitar: Ann Lee, Bass, keys: Bo Ek, Drums: Cam Fox': [f'{V}; Ann Lee|instrument; {B}; {B}; {D}', ''],
+        'Vocals: Ann Lee and Bo Ek, Drums: Cam Fox': [f'{V}; Bo Ek|vocal; {D}', ''],
+        'Vocals: Ann Lee, Bo Ek': [f'{V}; Bo Ek|vocal', ''],
+        'Ann Lee: vocals, Bo Ek: guitar': [f'{V}; {G}', ''],
+        'Ann Lee: vocals, guitar, Bo Ek, Cam Fox: drums': [f'{V}; Ann Lee|instrument; {B}; {D}', ''],
+        'Ann Lee - vocals, Bo Ek - guitar, bass': [f'{V}; {G}; {B}', ''],
+        'Ann Lee – vocals / Bo Ek – guitar': [f'{V}; {G}', ''],
+        'Guitar - Ann Lee, Bass - Bo Ek': [f'Ann Lee|instrument; {B}', ''],
+        'Vocals: Ann Lee, Bo Ek: bass': [f'{V}; {B}', ''],
+        'Guitar: Ann Lee (tracks 1, 3), Bass: Bo Ek': [f'Ann Lee|instrument(1,3); {B}', ''],
+        'Recording: Studio Nord, Mixing: Ann Lee': ['Ann Lee|mix', 'Studio Nord|Recorded At'],
+        'Recorded by: Ann Lee, Mastered at: Studio Nord': ['Ann Lee|recording', 'Studio Nord|Mastered at'],
+        'Label: Nordlicht, Mastering: Ann Lee': ['Ann Lee|mastering', ''],
+        # (S302: a task in capitals above its names)
+        'EXECUTIVE PRODUCERS\nAnn Lee & Bo Ek (Nordlicht)': ['Ann Lee|producer+executive; Bo Ek|producer+executive', ''],
+        'PHOTOGRAPHY\nAnn Lee, Bo Ek\n\nMIXING\nCam Fox': ['Ann Lee|photography; Bo Ek|photography; Cam Fox|mix', ''],
+        'VOCALS\nAnn Lee\nBASS\nBo Ek': ['Ann Lee|vocal; Bo Ek|instrument', ''],
+        'Music (Ann Lee), Artwork (Bo Ek)': ['Ann Lee|composer; Bo Ek|artwork', ''],
+        'Live: Berlin, Paris: Night': ['', ''],
+        'Ann Lee: in Berlin, Bo Ek: in Hamburg': ['', ''],
+        # B
+        **{f'{w}: Ann Lee': [f'Ann Lee|{t}', ''] for w, t in (('Composed', 'composer'), ('Arranged', 'arranger'), ('Written', 'writer'), ('Compiled', 'compiler'), ('Performed', 'performer'),
+                                                              ('Conducted', 'conductor'), ('Illustrated', 'illustration'), ('Words', 'lyricist'), ('Mixed', 'mix'), ('Komponiert', 'composer'),
+                                                              ('Compuesto', 'composer'), ('Composé', 'composer'), ('Arrangiato', 'arranger'), ('Gearrangeerd', 'arranger'))},
+        'Written, produced: Ann Lee': ['Ann Lee|writer; Ann Lee|producer', ''],
+        'Written & Produced: Ann Lee': ['Ann Lee|writer; Ann Lee|producer', ''],
+        'Composed - Ann Lee': ['Ann Lee|composer', ''],
+        'Ann Lee - recorded': ['Ann Lee|recording', ''],
+        'Ann Lee - mixed, mastered': ['Ann Lee|mix; Ann Lee|mastering', ''],
+        'Ann Lee: mixed, mastered': ['Ann Lee|mix; Ann Lee|mastering', ''],
+        'Ann Lee (recorded, mixed)': ['Ann Lee|recording; Ann Lee|mix', ''],
+        'Ann Lee - produced and mixed': ['Ann Lee|producer; Ann Lee|mix', ''],
+        'Ann Lee - words': ['Ann Lee|lyricist', ''],
+        'Published: Nordlicht Music': ['', 'Nordlicht Music|Published By'],
+        'Track 1: Ann Lee - recorded': ['Ann Lee|recording(1)', ''],
+        'Recorded: June 2019': ['', ''],
+        'Recorded: Studio Nord': ['', 'Studio Nord|Recorded At'],
+        'Written: Berlin, 2019': ['', ''],
+        'Composed: Spring 2020': ['', ''],
+        'Alpha - composed': ['', ''],
+        'Played: Alpha': ['', ''],
+        # C
+        'Musik und Arrangement: Ann Lee': ['Ann Lee|composer; Ann Lee|arranger', ''],
+        'Musik und Arrangement von Ann Lee': ['Ann Lee|composer; Ann Lee|arranger', ''],
+        'Text & Musik von Ann Lee': ['Ann Lee|lyricist; Ann Lee|composer', ''],
+        'Alle Musik von Ann Lee, alle Texte von Bo Ek': ['Ann Lee|composer; Bo Ek|lyricist', ''],
+        'Música de Ann Lee': ['Ann Lee|composer', ''],
+        'Música y arreglos de Ann Lee': ['Ann Lee|composer; Ann Lee|arranger', ''],
+        'Musique et arrangements par Ann Lee': ['Ann Lee|composer; Ann Lee|arranger', ''],
+        "Paroles et musique d'Ann Lee": ['Ann Lee|lyricist; Ann Lee|composer', ''],
+        'Testi e musica di Ann Lee': ['Ann Lee|lyricist; Ann Lee|composer', ''],
+        'Letra e música de Ann Lee': ['Ann Lee|lyricist; Ann Lee|composer', ''],
+        'Tekst en muziek van Ann Lee': ['Ann Lee|lyricist; Ann Lee|composer', ''],
+        'Musikk og tekst: Ann Lee': ['Ann Lee|composer; Ann Lee|lyricist', ''],
+        'Text och musik av Ann Lee': ['Ann Lee|lyricist; Ann Lee|composer', ''],
+        'Muzyka i słowa: Ann Lee': ['Ann Lee|composer; Ann Lee|lyricist', ''],
+        'Aufnahme und Mix von Ann Lee': ['Ann Lee|recording; Ann Lee|mix', ''],
+        # D
+        'Musik und Text: Ann Lee': ['Ann Lee|composer; Ann Lee|lyricist', ''],
+        'Music and text by Ann Lee': ['Ann Lee|composer; Ann Lee|lyricist', ''],
+        'Music: Ann Lee, Text: Bo Ek': ['Ann Lee|composer; Bo Ek|lyricist', ''],
+        'Music by Ann Lee, text by Bo Ek': ['Ann Lee|composer; Bo Ek|lyricist', ''],
+        'Ann Lee (music), Bo Ek (text)': ['Ann Lee|composer; Bo Ek|lyricist', ''],
+        'Ann Lee - text, music, vocals': ['Ann Lee|lyricist; Ann Lee|composer; Ann Lee|vocal', ''],
+        'Text by Ann Lee': ['Ann Lee|?', ''],
+        'Texte von Ann Lee': ['Ann Lee|lyricist', ''],
+        'Text and photos by Bo Ek, music by Ann Lee': ['Bo Ek|?; Bo Ek|photography; Ann Lee|composer', ''],
+        'Photo: Ann Lee, Text: Bo Ek': ['Ann Lee|photography; Bo Ek|?', ''],
+        # E
+        'Improvised and recorded by Ann Lee': ['Ann Lee|recording; Ann Lee|performer', ''],
+        'Improvised & recorded by Ann Lee at Studio Nord in June 2019': ['Ann Lee|recording; Ann Lee|performer', 'Studio Nord|Recorded At'],
+        'Improvised and recorded by Ann Lee, mixed by Bo Ek': ['Ann Lee|recording; Bo Ek|mix; Ann Lee|performer', ''],
+        'Improvised and recorded in Berlin by Ann Lee': ['Ann Lee|recording; Ann Lee|performer', 'Berlin|Recorded In'],
+        'Improvisiert und aufgenommen von Ann Lee': ['Ann Lee|recording; Ann Lee|performer', ''],
+        'Improvisado y grabado por Ann Lee': ['Ann Lee|recording; Ann Lee|performer', ''],
+        'Improvisé et enregistré par Ann Lee': ['Ann Lee|recording; Ann Lee|performer', ''],
+        'Improvised and recorded at Studio Nord': ['', 'Studio Nord|Recorded At'],
+        'Improvised by Ann Lee': ['Ann Lee|composer', ''],
+        # F
+        **{t: ['Ann Lee|producer+co', ''] for t in ('Co-production by Ann Lee', 'Co-production: Ann Lee', 'Coproduction by Ann Lee', 'Ann Lee - co-production', 'In co-production with Ann Lee',
+                                                    'Koproduktion: Ann Lee', 'Coproducción de Ann Lee', 'Coproduction : Ann Lee', 'Co-produced by Ann Lee')},
+        'Co-production by Ann Lee and Bo Ek': ['Ann Lee|producer+co; Bo Ek|producer+co', ''],
+        'Ann Lee: guitar, co-production': ['Ann Lee|instrument; Ann Lee|producer+co', ''],
+        **{t: ['', '', 0, 'labels'] for t in ('This album is a co-production between Nordlicht Records and Blue Barn', 'Co-production by Nordlicht Records', 'In co-production with Nordlicht Records',
+                                              'Eine Koproduktion von Nordlicht Records und Blue Barn', 'Una coproducción de Nordlicht Records y Blue Barn')},
+        'A Nordlicht / Blue Barn co-production': ['', '', 0, 'labelInfo'],
+        'Executive production by Ann Lee': ['Ann Lee|producer+executive', ''],
+        'Producción ejecutiva: Ann Lee': ['Ann Lee|producer+executive', ''],
+        'Production by Ann Lee': ['Ann Lee|producer', ''],
+        # G
+        **{t: ['Ann Lee|sound effects', ''] for t in ('Sound design by Ann Lee', 'Sound design: Ann Lee', 'Sound designed by Ann Lee', 'Sounddesign von Ann Lee', 'Diseño de sonido: Ann Lee')},
+        **{t: ['Ann Lee|misc', ''] for t in ('Stage design by Ann Lee', 'Lighting design by Ann Lee', 'Costume design: Ann Lee', 'Set design by Ann Lee', 'Bühnenbild: Ann Lee', 'Vestuario: Ann Lee',
+                                             'Lichtdesign von Ann Lee', 'Text Editor: Ann Lee')},
+        'Set and costume design by Ann Lee': ['Ann Lee|misc; Ann Lee|misc', ''],
+        'Sound and lighting design by Ann Lee': ['Ann Lee|sound effects; Ann Lee|misc', ''],
+        **{t: ['Ann Lee|design', ''] for t in ('Cover design by Ann Lee', 'Design by Ann Lee', 'Package design by Ann Lee')},
+        'Graphic design by Ann Lee': ['Ann Lee|graphic design', ''],
+        'Infographic by Ann Lee': ['Ann Lee|graphic design', ''],
+        'Infografik von Ann Lee': ['Ann Lee|graphic design', ''],
+    }
+    got = heads3361_run(list(want))
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    bad = []
+    for k, v in want.items():
+        g = got[k]
+        if [sorted(x.split('; ')) for x in g[:2]] != [sorted(x.split('; ')) for x in v[:2]] or (len(v) > 2 and (g[2] != v[2] or not g[3].startswith(v[3] + ':'))):
+            bad.append((k, g, v))
+    for x in bad:
+        print('  anders:', *x, sep='\n     ')
+    off = heads3361_run(['Mixing: Ann Lee, Mastering: Bo Ek', 'Composed: Ann Lee', 'Music and text by Ann Lee', 'Co-production by Ann Lee', 'Sound design by Ann Lee'],
+                        ['S120', 'S076', 'S527', 'S250', 'S004'])
+    old = [x[:2] for x in (off or {}).values()]
+    print('aus:', old)
+    results = [not bad, len(want) > 110, old[0][0] == 'Ann Lee|mix' and old[1] == ['', ''] and old[2] == ['Ann Lee|composer; Ann Lee|?', '']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_statements3361():
+    """Credits Importer 3.361.0 (F-STATEMENTS; rules T029, T054, S120) – in Node, names made up. Several credits in one sentence, joined by a sign or a comma:
+    A) ";", "/", "•", "|", "–": every pair of 33 statements in one line gives what the two give alone (a comma: before a new head with a capital).
+    B) Lists of names, players and roles stay one: "Design: A, B", "Guitar: A, B (bass)", "A: guitar, vocals", "Photos by A / B"."""
+    results = []
+    for sep in ('; ', ' / ', ' • ', ' | ', ' – ', ', '):
+        bad, n = sentences3360_pairs(sep)
+        print(f'[{sep}]', n, 'anders:', len(bad), bad[:3])
+        results.append(not bad and n > 1000)
+    want = {
+        'Design: Ann Lee, Bo Ek, Cam Fox': ['Ann Lee|Design; Bo Ek|Design; Cam Fox|Design', ''],
+        'Ann Lee: guitar, vocals, bass': ['Ann Lee|guitar; Ann Lee|vocals; Ann Lee|bass', ''],
+        'Photos by Ann Lee / Bo Ek': ['Ann Lee|Photos By; Bo Ek|Photos By', ''],
+        'Recorded at Studio Nord, Berlin, Germany': ['', 'Studio Nord (Berlin)|Recorded At'],
+        'Mixed by Ann Lee, Bo Ek, Cam Fox': ['Ann Lee|Mixed By; Bo Ek|Mixed By; Cam Fox|Mixed By', ''],
+        'Produced by Ann Lee, Engineer: Bo Ek, Guitar: Cam Fox, Dee Gray': ['Ann Lee|Produced By; Bo Ek|Engineer; Cam Fox|Guitar; Dee Gray|Guitar', ''],
+    }
+    got = nametail3359_run(list(want)) or {}
+    odd = [(k, got.get(k), v) for k, v in want.items() if (got.get(k) or [])[:2] != v]
+    for b in odd:
+        print('  anders:', *b, sep='\n     ')
+    results.append(not odd and bool(got))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
