@@ -27,9 +27,10 @@ The comparisons were made with a small script: functions and constants of the ma
 - `byTail` (readUnit): "Role: X, tail" is read by the sentence with "by" of the same kind of work (`TAIL` of `tailOfNames`), the names keep their roles and tracks; `roleNextToName` ("Mastering X, Berlin"), `studioAt`, `andPersons`, `personFirst`, `byOnly` (a role known with "by" only); `tl.other` → `studioOf`; `atLost` → not recognized "at …".
 - colonSeg: a credit behind tracks is no place; `ba`: "Tracks 1, 3: Mixing: Studio X". `trackFormLines` reads the form without a colon too. `byLang` with what stands after the name. `photoNoteLine`: `fromWhere`.
 - Mapping: `ROLE_TERMS` – nouns of persons and works; new terms Conductor, Orchestration, Illustration, Painting, Layout, Cover Design, Translator. `PLACE_WORD_STRONG`: "estúdio". `countryKeys`: Swedish, Danish, Norwegian, Polish.
+- `lineHtml` (S835): the names are cut out of the text as written (`cuts`), the line put together afterwards.
 - `RULES_MERGED`: S508, S764, S770, S468, S328 – `ruleOn(old)` asks the rule they went into; an old number in `dci-rules-off` still switches its rule off.
-- `caserun.py`: "Ergebnis: FEHLER" is a failure whatever the case returns; `harness.py`: `DCI_REAL_DEFAULTS`; `tools/review_checks.py`: `noterefs`.
-- Tests `formmatrix3364`, `silentloss3364`, `rolenouns3364` (t_text_lists).
+- `caserun.py`: "Ergebnis: FEHLER" is a failure whatever the case returns; `harness.py`: `DCI_REAL_DEFAULTS`, `smoke/old_defaults.json` (the cases that read an older state on purpose); `tools/review_checks.py`: `noterefs`.
+- Tests `formmatrix3364`, `silentloss3364`, `rolenouns3364` (t_text_lists), `leftoutnames3364` (t_sources_bandcamp).
 
 ## Import 3.363.0 · 2026-12-23
 

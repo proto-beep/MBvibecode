@@ -8928,4 +8928,40 @@ def case_datesdash3362():
     return all(results)
 
 
+def case_leftoutnames3364():
+    """Credits Importer 3.364.0 (F-LEFTOUTNAMES, found by F-TESTDEFAULTS; rules S835, S026, S968): a line left out with several names, with the script's own list of these lines.
+    A) "Vinyl LP mastering by Ann Lee at Lee Studio" on a digital release: the text as written, a button at each of the two names – until 3.363.0 the markup of the first
+       button stood in the line (the second name was looked for in it); one name within the other ("Lee", "Ann Lee") each at its own place.
+    B) A name left out by its button: "＋ Add" takes the other one only; the text stays."""
+    look0 = H.LEFTOUT_LOOK
+    TEXT = 'Vinyl LP mastering by Ann Lee at Lee Studio\nVinyl LP mastering by Bo Ek & Cam <Fox> Moor\nGuitar: Dee Gray'
+    LINES = """[...document.querySelectorAll('.dci-ign-line')].map(li => [li.querySelector('.dci-ign-text').textContent, [...li.querySelectorAll('.dci-ign-piece')].map(b => [b.textContent, b.getAttribute('aria-pressed')]),
+      (li.querySelector('.dci-ign-add') || {}).textContent || '', (li.querySelector('[data-el=ign-preview]') || {}).textContent || ''])"""
+
+    def act(pg):
+        H.settle(pg, 600)
+        pg.evaluate("document.querySelector('.dci-ignored').open = true")
+        out = {'a': pg.evaluate(LINES)}
+        pg.evaluate("document.querySelectorAll('.dci-ign-line .dci-ign-piece')[0].click()")
+        H.settle(pg, 300)
+        pg.evaluate("document.querySelector('.dci-ignored').open = true")
+        out['b'] = pg.evaluate(LINES)
+        return out
+    try:
+        H.LEFTOUT_LOOK = None
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://testband.bandcamp.com/album/testalbum', TEXT, act=act)
+    finally:
+        H.LEFTOUT_LOOK = look0
+    a = {x[0]: x[1:] for x in o['act']['a']}
+    b = {x[0]: x[1:] for x in o['act']['b']}
+    one = 'Vinyl LP mastering by Ann Lee at Lee Studio'
+    print('A)', o['act']['a'])
+    print('B)', o['act']['b'])
+    results = [[x[0] for x in (a.get(one) or [[]])[0]] == ['Ann Lee', 'Lee Studio'] and any(t.startswith('Vinyl LP mastering by Bo Ek') and 'data-' not in t for t in a) and not any('data-' in t or 'dci-' in t for t in a),
+               one in b and [x[1] for x in b[one][0]] == ['false', 'true'] and 'Ann Lee' not in b[one][2] and 'Lee Studio' in b[one][2], not o['errs']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

@@ -1,0 +1,132 @@
+{
+ "_about": "The cases that read an older state on purpose and fail with DCI_REAL_DEFAULTS=1 (first run 2026-12-24, 3.364.0): the wording of the questions before the short ones (S763), the list of the lines left out before S835, the columns of the date matrix before S842 - S847 (\"Performance\" instead of \"Recording session\"), the questions of a date before S836 - S839, listed dates before D045. Each difference was looked at. A case not named here that fails is a finding.",
+ "t_dates_matrix": [
+  "dateorder3121",
+  "dayset3243",
+  "dragdates",
+  "foldapply",
+  "matrix",
+  "poolorder3241",
+  "pools3239",
+  "workgroups"
+ ],
+ "t_entries": [
+  "acbass3266",
+  "affil3349",
+  "detail3102",
+  "dnd378",
+  "dsupask3188",
+  "entitymerge3208",
+  "entrytasks3288",
+  "headtwo3295",
+  "instfam3283",
+  "insts3103",
+  "noidname3144",
+  "rcupdate3272",
+  "relgroups3186",
+  "rowsugg3291",
+  "rowtasks3290",
+  "sametarget3338",
+  "shortq3297",
+  "yell3110"
+ ],
+ "t_mapping": [
+  "engtr3109",
+  "mastering",
+  "proginst3324",
+  "progother3327",
+  "toys",
+  "v217",
+  "vocalprod3324",
+  "vocalprodq3327"
+ ],
+ "t_notes_companies": [
+  "camd388",
+  "eventplace3190",
+  "facets",
+  "krakow3216",
+  "plated3276",
+  "plt389",
+  "soloist3140"
+ ],
+ "t_notes_dates": [
+  "casio3310",
+  "choose",
+  "classical3177",
+  "datewhole3313",
+  "datewords",
+  "dmcols3315",
+  "dmundo3340",
+  "lcdmenu",
+  "periodsplit",
+  "recdays3303",
+  "reldate",
+  "trackpool"
+ ],
+ "t_register": [
+  "(sections B and C: the names of the date pool, the lists)"
+ ],
+ "t_rules_window": [
+  "bysetting3315",
+  "dateqq3313",
+  "filter3161",
+  "quickall3278",
+  "quickswitch"
+ ],
+ "t_sources": [
+  "supplink3241"
+ ],
+ "t_sources_bandcamp": [
+  "aboutoff",
+  "bcspell",
+  "edition3252",
+  "grossmann3219",
+  "leftout3312",
+  "mediumtake3344",
+  "nlwords3335",
+  "pkg3157",
+  "pkg3161",
+  "placevoice3302",
+  "reldist3271",
+  "sunrise3304",
+  "what3194"
+ ],
+ "t_text_basics": [
+  "abbr3102",
+  "casenote",
+  "casephrase",
+  "freetext3153",
+  "instrguess",
+  "review3144",
+  "unknownask",
+  "withline"
+ ],
+ "t_text_languages": [
+  "foreign",
+  "sounds"
+ ],
+ "t_text_lists": [
+  "answerback3341",
+  "nameinst3294"
+ ],
+ "t_text_places": [
+  "concert3132",
+  "medium",
+  "personco3283",
+  "prd395",
+  "textlines3128"
+ ],
+ "t_ui_head": [
+  "bar",
+  "ui3242"
+ ],
+ "t_ui_view": [
+  "levels",
+  "srctexts",
+  "suggstack"
+ ],
+ "t_works_matrix": [
+  "fill",
+  "matrixcols"
+ ]
+}
