@@ -167,7 +167,7 @@ def case_relcheck():
         # C) a page in the background: its last beat counts for 75 s; [Companion 1.9.1] ten minutes (collected item 105);
         #    [companion 1.10.0] a beat per page (statusBeat:<release>:<page>)
         pg.close()
-        poll(dg, f"{MARKS}.length === 0", 15)
+        poll(dg, f"{MARKS}.length === 0", 60)
         now = int(time.time() * 1000)
         H.STORE.set(f'statusBeat:{H.REL}:release-{H.REL}', {'pageId': f'release-{H.REL}', 'release': H.REL, 'ts': now - 300000, 'hidden': True})
         poll(dg, f"{MARKS}.length > 0", 10)

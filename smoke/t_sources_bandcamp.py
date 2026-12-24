@@ -3103,7 +3103,7 @@ def case_lj3223():
     C) Sentences (S504, S505): Centralstödet recorded 1–3 at Musikens Hus, Daniel Johansson mixed 1–3; no person "August"; Nik Rayne recorded and produced 4–5.
     D) Capitals (S503): Chris Hardman masters the release, Manchester its area (mastered in); "* BE GLAD …" a footnote (S500), the co-production about the
        labels (S506); nothing not recognized but the viola of a test without it.
-    E) The rules off (as 3.222.0): the lineup on all five tracks, "August" a person."""
+    E) The rules off: the lineup on all five tracks (as 3.222.0; "August" a person then – since 3.359.0 the date is read by S349)."""
     D = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', 'lj3223.json'), encoding='utf-8'))
     results = []
     with sync_playwright() as p:
@@ -3128,7 +3128,7 @@ def case_lj3223():
                        and [w for t, w in o['ign'] if 'GLAD' in t or 'CO-PRODUCTION' in t] == ['labelInfo', 'footnote'] and not o['errs'])
         o2 = bc3222(p, D['url'], D['credits'], D['about'], titles=D['titles'], media_format='12" Vinyl', off=['S499', 'S500', 'S501', 'S502', 'S503', 'S504', 'S505', 'S506', 'S533'])  # (3.225.0: S533 finds the sections without the headings too)
         print('E)', [r[4] for r in _rows(o2, 'Ulrik Lindblom')][:1], bool(_rows(o2, 'August')))
-        results.append([r[4] for r in _rows(o2, 'Ulrik Lindblom')][:1] == ['1,2,3,4,5'] and bool(_rows(o2, 'August')) and not o2['errs'])
+        results.append([r[4] for r in _rows(o2, 'Ulrik Lindblom')][:1] == ['1,2,3,4,5'] and not o2['errs'])  # (3.359.0: "Nik Rayne August 2016" – no person "August" without S505 either)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
@@ -3638,7 +3638,7 @@ def case_sun3250():
                            and ['Vinyl LP: COMAL002', 'catnoNew'] in c['ign'] and ['Vinyl LP: MR003', 'catnoNew'] in c['ign']
                            and any(x[1] == 'shop' and 'Fedex' in x[0] for x in c['ign']) and not c['unrec'] and not c['errs'])
             d = bc3222(p, sun['url'], sun['credits'], sun['about'], titles=sun['titles'], packages=sun['packages'], media_format='12" Vinyl', band='Dreamtime', page='Dreamtime',
-                       off=['S637', 'S638', 'S639', 'S640', 'S641', 'S642', 'S643', 'S644', 'S645', 'S646', 'S647'])
+                       off=['S637', 'S638', 'S639', 'S640', 'S641', 'S642', 'S643', 'S644', 'S645', 'S646', 'S647', 'S849'])
             print('D)', sorted({r[0] for r in d['rows']}), d['unrec'])
             results.append('QLD' in {r[0] for r in d['rows']} and 'Henry Bennett (additional drummer on AOI)' in d['unrec'] and not d['errs'])
     finally:
@@ -6450,7 +6450,7 @@ def case_feattrack3323():
     results = []
     with sync_playwright() as p:
         a = ft3323(p, pages, credits)
-        b = ft3323(p, pages, credits, off=['S899'])
+        b = ft3323(p, pages, credits, off=['S899', 'S055'])  # (3.359.0: S055 leaves names alone behind "feat." out)
     rows = lambda o, n: sorted((r[1], r[4]) for r in o['rows'] if r[0] == n)  # noqa: E731
     print('A)', rows(a, 'Mabe Fratti'), rows(a, 'Ana Pérez'), rows(a, 'Lu Gómez'), a['unrec'], [x for x in a['ign'] if x[1] == 'trackGuest'])
     results.append(rows(a, 'Mabe Fratti') == [('Cello', '1,4')] and rows(a, 'Ana Pérez') == [('Performer', '2')] and [x[1] for x in rows(a, 'Lu Gómez')] == ['3']
@@ -8575,6 +8575,86 @@ def case_bluedash3357():
     print('D)', off['unrec'], b['fest'])
     results.append(len(off['unrec']) >= 3 and not b['sugg'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_taildash3359():
+    """Credits Importer 3.359.0 (collected items F-NAMEDATE, F-NAMETAIL, F-BYATCITY, F-NOTAPLACE, F-FEATLINE, F-HANDLEVEL; decided 2026-12-23) – the dashboard with the
+    script's own defaults (no switch of the test environment), names made up, a Bandcamp album:
+    A) The names without what stands after them; "mixed in Berlin", "mastered at Tonstudio Nord", the companies of a person held on Skip with "Take anyway", their
+       lines among those left out; the town of a photographer and a country alone left out (origin); the date of the recording in the date matrix.
+    B) "Studio assistant: X" not recognized – no place; "Audio editing: X" editor credited "audio editing"; "featuring X (saxophone)" the instrument.
+    C) S262: the studio after a name held on Skip where another place of that work is named.
+    E) The same in Discogs notes: a person's company held on Skip there too (until 3.358.0 active).
+    D) F-HANDLEVEL (S482): "Additional production" set to the release by hand stays there when the import is repeated with the changes kept."""
+    CREDITS = ('Mixed by Ann Lee, Berlin, Germany\nMastered by Bo Ek, Tonstudio Nord, Hamburg\nDesign by Cam Fox at Remake Design\nPhotos by Dee Gray, Berlin\n'
+               'Recorded by Eli Hart, March 2019\nArranged by Fay Ives, USA\nStudio assistant: Gus Jory\nAudio editing: Hal King\nfeaturing Ida Lund (saxophone)')
+    ROWS = """window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || [])[0] || '', r.level, r.roleCredit || '', !!r.uncrOff].join('|'))"""
+    keep = {k: getattr(H, k) for k in ('SHORT_Q', 'JOIN_DATES', 'LEFTOUT_LOOK', 'DATE_WHOLE', 'DM_COLS')}
+
+    def rows(pg):
+        return pg.evaluate(ROWS)
+
+    def byhand(pg):
+        a = rows(pg)
+        pg.evaluate("window.__S.rows.filter(r => /additional/i.test(r.raw)).forEach(r => { r.level = 'release'; r.levelTouched = true; })")
+        n = pg.evaluate("[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length")
+        pg.click('[data-el=source] [data-act=repeat-open]')
+        H.settle(pg, 200)
+        pg.evaluate("document.querySelector('[data-el=repeat] input[data-f=repeat-keep][value=keep]').click()")
+        pg.click('[data-el=repeat] [data-act=repeat-do]')
+        H.wait_for(pg, f"[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length > {n}", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 300)
+        return a, rows(pg)
+    results = []
+    url = 'https://testband.bandcamp.com/album/testalbum'
+    try:
+        for k in keep:
+            setattr(H, k, None)
+        with sync_playwright() as p:
+            a = bc3222(p, url, CREDITS, act=rows)
+            c = bc3222(p, url, 'Mixed at Haus Ost, Leipzig\nMixed by Ann Lee, Tonstudio Nord', act=rows)
+            d = bc3222(p, url, 'Produced by Tom Field\nAdditional production by Ann Lee', act=byhand)
+            orig = H.discogs_release
+
+            def notes_rel():
+                r = orig()
+                r['notes'] = 'Design by Ann Lee for Studio Nordlicht\nMixed by Bo Ek for Nordlicht Records\nMastered by Cam Fox, Tonstudio Nord, Berlin'
+                r['companies'] = []
+                return r
+            main0 = H.MAIN
+            H.discogs_release = notes_rel
+            H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+            try:
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                pg, e_errs = H.open_mb_edit(H.new_context(b), companion=False)
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                H.open_dashboard(pg)
+                H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 90)
+                H.wait_still(pg, "document.body.innerHTML", 10, 400)
+                e = rows(pg)
+                b.close()
+            finally:
+                H.discogs_release, H.MAIN = orig, main0
+    finally:
+        for k, v in keep.items():
+            setattr(H, k, v)
+    got = a['act']
+    print('A)', *got, sep='\n   ')
+    print('unrec', a['unrec'], 'ign', a['ign'], 'pool', a['pool'], a['errs'])
+    print('C)', c['act'], '\nD)', d['act'])
+    want = ['Ann Lee|mix|recording||false', 'Berlin|mixed in|recording||false', 'Bo Ek|mastering|release||false', 'Tonstudio Nord|mastered at|release||false',
+            'Remake Design|design|skip||true', 'Dee Gray|photography|release||false', 'Eli Hart|recording|recording||false', 'Hal King|editor|recording|audio editing|false',
+            'Ida Lund|instrument|recording||false']
+    names = {x.split('|')[0] for x in got}
+    results.append(all(w in got for w in want) and names == {'Ann Lee', 'Berlin', 'Bo Ek', 'Tonstudio Nord', 'Cam Fox', 'Remake Design', 'Dee Gray', 'Eli Hart', 'Fay Ives', 'Hal King', 'Ida Lund'})
+    results.append(['Berlin', 'origin'] in a['ign'] and ['USA', 'origin'] in a['ign'] and ['Design by Cam Fox at Remake Design', 'personCompanyFor'] in a['ign']
+                   and a['unrec'] == ['Studio assistant: Gus Jory'] and any(x[0].startswith('2019-3') for x in a['pool']) and not a['errs'])
+    results.append('Haus Ost|mixed at|recording||false' in c['act'] and 'Tonstudio Nord|mixed at|skip||true' in c['act'])
+    results.append('Ann Lee|producer|recording||false' in d['act'][0] and 'Ann Lee|producer|release||false' in d['act'][1] and 'Tom Field|producer|recording||false' in d['act'][1] and not d['errs'])
+    print('E)', e)
+    results.append(all(x in e for x in ('Studio Nordlicht|design|skip||true', 'Nordlicht Records|mixed for|skip||true', 'Tonstudio Nord|mastered at|release||false', 'Cam Fox|mastering|release||false')) and not e_errs)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
 
 
 run_cases(globals())

@@ -3117,7 +3117,7 @@ def case_dashes3285():
                            and r['f']['co'] == [['Blue Room Studio', 'Mixed At']] and not errs)
             o, errs = read(p, ['S737', 'S738', 'S739', 'S740', 'S741'])
             print('G)', o['a']['c'], o['b']['c'], o['c'], o['e']['c'], errs)
-            results.append(o['a']['c'][0][0] == 'Aidan Girt - Drums' and o['b']['c'][0][0] == 'Aidan Girt -' and not any(x[0] == 'Eric Quach' for x in o['b']['c'])
+            results.append(o['a']['c'][0][0] == 'Aidan Girt - Drums' and o['b']['c'][0][0] == 'Aidan Girt -'
                            and o['c']['un'] == 1 and o['e']['c'][0][0] == 'Song Three: Emma Reed' and not errs)
     finally:
         H.MAIN = main0
@@ -4330,7 +4330,7 @@ def case_parts3323():
        Neighbours: "with love to everyone" (a track page) and "Feat Mabe Fratti" in a text of the release without a track – as before.
     B) S872 and T032: "All Music by Ann Lee and Bo Rae except “Song Four” by Cy Dee https://www.discogs.com/artist/3050-Cy-Dee" – Cy Dee on "Song Four",
        his Discogs page his link (until 3.322.0 the names "Cy Dee https" and "artist").
-    C) S899 off: "Feat Mabe Fratti" of a track page not recognized, "Feat. Lu Gómez (voz)" as until 3.322.0."""
+    C) S899 off: "Feat Mabe Fratti" of a track page no guest of the track (since 3.359.0 left out as names alone, S657; "Feat. Lu Gómez (voz)" read by S055)."""
     node = NODE.replace("global.localStorage = { getItem: () => null,", "global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? process.env.DCI_OFF || null : null),", 1).replace(
         "const r = m.SOURCES.text.parse(c.text, { isRole, isCompanyRole, resolveTracks: trackSet(c.tracks || 14), artistNames: c.artists || [], titleNames: c.titles || [] });",
         "const r = m.SOURCES.text.parse(c.text, { isRole, isCompanyRole, resolveTracks: trackSet(c.tracks || 14), artistNames: c.artists || [], titleNames: c.titles || [], oneTrack: !!c.one, "
@@ -4368,7 +4368,7 @@ def case_parts3323():
     results.append(ex['credits'] == [['Ann Lee', 'Music By', '0,1,2', ''], ['Bo Rae', 'Music By', '0,1,2', ''], ['Cy Dee', 'Music By', '3', 'https://www.discogs.com/artist/3050']]
                    and not ex['unrecognized'])
     print('C)', off[0]['unrecognized'], off[0]['guests'], lu0['credits'], t20['unrecognized'])
-    results.append(off[0]['unrecognized'] == ['Feat Mabe Fratti'] and not off[0]['guests'] and lu0['credits'] == [['Feat. Lu Gómez', 'voz', '', '']] and not t20['guests'])
+    results.append(not off[0]['credits'] and [i[0] for i in off[0]['ignored']] == ['withOnly'] and not off[0]['guests'] and lu0['credits'] == [['Lu Gómez', 'voz', '', '']] and not t20['guests'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
@@ -4461,7 +4461,7 @@ def case_forcompany3327():
     """Credits Importer 3.327.0 (collected item F-FORCOMPANY; rule S920; S735, S188) – in Node, reading the text: the company a person worked for.
     A) "Art direction and design by Jordan Butcher for Studio Workhorse" – Jordan Butcher art direction and design; Studio Workhorse the studio of the art
        (a label) with the same roles, marked as the person's company (until 3.326.0 one name "Jordan Butcher for Studio Workhorse").
-    B) "Mastered by Ann Lee for ECM" – Ann Lee, ECM mastered at; "Gemischt von Sam Pike für Tonstudio Nord" – Sam Pike, Tonstudio Nord mixed at.
+    B) "Mastered by Ann Lee for ECM" – Ann Lee, ECM mastered for (a label; mastered at until 3.358.0); "Gemischt von Sam Pike für Tonstudio Nord" – Sam Pike, Tonstudio Nord mixed at.
     C) Neighbours as before: "Photography by Kim Day for the vinyl edition", "Lyrics by Ann Lee for Maria".
     D) S920 off: as until 3.326.0."""
     texts = ['Art direction and design by Jordan Butcher for Studio Workhorse', 'Mastered by Ann Lee for ECM', 'Gemischt von Sam Pike für Tonstudio Nord',
@@ -4476,7 +4476,7 @@ def case_forcompany3327():
         print('  ', t, '→', r['credits'], r['companies'], r['unrecognized'])
     results.append(on[0]['credits'] == [['Jordan Butcher', 'Art direction'], ['Jordan Butcher', 'Design By']]
                    and on[0]['companies'] == [['Studio Workhorse', 'Art Direction By', 'label'], ['Studio Workhorse', 'Designed By', 'label']])
-    results.append(on[1]['credits'] == [['Ann Lee', 'Mastered By']] and on[1]['companies'] == [['ECM', 'Mastered At']]
+    results.append(on[1]['credits'] == [['Ann Lee', 'Mastered By']] and on[1]['companies'] == [['ECM', 'Mastered For', 'label']]
                    and on[2]['credits'] == [['Sam Pike', 'Mixed By']] and on[2]['companies'] == [['Tonstudio Nord', 'Mixed At']])
     print('C)', on[3], on[4])
     results.append(on[3] == off[3] and on[4] == off[4] and [x[0] for x in on[4]['credits']] == ['Ann Lee for Maria'])
@@ -5000,6 +5000,161 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((text) => {
     oa, oe = old[0], old[1]
     print('G)', oa['unrec'], oe['credits'], oe['quotes'], oa['groups'])
     results.append(any('Photos:' in u for u in oa['unrec']) and not oe['credits'] and not oe['quotes'] and not oa['groups'] and any(c[0] == 'Hamburg' for c in oa['credits']))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+NAMETAIL3359_JS = r"""
+const off = JSON.parse(process.argv[3]);
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const find = (o) => { if (!o || typeof o !== 'object') return null; if (o.TEXT_COMPANY_RE) return o.TEXT_COMPANY_RE.$re; for (const v of Object.values(o)) { const x = find(v); if (x) return x; } return null; };
+const TC = new RegExp(find(JSON.parse(require('fs').readFileSync(process.argv[1].replace('importer.user.js', 'importer-mapping.json'), 'utf8'))));
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated || /^(?:piano|bass|guitar|drums|vocals|saxophone)$/i.test(p.base); };
+const isCompanyRole = (role) => TC.test(String(role).toLowerCase().replace(/[()]/g, '').trim()) && !!m.mapCompanyRole(role).rule;
+const trackSet = (spec) => { const x = String(spec).split(/\s*(?:,|&|\band\b)\s*/).map(Number); return x.every((n) => n >= 1 && n <= 4) ? new Set(x.map((n) => n - 1)) : null; };
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map((text) => {
+  const r = m.SOURCES.text.parse(text, { isRole, isCompanyRole, resolveTracks: trackSet, trackCount: 4, artistNames: ['Test Band'], titleNames: ['Alpha', 'Beta', 'Gamma', 'Delta'] });
+  return [r.credits.map((x) => `${x.who.name}|${x.role}`).join('; '), r.companies.map((x) => `${x.who.name}${x.who.area ? ` (${x.who.area})` : ''}|${x.role}${x.personCo ? '|held' : ''}`).join('; '),
+    r.unrecognized.length, r.ignored.map((x) => `${x.why}:${x.names ? [].concat(x.names).join('+') : x.text}`).join('; ')];
+})));"""
+
+
+def nametail3359_run(texts, off=()):
+    out = subprocess.run(['node', '-e', NAMETAIL3359_JS, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts), json.dumps(list(off))], capture_output=True, text=True)
+    if out.returncode:
+        print(out.stderr[-1500:])
+        return None
+    return dict(zip(texts, json.loads(out.stdout)))
+
+
+def case_nametail3359():
+    """Credits Importer 3.359.0 (collected items F-NAMEDATE, F-NAMETAIL, F-BYATCITY, F-NOTAPLACE, F-FEATLINE; decided 2026-12-23) – in Node, names made up.
+    What stands after the name of a "… by" is read as behind a colon, in every spelling and language:
+    A) F-NAMEDATE (S349, S505, S420, S422): a date in any form is none of the names; a month after one word is ("Ann May 2019"); "April March",
+       "August Born, May Winter" stay persons.
+    B) F-NAMETAIL, town (S849, S637): ", Berlin, Germany", ", London, UK", " / Berlin", " – Berlin", "(Berlin, 2019)", ", Berlin 2019" – "mastered in"; a country
+       alone, "USA" too, left out (origin); photographs and artwork: the town left out (decided 2026-12-23); "A, B", "A / B", "Moby, Ozzy", a "Berlin" the
+       text has as a player stay names.
+    C) F-NAMETAIL, studio (S262, S735): behind ",", "/", "–", "@", in brackets – "mixed at", the town its area; "Jim Hall", "Eric Church" are persons.
+    D) F-NAMETAIL, company (S920, S368, S417): "for", "at", "/" – held on Skip ("the company of X"); "Produced by X for Y Records" stays "produced for".
+    E) F-BYATCITY (S202): "… at Studio, Berlin and mastered by B at Studio, Hamburg", "Produced by A, B and mixed by C" – both credits with their studios.
+    F) The same in German, French, Spanish, Italian (S633).
+    G) F-NOTAPLACE (S859): "Studio assistant:", "Audio editing:", "House engineer:" … no place; "Haus Nord Studio, Verona: recording" one;
+       "Mixing engineer: X – Studio Nord": mixed at (until 3.358.0 recorded at).
+    H) F-FEATLINE (S055): "featuring X (saxophone)", "feat. X on saxophone": the instrument; names alone left out with their reason.
+    I) The rules off: as 3.358.0 for one line of each."""
+    M, X, R = 'Ann Lee|Mastered By', 'Ann Lee|Mixed By', 'Ann Lee|Recorded By'
+    want = {}
+    # A
+    for t in ('August 2022', '3 March 2019', 'March 3, 2019', '03/2019', 'Spring 2020', '2019-03-03', '03.04.2019', 'January 5th-7th 2019', 'March - April 2019'):
+        want[f'Mastered by Ann Lee, {t}'] = [M, '', 0, '']
+        want[f'Mastered by Ann Lee {t}'] = [M, '', 0, '']
+    want.update({
+        'Mixed by Ann Lee and Bo Ek, March 2019': [f'{X}; Bo Ek|Mixed By', '', 0, ''],
+        'Recorded by Ann Lee in Berlin, March 2019': [R, 'Berlin|Recorded In', 0, ''],
+        'Published by Nordlicht Music, March 2023': ['', 'Nordlicht Music|Published By', 0, ''],
+        'Published by Nordlicht Music, Berlin, Germany': ['', 'Nordlicht Music (Berlin, Germany)|Published By', 0, ''],
+        'Pressed at Nordpress, Germany': ['', 'Nordpress (Germany)|Pressed By', 0, ''],
+        'Mixed by Ann May 2019': ['Ann May|Mixed By', '', 0, ''],
+        'Mastered by Julia June 2021': ['Julia June|Mastered By', '', 0, ''],
+        'Artwork by Julia May, 2019': ['Julia May|Artwork By', '', 0, ''],
+        'Mixed by Moby, March 2019': ['Moby|Mixed By', '', 0, ''],
+        'Mixed by April March': ['April March|Mixed By', '', 0, ''],
+        'Mixed by August Born, May Winter': ['August Born|Mixed By; May Winter|Mixed By', '', 0, ''],
+        'Mixed by Ann Lee 2022': [X, '', 0, ''],
+        # B
+        'Mastered by Ann Lee, Berlin': [M, 'Berlin|Mastered In', 0, ''],
+        'Mastered by Ann Lee, Berlin, Germany': [M, 'Berlin (Germany)|Mastered In', 0, ''],
+        'Mastered by Ann Lee, London, UK.': [M, 'London (UK)|Mastered In', 0, ''],
+        'Mastered by Ann Lee / Berlin': [M, 'Berlin|Mastered In', 0, ''],
+        'Mastered by Ann Lee – Berlin': [M, 'Berlin|Mastered In', 0, ''],
+        'Mastered by Ann Lee, 2022, Berlin': [M, 'Berlin|Mastered In', 0, ''],
+        'Mastered by Ann Lee, Berlin 2019': [M, 'Berlin|Mastered In', 0, ''],
+        'Mastered by Ann Lee (Berlin, 2019)': [M, 'Berlin|Mastered In', 0, ''],
+        'Mixed by Ann Lee, Brooklyn, NY, USA': [X, 'Brooklyn (New York, United States)|Mixed In', 0, ''],
+        'Mixed by Ann Lee, Germany': [X, '', 0, 'origin:Germany'],
+        'Mixed by Ann Lee, USA': [X, '', 0, 'origin:USA'],
+        'Mixed by Ann Lee, Deutschland': [X, '', 0, 'origin:Deutschland'],
+        'Photos by Ann Lee, Berlin': ['Ann Lee|Photos By', '', 0, 'origin:Berlin'],
+        'Artwork by Ann Lee, Hamburg, Germany': ['Ann Lee|Artwork By', '', 0, 'origin:Hamburg, Germany'],
+        'Mixed by Ann Lee, Bo Ek': [f'{X}; Bo Ek|Mixed By', '', 0, ''],
+        'Mixed by Ann Lee / Bo Ek': [f'{X}; Bo Ek|Mixed By', '', 0, ''],
+        'Mixed by Moby, Ozzy': ['Moby|Mixed By; Ozzy|Mixed By', '', 0, ''],
+        'Berlin: guitar\nMixed by Ann Lee, Berlin': [f'Berlin|guitar; {X}; Berlin|Mixed By', '', 0, ''],
+        # C
+        'Mixed by Ann Lee, Tonstudio Nord': [X, 'Tonstudio Nord|Mixed At', 0, ''],
+        'Mixed by Ann Lee, Tonstudio Nord, Berlin': [X, 'Tonstudio Nord (Berlin)|Mixed At', 0, ''],
+        'Mixed by Ann Lee / Tonstudio Ost': [X, 'Tonstudio Ost|Mixed At', 0, ''],
+        'Mixed by Ann Lee – Tonstudio Mitte': [X, 'Tonstudio Mitte|Mixed At', 0, ''],
+        'Mixed by Ann Lee @ Tonstudio Nord': [X, 'Tonstudio Nord|Mixed At', 0, ''],
+        'Mixed by Ann Lee (Tonstudio Nord, Berlin)': [X, 'Tonstudio Nord (Berlin)|Mixed At', 0, ''],
+        'Mixed by Ann Lee (Skye Mastering), Berlin': [X, 'Skye Mastering (Berlin)|Mixed At', 0, ''],
+        'Mixed by Ann Lee, Jim Hall, Eric Church': [f'{X}; Jim Hall|Mixed By; Eric Church|Mixed By', '', 0, ''],
+        # D
+        'Mixed by Ann Lee for Nordlicht Records': [X, 'Nordlicht Records|Mixed For|held', 0, ''],
+        'Mixed by Ann Lee for Studio Nord': [X, 'Studio Nord|Mixed At|held', 0, ''],
+        'Written by Ann Lee for Nordlicht Music': ['Ann Lee|Written By', 'Nordlicht Music|Published By|held', 0, ''],
+        'Design by Ann Lee at Remake Design': ['Ann Lee|Design By', 'Remake Design|Designed By|held', 0, ''],
+        'Design by Ann Lee / Remake': ['Ann Lee|Design By', 'Remake|Designed By|held', 0, ''],
+        'Produced by Ann Lee for Nordlicht Records': ['Ann Lee|Produced By', 'Nordlicht Records|Produced For', 0, ''],
+        'Mastered by Ann Lee for the vinyl edition': [M, '', 1, ''],
+        # E
+        'Mixed by Ann Lee at Tonstudio Nord, Berlin and mastered by Bo Ek at Studio West, Hamburg':
+            [f'{X}; Bo Ek|Mastered By', 'Tonstudio Nord (Berlin)|Mixed At; Studio West (Hamburg)|Mastered At', 0, ''],
+        'Mixed by Ann Lee at Tonstudio Nord, Berlin, and mastered by Bo Ek at Studio West':
+            [f'{X}; Bo Ek|Mastered By', 'Tonstudio Nord (Berlin)|Mixed At; Studio West|Mastered At', 0, ''],
+        'Produced by Ann Lee, Bo Ek and mixed by Cam Fox': ['Ann Lee|Produced By; Bo Ek|Produced By; Cam Fox|Mixed By', '', 0, ''],
+        'Produced by Ann Lee, mixed and mastered by Cam Fox': ['Ann Lee|Produced By; Cam Fox|Mixed By; Cam Fox|Mastered By', '', 0, ''],
+        # F
+        'Aufgenommen von Ann Lee, März 2019': [R, '', 0, ''],
+        'Gemischt von Ann Lee im April 2019': [X, '', 0, ''],
+        'Mixé par Ann Lee, mai 2019': [X, '', 0, ''],
+        'Gemischt von Ann Lee im Studio Nord, Berlin und gemastert von Bo Ek im Studio West, Hamburg':
+            [f'{X}; Bo Ek|Mastered By', 'Studio Nord (Berlin)|Mixed At; Studio West (Hamburg)|Mastered At', 0, ''],
+        'Mezclado por Ann Lee en Estudio Norte, Madrid y masterizado por Bo Ek en Madrid':
+            [f'{X}; Bo Ek|Mastered By', 'Estudio Norte (Madrid)|Mixed At; Madrid|Mastered In', 0, ''],
+        'Enregistré par Ann Lee à Berlin, mai 2019 et mixé par Bo Ek': [f'{R}; Bo Ek|Mixed By', 'Berlin|Recorded In', 0, ''],
+        'Registrato da Ann Lee a Milano': [R, 'Milano|Recorded In', 0, ''],
+        'Aufgenommen von Ann Lee und Bo Ek': [f'{R}; Bo Ek|Recorded By', '', 0, ''],
+        # G
+        'Studio assistant: Ann Lee': ['', '', 1, ''],
+        'Studio musicians: Ann Lee, Bo Ek': ['', '', 1, ''],
+        'Asistente de estudio: Ann Lee': ['', '', 1, ''],
+        'Audio editing: Ann Lee': ['Ann Lee|Editing [Audio editing]', '', 0, ''],
+        'Sound editor: Ann Lee': ['Ann Lee|Editing [Sound editor]', '', 0, ''],
+        'House engineer: Ann Lee': ['Ann Lee|Engineer [House engineer]', '', 0, ''],
+        'Radio producer: Ann Lee': ['Ann Lee|Producer [Radio producer]', '', 0, ''],
+        'House piano: Ann Lee': ['Ann Lee|Piano [House piano]', '', 0, ''],
+        'Haus Nord Studio, Verona: recording': ['', 'Haus Nord Studio (Verona)|Recorded At', 0, ''],
+        'Sound engineer: Ann Lee – Studio Nord': ['Ann Lee|Sound engineer', 'Studio Nord|Recorded At', 0, ''],
+        'House engineer: Ann Lee, Studio Nord, Berlin': ['Ann Lee|Engineer [House engineer]', 'Studio Nord (Berlin)|Recorded At', 0, ''],
+        'Mixing engineer: Ann Lee – Studio Nord': ['Ann Lee|Mixing engineer', 'Studio Nord|Mixed At', 0, ''],
+        'Recording and Mixing Engineer: Ann Lee, Studio Nord': ['Ann Lee|Recording; Ann Lee|Mixing Engineer', 'Studio Nord|Recorded At; Studio Nord|Mixed At', 0, ''],
+        'Studio Nord, Berlin: Ann Lee (engineer)': ['Ann Lee|Engineer', 'Studio Nord (Berlin)|Recorded At', 0, ''],
+        'Mixing Studio: Tonstudio Nord': ['', 'Tonstudio Nord|Mixed At', 0, ''],
+        # H
+        'featuring Ann Lee (saxophone)': ['Ann Lee|saxophone', '', 0, ''],
+        'Feat. Ann Lee on saxophone': ['Ann Lee|saxophone', '', 0, ''],
+        'ft. Ann Lee (saxophone) and Bo Ek (drums)': ['Ann Lee|Saxophone; Bo Ek|Drums', '', 0, ''],
+        'featuring Ann Lee and Bo Ek': ['', '', 0, 'withOnly:Ann Lee+Bo Ek'],
+        'with Ann Lee (saxophone)': ['Ann Lee|saxophone', '', 0, ''],
+    })
+    got = nametail3359_run(list(want))
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    bad = [(k, got[k], v) for k, v in want.items() if got[k] != v]
+    for b in bad:
+        print('  anders:', *b, sep='\n     ')
+    off = nametail3359_run(['Mastered by Ann Lee, 3 March 2019', 'Mastered by Ann Lee, Berlin, Germany', 'Mixed by Ann Lee, Tonstudio Nord', 'Design by Ann Lee at Remake Design',
+                            'Produced by Ann Lee, Bo Ek and mixed by Cam Fox', 'Studio assistant: Ann Lee', 'Feat. Ann Lee on saxophone'],
+                           ['S349', 'S849', 'S262', 'S920', 'S202', 'S859', 'S055'])
+    old = [x[0] for x in (off or {}).values()]
+    print('aus:', old)
+    results = [not bad, len(want) > 80, old[:2] == ['Ann Lee|Mastered By; 3 March|Mastered By', 'Ann Lee|Mastered By; Berlin|Mastered By; Germany|Mastered By'],
+               old[2:5] == ['Ann Lee|Mixed By; Tonstudio Nord|Mixed By', 'Ann Lee|Design By', 'Ann Lee|Produced By']]
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

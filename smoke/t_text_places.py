@@ -1921,7 +1921,7 @@ def case_personco3283():
        "Mastered At" are held on Skip, listed as left out ("the company of the person named before it"), the entry asks "The company of
        Frank Jacobsen – …" with "Take anyway". Ann Lee recorded; "Blue Room Studio" (a studio by its name) is where it was recorded.
     B) "Take anyway": the rows of SFJ Productions are taken (no longer on Skip).
-    C) S735 off: no entry "Frank Jacobsen" of its own with both roles and a company held (as until 3.282.0)."""
+    C) S735 off: no company held (since 3.359.0 Frank Jacobsen has his entry there too – S849: "– SFJ Productions" is no part of his name)."""
     main0 = H.MAIN
     H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
     TEXT = "Mixed and Mastered by Frank Jacobsen – SFJ Productions\nRecorded by Ann Lee - Blue Room Studio"
@@ -1970,7 +1970,7 @@ def case_personco3283():
             b, pg, errs = page(p, ['S735'])
             rows3 = pg.evaluate(ROWS)
             print('C)', rows3, errs)
-            results.append(not any(r[0] == 'Frank Jacobsen' for r in rows3) and not any(r[0] == 'SFJ Productions' and r[3] == 'skip' for r in rows3) and not errs)
+            results.append(not any(r[0] == 'SFJ Productions' and r[3] == 'skip' for r in rows3) and any(r[0] == 'Frank Jacobsen' for r in rows3) and not errs)
             b.close()
     finally:
         H.MAIN = main0
