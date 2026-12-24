@@ -5357,11 +5357,12 @@ def case_bgdates3318():
 def case_titlecomp3318():
     """Credits Importer 3.318.0 (collected items F-TITLECOMPOSER, F-TITLECITYNAME; rules S869 – a quick switch, off –, S870, S088; decided 2026-12-11): Barry Guy
     "Plays" with Bandcamp's titles "Essay (1975 · Luca Lombardi)" … "Anaklasis (2002 · Barry Guy)" (MusicBrainz's without the brackets).
-    A) The quick switch off (the default): no composer from the titles; above the lines left out a hint – the titles may name composers – with a button.
+    A) The quick switch off (the default): no composer from the titles; since 3.362.0 one question for the list above
+       the lines left out (a player of the import has one of the names).
     B) "Composers from titles" on: each name the composer (writer) of its track's work – Luca Lombardi 1, Hubert Stuppner 2, Iannis Xenakis 3, Bernard Rands 4,
        John Anthony Celona 5, Barry Guy 6 –, each year a date of Composition with its track in the date matrix (1975 · 1, 1978 · 2, 1976 · 3, 1971 · 4,
        1977 · 5, 2002 · 6).
-    C) The hint's button: the switch on, the release read again – the composers there.
+    C) "Composers": the release read again – the composers there.
     D) Bandcamp's titles with names alone ("Essay (Luca Lombardi)" …) on this live release: no city "recorded in" (MusicBrainz has no area of these names);
        S870 off: "recorded in" each name (as until 3.317.0)."""
     keep = (H.LEFTOUT_LOOK, H.DM_COLS, H.DATE_WHOLE, H.JOIN_DATES)
@@ -5375,10 +5376,10 @@ def case_titlecomp3318():
         def go(pg):
             H.settle(pg, 2500)
             if click:
-                pg.click('[data-act=tcomp-on]')
+                pg.click('[data-act=tcomp-answer][data-role=composer]')
                 H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].filter(li => /Import complete/.test(li.textContent)).length >= 2", 60)
                 H.settle(pg, 2500)
-            return {'rows': pg.evaluate(BG_ROWS318), 'hint': pg.evaluate("(document.querySelector('[data-el=tcomp-hint]') || {}).textContent || ''"),
+            return {'rows': pg.evaluate(BG_ROWS318), 'hint': pg.evaluate("(document.querySelector('[data-el=tcomp-ask]') || {}).textContent || ''"),
                     'comp': pg.evaluate("""(() => { const S = window.__S; return ((S.dm || {}).cells || []).filter(c => c.col === 'composition').map(c => [((S.datePool.find(d => d.id === c.date) || {}).begin || {}).year,
                       (c.tgs || []).map(id => [...(((S.trackPool || []).find(g => g.id === id) || {}).tracks || [])].map(i => i + 1).join(',')).join(',')]); })()"""),
                     'cities': pg.evaluate("[...window.__S.artists.values()].filter(a => a.titleCity).map(a => a.name)")}
@@ -5394,7 +5395,7 @@ def case_titlecomp3318():
             d = bg318(p, act(), titles=PLAIN, bc_titles=NAMES)
             e = bg318(p, act(), titles=PLAIN, bc_titles=NAMES, off=['S870'])
         print('A)', comp(a['act']['rows']), a['act']['hint'][:160])
-        results.append(not comp(a['act']['rows']) and 'composers' in a['act']['hint'] and not a['errs'])
+        results.append(not comp(a['act']['rows']) and 'Composers' in a['act']['hint'] and not a['errs'])
         print('B)', comp(b['act']['rows']), sorted(b['act']['comp']))
         results.append(comp(b['act']['rows']) == WANT and sorted(b['act']['comp']) == [[1971, '4'], [1975, '1'], [1976, '3'], [1977, '5'], [1978, '2'], [2002, '6']]
                        and not b['act']['hint'] and not b['errs'])
@@ -8839,6 +8840,90 @@ def case_rolesdash3361():
     results.append(has(r2, 'Ann Lee|label|design|release||', 'Ann Lee|label|copyright|release||', 'Nord Atelier|artist|artwork|release||', 'Nord Atelier|artist|phonographic copyright|recording||') and not any(x.startswith('Ann Lee|artist') for x in r2)
                    and sorted(c['act']['rows3']) == sorted(r))
     results.append(has(b1, 'Finn Oak|artist|design|release||', 'Finn Oak|artist|copyright|release||'))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_datesdash3362():
+    """Credits Importer 3.362.0 (collected items F-DAYINPERIOD, F-DECADETRACKS, F-DATELINE, F-TITLEBRACKETS, F-PARTCREDIT; decided 2026-12-23) – the dashboard with the script's
+    own defaults, names made up:
+    A) F-DAYINPERIOD (S841): "November 27-30, 2016" and "November 30, 2016", both for the whole release: the release keeps the period (until 3.361.0 only the 30th); a day of a
+       named track goes to that track; 2016 beside November 27-30 still gives way.
+    B) F-DECADETRACKS (D051): "Track 2 recorded in the late 1970s": 1970–1979 on track 2; the line, and "Mixed in the late 1990s", not listed as not recognized.
+    C) F-TITLEBRACKETS (S869, S308): names in brackets behind the titles – without evidence no question, the hint only; with a player of that name one question for the list,
+       "Composers" gives the works their composers, all tracks of the list; "No relationship" keeps the hint and is kept for the release.
+    D) A classical list (Q023, Q024): the names beside the titles answered once ("Lyricists").
+    E) S064: the year of "Band photo © 2019 X" is no date of the ©; a part of an edition ("Photography (booklet)") on a digital release on Skip, "Front cover" on the release."""
+    ROWS = """window.__S.rows.map(r => { const a = window.__S.artists.get(r.artistKey) || {}; return [a.name, (r.types || [])[0] || '', r.level, r.roleCredit || '', [...r.tracks].map(i => i + 1).join(',')].join('|'); })"""
+    CELLS = """((window.__S.dm || {}).cells || []).map(c => { const d = window.__S.datePool.find(x => x.id === c.date) || {}; const f = (y) => y ? [y.year, y.month, y.day].filter(Boolean).join('-') : '';
+      return [c.col, f(d.begin) + (f(d.end) && f(d.end) !== f(d.begin) ? '…' + f(d.end) : ''), c.rel ? 'REL' : '',
+        (c.tgs || []).map(id => [...(((window.__S.trackPool || []).find(t => t.id === id) || {}).tracks || [])].map(i => i + 1).join(',')).join('+')].join('|'); })"""
+    UNREC = "((window.__S.release || {}).unrecognized || []).map(String)"
+    HINT = "[...document.querySelectorAll('.dci-tcomp-hint')].map(x => x.innerText.replace(/\\s+/g, ' ').trim())"
+    keep = {k: getattr(H, k) for k in ('SHORT_Q', 'JOIN_DATES', 'LEFTOUT_LOOK', 'DATE_WHOLE', 'DM_COLS')}
+    url = 'https://testband.bandcamp.com/album/testalbum'
+    T4 = ['Alpha', 'Beta', 'Gamma', 'Delta']
+    LIST = '1. Alpha (Ann Lee) 3:45\n2. Beta (Bo Ek) 4:10\n3. Gamma (%s) 5:00\n4. Delta 6:00\n'
+    lts0 = dict(H.LTS)
+    results = []
+    for i, name in ((1170, 'artwork'), (1171, 'design'), (1175, 'photography')):
+        H.lt(i, H.uid('1aaa0000', i), name, 'label', 'release', ())
+    H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
+    try:
+        for k in keep:
+            setattr(H, k, None)
+
+        def grab(pg):
+            return {'rows': pg.evaluate(ROWS), 'cells': pg.evaluate(CELLS), 'un': pg.evaluate(UNREC), 'hint': pg.evaluate(HINT)}
+
+        def answer(sel, wait):
+            def act(pg):
+                out = {'before': grab(pg)}
+                pg.evaluate("(s) => { const b = document.querySelector(s); if (b) b.click(); }", sel)
+                pg.wait_for_timeout(wait)
+                H.wait_still(pg, 'document.body.innerHTML', 10, 400)
+                return {**out, **grab(pg), 'kept': pg.evaluate("localStorage.getItem('dci-tcomp-answers')")}
+            return act
+        with sync_playwright() as p:
+            a = [bc3222(p, url, t, act=grab) for t in ('Recorded November 27-30, 2016 at Studio Nord\nGuitar: Bo Ek\nLive recording November 30, 2016',
+                                                      'Recorded November 27-30, 2016 at Studio Nord\nTrack 2 recorded November 30, 2016\nGuitar: Bo Ek',
+                                                      'Recorded in 2016 at Studio Nord\nRecorded November 27-30, 2016\nGuitar: Bo Ek')]
+            b = bc3222(p, url, 'Track 2 recorded in the late 1970s by Ann Lee\nMixed in the late 1990s\nGuitar: Cam Fox', act=grab)
+            c0 = bc3222(p, url, LIST % 'Blue Night' + 'Guitar: Cam Fox', titles=T4, act=grab)
+            c1 = bc3222(p, url, LIST % 'Ann Lee' + 'Ann Lee: guitar\nBo Ek: bass', titles=T4, act=answer('[data-act=tcomp-answer][data-role=composer]', 5000))
+            c2 = bc3222(p, url, LIST % 'Ann Lee' + 'Ann Lee: guitar\nBo Ek: bass', titles=T4, act=answer('[data-act=tcomp-answer][data-role=none]', 1200))
+            d = bc3222(p, url, 'Ludwig van Beethoven (1770-1827)\n1. Alpha (Paul Verlaine) 3:45\n2. Beta (Victor Hugo) 4:10\n3. Gamma 5:00\n4. Delta 6:00', titles=T4,
+                       act=answer('[data-act=beside-answer][data-role=lyricist]', 1500))
+            e = bc3222(p, url, 'Band photo © 2019 Ann Lee\nFront cover: Bo Ek\nPhotography (booklet): Cam Fox\n© 2020 Nordlicht Records\nGuitar: Dee Gray', act=grab)
+        cells = [x['act']['cells'] for x in a]
+        print('A)', cells)
+        rel = [[y.split('|')[1] for y in x if '|REL|' in y] for x in cells]
+        results.append(rel[0] == ['2016-11-27…2016-11-30'] and rel[1] == ['2016-11-27…2016-11-30'] and any('|2016-11-30|' in y and y.endswith('|2') for y in cells[1]) and rel[2] == ['2016-11-27…2016-11-30'])
+        print('B)', b['act']['cells'], b['act']['un'], b['act']['rows'])
+        results.append(any('|1970…1979|' in y and y.endswith('|2') for y in b['act']['cells']) and any('1990…1999' in y for y in b['act']['cells']) and not b['act']['un'])
+        print('C0)', c0['act']['hint'], [r for r in c0['act']['rows'] if 'composer' in r])
+        print('C1)', c1['act']['before']['hint'], '→', c1['act']['hint'], [r for r in c1['act']['rows'] if 'composer' in r], c1['act']['kept'])
+        print('C2)', c2['act']['hint'], [r for r in c2['act']['rows'] if 'composer' in r], c2['act']['kept'])
+        comp = [r for r in c1['act']['rows'] if '|composer|work|' in r]
+        results.append(not any('?' in h for h in c0['act']['hint']) and len(c0['act']['hint']) == 1 and not [r for r in c0['act']['rows'] if 'composer' in r])
+        results.append(any('?' in h for h in c1['act']['before']['hint']) and sorted(r.split('|')[0] + r.split('|')[4] for r in comp) == ['Ann Lee1,3', 'Bo Ek2'] and '"composer"' in (c1['act']['kept'] or ''))
+        results.append(not [r for r in c2['act']['rows'] if 'composer' in r] and '"none"' in (c2['act']['kept'] or '') and len(c2['act']['hint']) == 1)
+        print('D)', d['act']['before']['hint'], '→', d['act']['rows'])
+        lyr = [r for r in d['act']['rows'] if '|lyricist|work|' in r]
+        results.append(sorted(r.split('|')[0] for r in lyr) == ['Paul Verlaine', 'Victor Hugo'])
+        print('E)', e['act']['rows'], e['act']['cells'])
+        results.append('Ann Lee|photography|release|band photo|1,2,3,4' in e['act']['rows'] and 'Bo Ek|artwork|release|front cover|1,2,3,4' in e['act']['rows']
+                       and 'Cam Fox|photography|skip|booklet photography|1,2,3,4' in e['act']['rows'] and not any('2019' in x for x in e['act']['cells']) and any('2020' in x for x in e['act']['cells']))
+        errs = [x['errs'] for x in (*a, b, c0, c1, c2, d, e)]
+        results.append(not any(errs))
+        if any(errs):
+            print('Fehler:', errs)
+    finally:
+        for k, v in keep.items():
+            setattr(H, k, v)
+        H.LTS.clear()
+        H.LTS.update(lts0)
+        H.LINKED['link_type'] = {str(k): v for k, v in H.LTS.items()}
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

@@ -2487,8 +2487,8 @@ def case_supplink3241():
 
 def case_videocopy3241():
     """Credits Importer 3.241.0 (collected item Z-VIDEOCOPY, rule S605): Discogs "Copyright (c) – Sony" on a release of four tracks.
-    A) Tracks 1 and 2 are videos: Sony's © on the recordings – "video copyright", tracks 1 and 2 only (2 of 4), the note says why.
-    B) The level "Release": copyright (©) on the release; "Recording" again: video copyright on the two videos.
+    A) Every track a video: Sony's © on the recordings – "video copyright", the note says why. ([3.362.0] F-VIDEOCOPYMIX) Tracks 1 and 2 only: © on the release.
+    B) There the level "Release": copyright (©) on the release; "Recording": video copyright on the two videos.
     C) No video: © on the release as before. D) S605 off, videos: on the release."""
     H.lt(1330, '1d4c0b5b-0000-4000-8000-000000001330', 'copyright', 'label', 'release', ())
     H.lt(1331, '1d4c0b5b-0000-4000-8000-000000001331', 'video copyright', 'label', 'recording', ())
@@ -2532,7 +2532,10 @@ def case_videocopy3241():
             b = p.chromium.launch(args=H.LAUNCH_ARGS)
             a, errs = run(b, [0, 1], clicks=True)
             print('A/B)', a, errs)
-            results.append(a[0] and a[0][0][0] == 'recording' and 'video' in a[0][0][1].lower() and '2 of 4' in a[0][0][2] and a[0][0][3] and not errs)
+            results.append(a[0] and a[0][0][0] == 'release' and 'video' not in a[0][0][1].lower() and not errs)
+            v, errs = run(b, [0, 1, 2, 3])
+            print('A) alle Videos:', v, errs)
+            results.append(v[0] and v[0][0][0] == 'recording' and 'video' in v[0][0][1].lower() and v[0][0][3] and not errs)
             results.append(a[1] and a[1][0][0] == 'release' and 'video' not in a[1][0][1].lower() and a[2] and a[2][0][0] == 'recording' and '2 of 4' in a[2][0][2])
             c, errs = run(b, [])
             print('C)', c, errs)

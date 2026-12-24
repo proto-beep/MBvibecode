@@ -866,7 +866,7 @@ def case_twoscripts3287():
                                       ['林哲安', 'Guitar', 'all', 'Lin Che-An'], ['吳征鴻', 'Drums', 'all', 'Wu Cheng-Hung'], ['吳征鴻', 'Percussion', 'all', 'Wu Cheng-Hung']] and not a['un'])
             print('B)', bb)
             results.append(bb['c'] == [['吳征鴻', 'Arrangement', '4', 'Wu Cheng-Hung'], ['COLD DEW', 'Arrangement', '1,2,4', ''], ['林哲安', 'Arrangement', '3', 'Lin Che-An'],
-                                       ['吳征峻', 'Arrangement', '3', 'Wu Cheng-Chun'], ['朱旻修', 'Booklet Photography', 'all', 'Chu Min Hsiu'], ['林哲安', 'Illustration', 'all', 'Lin Che-An']]
+                                       ['吳征峻', 'Arrangement', '3', 'Wu Cheng-Chun'], ['朱旻修', 'Booklet Photography', 'all', 'Chu Min Hsiu'], ['林哲安', 'Cover & Inner Page Illustration', 'all', 'Lin Che-An']]
                            and bb['co'] == [['112F Recording Studio', 'Recorded At', ''], ['One PeeR Studio', 'Recorded At', ''], ['MoodSun Music Studio', 'Recorded At', '慕桑音樂'],
                                             ['Sentient Sound Labs', 'Mixed At', ''], ['Sentient Sound Labs', 'Mastered At', '']] and not bb['un'])
             H.src_menu(pg, 'text-open')
@@ -1122,7 +1122,7 @@ def case_textreader3350():
     results.append(all(on[t]['i'] == [f'{t} | pressText'] and not on[t]['u'] and not on[t]['c'] for t in E) and on[En]['c'] == ['Tim Holt | liner notes | all'])
     print('E)', results[-1])
     print('F) aus:', {t.replace('\n', ' / '): (v['c'], v['u']) for t, v in off.items()})
-    results.append(off[A[0]]['c'] == ['Mastering Tom Field | recording+engineer | all'] and off[C[0]]['c'] == [] and C[0].split('\n')[0] in off[C[0]]['u']
+    results.append(A[0] in off[A[0]]['u'] and not off[A[0]]['c'] and off[C[0]]['c'] == [] and C[0].split('\n')[0] in off[C[0]]['u']
                    and 'Artist' in off[D[0]]['u'] and 'Produktion:' in off[D[1]]['u'] and off[E[0]]['u'] == [E[0]])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)

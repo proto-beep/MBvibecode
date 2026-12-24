@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-23 | 3.359.0 – 3.361.0 | – |
+| 2026-12-23 | 3.359.0 – 3.362.0 | – |
 | 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
 | 2026-12-20 | 3.353.0 | – |
@@ -202,6 +202,22 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-23
+
+### Import 3.362.0
+
+Dates and the same answer everywhere (review of all rules for contradictions, 2026-12-22; decided 2026-12-23). Extensions of existing rules.
+
+- **Days with slashes** (F-DAYSLASH; D013): "16./17./18. Juni 2018", "June 16/17/18/19 2018", "16+17+18 June 2018" – every day. Until 3.361.0 only the last two, or the year.
+- **A period and a day within it** (F-DAYINPERIOD; S841), both for the whole release: the release keeps "November 27–30, 2016"; until 3.361.0 only the 30th was left, everywhere.
+- **A decade for named tracks** (F-DECADETRACKS; D051): "Track 2 recorded in the late 1970s" – 1970–1979 on track 2; decades in Italian, Portuguese, Dutch and the Nordic languages. A line that only says when is no longer listed as not recognized (F-DATELINE; S858).
+- **Names in brackets behind the titles** (F-TITLEBRACKETS; S869, S308): asked only where something speaks for it – a classical track list, a work of that title by that person in MusicBrainz, a player or composer of the text –, and once for the whole list: composers, lyricists, no relationship. The names beside the titles of a classical list are answered at once too (Q023, Q024).
+- **Parts of the cover** (F-PARTCREDIT; S894, S277, S376, R068): "Inside cover photography", "Front cover photo", "Front cover art:", "Back cover:", "Liner photo", "Band photo", "Photography (booklet) by X", "Cover & inner page illustration", "Front, back and inside cover photos" – credited with the whole designation, as written; in seven languages ("Titelfoto", "Foto de portada", "Contraportada"). Until 3.361.0 "inside cover" only, or not recognized.
+- **"Photo © 2019 X"** (S064): the photographer; until 3.361.0 X held the copyright of the release, and 2019 was its year.
+- **Unknown words in a list of roles** (F-WORDEACH; S479, S212): each on its own – "guitar, zorbaphone, speed guru": zorbaphone asks, speed guru is left out. "Guitar, bass, zorbaphone: X" gave the guitar only, the rest was lost without a word; "A (guitar, zorbaphone), B (drums, speed guru)" gave nothing.
+- **Dedications** (F-DEDLISTED; S197, S097, S721): "For X", "Written for X", "This album is dedicated to X and Y" only in the box, not listed as not recognized too; in more languages.
+- **© on a release with audio and video** (F-VIDEOCOPYMIX; S605): it stays on the release; until 3.361.0 one video among twelve tracks took it off.
+- The mapping's R063 ("Cover") names the type its code gives: artwork.
+- Tests: `parts3362` (t_text_lists, more than 110 lines), `datesdash3362` (t_sources_bandcamp, with the script's own defaults) – both fail on 3.361.0; `videocopy3241` says the new answer.
 
 ### Import 3.361.0
 
