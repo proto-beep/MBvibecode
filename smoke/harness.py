@@ -1856,7 +1856,10 @@ DM_COLS_IDS = ('S842', 'S843', 'S844', 'S845', 'S846', 'S847', 'D050')
 
 
 def preset_ids():
-    """The rules the harness switches off for a page: the case's RULES_OFF and its own defaults (S763, D045)."""
+    """The rules the harness switches off for a page: the case's RULES_OFF and its own defaults (S763, D045).
+    [3.364.0] (F-TESTDEFAULTS) DCI_REAL_DEFAULTS=1: the case's RULES_OFF alone – every case with the defaults of a new installation (README-tests.md)."""
+    if os.environ.get('DCI_REAL_DEFAULTS') == '1':
+        return list(RULES_OFF)
     return (list(RULES_OFF) + (['S763'] if SHORT_Q is False and 'S763' not in RULES_OFF else []) + (['D045'] if JOIN_DATES is False and 'D045' not in RULES_OFF else []) + (['S835'] if LEFTOUT_LOOK is False and 'S835' not in RULES_OFF else [])
             + ([x for x in ('S836', 'S837', 'S838', 'S839') if x not in RULES_OFF] if DATE_WHOLE is False else [])
             + ([x for x in DM_COLS_IDS if x not in RULES_OFF] if DM_COLS is False else []))

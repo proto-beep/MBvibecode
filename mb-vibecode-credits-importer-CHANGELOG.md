@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-23 | 3.359.0 – 3.363.0 | – |
+| 2026-12-23 | 3.359.0 – 3.364.0 | – |
 | 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
 | 2026-12-20 | 3.353.0 | – |
@@ -202,6 +202,21 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-23
+
+### Import 3.364.0
+
+Every role in every form (decided 2026-12-23), and the register tidied up.
+
+- **A credit line means the same however it is written** (F-FORMMATRIX; S849, S262, S417, S303, S277, S645, S681, S875): "Mixing by X", "Mixing by: X", "Mixing: X", "Mixing - X", "Mixing – X", "Mixing X", with or without "Tracks 1, 3:" before it – a town, a country, a studio, "at …", "in …", "for …", tracks, a date, a year or a second name after it is read the same in each. Until 3.363.0 that held behind "by" only: "Producer: X, Berlin, Germany" gave three producers, "Tracks 1, 3: Mastering: X" a studio "Mastering: X", "Photography X 2019" nothing.
+- **The places too** (S862, S920, S191): "Design: Studio X", "Artwork: X, Studio Y", "Lyrics: X, Studio Y" are no longer "recorded at" – the designer, the company of X (on Skip), left out with its reason, as behind "by"; "Producer: X, Studio Y" is produced at. Who recorded ("Engineer: X, Studio Y", "Toningenieur: X, Studio F") keeps "recorded at", as decided for S862. "Mixing: X, Germany": the country alone is left out. "Music by X in Oslo" is composed in, "Lyrics by X in Oslo" lyrics written in, "Co-produced by X at Y" produced at.
+- **Nothing is lost without a word:** a place MusicBrainz has no relationship for with this work ("Composed by X at Y") is listed as not recognized; the town of a photographer, a writer or a singer is left out with its reason.
+- **The same in German, Spanish, French, Italian, Portuguese and Dutch:** "im Tonstudio Nord", "no Estúdio Norte" are "at"; "e" and "en" join two persons; "(Titel 1, 3)" behind a name without a colon; "Opptak: mai 2019", "Innspilling: Oslo" say when and where, "Pintura: “Sol” de X" names the painter.
+- **The persons as nouns** (F-ROLENOUNS; T039): "Komponist", "Letrista", "Fotógrafo", "Graphiste", "Ingegnere", "Tekeningen" and some 200 more words in ten languages, "Designer" and "Illustrator". Most of them were not recognized until 3.363.0.
+- **Several credits in one line without signs:** "Music X, Lyrics Y", "Guitar X, Bass Y & Z", "Guitar X, vocals"; "Mastering Studio Nord, Berlin" – mastered at.
+- **The lines left out** (F-LEFTOUTNAMES; S835): a line with two names to take, "Vinyl LP mastering by X at Y" on a CD, reads as written with a button at each name. Since 3.312.0 such a line showed pieces of its own markup. Found by the first run of all cases with the script's own defaults (F-TESTDEFAULTS). The tooltip of the column "Recording session" is in two parts.
+- **Five rules taken in** (F-RULEMERGE): S508 → S529, S764 and S770 → S795, S468 → S710, S328 → S434. They only ever worked together. A rule switched off by its old number stays off.
+- **The notes name each other** (F-NOTEREF): 23 rules that a later one changed say which; `tools/review_checks.py` checks it.
+- Tests: `formmatrix3364` (33 roles in nine forms with up to 25 tails in English – persons, roles, tracks and places –, 66 in five forms with 12 tails in six languages; what is meant to be read otherwise is listed with its rule), `silentloss3364` (every name of these lines and of the stored texts is somewhere), `rolenouns3364`, `leftoutnames3364` (t_sources_bandcamp) – all fail on 3.363.0. A case that prints "FEHLER" fails now, whatever it returns; `DCI_REAL_DEFAULTS=1` runs every case with the defaults of a new installation (F-TESTDEFAULTS).
 
 ### Import 3.363.0
 

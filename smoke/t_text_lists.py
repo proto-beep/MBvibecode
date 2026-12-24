@@ -5,7 +5,9 @@ Cases: hyphen, ignorelines, linernotes (3.48.0), rolesplit, roles, places, oldma
 exceptworks2 (3.49.0); prose, trackartists, prose2, trackartists2 (3.50.0); placecredit (3.51.0); `python3 t_text_lists.py <case> …` runs only those."""
 import json
 import os
+import re
 import subprocess
+import tempfile
 import harness as H  # noqa: F401 – used by the cases
 H.NO_ANIM = True  # [3.77.0] (Z-FLK) reading and mapping: no transitions or animations to wait for
 from caserun import run_cases, sync_playwright  # noqa: F401 – the shared browser
@@ -3981,7 +3983,7 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((c) => {
         print('   ≠', x[0], x[1].replace('\n', ' ⏎ ')[:70], '\n      gespeichert:', x[2], '\n      jetzt:      ', x[3])
     print(f'A) {len(d["lines"])} Zeilen, verschieden: {len(diff)}')
     results = [not diff]
-    first = run([d['lines'][0], next(c for c in d['lines'] if c['id'] == 'x7')], off=['S857', 'S858', 'S859', 'S860', 'S861', 'S862'])
+    first = run([d['lines'][0], next(c for c in d['lines'] if c['id'] == 'x7')], off=['S857', 'S858', 'S859', 'S860', 'S861', 'S862', 'S849'])
     print('B)', first)
     results.append(first is not None and sorted(c[0] for c in first[0]['credits']) == ['Italy', "Madonna dell'uva secca", 'September 30', 'Sotto il Mare Studio Recording'] and not first[1]['ignored'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
@@ -5478,7 +5480,7 @@ def case_heads3361():
     for x in bad:
         print('  anders:', *x, sep='\n     ')
     off = heads3361_run(['Mixing: Ann Lee, Mastering: Bo Ek', 'Composed: Ann Lee', 'Music and text by Ann Lee', 'Co-production by Ann Lee', 'Sound design by Ann Lee'],
-                        ['S120', 'S076', 'S527', 'S250', 'S004'])
+                        ['S120', 'S076', 'S527', 'S250', 'S004', 'S849'])
     old = [x[:2] for x in (off or {}).values()]
     print('aus:', old)
     results = [not bad, len(want) > 110, old[0][0] == 'Ann Lee|mix' and old[1] == ['', ''] and old[2] == ['Ann Lee|composer; Ann Lee|?', '']]
@@ -5626,6 +5628,321 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((t) => m.findDates(t)
         print('  ', k, '→', d.get(k))
     results = [not bad, len(want) > 110, d == dates,
                'front cover photo' not in old[0][0] and old[1][2] == 1 and old[2][0] == 'Ann Lee|instrument' and old[3][2] == 1]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+FORMS3364_JS = HEADS3361_JS.replace('|saxophone|synth', '|saxophone|violin|synth').replace("console.log(JSON.stringify(JSON.parse(process.argv[2]).map(", "console.log(JSON.stringify(JSON.parse(require('fs').readFileSync(process.argv[2], 'utf8')).map(")
+# (everything the reader knows of a line, for silentloss3364: names, notes at the entry, places, what is left out or not recognized)
+ALL3364_JS = FORMS3364_JS[:FORMS3364_JS.index("const ty = (x) =>")] + """return [JSON.stringify([r.credits.map((c) => [c.who.name, c.who.rawName, c.role, c.credited, c.aka, c.affil, c.roleCredit]), r.companies.map((c) => [c.who.name, c.who.area, c.role, c.affilOf]),
+    r.unrecognized, r.ignored, r.covers, r.series, r.trackGuests, r.events, r.festivals].map((x) => x || []))];
+})));"""
+
+ROLES3364 = [  # (before "by", the noun, MusicBrainz's type)
+    ('Mixed', 'Mixing', 'mix'), ('Mastered', 'Mastering', 'mastering'), ('Recorded', 'Recording', 'recording'), ('Produced', 'Producer', 'producer'), ('Engineered', 'Engineer', 'engineer'),
+    ('Edited', 'Editing', 'editor'), ('Remixed', 'Remix', 'remixer'), ('Programmed', 'Programming', 'programming'), ('Lacquer cut', 'Lacquer cut', 'lacquer cut'), ('Co-produced', 'Co-producer', 'producer+co'),
+    ('Executive production', 'Executive producer', 'producer+executive'), ('Additional production', 'Additional production', 'producer+additional'), ('Composed', 'Composer', 'composer'), ('Music', 'Music', 'composer'),
+    ('Written', 'Writer', 'writer'), ('Arranged', 'Arranger', 'arranger'), ('Lyrics', 'Lyrics', 'lyricist'), ('Words', 'Words', 'lyricist'), ('Translated', 'Translation', 'translator'),
+    ('Conducted', 'Conductor', 'conductor'), ('Guitar', 'Guitar', 'instrument'), ('Vocals', 'Vocals', 'vocal'), ('Photography', 'Photography', 'photography'), ('Photos', 'Photos', 'photography'),
+    ('Front cover photo', 'Front cover photo', 'photography'), ('Design', 'Design', 'design'), ('Layout', 'Layout', 'design'), ('Artwork', 'Artwork', 'artwork'), ('Cover', 'Cover', 'artwork'),
+    ('Illustration', 'Illustration', 'illustration'), ('Liner notes', 'Liner notes', 'liner notes'), ('Sound design', 'Sound design', 'sound effects'), ('Stage design', 'Stage design', 'misc')]
+TAILS3364 = {'': '', 'town': ', Berlin', 'town, country': ', Berlin, Germany', 'country': ', Germany', 'studio': ', Tonstudio Nord', 'at studio': ' at Tonstudio Nord', 'in town': ' in Oslo', 'in town, country': ' in Oslo, Norway', 'label': ' for Nordlicht Records',
+             'tracks': ' (tracks 1, 3)', 'date': ', March 2019', 'year': ' 2019', 'two': ' and Bo Ek', '(town)': ' (Berlin)', '(town, country)': ' (Berlin, Germany)', '(studio)': ' (Tonstudio Nord)', '(year)': ' (2019)'}
+FORMS3364 = {'by': '{b} by {x}', 'by colon': '{b} by: {x}', 'colon': '{n}: {x}', 'dash': '{n} - {x}', 'en dash': '{n} – {x}', 'next to': '{n} {x}'}
+AFTER3364 = {'name colon': '{x}: {l}', 'name dash': '{x} - {l}', 'name bracket': '{x} ({l})'}
+LANGS3364 = {  # ("by", "and", "at a studio", the country, a date, tracks, "in"; what was done, the noun, MusicBrainz's type)
+    'de': ('von', 'und', 'im Tonstudio Nord', 'Deutschland', 'März 2019', 'Titel 1, 3', 'in', [
+        ('Gemischt', 'Mischung', 'mix'), ('Gemastert', 'Mastering', 'mastering'), ('Aufgenommen', 'Aufnahme', 'recording'), ('Produziert', 'Produzent', 'producer'),
+        ('Komponiert', 'Komponist', 'composer'), ('Musik', 'Musik', 'composer'), ('Texte', 'Texte', 'lyricist'), ('Arrangiert', 'Arrangement', 'arranger'), ('Fotos', 'Fotos', 'photography'),
+        ('Gestaltung', 'Gestaltung', 'design'), ('Cover', 'Cover', 'artwork')]),
+    'es': ('por', 'y', 'en Estudio Norte', 'España', 'marzo de 2019', 'temas 1, 3', 'en', [
+        ('Mezclado', 'Mezcla', 'mix'), ('Masterizado', 'Masterización', 'mastering'), ('Grabado', 'Grabación', 'recording'), ('Producido', 'Producción', 'producer'),
+        ('Compuesto', 'Compositor', 'composer'), ('Música', 'Música', 'composer'), ('Letra', 'Letra', 'lyricist'), ('Arreglos', 'Arreglos', 'arranger'), ('Fotografía', 'Fotografía', 'photography'),
+        ('Diseño', 'Diseño', 'design'), ('Portada', 'Portada', 'artwork')]),
+    'fr': ('par', 'et', 'au Studio Nord', 'France', 'mars 2019', 'titres 1, 3', 'à', [
+        ('Mixé', 'Mixage', 'mix'), ('Masterisé', 'Mastering', 'mastering'), ('Enregistré', 'Enregistrement', 'recording'), ('Produit', 'Production', 'producer'),
+        ('Composé', 'Compositeur', 'composer'), ('Musique', 'Musique', 'composer'), ('Paroles', 'Paroles', 'lyricist'), ('Arrangements', 'Arrangements', 'arranger'),
+        ('Photos', 'Photos', 'photography'), ('Conception graphique', 'Conception graphique', 'graphic design'), ('Pochette', 'Pochette', 'artwork')]),
+    'it': ('da', 'e', 'allo Studio Nord', 'Italia', 'marzo 2019', 'brani 1, 3', 'a', [
+        ('Mixato', 'Missaggio', 'mix'), ('Masterizzato', 'Mastering', 'mastering'), ('Registrato', 'Registrazione', 'recording'), ('Prodotto', 'Produzione', 'producer'),
+        ('Composto', 'Compositore', 'composer'), ('Musica', 'Musica', 'composer'), ('Testi', 'Testi', 'lyricist'), ('Arrangiato', 'Arrangiamenti', 'arranger'),
+        ('Fotografie', 'Fotografie', 'photography'), ('Grafica', 'Grafica', 'graphic design'), ('Copertina', 'Copertina', 'artwork')]),
+    'pt': ('por', 'e', 'no Estúdio Norte', 'Portugal', 'março de 2019', 'faixas 1, 3', 'em', [
+        ('Misturado', 'Mistura', 'mix'), ('Masterizado', 'Masterização', 'mastering'), ('Gravado', 'Gravação', 'recording'), ('Produzido', 'Produção', 'producer'),
+        ('Composto', 'Compositor', 'composer'), ('Música', 'Música', 'composer'), ('Letras', 'Letras', 'lyricist'), ('Arranjos', 'Arranjos', 'arranger'), ('Fotografia', 'Fotografia', 'photography'),
+        ('Design gráfico', 'Design gráfico', 'graphic design'), ('Capa', 'Capa', 'artwork')]),
+    'nl': ('door', 'en', 'in Studio Noord', 'Nederland', 'maart 2019', 'nummers 1, 3', 'in', [
+        ('Gemixt', 'Mix', 'mix'), ('Gemasterd', 'Mastering', 'mastering'), ('Opgenomen', 'Opname', 'recording'), ('Geproduceerd', 'Productie', 'producer'), ('Gecomponeerd', 'Componist', 'composer'),
+        ('Muziek', 'Muziek', 'composer'), ('Teksten', 'Teksten', 'lyricist'), ('Gearrangeerd', 'Arrangementen', 'arranger'), ('Fotografie', 'Fotografie', 'photography'),
+        ('Ontwerp', 'Ontwerp', 'design'), ('Hoes', 'Hoes', 'artwork')]),
+}
+# what is read otherwise on purpose: the rule and why
+MEANT3364 = {
+    'town': ('S849', 'a town alone after a comma, behind work that is none of a studio nor of the artwork: "Ann Lee, Berlin" may be two names ("Moby, Ozzy") – both stay names'),
+    'maker': ('S303', '"Guitar Ann Lee (2019)": the maker of an instrument and its year, in a booklet'),
+}
+STUDIO3364 = {'mix', 'mastering', 'recording', 'producer', 'engineer', 'editor', 'remixer', 'programming', 'lacquer cut', 'producer+co', 'producer+executive', 'producer+additional', 'arranger'}
+ART3364 = {'photography', 'design', 'artwork', 'illustration'}
+
+
+def forms3364_cases():
+    """(role, form, tail) → (the line, MusicBrainz's type)."""
+    cases = {}
+    for b, n, t in ROLES3364:
+        low = n[0].lower() + n[1:]
+        for f, fm in FORMS3364.items():
+            say = lambda x: fm.format(b=b, n=n, x=x)  # noqa: E731
+            for k, tail in TAILS3364.items():
+                cases[(n, f, k)] = (say('Ann Lee' + tail), t)
+            for k in ('', 'town, country', 'studio', 'date'):
+                cases[(n, f, 'tracks before, ' + k)] = ('Tracks 1, 3: ' + say('Ann Lee' + TAILS3364[k]), t)
+                if k:
+                    cases[(n, f, 'tracks at the name, ' + k)] = (say('Ann Lee (tracks 1, 3)' + TAILS3364[k]), t)
+        for f, fm in AFTER3364.items():
+            cases[(n, f, '')] = (fm.format(x='Ann Lee', l=low), t)
+            cases[(n, f, 'tracks before, ')] = ('Tracks 1, 3: ' + fm.format(x='Ann Lee', l=low), t)
+    return cases
+
+
+def langs3364_cases():
+    """(language, noun, form, tail) → (the line, MusicBrainz's type)."""
+    cases = {}
+    for lg, (by, an, at, co, da, tr, inn, roles) in LANGS3364.items():
+        forms = {'by': '{b} ' + by + ' {x}', 'colon': '{n}: {x}', 'dash': '{n} - {x}', 'en dash': '{n} – {x}', 'next to': '{n} {x}'}
+        tails = {'': '', 'town, country': f', Berlin, {co}', 'country': f', {co}', 'studio': ', ' + at.split(' ', 1)[1], 'at studio': ' ' + at, 'in town': f' {inn} Oslo', 'tracks': f' ({tr})', 'date': f', {da}', 'year': ' 2019',
+                 'two': f' {an} Bo Ek', '(town)': ' (Berlin)', '(town, country)': f' (Berlin, {co})'}
+        for b, n, t in roles:
+            for f, fm in forms.items():
+                for k, tail in tails.items():
+                    cases[(lg, n, f, k)] = (fm.format(b=b, n=n, x='Ann Lee' + tail), t)
+    return cases
+
+
+def forms3364_run(js, texts, off=()):
+    """The reading of each line (the lines go over a file: there are thousands)."""
+    with tempfile.NamedTemporaryFile('w', suffix='.json', encoding='utf-8', delete=False) as f:
+        json.dump(texts, f)
+    try:
+        out = subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), f.name, json.dumps(list(off))], capture_output=True, text=True)
+    finally:
+        os.unlink(f.name)
+    if out.returncode:
+        print(out.stderr[-1500:])
+        return None
+    return json.loads(out.stdout)
+
+
+def case_formmatrix3364():
+    """Credits Importer 3.364.0 (collected item F-FORMMATRIX; decided 2026-12-23; rules S849, S262, S735, S349, S420, S422, S417, S053, T025, S277, S303, S633) – in Node, names made up.
+    A) 33 roles, each in six forms ("by", "by:", ":", "-", "–", the name next to the role) with what may stand after the name (a town, a country, a studio, "at", "for", tracks,
+       a date, a year, a second name; in brackets too), with tracks before the line, and behind the name (":", "-", brackets): every line names the person with the role and
+       its tracks and nobody else. What is meant to be read otherwise is in MEANT3364 with its rule; a line there that is read like the others fails too.
+       What stands behind the name – place, town, company, what is left out – is the same in each form as behind "by".
+    B) What the forms show besides: the town of a studio's work "mixed in", a studio "mixed at"; a photographer's town and studio left out with their reason; a place nothing takes named.
+    C) Neighbours: "Mastering Studio Nord, Berlin" mastered at; "Music Hall Nord" no composer; "Guitar X, vocals" both roles; "Music X, Lyrics Y"; "im", "en" before a studio;
+       "Written: Berlin, 2019" no writer; "Photos: X (Portrait Y)" keeps its credit.
+    D) S849 off: "Producer: X, Berlin, Germany" as 3.363.0 – three producers.
+    E) The same in German, Spanish, French, Italian, Portuguese and Dutch: eleven roles each, five forms, twelve tails ("von", "por" …; "im Tonstudio", "no Estúdio"; "e", "en" for "and";
+       "(Titel 1, 3)"); nothing of a line lost. Neighbours: "Grabación: X en Buenos Aires" a town; "João Costa e Silva" one person; "Komponist X lebt in Berlin …" no credit."""
+    cases = forms3364_cases()
+    got = forms3364_run(FORMS3364_JS, [c[0] for c in cases.values()])
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    bad, meant, stale = [], 0, []
+    for ((n, f, k), (text, t)), g in zip(cases.items(), got):
+        want = f'Ann Lee|{t}' + ('(1,3)' if k.startswith('tracks') else '') + (f'; Bo Ek|{t}' if k == 'two' else '')
+        why = 'town' if k == 'town' and t not in STUDIO3364 and t not in ART3364 and not n.endswith('design') else 'maker' if (n, f, k) == ('Guitar', 'next to', '(year)') else ''
+        if why:
+            meant += 1
+            if g[0] == want:
+                stale.append((text, MEANT3364[why][0]))
+        elif g[0] != want:
+            bad.append((text, g, want))
+    print('A)', len(cases), 'lines;', len(bad), 'read otherwise;', meant, 'meant so,', len(stale), 'of them read like the others')
+    for x in bad[:25]:
+        print('   ', x)
+    print('   ', stale[:5])
+    results = [len(cases) > 4500 and not bad and not stale]
+    read = dict(zip(cases, got))
+    other = []
+    for (n, f, k), g in read.items():
+        if f in AFTER3364 or f == 'by' or k == '(town)' or (n == 'Engineer' and 'studio' in k) or (n == 'Lacquer cut' and k.startswith('in town')) or (n, f, k) == ('Guitar', 'next to', '(year)'):
+            continue  # (one name in brackets: S262; "Engineer: X, Studio Y" – recorded there, S862; the town of "Lacquer cut by X in Oslo" is not read)
+        ref = read[(n, 'by', k)]
+        if [ref[1], ref[2] > 0, ref[3]] != [g[1], g[2] > 0, g[3]]:
+            other.append((cases[(n, f, k)][0], g[1:], ref[1:]))
+    print('   places and what is left out, other than behind "by":', len(other), other[:12])
+    results.append(not other)
+    want = {
+        'Mixing: Ann Lee, Berlin, Germany': ['Ann Lee|mix', 'Berlin (Germany)|Mixed In', 0, ''],
+        'Mixing Ann Lee, Berlin': ['Ann Lee|mix', 'Berlin|Mixed In', 0, ''],
+        'Mixing: Ann Lee (Berlin)': ['Ann Lee|mix', 'Berlin|Mixed At', 0, ''],  # (one name in brackets: its kind – place, label, artist name – in the dashboard, S262)
+        'Mixing – Ann Lee, Tonstudio Nord, Berlin': ['Ann Lee|mix', 'Tonstudio Nord (Berlin)|Mixed At', 0, ''],
+        'Mixing Ann Lee at Tonstudio Nord': ['Ann Lee|mix', 'Tonstudio Nord|Mixed At', 0, ''],
+        'Tracks 1, 3: Mixing: Tonstudio Nord, Berlin': ['', 'Tonstudio Nord (Berlin)|Mixed At', 0, ''],
+        'Photography: Ann Lee, Berlin': ['Ann Lee|photography', '', 0, 'origin:Berlin'],
+        'Photos: Ann Lee (Berlin, Germany)': ['Ann Lee|photography', '', 0, 'origin:Berlin, Germany'],
+        'Lyrics by Ann Lee, Tonstudio Nord': ['Ann Lee|lyricist', '', 0, 'studioOf:Tonstudio Nord'],
+        'Composed by Ann Lee at Tonstudio Nord': ['Ann Lee|composer', '', 1, ''],
+        'Design by Ann Lee (tracks 1, 3), Studio Nord': ['Ann Lee|design(1,3)', 'Studio Nord|Designed By|held', 0, ''],
+    }
+    near = {
+        'Mastering Studio Nord, Berlin': ['', 'Studio Nord (Berlin)|Mastered At', 0, ''],
+        'Music Hall Nord': ['', '', 1, ''],
+        'Music Hall Nord, Berlin': ['', '', 1, ''],
+        'Guitar Ann Lee, vocals': ['Ann Lee|instrument; Ann Lee|vocal', '', 0, ''],
+        'Guitar Ann Lee, Bo Ek': ['Ann Lee|instrument; Bo Ek|instrument', '', 0, ''],
+        'Music Ann Lee, Lyrics Bo Ek': ['Ann Lee|composer; Bo Ek|lyricist', '', 0, ''],
+        'Guitar Ann Lee, Bass Bo Ek, Drums Cam Fox': ['Ann Lee|instrument; Bo Ek|instrument; Cam Fox|instrument', '', 0, ''],
+        'Mastering: Ann Lee im Tonstudio Nord': ['Ann Lee|mastering', 'Tonstudio Nord|Mastered At', 0, ''],
+        'Mezcla: Ann Lee en Estudio Norte': ['Ann Lee|mix', 'Estudio Norte|Mixed At', 0, ''],
+        'Mixed by Ann Lee in Tonstudio Nord': ['Ann Lee|mix', 'Tonstudio Nord|Mixed At', 0, ''],
+        'Mixed by Ann Lee in Berlin': ['Ann Lee|mix', 'Berlin|Mixed In', 0, ''],
+        'Written: Berlin, 2019': ['', '', 1, ''],
+        'Design: Studio Nord, Berlin': ['Studio Nord|design', '', 0, 'origin:Berlin'],  # (until 3.363.0 recorded at Studio Nord)
+        'Artwork: Studio Nord': ['Studio Nord|artwork', '', 0, ''],
+        'Piano: Teatro Nord, Verona': ['', 'Teatro Nord (Verona)|Recorded At', 0, ''],
+        'Toningenieur: Ann Lee, Studio F': ['Ann Lee|sound', 'Studio F|Recorded At', 0, ''],
+        'Opptak: mai 2019': ['', '', 0, ''],
+        'Pintura: “Sol” de Ann Lee': ['Ann Lee|illustration', '', 0, 'artTitle:“Sol”'],
+        'Photos: Ann Lee (Portrait Bo Ek)': ['Ann Lee|photography', '', 0, ''],
+        'Cover art: Ann Lee “Alpha Night” 1988': ['', '', 1, ''],
+    }
+    for mark, w in (('B', want), ('C', near)):
+        g = dict(zip(w, forms3364_run(FORMS3364_JS, list(w)) or []))
+        wrong = {t: g.get(t) for t in w if g.get(t) is None or g[t][:2] != w[t][:2] or (g[t][2] > 0) != (w[t][2] > 0) or (w[t][3] and g[t][3] != w[t][3])}
+        print(f'{mark})', len(w), 'lines, wrong:', wrong)
+        results.append(not wrong)
+    off = forms3364_run(FORMS3364_JS, ['Producer: Ann Lee, Berlin, Germany'], off=['S849'])
+    print('D)', off)
+    results.append(bool(off) and off[0][0].count('|producer') == 3)
+    lang = langs3364_cases()
+    got = forms3364_run(FORMS3364_JS, [c[0] for c in lang.values()]) or []
+    bad = []
+    for ((lg, n, f, k), (text, t)), g in zip(lang.items(), got):
+        want = f'Ann Lee|{t}' + ('(1,3)' if k == 'tracks' else '') + (f'; Bo Ek|{t}' if k == 'two' else '')
+        place = {'studio': 'Nor|Noord', 'at studio': 'Nor|Noord', 'town, country': 'Berlin', '(town, country)': 'Berlin', 'in town': 'Oslo'}.get(k, '')
+        if g[0] != want or (place and g[2] == 0 and not re.search(place, f'{g[1]} {g[3]}')):
+            bad.append((text, g, want))
+    near = {'Grabación: Ann Lee en Buenos Aires': 'Ann Lee|recording', 'Voz: João Costa e Silva': 'João Costa e Silva|vocal', 'Komponist Ann Lee lebt in Berlin und schreibt Lieder.': '',
+            'Sång: Ann Lee och Bo Ek, Stockholm, Sverige': 'Ann Lee|vocal; Bo Ek|vocal', 'Foto: Ann Lee i Oslo': 'Ann Lee|photography', 'Aufnahme: Tonstudio Nord, Bremen': '', 'Aufnahmen: Jesus-Kirche, Berlin': ''}
+    g2 = dict(zip(near, [x[0] for x in forms3364_run(FORMS3364_JS, list(near)) or []]))
+    print('E)', len(lang), 'lines;', len(bad), 'read otherwise', bad[:12], {t: g2.get(t) for t in near if g2.get(t) != near[t]})
+    results.append(len(got) == len(lang) > 3900 and not bad and g2 == near)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_silentloss3364():
+    """Credits Importer 3.364.0 (collected items F-FORMMATRIX, F-WORDEACH; decided 2026-12-23) – nothing said is lost without a word, in Node: every name of a line – a person, a town, a
+    country, a studio, a label – is in its reading: an entry, a note at one, left out with its reason, or not recognized.
+    A) The lines of formmatrix3364.
+    B) Every line of the stored corpora (text_corpus.json, parse_golden_texts.json) alone. No names are: the role and the verb at the start, a title in quotation marks or in
+       brackets behind the credit, "All music", the end of a sentence taken for a surname ("X. Text"), codes and headings – those left are in KNOWN with what they are."""
+    MONTH = re.compile(r'^(?:January|February|March|April|May|June|July|August|September|October|November|December|Januar|Februar|März|Mai|Juni|Juli|Oktober|Dezember|Spring|Summer|Autumn|Fall|Winter)$', re.I)
+    NAME = re.compile(r"\b[A-ZÀ-Þ][\wÀ-ÿ'’-]+(?:\s+(?:de|da|van|von|der|la|le)\s+[A-ZÀ-Þ][\wÀ-ÿ'’-]+|\s+[A-ZÀ-Þ][\wÀ-ÿ'’-]+)*")
+    KNOWN = {
+        'heading or its name': ['Publishers', 'Rights Societies', 'Linn', 'German', 'II'],
+        'a code or the format': ['Maya Recordings DDD', 'MCD', 'CD1', 'CD2', 'Disc'],
+        'said of the recording, not of a person': ['No AI', 'All', 'He', 'BIEM'],
+        'the verb or the role': ['Recordd', 'Recorded', 'Grabado', 'Aufgenommen', 'Enregistré', 'Registrato', 'Gravado', 'Gemischt', 'Recitation', 'Mixed', 'Special', 'Text', 'Produced', 'Graphic', 'Poetry',
+                                 'Cover von Kim Kroll', 'Linernotes von Mia Moll'],
+        'a title': ['Walk', 'Faith', 'Stand', 'Me', 'Phenomenology'],
+        'whose the picture is ("courtesy of …", cut off since 3.21.0)': ['Albert Irvin Estate'],
+        'written otherwise in the reading': ['YUKI KASAI Konzertmeisterin'],
+    }
+    known = {w for ws in KNOWN.values() for w in ws}
+
+    def lost(texts):
+        got = forms3364_run(ALL3364_JS, texts)
+        out = []
+        for t, g in zip(texts, got or []):
+            low = g[0].lower()
+            said = re.sub(r"[“\"„«‘][^”\"“»]*?[”\"“»']|‘[^’']*['’]|'[^']*'", ' ', t)  # (titles in quotation marks)
+            for m in NAME.finditer(said):
+                words = [w for w in m.group(0).split() if not MONTH.match(w)]
+                if not words or (not said[:m.start()].strip() and re.match(r'^\s*\S+(?:\s+\S+){0,4}\s*(?:by\b|:|\s[-–]\s)', said) and m.group(0).split()[0] == said.split()[0].rstrip(':')):
+                    continue  # (the role at the start)
+                nm = ' '.join(words)
+                if nm.lower() not in low and not all(re.split(r'-(?=BMI$|ASCAP$|SESAC$)', w)[0].lower() in low for w in words):
+                    out.append((nm, t[:110]))
+        return out if got is not None else None
+    forms = list(dict.fromkeys(c[0] for c in forms3364_cases().values()))
+    a = lost(forms)
+    print('A)', len(forms), 'lines, lost:', None if a is None else len(a), (a or [])[:12])
+    here = os.path.dirname(os.path.abspath(__file__))
+    lines = []
+
+    def walk(o):
+        if isinstance(o, str):
+            lines.extend(x for x in o.split('\n') if 6 < len(x.strip()) < 400)
+        else:
+            for v in (o.values() if isinstance(o, dict) else o if isinstance(o, list) else []):
+                walk(v)
+    walk([x['text'] for x in json.load(open(os.path.join(here, 'text_corpus.json'), encoding='utf-8'))['lines']])
+    walk([x['text'] for x in json.load(open(os.path.join(here, 'parse_golden_texts.json'), encoding='utf-8'))['texts']])
+    lines = list(dict.fromkeys(lines))
+    b = lost(lines)
+    new = [x for x in b or [] if x[0] not in known]
+    print('B)', len(lines), 'lines, lost:', None if b is None else len(b), 'not known:', new[:20])
+    results = [a == [], b is not None and not new and len(lines) > 400]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+ROLENOUNS3364 = {  # MusicBrainz's type → the words of the languages
+    'composer': 'Komponist Komponistin Compositor Compositora Compositeur Compositrice Compositore Componist Kompositör Tonsättare Kompozytor',
+    'arranger': 'Arrangeur Arrangeurin Arreglista Arrangeuse Arrangiatore Arranjador Arrangör Arrangør Aranżer',
+    'lyricist': 'Texter Texterin Textdichter Letrista Parolier Paroliere Tekstschrijver Textförfattare Tekstforfatter',
+    'photography': 'Fotograf Fotografin Fotógrafo Photographe Fotografo Fotograaf Zdjęcie',
+    'design': 'Designer Gestalter Gestaltung Diseñador Vormgever Ontwerper Formgivare Maquetación Covergestaltung Omslagsdesign',
+    'graphic design': 'Grafiker Grafikerin Grafikdesigner Graphiste Grafico',
+    'illustration': 'Illustrator Illustratorin Illustrationen Zeichnung Zeichnungen Ilustrador Ilustraciones Dibujos Illustrateur Dessins Illustratore Disegni Ilustrações Desenhos Tekeningen Teckning Tegninger Rysunki '
+                    'Gemälde Pintura Peinture Pittura Schilderij Målning Maleri',
+    'vocal': 'Sänger Sängerin Cantante Chanteur Chanteuse Cantora Zanger Zangeres Sångare',
+    'performer': 'Interpret Interpreten Intérpretes Interprètes Interpreti',
+    'engineer': 'Ingeniero Ingénieur Ingegnere Engenheiro',
+    'conductor': 'Dirigent Dirigente Dyrygent',
+    'orchestrator': 'Orchestrierung Orquestación Orchestrazione Orquestração Orkestratie Orkestrering',
+    'recording': 'Aufnahme Aufnahmen Tonaufnahme Opptak Innspilling Optagelse',
+    'translator': 'Übersetzer Traductor Traducteur Traduttore Tłumacz',
+    'liner notes': 'Begleittext Einführungstext',
+}
+
+
+def case_rolenouns3364():
+    """Credits Importer 3.364.0 (found by F-FORMMATRIX; T039, S633, S678) – in Node, names made up: the persons and the works as nouns, in the languages of the word lists.
+    A) "Komponist: X", "Komponist - X", "X - Komponist", "Komponist von X, Berlin"-like tails, "Gitarre, Komponist: X" lists: MusicBrainz's type of each word (until 3.363.0 more than a
+       hundred of these words were not recognized; "Designer:", "Illustrator:" neither).
+    B) Lists: "Komponist, Texter, Arrangeur: X", "Compositor y arreglista: X", "Compositeur et arrangeur: X".
+    C) Neighbours: prose with such a word is no credit; "Aufnahme: Tonstudio Nord" a place; "Edición limitada" none."""
+    want = {}
+    for t, words in ROLENOUNS3364.items():
+        for w in words.split():
+            want[f'{w}: Ann Lee'] = want[f'{w} - Ann Lee'] = want[f'Ann Lee - {w}'] = want[f'{w}: Ann Lee (tracks 1, 3), Tonstudio Nord'] = t
+    got = forms3364_run(FORMS3364_JS, list(want))
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    bad = {x: g for (x, t), g in zip(want.items(), got) if g[0] not in (f'Ann Lee|{t}', f'Ann Lee|{t}(1,3)', f'Ann Lee|{t}+additional')}
+    print('A)', len(want), 'lines, wrong:', len(bad), dict(list(bad.items())[:20]))
+    results = [len(want) > 400 and not bad]
+    lists = {
+        'Komponist, Texter, Arrangeur: Ann Lee': 'Ann Lee|composer; Ann Lee|lyricist; Ann Lee|arranger',
+        'Komponist und Texter: Ann Lee': 'Ann Lee|composer; Ann Lee|lyricist',
+        'Compositor y arreglista: Ann Lee': 'Ann Lee|composer; Ann Lee|arranger',
+        'Compositeur et arrangeur: Ann Lee': 'Ann Lee|composer; Ann Lee|arranger',
+        'Fotos und Gestaltung von Ann Lee': 'Ann Lee|photography; Ann Lee|design',
+        'Desenho e fotografia: Ann Lee': 'Ann Lee|illustration; Ann Lee|photography',
+        'Zeichnung: Ann Lee, Foto: Bo Ek': 'Ann Lee|illustration; Bo Ek|photography',
+    }
+    near = {'Die Komponistin Ann Lee und der Fotograf Bo Ek danken Cam Fox.': '', 'El compositor Ann Lee nació en Madrid.': '', 'Aufnahme: Tonstudio Nord, Bremen': '', 'Edición limitada': ''}
+    for mark, w in (('B', lists), ('C', near)):
+        g = {x: y[0] for x, y in zip(w, forms3364_run(FORMS3364_JS, list(w)) or [])}
+        wrong = {x: g.get(x) for x in w if g.get(x) != w[x]}
+        print(f'{mark})', len(w), 'lines, wrong:', wrong)
+        results.append(not wrong)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
