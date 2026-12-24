@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-23 | 3.359.0 | – |
+| 2026-12-23 | 3.359.0 – 3.360.0 | – |
 | 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
 | 2026-12-20 | 3.353.0 | – |
@@ -202,6 +202,20 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-23
+
+### Import 3.360.0
+
+Tracks and media (review of all rules for contradictions, 2026-12-22; decided 2026-12-23). Extensions of existing rules – none of their own.
+
+- **The tracks of a line, however they are written** (F-TRACKFORMS; S074, S120, S526, S669): "(tr. 1, 3)", "(#1, #3)", "[1, 3]", "(temas 1, 3)", "Guitar: X 1, 3; Y 2, 4", "Bass on tracks 1 and 3 by X", "1, 3: X - guitar", "Tracks 1 & 3 mixed by A, 2 & 4 by B", "side A" – in every language. "(except 2)" and "(all other tracks)" are the others. Until 3.359.0 not recognized, or names like "4 by B" and "X 1". Only tracks the release has; one number alone behind a name stays the name's ("Maroon 5").
+- **Several credits in a line** (F-SENTENCELINES; T029, S524): "Recorded by A. Guitar: B", "Recorded at Studio Nord. Mixing engineer: B", "Recording engineer: A, mixed and mastered by B at Studio West" – each sentence and each work on its own. Until 3.359.0 two of five such lines lost a name without a word, or gave a place "Studio Nord. Mixing engineer".
+- **Several places, each with its tracks** (F-PLACETRACKS; S074, S053): "Recorded at A (tracks 1, 3) and B (2, 4)" – each on its own; until 3.359.0 all of them on the last list, or the second place lost. "Recorded by X (1, 3) at A": the place too.
+- **℗ with tracks in a text** (F-PCTRACKS; S470): on these recordings, each ℗ with its year; © stays the release's.
+- **The date of a part** (S015): in a sentence of several parts, each with its tracks, a date goes to the tracks of its part.
+- **A medium in the role** (F-MEDIUMROLE; S026, S003, S968): "Vinyl mastering by X", "LP mastered by X", "Direct metal mastering" on a CD, "CD mastering" on Digital Media – held on Skip with "Take", as "Mastered for vinyl" was.
+- **Who made a carrier** (F-MEDIUMROLE; S886): "Pressed by", "Manufactured by", "Printed by", "Glass mastered at" on a digital release – held on Skip with "Take". "Distributed by" stays.
+- **"Additional production"** (F-ADDPRODLEVEL; S482): beside an executive, associate or assistant producer on the recordings, as the producer.
+- Tests: `trackforms3360` (t_text_lists, about 80 lines), `sentences3360` (every pair of 33 statements in one line, 1056 lines), `trackdash3360` (t_sources_bandcamp, with the script's own defaults) – all fail on 3.359.0.
 
 ### Import 3.359.0
 

@@ -4999,7 +4999,7 @@ console.log(JSON.stringify(JSON.parse(process.argv[2]).map((text) => {
                    and n[4] == on[4] and not n[4]['companies'])
     oa, oe = old[0], old[1]
     print('G)', oa['unrec'], oe['credits'], oe['quotes'], oa['groups'])
-    results.append(any('Photos:' in u for u in oa['unrec']) and not oe['credits'] and not oe['quotes'] and not oa['groups'] and any(c[0] == 'Hamburg' for c in oa['credits']))
+    results.append(not any(c[0] == 'Nina Falk' for c in oa['credits']) and 'prose' in oa['ignored'] and not oe['credits'] and not oe['quotes'] and not oa['groups'] and any(c[0] == 'Hamburg' for c in oa['credits']))
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
@@ -5155,6 +5155,182 @@ def case_nametail3359():
     print('aus:', old)
     results = [not bad, len(want) > 80, old[:2] == ['Ann Lee|Mastered By; 3 March|Mastered By', 'Ann Lee|Mastered By; Berlin|Mastered By; Germany|Mastered By'],
                old[2:5] == ['Ann Lee|Mixed By; Tonstudio Nord|Mixed By', 'Ann Lee|Design By', 'Ann Lee|Produced By']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_trackforms3360():
+    """Credits Importer 3.360.0 (collected items F-TRACKFORMS, F-PLACETRACKS, F-PCTRACKS; decided 2026-12-23; rules S074, S526, S669, S470, S628) – in Node, names
+    made up, a release of four tracks: the tracks of a line however they are written.
+    A) In brackets behind a name: "(tr. 1, 3)", "(#1, #3)", "[1, 3]", "(1+3)", "(T1, T3)", "(Track 1 only)", in German, Spanish, French; "(except 2)" and its kin the other
+       tracks; "(all other tracks)" those no bracket before it names.
+    B) Without brackets: "Guitar: X 1, 3; Y 2, 4", "X - guitar 1, 3; bass 2, 4", "for track 3"; one number is the name's ("Maroon 5", "Studio 54", "Ann Lee 3").
+    C) Before the line and in the middle: "1, 3: X - guitar", "Bass on tracks 1 and 3 by X", "Tracks 1 & 3 mixed by A, 2 & 4 by B", "Titel 1, 3 gemischt von A, 2, 4 von B".
+    D) F-PLACETRACKS: several places, each on its tracks – also with towns, dates, their own work, in four languages; the tracks of a person are its place's too.
+    E) F-PCTRACKS: ℗ on its tracks, several ℗ in a line; © without them; "all others ℗".
+    F) Neighbours as before: dates ("March 1, 3, 2019"), a track list, an edition's numbers, gear ("Juno 6, 60"), "[2]" alone.
+    G) S074 off: as 3.359.0 for one line of each."""
+    G, M = 'Ann Lee|Guitar|1,3', 'Ann Lee|Mixed By|1,3; Bo Ek|Mixed By|2,4'
+    P13, P24 = 'Tonstudio Nord|Recorded At|1,3', 'Studio West|Recorded At|2,4'
+    want = {
+        # A
+        **{f'Guitar: Ann Lee ({x})': [G, '', 0] for x in ('tr. 1, 3', 'trk 1, 3', 'trks. 1, 3', '#1, #3', '#1, 3', 'T1, T3', '1+3', '1/3', 'on 1, 3', 'Titel 1, 3', 'temas 1, 3', 'titres 1, 3', 'tracks 1 and 3')},
+        'Guitar: Ann Lee [1, 3]': [G, '', 0],
+        'Ann Lee - guitar [1, 3]': ['Ann Lee|guitar|1,3', '', 0],
+        'Guitar: Ann Lee (Track 1 only)': ['Ann Lee|Guitar|1', '', 0],
+        **{f'Guitar: Ann Lee ({x})': ['Ann Lee|Guitar|1,3,4', '', 0] for x in ('except 2', 'except track 2', 'all tracks except 2', 'all except 2', 'außer 2', 'excepto 2', 'sauf 2', 'not on track 2')},
+        'Mixed by Ann Lee except track 4': ['Ann Lee|Mixed By|1,2,3', '', 0],
+        'Piano: Ann Lee (tracks 1, 3), Bo Ek (all other tracks)': ['Ann Lee|Piano|1,3; Bo Ek|Piano|2,4', '', 0],
+        'Ann Lee: guitar (all tracks except 2), bass (2)': ['Ann Lee|guitar|1,3,4; Ann Lee|bass|2', '', 0],
+        'Ann Lee: guitar, bass (1, 3), drums': ['Ann Lee|guitar|; Ann Lee|drums|; Ann Lee|bass|1,3', '', 0],
+        'Ann Lee (1, 3) - guitar': ['Ann Lee|guitar|1,3', '', 0],
+        # B
+        'Guitar: Ann Lee 1, 3': [G, '', 0],
+        'Guitar: Ann Lee 1, 3; Bo Ek 2, 4': [f'{G}; Bo Ek|Guitar|2,4', '', 0],
+        'Guitar: Ann Lee #1, #3': [G, '', 0],
+        'Ann Lee - guitar 1, 3; bass 2, 4': ['Ann Lee|guitar|1,3; Ann Lee|bass|2,4', '', 0],
+        'Ann Lee: guitar on 1 & 3, bass on 2': ['Ann Lee|guitar|1,3; Ann Lee|bass|2', '', 0],
+        'Ann Lee – gitaar op 1 en 3': ['Ann Lee|gitaar|1,3', '', 0],
+        'Ann Lee - gitarr på 1 och 3': ['Ann Lee|gitarr|1,3', '', 0],
+        'Ann Lee - gitara w utworach 1 i 3': ['Ann Lee|gitara|1,3', '', 0],
+        'Mastered by Ann Lee for track 3': ['Ann Lee|Mastered By|3', '', 0],
+        'Guitar: Maroon 5': ['Maroon 5|Guitar|', '', 0],
+        'Mixed by Studio 54': ['Studio 54|Mixed By|', '', 0],
+        'Drums: Ann Lee 3': ['Ann Lee 3|Drums|', '', 0],
+        # C
+        '1, 3: Ann Lee - guitar': ['Ann Lee|guitar|1,3', '', 0],
+        '1 & 3: guitar by Ann Lee': [G, '', 0],
+        'Bass on tracks 1 and 3 by Ann Lee': ['Ann Lee|Bass|1,3', '', 0],
+        'Bass (tracks 1, 3) by Ann Lee': ['Ann Lee|Bass|1,3', '', 0],
+        'Tracks 1 & 3 mixed by Ann Lee, 2 & 4 by Bo Ek': [M, '', 0],
+        'Tracks 1 and 3 mixed by Ann Lee; tracks 2 and 4 by Bo Ek': [M, '', 0],
+        'Titel 1, 3 gemischt von Ann Lee, 2, 4 von Bo Ek': [M, '', 0],
+        'All tracks mixed by Ann Lee except 2 by Bo Ek': ['Ann Lee|Mixed By|1,3,4; Bo Ek|Mixed By|2', '', 0],
+        # D
+        'Recorded at Tonstudio Nord (tracks 1, 3) and Studio West (2, 4)': ['', f'{P13}; {P24}', 0],
+        'Recorded at Tonstudio Nord, tracks 1, 3, and Studio West, tracks 2, 4': ['', f'{P13}; {P24}', 0],
+        'Recorded at Tonstudio Nord, Berlin, March 2019 (tracks 1, 3) and Studio West, Hamburg, April 2019 (tracks 2, 4)':
+            ['', 'Tonstudio Nord (Berlin)|Recorded At|1,3; Studio West (Hamburg)|Recorded At|2,4', 0],
+        'Recorded at Tonstudio Nord (tracks 1, 3), mixed at Studio West (tracks 2, 4)': ['', f'{P13}; Studio West|Mixed At|2,4', 0],
+        'Recorded at Tonstudio Nord (1, 3) and mixed at Studio West': ['', f'{P13}; Studio West|Mixed At|', 0],
+        'Recorded by Ann Lee (1, 3) at Tonstudio Nord': ['Ann Lee|Recorded By|1,3', P13, 0],
+        'Recorded by Ann Lee (tracks 1, 3) at Tonstudio Nord and Bo Ek (tracks 2, 4) at Studio West': ['Ann Lee|Recorded By|1,3; Bo Ek|Recorded By|2,4', f'{P13}; {P24}', 0],
+        'Recorded by Ann Lee at Tonstudio Nord (1, 3) and Studio West (2, 4)': ['Ann Lee|Recorded By|', f'{P13}; {P24}', 0],
+        'Tracks 1, 3 recorded at Tonstudio Nord, 2, 4 at Studio West': ['', f'{P13}; {P24}', 0],
+        'Recorded in Berlin (tracks 1, 3) and Hamburg (tracks 2, 4)': ['', 'Berlin|Recorded In|1,3; Hamburg|Recorded In|2,4', 0],
+        'Aufgenommen im Studio Nord (Titel 1, 3) und Studio West (Titel 2, 4)': ['', f'Studio Nord|Recorded At|1,3; {P24}', 0],
+        'Grabado en Estudio Norte (temas 1, 3) y Estudio Sur (temas 2, 4)': ['', 'Estudio Norte|Recorded At|1,3; Estudio Sur|Recorded At|2,4', 0],
+        'Enregistré au Studio Nord (titres 1, 3) et au Studio West (titres 2, 4)': ['', f'Studio Nord|Recorded At|1,3; {P24}', 0],
+        'Registrato presso Studio Nord (brani 1, 3) e Studio West (brani 2, 4)': ['', f'Studio Nord|Recorded At|1,3; {P24}', 0],
+        'Recorded at Tonstudio Nord and Studio West': ['', 'Tonstudio Nord|Recorded At|; Studio West|Recorded At|', 0],
+        # E
+        '℗ 2026 Nord Records (tracks 1, 3)': ['', 'Nord Records|Phonographic Copyright (p)|1,3', 0],
+        'Tracks 1, 3 ℗ 2026 Nord Records': ['', 'Nord Records|Phonographic Copyright (p)|1,3', 0],
+        '℗ 2026 Nord Records (1, 3), ℗ 2020 Blue Barn (2, 4)': ['', 'Nord Records|Phonographic Copyright (p)|1,3; Blue Barn|Phonographic Copyright (p)|2,4', 0],
+        'Tracks 1, 2 ℗ 1987 Nord Records. Tracks 3, 4 ℗ 1990 Blue Barn.': ['', 'Nord Records|Phonographic Copyright (p)|1,2; Blue Barn|Phonographic Copyright (p)|3,4', 0],
+        'Track 2 ℗ 2020 Blue Barn, all others ℗ 2026 Nord Records': ['', 'Blue Barn|Phonographic Copyright (p)|2; Nord Records|Phonographic Copyright (p)|1,3,4', 0],
+        '℗ & © 2026 Nord Records (tracks 1, 3)': ['', 'Nord Records|Phonographic Copyright (p)|1,3; Nord Records|Copyright (c)|', 0],
+        '© 2026 Nord Records (tracks 1, 3)': ['', 'Nord Records|Copyright (c)|', 0],
+        '℗ 2026 Nord Records, © 2026 Blue Barn': ['', 'Nord Records|Phonographic Copyright (p)|; Blue Barn|Copyright (c)|', 0],
+        '℗ 2026 Nord Records': ['', 'Nord Records|Phonographic Copyright (p)|', 0],
+        # F
+        'Recorded by Ann Lee March 1, 3, 2019': ['Ann Lee|Recorded By|', '', 0],
+        '2. Beta 3:45': ['', '', 0],
+        '3. Gamma [2]': ['', '', 1],
+        'Limited to 300 copies (1/300)': ['', '', 0],
+        'Synth: Ann Lee (Juno 6, 60)': ['Ann Lee|Synth|', '', 0],
+        'Mixed by Ann Lee (1, 3) and Bo Ek (2, 4)': [M, '', 0],
+        'Lyrics by Ann Lee on tracks 1, 3': ['Ann Lee|Lyrics By|1,3', '', 0],
+    }
+    js = NAMETAIL3359_JS.replace("|saxophone)$/i", "|saxophone|synth)$/i").replace(
+        "return [r.credits.map((x) => `${x.who.name}|${x.role}`).join('; '),",
+        "const tr = (x) => (x.tracks && x.tracks.indexes ? x.tracks.indexes.map((i) => i + 1).join(',') : '');\n  return [r.credits.map((x) => `${x.who.name}|${x.role}|${tr(x)}`).join('; '),").replace(
+        "|${x.role}${x.personCo ? '|held' : ''}`", "|${x.role}|${tr(x)}`").replace(
+        "const x = String(spec).split(/\\s*(?:,|&|\\band\\b)\\s*/).map(Number);",
+        "const x = String(spec).split(/\\s*(?:,|&|\\band\\b)\\s*/).flatMap((p) => { const r = p.match(/^(\\d+)\\s*(?:-|to)\\s*(\\d+)$/); return r ? Array.from({ length: r[2] - r[1] + 1 }, (_, k) => Number(r[1]) + k) : [Number(p)]; });").replace("titleNames: ['Alpha'", "resolveTitles: () => null, titleNames: ['Alpha'")
+
+    def run(texts, off=()):
+        out = subprocess.run(['node', '-e', js, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(texts), json.dumps(list(off))], capture_output=True, text=True)
+        if out.returncode:
+            print(out.stderr[-1500:])
+            return None
+        return dict(zip(texts, json.loads(out.stdout)))
+    got = run(list(want))
+    if got is None:
+        print('Ergebnis: FEHLER [Node]')
+        return False
+    bad = [(k, got[k][:3], v) for k, v in want.items() if got[k][:3] != v]
+    for b in bad:
+        print('  anders:', *b, sep='\n     ')
+    off = run(['Guitar: Ann Lee 1, 3', '1, 3: Ann Lee - guitar', 'Recorded at Tonstudio Nord (tracks 1, 3) and Studio West (2, 4)', '℗ 2026 Nord Records (tracks 1, 3)'], ['S074', 'S470'])
+    old = [x[:2] for x in (off or {}).values()]
+    print('aus:', old)
+    results = [not bad, len(want) > 70, old == [['Ann Lee 1|Guitar|', ''], ['3: Ann Lee|guitar|', ''], ['', 'Tonstudio Nord|Recorded At|2,4; Studio West|Recorded At|2,4'],
+                                               ['', 'Nord Records|Phonographic Copyright (p)|']]]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+SENTENCES3360 = {
+    'Recorded by Ann Lee': 'Ann Lee|Recorded By', 'Recorded at Studio Nord': 'Studio Nord|Recorded At', 'Recorded by Ann Lee at Studio Nord': 'Ann Lee|Recorded By; Studio Nord|Recorded At',
+    'Recorded by Ann Lee at Studio Nord, Berlin': 'Ann Lee|Recorded By; Studio Nord (Berlin)|Recorded At', 'Recorded March 2019 at Studio Nord': 'Studio Nord|Recorded At',
+    'Recorded between May and June 2019 at Studio Nord': 'Studio Nord|Recorded At', 'Recorded live at Club Mitte, Hamburg': 'Club Mitte (Hamburg)|Recorded At',
+    'Mixed and mastered by Bo Ek': 'Bo Ek|Mixed By; Bo Ek|Mastered By', 'Mixed by Bo Ek at Studio West': 'Bo Ek|Mixed By; Studio West|Mixed At', 'Mastered at Studio West': 'Studio West|Mastered At',
+    'Produced by Cam Fox and Dee Gray': 'Cam Fox|Produced By; Dee Gray|Produced By', 'Mixing engineer: Bo Ek': 'Bo Ek|Mixing engineer', 'Recording engineer: Dee Gray': 'Dee Gray|Recording engineer',
+    'Engineer: Dee Gray': 'Dee Gray|Engineer', 'Guitar: Eli Hart': 'Eli Hart|Guitar', 'Eli Hart: guitar, vocals': 'Eli Hart|guitar; Eli Hart|vocals', 'Eli Hart - guitar': 'Eli Hart|guitar',
+    'Eli Hart (guitar)': 'Eli Hart|guitar', 'Guitar by Eli Hart': 'Eli Hart|Guitar', 'Mastering: Fay Moor': 'Fay Moor|Mastering', 'Recording: Fay Moor': 'Fay Moor|Recording',
+    'Photography: Gus Lind': 'Gus Lind|Photography', 'Photos by Gus Lind': 'Gus Lind|Photos By', 'Design: Hal Mann, Ida Nord': 'Hal Mann|Design; Ida Nord|Design', 'All songs written by Jon Pell': 'Jon Pell|All songs written By',
+    'Music by Jon Pell, lyrics by Kim Rask': 'Jon Pell|Music By; Kim Rask|Lyrics By', 'Liner notes: Lou Senn': 'Lou Senn|Liner notes', 'Aufgenommen von Ann Lee': 'Ann Lee|Recorded By',
+    'Gemischt von Bo Ek im Studio West': 'Bo Ek|Mixed By; Studio West|Mixed At', 'Grabado por Ann Lee': 'Ann Lee|Recorded By', 'Enregistré par Ann Lee au Studio Nord': 'Ann Lee|Recorded By; Studio Nord|Recorded At',
+    '℗ 2020 Nord Records': 'Nord Records|Phonographic Copyright (p)', 'Executive producer: Max Tal': 'Max Tal|Executive producer',
+}
+
+
+def sentences3360_pairs(sep):
+    """Every two of SENTENCES3360 in one line, joined by sep: the pairs read otherwise than the two alone."""
+    set_of = lambda x: {y.lower().replace(' by', '') for y in x.split('; ') if y}  # noqa: E731
+    ks = list(SENTENCES3360)
+    texts = [f'{a}{sep}{b}' for a in ks for b in ks if a != b]
+    got = nametail3359_run(ks + texts)
+    if got is None:
+        return ['Node'], 0
+    bad = [(k, got[k][:3], v) for k, v in SENTENCES3360.items() if set_of(f'{got[k][0]}; {got[k][1]}') != set_of(v)]
+    for a in ks:
+        for b in ks:
+            if a != b:
+                g = got[f'{a}{sep}{b}']
+                if set_of(f'{g[0]}; {g[1]}') != set_of(SENTENCES3360[a]) | set_of(SENTENCES3360[b]):
+                    bad.append((f'{a}{sep}{b}', g[:3]))
+    return bad, len(texts)
+
+
+def case_sentences3360():
+    """Credits Importer 3.360.0 (F-SENTENCELINES; rules T029, S524, S474) – in Node, names made up. Several credits in one line, each a sentence:
+    A) "Recorded by Ann Lee. Guitar: Bo Ek", "Recorded at Studio Nord. Mixing engineer: Bo Ek" – every pair of 33 statements in one line gives what the two give alone
+       (until 3.359.0 two of five pairs lost a name, or gave a place "Studio Nord. Mixing engineer").
+    B) "Recording engineer: Ann Lee, mixed and mastered by Bo Ek at Studio West": the place is that of the second work; "… by Bo Ek" / "at Studio West." on the next line: of all
+       its works; a paragraph with a sentence that is no credit stays whole; "Eli Hart - guitar" / "Aufgenommen von Ann Lee" – no name "Ann Lee – lineup"."""
+    bad, n = sentences3360_pairs('. ')
+    for b in bad[:12]:
+        print('  anders:', *b, sep='\n     ')
+    print('Paare:', n, 'anders:', len(bad))
+    want = {
+        'Recording engineer: Ann Lee, mixed and mastered by Bo Ek at Studio West, Berlin.': ['Ann Lee|Recording engineer; Bo Ek|Mixed By; Bo Ek|Mastered By', 'Studio West (Berlin)|Mixed At; Studio West (Berlin)|Mastered At'],
+        'Guitar: Ann Lee, Bo Ek, recorded at Studio Nord': ['Ann Lee|Guitar; Bo Ek|Guitar', 'Studio Nord|Recorded At'],
+        'Ann Lee: guitar, recorded by Bo Ek': ['Ann Lee|guitar; Bo Ek|Recorded By', ''],
+        'Mixed and mastered in September 2019 by Bo Ek\nat Studio West Berlin.': ['Bo Ek|Mixed By; Bo Ek|Mastered By', 'Studio West Berlin|Mixed At; Studio West Berlin|Mastered At'],
+        'Eli Hart - guitar\nAufgenommen von Ann Lee': ['Eli Hart|guitar; Ann Lee|Recorded By', ''],
+        'Eli Hart - guitar\nAnn Lee\nBo Ek - bass': ['Eli Hart|guitar; Ann Lee|lineup; Bo Ek|bass', ''],
+        'Mixed by Dr. Ann Lee. Mastered by J. S. Moor.': ['Dr. Ann Lee|Mixed By; J. S. Moor|Mastered By', ''],
+        'Tracks 1, 3: recorded by Ann Lee. Mixed by Bo Ek.': None,
+        'Recorded 4. February 2019 by Ann Lee. Guitar: Bo Ek.': ['Ann Lee|Recorded By; Bo Ek|Guitar', ''],
+        'Composition by Ann Lee. Recorded March 3, 4, 2019, during the Kranich Festival Hamburg at the Weber Concert Studio.': ['Ann Lee|Composition By', 'Weber Concert Studio|Recorded At'],
+    }
+    got = nametail3359_run(list(want)) or {}
+    odd = [(k, got.get(k), v) for k, v in want.items() if v is not None and (got.get(k) or [])[:2] != v]
+    for b in odd:
+        print('  anders:', *b, sep='\n     ')
+    results = [not bad and n > 1000, not odd and bool(got)]
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 

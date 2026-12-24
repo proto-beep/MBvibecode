@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.359.0
+// @version      3.360.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.359.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.359.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.360.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.360.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.359.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.360.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -7071,7 +7071,7 @@
   const SPECIAL_RULES = [
     { id: 'S001', where: 'mapRoleInner', note: '"Additional …" at the start of a role ticks the "additional" checkbox ("Additional Synths" → synthesizer, additional)' },
     { id: 'S002', where: 'mapRoleInner, DETAIL_FLAGS', note: 'Details "Additional", "Guest", "Solo" tick checkboxes ("Additional Musicians", "Additional Personnel" and misspellings such as "Additonal" count as "Additional"); "Uncredited" is noted' },
-    { id: 'S003', where: 'mapRole', note: 'A medium in front of a role ("CD Produced By", "LP Mastered By") puts it on the release' },
+    { id: 'S003', where: 'mapRole', note: 'A medium in front of a role ("CD Produced By", "LP Mastered By") puts it on the release. Since 3.360.0 only for a medium the release has (S026 is asked first)' },
     { id: 'S004', where: 'roleRules (design rule)', note: '"design" anywhere in a role or its details: type design, the other words (without "design", "by") are the wording' },
     { id: 'S005', where: 'instrumentAskHtml, roleCreditFor (QUESTION_RULES)', note: 'Plain instrument family ("Bass", "Guitar"): the word stays as role credit, and the row asks which instrument it is (rules Q001 …); since 3.339.0 also the plural of the word, with more than one answer (S956, S957); since 3.356.0 "Reed Trumpet" (Q039, decided 2026-12-21): single reed or trumpet, either credited "reed trumpet" – only these words' },
     { id: 'S006', where: 'loadRelease', note: 'Arrangement credits go to the works matrix when Discogs names writing credits' },
@@ -7082,7 +7082,7 @@
     { id: 'S012', where: 'typo (roleCreditFor, sourceCreditFor, relFields)', note: "Typewriter apostrophe ' becomes ’ in role credits and artist credits (\"Rock 'n' Roll\" → \"Rock ’n’ Roll\")" },
     { id: 'S013', where: 'roleRules (R084), wordingCredit', note: 'A&R goes on the release group as artists and repertoire; the word after "A&R" becomes its task ("A & R Consultant" → task "consultant")' },
     { id: 'S014', where: 'computePublisherEvidence, pubEvidenceAgain (3.354.0)', note: 'Publishers (Discogs names them for the whole release) are ticked in the works matrix only on works whose writer has them as personal publisher in MusicBrainz; all publishers stay in the matrix to tick by hand. Since 3.354.0 (collected item F-WORKPUB) a publisher linked, unlinked or changed after the release was read (by hand, from a search, by its link) has its evidence looked up again, as when the release is read – until 3.353.0 it kept "not in MusicBrainz" until "Check" was clicked' },
-    { id: 'S015', where: 'tracksInText, applyMatrixColumn, applyDateToTracks (date dropped onto a row)', note: 'Track groups: a date whose sentence names tracks ("Tracks 1 to 5 recorded …", "tracks 6, 8 and 10", "A1 to A3", "side B", "CD2, tracks 1–5", "Disc 2" for the whole medium) goes into the date matrix with that track group and only onto those tracks; rows covering more tracks are split, rows with a date of their own stay' },
+    { id: 'S015', where: 'tracksInText, applyMatrixColumn, applyDateToTracks (date dropped onto a row), partTracksAt (3.360.0)', note: 'Track groups: a date whose sentence names tracks ("Tracks 1 to 5 recorded …", "tracks 6, 8 and 10", "A1 to A3", "side B", "CD2, tracks 1–5", "Disc 2" for the whole medium) goes into the date matrix with that track group and only onto those tracks; rows covering more tracks are split, rows with a date of their own stay. Since 3.360.0 (F-PCTRACKS, F-PLACETRACKS) a sentence of several parts, each with its tracks: the date of a part goes to the tracks of that part ("℗ 2026 A (tracks 1, 3), ℗ 2020 B (tracks 2, 4)", "Recorded at X, March 2019 (tracks 1, 3) and Y, April 2019 (tracks 2, 4)"); "… except track 2": to the others' },
     { id: 'S016', where: 'studiosInText, applyMatrixColumn', note: 'A studio of "Companies, etc." named in the same sentence gets exactly these tracks and this date; other studios are left alone by that date' },
     { id: 'S017', where: 'wordingCredit', note: 'A Discogs spelling that differs from the MusicBrainz instrument only in spaces or hyphens is no role credit ("Flugel Horn" → flugelhorn, "Hand Claps" → handclaps)' },
     { id: 'S018', where: 'splitEngineerTasks', note: 'An engineer with several tasks is one role per task: "Engineer [Mix, Recording]" → mix and recording (each with the other details, e.g. "Assistant"); Z-ENGRR (3.111.0) also joined in one detail: "Engineer [Recording & Remix]" → recording and remixer; since 3.336.0 also a task with the word "Engineer" after it ("Recording & Mixing Engineer" – S942)' },
@@ -7092,7 +7092,7 @@
     { id: 'S023', where: 'dropTracksOnMatrix', note: 'A track group dropped onto the works matrix: onto an attribute in the head of the track column (the links of these tracks get it, the others lose it), onto a role of a column (that role only for the works of these tracks) or onto a column head (all its roles); with Shift added instead. Relationships and attributes already in MusicBrainz stay' },
     { id: 'S024', where: 'suggestCommissioned', note: '"Commissioned By" (R099, C037) without a track list: "commissioned" is suggested on all works (dashed, yellow; ✓ keeps it, × takes it out, it is staged like the others). With a track list it is set on the works of those tracks; since 3.348.0 (F-FESTCREDIT) also by the event a festival credit was made (S056) – only when MusicBrainz has "commissioned" for an event (on 2026-12-18 it has not: between event and work only "premiere" – then no suggestion)' },
     { id: 'S019', where: 'repeatedDetails', note: 'Details that only repeat the role in another word form are no role credit: "Mixed By [Mixing]", "Mastered By [Mastering]", "Music By [All Music By]", "Recorded By [Recording]"; "[Cover Photo]" stays' },
-    { id: 'S026', where: 'loadRelease, suppRow, mediumOfRow (MEDIUM_WORDS)', note: 'A credit for a medium the MusicBrainz release does not have ("Vinyl LP mastering", "Mastered By [Vinyl]", "Lacquer Cut By" on a release of Digital Media) is no row: it is listed as left out on purpose, with the reason. "Vinyl LP mastering and digital mastering by X" keeps the digital mastering. A medium word of a text that fits the release is no role credit (3.21.4)' },
+    { id: 'S026', where: 'loadRelease, suppRow, mediumOfRow (MEDIUM_WORDS), leadMedium (3.360.0)', note: 'A credit for a medium the MusicBrainz release does not have ("Vinyl LP mastering", "Mastered By [Vinyl]", "Lacquer Cut By" on a release of Digital Media) is no row: it is listed as left out on purpose, with the reason. "Vinyl LP mastering and digital mastering by X" keeps the digital mastering. A medium word of a text that fits the release is no role credit (3.21.4). Since 3.360.0 (collected item F-MEDIUMROLE, decided 2026-12-23; S003, S968) also the medium in front of the role or within a detail: "Vinyl mastering by X", "LP mastered by X", "CD mastering", "Mastered By [Vinyl Mastering]"; "Direct metal mastering" is one for vinyl (until 3.359.0 S003 took the word away and the credit was active on any release)' },
     { id: 'S027', where: 'titleScope, tracksByTitles (TEXT_TITLE_SCOPE)', note: 'Tracks named by their titles in a text (T036: "Piano in ‘A\' and \'B\' is a contribution by X", "Guitar on “Song”: Y"): each title is looked for among the tracks of the source (a pasted text: MusicBrainz\'s, Bandcamp: the album\'s) – case, accents and punctuation do not count, one letter more, less or other is allowed; a title not found is shown as "not matched", its tracks are chosen by hand (3.22.0); since 3.350.0 (F-COMPOSEDSENT) also the title in brackets after a track\'s number ("Track 6 (Antonio) is a composition by …"): the track of that title' },
     { id: 'S028', where: 'suggestByName, groupKindOf, matchHtmlInner (C038 …)', note: 'An area of a text ("Recorded by X in Xixon, Asturies, Spain", T037) is an entry of the kind "Area" with the larger areas after it; MusicBrainz is searched with its other names too ("Xixon" finds Gijón with the alias "Xixón") – only suggested, nothing assigned; there is no "Create" (areas are added by MusicBrainz\'s area editors). Its type: recorded in, mixed in (recording) or mastered in (release) (3.22.0); produced in, remixed in, engineered in, and the area each suggestion is part of, read from MusicBrainz ("City, Asturias"; 3.22.2)' },
     { id: 'S029', where: 'bandPageName, ownPage, linkBand, bandPageInfo, suggestByName', note: 'A Bandcamp album on another account\'s page – mostly a label\'s ("Grabaciones Autobombo" with an album of Yunclas): the name of the page (its "data-band", else "og:site_name") is not the album\'s artist (case, accents and "The" do not count; "Jane Roe & Friends" on Jane Roe\'s page is her own) – the page is no link of the artist, he is searched by name, the entry says whose page it is and names MusicBrainz\'s label with that page. People not found through their own link (Discogs, Bandcamp) get the same-named MusicBrainz entries as suggestions; an artist of the release\'s artist credit with that name comes first, marked "release artist" – only suggested (3.22.1)' },
@@ -7159,7 +7159,7 @@
     { id: 'S117', where: 'YOUTUBE.toRelease (videoSeries), loadSeries, SERIES_FROM_VIDEO', note: 'YouTube (3.80.0; collected item Z-KXS): a video whose title and channel match a line of T063 ("Live on KEXP" on the channel KEXP) is suggested as part of that series – "Live on KEXP (full performance videos)", a series of recordings: the recordings part of it, the number the date it was recorded ("Recorded April 8, 2025." → 2025-04-08)' },
     { id: 'S118', where: 'TEXT.parse (songLists), medleyParts, splitMedley, searchParts, TEXT_SONG_HEAD, TEXT_SONG_SKIP', note: 'YouTube (3.80.0; collected item Z-YTW; from 3.133.0 every free text of a release of one track – pasted texts, Bandcamp – without "Artist - Title" lines or parts written small there): the songs a video\'s description lists – below "Songs:", "Setlist:", "Tracklist:" (T064) or lines with a time ("00:00 Intro", "4:12 Nuska"; [Z-YTT] 3.81.0: the time first or last in every line, rising, three lines or more – two from 0:00 on; no schedule of Doors, Support …) – are the works of the release\'s one track: "Split into n works (songs)" in the works matrix, each a work of its own in the order of the list (no "medley"); a work of the band\'s or of the track\'s writers with that title is offered, the others are new works (with the writers the text names only)' },
     { id: 'S119', where: 'TEXT.parse (splitRoles)', note: 'Texts (3.81.0; collected item Z-SLD): "Appalachian/Hammered Dulcimer" – a word before "/" that is no role, with the noun of the instrument after it an instrument of MusicBrainz too – are two instruments: Appalachian dulcimer, hammered dulcimer ("Piano/Keys" stays piano and keys)' },
-    { id: 'S120', where: 'TEXT.parse (readLine)', note: 'Texts (3.81.0; collected item Z-OTR): "on track(s) …" after a role in a list of roles is that role\'s tracks – "Andy Becker - Baritone Electric Guitar on track 2 & 6, Synth on track 2", "Joe Davin - Bass Guitar on track 2,4,6, Double Bass on track 3" (each role with its own tracks, as "(2, 6)" after it)' },
+    { id: 'S120', where: 'TEXT.parse (readLine)', note: 'Texts (3.81.0; collected item Z-OTR): "on track(s) …" after a role in a list of roles is that role\'s tracks – "Andy Becker - Baritone Electric Guitar on track 2 & 6, Synth on track 2", "Joe Davin - Bass Guitar on track 2,4,6, Double Bass on track 3" (each role with its own tracks, as "(2, 6)" after it). Since 3.360.0 also "guitar 1, 3; bass 2, 4" and "guitar on 1 & 3, bass on 2" (S074); a role without tracks beside one with them ("guitar, bass (1, 3), drums") is on all tracks' },
     { id: 'S121', where: 'TEXT.parse (readClause, addCredit), TEXT_FILLER_SUBJECT, TEXT_BROADCASTER', note: 'Texts (3.81.0; collected item Z-RAD): "This was", "It was", "These tracks were" … before "recorded / mixed … by" are no part of the credit (until 3.80.0 its role credit); a broadcaster that recorded it (T066: "Norwegian State radio", "Westdeutscher Rundfunk", "BBC") is a label – recording (C021) and broadcast (C044) on the recordings; the names after "by" end with their sentence ("… and Guy. At the time …" made Guy a name of it); a place "outside / near Oslo" has Oslo as its area' },
     { id: 'S123', where: 'findDedications, dedFullName', note: 'Dedications (3.82.0; collected item Z-DEDH): a form of address and a surname after "dedicated to" ("dedicated to Mr. Polo’s incredible explorations") – the one full name with that surname in the text or the release\'s title ("Marco Polo’s journey") is suggested in "Dedications & tributes" (artist – release); none when there is no full name or more than one' },
     { id: 'S124', where: 'applyPlan (removals, replaces, updates)', note: 'Staging (3.83.0; collected item Z-RLV): what was staged before and is changed in the dashboard since – its level, type, tracks, attributes, credits, date – is replaced at the next "Stage" (the old relationship taken out or updated), also when it was changed in the relationship editor itself; those are named in a message (until 3.82.0 they were left alone: "changed in the editor itself", "to remove by hand")' },
@@ -7380,18 +7380,18 @@
     { id: 'S459', where: 'addNotesCompanies, notesPlaceTracks, placeKeyWords, renamedHtml', note: 'Discogs notes (3.218.0; collected item Z-NOTESPLACETRACKS): Discogs lists where it was recorded for the whole release ("Recorded At – Jazzhus Montmartre", "Recorded At – Hilversum, Holland"), the notes say for which tracks ("1-1 to 1-6 … Live at Club Montmartre, Copenhagen", "1-7 to 2-4 … in Copenhagen, Denmark", "2-5 to 2-10 … in Hilversum, The Netherlands"): each place of Discogs gets the tracks of the notes\' places and areas it stands for – a place with a word of its name in common ("Montmartre"; not "Club", "Studio", "Jazzhus"), an area its town ("Hilversum") –; the notes\' place of another name is an entry of its own on the same tracks, both marked "perhaps the same place (renamed)" (one entry when MusicBrainz has them as one place, S324); an area no place covers then stays the area of its tracks (Copenhagen: recorded in). Off (as until 3.217.0): Discogs\'s places on all tracks' },
     { id: 'S460', where: 'addCreditRows (musicalDirector, videoContext)', note: 'Roles (3.219.0; collected item Z-DIRECTOR): "Barry Guy – bass, director, composer" – a bare "director" is the video director (R076) only where there is video: a medium of video in MusicBrainz (DVD, Blu-ray, VHS …), a video among the tracks (MusicBrainz\'s flag, or the title – S132), a video at the source, or "video", "film", "camera" in its line; otherwise it is meant musically: the conductor (as "music director", R056), the row says so. "Directed By" still asks (Q003). Off (as until 3.218.0): always the video director' },
     { id: 'S461', where: 'mapRole, isKnownRole (modelInside, MODEL_CODE)', note: 'Instruments (3.219.0; collected item Z-BCGROSSMANN): a model code within an instrument\'s name – "Hammond B3 Organ", "Hammond B-3 organ" – is the instrument of the name without it (Hammond organ), the model kept in the role credit as written. Off (as until 3.218.0): such a line not recognized' },
-    { id: 'S462', where: 'TEXT.parse (SECTION_HEADING, readLine0, readClause (verbOf), the release\'s title), SECTION_HEADING_MORE (3.350.0)', note: 'Texts (3.219.0; collected item Z-BCGROSSMANN): the heading of a part of the credits alone in its line ("Production", "Artwork", "Recording", "Vinyl Edition") is left out as a heading; "Catalog Number: DR 42126 LP", "Catalogue number: …" (the release\'s or another edition\'s) as a catalogue number (as S196); "Lacquer Cut by X at Y", "Lacquer cut at Y" – the verb of two words – the place of the lacquer cut (held for vinyl only, S026); "Muriel Grossmann - First Meditations on John Coltrane" – the release\'s artist and title – as the release\'s title (S181). Off (as until 3.218.0): these lines not recognized; since 3.350.0 (F-HEADINGWORDS) the heading of the production in the languages of the word lists – "Produktion", "Producción", "Produzione", "Produção", "Productie" alone in a line; "Production: Ann Lee", "Produktion: Ann Lee" stay a credit (R026)' },
+    { id: 'S462', where: 'TEXT.parse (SECTION_HEADING, readLine0, readClause (verbOf), the release\'s title), SECTION_HEADING_MORE (3.350.0)', note: 'Texts (3.219.0; collected item Z-BCGROSSMANN): the heading of a part of the credits alone in its line ("Production", "Artwork", "Recording", "Vinyl Edition") is left out as a heading; "Catalog Number: DR 42126 LP", "Catalogue number: …" (the release\'s or another edition\'s) as a catalogue number (as S196); "Lacquer Cut by X at Y", "Lacquer cut at Y" – the verb of two words – the place of the lacquer cut (held for vinyl only, S026); "Muriel Grossmann - First Meditations on John Coltrane" – the release\'s artist and title – as the release\'s title (S181). Off (as until 3.218.0): these lines not recognized; since 3.350.0 (F-HEADINGWORDS) the heading of the production in the languages of the word lists – "Produktion", "Producción", "Produzione", "Produção", "Productie" alone in a line; "Production: Ann Lee", "Produktion: Ann Lee" stay a credit (R026). Since 3.360.0 "Glass mastered at X" too' },
     { id: 'S463', where: 'TEXT.parse (shopLines; SHOP_SELL_LINES)', note: 'Texts (3.219.0; collected item Z-BCSHOPLINE): more of what a shop writes to sell an edition is left out as "shop" (as S345) – "A rare … box-set available in very limited quantities.", "THIS IS A PRE-ORDER. Shipping in November", "November, 2026 exact date to be confirmed", "REQUEST A SIGNATURE in a personal message if you like!"; a credit in the line ("… by Jane Doe") keeps it. Off (as until 3.218.0): not recognized' },
     { id: 'S464', where: 'BANDCAMP.toRelease (bcLinesOnce, bcPages), bcSrcOf, unaWordsHtml, renderSource (ignLi), lineTracks', note: 'Bandcamp (3.219.0; collected item Z-BCTRACKSRC): where a line not recognized or left out is from – instead of "3: " the symbol of Bandcamp and the position, a link to the track page (its tooltip "Bandcamp track page 3 (Title)"), more than seven positions "1–12" to open; instead of "Vinyl LP: " the symbol and "edition “Vinyl LP”". A line of the album\'s text drops the same line of the track pages; the same line of several track pages is one line with their positions. Off (as until 3.218.0): "3: …" once per page' },
     { id: 'S465', where: 'BANDCAMP.toRelease (bcOneLetter, bcPerTrackPeople), labelHintHtml', note: 'Bandcamp (3.219.0; collected item Z-BCGROSSMANN): the track pages write a name or a role one letter apart (a typo) – read as the spelling most of them have, a hint lists them; more apart, each spelling stays (its own role credit or "credited as" for its tracks). The instruments the track pages give a person per track (two or more, not on all tracks) stay on their tracks – a hint says so (S339 takes none of them: the source names tracks). Off (as until 3.218.0): each spelling its own' },
     { id: 'S466', where: 'tributeCandidates, runArtistWorks, awButtonsHtml, renderMessages, awLineHtml', note: 'Works of the artists (3.220.0; collected item Z-ARTWORKSSTOP2): the buttons of S456 also in the messages of a long search – "“Rollins”: 86 artists in MusicBrainz … this can take a while" and "… takes long" –, shown at once (until 3.219.0 only a line above the works matrix, and after the message of many artists not drawn until later): "Stop" while it runs or is about to, "Continue" and "Stop and discard" once stopped, "Read again" once discarded, none when it is done. Off: as in 3.219.0' },
     { id: 'S467', where: 'magicPlan, magicPopHtml, attrStepOf, the yellow tag of a tribute\'s work (matrix.tributeTagBy)', note: 'Works (3.220.0; collected item Z-MAGICWORDS): the answers of "✨ Answer all" in plainer words, by group of their reason (its heading once – "Covers of works by Sonny Rollins (6)", "Covers of songs performed by Sonny Rollins (2)", "The only work of this title in MusicBrainz (3)" –, each by its track); a work of the artist of a tribute is one answer "cover of “Doxy”" – linked with "cover" on its link (from "balanced" on) –; a click on "cover" strikes it (linked only), again brings it back. The yellow tag in the matrix asks: "cover of a work by Sonny Rollins?" / "cover of a song performed by Sonny Rollins?". Off: as until 3.219.0' },
     { id: 'S468', where: 'dgLineupHtml', note: 'Lineup and track credits (3.220.0; collected item Z-DGLWORDS; S217): the question in plain words – "Who plays on which tracks? (Bandcamp: lineup and track pages)" – and its buttons saying what they do, each with a line below it: "Combine both (recommended)" (everyone on their tracks, the more precise instrument), "Only what the tracks say" (tracks with credits as their pages say, the lineup elsewhere), "Only the lineup" (everyone on all tracks, the track pages left out). Off: "More precise everywhere", "Per track", "The lineup\'s" as until 3.219.0' },
-    { id: 'S470', where: 'tidyLines, readUnit, loadSupplement, pcLevelPass, PC_COMPILATION_RE (3.354.0)', note: 'Texts (3.220.0; collected item Z-PCYEARSUPP; S278, S369): "℗ © 2026 X" – a ℗ without its year right before the © shares its year (one line, until 3.219.0 the ℗ alone was left out as signs without a name); "Blue Note Records, ℗ © 2026 Creative Control Corp. under exclusive license to UMG Recordings, Inc." – the release\'s label before the signs is no part of it, "under exclusive license to" as "under license to" (S369): ℗ and © of Creative Control Corp. with the year, licensed to UMG Recordings, Inc. (one name: the company\'s form after its comma). The ℗/© years of an added source\'s notes are suggestions of the date pool too ("℗/© year in the notes of Discogs 2026"), as those of the source imported; since 3.354.0 (F-PCLEVEL) "This compilation ℗ …" (also "℗ … this compilation"; the words of the languages of the word lists – Zusammenstellung, compilación, recopilación, compilazione, compilatie, compilação …) is on the release: the copyright of the compilation, not of the recordings' },
+    { id: 'S470', where: 'tidyLines, readUnit, loadSupplement, pcLevelPass, PC_COMPILATION_RE (3.354.0), trackFormLines (pcLines), readUnit (pcTr) (3.360.0)', note: 'Texts (3.220.0; collected item Z-PCYEARSUPP; S278, S369): "℗ © 2026 X" – a ℗ without its year right before the © shares its year (one line, until 3.219.0 the ℗ alone was left out as signs without a name); "Blue Note Records, ℗ © 2026 Creative Control Corp. under exclusive license to UMG Recordings, Inc." – the release\'s label before the signs is no part of it, "under exclusive license to" as "under license to" (S369): ℗ and © of Creative Control Corp. with the year, licensed to UMG Recordings, Inc. (one name: the company\'s form after its comma). The ℗/© years of an added source\'s notes are suggestions of the date pool too ("℗/© year in the notes of Discogs 2026"), as those of the source imported; since 3.354.0 (F-PCLEVEL) "This compilation ℗ …" (also "℗ … this compilation"; the words of the languages of the word lists – Zusammenstellung, compilación, recopilación, compilazione, compilatie, compilação …) is on the release: the copyright of the compilation, not of the recordings. Since 3.360.0 (collected item F-PCTRACKS, decided 2026-12-21) ℗ of a text with tracks – "℗ 2026 X (tracks 1, 3)", "Tracks 1, 3 ℗ 2026 X", several in a line, "all others ℗ …" – on these recordings (until 3.359.0 on all, or a label "X (1, 3),"); © stays the release\'s; "℗ 2026 A, © 2026 B": the comma is no part of the name' },
     { id: 'S471', where: 'runArtistWorks', note: 'Works (3.221.0; collected item Z-AWMSGGONE; S466): the messages that reading the works of many artists takes a while ("“Rollins”: 86 artists in MusicBrainz – the first 3 are compared …", "Looking up the works of … takes a while") go when all is read; stopped or paused they stay with their buttons. Off: they stay until closed' },
     { id: 'S472', where: 'freeTextPre (countryTailCut, COUNTRY_TAIL, COUNTRY_CODES)', note: 'Texts (3.221.0; collected item Z-COUNTRYTAIL): a country or its code in brackets at the end of a line of a person – "Savina Yannatou - voice (GR)", "Agusti Fernandez – piano ( ESP )", "Julius Gabriel - baritone sax / soprano ( D )", "Percy Pursglove (UK)" – is cut off first (the letters of cars and codes as written too); nothing is compared or offered. Off: the line was not recognized' },
     { id: 'S473', where: 'TEXT.parse (splitRoles)', note: 'Texts (3.221.0; collected item Z-SAXKIND; S040, T011): a bare kind beside "<kind> sax" in the same list – "soprano sax / tenor", "baritone sax / soprano" – is that instrument too (tenor saxophone, soprano saxophone), not the voice nor the question of "soprano" (Q019); also clarinets, recorders, flutes, trombones' },
-    { id: 'S474', where: 'freeTextRewrite, compareSupplement', note: 'Texts (3.221.0; collected item Z-NAMEONLY; S257): a name alone in a list of lines "Name – role" ("Percy Pursglove" between "Ben Dwyer – guitar" and "Torben Snekkestad – soprano sax") is a performer of the lineup (the instruments of MusicBrainz offered, S257); from an added source the person\'s role on the release already (an instrument, a voice) is what it says – confirmed, no new role. Not a heading above the list (the line before must be one of the list)' },
+    { id: 'S474', where: 'freeTextRewrite, compareSupplement', note: 'Texts (3.221.0; collected item Z-NAMEONLY; S257): a name alone in a list of lines "Name – role" ("Percy Pursglove" between "Ben Dwyer – guitar" and "Torben Snekkestad – soprano sax") is a performer of the lineup (the instruments of MusicBrainz offered, S257); from an added source the person\'s role on the release already (an instrument, a voice) is what it says – confirmed, no new role. Not a heading above the list (the line before must be one of the list). Since 3.360.0 not a work with its "by" in another language ("Eli Hart - guitar" / "Aufgenommen von Ann Lee" – no name of the list)' },
     { id: 'S475', where: 'TEXT.parse (shopLines; SHOP_EDITION_VARIANT)', note: 'Texts (3.221.0; collected item Z-EDITIONSIZES; S345): a variant of an edition with its number of copies – "100x Kallisto Edition (Half/Half Colored) + A3 Poster + 6x6cm Patch", "250x Solid Black Edition", "20x Testpress w/ Signed Cover", "300 copies on clear vinyl" – is left out as "edition" (a credit with "by" keeps the line)' },
     { id: 'S476', where: 'groupCredits, addCreditRows, dgLineupFind', note: 'Lineup and track credits (3.221.0; collected item Z-LOPEZ2; S217, S451): the lineups in the titles of the tracks name everyone who plays on a track – there an instrument of another kind says where the person plays too: "Ramón López – percussion" with "Lopez dr" in the titles keeps percussion on those tracks beside drums (drums and percussion do not exclude each other). Lines of tracks of a text still count only with the lineup\'s instrument ("Track 2: Anna – vocals")' },
     { id: 'S477', where: 'renderSupp, SUPP_UNREC_KEY', note: 'Sources (3.221.0; collected item Z-SUPPUNRECFOLD): the lines of an added source not recognized – four or more – at the end of its list, folded into one line "▸ 14 lines not recognized"; a click shows them (remembered)' },
@@ -7399,7 +7399,7 @@
     { id: 'S479', where: 'TEXT.parse (namesWithRoles, readClause)', note: 'Texts (3.222.0; collected items Z-LB-LISTLINES, Z-LB-CONEXIONES; S076): a list "Name (roles), Name (roles) …" – also with a full stop at the end, without a sign between ")" and the next name ("Serra Petale (Synthesizer, Programming, Vocals) Nic Crawshaw (Drums)"), with a comma before ")" – gives each person their own roles; a role not known is that person\'s, listed as not recognized ("Phone Call Voice"); "Additional Synthesizer Programming": programming, additional. Until 3.221.0 one unknown role made everyone take the role of the last brackets ("Drums")' },
     { id: 'S480', where: 'TEXT.parse (markedTitle, readLine0: trackBlock, footMarks)', note: 'Texts (3.222.0; collected items Z-LB-TRACKBLOCKS, Z-LB-WRITTENEXCEPT; S145): a track\'s title as a heading – with a mark of a footnote ("Hang Up (Pt 2) (*)"), "(Instrumental)", the title at the source naming guests after it ("… (feat. Adrian Quesada & Sinkane)") – makes the line "Name (roles), …" below it that track\'s credits. "Written by Serra Petale except, (*) written with Adrian Quesada and Sinkane, (**) written with Kit Sebastian …": the first name on all tracks, the names after a mark on the track whose title carries it – only when every mark is one of such a title' },
     { id: 'S481', where: 'tidyLines', note: 'Texts (3.222.0; collected item Z-LB-ASSISTED): "Assisted by Kostas Michaloudis and David Haynes" below "Engineered by …" (recorded, engineering): assistant engineers; below "Mixed by …" assistant mixing engineers, below "Mastered by …" assistant mastering engineers' },
-    { id: 'S482', where: 'tidyLines, loadRelease', note: 'Texts (3.222.0; collected item Z-LB-ADDPROD): "Additional production by X" is a producer with the attribute "additional" – on the level of the producers of the same source ("Produced by …" on the recordings: there too). Since 3.359.0 (F-HANDLEVEL) set before what was changed by hand comes back: a level set by hand stays when the import is repeated' },
+    { id: 'S482', where: 'tidyLines, loadRelease', note: 'Texts (3.222.0; collected item Z-LB-ADDPROD): "Additional production by X" is a producer with the attribute "additional" – on the level of the producers of the same source ("Produced by …" on the recordings: there too). Since 3.359.0 (F-HANDLEVEL) set before what was changed by hand comes back: a level set by hand stays when the import is repeated. Since 3.360.0 (F-ADDPRODLEVEL) an executive, associate or assistant producer does not count for it (until 3.359.0 "Additional production" went to the release beside one)' },
     { id: 'S483', where: 'tidyLines, placeOf (digitName)', note: 'Texts (3.222.0; collected item Z-LB-RECORDEDAT): "Recorded at 5db, London, Dooboire Studios, London and our collaborators studios around the world" – each place with its town ("5db": a name of a digit and letters is a name), the words for elsewhere no place (until 3.221.0 "London" was the place)' },
     { id: 'S484', where: 'tidyLines, sentencesOf, readUnit', note: 'Texts (3.222.0; collected items Z-LB-PCASSOC, Z-IZ-RELEASEDPC; S278, S369): "(c) (p) 2026 GREAT! Records in association with !K7 Music" – ℗ and © of GREAT! Records with its year (the "!" no end of a sentence; "in association with …" left out, a label information); "Released by RR GEMS Records ℗ ©" – the signs after the name: ℗ and © of RR GEMS Records beside the line of the label' },
     { id: 'S485', where: 'TEXT.parse (shopLines; LEFTOUT_LINES)', note: 'Texts (3.222.0; collected items Z-RDE-LINES, Z-LB-EDITIONLINES, Z-IZ-JACKETS; S345, S389): left out with their reason – an edition\'s lines ("- 140g 12 inch 1xLP", "- Stand. Black Variant", "- Limited Edition Splatter Variant"), a package ("- Printed Inner Sleeve", "CD Digipak", "6-Panel", "Includes booklet with lyrics", "The triple-CD comes in 6-panel … digisleeve …", "Jackets made in Estonia"), a shop ("MERCH + BUNDLES AVAILABLE VIA OFFICIAL STORE:", "The digital download album is available in 24-bit/44.1kHz quality."), a description ("Covering almost 3 hours of music. High quality recordings tapped directly from stage mixer."), a contact ("Inquiries: …@…"), headings ("ALBUM CREDITS:", "All songs:")' },
@@ -7441,9 +7441,9 @@
     { id: 'S521', where: 'addNotesCompanies', note: 'Texts (3.223.0; collected item Z-OTHERMEDIA): a line of the notes for tracks this release does not have ("Tracks 2-5 to 2-10: Recorded November 9, 1964 in Hilversum, The Netherlands" where MusicBrainz has one medium) is listed as such – no longer gone silently' },
     { id: 'S522', where: 'sentencesOf', note: 'Texts (3.224.0; collected item Z-DAYDOT): "Recorded 4. February 2023 by …" – a day with its full stop before a month is no end of its sentence (until 3.223.0 "Recorded 4" and "February 2023 by …" not recognized)' },
     { id: 'S523', where: 'coverLines3223 (– live at), addCredit (prodCo)', note: 'Texts (3.224.0; collected item Z-RECBYDASH): "Recorded … by RouteStock production – live at The Hot Tin, Faversham UK" – the name ends before "– live at" (The Hot Tin recorded at, Faversham its area); a production company that recorded it (…production, …productions) is a label – "recorded by" (the label–recording relationship "recording", C021)' },
-    { id: 'S524', where: 'coverLines3223 (role, then a task by)', note: 'Texts (3.224.0; collected item Z-ENGCOLON): "Recording engineer: Henry Dagg, mixed and mastered by Ferran Conangla at FCM Studio, Barcelona." – two credits: Henry Dagg the recording engineer, Ferran Conangla mix and mastering; the "at" belongs to the tasks it follows (FCM Studio mixed at and mastered at – no recorded at)' },
+    { id: 'S524', where: 'coverLines3223 (role, then a task by), sentenceLines (behindNames) (3.360.0)', note: 'Texts (3.224.0; collected item Z-ENGCOLON): "Recording engineer: Henry Dagg, mixed and mastered by Ferran Conangla at FCM Studio, Barcelona." – two credits: Henry Dagg the recording engineer, Ferran Conangla mix and mastering; the "at" belongs to the tasks it follows (FCM Studio mixed at and mastered at – no recorded at). Since 3.360.0 for every work with its own "by" or "at" behind the names of a colon ("Guitar: A, B, recorded at Studio Nord", "A: guitar, recorded by B"); "… by B" / "at Studio West" on the next line is the place of all of its works' },
     { id: 'S525', where: 'coverLines3223 (societies with "/")', note: 'Texts (3.224.0; collected item Z-PROSLASH): rights societies in brackets written with "/" after a name ("Barry Guy (PRS/MCPS/PPL)") are read like those with commas – only the societies the mapping knows (RIGHTS_SOCIETIES); until 3.223.0 "PPL)" became a composer' },
-    { id: 'S526', where: 'coverLines3223 (Track N … by, Track M … by)', note: 'Texts (3.224.0; collected item Z-TRACKSCOMPOSED): "Tracks 1, 2, 5 composed by A and B, Track 3 composed by B, Track 4 composed by A." – each part with its tracks a credit of its own; the sentences after the last part ("Recorded …", "Recording engineer: …") hold for the release, not for its tracks' },
+    { id: 'S526', where: 'coverLines3223 (Track N … by, Track M … by)', note: 'Texts (3.224.0; collected item Z-TRACKSCOMPOSED): "Tracks 1, 2, 5 composed by A and B, Track 3 composed by B, Track 4 composed by A." – each part with its tracks a credit of its own; the sentences after the last part ("Recorded …", "Recording engineer: …") hold for the release, not for its tracks. Since 3.360.0 (F-TRACKFORMS) also "Tracks 1 & 3 mixed by A, 2 & 4 by B", "…, all others by C", "Tracks 1, 3 recorded at A, 2, 4 at B" (until 3.359.0 a person "4 by B")' },
     { id: 'S527', where: 'Q005, R100, askTranslation (presetAnswer)', note: 'Roles (3.224.0; collected items Z-TEXTROLE, Z-TEXTTOGGLE): "Text", "text", "Texts" alone – liner notes on the release, taken at once as a suggestion; the question Q005 stays at the row: one click makes it lyricist on the works, another liner notes again' },
     { id: 'S528', where: 'addCreditRows', note: 'Roles (3.224.0; collected item Z-DIRECTORCREDIT; S460): "Barry Guy – bass, director, composer" – the conductor credited as written ("director"), no longer "music director" (that was only the way to the conductor)' },
     { id: 'S529', where: 'coverLines3223 (painting)', note: 'Texts (3.224.0; collected item Z-OILCANVAS2; S508): "Original Oil on Canvas Cover Artwork by X" – an illustration without role credit (MusicBrainz has none for it); the technique is given nowhere' },
@@ -7545,13 +7545,13 @@
     { id: 'S625', where: 'TEXT.parse (shopLines: shopSentence)', note: 'Texts (3.247.0; collected item Z-PKGSENTENCES; S299, S463): a paragraph of a shop with credits in it ("180g black vinyl … Mixed and mastered by Brock Van Wey. Photographic compositing, layout, and design by zakè. Edition of 100.") is read sentence by sentence: the credits are read (a Bandcamp edition\'s text compared with the credits), the shop\'s sentences left out. Switched off: the whole paragraph left out as the shop\'s' },
     { id: 'S626', where: 'TEXT.parse (shapes3248: tracksLine; shapeRes)', note: 'Texts (3.248.0; collected item Z-TRACKSON; T010): tracks named without the word "tracks" – "Synthesizer on 1, 2, 3, 4, 6 and 8", "Bass on 4 and 5", "Guitarra en 5 y 7", "Sintetizador en canciones 2 y 9", "en las pistas 1, 2, 3", "Gitarre auf 3 und 5", "sur 2", "em 4" – are the tracks of that role ("on tracks …"): numbers only, each one a track of the release; without a word for the tracks only with a role before it in the line. "on all tracks", "en todas las canciones", "auf allen Stücken", "sur tous les morceaux" … say nothing new: all tracks (not before "except"). Switched off: such a line not recognized, or its numbers read as a name' },
     { id: 'S627', where: 'TEXT.parse (shapes3248: nameLine, roleLine)', note: 'Texts (3.248.0; collected item Z-NAMEBLOCK; S058, S087): a name alone in a line (after an empty line) with the lines of its roles below it, up to the next empty line – "Gerardo Ponce" / "Sintetizador en 1, 2, 3, 4, 6 y 8" / "Guitarra en 5 y 7" / "Trompeta en 3" – each role line is that person\'s ("Gerardo Ponce - Guitarra on tracks 5, 7"); two lines of roles at least, or one with its tracks (a name and one role is a pair of S058); a word not known in a line of one or two words is asked as usual, while most lines are roles. Not a group\'s heading (S087: names below it). Switched off: only the first line below the name was read with it (S058), the others not recognized' },
-    { id: 'S628', where: 'addCredit (shapeRes: notName)', note: 'Texts (3.248.0; collected item Z-NOTRACKNAME): a "name" that is only tracks – "en 5 y 7", "on tracks 3", "En Todas Las Canciones", "all tracks" – is never an entry: the line is not recognized. Switched off: such words could become an entry' },
+    { id: 'S628', where: 'addCredit (shapeRes: notName)', note: 'Texts (3.248.0; collected item Z-NOTRACKNAME): a "name" that is only tracks – "en 5 y 7", "on tracks 3", "En Todas Las Canciones", "all tracks" – is never an entry: the line is not recognized. Switched off: such words could become an entry. Since 3.360.0 a side alone is no name either ("Mixed by X, side A" on a release without sides)' },
     { id: 'S629', where: 'TEXT.parse (shapes3248: dashLine)', note: 'Texts (3.248.0; collected item Z-DASHTIGHT; S298): a hyphen only after a name – "Raúl Ponce Ramírez- Batería y sintetizador", "Jerónimo García Elizondo-Guitarra" – reads as "Name - Role" when everything after it is roles; written tight ("Name-Role") the name has two words at least ("Co-Producer" is a role), with a space after it one ("Jonás®- Voz"); a name with a hyphen of its own keeps it ("Jean-Pierre Durand-Guitar"). Switched off: not recognized, or the hyphen kept in the name ("Andrés Lupone-")' },
     { id: 'S630', where: 'TEXT.parse (shapes3248: dotLine)', note: 'Texts (3.248.0; collected item Z-ROLEDOT): a full stop between roles in brackets – "Zac Anderson (guitar. vocals)" – is a comma: guitar and vocals. Only when every part is roles ("(acc. guitar)" stays). Switched off: the line not recognized' },
     { id: 'S631', where: 'addCredit', note: 'Names (3.248.0; collected item Z-TMSIGN): the sign of a trade mark at a name – "Jonás®", "Name™" – is no part of the name the dashboard searches; the credit keeps it ("credited as Jonás®"). Switched off: the name with the sign. Since 3.321.0 a new artist keeps the sign (S890); the members of the release\'s groups are compared first (S889)' },
     { id: 'S632', where: 'TEXT.parse (finishPlaces)', note: 'Names (3.248.0; collected item Z-ACCENTNAME): one name written with and without its accents in the same text – "Mateo Sanchez Galán" (Grabación) and "Mateo Sánchez Galán" (Producido y mezclado) – is one entry: the spelling with the most accents its name, the other credited as written. Switched off: two entries' },
     { id: 'S633', where: 'TEXT.parse (shapes3248: foreignBy, foreignLines; SENT_VERB, SENT_NOUN), mapRole (ROLE_TERMS), foreignBy (3.359.0)', note: 'Texts (3.249.0; collected item Z-ROLESES; T039): roles in Spanish, German, French, Italian and Portuguese – "Portada", "Mezcla", "Máster", "Grabación", "Producción", "Letra", "Diseño", "Ingeniero de sonido", "Gemischt von", "Aufgenommen von", "Mixé par", "Pochette", "Paroles", "Prodotto da", "Copertina", "Testi", "Gravado por", "Capa" … (and "Master" alone) – are the English roles of the register (a translation: no role credit, S032); a sentence of them – "Producido por X", "Mezcla y Masterización por X", "Portada digital por X", "Todas las canciones fueron compuestas y ejecutadas por" / "Diles que no me maten." – is read as the same sentence in English ("Mixed and mastered by X", "Digital artwork by X", "All songs were composed and performed by …"; a line that ends with "por", "von", "par", "da" with the next one). Words that differ by language are asked as before (Q006). Switched off: such sentences not recognized (the words of a role alone are S032\'s, with the table T039). Since 3.359.0 a second credit in the sentence ("Gemischt von A im Studio Nord, Berlin und gemastert von B") and the place after the name in the words of the language ("im Studio Nord", "en Estudio Norte", "au Studio Nord", "à Berlin", "en Madrid") are read too' },
-    { id: 'S634', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs, sentenceAlt, TEXT.parse (shapeRes)', note: 'Texts (3.249.0; collected item Z-LANGTAGS; T069): the words of a sentence – "and", "by", "on" (tracks), the words for tracks, "the", "all", "except", "were", "additional" – are a table of the mapping file, each spelling with its language (y@es, e@it,pt, por@es,pt, canciones@es …; the search field filters "@es"), as the roles and instruments. A text reads the words of the languages it has – English and each language of its words of four letters or more that a table has ("Sintetizador", "canciones" → Spanish) –, so short words of one language ("e", "en", "da", "su", "em") do not read an English text. Switched off: every language for every text' },
+    { id: 'S634', where: 'SENTENCE_WORDS, SENTENCE_INDEX, sentenceLangs, sentenceAlt, TEXT.parse (shapeRes)', note: 'Texts (3.249.0; collected item Z-LANGTAGS; T069): the words of a sentence – "and", "by", "on" (tracks), the words for tracks, "the", "all", "except", "were", "additional" – are a table of the mapping file, each spelling with its language (y@es, e@it,pt, por@es,pt, canciones@es …; the search field filters "@es"), as the roles and instruments. A text reads the words of the languages it has – English and each language of its words of four letters or more that a table has ("Sintetizador", "canciones" → Spanish) –, so short words of one language ("e", "en", "da", "su", "em") do not read an English text. Switched off: every language for every text. Since 3.360.0 (F-TRACKFORMS, S074) the word between two numbers of tracks is read in every language in any text ("guitar on 2 e 5")' },
     { id: 'S635', where: 'mapRole (ARR_OF_RE, ARR_AFTER_RE, ARR_FAMILY), TEXT.parse (shapes3248: arrLine)', note: 'Roles (3.249.0; collected item Z-ARREGLO; R051): the arrangement of instruments – "Arreglo de vientos", "Arreglos de cuerdas", "arrangement of winds", "string arrangements", "horn arrangement" – is arranged by with those instruments (the instrument arranger: wind instruments, strings, horn); "Arreglo de vientos y cuerdas" an arrangement of each (until 3.248.0 "Arreglo de vientos" was left out as a role of fantasy and "cuerdas" a row of its own). In another language a translation (no role credit). Switched off: as until 3.248.0' },
     { id: 'S636', where: 'TEXT.parse (shapes3248: twiceLine), INSTRUMENT_ALIASES', note: 'Instruments (3.249.0; collected item Z-INSTRWORDS): a word written once alone and once with the next word – "Guitarra y Drum Drummachine" – is the longer one (drum machine); "Drummachine", "drum-machine" are the drum machine, "Sinte" the synthesizer (credited "sinte"), "Delay" the effects (credited "delay"), "winds" the wind instruments (the last four words of the mapping file, INSTRUMENT_ALIASES). Switched off: "Drum Drummachine" not recognized' },
     { id: 'S637', where: 'TEXT.parse (readClause: STATE_ABBR, stateOf)', note: 'Texts (3.250.0; collected item Z-PLACEAFTER; S028, T070): a place and the abbreviation of its state after a name – "Engineered and mastered by George Bennett, The Gap, QLD", "Mixed by Ann Lee, Brooklyn, NY" – is the area of each verb (engineered in, mastered in), its state written out ("Queensland, Australia"); the name is the person. Switched off: "The Gap" and "QLD" are people (as until 3.249.0). Since 3.359.0 the state may be followed by its country ("Brooklyn, NY, USA"), and the reading is S849\'s (tailOfNames)' },
@@ -7586,7 +7586,7 @@
     { id: 'S666', where: 'TEXT.parse (mediaTrackLines)', note: 'Texts (3.255.0; collected item Z-ENSMEDIA): tracks of a medium written with it – "(CD1 8; CD2 5–7)", "(CD1: 2)", "on CD 1, track 3", "CD 2 tracks 5–7" – are read as the tracks 1-8, 2-5 to 2-7 … for every name (until 3.254.0 the line was not recognized, and "Choir: X (CD1 2, 3)" lost its tracks)' },
     { id: 'S667', where: 'TEXT.parse (ensembleLines)', note: 'Texts (3.255.0; collected item Z-ENSMEDIA): a line only of a name that begins with a word of ensembles – "Ensemble Vocal Alix Bourbon", "Chœur de Chambre …", "Orchestre de …", "Ensemble Modern" (its tracks after it maybe) – is the ensemble\'s name (until 3.254.0 "Ensemble" was taken for a role and "Vocal Alix Bourbon" for the name): a vocal ensemble or choir choir vocals, an orchestra orchestra, any other ensemble asked: performer on the recordings? (Q016). Not the release\'s artist (S068)' },
     { id: 'S668', where: 'TEXT.parse (the end of the reading), freeTextRewrite (S474), performerKnownRows', note: 'Performers (3.255.0; collected item Z-ENSMEDIA): a performer the text gives only by naming – a name alone in a lineup (S474: now asked, Q016, "lineup"), a member below the heading of a group and the group itself (S113, S114), the names below a lineup\'s heading (S257), an ensemble (S667) – is left out where the person is the release\'s artist, an artist of its tracks in MusicBrainz or credited for the recordings already (instruments, voices, conductor …): no row, no question' },
-    { id: 'S669', where: 'TEXT.parse (roleTracksNameLines)', note: 'Texts (3.255.0; collected item Z-ROLETRACKSNAME; S120, S626): the tracks between a role and the name – "Bass on tracks 3, 5: Jane Roe", "Bajo en 3 y 5: …", "Bass auf 3, 5: …" – and the roles of a name after a colon each with its tracks – "Jim Rye: guitar on tracks 2; piano on 4" – are read as "Jane Roe – Bass on tracks 3, 5", "Jim Rye – guitar on tracks 2, piano on 4" (until 3.254.0 not recognized)' },
+    { id: 'S669', where: 'TEXT.parse (roleTracksNameLines)', note: 'Texts (3.255.0; collected item Z-ROLETRACKSNAME; S120, S626): the tracks between a role and the name – "Bass on tracks 3, 5: Jane Roe", "Bajo en 3 y 5: …", "Bass auf 3, 5: …" – and the roles of a name after a colon each with its tracks – "Jim Rye: guitar on tracks 2; piano on 4" – are read as "Jane Roe – Bass on tracks 3, 5", "Jim Rye – guitar on tracks 2, piano on 4" (until 3.254.0 not recognized). Since 3.360.0 also with "by": "Bass on tracks 1 and 3 by X", "Bass (tracks 1, 3) by X", in every language' },
     { id: 'S670', where: 'TEXT.parse (editionArtLines), editionAskSkip', note: 'Texts (3.255.0; collected item Z-EDITIONART2; S652): an artwork credit written with its edition another way – "Cover art for the 2014 reissue by …", "Artwork (Deluxe Edition) by …", "First edition cover by …" – is read as the artwork of that edition ("Cover art [2014 reissue]") and asked like S652: is this release that edition? Without an answer the credit is left out; no role credit names the edition. For every free text (until 3.254.0 S652 asked on Bandcamp only, and these lines were not recognized)' },
     { id: 'S671', where: 'dedTrackNotes, runDedications', note: 'Dedications (3.255.0; collected item Z-DEDTRACKNOTE; S097, S107, S337, S344): a dedication in the notes of one track – "Track 3: For Peter Kowald", "Track 3:" with "For Peter Kowald" below it, "Track 3: dedicated to …" – belongs to the work of that track (as S337; until 3.254.0 to the release group, "Track 3: For …" in one line not at all); the conditions of S097/S107; without a name ("For solo piano") a hint at the track as before' },
     { id: 'S672', where: 'pageLines (S661), textSeriesOf, loadSeries', note: 'Series (3.255.0; collected item Z-BROADCASTSERIES; S661, S394): the programme of "broadcast by “Battiti dal Vivo”, Radio3 RAI" is offered as a series of recordings like a session series (S394) – only when MusicBrainz has a series of that name (no "Create series"); the edit note keeps it as its credit' },
@@ -7801,7 +7801,7 @@
     { id: 'S883', where: 'editionAskSkip (physical), editionHtml, editionAnswer', note: 'Artwork (3.320.0; Kurzfrage digital artwork, decided 2026-12-11; Steve Roach; S652, S882, S293): on a digital release (all media "Digital Media") the artwork of the covers of a physical edition (S882) asks at its entry: "Did Steve Roach make the digital artwork too?" – "Yes, the digital one too" takes it, "No, only the CD covers" leaves it out (the physical medium as the page or the text names it); without an answer it is left out. On a release with a physical medium it is taken. The answer kept as those of S652' },
     { id: 'S884', where: 'LEFTOUT_TABLE (noReprint, r3320), shopLines', note: 'Texts (3.320.0; collected item F-PROMOLAST, decided 2026-12-11; Steve Roach; S271, S320, S485, S517): a sentence that says the edition will not be made again – "There will be no other physical release on any medium once they are gone.", "will not be repressed", "one-time pressing", "no second edition", "once they\'re gone, they\'re gone", "keine Nachpressung", "edición única", "pas de réédition", "nessuna ristampa" – is left out ("no reprint"). "Reissue of the 1975 album", "second pressing" stay what they are' },
     { id: 'S885', where: 'TEXT.parse (readLine: a year, a name and a society; the society after a holder), yhOf, yhHtml, yhAnswer', note: 'Texts (3.320.0; collected item F-YEARPUBSOC, decided 2026-12-11; Steve Roach; S043, S045, S777, T045): a line of a year, a name and a rights society without a sign – "2026 Soundquest Music BMI" – asks at the entry: "©", "℗" or "Publisher"; the year goes to the relationship chosen (its date), the society is the release\'s rights society (T045), never part of the name – after ℗ or © too ("℗ 2026 Soundquest Music BMI": ℗ Soundquest Music, BMI). Neighbours: "Soundquest Music (BMI)" (publisher, as before), "Soundquest Music-BMI", "℗ & © 2026 X" (S777). Until 3.319.0 not recognized, or "BMI" part of the name. Since 3.322.0 also a year and a name only, when MusicBrainz has a label of that name (S896). Since 3.323.0 also the answer “© & ℗” (S904)' },
-    { id: 'S886', where: 'mediumOfRow (PHYSICAL_PARTS), leftOutForMedium', note: 'Editions (3.320.0; collected item F-PHYSICALPART, decided 2026-12-11; Steve Roach; S037, S293, S026; T074): a credit for a part of a physical edition – "Insert card design by Nathan Youngblood" (insert card, inlay, tray card, sleeve, obi, disc label, jewel case, booklet) – on a release without a physical medium (all "Digital Media") is left out "for a physical edition" (listed so); a booklet only where the page names no digital booklet. On a CD: design credited "insert card design" (S037). Since 3.322.0 a part before another role of the artwork, or alone (S894); a digital booklet in every language of the word lists; held on Skip with "Take" since 3.344.0 (S968)' },
+    { id: 'S886', where: 'mediumOfRow (PHYSICAL_PARTS), leftOutForMedium, companyLeftOutForMedium (MADE_ROLE) (3.360.0)', note: 'Editions (3.320.0; collected item F-PHYSICALPART, decided 2026-12-11; Steve Roach; S037, S293, S026; T074): a credit for a part of a physical edition – "Insert card design by Nathan Youngblood" (insert card, inlay, tray card, sleeve, obi, disc label, jewel case, booklet) – on a release without a physical medium (all "Digital Media") is left out "for a physical edition" (listed so); a booklet only where the page names no digital booklet. On a CD: design credited "insert card design" (S037). Since 3.322.0 a part before another role of the artwork, or alone (S894); a digital booklet in every language of the word lists; held on Skip with "Take" since 3.344.0 (S968). Since 3.360.0 (F-MEDIUMROLE, decided 2026-12-23) on a digital release also who pressed, manufactured, printed, glass mastered, duplicated or replicated a carrier, and where: on Skip with "Take" (S968) – "Distributed by" stays' },
     { id: 'S887', where: 'TEXT.parse (IMPROV_ALL_LANG, IMPROV_PARTS_BY, improvNoName; finishPlayers), BANDCAMP.toRelease (albumPlayers)', note: 'Texts (3.321.0; collected item F-IMPROVALLLANG, decided 2026-12-11; Diles que no me maten; S348, S650, S222, S634): "all improvised" in every language of the word lists – "Esta canción fue improvisada en su totalidad", "Toda la música es improvisada", "Komplett improvisiert", "Entièrement improvisé", "Interamente improvvisato", "All music was completely improvised." – and nobody writing: the players of the text (any form of their lines, "Name- instrument" too) are the composers of the tracks, marked as improvisations (S222); said in "about", the players of the credits (marked as from "about"). "I, II, III por el diablo y todos sus amigos" (parts, "by", no name) left out with it. Neighbours: "Improvisations by A and B" (only these), "Partly improvised", "Improvised solos" (no composers), a text that names a composer. Until 3.320.0 only English with "Name: instrument" lines' },
     { id: 'S888', where: 'startArtistCreate (discogsArtistIdOf, lookupUrls with the key of Discogs), webProfile (T032)', note: 'Artists (3.321.0; collected item F-CREATEDISCOGSALL, decided 2026-12-11; Âmes bleues, Omertà, Bandcamp; S239, S426, S213, S238, Z-ALIAS): "Create artist" of an entry with a link to an artist of Discogs loads its Discogs profile whatever the source (until 3.320.0 only the Discogs source): the groups and members MusicBrainz has by their Discogs links as "member of band" without instruments (S239: the group of this release with the instruments of here), the aliases ("performs as"), born / died; its Discogs page among the URLs. The page of an artist on Discogs after a name in a text ("Ann Lee – guitar" and her page on Discogs) is a link of the entry (T032). The access to Discogs stays where it is' },
     { id: 'S889', where: 'suggestByName (releaseMembers), linkRelSelf, REL_SELF_KEY, settings (rel-self-link) (3.351.0)', note: 'Artists (3.321.0; collected item F-MEMBERFIRST, decided 2026-12-11; Diles que no me maten; S283, S213, S239, S631): a person is compared first with the members of the release\'s groups in MusicBrainz ("member of band", former members too) – the same name, also without a sign of a trade mark ("Jonás®" – Jonás) – and that member offered first ("member of …"); only without one the search by name. Since 3.323.0 also a member named longer in MusicBrainz, or by an alias (S900). Since 3.332.0 also evidence of "Only link" (S934); since 3.351.0 (collected item F-GROUPSELF, decided 2026-12-19; S900, S909) the name of an artist of the release itself – "Agustí Fernández Ensemble" of the release by that group – is that artist, offered first without a search ("artist of this release"), a member of its group whose name the credited one begins with after it ("member of …"); until 3.350.0 only the member (S909) and no search. Linked as every name MusicBrainz links to this release once ("found in this release", S242); ⚙ Settings → Sources → "Link an artist of the release of the same name at once" (off) links it also where S242 does not – the member still offered to switch' },
@@ -8040,7 +8040,7 @@
     { id: 'S077', where: 'TEXT.parse (namesScoped, readClause; bandNames)', note: 'Texts (3.43.0): names before a dash or colon are split like names after "by" – "Jane Roe & John Doe – vocals" gives two credits (before: one artist "Jane Roe & John Doe"); and a name of the release\'s artists is never cut at its "&", "and" or comma, on either side ("Produced by Simon & Garfunkel", "Florence and the Machine" – before: "Simon" and "Garfunkel")' },
     { id: 'S076', where: 'TEXT.parse (readClause, namesWithRoles; S055 items)', note: 'Texts (3.43.0): several names with their roles in brackets in one clause – "Jane Roe (bass, vocals), John Doe (drums)", "Featuring: Jane Roe (vocals), John Doe (guitar)" – each a credit of its own (before: one credit "Jane Roe (bass, vocals), John Doe" – drums)' },
     { id: 'S075', where: 'TEXT.parse (clauses, splitBy, readUnit, by-path)', note: 'Texts (3.43.0): a second "<verb> by" joined with "and", "&" or "/" is a credit of its own – "Recorded by A at Studio X and mastered by B at Studio Y", "Produced by A and mixed by B" (before: B lost, or "mixed by B" a name); a name with "in", "for" or "with" after "by" ("Mixed by X in Dolby Atmos", "Mastered by X for Vinyl", "Produced by X with Y") is listed as not recognized, not credited as written; a clause of a line that gives nothing is listed ("Jane Roe – bass; vocals": “vocals”)' },
-    { id: 'S074', where: 'TEXT.parse (NAME_TRACKS, EXCEPT_TRACKS, namesScoped, readLine)', note: 'Texts (3.43.0): a track list in brackets after a name is that name\'s – "Produced by Jane Roe (tracks 1-2), John Doe (track 3)", "Drums: Jane Roe (tracks 1, 2), John Doe (tracks 3, 4)", also on an "and Name (tracks …)" line below a "by" line (S071) – before, the last list of the line counted for every name and the others were dropped; tracks named by what they are not ("except track 3", "(not on track 3)", "all other tracks") are not read: the line is listed as not recognized (before: the tracks named were taken as the credit\'s)' },
+    { id: 'S074', where: 'TEXT.parse (NAME_TRACKS, EXCEPT_TRACKS, namesScoped, readLine), trackForms, trackFormLines, trackListSaid, trackSign (3.360.0)', note: 'Texts (3.43.0): a track list in brackets after a name is that name\'s – "Produced by Jane Roe (tracks 1-2), John Doe (track 3)", "Drums: Jane Roe (tracks 1, 2), John Doe (tracks 3, 4)", also on an "and Name (tracks …)" line below a "by" line (S071) – before, the last list of the line counted for every name and the others were dropped; tracks named by what they are not ("except track 3", "(not on track 3)", "all other tracks") are not read: the line is listed as not recognized (before: the tracks named were taken as the credit\'s). Since 3.360.0 (collected items F-TRACKFORMS, F-PLACETRACKS, decided 2026-12-23; S120, S526, S646, S669, S751) the tracks of a line are read however they are written, in every language, before anything else reads it: "(tr. 1, 3)", "(#1, #3)", "[1, 3]", "(1+3)", "(temas 1, 3)", "Guitar: X 1, 3; Y 2, 4", "1, 3: X - guitar", "for track 3", "side A"; "(except 2)", "except track 2", "(all other tracks)" are the other tracks (until 3.359.0 not recognized, or names like "4 by Y", "3: X", "X 1"). Only tracks the release has; one number alone behind a name is the name\'s ("Maroon 5", "Studio 54"). Several places each with its tracks – "Recorded at A (tracks 1, 3) and B (2, 4)" – are each on its own (until 3.359.0 all on the last list, or the second lost), and the tracks of a person are its place\'s too ("Recorded by X (1, 3) at A")' },
     // [3.42.3] collected items Z-GON, Z-BZ
     { id: 'S073', where: 'TEXT.parse (readClause, addCredit; titleNames)', note: 'Texts (3.42.3): "With X, <sentence>" – "With Black Zenith, Stellarium turns toward the dark geometry of the cosmos, …" – is prose, no credit (a part after a comma of five words or more, no roles); and a name that is the title of the release or of one of its tracks ("Black Zenith") is never a person, unless it is the release\'s artist too. Before: "With …" gave the name a guest performer' },
     { id: 'S072', where: 'TEXT.parse (readLine; WEBSITE_BY, NOWHERE), PRESS_TEXT_BY (3.350.0)', note: 'Texts (3.42.3): left out on purpose, not named as not recognized – "Website by X" (also "Web design by", "Site by"; MusicBrainz has no relationship for a website: "a website") and a place that is none, "Recorded all over the place" ("everywhere", "in various places": "no place named"); since 3.350.0 (collected item F-PRESSTEXT, decided 2026-12-19; as S747) a press text – "Press Text by Tim Holt", "Press release:", "Pressetext:", "Texto de prensa de", "Texte de presse :", "Comunicato stampa di" –: left out with its reason ("a press text"), the rest of the line read on; until 3.349.0 not recognized' },
@@ -8523,7 +8523,7 @@
       show: () => ({ pairs: [['no name', LINER_NOT_NAME], ['particles', LINER_PARTICLE]] }) },
     { id: 'T028', where: 'TEXT_DISTRIBUTION', note: 'Texts (3.17.3): words for the distribution of a release ("Distribution - !K7", "Distributor: X", "Vertrieb: X") – read as "Distributed By" (C006); since 3.338.0 all roles of the making of a release in every language of the word lists (S949)',
       show: () => ({ pattern: TEXT_DISTRIBUTION }) },
-    { id: 'T029', where: 'TEXT_ABBREV, personLike, namesOnly, firstSentence, namesScoped (3.350.0)', note: 'Texts (3.21.0): a line with several sentences ("Graphic design: X. Text: Y. Produced by Z.") is read sentence by sentence – a period after these words, after an initial ("J. Smith") or before a small letter ends no sentence; since 3.350.0 (collected item F-NAMEPERIOD, decided 2026-12-19) a sentence of names only right after the names of a credit – "Graphic Design by Ida Kern. Uma Rossi", "Design: Ida Kern. Uma Rossi" – goes on as a list of the same names (two to four words with capitals each; no role, no word of places, no ensemble); until 3.349.0 the second name lost, or one name "Ida Kern. Uma Rossi". "Thanks to …", a credit of its own, a word alone ("Berlin.") end the sentence as before. No switch of its own (T029 has none)',
+    { id: 'T029', where: 'TEXT_ABBREV, personLike, namesOnly, firstSentence, namesScoped (3.350.0), cutSentences, sentenceLines (3.360.0)', note: 'Texts (3.21.0): a line with several sentences ("Graphic design: X. Text: Y. Produced by Z.") is read sentence by sentence – a period after these words, after an initial ("J. Smith") or before a small letter ends no sentence; since 3.350.0 (collected item F-NAMEPERIOD, decided 2026-12-19) a sentence of names only right after the names of a credit – "Graphic Design by Ida Kern. Uma Rossi", "Design: Ida Kern. Uma Rossi" – goes on as a list of the same names (two to four words with capitals each; no role, no word of places, no ensemble); until 3.349.0 the second name lost, or one name "Ida Kern. Uma Rossi". "Thanks to …", a credit of its own, a word alone ("Berlin.") end the sentence as before. No switch of its own (T029 has none). Since 3.360.0 (F-SENTENCELINES, found 2026-12-23) each sentence of a line that is a credit is a line of its own before anything else reads the line: "Recorded by A. Guitar: B" (until 3.359.0 only B, with the wrong role), "Recorded at Studio Nord. Mixing engineer: B" (a place "Studio Nord. Mixing engineer"). Prose without two credits stays whole; the tracks before a colon hold for the whole line',
       show: () => ({ pattern: TEXT_ABBREV }) },
     { id: 'T030', where: 'TEXT_IGNORE_LINE, TEXT_PACKAGE', note: 'Texts (3.21.0): lines left out on purpose – thanks ("Thanks to …", "Danke an …"), endorsements ("X plays exclusively on Y bass strings"), "appears courtesy of …", [3.30.8] the package ("Including a 52 p. booklet."); listed apart from the lines not recognized',
       show: () => ({ pairs: [['thanks, endorsements, courtesy', TEXT_IGNORE_LINE], ['the package', TEXT_PACKAGE]] }) },
@@ -13978,6 +13978,26 @@
     /** [3.21.0] A later sentence of a line that starts a credit ("Text: X", "Produced by X", "℗ …") or is left out (T030). */
     const creditLike = (u) => /^[^:]{1,40}:\s/.test(u) || /\sby\s/i.test(` ${u} `) || /^(?:℗|Ⓟ|©|\(p\)|\(c\))/i.test(u) || /\s[–—]\s/.test(u) || TEXT_IGNORE_LINE.test(u);
 
+    /** The sentences of a line as they stand (T029; since 3.360.0 for sentenceLines too). */
+    function cutSentences(line) {
+      const out = [];
+      let start = 0;
+      const re = /[.!?]\s+(?=[\p{Lu}℗©Ⓟ(“"‘'])/gu;
+      let m;
+      while ((m = re.exec(line))) {
+        const word = (line.slice(start, m.index).match(/(\S+)$/) || ['', ''])[1].replace(/^[(“"‘']+/, '');
+        const dotted = /\.\S/.test(word) && !/\.[a-z]{2,}(?:\/\S*)?$/i.test(word);
+        if (/^\p{L}$/u.test(word) || TEXT_ABBREV.test(word) || dotted) continue;
+        // ([Z-DAYDOT] 3.224.0, S522) "Recorded 4. February 2023 by …": a day with its full stop before a month is no end of its sentence
+        if (ruleOn('S522') && m[0][0] === '.' && /^\d{1,2}$/.test(word) && new RegExp(`^${TEXT_MONTH_WORD.source}`, 'iu').test(line.slice(m.index + m[0].length))) continue;
+        // ([Z-LB-PCASSOC] 3.222.0, S484) "GREAT! Records": a "!" inside the name of a ℗ / © is no end of its sentence
+        if (ruleOn('S484') && m[0][0] === '!' && PC_START.test(line) && start === 0 && /^(?:Records?|Recordings|Music|Label|Inc\.?|Ltd\.?|LLC|GmbH|Productions?|Entertainment)\b/.test(line.slice(m.index + m[0].length))) continue;
+        out.push(line.slice(start, m.index + 1));
+        start = m.index + m[0].length;
+      }
+      out.push(line.slice(start));
+      return out;
+    }
     /**
      * [3.21.0] The sentences of a line (T029): "Graphic design: X. Text: Y. Produced by Z." → three. A period (! ?) ends a
      * sentence only before a capital letter (or ℗ / ©), not after an initial ("J. Smith"), a short word of TEXT_ABBREV
@@ -13996,22 +14016,7 @@
         // ([Z-PCSPLIT] 3.118.0, S184: each again by its sentences – "© 2026 WEWANTSOUNDS. Licensed …")
         if (pcs.length > 1 && pcs.every((u) => /\p{L}{2}/u.test(u.replace(PC_START, '').replace(/^\s*(?:(?:19|20)\d{2}\s*)?/, '')))) return ruleOn('S184') ? pcs.flatMap(sentencesOf) : pcs;
       }
-      const out = [];
-      let start = 0;
-      const re = /[.!?]\s+(?=[\p{Lu}℗©Ⓟ(“"‘'])/gu;
-      let m;
-      while ((m = re.exec(line))) {
-        const word = (line.slice(start, m.index).match(/(\S+)$/) || ['', ''])[1].replace(/^[(“"‘']+/, '');
-        const dotted = /\.\S/.test(word) && !/\.[a-z]{2,}(?:\/\S*)?$/i.test(word);
-        if (/^\p{L}$/u.test(word) || TEXT_ABBREV.test(word) || dotted) continue;
-        // ([Z-DAYDOT] 3.224.0, S522) "Recorded 4. February 2023 by …": a day with its full stop before a month is no end of its sentence
-        if (ruleOn('S522') && m[0][0] === '.' && /^\d{1,2}$/.test(word) && new RegExp(`^${TEXT_MONTH_WORD.source}`, 'iu').test(line.slice(m.index + m[0].length))) continue;
-        // ([Z-LB-PCASSOC] 3.222.0, S484) "GREAT! Records": a "!" inside the name of a ℗ / © is no end of its sentence
-        if (ruleOn('S484') && m[0][0] === '!' && PC_START.test(line) && start === 0 && /^(?:Records?|Recordings|Music|Label|Inc\.?|Ltd\.?|LLC|GmbH|Productions?|Entertainment)\b/.test(line.slice(m.index + m[0].length))) continue;
-        out.push(line.slice(start, m.index + 1));
-        start = m.index + m[0].length;
-      }
-      out.push(line.slice(start));
+      const out = cutSentences(line);
       const units = out.map(clean).filter(Boolean);
       // [Z-PCSPLIT] (3.118.0, S184) "© 2026 WEWANTSOUNDS. Licensed …": a ℗ / © with its name ends where its sentence ends – what follows
       // is read on its own (before, a sentence after it that was no credit took the ℗ / © with it into "not recognized")
@@ -14166,7 +14171,7 @@
     const who = (P, name) => ({ id: 0, name, rawName: name, links: [] });
 
     // ([Z-TRACKOVERALL] 3.241.0) tracks counted through all media: their set says so (tracksInText)
-    const tracksOf = (P, scope) => (scope ? { indexes: [...scope.set], spec: scope.spec, unresolved: scope.unresolved || [], ...(scope.set && scope.set.overall ? { overall: scope.set.overall } : {}) } : { all: true });
+    const tracksOf = (P, scope) => (scope ? { indexes: [...scope.set], spec: P.vTracks && P.vTracks.has(String(scope.spec || '').trim()) ? P.vTracks.get(String(scope.spec).trim()).words : scope.spec, unresolved: scope.unresolved || [], ...(scope.set && scope.set.overall ? { overall: scope.set.overall } : {}) } : { all: true });
 
     const at = (P) => ({ line: P.line0, part: P.part0, pi: P.pi0, n: P.n0 });
 
@@ -14204,7 +14209,8 @@
       if (name && ruleOn('S808')) name = String(name).replace(/^\s*(?:VON|VOM|POR|PAR|DI|DA|AV|DOOR|PRZEZ)\s+(?=\p{Lu}{2})/u, '');
       const extra0 = tm ? { credited: String(name0).trim(), ...extra00 } : extra00;
       // [Z-NOTRACKNAME] (3.248.0, S628) no name: only tracks ("en 5 y 7", "En Todas Las Canciones") – the line not recognized
-      if (ruleOn('S628') && /\p{L}/u.test(String(name || '')) && shapeRes(P).notName.test(clean(String(name || '')))) {
+      // ([F-TRACKFORMS] 3.360.0) nor a side alone ("Mixed by X, side A")
+      if (ruleOn('S628') && /\p{L}/u.test(String(name || '')) && (shapeRes(P).notName.test(clean(String(name || ''))) || /^(?:side|seite|cara|lado|face|lato)\s+[A-H]\d?$/i.test(clean(String(name || ''))))) {
         if (P.curLine && !P.unrecognized.includes(P.curLine) && !P.unrecognized.includes(P.line0)) P.unrecognized.push(P.line0 || P.curLine);
         return false;
       }
@@ -16171,7 +16177,8 @@
         // [Z-NAMEONLY] (3.221.0, S474) a name alone in a list of lines "Name – role" (the line before it one, the next one too or the list's
         // end – not a heading above the list): a performer, as a name of a
         // lineup (S257: the instruments of MusicBrainz offered; from an added source the person's role the release has already)
-        if (ruleOn('S474') && ruleOn('S257')) {
+        const said0 = clean(t).match(new RegExp(`^(.+?)\\s+${trackForms(P).BY}\\s`, 'iu'));
+        if (ruleOn('S474') && ruleOn('S257') && !(said0 && formVerb(P, said0[1]))) {
           const n0 = clean(t);
           const ws = n0.split(/\s+/);
           const roleLine = (x) => x >= 0 && x < L.length && !gone.has(x) && /^\s*[^–—:]{3,60}?\s[–—-]\s+\S/u.test(L[x]);
@@ -16611,11 +16618,447 @@
       return out;
     }
 
+    // --- [F-TRACKFORMS] [F-PLACETRACKS] [F-PCTRACKS] (3.360.0, decided 2026-12-23) the tracks a line names, however they are written ----------------------
+    /** The words and signs for tracks in the languages of the text ("tracks", "tr.", "#", "Titel", "temas", "titres"), numbers, lists of them. */
+    const TF_CACHE = new Map();
+    function trackForms(P) {
+      const langs = P.langs || SENTENCE_ALL_LANGS;
+      const key = [...langs].sort().join(',');
+      if (TF_CACHE.has(key)) return TF_CACHE.get(key);
+      const words = sentenceAlt('tracks', SENTENCE_ALL_LANGS);
+      const TW = `(?:(?:${words}|titres?|pistes?|t[íi]tulos?|titol[oi]|lied(?:er)?)(?![\\p{L}])\\s*:?|(?:trks?|trx?|tk|nos?|nrs?|n[º°])\\.?(?=\\s*#?\\d))`;
+      const N = '(?:#\\s*)?(?:T\\s?)?[A-H]?\\d{1,3}(?![\\p{L}\\d]|[:.]\\d)(?!\\s*(?:"|”|″|\'|’))';
+      const AND = `(?:${sentenceAlt('and', SENTENCE_ALL_LANGS)}|&|\\+)`;
+      const SEP = `(?:\\s*(?:,|\\/|;)\\s*(?:${AND}\\s*)?|\\s*(?:[–—-]|\\b(?:to|bis|al?|au|à|tot|do)\\b)\\s*|\\s*${AND}\\s*)`;
+      const LIST = `${N}(?:${SEP}(?:${TW}\\s*)?${N})*`;
+      const LIST2 = `${N}(?:${SEP}(?:${TW}\\s*)?${N})+`;
+      const EXC = `(?:(?:${sentenceAlt('except', SENTENCE_ALL_LANGS)})(?:\\s+(?:for|from|en|on|auf|sur|em|su))?|excluding|excl\\.?|not(?:\\s+on)?|nicht(?:\\s+auf)?|without|ohne|apart\\s+from|save\\s+for|other\\s+than)`;
+      const ALL = `(?:${sentenceAlt('all', SENTENCE_ALL_LANGS)})`;
+      const ON = `(?:${sentenceAlt('on', SENTENCE_ALL_LANGS)}|in|for|für|para|pour|per|op|på)`;
+      const BY = `(?:by|${sentenceAlt('by', SENTENCE_ALL_LANGS)}|di|de)`;
+      const out = { TW, N, AND, SEP, LIST, LIST2, EXC, ALL, ON, BY };
+      TF_CACHE.set(key, out);
+      return out;
+    }
+    /** A list of tracks as the reader takes it: "#1, #3" – "1, 3", "T1 + T3" – "1, 3", "1 bis 3" – "1-3"; '' when the release has not all of them. */
+    function trackListSaid(P, said) {
+      const F = trackForms(P);
+      const parts = String(said || '').replace(new RegExp(F.TW, 'giu'), ' ').replace(/#\s*/g, '').replace(/\bT\s?(?=\d)/g, '')
+        .replace(/\s*(?:[–—]|\b(?:to|bis|al?|au|à|tot|do)\b)\s*/giu, '-').replace(new RegExp(`\\s*(?:,|;|\\/|\\s${F.AND}(?=\\s)|&|\\+)\\s*`, 'giu'), ',').split(',').map((x) => x.replace(/\s*-\s*/g, '-').trim()).filter(Boolean);
+      if (!parts.length || !parts.every((x) => /^[A-H]?\d{1,3}(?:-[A-H]?\d{1,3})?$/i.test(x))) return '';
+      const nums = parts.flatMap((x) => x.split('-')).filter((x) => /^\d+$/.test(x)).map(Number);
+      if (P.trackCount && nums.some((n) => n < 1 || n > P.trackCount)) return '';
+      if (nums.some((n, k) => k > 0 && n <= nums[k - 1]) && !parts.some((x) => /[A-H]/i.test(x))) return '';
+      const spec = parts.join(', ');
+      const set = P.resolveTracks ? P.resolveTracks(spec) : null;
+      return set && set.size ? spec : '';
+    }
+    /** Tracks no list names – all but these, a side – as a sign of their own the reader resolves ("Z901"), its words kept for what is shown. */
+    function trackSign(P, set, words) {
+      if (!P.vTracks) {
+        P.vTracks = new Map();
+        const orig = P.resolveTracks;
+        P.resolveTracks = (spec, ...rest) => { const v = P.vTracks.get(String(spec || '').trim()); return v ? new Set(v.set) : orig(spec, ...rest); };
+      }
+      const same = [...P.vTracks].find(([, v]) => [...v.set].join() === [...set].join() && v.words === words);
+      if (same) return same[0];
+      const id = `Z${901 + P.vTracks.size}`;
+      P.vTracks.set(id, { set: new Set(set), words });
+      return id;
+    }
+    const trackAllBut = (P, spec, words) => {
+      const set = P.trackCount > 1 && P.resolveTracks ? P.resolveTracks(spec) : null;
+      const rest = set ? [...Array(P.trackCount).keys()].filter((k) => !set.has(k)) : [];
+      return rest.length && set.size ? trackSign(P, new Set(rest), words) : '';
+    };
+    // (3.360.0) the words of a role or an instrument; a verb of the work, or several joined: "mixed", "gemischt und gemastert", "recorded and mixed"
+    const formRole = (P, x) => { const t = clean(x); return !!t && (isRole(P, cap(t)) || isRole(P, `${cap(t)} By`) || playable(P, t.toLowerCase()) || byRoles(P, t).length > 0 || !!(ROLE_INDEX.get(foldWord(t)) || FOREIGN_INDEX.get(foldWord(t)))); };
+    const formVerb = (P, x) => { const F = trackForms(P); const xs = clean(x).split(new RegExp(`\\s*(?:,|\\s${F.AND}(?=\\s)|&)\\s*`, 'iu')).filter(Boolean); return !!xs.length && xs.every((w) => byRoles(P, w).length > 0 || [w, ...['von', 'por', 'par', 'da', 'door', 'av', 'przez'].map((b) => `${w} ${b}`)].some((x2) => ROLE_INDEX.get(foldWord(x2))) || isCompanyRole(P, `${cap(w)} At`)); };
+    const FORM_PREP = '(?:at|in|im|in\\s+de[nmr]|bei|beim|au|aux|à|en(?:\\s+(?:el|los|la))?|em|no|na|presso(?:\\s+(?:lo|il|la))?|al|nel|nello|allo|a|op|på|w|we)';
+    /**
+     * [F-SENTENCELINES] (3.360.0, T029) "Recorded by Ann Lee. Guitar: Bo Ek", "Recorded at Studio Nord. Mixing engineer: Bo Ek": each sentence of a line that is a credit
+     * is a line of its own before anything else reads the line (until 3.359.0 one of the two was lost, or the place was "Studio Nord. Mixing engineer"). A line with a
+     * sentence that is none stays whole – but for the credits beside each other when there are two or more; the tracks before a colon hold for the whole line.
+     */
+    function sentenceLines(P, lines) {
+      const F = trackForms(P);
+      const DATE = `(?:\\s+(?:(?:on|in|im|am|en|le|el|il)\\s+)?(?:\\d{1,2}\\.?\\s+)?(?:${TEXT_MONTH_WORD.source})?\\.?\\s*(?:\\d{1,2},?\\s+)?(?:(?:19|20)\\d{2})?)?`;
+      const VERB_AT = new RegExp(`^(\\p{L}[\\p{L}\\s,&/-]{2,50}?)(?:\\s+(?:live|direct|on\\s+location))?${DATE}\\s+${FORM_PREP}\\s+(?:(?:the|der|die|das|la|le|el|il)\\s+)?(?!(?:19|20)\\d{2}(?!\\d))(\\S)`, 'iu');
+      const LONG_AT = new RegExp(`^(\\p{L}+(?:\\s*(?:,|&|\\s${F.AND}(?=\\s))\\s*\\p{L}+)*)\\s[^:]{0,160}?\\s${FORM_PREP}\\s+(?:(?:the|der|die|das|la|le|el|il)\\s+)?(?!(?:19|20)\\d{2}(?!\\d))(\\S)`, 'iu');
+      const BY = new RegExp(`^(\\p{L}[^:]{1,80}?)${DATE}\\s+${F.BY}\\s+(?:the\\s+)?(\\S)`, 'iu');
+      const SAID = /^(?:additional|extra|all|every|the|tous|toutes|todas?|todos|alle|tutt[ei]|original)\s+|^(?:(?:songs?|tracks?|music|titles?|compositions?|lyrics|words|canciones|temas|stücke|titel|musik|morceaux|brani|musiche)\s+)(?=\p{L})|^(?:was|were|is|are|wurden?|fueron|fue)\s+/iu;
+      const bare = (x) => { let t = clean(x); for (let i = 0; i < 4 && SAID.test(t); i++) t = t.replace(SAID, ''); return t; };
+      const nameStart = (m) => /[\p{Lu}\p{Lo}\d]/u.test(m[2]);
+      const roles = (x) => { const xs = String(x).replace(/\([^()]*\)/g, ' ').split(new RegExp(`\\s*(?:,|;|/|&|\\s${F.AND}(?=\\s))\\s*`, 'iu')).map((y) => y.trim()).filter(Boolean); return !!xs.length && xs.every((y) => formRole(P, y)); };
+      const nameish = (x) => { const ws = clean(x).split(/\s+/); return /^\p{Lu}/u.test(ws[0]) && ws.length <= 6 && (ws.length <= 2 || ws.every((w) => /^["“'‘(]?[\p{Lu}\p{Lo}\d&]/u.test(w) || PERSON_PARTICLE.test(w) || /^(?:and|und|y|et|e)$/.test(w))); };
+      const credit = (u0) => {
+        const u = u0.trim().replace(/[.;,]+$/, '');
+        if (PC_START.test(u)) return /\p{L}{2}/u.test(u.replace(PC_START, ''));
+        let m = u.match(/^([^:]{2,60}?)(?:\s*\([^()]*\))?\s*:\s+([^\s"“”„'‘].*)$/u);
+        if (m) return roles(m[1]) || !!colonActs(m[1].trim()) || (nameish(m[1]) && roles(m[2]));
+        m = u.match(/^(\p{Lu}[^:()–—]{1,40}?)(?:\s+[-–—]\s+(\S.*)|\s*\(([^()]+)\))$/u);
+        if (m && (roles(m[2] || m[3]) || (m[2] && roles(m[1])))) return true;
+        m = u.match(BY);
+        if (m && nameStart(m) && (formVerb(P, bare(m[1])) || roles(bare(m[1])))) return true;
+        m = u.match(VERB_AT);
+        if (m && nameStart(m) && formVerb(P, bare(m[1]))) return true;
+        // ("Recorded March 3, 4, 2019, during the … Festival at the … Studio", "Recorded between May and June 2019 at …")
+        m = u.match(LONG_AT);
+        return !!m && nameStart(m) && formVerb(P, bare(m[1])) && /\d|\b(?:during|live|between|over|across|während|zwischen|durante|pendant|entre)\b/i.test(u);
+      };
+      const TRACKS_LEAD = new RegExp(`^(?:${F.TW}\\s*)?${F.LIST}\\s*[:–—-]`, 'iu');
+      // "Mixed and mastered in September 2026 by Ferran Moll" / "at Studio West.": the place on the next line belongs to all of its works
+      const AT_NEXT = new RegExp(`^\\s*${FORM_PREP}\\s+(\\S)`, 'u');
+      const joined = [];
+      for (const l0 of lines) {
+        const prev = joined.length ? String(joined[joined.length - 1] == null ? '' : joined[joined.length - 1]).trimEnd() : '';
+        const a = prev && AT_NEXT.exec(String(l0 == null ? '' : l0));
+        const u = a && /\p{Lu}/u.test(a[1]) && /[\p{L}\d)]$/u.test(prev) ? cutSentences(prev.trim()).pop().trim() : '';
+        const m = u && !/:/.test(u) ? u.match(BY) : null;
+        if (m && nameStart(m) && formVerb(P, bare(m[1])) && !new RegExp(`\\s${FORM_PREP}\\s+\\p{Lu}`, 'u').test(u.slice(m[0].length))) joined[joined.length - 1] = `${prev} ${String(l0).trim()}`;
+        else joined.push(l0);
+      }
+      // "Recording engineer: Ann Lee, mixed and mastered by Bo Ek at Studio West" (S524): a work with its own "by" or "at" behind the names of a colon – the place is that work's
+      const behindNames = (u) => {
+        const m = ruleOn('S524') ? u.match(/^[^:]{2,60}:\s+[^:]*?,\s+(?:and\s+)?\p{Ll}[^:]*$/u) : null;
+        if (!m) return [u];
+        const parts = u.split(/,\s+(?:and\s+)?/);
+        for (let i = 1; i < parts.length; i++) {
+          const rest = u.slice(parts.slice(0, i).join(', ').length).replace(/^[\s,]+(?:and\s+)?/, '');
+          // (what was done, not one more word of a list: "Ann Lee: recording, mixing, mastering at Studio Nord")
+          if (/^(?:re-?|co-?)?(?:\p{L}+(?:ed|t[oa]s?|d[oa]s?|t[ie]|ées?|és?|is|ert|iert|ad)|written|aufgenommen|geschrieben|gemischt|opgenomen|geschreven|skrevet|skriven|nagran[ey]?|zmiksowan[ey]?)(?:\s|,)/iu.test(rest) && (BY.test(rest) || VERB_AT.test(rest)) && credit(rest)) return credit(parts.slice(0, i).join(', ')) ? [parts.slice(0, i).join(', '), cap(rest)] : [u];
+        }
+        return [u];
+      };
+      return joined.flatMap((l0) => {
+        const l = String(l0 == null ? '' : l0);
+        if (l.length > 1500 || !/[.!?]\s+[\p{Lu}℗©Ⓟ(]|:.*,\s+\p{Ll}/u.test(l)) return [l0];
+        const units = cutSentences(l.trim()).map((x) => x.trim()).filter(Boolean);
+        if (!units.length || TRACKS_LEAD.test(units[0])) return [l0];
+        const is = units.map(credit);
+        const out = [];
+        if (units.length === 1) out.push(...behindNames(units[0]));
+        else if (is.filter(Boolean).length < 2) return [l0];
+        else units.forEach((u, i) => { if (is[i]) out.push(...behindNames(u)); else if (i && !is[i - 1]) out[out.length - 1] += ` ${u}`; else out.push(u); });
+        if (out.length < 2) return [l0];
+        const raw = P.rawOf.get(l0) || l0;
+        return out.map((t) => { if (!P.rawOf.has(t)) P.rawOf.set(t, raw === l0 ? t : raw); return t; });
+      });
+    }
+    /**
+     * [F-TRACKFORMS] (3.360.0; S074, S120, S189, S526, S646, S669, S751) The tracks of a line however they are written, before anything else reads it, as the reader
+     * knows them – "(tracks 1, 3)" behind the name or the role, "Tracks 1, 3: …" before the line: "(tr. 1, 3)", "(#1, #3)", "[1, 3]", "(1+3)", "(temas 1, 3)"; "(except 2)",
+     * "except track 2"; "Guitar: X 1, 3"; "Bass on tracks 1 and 3 by X"; "1, 3: X - guitar"; "Tracks 1 & 3 mixed by A, 2 & 4 by B"; "side A".
+     * Only tracks the release has; one number alone behind a name is the name's ("Maroon 5", "Studio 54").
+     * [F-PLACETRACKS] (S074, S053) several places each with its tracks – a line each; the tracks of a person are its place's too.
+     * [F-PCTRACKS] (S470) ℗ with tracks – "℗ … (tracks 1, 3)" –, several ℗ in a line a line each; © stays the release's.
+     */
+    function trackFormLines(P, lines) {
+      const F = trackForms(P);
+      const MAYBE = new RegExp(`\\d|(?:^|[^\\p{L}])(?:side|seite|lado|cara|face|lato)\\s+[A-H](?![\\p{L}])`, 'iu');
+      const CREDIT = new RegExp(`:|\\s[–—-]\\s|(?:^|\\s)${F.BY}\\s|℗|Ⓟ|\\(p\\)|(?:^|\\s)(?:at|in|im|bei|au|aux|en|em|presso|op|på|w)\\s+(?:\\p{L}{2,3}\\s+)?\\p{Lu}`, 'iu');
+      const MONTHISH = new RegExp(`(?:${TEXT_MONTH_WORD.source})`, 'iu');
+      const roleish = (x) => formRole(P, x);
+      const verbish = (x) => formVerb(P, x);
+      const PREP = FORM_PREP;
+      const put = (t, l) => { if (t !== l && !P.rawOf.has(t)) P.rawOf.set(t, P.rawOf.get(l) || l); return t; };
+      const PC = '(?:℗|Ⓟ|©|\\([pPcC]\\))';
+      const titleLine = (t) => { const k = norm(t); return (P.titleNames || []).some((x) => k && norm(x) === k); };
+
+      const brackets = (t) => t.replace(/([(\[])\s*([^()[\]]{1,60}?)\s*([)\]])/gu, (all, a, inner) => {
+        const sq = a === '[';
+        // "(except 2)", "(all tracks except 2)", "(not on track 3)"
+        let m = inner.match(new RegExp(`^(?:${F.ALL}\\s+(?:${F.TW}\\s*)?)?${F.EXC}\\s+(?:${F.TW}\\s*)?(${F.LIST})$`, 'iu'));
+        if (m) {
+          const spec = trackListSaid(P, m[1]);
+          const id = spec ? trackAllBut(P, spec, inner) : '';
+          return id ? `(tracks ${id})` : all;
+        }
+        // "(side A)"
+        m = inner.match(/^(?:(?:on|auf|en|sur)\s+)?(?:side|seite|lado|cara|face|lato)\s+([A-H])$/iu);
+        if (m) {
+          const set = P.resolveTracks ? P.resolveTracks(m[1].toUpperCase()) : null;
+          return set && set.size ? `(tracks ${trackSign(P, set, inner)})` : all;
+        }
+        m = inner.match(new RegExp(`^(?:${F.ON}\\s+)?(${F.TW}\\s*)?(${F.LIST})(?:\\s+(?:only|nur|solo|seulement))?$`, 'iu'));
+        if (!m) return all;
+        // ("(tracks 2, 11,13)": as the reader knows it, kept as written)
+        if (!sq && /^tracks\s/i.test(m[1] || '') && /^[\dA-Z][\dA-Z\s,–-]*$/.test(m[2]) && inner.trim().endsWith(m[2])) return all;
+        // (plain numbers in round brackets are read as they are; "[1]" may be a footnote; "(1/3)" a count)
+        const many = new RegExp(`^${F.LIST2}$`, 'iu').test(m[2]);
+        if (!m[1] && !/#|T\s?\d/.test(m[2]) && !(sq && many) && !(many && /[+/]/.test(m[2]))) return all;
+        const spec = trackListSaid(P, m[2]);
+        return spec ? `(tracks ${spec})` : all;
+      });
+
+      // "Piano: A (tracks 1, 3), B (all other tracks)": the tracks the brackets before do not name
+      const otherBrackets = (t) => t.replace(new RegExp(`\\(\\s*((?:${F.ALL}\\s+)?(?:the\\s+)?(?:others?|other\\s+${F.TW}|rest|übrigen?|anderen?|demás|otr[ao]s|autres|altr[ie])(?:\\s+${F.TW})?)\\s*\\)`, 'giu'), (all, w, at) => {
+        const named = [...t.slice(0, at).matchAll(new RegExp(`\\(\\s*(?:tracks\\s+)?(Z\\d{3}|${F.LIST})\\s*\\)`, 'giu'))].map((x) => (/^Z/.test(x[1]) ? x[1] : trackListSaid(P, x[1]))).filter(Boolean);
+        if (!named.length || !P.trackCount) return all;
+        const set = new Set(named.flatMap((x) => [...P.resolveTracks(x)]));
+        const rest = [...Array(P.trackCount).keys()].filter((k) => !set.has(k));
+        return rest.length ? `(tracks ${trackSign(P, new Set(rest), w)})` : all;
+      });
+
+      const one = (l0) => {
+        const l = String(l0 == null ? '' : l0);
+        let t = l.trim();
+        if (!t || t.length > 600 || !MAYBE.test(t) || !CREDIT.test(t) || titleLine(t) || /https?:|www\./i.test(t)) return [l0];
+        const start = t;
+        t = otherBrackets(brackets(t));
+        let m;
+        // "… except track 4", "…, all tracks except 2" at the end
+        m = t.match(new RegExp(`^(.+?\\S)\\s*,?\\s+(?:${F.ALL}\\s+${F.TW}\\s*)?(${F.EXC}\\s+(?:${F.TW}\\s*)?(${F.LIST}))\\s*\\.?$`, 'iu'));
+        if (m && /\p{L}/u.test(m[1])) {
+          const spec = trackListSaid(P, m[3]);
+          const id = spec ? trackAllBut(P, spec, m[2]) : '';
+          if (id) t = `${m[1]} (tracks ${id})`;
+        }
+        // "All tracks mixed by A except 2 by B": the exception as S872 reads it
+        t = t.replace(new RegExp(`(\\s${F.EXC}\\s+)(?=(${F.LIST})\\s+${F.BY}\\s+\\p{Lu})`, 'iu'), (all, w, x) => (trackListSaid(P, x) ? `${w}track${/\D/.test(x) ? 's' : ''} ` : all));
+        // "Recorded at X: tracks 1, 3"
+        m = t.match(new RegExp(`^(\\p{L}[\\p{L}\\s,&-]{2,40}?\\s(?:at|in|by)\\s+\\p{Lu}[^:]*?)\\s*:\\s*${F.TW}\\s*(${F.LIST})\\s*\\.?$`, 'iu'));
+        if (m) { const spec = trackListSaid(P, m[2]); if (spec) t = `${m[1]} (tracks ${spec})`; }
+        // "… by X, side A", "… by X for track 3"
+        m = t.match(new RegExp(`^(.+?\\s${F.BY}\\s+.+?)\\s*,\\s*(?:on\\s+)?((?:side|seite|lado|cara|face|lato)\\s+([A-H]))\\s*\\.?$`, 'iu'));
+        if (m) {
+          const set = P.resolveTracks ? P.resolveTracks(m[3].toUpperCase()) : null;
+          if (set && set.size) t = `${m[1]} (tracks ${trackSign(P, set, m[2])})`;
+        }
+        m = t.match(new RegExp(`^(.+?\\s${F.BY}\\s+\\S.*?)\\s+(?:for|für|para|pour|per)\\s+${F.TW}\\s*(${F.LIST})\\s*\\.?$`, 'iu'));
+        if (m) { const spec = trackListSaid(P, m[2]); if (spec) t = `${m[1]} (tracks ${spec})`; }
+
+        // ℗ with its tracks, several of them
+        if (ruleOn('S470') && new RegExp(PC, 'u').test(t)) {
+          const pcs = pcLines(t);
+          if (pcs) return pcs;
+        }
+        // "Titel 1, 3: …", "1, 3: X - guitar", "1 & 3: guitar by X"
+        m = t.match(new RegExp(`^(${F.TW}\\s*)?(${F.LIST})\\s*:\\s+(\\S.*)$`, 'iu'));
+        if (m && (m[1] || (new RegExp(`^${F.LIST2}$`, 'iu').test(m[2]) && !/^\d+\s*-\s*\d+$/.test(m[2]) && (/\s[–—-]\s|:\s|\([^()]+\)\s*\.?$/.test(m[3]) || new RegExp(`\\s${F.BY}\\s`, 'iu').test(m[3]))))) {
+          const spec = trackListSaid(P, m[2]);
+          if (spec) t = `Tracks ${spec}: ${m[3]}`;
+        }
+        // "Bass on tracks 1 and 3 by X", "Bass (tracks 1, 3) by X"
+        if (ruleOn('S669')) {
+          // ("Bajo en temas 1 y 3: X", "Bass on 1, 3: X")
+          m = t.match(new RegExp(`^(\\p{L}[\\p{L}\\s/&'’-]{1,50}?)\\s+(?:${F.ON}\\s+(?:the\\s+)?(?:${F.TW}\\s*)?|\\(\\s*(?:tracks\\s+)?)(Z\\d{3}|${F.LIST})\\)?\\s*:\\s+(\\p{Lu}[^:]*)$`, 'iu'));
+          if (m && roleish(m[1])) {
+            const sp = /^Z/.test(m[2]) ? m[2] : trackListSaid(P, m[2]);
+            if (sp) return [`Tracks ${sp}: ${m[1]}: ${m[3]}`];
+          }
+          m = t.match(new RegExp(`^(\\p{L}[\\p{L}\\s/&'’-]{1,50}?)\\s+(?:${F.ON}\\s+(?:the\\s+)?(?:${F.TW}\\s*)?|\\(\\s*(?:tracks\\s+)?)(Z\\d{3}|${F.LIST})\\)?\\s+${F.BY}\\s+(\\p{Lu}.*)$`, 'iu'));
+          const spec = m && roleish(m[1]) && !new RegExp(`\\s${F.ON}\\s+(?:${F.TW}\\s*)?\\d`, 'iu').test(m[3]) ? (/^Z/.test(m[2]) ? m[2] : trackListSaid(P, m[2])) : '';
+          if (spec) t = `Tracks ${spec}: ${m[1]} by ${m[3]}`;
+        }
+        const groups = ruleOn('S526') ? groupLines(t) : null;
+        if (groups) return groups;
+        const places = ruleOn('S074') ? placeLines(t) : null;
+        if (places) return places;
+        t = tailNumbers(t);
+        const person = personRoles(t);
+        if (person) return person;
+        return [t === start ? l0 : t];
+      };
+
+      /** "℗ 2026 X (tracks 1, 3), ℗ 2020 Y (tracks 2, 4)", "Tracks 1, 3 ℗ 2026 X", "Track 2 ℗ 2020 Y, all others ℗ 2026 X": a line each. */
+      function pcLines(t) {
+        const segs0 = t;
+        t = t.replace(new RegExp(`^${F.ALL}\\s+${F.TW}\\s*[:,–—-]?\\s*(?=${PC})`, 'iu'), ''); // ("All tracks ℗ …")
+        const HEAD = new RegExp(`^(?:(${F.TW}\\s*)(${F.LIST})|(${F.ALL}\\s+)?(?:the\\s+)?(?:others?|other\\s+${F.TW}|rest|übrigen|anderen|demás|otros|autres|altri))\\s*[:,–—-]?\\s*(?=${PC})`, 'iu');
+        const segs = t.split(new RegExp(`\\s*[.,;/|·•]\\s*(?=(?:(?:${F.TW}\\s*)${F.LIST}|(?:${F.ALL}\\s+)?(?:the\\s+)?(?:others?|rest))\\s*[:,–—-]?\\s*${PC}|${PC})|(?<=\\))\\s+(?=${PC})`, 'iu')).map((x) => x.trim()).filter(Boolean);
+        const seen = new Set();
+        const out = segs.map((x) => {
+          const h = x.match(HEAD);
+          const tail = x.match(new RegExp(`\\s*\\(\\s*(?:tracks\\s+)?(Z\\d{3}|${F.LIST})\\s*\\)\\s*\\.?$`, 'iu'));
+          let spec = '';
+          if (h && h[1]) spec = trackListSaid(P, h[2]);
+          else if (tail) spec = /^Z/.test(tail[1]) ? tail[1] : trackListSaid(P, tail[1]);
+          else if (h) spec = 'rest';
+          const body = (h ? x.slice(h[0].length) : x.slice(0, tail && spec ? tail.index : undefined)).trim().replace(/[,;.]+$/, '');
+          const set = spec && spec !== 'rest' ? P.resolveTracks(spec) : null;
+          if (set) set.forEach((k) => seen.add(k));
+          return { x, body, spec };
+        });
+        if (out.some((o) => !new RegExp(`^${PC}`, 'u').test(o.body) || !/\p{L}{2}/u.test(o.body.replace(/^\([pPcC]\)/, '')))) return null;
+        // ("℗ 2026 A, © 2026 B": a line each, the comma no part of the name)
+        if (!out.some((o) => o.spec)) return out.length > 1 || out[0].body !== segs0.replace(/[,;.]+$/, '') ? out.map((o) => o.body) : null;
+        const rest = P.trackCount ? [...Array(P.trackCount).keys()].filter((k) => !seen.has(k)) : [];
+        return out.flatMap((o) => {
+          const spec = o.spec === 'rest' ? (rest.length ? trackSign(P, new Set(rest), 'all others') : '') : o.spec;
+          if (!spec) return [o.body];
+          // (© holds for the release: "℗ & © 2026 X (tracks 1, 3)" – ℗ on these tracks, © without them)
+          const both = o.body.match(/^((?:℗|Ⓟ|©|\([pPcC]\))(?:\s*(?:&|\+|\/|,|and)?\s*(?:℗|Ⓟ|©|\([pPcC]\)))+)\s*(.*)$/u);
+          if (both) return [`℗ ${both[2]} (tracks ${spec})`, `© ${both[2]}`];
+          return /^(?:©|\([cC]\))/u.test(o.body) ? [o.body] : [`${o.body} (tracks ${spec})`];
+        });
+      }
+
+      /** "Tracks 1 & 3 mixed by A, 2 & 4 by B", "… recorded at X, 2, 4 at Y", "…, all others by C": a line for each group. */
+      function groupLines(t) {
+        // (the sentence behind the last group is a line of its own: "…, Track 4 composed by A (PRS). Recorded at X.")
+        const ownSentence = (x) => { const k = x.search(/(?<=\p{Ll}{3}|\))\.\s+(?=\p{Lu}\p{Ll}+\s)/u); return k < 0 ? [x, ''] : [x.slice(0, k), x.slice(k + 1).trim()]; };
+        const m = t.match(new RegExp(`^${F.TW}\\s*(${F.LIST})\\s*[:,]?\\s+((?:(?:was|were)\\s+)?\\p{L}[\\p{L}\\s,&]{2,50}?)\\s+(${F.BY}|at|in)\\s+(\\S.*)$`, 'iu'));
+        if (!m || !verbish(clean(m[2].replace(/^(?:was|were)\s+/i, '')))) return null;
+        const CUT = new RegExp(`(?:\\s*[,;.]\\s*(?:${F.AND}\\s+)?|\\s+${F.AND}\\s+)(?:(?:${F.TW}\\s*)?(${F.LIST})|((?:${F.ALL}\\s+)?(?:the\\s+)?(?:others?|other\\s+${F.TW}|rest)))\\s+(?:${escRe(clean(m[2]))}\\s+)?(${F.BY}|at|in)\\s+(?=\\p{Lu})`, 'giu');
+        const cuts = [...m[4].matchAll(CUT)];
+        // ("Tracks 1-3 recorded at X": a period of tracks before the work – the tracks behind it)
+        if (!cuts.length) {
+          const sp = /^\d+\s*[–—-]\s*\d+$/.test(m[1]) ? trackListSaid(P, m[1]) : '';
+          const [own, next] = ownSentence(m[4]);
+          return sp ? [`${cap(clean(m[2].replace(/^(?:was|were)\s+/i, '')))} ${m[3]} ${own.replace(/[.,;]+$/, '')} (tracks ${sp})`, ...(next ? [next] : [])] : null;
+        }
+        const verb = clean(m[2].replace(/^(?:was|were)\s+/i, ''));
+        const spec0 = trackListSaid(P, m[1]);
+        if (!spec0) return null;
+        const named = new Set(P.resolveTracks(spec0));
+        const out = [`${cap(verb)} ${m[3]} ${m[4].slice(0, cuts[0].index).replace(/[.,;]+$/, '')} (tracks ${spec0})`];
+        for (let i = 0; i < cuts.length; i++) {
+          const c = cuts[i];
+          const [body, next] = ownSentence(m[4].slice(c.index + c[0].length, i + 1 < cuts.length ? cuts[i + 1].index : undefined).trim());
+          let spec = c[1] ? trackListSaid(P, c[1]) : '';
+          if (!c[1]) {
+            const rest = P.trackCount ? [...Array(P.trackCount).keys()].filter((k) => !named.has(k)) : [];
+            spec = rest.length ? trackSign(P, new Set(rest), c[2]) : '';
+          }
+          if (!spec) return null;
+          P.resolveTracks(spec).forEach((k) => named.add(k));
+          out.push(`${cap(verb)} ${c[3]} ${body.replace(/[.,;]+$/, '')} (tracks ${spec})`, ...(next ? [next] : []));
+        }
+        return out;
+      }
+
+      /** "Recorded at A (tracks 1, 3) and B (2, 4)", "Recorded by X (1, 3) at A and Y (2, 4) at B", "Recorded by X at A (1, 3) and B (2, 4)". */
+      function placeLines(t0) {
+        const m0 = t0.match(new RegExp(`^(\\p{L}[\\p{L}\\s,&/-]{2,60}?)\\s+(${PREP}|${F.BY})\\s+(\\S.*)$`, 'iu'));
+        if (!m0 || !verbish(clean(m0[1])) || !new RegExp(`\\s${PREP}\\s`, 'iu').test(` ${t0} `)) return null;
+        const isBy = new RegExp(`^${F.BY}$`, 'iu').test(m0[2]);
+        // (", tracks 1, 3" behind a place as in brackets)
+        const t = t0.replace(new RegExp(`\\s*,\\s*${F.TW}\\s*(${F.LIST})(?=\\s*(?:[,;.]|${F.AND}\\s|$))`, 'giu'), (all, x) => { const spec = trackListSaid(P, x); return spec ? ` (tracks ${spec})` : all; });
+        const TR = `\\(\\s*(?:tracks\\s+)?(Z\\d{3}|${F.LIST})\\s*\\)`;
+        const lists = [...t.matchAll(new RegExp(TR, 'giu'))];
+        if (!lists.length) return null;
+        const specOf = (x) => (/^Z/.test(x) ? x : trackListSaid(P, x));
+        const verb = cap(clean(m0[1]));
+        const body = t.slice(t.toLowerCase().indexOf(` ${m0[2].toLowerCase()} `, clean(m0[1]).length - 1) + m0[2].length + 2).trim().replace(/\.$/, '');
+        const segsOf = (x) => x.split(new RegExp(`(?<=\\))\\s*(?:,|;)?\\s*(?:${F.AND})?\\s*(?=\\S)`, 'iu')).map((y) => y.trim()).filter(Boolean);
+        if (!isBy) {
+          const segs = segsOf(body);
+          if (segs.length < 2) return null;
+          const out = [];
+          let [v, pr] = [verb, m0[2]];
+          for (const x of segs) {
+            const w = x.match(new RegExp(`^(.+?)\\s*${TR}$`, 'iu'));
+            const alone = w ? null : x.match(new RegExp(`^(\\p{Ll}+(?:\\s+${F.AND}\\s+\\p{Ll}+)?)\\s+(${PREP})\\s+([^()]+)$`, 'u'));
+            if (alone && verbish(alone[1])) { out.push(`${cap(alone[1])} ${alone[2]} ${alone[3]}`); continue; } // ("… and mixed at Studio West": all tracks)
+            const spec = w ? specOf(w[2]) : '';
+            if (!spec) return null;
+            const own = w[1].match(new RegExp(`^(\\p{Ll}+(?:\\s+${F.AND}\\s+\\p{Ll}+)?)\\s+(${PREP})\\s+(\\S.+)$`, 'u')) || w[1].match(new RegExp(`^()(${PREP})\\s+(\\S.+)$`, 'u'));
+            if (own && own[1] && !verbish(own[1])) return null;
+            if (own) [v, pr] = [own[1] ? cap(own[1]) : v, own[2]];
+            const place = own ? own[3] : w[1];
+            if (!/^(?:the\s+)?[\p{Lu}\d]/u.test(place)) return null;
+            out.push(`${v} ${pr} ${place} (tracks ${spec})`);
+          }
+          return out;
+        }
+        // with persons: "X (1, 3) at A", "X (1, 3) at A and Y (2, 4) at B", "X at A (1, 3) and B (2, 4)"
+        const pairs = body.split(new RegExp(`(?:\\s*[,;]\\s*(?:${F.AND}\\s+)?|\\s+${F.AND}\\s+)(?=\\p{Lu}[^()]*${TR.replace('(Z', '(?:Z')}\\s+${PREP}\\s)`, 'u')).map((x) => x.trim()).filter(Boolean);
+        const pr = pairs.map((x) => x.match(new RegExp(`^([^()]+?)\\s*${TR}\\s+(${PREP})\\s+([^()]+)$`, 'iu')));
+        if (pr.every(Boolean)) {
+          const out = pr.map((x) => { const spec = specOf(x[2]); return spec ? `${verb} ${m0[2]} ${x[1]} ${x[3]} ${x[4].replace(/[,;]$/, '')} (tracks ${spec})` : ''; });
+          return out.every(Boolean) ? out : null;
+        }
+        const w = body.match(new RegExp(`^([^()]+?)\\s+(${PREP})\\s+(.+)$`, 'iu'));
+        const segs = w ? segsOf(w[3]) : [];
+        if (segs.length < 2) return null;
+        const got = segs.map((x) => { const y = x.match(new RegExp(`^(?:${PREP}\\s+)?([^()]+?)\\s*${TR}$`, 'iu')); const spec = y ? specOf(y[2]) : ''; return spec ? [y[1], spec] : null; });
+        if (!got.every(Boolean)) return null;
+        const all = new Set(got.flatMap(([, x]) => [...P.resolveTracks(x)]));
+        const whole = P.trackCount && all.size >= P.trackCount;
+        return [`${verb} ${m0[2]} ${w[1]}${whole ? '' : ` (tracks ${trackSign(P, all, got.map(([, x]) => x).join(', '))})`}`, ...got.map(([pl, x]) => `${verb} ${w[2]} ${pl} (tracks ${x})`)];
+      }
+
+      /**
+       * "Ann Lee (1, 3) - guitar" – "Tracks 1, 3: Ann Lee - guitar"; "Ann Lee: guitar on 1 & 3, bass on 2", "Ann Lee: guitar (except 2), bass (2)" – each role
+       * with its tracks in brackets; "Ann Lee: guitar, bass (1, 3), drums" – the roles without tracks a line of their own.
+       */
+      function personRoles(t) {
+        const TRB = `\\(\\s*(?:tracks\\s+)?(Z\\d{3}|${F.LIST})\\s*\\)`;
+        const specOf = (x) => (/^Z/.test(x) ? x : trackListSaid(P, x));
+        const h = t.match(new RegExp(`^(\\p{Lu}[^:()–—]{1,50}?)\\s*${TRB}\\s*(:|[–—-])\\s+(\\S.*)$`, 'u'));
+        if (h && !roleish(h[1]) && !/\(/.test(h[4]) && h[4].split(/\s*(?:,|&|\/|\band\b)\s*/).filter(Boolean).every(roleish)) {
+          const spec = specOf(h[2]);
+          if (spec) return [`Tracks ${spec}: ${h[1]} - ${h[4]}`];
+        }
+        const d = t.match(/^(\p{Lu}[^:()–—]{1,50}?)(\s+[–—-]\s+|\s*:\s+)(\p{L}.*?)\.?$/u);
+        if (!d || roleish(d[1]) || /^tracks?\s/i.test(d[1])) return null;
+        // ("guitar on tracks 2 & 6, synth on track 2", "drums, sampler (tracks 2, 11,13)": as the reader knows them (S120), kept as written)
+        const plainLists = d[3].replace(new RegExp(`\\s+on\\s+tracks?\\s+${F.LIST}(?=\\s*(?:[,;.]|$|${F.AND}\\s+\\p{L}))`, 'giu'), '');
+        if (plainLists !== d[3] && !/\d/.test(plainLists)) return null;
+        if (/\((?:tracks\s+)?\d[\d\s,–-]*\)\s*$/i.test(d[3]) && !/\d/.test(d[3].replace(/\([^()]*\)\s*$/, ''))) return null;
+        const said = d[3].replace(new RegExp(`\\s+(?:on|op|på|en|auf|sur|em|su)\\s+(?:the\\s+)?(?:${F.TW}\\s*)?(${F.LIST})(?=\\s*(?:[,;.]|$|${F.AND}\\s+\\p{L}))`, 'giu'), (all, x) => { const spec = trackListSaid(P, x); return spec ? ` (${spec})` : all; })
+          .replace(new RegExp(TRB, 'giu'), (all, x) => { const spec = specOf(x); return spec ? `(${/^\(\s*tracks\s/i.test(all) ? 'tracks ' : ''}${spec})` : all; }); // (the word kept: "Teatro Nord: May 12, 2019 (tracks 1-3)" is no role's)
+        if (!new RegExp(TRB, 'iu').test(said)) return null;
+        // (the parts at the commas outside brackets, and at "and" behind a bracket)
+        const segs = [];
+        let depth = 0;
+        let cur = '';
+        for (const ch of said.replace(new RegExp(`(?<=\\))\\s+${F.AND}\\s+`, 'giu'), ', ').replace(/(?<=\))\s*\.\s+(?=\p{L})/gu, ', ')) {
+          if (ch === '(') depth++;
+          if (ch === ')') depth = Math.max(0, depth - 1);
+          if (!depth && (ch === ',' || ch === ';')) { segs.push(cur.trim()); cur = ''; } else cur += ch;
+        }
+        segs.push(cur.trim());
+        const got = segs.filter(Boolean).map((x) => { const w = x.match(new RegExp(`^([^()]+?)\\s*${TRB}$`, 'iu')); return w ? { role: w[1], spec: specOf(w[2]) } : { role: x, spec: '' }; });
+        if (!got.every((x) => roleish(x.role) || roleish(x.role.replace(/s$/, '')))) return said === d[3] || /\son\s+tracks?\s/i.test(d[3]) ? null : [`${d[1]}${d[2]}${said}`];
+        const at = got.map((x) => !!x.spec);
+        // (a list only behind the last role may be that of all of them: read as before)
+        const bare = said.replace(/\(tracks\s+/gi, '(');
+        if (at.every(Boolean)) return bare === d[3] ? null : got.map((x) => `${d[1]}${d[2]}${x.role} (${x.spec})`);
+        if (at.lastIndexOf(true) === at.indexOf(true) && at[at.length - 1]) return bare === d[3] ? null : [`${d[1]}${d[2]}${bare}`];
+        const plain = got.filter((x) => !x.spec).map((x) => x.role);
+        return [`${d[1]}${d[2]}${plain.join(', ')}`, ...got.filter((x) => x.spec).map((x) => `${d[1]}${d[2]}${x.role} (${x.spec})`)];
+      }
+
+      /** "Guitar: Ann Lee 1, 3; Bo Ek 2, 4", "Ann Lee - guitar 1, 3; bass 2, 4": two numbers and more behind a name or a role. */
+      function tailNumbers(t) {
+        if (/^tracks\s/i.test(t) || /\d{4}|\d{1,2}:\d{2}/.test(t) || MONTHISH.test(t)) return t;
+        const NUMS = `((?:#\\s*)?\\d{1,2}(?:\\s*(?:,|&|\\+|[–—-]|\\band\\b|\\bund\\b|\\by\\b|\\bet\\b)\\s*(?:#\\s*)?\\d{1,2})+|#\\s*\\d{1,2})`;
+        const END = '(?=\\s*(?:$|[;.](?:\\s|$)|,\\s*\\p{L}|\\s(?:and|&|und|y|et)\\s+\\p{L}))';
+        const h = t.match(new RegExp(`^(\\p{L}[\\p{L}\\s/&'’-]{1,40}?)(\\s*:\\s+|\\s+${F.BY}\\s+)(\\p{Lu}.*)$`, 'iu'));
+        if (h && roleish(h[1]) && !/^tracks?$/i.test(h[1])) {
+          const names = h[3].replace(new RegExp(`(\\p{Lu}[\\p{L}'’.-]*(?:\\s+(?:(?:de|da|del|della|di|du|van|von|der|den|le|la|y|al)\\s+)*\\p{Lu}[\\p{L}'’.-]*){0,4})\\s+${NUMS}${END}`, 'gu'), (all, n, x) => { const spec = trackListSaid(P, x); return spec ? `${n} (tracks ${spec})` : all; });
+          return names === h[3] ? t : `${h[1]}${h[2]}${names.replace(/\)\s*;\s*(?=\p{Lu})/gu, '), ')}`;
+        }
+        const d = t.match(/^(\p{Lu}[^:–—]{1,50}?)(\s+[–—-]\s+|\s*:\s+)(\p{L}.*)$/u);
+        if (d && !roleish(d[1])) {
+          let ok = true;
+          const roles = d[3].replace(new RegExp(`(\\p{L}[\\p{L}\\s'’-]*?)\\s+${NUMS}${END}`, 'gu'), (all, r0, x) => {
+            const r = r0.replace(/\s+(?:on|op|på|en|auf|sur|em|su)$/iu, ''); // ("guitar on 1 & 3")
+            const spec = roleish(r.replace(/^(?:and|&|und|y|et)\s+/i, '')) ? trackListSaid(P, x) : '';
+            if (!spec) ok = false;
+            return spec ? `${r} (${spec})` : all;
+          });
+          return !ok || roles === d[3] ? t : `${d[1]}${d[2]}${roles.replace(/\)\s*;\s*/g, '), ')}`;
+        }
+        return t;
+      }
+      return lines.flatMap((l) => {
+        const got = one(l);
+        return got.length === 1 && got[0] === l ? [l] : got.map((t) => put(t, l));
+      });
+    }
+
     function stagePrefilter(P) {
       // [S069] (3.42.3) without the companion's status marks (a text copied from a page it marked: "○ Chris Lippincott — …")
       // [Z-REVIEW] (3.144.0, S244) the press quotes (with their sources) out first: left out as "review (press quote)"
       // ((review) after the status marks of the companion are taken out
       P.lines0 = String(P.text || '').split(/\r?\n/).map((l) => (ruleOn('S069') ? l.replace(STATUS_MARKS, '$1').replace(STATUS_BANG, '') : l));
+      // [F-TRACKFORMS] [F-PLACETRACKS] [F-PCTRACKS] (3.360.0, S074) the tracks of each line as the reader knows them
+      // [F-SENTENCELINES] (3.360.0, T029) each sentence of a line that is a credit a line of its own
+      if (ruleOn('T029')) P.lines0 = sentenceLines(P, P.lines0);
+      if (ruleOn('S074') && P.resolveTracks) P.lines0 = trackFormLines(P, P.lines0);
       // [F-REVIEWLINKS] (3.312.0, S834) the reviews named with their addresses below a heading ("REVIEWS:" / "* Name" / its address): left out as
       // "review (link)" – the addresses offered for the release group (the lines left out)
       if (ruleOn('S834')) P.lines0 = reviewLinkLines(P, P.lines0);
@@ -20869,7 +21312,9 @@
           // (holdersParted), when every name of the text is known
           const two = ruleOn('S760') ? name.split(/\s+(?:&|and|\+)\s+/i).map(clean).filter(Boolean) : [];
           const pcAnd = two.length === 2 && two.every((x) => looksLikeName(x) && /\p{L}{2}/u.test(x)) ? { pcAnd: two } : {};
-          roles.forEach((role) => P.companies.push({ who: who(P, name), role, catno: '', tracks: null, ...at(P), ...pcAnd }));
+          // ([F-PCTRACKS] 3.360.0, S470) "Tracks 1, 3: ℗ 2026 X": on these recordings (the matrix puts its year on them); © holds for the release
+          const pcTr = (role) => (ruleOn('S470') && scope && /phonographic/i.test(role) ? tracksOf(P, scope) : null);
+          roles.forEach((role) => P.companies.push({ who: who(P, name), role, catno: '', tracks: pcTr(role), ...at(P), ...pcAnd }));
           found++;
         }
       }
@@ -21112,7 +21557,7 @@
           const kc0 = P.companies.length;
           // ([Z-RPB] 3.49.0: "Additional recording by X at Y" – the verb after a word that only qualifies it: recorded at Y)
           // ([Z-BCGROSSMANN] 3.219.0, S462: "Lacquer Cut by X at Y" – a verb of two words: lacquer cut at Y)
-          const verbOf = (x) => (ruleOn('S462') && /^(?:\p{L}+\s+)?lacquers?\s+cut\b/iu.test(clean(x)) ? 'lacquer cut' : ((clean(x).split(' ').find((w) => !mediumKindOf(w) && !/^(?:additional|extra|further|live|location)$/i.test(w)) || '').match(/^\p{L}+/u) || [''])[0].replace(/ing$/i, 'ed')
+          const verbOf = (x) => (ruleOn('S462') && /^(?:\p{L}+\s+)?lacquers?\s+cut\b/iu.test(clean(x)) ? 'lacquer cut' : ruleOn('S462') && /^glass\s+master(?:ed|ing)?\b/iu.test(clean(x)) ? 'glass mastered' : ((clean(x).split(' ').find((w) => !mediumKindOf(w) && !/^(?:additional|extra|further|live|location)$/i.test(w)) || '').match(/^\p{L}+/u) || [''])[0].replace(/ing$/i, 'ed')
             .replace(ruleOn('S462') ? /^cut$/i : /(?!)/, 'lacquer cut'));
           const verb = verbOf(left);
           // [Z-MIXMASTERAT] (3.128.0, S202) "Mixing & Mastering by X at Y": Y the place of each verb (mixed at and mastered at)
@@ -21408,7 +21853,7 @@
         const clauseV = clause.replace(TEXT_WHAT_PREFIX, '').replace(/\s*(?:\.{3}|…)\s*/g, ' ');
         if ((m = clauseV.match(/^(\p{L}+(?:\s*(?:,|\band\b|&|\+)\s*\p{L}+)*)\b.*?\s+at\s+(.+)$/iu))) {
           // ([Z-BCGROSSMANN] 3.219.0, S462: "Lacquer cut at X" – the verb of two words)
-          const verbs = ruleOn('S462') && /^lacquers?\s+cut\b/i.test(clauseV) ? ['lacquer cut'] : ruleOn('S039') ? m[1].split(/\s*(?:,|\band\b|&|\+)\s*/i).filter(Boolean) : [m[1].split(/[\s,&+]/)[0]];
+          const verbs = ruleOn('S462') && /^lacquers?\s+cut\b/i.test(clauseV) ? ['lacquer cut'] : ruleOn('S462') && /^glass\s+master(?:ed|ing)?\b/i.test(clauseV) ? ['glass mastered'] : ruleOn('S039') ? m[1].split(/\s*(?:,|\band\b|&|\+)\s*/i).filter(Boolean) : [m[1].split(/[\s,&+]/)[0]];
           verbs.filter((v, k) => k === 0 || isCompanyRole(P, `${cap(v)} At`)).forEach((v) => places(v, m[2]));
           return;
         }
@@ -24639,6 +25084,13 @@
           const own = c.who && P.scriptOf.get(norm(c.who.name));
           if (own) c.who = { ...c.who, altNames: uniq([...(c.who.altNames || []), own]) };
         });
+      }
+      // [F-TRACKFORMS] (3.360.0, S074) the signs of tracks ("Z901") back to the words of the text in what is shown
+      if (P.vTracks) {
+        const said = (x) => String(x == null ? x : x).replace(/\((?:tracks\s+)?(Z9\d\d)\)|\b(Z9\d\d)\b/g, (all, a, b) => { const v = P.vTracks.get(a || b); return v ? (a ? `(${v.words})` : v.words) : all; });
+        P.unrecognized.forEach((x, k) => { P.unrecognized[k] = said(x); });
+        P.ignored.forEach((x) => { if (x && typeof x.text === 'string') x.text = said(x.text); });
+        [...P.credits, ...P.companies].forEach((c) => { for (const f of ['part', 'line']) if (typeof c[f] === 'string') c[f] = said(c[f]); });
       }
       return { credits: P.credits, companies: P.companies, unrecognized: P.unrecognized, ignored: P.ignored, stackAlt: [], stackAltUnrec: null, covers: P.covers, quotes: P.quotes, groups: groupsOut(P), songs: P.songRead.songs, setSongs: P.songRead.sets || {}, players: P.playersOut(), guessedWords: [...P.guessedSet], series: P.series, ensembles: P.ensOut, firstPerson: P.firstPerson, liveHeads: P.liveHeads, headings: P.headings, based: P.based, improvAll: P.improvAll || '', ...((P.trackGuests || []).length ? { trackGuests: P.trackGuests } : {}) };
     }
@@ -41820,8 +42272,25 @@
     return Object.assign(row, { uncrOff: true, uncrLevel: row.level, level: 'skip', pkgAsk: w || 'medium', medAsk: { word: w, release: releaseFormats() }, edHeld: true });
   };
 
+  /**
+   * [F-MEDIUMROLE] (3.360.0, S026; S003) The physical medium in front of the word of the work: "Vinyl mastering", "LP mastered by", "CD Mastering" – its kind and
+   * words, or null. Not before a design or an instrument ("LP design", "Tape" alone). "Direct metal mastering" is a cut for vinyl.
+   */
+  const MEDIUM_WORK = /^(?:re-?|pre-?)?(?:master(?:ing|ed)?|mix(?:ing|ed)?|cut(?:ting)?|transfer(?:red|s)?|edit(?:ing|ed)?|engineer(?:ing|ed)?|produc(?:ed|tion|er)|pressing|plating|duplication|replication)\b/i;
+  function leadMedium(text) {
+    const t = String(text || '').trim();
+    if (/^(?:direct\s+metal|dmm)\b/i.test(t)) return { kind: 'vinyl', word: 'direct metal mastering' };
+    const words = t.split(/\s+/);
+    let n = 0;
+    while (n < words.length && ['vinyl', 'cd', 'cassette'].includes(mediumKindOf(words[n]))) n++;
+    return n && !/^(?:tapes?|lacquers?)$/i.test(words[0]) && MEDIUM_WORK.test(words.slice(n).join(' ')) ? { kind: mediumKindOf(words.slice(0, n).join(' ')), word: words.slice(0, n).join(' ') } : null;
+  }
+
   /** [S026] The medium a row is for: a detail naming one ("Mastering [Vinyl LP]", "Mastered By [Vinyl]"), or a lacquer cut. */
   function mediumOfRow(row) {
+    // [F-MEDIUMROLE] (3.360.0) S003 takes the medium in front of the role for its level – it is asked here first
+    const lead = ruleOn('S026') ? [row.raw, row.base, ...(row.mods || [])].map(leadMedium).find(Boolean) : null;
+    if (lead) return lead;
     for (const m of row.mods || []) {
       const kind = mediumKindOf(m);
       // [Z-REMASTERAT] (3.154.0) "digital remastering" is how it was remastered, not a remaster for digital media only
@@ -41860,12 +42329,24 @@
     return false;
   }
 
+  // ("Made in Brisbane" of a digital release stays "produced in", S511)
+  const MADE_ROLE = /^(pressed|manufactured|made(?!\s+in\b)|printed|glass\s+master(?:ed)?|duplicated|replicated)\s+(?:by|at|in|for)\b/i;
+  const MADE_WORD = [[/^press/i, 'pressing'], [/^(?:manu|made)/i, 'manufacturing'], [/^print/i, 'printing'], [/^glass/i, 'glass mastering'], [/^dupl/i, 'duplication'], [/^repl/i, 'replication']];
   /** [S026] A company row for a medium the release does not have: a lacquer cut, or the place of a text's vinyl mastering. */
   function companyLeftOutForMedium(row, r, rel, text, held = null) {
     // [Z-PLT] (3.89.0) "Plated By" too
     const plated = /^plated\b/i.test(r.role || '');
     // ([Z-REMASTERAT] 3.154.0) "digital remastering … at X": the place of a remaster made digitally, not of digital media
     const digiRemaster = r.medium && /^digital(?:ly)?$/i.test(String(r.medium).trim()) && /remaster/i.test(String(r.role || ''));
+    // [F-MEDIUMROLE] (3.360.0, S886, S968; decided 2026-12-23) who pressed, manufactured, printed or glass mastered a carrier: none on a release of digital media only
+    // ("Distributed by" is one there too)
+    const made = ruleOn('S886') && mediumMissing('physical') ? String(r.role || '').match(MADE_ROLE) : null;
+    if (made) {
+      const word = MADE_WORD.find(([re]) => re.test(made[1]))[1];
+      row.medBound = { kind: 'physical', word };
+      noteLeftOut(rel, text, word, r.role, held, 'physical');
+      return true;
+    }
     const kind = r.medium && !digiRemaster ? mediumKindOf(r.medium) : plated || /lacquer\s+cut/i.test(r.role || '') || (row.types || []).some((t) => norm(t) === 'lacquer cut') ? 'vinyl' : '';
     if (!kind || !mediumMissing(kind)) return false;
     // ([Z-VINYLONLY] 3.161.0, S293) named in the texts of several editions: left out only when the release has none of their media
@@ -45483,7 +45964,9 @@
         // recordings: "Additional production by …" there too)
         // ([F-HANDLEVEL] 3.359.0) before what was changed by hand comes back – a level set by hand stays (until 3.358.0 it was set again after it)
         if (ruleOn('S482')) {
-          const prodLv = uniq(S.rows.filter((r) => !r.manual && !r.supp && r.level !== 'skip' && (r.types || []).includes('producer') && !/additional/i.test(`${r.raw} ${(r.mods || []).join(' ')}`)).map((r) => r.level));
+          const prodLv = uniq(S.rows.filter((r) => !r.manual && !r.supp && r.level !== 'skip' && (r.types || []).includes('producer') && !/additional/i.test(`${r.raw} ${(r.mods || []).join(' ')}`)
+            // ([F-ADDPRODLEVEL] 3.360.0) an executive, associate or assistant producer is no measure of it (theirs is the release)
+            && ![...(r.flags || [])].some((f) => /^(?:executive|associate|assistant)$/i.test(f))).map((r) => r.level));
           if (prodLv.length === 1) {
             S.rows.filter((r) => !r.manual && !r.supp && !r.levelTouched && r.level !== 'skip' && r.level !== prodLv[0] && (r.types || []).includes('producer') && /additional/i.test(`${r.raw} ${(r.mods || []).join(' ')}`) && findRowType(r, prodLv[0]))
               .forEach((r) => { r.level = prodLv[0]; resolveRowType(r); });
@@ -55444,11 +55927,53 @@
   const PHOTO_LIST_AT = new RegExp(String.raw`(?:[Pp]hotos?|[Pp]hotographs?|[Pp]hotography|[Pp]hoto\s+[Cc]redits?|[Ff]otos?|[Ff]otografien?|[Ff]otograf[íi]as?|[Pp]hotographies?|PHOTOS?)\s*:\s*`
     + String.raw`(?:\p{Lu}[^():]{0,60}?\([^()]*\)\s*,\s*)*\p{Lu}[\p{L}'’.\- ]{1,60}?\s*\([^()]*$`, 'u');
 
+  /**
+   * [F-PCTRACKS] [F-PLACETRACKS] (3.360.0, S015) The tracks of a date in a sentence of several parts, each with its own – "℗ 2026 A (tracks 1, 3), ℗ 2020 B (tracks 2, 4)",
+   * "Recorded at X, March 2019 (tracks 1, 3) and Y, April 2019 (2, 4)", "Track 2 ℗ 2020 B, all others ℗ 2026 A" –, or "… except track 2" (the others): the list behind
+   * the date where the lists stand in brackets, the one before it where they lead. null: one list or none (the sentence's tracks, as before).
+   */
+  const PART_LIST = (() => {
+    const W = '(?:tracks?|titles?|titeln?|songs?|temas?|pistas?|titres?|morceaux|plages?|brani|tracce|faixas?|stücken?|tr\\.|trks?\\.?|#)';
+    const N = '#?\\s?[A-H]?\\d{1,3}(?!\\d)';
+    const L = `${N}(?:\\s*(?:,|&|\\+|-|–|—|\\b(?:to|and|bis|und|y|et|e)\\b)\\s*(?:${W}\\s*)?${N})*`;
+    const EXC = '(?:except(?:\\s+for)?|excluding|excepto|außer|ausser|sauf|salvo|tranne|not\\s+on)';
+    const REST = '(?:(?:all|alle|todas?|toutes?|tutt[ie])\\s+)?(?:the\\s+)?(?:others?|other\\s+tracks|rest|übrigen|anderen)';
+    return new RegExp(`([(\\[])\\s*(?:(?:all\\s+)?(?:${W}\\s+)?(${EXC})\\s+)?(?:on\\s+)?(?:${W}\\s*)?(${L}|${REST})\\s*[)\\]]|(?:(${EXC})\\s+)?(?<![\\p{L}])${W}\\s*(${L})|(?<![\\p{L}])(${REST})(?=\\s*(?:℗|Ⓟ|\\(p\\)))`, 'giu');
+  })();
+  function partTracksAt(sentence, at) {
+    if (at < 0) return null;
+    const all = [...Array(S.mbTracks.length).keys()];
+    const lists = [];
+    for (const m of String(sentence).matchAll(PART_LIST)) {
+      const said = m[3] || m[5] || m[6] || '';
+      const rest = !/\d/.test(said);
+      const set = rest ? null : tracksInText(`tracks ${said.replace(/#\s?/g, '')}`);
+      if (!rest && !(set && set.size)) continue;
+      const but = !!(m[2] || m[4]);
+      lists.push({ index: m.index, end: m.index + m[0].length, br: !!m[1], rest, but, set: but ? new Set(all.filter((k) => !set.has(k))) : set });
+    }
+    // ("Tracks 1 & 3 mixed by A, March 2019, 2 & 4 by B, April 2020": the lists after the first without the word)
+    const leads = !!lists.length && !lists[0].br && !String(sentence).slice(0, lists[0].index).replace(/\b(?:on|auf|the)\b|[^\p{L}\d]/giu, '');
+    if (leads && ruleOn('S526')) {
+      for (const m of String(sentence).matchAll(/(?<=[,;.]\s+|\s(?:and|und|y|et|e|&)\s+)(\d{1,3}(?:\s*(?:,|&|\+|-|–|\b(?:to|and|bis|und|y|et|e)\b)\s*\d{1,3})*)(?=\s+(?:by|at|in|von|im|por|en|par|au|à|da|presso)\s)/giu)) {
+        const set = lists.some((x) => m.index < x.end && m.index + m[0].length > x.index) ? null : tracksInText(`tracks ${m[1]}`);
+        if (set && set.size) lists.push({ index: m.index, end: m.index + m[0].length, br: false, rest: false, but: false, set });
+      }
+      lists.sort((a, b) => a.index - b.index);
+    }
+    if (!lists.length || (lists.length < 2 && !lists[0].but)) return null;
+    const named = new Set(lists.filter((x) => x.set && !x.but).flatMap((x) => [...x.set]));
+    lists.filter((x) => x.rest).forEach((x) => { x.set = new Set(all.filter((k) => !named.has(k))); });
+    if (lists.length === 1) return lists[0].set.size ? lists[0].set : null;
+    const own = leads ? [...lists].reverse().find((x) => x.index < at) : lists.find((x) => x.index > at);
+    return own && own.set.size ? own.set : null;
+  }
+
   function datesWithContext(src0, mentioned = null) {
     const src = joinByBreak(src0); // [Z-BYBREAKDATE] (3.187.0)
     const list = findDates(src, { usOrder: usDateOrder() }).map((x, i, all) => {
       const sentence = sentenceAround(src, x.index, x.index + x.text.length);
-      let tracks = tracksInText(sentence);
+      let tracks = partTracksAt(sentence, sentence.indexOf(x.text)) || tracksInText(sentence);
       // [F-APARTFROM] (3.316.0, S848) "… apart from “A” recorded on …, and “B”, … 2003": the date of a part its track, the others' the rest
       let exceptOwn = false;
       if (!(tracks && tracks.size)) {

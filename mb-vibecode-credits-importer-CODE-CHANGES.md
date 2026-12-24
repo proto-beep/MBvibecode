@@ -22,6 +22,17 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.360.0 · 2026-12-23
+
+- `sentenceLines(P, lines)` (T029), before `trackFormLines`: joins "… by X" / "at Y", cuts a line at the ends of its sentences (`cutSentences`, taken out of `sentencesOf`) when two or more are credits (`credit`: a role or a name before a colon, "X - role", "work by X", "work … at Y", ℗ / ©) and at a work behind the names of a colon (`behindNames`, S524). `formRole`, `formVerb`, `FORM_PREP`: the word tests, shared with `trackFormLines`.
+- `trackFormLines(P, lines)` (S074), the next pass of `stagePrefilter`: every form of tracks rewritten as "(tracks 1, 3)" or "Tracks 1, 3: …" (`brackets`, `otherBrackets`, `pcLines`, `groupLines`, `placeLines`, `tailNumbers`, `personRoles`); the line as written stays in `P.rawOf`. `trackForms` builds the words for tracks, "except", "all", "on", "by" from `SENTENCE_WORDS`; `trackListSaid` takes a list only when the release has all its tracks.
+- `trackSign`: tracks no list names (all but these, a side) as a sign of their own ("Z901") in `P.vTracks`; `P.resolveTracks` resolves it, `tracksOf` and the end of the parse give its words back.
+- `readUnit`: ℗ takes the scope of its line (S470).
+- `partTracksAt` (S015) in `datesWithContext`: the tracks of the date's own part of a sentence.
+- `leadMedium` in `mediumOfRow` (S026); `MADE_ROLE` in `companyLeftOutForMedium` (S886); "glass mastered" as a verb of two words (S462).
+- S482: executive, associate and assistant producers do not count.
+- Tests `trackforms3360`, `sentences3360`, `trackdash3360`.
+
 ## Import 3.359.0 · 2026-12-23
 
 - `tailOfNames(P, right, { studioWork, art, company })` → `{ names, town, country, studio, company, area, dates }`: the one place for what stands after the names of "… by" (S849, S637, S262, S735, S417, S920); called in `readClause` after the "at" of the clause. `datesOffNames` (S349) puts `§d§` / `§y§` where `findDates` finds a date; `monthOfName` keeps "Ann May 2019" (also for S349's comma and S505).
