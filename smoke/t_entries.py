@@ -9828,7 +9828,10 @@ def case_mbbusy3355():
             b.close()
             # C) the release itself busy
             H.WS_BUSY[:] = [[rf'^/ws/2/release/{H.REL}\?', 999, 503, 1]]
+            main0 = H.MAIN
+            H.MAIN = H.MAIN.replace('const MB_BUSY_WAITS = [2, 4, 8, 16, 30, 30, 30];', 'const MB_BUSY_WAITS = [1, 1, 1, 1, 1, 1, 1];', 1)
             b, pg, errs3 = page()
+            H.MAIN = main0
             pg.click('#dci-open')
             H.wait_for(pg, "[...document.querySelectorAll('.dci-msg')].some(m => /busy/.test(m.textContent))", 120)
             out['cmsg'] = pg.evaluate("[...document.querySelectorAll('.dci-msg')].filter(m => /busy/.test(m.textContent)).map(m => [...m.querySelectorAll('button')].map(x => x.dataset.act))")
@@ -10403,6 +10406,205 @@ def case_wholabel3363():
     results.append(out['d'][-1] == '▸Discogs profile' and out['d2'][-1] == '▾Discogs profile Real name: Bernt Nord Plays the bass.')
     results.append(out['btnS977'] == [None, None, None] and not out['errs'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+
+
+def case_limitall3365():
+    """Credits Importer 3.365.0 (collected items F-BUSYWHO, F-BUSYPATIENCE, decided 2026-12-31; rule S976) – MusicBrainz's limit for everyone (HTTP 503 with
+    "X-RateLimit-Who: global" or "search-shed", "Retry-After: 1"; the test release of Discogs):
+    A) The look-up of the links refused nine times ("global"), then answered: linked (until 3.364.0 given up after eight); the log says once that it is nothing the user did, the footer too,
+       and counts the refused requests; no word of a slower pace, the pace stays.
+    B) Searches by name refused ("search-shed") four times each: found as always; counted as searches.
+    C) Neighbour – the own address's limit (an address in the header), and 429: the slower pace as before, counted as "this address"; the address nowhere: not in the page, the log, the storage.
+    D) The pauses (mbBusySec): everyone's limit – "Retry-After" alone seven times, then 2, 4, 8, 16, 30, 30, 30 s, then no more; the own one – the pauses from the start, "Retry-After" the least."""
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('  const S = {', '  window.__busy = { sec: (k, w, r) => mbBusySec(k, w, r), slow: () => MBB.slow };\n  const S = window.__S = {', 1)
+    ENT = """() => Object.fromEntries([...window.__S.artists.values()].filter(a => !a.company).map(a => [a.name, [a.mbid || '', a.status, !!a.notLooked, (a.nameHits || []).length]]))"""
+    LOG = "(re) => [...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9)).filter(t => new RegExp(re).test(t))"
+    DONE = "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))"
+    ADDR = '203.0.113.77'
+    out = {}
+
+    def run(p, busy, see=None):
+        H.WS_BUSY[:] = busy
+        del H.WS_BUSY_HITS[:]
+        b = p.chromium.launch(args=H.LAUNCH_ARGS)
+        ctx = H.new_context(b)
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        pg.click('#dci-open')
+        foot = ''
+        if see:
+            H.wait_for(pg, "(() => { const x = document.querySelector('[data-el=foot-busy]'); return x && !x.hidden; })()", 60)
+            foot = pg.evaluate("document.querySelector('[data-el=foot-busy-t]').textContent")
+        H.wait_for(pg, DONE, 90)
+        H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /refused by MusicBrainz/.test(li.textContent))", 60)
+        H.wait_still(pg, "document.body.innerHTML", 10, 500)
+        r = {'ent': pg.evaluate(ENT), 'foot': foot, 'all': pg.evaluate(LOG, 'overloaded'), 'slow': pg.evaluate(LOG, 'one request every 2 s'), 'count': pg.evaluate(LOG, 'refused by MusicBrainz'),
+             'hidden': pg.evaluate("document.querySelector('[data-el=foot-busy]').hidden"), 'hits': len(H.WS_BUSY_HITS), 'errs': errs,
+             'leak': pg.evaluate("(a) => [document.body.innerHTML, JSON.stringify({ ...localStorage }), JSON.stringify({ ...sessionStorage })].some(x => x.includes(a))", ADDR),
+             'sec': pg.evaluate("[[...Array(16).keys()].map(k => window.__busy.sec(k, 'all', 1)), [...Array(8).keys()].map(k => window.__busy.sec(k, 'own', 5)), window.__busy.sec(8, 'search', 900)]")}
+        b.close()
+        return r
+    try:
+        with sync_playwright() as p:
+            out['a'] = run(p, [[r'^/ws/2/url\?', 9, 503, 1, 'global']], True)
+            out['b'] = run(p, [[r'^/ws/2/(?:artist|label|place)\?query', 4, 503, 0, 'search-shed']])
+            out['c'] = run(p, [[r'^/ws/2/url\?', 1, 503, 0, f'ip={ADDR}'], [r'^/ws/2/url\?', 1, 429, 0]])
+    finally:
+        H.WS_BUSY[:] = []
+        H.MAIN = main0
+    a, b_, c = out['a'], out['b'], out['c']
+    for k, v in out.items():
+        print(k, {x: y for x, y in v.items() if x != 'sec'})
+    BASS = H.ARTISTS[3001][0]
+    results = [a['ent']['Bass Man'][:3] == [BASS, 'linked', False] and a['hits'] == 9 and 'nothing you did' in a['foot'] and len(a['all']) == 1 and not a['slow'] and a['hidden']
+               and a['count'] and a['count'][0].startswith('Requests refused by MusicBrainz: 9 – 9 by its limit for everyone, 0 '),
+               b_['ent']['Bass Man'][1] == 'linked' and b_['hits'] == 4 and len(b_['all']) == 1 and not b_['slow'] and not any(v[2] for v in b_['ent'].values()) and any(', 4 by the one for searches' in x for x in b_['count']),
+               c['ent']['Bass Man'][:2] == [BASS, 'linked'] and len(c['slow']) == 1 and not c['all'] and any('2 by the one for this address' in x for x in c['count']) and not c['leak'] and not a['leak'],
+               a['sec'] == [[1, 1, 1, 1, 1, 1, 1, 2, 4, 8, 16, 30, 30, 30, None, None], [5, 5, 8, 16, 30, 30, 30, None], 60],
+               not (a['errs'] or b_['errs'] or c['errs'])]
+    print('D)', a['sec'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_busyquiet3365():
+    """Credits Importer 3.365.0 (collected item F-BUSYQUIET, decided 2026-12-31; rule S976) – a search for something to offer MusicBrainz was too busy for (a festival named in the notes of the
+    test release of Discogs; the search of events refused):
+    A) Skipped: the hint of the festival without events, the message "Not looked up yet – MusicBrainz was busy: events." with "Look up again" (until 3.364.0 as if there were none); nothing tried by itself.
+    B) "Look up again": the event offered, the message gone.
+    C) Refused until the tries are used up (short pauses), then answered: asked once more by itself – offered, no message left.
+    D) A look-up nobody asks again (the other releases of the release group): "some look-ups got no answer" with "Repeat import".
+    E) Neighbour: answered, but no event of that name – no message."""
+    NOTES = 'Recorded June, 26, 1993 at the Western Front Lodge, Vancouver, B.C., Canada during the du Maurier, Ltd. International Jazz Festival Vancouver.'
+    E1 = H.uid('fefefefe', 1)
+    EV = [{'id': E1, 'name': 'du Maurier Ltd. International Jazz Festival Vancouver 1993', 'disambiguation': '', 'type': 'Festival', 'life-span': {'begin': '1993-06-25', 'end': '1993-07-04'}}]
+    s0 = {k: list(v) for k, v in H.MB_SEARCH.items()}
+    main0, orig = H.MAIN, H.discogs_release
+    H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1).replace('const MB_BUSY_WAITS = [2, 4, 8, 16, 30, 30, 30];', 'const MB_BUSY_WAITS = [1, 1, 1, 1, 1, 1, 1];', 1)
+
+    def rel():
+        d = orig()
+        d['notes'] = NOTES
+        d['companies'] = [c for c in d['companies'] if c['entity_type_name'] != 'Recorded At']
+        return d
+    H.discogs_release = rel
+    DONE = "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))"
+    SEE = """() => ({ offers: (window.__S.festivals || []).map(f => (f.offers || []).length), msg: [...document.querySelectorAll('.dci-msg')].filter(m => /MusicBrainz was busy/.test(m.textContent))
+      .map(m => [m.textContent.replace(/\\s+/g, ' ').trim(), [...m.querySelectorAll('button[data-act]')].map(b => b.dataset.act)]) })"""
+    out = {}
+    try:
+        with sync_playwright() as p:
+            def page(busy, events=EV):
+                H.MB_SEARCH['event'] = events
+                H.WS_BUSY[:] = busy
+                b = p.chromium.launch(args=H.LAUNCH_ARGS)
+                ctx = H.new_context(b)
+                pg, errs = H.open_mb_edit(ctx, companion=False)
+                pg.on('dialog', lambda d: d.accept())
+                pg.wait_for_selector('#dci-open', timeout=20000)
+                pg.click('#dci-open')
+                H.wait_for(pg, DONE, 90)
+                return b, pg, errs
+            EVENTS = r'^/ws/2/event\?query'
+            b, pg, errs = page([[EVENTS, 999, 503, 1, 'search-shed']])
+            H.wait_for(pg, "(() => { const x = document.querySelector('[data-el=foot-busy]'); return x && !x.hidden; })()", 60)
+            pg.click('[data-act=mb-busy-skip]')
+            H.wait_for(pg, "[...document.querySelectorAll('.dci-msg')].some(m => /MusicBrainz was busy/.test(m.textContent))", 60)
+            pg.wait_for_timeout(4500)
+            out['a'] = pg.evaluate(SEE)
+            H.WS_BUSY[:] = []
+            pg.click('.dci-msg [data-act=relook-left]')
+            H.wait_for(pg, "(window.__S.festivals || []).some(f => (f.offers || []).length)", 40)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            out['b'] = pg.evaluate(SEE)
+            b.close()
+            b, pg, errs2 = page([[EVENTS, 15, 503, 0, 'search-shed']])
+            H.wait_for(pg, "(window.__S.festivals || []).some(f => (f.offers || []).length)", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            out['c'] = [pg.evaluate(SEE), pg.evaluate("[...document.querySelectorAll('#dci-log li')].filter(li => /Looked up again: 1 of 1/.test(li.textContent)).length")]
+            pg.evaluate("window.__S.mbLeft = new Map()")
+            b.close()
+            b, pg, errs3 = page([], [])
+            H.wait_still(pg, "document.body.innerHTML", 10, 1500)
+            out['e'] = pg.evaluate(SEE)
+            b.close()
+            b, pg, errs4 = page([[r'^/ws/2/release\?release-group=', 999, 503, 0, 'global']])
+            H.wait_for(pg, "[...document.querySelectorAll('.dci-msg')].some(m => /MusicBrainz was busy/.test(m.textContent))", 90)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            out['d'] = pg.evaluate(SEE)
+            b.close()
+            out['errs'] = errs + errs2 + errs3 + errs4
+    finally:
+        H.WS_BUSY[:] = []
+        H.MAIN, H.discogs_release = main0, orig
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(s0)
+    for k, v in out.items():
+        print(k, v)
+    a, d = out['a'], out['d']
+    results = [a['offers'] == [0] and any(t.startswith('Not looked up yet – MusicBrainz was busy: events') and 'relook-left' in acts for t, acts in a['msg']),
+               out['b']['offers'] == [1] and not any('Not looked up yet' in t for t, _ in out['b']['msg']),
+               out['c'][0]['offers'] == [1] and not out['c'][0]['msg'] and out['c'][1] == 1,
+               any('some look-ups got no answer' in t and 'mb-busy-retry' in acts for t, acts in d['msg']),
+               out['e'] == {'offers': [0], 'msg': []}, not out['errs']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_tabpace3365():
+    """Credits Importer 3.365.0 (collected item F-TABPACE, decided 2026-12-31; rule S976) – one pace for all tabs of the browser (a gap of 200 ms here instead of 1.1 s):
+    A) Two tabs ask for the time of their next request at once, six times each: twelve times, each at least the gap after the one before – of both tabs together (until 3.364.0 each tab for itself).
+    B) In one tab a request the user started and one of the queue together: two times (until 3.364.0 the same one).
+    C) What is kept is a time only. A time far ahead (another clock) does not hold anything up. Without Web Locks: still one pace in the tab; a lock that never comes is
+       waited for three seconds at most.
+    D) The rule off: nothing kept, the tab for itself."""
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace(f'lastMbRequest + {H.MB_GAP}', 'lastMbRequest + 200', 1).replace('  const S = {', '  window.__slot = () => (typeof mbSlot === "function" ? mbSlot() : null);\n  const S = window.__S = {', 1)
+    MANY = "async (n) => { const out = []; for (let i = 0; i < n; i++) out.push(await window.__slot()); return out; }"
+    out = {}
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            one, e1 = H.open_mb_edit(ctx, companion=False)
+            two, e2 = H.open_mb_edit(ctx, companion=False)
+            for pg in (one, two):
+                pg.wait_for_selector('#dci-open', timeout=20000)
+            for pg in (one, two):
+                pg.evaluate("(f) => { window.__got = null; (async () => { const out = []; for (let i = 0; i < 6; i++) out.push(await window.__slot()); window.__got = out; })(); }", 0)
+            for pg in (one, two):
+                H.wait_for(pg, "!!window.__got", 30)
+            x, y = one.evaluate("window.__got"), two.evaluate("window.__got")
+            both = sorted(x + y)
+            out['a'] = [min(m - n for n, m in zip(both, both[1:])), len(both)]
+            t = one.evaluate("Promise.all([window.__slot(), window.__slot()])")
+            out['b'] = abs(t[1] - t[0])
+            out['c'] = [one.evaluate("localStorage.getItem('dci-mb-pace')")]
+            one.evaluate("localStorage.setItem('dci-mb-pace', String(Date.now() + 9e6))")
+            out['c'].append(one.evaluate("window.__slot().then(t => t - Date.now())"))
+            one.evaluate("Object.defineProperty(navigator, 'locks', { value: undefined, configurable: true })")
+            t = one.evaluate("Promise.all([window.__slot(), window.__slot(), window.__slot()])")
+            out['c'].append(min(abs(t[1] - t[0]), abs(t[2] - t[1])))
+            one.evaluate("Object.defineProperty(navigator, 'locks', { value: { request: () => new Promise(() => {}) }, configurable: true })")
+            out['c'].append(one.evaluate("(async () => { const t0 = Date.now(); await window.__slot(); return Date.now() - t0; })()"))
+            b.close()
+            H.RULES_OFF = ['S976']
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            pg, e3 = H.open_mb_edit(H.new_context(b), companion=False)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            t = pg.evaluate("Promise.all([window.__slot(), window.__slot()])")
+            out['d'] = [abs(t[1] - t[0]), pg.evaluate("localStorage.getItem('dci-mb-pace')")]
+            b.close()
+            errs = e1 + e2 + e3
+    finally:
+        H.MAIN = main0
+        H.RULES_OFF = []
+    print(out, errs)
+    results = [out['a'][0] >= 200 and out['a'][1] == 12, out['b'] >= 200, str(out['c'][0]).isdigit() and out['c'][1] < 6000 and out['c'][2] >= 200 and 2900 <= out['c'][3] < 5000, out['d'][0] >= 200 and out['d'][1] is None, not errs]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
 
 
 run_cases(globals())

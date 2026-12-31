@@ -22,6 +22,15 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.365.0 · 2026-12-31
+
+- The state of the requests (`lastMbRequest`, `MBB`, `MB_BUSY_WAITS`, `MB_BUSY_TRIES`) stands above `mbFetch`: the release page asks too, and its part ends the script before the dashboard's (`MBB.dash` is true from there on: log and footer).
+- `mbBusyWho` ("X-RateLimit-Who", else "X-RateLimit-Zone": 'all', 'search', 'own'), `mbBusySec` (the seconds before the next try, null: no more), `mbBusyPause` (said once, counted, waited for) – in `mbWsNet` and in `mbFetch` with `busy` (tries at most): `gapRead` 10, `fetchJsEntity` and `fetchMediumTracks` as every look-up.
+- `mbSlot`: the time of the next request, booked under a Web Lock and kept in localStorage `dci-mb-pace` (a time, nothing else); booked, not waited for, under the lock. Without Web Locks or storage each tab for itself.
+- `mbOffer` (null when it fails; busy: a step noted in `S.mbLeft` with what does it again), `mbLeftAgain`, `mbLeftMsg` (messages `msg.mbLeft`, `msg.mbLost`), `mbTaken` (a failed look-up its caller names itself), `MBB.lost`. Used in `suggestByName` (a town after "/"), `studioCityCheck`, `findFestivals`, `findConcertEvents`, `festCreditLook`, `findLiveHeads`, `findTitleCities`, `titleCityEvents`; `mbRunEnd` asks once more by itself and counts (`mbBusyCount`).
+- Harness: `WS_BUSY` with "X-RateLimit-Who" as its fifth value, also for /ws/js/.
+- Tests `limitall3365`, `busyquiet3365`, `tabpace3365`, `gapbusy3365`; `mbbusy3355` with short pauses in its part C ("Retry-After" no longer shortens them).
+
 ## Import 3.364.0 · 2026-12-23
 
 - `byTail` (readUnit): "Role: X, tail" is read by the sentence with "by" of the same kind of work (`TAIL` of `tailOfNames`), the names keep their roles and tracks; `roleNextToName` ("Mastering X, Berlin"), `studioAt`, `andPersons`, `personFirst`, `byOnly` (a role known with "by" only); `tl.other` → `studioOf`; `atLost` → not recognized "at …".
