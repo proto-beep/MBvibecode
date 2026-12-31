@@ -245,7 +245,7 @@ def case_cover3236():
     B) No entry "Aurora Trio" with a member's line as its role; Alchemia Club on 1.1–4.5, Radio Kraków on 5.1, DTS STUDIO no place recorded at;
        "ZAIKS/BIEM" no holder of the ℗ (left out, a rights society); "MW1031-2" no date; at most two lines not recognized ("5 CD's BOX",
        "WWW.NOTTWO.COM").
-    C) S581 off: the track lines not recognized again, people on tracks too many."""
+    C) S581 off: the track lines not recognized again, people missing on tracks (until 3.365.0 also some too many: the lineup below "Aurora Trio:" read as roles of the trio)."""
     results = []
     with sync_playwright() as p:
         K.setup('B')
@@ -275,7 +275,7 @@ def case_cover3236():
         s2, c2 = K.summary(rows)
         unrec = [x['line'] for x in items if x['kind'] == 'unrec']
         print('C) off:', s2, len(unrec), 'not recognized')
-        results.append(len(unrec) > 20 and len(c2['extra']) > 0)
+        results.append(len(unrec) > 20 and len(c2['ok']) < 65 and not c2['extra'])
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 

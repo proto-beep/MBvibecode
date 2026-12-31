@@ -1128,4 +1128,132 @@ def case_textreader3350():
     return all(results)
 
 
+# [3.366.0] texts read with the titles of the release: [{t: text, rt: release title, tt: track titles, an: the release's artists}] → credits, companies, not recognized, left out
+NODE3366 = r"""
+const off = JSON.parse(process.argv[3] || '[]');
+global.localStorage = { getItem: (k) => (k === 'dci-rules-off' ? JSON.stringify(off) : null), setItem() {}, removeItem() {}, key: () => null, length: 0 };
+const m = require(process.argv[1]);
+const find = (o) => { if (!o || typeof o !== 'object') return null; if (o.TEXT_COMPANY_RE) return o.TEXT_COMPANY_RE.$re; for (const v of Object.values(o)) { const x = find(v); if (x) return x; } return null; };
+const TC = new RegExp(find(JSON.parse(require('fs').readFileSync(process.argv[1].replace('importer.user.js', 'importer-mapping.json'), 'utf8'))));
+// (instruments known by their last word too, as on MusicBrainz: "Otto Lind - synthesizer")
+const INST=/^(?:piano|bass|guitar|drums|vocals|saxophone|violin|synth|synthesizer|keys|percussion|cello|viola|trumpet|organ|flute|trombone|clarinet|electronics)$/i;
+const isRole = (phrase) => { const p = m.parseRoleNotation(phrase)[0]; if (!p || !p.base || /\d/.test(p.base)) return false;
+  const r = m.mapRole(p.base, p.mods); return !!(r.rule && r.rule !== 'R096' && !r.fallback) || !!r.translated || INST.test(p.base) || (INST.test(String(p.base).trim().split(/\s+/).pop()) && !/^\p{Lu}\S*(?:\s+\p{Lu}\S*)+$/u.test(String(p.base).trim())); };
+const isCompanyRole = (role) => TC.test(String(role).toLowerCase().replace(/[()]/g, '').trim()) && !!m.mapCompanyRole(role).rule;
+const nk = (s) => String(s).normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
+const T=(c)=>c.tracks&&c.tracks.indexes?'('+[...c.tracks.indexes].map(i=>i+1).join(',')+')':(c.tracks&&c.tracks.set?'(set '+[...c.tracks.set].map(i=>i+1)+')':'');
+console.log(JSON.stringify(JSON.parse(process.argv[2]).map(({t, rt, tt, an, towns}) => { try {
+  const n = tt.length;
+  const trackSet = (spec) => { const x = String(spec).split(/\s*(?:,|&|\band\b)\s*/).map(Number); return x.every((k) => k >= 1 && k <= n) ? new Set(x.map((k) => k - 1)) : null; };
+  const resolveTitles = (titles) => { const s = new Set(); const un = []; for (const x of titles) { const i = tt.findIndex((y) => nk(y) === nk(x)); if (i >= 0) s.add(i); else un.push(x); } return { indexes: s, unresolved: un, spec: titles.join(', ') }; };
+  const r = m.SOURCES.text.parse(t, { isRole, isCompanyRole, resolveTracks: trackSet, resolveTitles, trackCount: n, artistNames: an || ['Test Band'], titleNames: [rt, ...tt], trackTitles: tt, releaseTitle: rt, ...(towns ? { townKnown: new Function('x', `return ${towns};`) } : {}) });
+  return { f: [...new Set(r.credits.filter((c) => c.affil).map((c) => `${c.who.name}|${c.affil}`))], c: r.credits.map((c)=>`${c.who.name}|${String(c.role).toLowerCase().replace(/ by$/,'')}${T(c)}${c.roleCredit?' rc='+c.roleCredit:''}`), k: r.companies.map((c)=>`${c.who.name}${c.who.area?' ('+c.who.area+')':''}|${c.role}${T(c)}${c.personCo?'|held':''}`), u: r.unrecognized.map(String), i: r.ignored.map((x)=>`${x.why}:${String(x.text||'').slice(0,90)}`) };
+} catch (e) { return { err: String(e && e.stack).slice(0,400) }; } })));
+"""
+
+
+def read3366(cases, off=()):
+    import json
+    import subprocess
+    o = subprocess.run(['node', '-e', NODE3366, str(H.ROOT / 'mb-vibecode-credits-importer.user.js'), json.dumps(cases), json.dumps(list(off))], capture_output=True, text=True)
+    if o.returncode:
+        print(o.stderr[-800:])
+        return None
+    return json.loads(o.stdout)
+
+
+def case_subject3366():
+    """Credits Importer 3.366.0 (F-SUBJECTWRITTEN, reported 2026-12-31; rules S121, S270, S365 extended) – in Node, sentences that say what was written (own test data; tracks "Alpha
+    Road", "Rapture", "Gamma Hill", "Delta"):
+    A) The release's title: "Rapture was written by Ann Lee" (a release of one track of that name), with "is", in capitals, "written, recorded and mixed", without "was" – until 3.365.0 not
+       recognized with "written" alone.
+    B) "The album was …", "All songs were …" in nine languages, German and Dutch with the verb at the end too: the writer (or the engineer) of the release.
+    C) A track's title: that track; several joined; "… and recorded by Bob Doe": of that track as well; each title with its own writer; the release's title beside such a sentence: its track.
+    D) "The lyrics were written by", "Text wurde von … geschrieben": lyrics; "The music was composed by": music; "Sung by": vocals; "written by X for Y": the dedication left out.
+    E) Except: "All songs were written and performed by Ann Lee, except “Rapture” by Bob Doe".
+    F) Neighbours, not recognized as before: "It was written by" after another sentence, "This song was" on a release of several tracks, no name after "by", a declined Polish name;
+       as before: names with their instruments, "All songs written by", "recorded at".
+    G) The rules off (S121, S270, S365): as until 3.365.0."""
+    one = dict(rt='Rapture', tt=['Rapture'])
+    many = dict(rt='Night Songs', tt=['Alpha Road', 'Rapture', 'Gamma Hill', 'Delta'])
+    self_ = dict(rt='Rapture', tt=['Alpha Road', 'Rapture', 'Gamma Hill'])
+    W, R, C = ['Ann Lee|written'], ['Ann Lee|recorded'], ['Ann Lee|composed']
+    two = lambda a, b, t='': [f'Ann Lee|{a}{t}', f'Ann Lee|{b}{t}']  # noqa: E731
+    A = [(one, x, W) for x in ('Rapture was written by Ann Lee', 'Rapture is written by Ann Lee', 'Rapture written by Ann Lee', 'Rapture was originally written by Ann Lee')]
+    A += [(one, 'RAPTURE WAS WRITTEN BY ANN LEE', ['ANN LEE|written']), (one, 'Rapture was written, recorded and mixed by Ann Lee', W + R + ['Ann Lee|mixed']), (one, 'Rapture was performed by Ann Lee', ['Ann Lee|performed'])]
+    B = [(many, x, w) for x, w in (
+        ('The album was written by Ann Lee', W), ('All songs were written by Ann Lee', W), ('These tracks were written and arranged by Ann Lee', two('written', 'arranged')), ('Everything on this album was written by Ann Lee', W),
+        ('Das Album wurde von Ann Lee geschrieben', W), ('Alle Stücke wurden 2020 von Ann Lee komponiert', C), ('Das Album wurde von Ann Lee aufgenommen und gemischt', two('recorded', 'mixed')), ('Alle Songs geschrieben von Ann Lee', W),
+        ('El disco fue escrito por Ann Lee', W), ('Todas las canciones fueron escritas por Ann Lee', W), ('Todas las canciones escritas por Ann Lee', W), ('El álbum fue grabado y mezclado por Ann Lee', two('recorded', 'mixed')),
+        ('L’album a été écrit par Ann Lee', W), ("L'album a été enregistré par Ann Lee", R), ('Tous les morceaux ont été composés par Ann Lee', C), ("L'album è stato scritto da Ann Lee", W), ('Tutti i brani sono stati registrati da Ann Lee', R),
+        ('O disco foi gravado por Ann Lee', R), ('Todas as músicas foram escritas por Ann Lee', W), ('Het album werd geschreven door Ann Lee', W), ('Het album werd door Ann Lee opgenomen', R), ('Albumet är skrivet av Ann Lee', W), ('Skrivet av Ann Lee', W),
+        ('Albumet blev skrevet af Ann Lee', W), ('Alle låter er skrevet av Ann Lee', W))]
+    Cc = [(many, 'Rapture was written by Ann Lee', ['Ann Lee|written(2)']), (many, '“Rapture” was performed by Ann Lee', ['Ann Lee|performed(2)']), (many, 'Alpha Road, Rapture and Delta were composed by Ann Lee', ['Ann Lee|composed(1,2,4)']),
+          (many, 'Rapture was written by Ann Lee and recorded by Bob Doe', ['Ann Lee|written(2)', 'Bob Doe|recorded(2)']), (many, 'Alpha Road was written by Ann Lee, Rapture by Bob Doe', ['Ann Lee|written(1)', 'Bob Doe|written(2)']),
+          (many, 'Rapture was sung by Ann Lee', ['Ann Lee|vocals(2)']), (self_, 'Rapture was written by Ann Lee', W), (self_, 'Rapture was written by Ann Lee\nAlpha Road was written by Bob Doe', ['Ann Lee|written(2)', 'Bob Doe|written(1)'])]
+    D = [(many, 'The lyrics were written by Ann Lee', ['Ann Lee|lyrics']), (many, 'Text wurde von Ann Lee geschrieben', ['Ann Lee|lyrics']), (many, 'The music was composed by Ann Lee', ['Ann Lee|music']), (many, 'Sung by Ann Lee', ['Ann Lee|vocals']),
+         (many, 'Gesungen von Ann Lee', ['Ann Lee|vocals']), (many, 'The album was written by Ann Lee for Bob Doe', W)]
+    E = [(many, 'All songs were written and performed by Ann Lee, except “Rapture” by Bob Doe', ['Ann Lee|written(1,3,4)', 'Bob Doe|written(2)', 'Ann Lee|performed(1,3,4)', 'Bob Doe|performed(2)'])]
+    F = [(many, x, []) for x in ('The third song is an old tune. It was written by Bob Dolan in 1962.', 'This song was written by Bob Dolan', 'The album was written by hand', 'The album was written by my father and me', 'Zmasterowane przez Petera Kowalda', 'Rapture by Ann Lee')]
+    F2 = [(many, 'The album was performed by Ann Lee (guitar) and Bob Doe (drums)', ['Ann Lee|guitar', 'Bob Doe|drums']), (many, 'All songs written by Ann Lee', ['Ann Lee|all songs written'])]
+    groups = [A, B, Cc, D, E, F, F2]
+    cases = [dict(c, t=t) for g in groups for c, t, _ in g]
+    got = read3366(cases)
+    off = read3366([dict(one, t='Rapture was written by Ann Lee'), dict(many, t='The album was written by Ann Lee'), dict(many, t='Rapture was written by Ann Lee')], ['S121', 'S270', 'S365'])
+    if got is None or off is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    results = []
+    k = 0
+    for g, name in zip(groups, 'ABCDEFf'):
+        ok = True
+        for _, t, want in g:
+            c, u = got[k].get('c'), got[k].get('u')
+            good = c == want and bool(u) == (name == 'F')
+            if not good:
+                print('  ', name, repr(t), '→', c, u, 'statt', want)
+            ok = ok and good
+            k += 1
+        results.append(ok)
+        print(f'{name})', ok, len(g))
+    ded = got[cases.index(dict(many, t='The album was written by Ann Lee for Bob Doe'))]['i']
+    results.append(any(x.startswith('dedication:') for x in ded))
+    results.append(all(not x['c'] and x['u'] for x in off))
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_lineupdash3366():
+    """Credits Importer 3.366.0 (F-LINEUPDASH, F-HANDLE, found 2026-12-31; rules S627, S058, S765) – in Node, with instruments known by their last word as on MusicBrainz:
+    A) "Dead Harbour:" above "Otto Lind - synthesizer" / "Rena Falk - drums and vocals" (also with "–", without a dash, below another band's name, without the colon): the members with what they
+       play, the band's name a heading – until 3.365.0 the band got the role "otto lind - synthesizer" and the members were lost.
+    B) Neighbours: a name above its own instruments ("Ann Lee:" / "bass drum" / "synthesizer", "Bob Doe" / "Piano on 1, 2") – that person's, a model of an instrument too.
+    C) An account behind a name – "Celia Krone / @celia_krone", "|", "–", only a space where it looks like the name, before "at", in a list: no name of its own (until 3.365.0 a second entry, or not
+       recognized). Neighbours: "Mixed by Ann Lee @studionord" (perhaps a place) stays not recognized, "Ann Lee @ Studio Nord" is the place.
+    D) The rules off (S765): as until 3.365.0."""
+    rel = dict(rt='Rapture', tt=['Rapture', 'Beta Two'], an=['Dead Harbour'])
+    M = ['Otto Lind|synthesizer', 'Rena Falk|drums', 'Rena Falk|vocals']
+    A = [('Dead Harbour:\nOtto Lind - synthesizer\nRena Falk - drums and vocals', M), ('Dead Harbour:\nOtto Lind – synthesizer\nRena Falk – drums and vocals', M), ('Sad Quartet:\nOtto Lind - synthesizer\nRena Falk - drums and vocals', M),
+         ('Dead Harbour\nOtto Lind - synthesizer\nRena Falk - drums and vocals', M), ('Dead Harbour:\nOtto Lind synthesizer\nRena Falk drums', M[:2])]
+    B = [('Ann Lee:\nbass drum\nsynthesizer', ['Ann Lee|bass drum', 'Ann Lee|synthesizer']), ('Bob Doe\nPiano on 1, 2\nBass on 1', ['Bob Doe|piano(1,2)', 'Bob Doe|bass(1)'])]
+    art = ['Celia Krone|cover art']
+    Cc = [(f'Cover art by Celia Krone{x}', art) for x in (' / @celia_krone', ' | @celia_krone', ' – @celia_krone', ' - @celia_krone', ' @celiakrone', ' (@celia_krone)')]
+    Cc += [('Design by Ann Lee / @ann_lee, Bob Doe / @bob.doe', ['Ann Lee|design', 'Bob Doe|design']), ('Mixed by Ann Lee @ Studio Nord', ['Ann Lee|mixed'])]
+    got = read3366([dict(rel, t=t) for t, _ in A + B + Cc] + [dict(rel, t='Mixed by Ann Lee @studionord')])
+    off = read3366([dict(rel, t='Cover art by Celia Krone / @celia_krone')], ['S765'])
+    if got is None or off is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    ok = []
+    for (t, want), r in zip(A + B + Cc, got):
+        good = r['c'] == want and not r['u'] and not any('@' in x for x in r['k'])
+        if not good:
+            print('  ', repr(t), '→', r, 'statt', want)
+        ok.append(good)
+    head = [any(x.startswith('groupHeading:') for x in got[i]['i']) for i in (0, 1, 2, 4)]
+    results = [all(ok[:len(A)]) and all(head), all(ok[len(A):len(A) + len(B)]), all(ok[len(A) + len(B):]) and bool(got[-1]['u']) and not got[-1]['c'], any('@' in x for x in off[0]['k'])]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results, head)
+    return all(results)
+
+
 run_cases(globals())

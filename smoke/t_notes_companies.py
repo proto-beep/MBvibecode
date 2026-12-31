@@ -3247,7 +3247,8 @@ def case_suppfold3221():
     A) Percy Pursglove: no new role "performer" – his trumpet confirmed by the added source.
     B) The five lines not recognized at the end, folded: "▸ 5 lines not recognized"; a click shows them (▾), remembered.
     C) The ℗/© year 2026 of the added source placed in the column ℗/© of the date matrix (a suggestion, dashed).
-    D) The rules off (as 3.220.0): a new role "performer", the lines unfolded, no cell in ℗/©."""
+    D) The rules off (as 3.220.0): the lines unfolded, no cell in ℗/©; the name alone is one of the lines not recognized (3.366.0, F-LINEUPDASH: until 3.365.0 it got the line below it,
+       "Carl Dee – piano", as its role, and Carl Dee was lost)."""
     ALBUM = 'https://pursglove.bandcamp.com/album/test'
     orig = H.discogs_release
 
@@ -3317,7 +3318,7 @@ Plonk plink plank plunk
             results.append(any('2026' in x and 'column ℗/©' in x for x in logs))
             items2, fold2, _, logs2, errs2 = run(p, off=['S474', 'S477', 'S478'])
             print('D)', items2, fold2, logs2)
-            results.append(any(n == 'Percy Pursglove' for k, n, _ in items2) and fold2 is None and sum(1 for k, _, _ in items2 if k == 'not recognized') == 5
+            results.append(any(n == 'Carl Dee' for k, n, _ in items2) and fold2 is None and sum(1 for k, _, _ in items2 if k == 'not recognized') == 6
                            and not any('column ℗/©' in x for x in logs2) and not errs2)
     finally:
         H.discogs_release = orig
