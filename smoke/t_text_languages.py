@@ -1256,4 +1256,32 @@ def case_lineupdash3366():
     return all(results)
 
 
+def case_brackettown3367():
+    """Credits Importer 3.367.0 (F-BRACKETONE, decided 2026-12-31; rules S262, S849, S127) – in Node, one name in brackets after a person; MusicBrainz has the towns Leeds and Hamburg:
+    A) "Mixed by Ann Lee (Waterflower)", "Mixing: …", "Mixed: …", "Ann Lee (Waterflower) - mixing", "Gemischt von …": each the name with its bracket, asked at the entry (its place "mixed at", S262) –
+       until 3.366.0 a town "mixed in Waterflower" after "by", the bracket lost after "Mixed:".
+    B) "(Leeds)" in every form: the town of the work ("mixed in"), nothing asked – until 3.366.0 a place "mixed at Leeds" after a colon; two people, each with its own.
+    C) Neighbours, matched otherwise as before: a studio by its words, a country, a role, tracks, a society; a player's town is where the person is from.
+    D) Without what MusicBrainz knows (an older caller): as until 3.366.0."""
+    towns = r"/^(?:leeds|hamburg)$/i.test(x)"
+    run = lambda texts, known=True: read3366([dict(rt='Night Songs', tt=['Alpha Road', 'Rapture'], t=t, **({'towns': towns} if known else {})) for t in texts])  # noqa: E731
+    asked = ['Mixed by Ann Lee (Waterflower)', 'Mixing: Ann Lee (Waterflower)', 'Mixed: Ann Lee (Waterflower)', 'Mixing Ann Lee (Waterflower)', 'Ann Lee (Waterflower) - mixing', 'Gemischt von Ann Lee (Waterflower)', 'Mezclado por Ann Lee (Waterflower)']
+    town = [t.replace('Waterflower', 'Leeds') for t in asked]
+    other = {'Mixed by Ann Lee (Studio Nord)': ['Studio Nord|Mixed At'], 'Mixed: Ann Lee (Studio Nord)': ['Studio Nord|Mixed At'], 'Mixed by Ann Lee (Germany)': [], 'Mixed by Ann Lee (guitar)': [], 'Written by Ann Lee (GEMA)': ['GEMA|Rights Society'],
+             'Guitar: Ann Lee (Leeds)': [], 'Mixed by Ann Lee (Leeds) and Bob Doe (Waterflower)': ['Leeds|Mixed In', 'Waterflower|Mixed At'], 'Mastering: Ann Lee (Leeds), Bob Doe (Hamburg)': ['Leeds|Mastered In', 'Hamburg|Mastered In']}
+    a, b, c = run(asked), run(town), run(list(other))
+    d = run(['Mixed by Ann Lee (Waterflower)', 'Mixing: Ann Lee (Waterflower)'], False)
+    if None in (a, b, c, d):
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    for t, x in list(zip(asked, a)) + list(zip(town, b)) + list(zip(other, c)):
+        print('  ', t, '→', x['c'], x['k'], x['u'], x['i'], x['f'])
+    results = [all(x['k'] == ['Waterflower|Mixed At'] and x['f'] == ['Ann Lee|Waterflower'] and not x['u'] for x in a),
+               all(x['k'] == ['Leeds|Mixed In'] and not x['f'] and not x['u'] and len(x['c']) == 1 for x in b),
+               all(x['k'] == w and not x['u'] for x, w in zip(c, other.values())) and any('origin:Leeds' in y for y in c[5]['i']),
+               d[0]['k'] == ['Waterflower|Mixed In'] and d[1]['k'] == ['Waterflower|Mixed At']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
