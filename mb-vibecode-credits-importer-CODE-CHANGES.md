@@ -22,6 +22,17 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.369.0 · 2027-01-01
+
+- `tailOfNames`: `stateFull`, `STATE_ALSO`, a pass over the parts before country, state and town are taken from the end (`full`, `stateArea`).
+- `readClause` (S062): `tailOfNames` on what stands before the year; `FIELD_WORDS`, `FIELD_COLON`; the place with the date of the line (`dateOf`); `namesScoped` instead of `names`.
+- `bookletHeadBelow` (S302): the members checked before the lines are joined.
+- `colonDash` at the start of `colonLines317` and in `readLine0`.
+- `personPlays` (S627, S058): makes and models as in `nameInstParts`, names in small letters, `P.PLAYS_LIST`.
+- `trackFormLines`: `titleBr` – titles in brackets as "(tracks Z9nn)" (`trackSign`) before anything else reads the line; names with their tracks before the role turned round. `P.prevBy.many` (S071).
+- `readLine0`, before the publishers: societies in brackets behind a credit. `societyNames`: no name with "by".
+- Mapping: `ROLE_TERMS` "Field Recordings".
+
 ## Import 3.368.0 · 2027-01-01
 
 - `instsOneRec()` (S382): `instsAvail`, `instsOneTrack` (with it `instsSet`, `instsAutoFits`, `instsSuggOpen`, `instsBarHtml`, `instsSegHtml`).

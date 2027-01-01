@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2027-01-01 | 3.368.0 | – |
+| 2027-01-01 | 3.368.0 – 3.369.0 | – |
 | 2026-12-31 | 3.365.0 – 3.367.0 | – |
 | 2026-12-23 | 3.359.0 – 3.364.0 | – |
 | 2026-12-22 | 3.358.0 | – |
@@ -204,6 +204,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2027-01-01
+
+### Import 3.369.0
+
+A line read wrong (reported 2027-01-01), and what the check of 3.365.0 – 3.367.0 against the examples of every rule found. Extensions of existing rules – none of their own.
+
+- **Field recordings by X – place, year** (F-FIELDPLACE; S062): "Field Recording by Otto Lind - Kakadu, Northern Territory, Australia 1989" – Otto Lind field recordist in 1989, recorded in Kakadu that year. Until 3.368.0 Kakadu, Northern Territory and Australia were the field recordists. Also "in", "at", a country alone, "Field recordings: …", and in the languages of the word lists ("Feldaufnahmen von", "Grabaciones de campo por" …, until now not recognized).
+- **Town, region, country** (F-PLACETHREE; S849, S637, T070): "X – Austin, Texas, USA", "X, Austin, Texas", "X (Kakadu, Northern Territory, Australia)", "X – Mumbai, India" for every work and language – the town with its region and country. Until 3.368.0 the town or the region became a person. The states of the United States, Canada and Australia by their full names; any other region only behind a dash, "@" or "/" (after commas alone the part before may be a second name).
+- **The release's artist before a dash** (F-BANDDASH; S302): "Recorded by <artist> - Lisbon, Portugal 2019" lost the artist and the line below it; what follows is read as the members of a band only where it is a list of people.
+- **"Role: X – place"** (F-COLONDASH; S849): as behind a comma ("Recording: X - Lisbon, Portugal").
+- **What the check found**: an instrument with its maker below a name ("Otto Lind:" / "Fender Rhodes piano") was lost since 3.366.0, and members written small or with "plays" below a band's name were not read (F-GEARBELOW; S627, S758); "Mixed: X (BMI)" was a publisher "Mixing – X" since 3.367.0, "Written: X (BMI)" a writer "Written By X" (F-SOCIETYROLE; S045); titles of the release in brackets ("Mixed by X (Gamma)", "X - guitar (Gamma)", "Recorded at Y (Beta Two, Gamma)", "Published by Z (Gamma)") are those tracks – until 3.368.0 asked as a place, taken as the studio's area, or dropped with the credit on every track; "X (tracks 2, 3), Y (track 1): vocals" gives each their own (until 3.368.0 the last list for both), and "and Name (Gamma)" goes on a line of several names too (F-TITLEBR; S074, S071); "(R.I.P.)" is no place.
+- No text of the tests (8448) and no example of a rule's note (4512, alone) is read otherwise than by 3.368.0.
+- Tests: `placethree3369`, `rulecheck3369` (t_text_languages), `fieldplace3369` (t_sources_bandcamp) – all fail on 3.368.0.
 
 ### Import 3.368.0
 

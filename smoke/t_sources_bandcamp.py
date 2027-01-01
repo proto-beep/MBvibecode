@@ -9141,4 +9141,43 @@ def case_onetrackrel3368():
     return all(results)
 
 
+def case_fieldplace3369():
+    """Credits Importer 3.369.0 (F-FIELDPLACE, F-PLACETHREE, F-BANDDASH, reported 2027-01-01) – a Bandcamp page as reported (own names) in the dashboard: one track; the album's title ends with
+    "Field Recording by" its artist; the credits "Field Recording by <artist> - Kakadu, Northern Territory, Australia 1989" and "Cover Design - Mia Falk"; a text about the journey.
+    The artist field recordist of the track in 1989, Kakadu an area "recorded in" with that year, the designer on the release; nobody called Kakadu, Northern Territory or Australia; nothing not recognized."""
+    TEXT = 'Field Recording by Otto Lind - Kakadu, Northern Territory, Australia 1989\nCover Design - Mia Falk'
+    ABOUT = """In 1989 a long drive took me from the south coast to the far north of Australia, from Melbourne over Alice Springs to Darwin.
+
+At the end of it stood a pond in Kakadu National Park, Northern Territory, full of frogs and birds before sunrise. I had two microphones and a small recorder with me."""
+    title0, ac0, ws0 = H.REL_TITLE, list(H.RELEASE_AC), H.ws_release
+    H.REL_TITLE = 'Dune Soundscape - Australian Field Recording by Otto Lind'
+    H.RELEASE_AC[:] = [(H.uid('a5a5a5a5', 2), 'Otto Lind', 'Otto Lind', '', 'Person')]
+
+    def bare(full=False):
+        d = ws0(full)
+        for m in d['media']:
+            for t in m['tracks']:
+                t['recording']['relations'] = []
+        return d
+    H.ws_release = bare
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://testband.bandcamp.com/album/testalbum', TEXT, about=ABOUT, titles=['Dune Soundscape'], band='Otto Lind',
+                       act=lambda pg: pg.evaluate("window.__S.rows.map(r => [(window.__S.artists.get(r.artistKey) || {}).name, (r.types || []).join('/'), r.date && r.date.by || '', r.level])"))
+    finally:
+        H.REL_TITLE = title0
+        H.RELEASE_AC[:] = ac0
+        H.ws_release = ws0
+    rows = [(r[0], r[2], r[3], r[4]) for r in o['rows']]
+    for r in rows:
+        print('  ', r)
+    print(o['act'], o['unrec'], o['ign'], o['pool'], o['errs'])
+    names = {r[0] for r in rows}
+    results = [any(r[0] == 'Otto Lind' and 'field recordist' in r[1] and r[2] == 'recording' for r in rows), any(r[0] == 'Kakadu' and r[1] == 'recorded in' and r[2] == 'recording' for r in rows),
+               any(r[0] == 'Mia Falk' and r[2] == 'release' for r in rows) and names == {'Otto Lind', 'Kakadu', 'Mia Falk'}, any(x[0].startswith('1989') for x in o['pool']) and sorted(r[2] for r in o['act'] if r[0] in ('Otto Lind', 'Kakadu')) == ['1989', '1989'],
+               not o['unrec'] and not o['errs']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

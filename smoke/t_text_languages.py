@@ -1284,4 +1284,101 @@ def case_brackettown3367():
     return all(results)
 
 
+def case_placethree3369():
+    """Credits Importer 3.369.0 (F-PLACETHREE, F-FIELDPLACE, F-BANDDASH, F-COLONDASH, reported 2027-01-01; rules S849, S637, S062, S302 extended) – in Node, where something was recorded
+    (own test data; "Dead Harbour" is the release's artist):
+    A) Town, region, country: behind a dash, a comma, in brackets, with the year, "by" in six languages – the town with its region and country; the name alone the person. Until 3.368.0 the
+       town or the region was a person, or "X - Town" the name.
+    B) Field recordings by X – place, year: "recorded in" and the period; also "in", "at", a country alone, a colon, the languages of the word lists.
+    C) The release's artist behind "by", a place behind the dash: the person kept, and the next line too. A band's members there as before (S302).
+    D) "Role: X - place": as behind a comma; a player's town is left out.
+    E) Neighbours as before: two names after commas, a town's name that is a first name, two names of first names, a region the script does not know after commas alone."""
+    KAK = 'Kakadu (Northern Territory, Australia)'
+    A = [(f'{v} {x}', ['Otto Lind|' + r], [f'{w}|Recorded In']) for v, r in (('Recorded by', 'recorded'), ('Aufgenommen von', 'recorded'), ('Grabado por', 'recorded'), ('Enregistré par', 'recorded'), ('Registrato da', 'recorded'),
+                                                                     ('Opgenomen door', 'recorded'))
+         for x, w in (('Otto Lind - Kakadu, Northern Territory, Australia 1989', KAK), ('Otto Lind – Austin, Texas, USA', 'Austin (Texas, United States)'), ('Otto Lind - Tbilisi, Georgia', 'Tbilisi (Georgia)'),
+                      ('Otto Lind – Bergen, Vestland, Norway 2019', 'Bergen (Vestland, Norway)'))]
+    A += [('Mixed by Otto Lind, Austin, Texas', ['Otto Lind|mixed'], ['Austin (Texas, United States)|Mixed In']), ('Mixed by Otto Lind (Austin, Texas, USA)', ['Otto Lind|mixed'], ['Austin (Texas, United States)|Mixed In']),
+          ('Mixed by Ann Lee, Bo Ek, Austin, Texas', ['Ann Lee|mixed', 'Bo Ek|mixed'], ['Austin (Texas, United States)|Mixed In']), ('Recorded by Otto Lind, Mumbai, India', ['Otto Lind|recorded'], ['Mumbai (India)|Recorded In']),
+          ('Recorded by Otto Lind - Victoria, British Columbia, Canada', ['Otto Lind|recorded'], ['Victoria (British Columbia, Canada)|Recorded In'])]
+    F = ['Otto Lind|field recordings']
+    B = [('Field Recording by Otto Lind - Kakadu, Northern Territory, Australia 1989', F, [f'{KAK}|Recorded In']), ('Field recordings by Otto Lind, Lisbon 2019', F, ['Lisbon|Recorded In']),
+         ('Field recordings by Otto Lind in Lisbon, Portugal, 2019', F, ['Lisbon (Portugal)|Recorded In']), ('Field recordings by Otto Lind, Iceland 2019', F, ['Iceland|Recorded In']), ('Field recordings by Otto Lind at Tonstudio Nord', F, ['Tonstudio Nord|Recorded At']),
+         ('Field recordings: Otto Lind - Lisbon, Portugal 2019', F, ['Lisbon (Portugal)|Recorded In']), ('Feldaufnahmen von Otto Lind – Lissabon, Portugal 2019', F, ['Lissabon (Portugal)|Recorded In']),
+         ('Grabaciones de campo por Otto Lind - Lisboa, Portugal 2019', F, ['Lisboa (Portugal)|Recorded In']), ('Enregistrements de terrain par Otto Lind – Lisbonne 2019', F, ['Lisbonne|Recorded In']),
+         ('Feldaufnahmen: Otto Lind – Lissabon, Portugal 2019', F, ['Lissabon (Portugal)|Recorded In']), ('Nature recordings by Otto Lind 2022 Big Sur, California', F, ['Big Sur (California)|Recorded In']), ('Field recordings by Otto Lind, Ann Lee', F + ['Ann Lee|field recordings'], [])]
+    C = [('Recorded by Dead Harbour - Lisbon, Portugal 2019\nCover Design - Mia Falk', ['Dead Harbour|recorded', 'Mia Falk|cover design'], ['Lisbon (Portugal)|Recorded In']),
+         ('Field Recording by Dead Harbour - Kakadu, Northern Territory, Australia 1989\nCover Design - Mia Falk', ['Dead Harbour|field recordings', 'Mia Falk|cover design'], [f'{KAK}|Recorded In']),
+         ('All pieces arranged by Dead Harbour - Otto\nLind, Rena Falk and Ada Brook.', ['Otto Lind|arranged', 'Rena Falk|arranged', 'Ada Brook|arranged'], [])]
+    D = [('Recording: Otto Lind - Lisbon, Portugal 2019', ['Otto Lind|recording'], ['Lisbon (Portugal)|Recorded In']), ('Mixing: Otto Lind - Austin, Texas', ['Otto Lind|mixing'], ['Austin (Texas, United States)|Mixed In']), ('Artwork: Otto Lind - Berlin', ['Otto Lind|artwork'], []),
+         ('Guitar: Otto Lind - Lisbon', ['Otto Lind|guitar'], [])]
+    E = [('Mixed by Ann Lee, Bo Ek', ['Ann Lee|mixed', 'Bo Ek|mixed'], []), ('Mixed by Ann Lee, Bo Ek, India', ['Ann Lee|mixed', 'Bo Ek|mixed', 'India|mixed'], []), ('Mixed by Otto Lind, Victoria, Georgia', ['Otto Lind|mixed', 'Victoria|mixed', 'Georgia|mixed'], []),
+         ('Mixed by Ann Lee, Moby, Berlin, Germany', ['Ann Lee|mixed', 'Moby|mixed'], ['Berlin (Germany)|Mixed In'])]
+    groups = [A, B, C, D, E]
+    res = read3366([dict(rt='Dune Soundscape', tt=['Dune Soundscape'], an=['Dead Harbour'], t=t) for g in groups for t, _, _ in g])
+    if res is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    results, k = [], 0
+    for g in groups:
+        ok = True
+        for t, c, w in g:
+            x = res[k]
+            k += 1
+            good = sorted(r.split(' rc=')[0] for r in x.get('c', ['?'])) == sorted(c) and sorted(x.get('k', ['?'])) == sorted(w) and not x.get('u')
+            ok = ok and good
+            if not good:
+                print('  !', repr(t), '→', x)
+        results.append(ok)
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_rulecheck3369():
+    """Credits Importer 3.369.0 (found 2027-01-01 when the changes of 3.365.0 – 3.367.0 were checked against the examples of every rule; own test data, tracks "Alpha One", "Beta Two", "Gamma"):
+    A) F-GEARBELOW (S627, S758): "Fender Rhodes piano", "Gretsch Duo Jet guitar" below a name: what that person plays (lost since 3.366.0); below a band's name "otto lind - synthesizer",
+       "Otto Lind plays guitar": its members.
+    B) F-SOCIETYROLE (S045): "Mixed: X (BMI)", "Gemischt: X (GEMA)": X mixed, the society left out (since 3.367.0 a publisher "Mixing – X"); "Written: X (BMI)": the writer, the society the release's.
+    C) F-TITLEBR (S074, S262): titles of the release in brackets behind a name, a role or a place: those tracks; the release's own title says nothing. "Berlin" a title and a town: asked as before.
+    D) "(R.I.P.)" as "(RIP)": no place, no artist name.
+    E) Neighbours as before: "(Waterflower)" asked, "(Leeds)" a town, tracks by number, "Bar Songs (BMI)" a publisher, a title of almost the same letters ("Gama"), a photo ("Photos: X (Gamma)"), the title
+       behind its own track number ("Track 2 (Gamma) is a composition by X": the title decides)."""
+    below = lambda n, *ls: '\n'.join([f'{n}:', *ls])  # noqa: E731
+    A = [(below('Otto Lind', 'Fender Rhodes piano', 'Moog synthesizer'), ['Otto Lind|fender rhodes piano', 'Otto Lind|moog synthesizer'], []), (below('Otto Lind', 'Gretsch Duo Jet guitar'), ['Otto Lind|gretsch duo jet guitar'], []),
+         (below('Dead Harbour', 'otto lind - synthesizer', 'rena falk – drums'), ['Otto Lind|synthesizer', 'Rena Falk|drums'], []), (below('Dead Harbour', 'Otto Lind plays guitar and bass'), ['Otto Lind|guitar', 'Otto Lind|bass'], []),
+         (below('Dead Harbour', 'Otto Lind - synthesizer', 'Rena Falk drums'), ['Otto Lind|synthesizer', 'Rena Falk|drums'], [])]
+    B = [(t, [c], []) for t, c in (('Mixed: Otto Lind (BMI)', 'Otto Lind|mixing'), ('Mixing: Otto Lind (GEMA)', 'Otto Lind|mixing'), ('Mixed by Otto Lind (BMI)', 'Otto Lind|mixed'), ('Gemischt: Otto Lind (GEMA)', 'Otto Lind|mixing'), ('Mixed - Otto Lind (BMI)', 'Otto Lind|mixed'),
+                                   ('Otto Lind (BMI) - guitar', 'Otto Lind|guitar'))]
+    B += [('Written: Otto Lind (BMI)', ['Otto Lind|written'], ['BMI|Rights Society']), ('Composed: Otto Lind (GEMA)', ['Otto Lind|composed'], ['GEMA|Rights Society']), ('Written by Otto Lind (BMI)', ['Otto Lind|written'], ['BMI|Rights Society'])]
+    C = [('Mixed by Otto Lind (Gamma)', ['Otto Lind|mixed(3)'], []), ('Mixed: Otto Lind (Gamma)', ['Otto Lind|mixed(3)'], []), ('Mixed by Otto Lind (Beta Two, “Gamma”)', ['Otto Lind|mixed(2,3)'], []),
+         ('Mixed by Otto Lind (Gamma) and Ann Lee (Alpha One, Beta Two)', ['Otto Lind|mixed(3)', 'Ann Lee|mixed(1,2)'], []), ('Otto Lind (Beta Two): guitar, bass', ['Otto Lind|guitar(2)', 'Otto Lind|bass(2)'], []), ('Otto Lind - guitar (Gamma)', ['Otto Lind|guitar(3)'], []),
+         ('Gitarre: Otto Lind (Gamma)', ['Otto Lind|gitarre(3)'], []), ('Mixed by Otto Lind at Tonstudio Nord (Gamma)', ['Otto Lind|mixed(3)'], ['Tonstudio Nord|Mixed At(3)']), ('Recorded at Tonstudio Nord (Beta Two, Gamma)', [], ['Tonstudio Nord|Recorded At(2,3)']),
+         ('Mixed by Otto Lind (Gamma) at Tonstudio Nord', ['Otto Lind|mixed(3)'], ['Tonstudio Nord|Mixed At(3)']), ('Published by Nordlicht Verlag (Beta Two, Gamma)', [], ['Nordlicht Verlag|Published By(2,3)']), ('Mixed by Otto Lind (on Gamma)', ['Otto Lind|mixed(3)'], []),
+         ('Otto Lind (Gamma), Ann Lee (Alpha One): vocals', ['Otto Lind|vocals(3)', 'Ann Lee|vocals(1)'], []), ('Otto Lind (tracks 2, 3), Ann Lee (track 1): vocals', ['Otto Lind|vocals(2,3)', 'Ann Lee|vocals(1)'], []),
+         ('Produced by Otto Lind (Alpha One), Ann Lee (Beta Two)\nand Bo Ek (Gamma)', ['Otto Lind|produced(1)', 'Ann Lee|produced(2)', 'Bo Ek|produced(3)'], []), ('Mixed by Otto Lind (Night Songs)', ['Otto Lind|mixed'], [])]
+    D = [(t, [c], []) for t, c in (('Mixed by Otto Lind (R.I.P.)', 'Otto Lind|mixed'), ('Mixed: Otto Lind (R.I.P.)', 'Otto Lind|mixing'), ('Written by Otto Lind (R.I.P.)', 'Otto Lind|written'))]
+    E = [('Track 2 (Gamma) is a composition by Ann Lee.', ['Ann Lee|composed(3)'], []), ('Recorded at Studio 54 (Gamma)', [], ['Studio 54|Recorded At(3)']), ('Mixed by Otto Lind (Waterflower)', ['Otto Lind|mixed'], ['Waterflower|Mixed At']), ('Mixed: Otto Lind (Leeds)', ['Otto Lind|mixing'], ['Leeds|Mixed In']), ('Mixed by Otto Lind (2, 3)', ['Otto Lind|mixed(2,3)'], []), ('Bar Songs (BMI)', [], ['Bar Songs|Published By', 'BMI|Rights Society']), ('Mixed by Otto Lind (Gama)', ['Otto Lind|mixed'], ['Gama|Mixed At']), ('Photos: Otto Lind (Gamma)', ['Otto Lind|photos'], [])]
+    groups = [A, B, C, D, E]
+    res = read3366([dict(rt='Night Songs', tt=['Alpha One', 'Beta Two', 'Gamma'], an=['Dead Harbour'], towns=r"/^(?:leeds|berlin)$/i.test(x)", t=t) for g in groups for t, _, _ in g])
+    berlin = read3366([dict(rt='Night Songs', tt=['Alpha One', 'Berlin'], an=['Dead Harbour'], towns=r"/^(?:leeds|berlin)$/i.test(x)", t='Mixed by Otto Lind (Berlin)')])
+    if res is None or berlin is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    results, k = [], 0
+    for g in groups:
+        ok = True
+        for t, c, w in g:
+            x = res[k]
+            k += 1
+            good = sorted(r.split(' rc=')[0] for r in x.get('c', ['?'])) == sorted(c) and sorted(x.get('k', ['?'])) == sorted(w) and not x.get('u')
+            ok = ok and good
+            if not good:
+                print('  !', repr(t), '→', x)
+        results.append(ok)
+    print('   Berlin:', berlin[0])
+    results.append(berlin[0]['c'] == ['Otto Lind|mixed'] and berlin[0]['k'] == ['Berlin|Mixed At'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
