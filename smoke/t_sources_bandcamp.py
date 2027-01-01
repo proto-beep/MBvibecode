@@ -8999,4 +8999,70 @@ Cover art by Celia Krone / @celia_krone"""
     return all(results)
 
 
+def case_bracketone3367():
+    """Credits Importer 3.367.0 (F-BRACKETONE, decided 2026-12-31; rule S262) – a Bandcamp page in the dashboard; MusicBrainz has an area Leeds, none "Waterflower":
+    A) "Mixed by Ann Lee (Waterflower)" and "Mastering: Bo Ek (Waterflower)": the same button at both ("Place"), mixed at and mastered at Waterflower; "Recorded by Cam Moor (Leeds)",
+       "Engineer: Dee Gray (Leeds)": recorded in, engineered in Leeds, no button – looked up once.
+    B) What the release has under that name decides: "Waterflower - synthesizer" on it: "Artist" ("this release has that name as such"), no place; the release's artist: "Artist"; a place of the
+       credits: "Place", its label "Label". A click by hand is that person's alone: Ann Lee's "Artist" takes "mixed at" back, Bo Ek's "mastered at"
+       stays (until 3.366.0 the first person decided for both).
+    C) MusicBrainz too busy for the area: no town – asked at the entry; a message says so ("Repeat import")."""
+    s0 = {k: list(v) for k, v in H.MB_SEARCH.items()}
+    ac0 = list(H.RELEASE_AC)
+    H.MB_SEARCH['area'] = [{'id': H.uid('a7a7a7a7', 1), 'name': 'Leeds', 'type': 'City', 'disambiguation': '', 'score': 100}]
+    SEE = """() => { const S = window.__S; const nm = (r) => (S.artists.get(r.artistKey) || {}).name; return {
+      kinds: Object.fromEntries([...document.querySelectorAll('[data-el=affil-note]')].map(n => [n.closest('section.dci-group').querySelector('.dci-gname strong').textContent.trim(), [n.querySelector('[data-act=affil-kind]').textContent.trim(), /this release has that name as such/.test(n.textContent)]])),
+      rows: S.rows.map(r => [nm(r), (r.types || []).join('/'), r.level]), msg: [...document.querySelectorAll('.dci-msg')].map(m => m.textContent.replace(/\\s+/g, ' ').trim()).filter(t => /busy/.test(t)),
+      log: [...document.querySelectorAll('#dci-log li')].map(l => l.textContent.slice(9)).filter(t => /in brackets/.test(t)) }; }"""
+
+    def go(p, text, act=None, busy=()):
+        H.WS_BUSY[:] = [list(x) for x in busy]
+
+        def see(pg):
+            H.settle(pg, 500)
+            if busy:
+                H.wait_for(pg, "[...document.querySelectorAll('.dci-msg')].some(m => /busy/.test(m.textContent))", 60)
+            pg.evaluate("[...document.querySelectorAll('section.dci-group')].forEach(g => g.classList.remove('dci-folded'))")
+            out = {'a': pg.evaluate(SEE)}
+            if act:
+                pg.evaluate("document.querySelector('[data-act=affil-kind]').click()")
+                H.settle(pg, 700)
+                out['b'] = pg.evaluate(SEE)
+            return out
+        try:
+            o = bc3222(p, 'https://testband.bandcamp.com/album/testalbum', text, act=see)
+        finally:
+            H.WS_BUSY[:] = []
+        return o['act'], o['errs']
+    main0 = H.MAIN
+    try:
+        with sync_playwright() as p:
+            a, e1 = go(p, 'Mixed by Ann Lee (Waterflower)\nMastering: Bo Ek (Waterflower)\nRecorded by Cam Moor (Leeds)\nEngineer: Dee Gray (Leeds)', act=True)
+            b, e2 = go(p, 'Waterflower - synthesizer\nMixed by Ann Lee (Waterflower)')
+            H.RELEASE_AC[:] = [(H.uid('a5a5a5a5', 2), 'Waterflower', 'Waterflower', '', 'Group')]
+            c, e3 = go(p, 'Mixing: Ann Lee (Waterflower)')
+            H.RELEASE_AC[:] = ac0
+            d, e4 = go(p, 'Recorded at Waterflower, Berlin\nMixed by Ann Lee (Waterflower)')
+            H.MAIN = main0.replace('const MB_BUSY_WAITS = [2, 4, 8, 16, 30, 30, 30];', 'const MB_BUSY_WAITS = [1, 1, 1, 1, 1, 1, 1];', 1)
+            f, e5 = go(p, 'Mixed by Ann Lee (Leeds)', busy=[[r'^/ws/2/area\?query', 999, 503, 0, 'search-shed']])
+    finally:
+        H.MAIN = main0
+        H.RELEASE_AC[:] = ac0
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(s0)
+    for n, x in zip('abcdf', (a, b, c, d, f)):
+        print(n, x)
+    has = lambda o, *r: list(r) in o['rows']  # noqa: E731
+    k = lambda o: {n: v[0] for n, v in o['kinds'].items()}  # noqa: E731
+    results = [k(a['a']) == {'Ann Lee': 'Place', 'Bo Ek': 'Place'} and has(a['a'], 'Waterflower', 'mixed at', 'recording') and has(a['a'], 'Waterflower', 'mastered at', 'release')
+               and has(a['a'], 'Leeds', 'recorded in', 'recording') and sum(r[0] == 'Leeds' for r in a['a']['rows']) == 2 and len(a['a']['log']) == 2,
+               k(a['b']) == {'Ann Lee': 'Artist', 'Bo Ek': 'Place'} and has(a['b'], 'Waterflower', 'mixed at', 'skip') and has(a['b'], 'Waterflower', 'mastered at', 'release'),
+               b['a']['kinds'] == {'Ann Lee': ['Artist', True]} and has(b['a'], 'Waterflower', 'instrument', 'recording') and has(b['a'], 'Waterflower', 'mixed at', 'skip'),
+               c['a']['kinds'] == {'Ann Lee': ['Artist', True]}, d['a']['kinds'] == {'Ann Lee': ['Place', True]},
+               k(f['a']) == {'Ann Lee': 'Place'} and any('Repeat import' in t for t in f['a']['msg']),
+               not (e1 or e2 or e3 or e4 or e5)]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

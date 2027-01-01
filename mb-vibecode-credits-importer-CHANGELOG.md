@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-31 | 3.365.0 – 3.366.0 | – |
+| 2026-12-31 | 3.365.0 – 3.367.0 | – |
 | 2026-12-23 | 3.359.0 – 3.364.0 | – |
 | 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
@@ -203,6 +203,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-31
+
+### Import 3.367.0
+
+One name in brackets after a person (decided 2026-12-31). An extension of S262 – no rule of its own.
+
+- **The same question in every form** (F-BRACKETONE; S262, S849): "Mixed by X (Waterflower)", "Mixing: X (Waterflower)" and "Mixed: X (Waterflower)" all ask at the entry what Waterflower is – place, label or artist. Until 3.366.0 it was a town after "by" ("mixed in Waterflower"), a question after a colon, and lost after "Mixed:".
+- **Unless it is known already**: a town or an area MusicBrainz has ("Leeds") is where the work was done, in every form ("mixed in Leeds"); it is looked up before the text is read, at most six names a text. What this release has under that name decides too: its artist or someone who plays or writes on it (artist), its label (label), a place of the credits (place) – said at the entry; a click still changes it.
+- **Two people with the same bracket** (S262): the kind chosen for one is that person's alone; until 3.366.0 the first person decided for all.
+- No text of the tests (8448) is read otherwise than by 3.366.0 where MusicBrainz's towns are not known.
+- Tests: `brackettown3367` (t_text_languages), `bracketone3367` (t_sources_bandcamp) – both fail on 3.366.0.
 
 ### Import 3.366.0
 

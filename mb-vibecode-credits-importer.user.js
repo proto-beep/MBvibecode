@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.366.0
+// @version      3.367.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.366.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.366.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.367.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.367.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.366.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.367.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -1584,11 +1584,15 @@
       "affil.is.label": "“{org}” in brackets after {name}: a label – the company {name} works with; no relationship of its own, no part of the name",
       "affil.is.place": "“{org}” in brackets after {name}: a place – the studio of {name}’s work in a studio (recorded at, mixed at, mastered at), where no other place of that work is named",
       "affil.is.artist": "“{org}” in brackets after {name}: an artist – a name of {name}’s own or a group of theirs; MusicBrainz is searched by both names",
+      "affil.match": "(this release has that name as such)",
       "affilPlace.ask": "This is the studio of {name}, but another place of this work is named ({place}: {act}). It is on Skip. Take it anyway?",
       "asw.affilKind": "the name in brackets after a person, as a {kind} – no place",
       "asw.affilSame": "the name in brackets after {name} – no entry of its own while it is a label or a place",
       "log.affilKind": "{name}: “{org}” in brackets as {kind} (S262)",
       "log.affilKindMb": "{name}: MusicBrainz has an artist “{org}” – the name in brackets as an artist (S262, S818)",
+      "log.affilMatch": "{name}: “{org}” in brackets – {kind}, as this release has that name (S262)",
+      "log.brTown": "“{name}” in brackets after a person: a town or an area MusicBrainz has (S262)",
+      "log.brNoTown": "“{name}” in brackets after a person: no town MusicBrainz has – asked at the entry: place, label or artist (S262)",
       "thanks.ask": "Thanks for playing:",
       "thanks.additional": "additional",
       "thanks.guest": "guest",
@@ -7860,7 +7864,7 @@
     { id: 'S846', where: 'bySetting, rulesTables', note: 'Rules (3.315.0; decided 2026-12-09, deviation 5 of 3.313.0): D045 is set by the question of the quick switches "Dates listed with “and” or commas are …" (a number) – its tick in "Mapping rules" can no longer switch it off (disabled, with the reason); the rule stays for the tests of before. Off: the tick switches it as in 3.313.0 and 3.314.0' },
     { id: 'S847', where: 'leftOutHtml (lineHtml: ign-town)', note: 'Texts (3.315.0; collected item F-LEFTOUTLOOK (1), decided 2026-12-08, deviation 6 of 3.312.0; S835, S483, S761): in the list of the lines left out the town after a studio ("Colorsound Studio, Paris") is dotted, its tooltip "Paris only helps to find Colorsound Studio – no relationship of its own" (until 3.314.0 not marked). Off: not marked' },
     { id: 'S848', where: 'exceptParts, exceptTracksAt, TEXT.parse (freeTextFacts316), datesWithContext, liveNotesTracks', note: 'Texts (3.316.0; collected item F-APARTFROM, decided 2026-12-10; Barry Guy "Plays"; D021, S021): "Live recordings from the seventies apart from “Memo I“ recorded on August 1, 2000, by Tryggvi Tryggvason and “Anaklasis”, live recording from 2003." – what is said before "apart from" (except, other than, außer, excepto, sauf …) is of every other track, each part from a title in quotation marks of its track: Tryggvi Tryggvason recorded track 4 (until 3.315.0 all tracks, and "Live Recording" a person), its date 2000-08-01 that track\'s, 2003 that of "Anaklasis", the seventies the others\'; live: the others and "Anaklasis". Parts without a credit and what is said of all are dates of the recordings (left out so). All free texts' },
-    { id: 'S849', where: 'TEXT.parse (freeTextFacts316), cityPersonOf, cityHitsOrder, areaCountry, suggestByName, mixByLine, dayListDate (3.357.0), tailOfNames, countryNamed, namedElsewhere (3.359.0), byTail, roleNextToName, studioAt, andPersons, personFirst (3.364.0)', note: 'Places (3.316.0; collected item F-NAMECITY, decided 2026-12-10, N1 – N4; S472, S483, S761, S824): "All tracks mastered by Ferran Conangla, Barcelona." – the town after the name of studio work (mastered, remastered, mixed, remixed, recorded, engineered, edited, produced, arranged; also "… by Name (Town)", "Name – mastering, Town") is where it was done: the area "mastered in" (release) or "recorded in", "mixed in" … (the tracks of the role), entered directly; the name alone the person (until 3.315.0 "Barcelona" was a second person). Only a town: a country stays where the person is from (left out, origin); a name of the text or a release artist stays a person. Of several towns of that name the one in the country of the person in MusicBrainz first, then of the release, then of another area of the import; else the question of the entry; since 3.357.0 (collected item F-MIXBY, decided 2026-12-21; Barry Guy "The Blue Shroud") "Mixed by A and B, Warsaw, February 16, 17, 2016, and by C, March 15, 16, 2016." – the town after the names the place of the work (mixed in Warsaw), the days no names, "and by C" the same role, each group\'s days the date of its credits (until 3.356.0 "Warsaw" and "February 16" were persons, C missing). Since 3.359.0 (collected item F-NAMETAIL, decided 2026-12-23; S637, S262, S735, S417, S920) what stands after the names is read the same way behind ",", "/", "–", "@" and in brackets, as it was behind a colon: "Mastered by X, Berlin, Germany", "X / Berlin", "X – Berlin", "X (Berlin, 2019)", "X, Berlin 2019" – mastered in Berlin (until 3.358.0 persons "Berlin" and "Germany", or the town lost); a country alone is left out in every language and as "USA", "UK"; the town after the names of photographs, artwork or a writer is left out (where they are from, not where it was done). "A, B", "A / B" and "Moby, Ozzy" stay names, so does a town\'s name the text or the release has as a person or a group; one word after a comma counts as a town. F-FORMMATRIX (3.364.0, decided 2026-12-23): the same behind "Role: Name", "Role – Name" and the role next to the name ("Producer: X, Berlin, Germany", "Mixing Ann Lee at Studio Y", "Foto: X i Oslo"), with tracks before the line, in brackets, in German, Spanish, French, Italian, Portuguese and Dutch as in English: the names keep their role and their tracks, what stands behind them is a place, a town, a date or left out with its reason; "im", "in", "en", "no" … before a studio is "at"; a place MusicBrainz has no relationship for with this work is named as not recognized ("at …"); "Mastering Studio Nord" is mastered at; "Music X, Lyrics Y" and "Guitar X, vocals" are read; "Recorded at Mastering: X" behind tracks is none. A town alone after a comma, behind work that is none of a studio nor of the artwork, stays a name ("Moby, Ozzy"). The test formmatrix3364 reads every role in every form' },
+    { id: 'S849', where: 'TEXT.parse (freeTextFacts316), cityPersonOf, cityHitsOrder, areaCountry, suggestByName, mixByLine, dayListDate (3.357.0), tailOfNames, countryNamed, namedElsewhere (3.359.0), byTail, roleNextToName, studioAt, andPersons, personFirst (3.364.0)', note: 'Places (3.316.0; collected item F-NAMECITY, decided 2026-12-10, N1 – N4; S472, S483, S761, S824): "All tracks mastered by Ferran Conangla, Barcelona." – the town after the name of studio work (mastered, remastered, mixed, remixed, recorded, engineered, edited, produced, arranged; also "… by Name (Town)", "Name – mastering, Town") is where it was done: the area "mastered in" (release) or "recorded in", "mixed in" … (the tracks of the role), entered directly; the name alone the person (until 3.315.0 "Barcelona" was a second person). Only a town: a country stays where the person is from (left out, origin); a name of the text or a release artist stays a person. Of several towns of that name the one in the country of the person in MusicBrainz first, then of the release, then of another area of the import; else the question of the entry; since 3.357.0 (collected item F-MIXBY, decided 2026-12-21; Barry Guy "The Blue Shroud") "Mixed by A and B, Warsaw, February 16, 17, 2016, and by C, March 15, 16, 2016." – the town after the names the place of the work (mixed in Warsaw), the days no names, "and by C" the same role, each group\'s days the date of its credits (until 3.356.0 "Warsaw" and "February 16" were persons, C missing). Since 3.359.0 (collected item F-NAMETAIL, decided 2026-12-23; S637, S262, S735, S417, S920) what stands after the names is read the same way behind ",", "/", "–", "@" and in brackets, as it was behind a colon: "Mastered by X, Berlin, Germany", "X / Berlin", "X – Berlin", "X (Berlin, 2019)", "X, Berlin 2019" – mastered in Berlin (until 3.358.0 persons "Berlin" and "Germany", or the town lost); a country alone is left out in every language and as "USA", "UK"; the town after the names of photographs, artwork or a writer is left out (where they are from, not where it was done). "A, B", "A / B" and "Moby, Ozzy" stay names, so does a town\'s name the text or the release has as a person or a group; one word after a comma counts as a town. F-FORMMATRIX (3.364.0, decided 2026-12-23): the same behind "Role: Name", "Role – Name" and the role next to the name ("Producer: X, Berlin, Germany", "Mixing Ann Lee at Studio Y", "Foto: X i Oslo"), with tracks before the line, in brackets, in German, Spanish, French, Italian, Portuguese and Dutch as in English: the names keep their role and their tracks, what stands behind them is a place, a town, a date or left out with its reason; "im", "in", "en", "no" … before a studio is "at"; a place MusicBrainz has no relationship for with this work is named as not recognized ("at …"); "Mastering Studio Nord" is mastered at; "Music X, Lyrics Y" and "Guitar X, vocals" are read; "Recorded at Mastering: X" behind tracks is none. A town alone after a comma, behind work that is none of a studio nor of the artwork, stays a name ("Moby, Ozzy"). The test formmatrix3364 reads every role in every form. Since 3.367.0 a name in brackets after "by" is a town only where MusicBrainz has one of that name (S262)' },
     { id: 'S850', where: 'TEXT.parse (freeTextFacts316)', note: 'Texts (3.316.0; collected item F-PROSEPHOTO, decided 2026-12-10; Z-INSIDECOVER): "The two photographs on the inside of the gatefold record sleeve are by the great photographer Jim Four." – photography of Jim Four, credited "inside gatefold" (cover, inside cover, back cover, booklet as the sentence says); until 3.315.0 the sentence was prose only' },
     { id: 'S851', where: 'TEXT.parse (freeTextFacts316, proseSugg), promoAskSkip', note: 'Works (3.316.0; collected item F-PROSEWORKBY, decided 2026-12-10; S320): "… the Clown in despair in “Ausdrücke – Rondo für einen Clown” by Hubert Stuppner." – a title of a track in quotation marks and "by" a name in a sentence: the composer of the work of that track, a suggestion – held on Skip, the sentence in the lines left out offers it ("＋ Add"). The title as the release has it, its start, or its head before " – " / ":"' },
     { id: 'S852', where: 'TEXT.parse (freeTextFacts316)', note: 'Texts (3.316.0; collected item F-SIGNAMEONLY, decided 2026-12-10; S279, S796): a name alone below prose in the first person ("In my studio, various archive recordings …", then "Barry Guy"; below it nothing, "credits" or "released …") signs it – the liner notes of that person (S279 takes only a signature with a date; until 3.315.0 "Barry Guy" was left out as the release\'s artist)' },
@@ -8016,7 +8020,7 @@
     { id: 'S295', where: 'textExtras, addNotesCompanies, BANDCAMP.toRelease', note: 'Every free text alike (3.163.0; proposals F-NOTESRESULTS and F-BCABOUT of review run 2): what a text names besides credits and companies – a series (S164), ensembles (S162), live heads (S264), covers and quotes of tracks, headings of groups – is taken from the Discogs notes too (only people, companies and "I played …" were), and on Bandcamp also from "about" (covers, quotes, ensembles and groups with S049 on; a series always) and the texts of the editions. A series Discogs lists itself is not taken twice' },
     { id: 'S293', where: 'TEXT.parse (tidyLines; DIST_LINE, SHOP_LINES), BANDCAMP.toRelease (pkgMediumWord, PKG_MEDIUM_ROLE, PKG_ASK_TYPES), companyLeftOutForMedium, leftOutForMedium, pkgAskSkip, uncrHtml', note: 'Editions (3.161.0; collected item Z-VINYLONLY): "Exclusive EU distribution via Hiraeth Records:", "EU distribution: X", "Vinyl distribution: X", "Digital distribution by X" are the distributor – a medium named before "distribution" binds it to that medium; "Orange / Black Splatter Vinyl LP" and "Estimated shipping: February 2027" are what a shop writes (no date). What the text of an edition on Bandcamp says of its making – distributed, manufactured, pressed, printed, duplicated, lacquer cut, glass mastered – holds for that medium only: left out, and listed so, when the MusicBrainz release has no such medium (the same company in the album\'s credits holds for all). Photographs and liner notes named only in an edition\'s text: taken for a release of that medium; for another one (the digital release) a suggestion – "named only in the text of the edition “…”" with "Take" –, unless the page names a digital booklet or the images as part of the download. Since 3.320.0 a part of a physical edition ("Insert card design by X") on a digital release is left out too (S886); since 3.336.0 the edition as the subject ("This is the North American version pressed by …") is no part of the credit (S946); a number of media the edition names against MusicBrainz\'s: a hint (S945); two such roles in one line each on their own since 3.271.0 (S707), a row for a medium the release has not held on Skip with "Take" since 3.344.0 (S968)' },
     { id: 'S263', where: 'R119, VIDEO_CREDITS (T067), videoCreditsHtml', note: 'Roles (3.147.0; collected item Z-VIDEOCREW; a quick switch, on): the credits of a video MusicBrainz has no type for (colorist, stage, lighting, hair and make-up, set design, video editor …) are miscellaneous support credited as written; off: left out (Skip) – then only what MusicBrainz has a type for is taken (cinematographer, animation, choreographer, VJ, video appearance, sound for "PA", producer for "Live Production", design for "Title Logo"). "mappings" at the switch shows them all' },
-    { id: 'S262', where: 'TEXT.parse (namesScoped, addCredit), AFFIL_ORG, the entry\'s head, affilKindDefault, affilFieldsOf, affilKindOf, affilNoteHtml, affilKindCycle, affilPass (refresh), uncrHtml (apAsk) (3.349.0), KIND_KEEP_KEY, kindKeepSet, affilKindRestore, affilKindClear (3.352.0), tailOfNames (3.359.0)', note: 'Texts (3.146.0; collected item Z-AFFIL): a company in brackets after a person – "Saki Ichijo (WWW)", "Soushi Mizuno (StudioMASS)", "Akitsune Hirayama (Bayon Production)" (words of a company, a short word in capitals, "&", a name written together) – is no part of the name and no artist name (S127): a note at the entry names it; after a role of a studio (mastering, mix, recording, engineering) it is the place of that role too ("mastered at StudioMASS"); since 3.349.0 (collected items F-AFFILKIND, F-AFFILPLACE, decided 2026-12-18; S127, S735, S920, S302, S313) the name in brackets after a person – a company\'s by its words or not ("Marta Ilves (Tallmoor)") – is information about that person, no entry of its own; its kind at the entry, a click: Label → Place → Artist. Label: no relationship, the hint only (the person\'s roles of the production or the organisation, a company\'s name); Place: "recorded at", "mixed at", "mastered at" of the person\'s roles of a studio (their default; a company\'s name that is no studio\'s stays a label); Artist: a name of the person\'s own or a group – searched in MusicBrainz as S127 (the roles of playing and writing; a person or a group of exactly that name in MusicBrainz makes it "Artist" by default, S818). The same name as a credit of its own of a source (an artist) has no entry of its own while the bracket is a label or a place (its rows on Skip, said why) – an artist of its own as "Artist". The place of a bracket, a dash (S735) or "for" (S920) only where no place of that work is named – by the source\'s companies, the notes, a text or a source added later: else held on Skip with "Take anyway" (as S313 leaves out an area; as S571 for the studio of a recording engineer, for every work and source); another work named does not hold it; since 3.352.0 (collected item F-AFFILKEEP, decided 2026-12-19; as S940) the kind chosen by hand is kept with the import of the release while ⚙ Settings → Remember is on – after a reload the bracket is that kind again; "↶ Import" (S960) forgets it. Since 3.359.0 (F-NAMETAIL, S849) a studio behind ",", "/", "–" or "@" too – "Mixed by X, Tonstudio Nord, Berlin": mixed at Tonstudio Nord, in Berlin (until 3.358.0 a person "Tonstudio Nord"); persons with a word of a place in their name ("Jim Hall", "Eric Church") stay persons' },
+    { id: 'S262', where: 'TEXT.parse (namesScoped, addCredit), AFFIL_ORG, the entry\'s head, affilKindDefault, affilFieldsOf, affilKindOf, affilNoteHtml, affilKindCycle, affilPass (refresh), uncrHtml (apAsk) (3.349.0), KIND_KEEP_KEY, kindKeepSet, affilKindRestore, affilKindClear (3.352.0), tailOfNames (3.359.0), townResolve, townKnown, affilMatchOf, affilRowOf (3.367.0)', note: 'Texts (3.146.0; collected item Z-AFFIL): a company in brackets after a person – "Saki Ichijo (WWW)", "Soushi Mizuno (StudioMASS)", "Akitsune Hirayama (Bayon Production)" (words of a company, a short word in capitals, "&", a name written together) – is no part of the name and no artist name (S127): a note at the entry names it; after a role of a studio (mastering, mix, recording, engineering) it is the place of that role too ("mastered at StudioMASS"); since 3.349.0 (collected items F-AFFILKIND, F-AFFILPLACE, decided 2026-12-18; S127, S735, S920, S302, S313) the name in brackets after a person – a company\'s by its words or not ("Marta Ilves (Tallmoor)") – is information about that person, no entry of its own; its kind at the entry, a click: Label → Place → Artist. Label: no relationship, the hint only (the person\'s roles of the production or the organisation, a company\'s name); Place: "recorded at", "mixed at", "mastered at" of the person\'s roles of a studio (their default; a company\'s name that is no studio\'s stays a label); Artist: a name of the person\'s own or a group – searched in MusicBrainz as S127 (the roles of playing and writing; a person or a group of exactly that name in MusicBrainz makes it "Artist" by default, S818). The same name as a credit of its own of a source (an artist) has no entry of its own while the bracket is a label or a place (its rows on Skip, said why) – an artist of its own as "Artist". The place of a bracket, a dash (S735) or "for" (S920) only where no place of that work is named – by the source\'s companies, the notes, a text or a source added later: else held on Skip with "Take anyway" (as S313 leaves out an area; as S571 for the studio of a recording engineer, for every work and source); another work named does not hold it; since 3.352.0 (collected item F-AFFILKEEP, decided 2026-12-19; as S940) the kind chosen by hand is kept with the import of the release while ⚙ Settings → Remember is on – after a reload the bracket is that kind again; "↶ Import" (S960) forgets it. Since 3.359.0 (F-NAMETAIL, S849) a studio behind ",", "/", "–" or "@" too – "Mixed by X, Tonstudio Nord, Berlin": mixed at Tonstudio Nord, in Berlin (until 3.358.0 a person "Tonstudio Nord"); persons with a word of a place in their name ("Jim Hall", "Eric Church") stay persons. Since 3.367.0 (collected item F-BRACKETONE, decided 2026-12-31; S849, S127) one name in brackets after a person is the same question in every form – "Mixed by X (Waterflower)", "Mixing: X (Waterflower)", "Mixed: X (Waterflower)" –, unless something else settles it: an area of MusicBrainz of exactly that name ("Leeds") is the town of that work ("mixed in"; looked up before the text is read, six names a text at most), and what this release has under that name – its artist or one who plays or writes on it, its label, a place of the credits – decides the kind. Each row follows the person whose bracket gives it (until 3.366.0 the first person\'s kind decided for all with the same bracket). Until 3.366.0 any single word in brackets after "by" was a town ("mixed in Waterflower"), a town after a colon a place, and the bracket after "Mixed:" was lost' },
     { id: 'S261', where: 'TEXT.parse (freeTextPre)', note: 'Texts (3.146.0; collected item Z-ARTDETAIL): what is in brackets after a name of the artwork names its kind – "artwork by florence giroud (watercolors, drawings) and pierre bujeau (infographic)": watercolours, drawings, paintings, ink … illustration, an infographic design, layout or lettering graphic design, photos photography – with the words in brackets as the role credit. Since 3.361.0 "Infographic by X" too (R073)' },
     { id: 'S260', where: 'TEXT.parse (freeTextPre)', note: 'Texts (3.146.0; collected item Z-LOGOOF): "<the release\'s artist> logo by X" ("omertà logo by jérémie sauvage") – design with the attribute logo' },
     { id: 'S259', where: 'TEXT.parse (freeTextPre)', note: 'Texts (3.146.0; collected item Z-HELPOF): "… mixed by A and B, with the help of C" (helped by, assisted by) – C the same role with the attribute assistant; a track named after "on" without quotation marks ("… on change") is that track when its title is exactly that of one of the release\'s tracks – for every role, and "Guitar by X on “Change”" too' },
@@ -14491,6 +14495,17 @@
       // [Z-AFFIL] (3.146.0, S262) the company of a studio's role ("Mastering : Soushi Mizuno (StudioMASS)"): also the place of that role
       // ((review) only a studio ("StudioMASS", "… Studios", "… Sound", "… Mastering"): "Mixed by X (Universal Music)" is no place
       // ([F-AFFILKIND] 3.349.0) also a name that is no company's by its words ("Mastering: Ann Lee (Tallmoor)") – the dashboard keeps it only as a place
+      const townBr = P.townOf.get(norm(name)) || '';
+      if (townBr && !P.isCompanyRoleKnown(p.raw)) {
+        const b = String(p.base || p.raw).toLowerCase();
+        const verb = (/^(?:re-?)?master/.test(b) && 'Mastered') || (/^mix/.test(b) && 'Mixed') || (/^record/.test(b) && 'Recorded') || (/^engineer/.test(b) && 'Engineered') || (/^(?:co-?)?produc/.test(b) && 'Produced')
+          || (/^edit/.test(b) && 'Edited') || (/^remix/.test(b) && 'Remixed') || (/^arrang/.test(b) && 'Arranged') || '';
+        if (verb && isCompanyRole(P, `${verb} In`)) {
+          if (!P.companies.some((x) => norm(x.who.name) === norm(townBr) && x.role === `${verb} In`)) {
+            P.companies.push({ who: { ...who(P, townBr), cityOf: name }, role: `${verb} In`, catno: '', tracks: scope ? tracksOf(P, scope) : null, ...at(P), cityOf: name });
+          }
+        } else if (!P.ignored.some((x) => x.why === 'origin' && x.text === townBr)) P.ignored.push({ text: townBr, why: 'origin' });
+      }
       if (affil && !P.isCompanyRoleKnown(p.raw) && (AFFIL_STUDIO.test(affil) || P.affilPlain.has(norm(name))) && /^\p{Lu}/u.test(affil)) {
         const b = String(p.base || p.raw).toLowerCase();
         const verb = /^(?:master)/.test(b) ? 'Mastered' : /^(?:mix)/.test(b) ? 'Mixed' : /^(?:record)/.test(b) ? 'Recorded' : /^(?:engineer)/.test(b) ? 'Engineered'
@@ -14909,6 +14924,12 @@
           && !AFFIL_NOT.test(af[2].trim()) && !AKA_NOT.test(af[2]) && af[2].replace(/\W/g, '').toUpperCase() !== initialsOf(af[1])
           && !isRole(P, cap(af[2])) && !playable(P, af[2].toLowerCase()) && !regionOf(af[2]) && (!TEXT_PLACE_WORDS.test(af[2]) || AFFIL_STUDIO.test(af[2])) && !/\d/.test(af[2])) {
           P.affilOf.set(norm(nm), clean(af[2].replace(/^(?:of|from|at|von|de|du|of the)\s+/i, '')));
+          P.akaOf.delete(norm(nm));
+          return { name: nm, scope: set && set.size ? { set, spec: clean(m[1]) } : null };
+        }
+        // ([F-BRACKETONE] 3.367.0, S262) "Mixing: Ann Lee (Leeds)": a town of MusicBrainz – the town of that work ("mixed in"), as after "by"
+        if (aka && ruleOn('S262') && P.ctx0.townKnown && P.ctx0.townKnown(aka) && !namedElsewhere(P, aka)) {
+          P.townOf.set(norm(nm), aka);
           P.akaOf.delete(norm(nm));
           return { name: nm, scope: set && set.size ? { set, spec: clean(m[1]) } : null };
         }
@@ -15452,6 +15473,9 @@
             }
           }
           const known = (x) => namedElsewhere(P, x); // ([F-NAMETAIL] 3.359.0: also a person of the text)
+          // ([F-BRACKETONE] 3.367.0, S262) "Mixed by Ann Lee (Waterflower)": in brackets a town only where MusicBrainz has one of that name – else as after a
+          // colon: a place, a label or an artist name, asked at the entry
+          if (m && m[5] && !m[4] && city && ruleOn('S262') && P.ctx0.townKnown && !P.ctx0.townKnown(city) && !regionOf(city) && !countryNamed(city)) city = '';
           if (m && city && !known(city) && !isRole(P, cap(city))) {
             if (countryNamed(city)) { // ([F-NAMETAIL] 3.359.0: "USA", "UK", "Deutschland" too)
               P.ignored.push({ text: city, why: 'origin' });
@@ -15679,10 +15703,12 @@
             // (a person: before the place, or after a dash at the end; a town: one word, after the place; a head of a place or a date has none)
             if (p.paren && placeByWords(p.paren) && !noPersons) { f.persons.push({ name: p.text }); f.places.push(p.paren); placeAt = i; break; }
             if (placeSeen && p.sep !== '–') { f.tail.push(p.paren ? `${p.text} (${p.paren})` : p.text); break; }
-            if (p.paren && colonTownLike(p.paren) && !noPersons && !colonTownLike(p.text)) { f.persons.push({ name: p.text }); f.towns.push(p.paren); break; }
+            if (p.paren && colonTownLike(p.paren) && !noPersons && !colonTownLike(p.text) && !(ruleOn('S262') && P.ctx0 && P.ctx0.townKnown)) { f.persons.push({ name: p.text }); f.towns.push(p.paren); break; }
             const nextAt = parts[i + 1] && parts[i + 1].kind === 'at';
             if (!noPersons && !colonTownLike(p.text) && (nextAt || p.sep === '–' || (!placeSeen && !colonAcro(p.text)))) {
-              (holdNames ? f.holds : f.persons).push({ name: p.text, ...(p.paren && isRole(P, cap(p.paren)) ? { role: p.paren } : {}) });
+              // ([F-BRACKETONE] 3.367.0, S262) one name in brackets after a person: with it, asked at the entry (or a town)
+              const br = p.paren && ruleOn('S262') && colonName(p.paren) && p.paren.split(/\s+/).length <= 3 && /\s/.test(p.text) && !isRole(P, cap(p.paren)) ? ` (${p.paren})` : '';
+              (holdNames ? f.holds : f.persons).push({ name: `${p.text}${br}`, ...(p.paren && isRole(P, cap(p.paren)) ? { role: p.paren } : {}) });
               break;
             }
             if (placeSeen) { f.tail.push(p.paren ? `${p.text} (${p.paren})` : p.text); break; }
@@ -16313,7 +16339,7 @@
           const bcs = parts.filter((p) => p.kind === 'bc');
           const unknownHead = !isRole(P, cap(head));
           if (!(bcs.length && ruleOn('S861')) && !(unknownHead && acts && parts.every((p) => ['name', 'by', 'known'].includes(p.kind)) && parts.some((p) => p.kind !== 'known'))) return null;
-          const f = { persons: parts.filter((p) => p.kind === 'name' || p.kind === 'by' || p.kind === 'known').map((p) => ({ name: p.text })), places: [], tail: [], towns: [], tracks: [], bcs: bcs.map((p) => p.text), holds: [] };
+          const f = { persons: parts.filter((p) => p.kind === 'name' || p.kind === 'by' || p.kind === 'known').map((p) => ({ name: p.paren && ruleOn('S262') ? `${p.text} (${p.paren})` : p.text })), places: [], tail: [], towns: [], tracks: [], bcs: bcs.map((p) => p.text), holds: [] };
           return colonOut(P, f, verbs, { raw });
         }
         // (a head of a place: its first part is the place, whatever its words; of "… in": the towns)
@@ -26330,6 +26356,7 @@
         }
       }
       P.affilOf = new Map(); // [Z-AFFIL] (3.146.0, S262) name → the company in brackets after it
+      P.townOf = new Map(); // [F-BRACKETONE] (3.367.0, S262) name → the town in brackets after it
       P.affilPlain = new Set(); // [F-AFFILKIND] (3.349.0, S262) the names whose bracket is no company's by its words ("Marta Ilves (Tallmoor)")
       P.photoNotes = new Map(); // [F-PHOTONOTES] (3.357.0, S277) a photographer (norm) → { credit, year, note } of its bracket
       P.creditDates = new Map(); // [F-MIXBY] (3.357.0, S849) "name|verb" → the date of that credit
@@ -26592,6 +26619,7 @@
       promoLineFacts, // [F-PROMOLINES] (3.304.0, S782)
       async release(id, ctx) {
         // [Z-PLDECL] (3.259.0, S689, S690) a Polish text: the names and towns MusicBrainz has, looked up before the text is read
+        if (ctx.townResolve) await ctx.townResolve(String((ctx.input && ctx.input.text) || '')); // [F-BRACKETONE] (3.367.0, S262)
         const plMap = ctx.plResolve && ruleOn('S688') ? await ctx.plResolve(String((ctx.input && ctx.input.text) || ''), ctx).catch(() => null) : null;
         return toRelease(ctx.input, plMap ? { ...ctx, plMap } : ctx);
       },
@@ -27272,6 +27300,8 @@
             trackCredits.push(text);
           }
         }
+        // [F-BRACKETONE] (3.367.0, S262)
+        if (ctx.townResolve) await ctx.townResolve([(data.current || {}).credits, (data.current || {}).about, ...trackCredits].filter(Boolean).join('\n'));
         return toRelease(data, id, trackCredits, ctx, { pageName: bandPageName(html), tags: pageTags(html) });
       },
     };
@@ -27384,6 +27414,7 @@
         const html = await ctx.httpGet(videoUrl(id));
         const data = pageData(html);
         if (!data || !data.description.trim()) throw new Error(tr('err.youtubeData', { url: videoUrl(id) }));
+        if (ctx.townResolve) await ctx.townResolve(data.description); // [F-BRACKETONE] (3.367.0, S262)
         return toRelease(data, id, ctx);
       },
     };
@@ -28138,6 +28169,11 @@
       if (c.fromNotes && !who.id) g.fromNotes = true;
       if (c.renamedOf) g.renamedOf = c.renamedOf; // [Z-NOTESPLACETRACKS] (3.218.0, S459)
       if (c.latin && !g.latin) g.latin = c.latin; // [F-BILINGUAL] (3.287.0, S750)
+      // ([F-BRACKETONE] 3.367.0) by role: whose bracket gives it (none: the source names it itself)
+      const rk = norm(c.role);
+      if (c.affilOf) g.affilBy = { ...(g.affilBy || {}), [rk]: uniq([...((g.affilBy || {})[rk] || []), c.affilOf]) };
+      else if (g.affilOwn) g.affilOwn.push(rk);
+      else g.affilOwn = [rk];
       if (c.affilOf && !g.affilOf) g.affilOf = c.affilOf; // [F-AFFILPLACE] (3.349.0, S262, S735, S920) the person whose bracket, dash or "for" names it
       // [Z-UNA] (3.42.8, review) the kind an own rule of texts gives it
       if (c.entity && !g.entity) g.entity = c.entity;
@@ -42315,6 +42351,7 @@
       if (ruleOn('S576')) titleLineup(rel, source, { supp: true, known: [...S.artists.values()].filter((a) => !a.company).flatMap((a) => [a.name, a.mbName]) });
       // [Z-TWOSOURCES] (3.235.0, S579) Discogs's notes as at the import: the places on the tracks its notes give them (S459), the studio of the
       // engineer no place (S571); its dates below (foundDateText)
+      if (source === DISCOGS) await townResolve(rel.notes); // [F-BRACKETONE] (3.367.0, S262)
       if (ruleOn('S579') && source === DISCOGS) addNotesCompanies(rel);
       S.suppSources.set(source.short, { name: source.noteName, url: rel.noteSource || S.supp.url, ocr: !!S.supp.ocr, ...(input && input.text ? { text: input.text, origin: input.origin || '' } : {}),
         ...(issue ? { issue: { id: issue.id, label: issue.label } } : {}) });
@@ -43777,7 +43814,7 @@
         const g = it.g;
         const entry = it.company
           ? { key: nextId('c'), dId: g.dId, links: g.links, name: g.name, rawName: g.rawName, status: 'pending', company: true, entityType: null,
-            mbid: null, mbName: '', candidates: [], editing: false, error: '', anvs: [], src: sp.source, area: g.area || '', ...(g.affilOf ? { affilOf: g.affilOf } : {}) }
+            mbid: null, mbName: '', candidates: [], editing: false, error: '', anvs: [], src: sp.source, area: g.area || '', ...(g.affilOf ? { affilOf: g.affilOf, affilBy: g.affilBy, affilOwn: g.affilOwn || [] } : {}) }
           : { key: nextId('a'), dId: g.dId, links: g.links, name: g.name, rawName: g.rawName, status: 'pending', mbid: null, mbName: '',
             candidates: [], editing: false, error: '', anvs: [], src: sp.source, ...(g.caseFrom ? { caseFrom: g.caseFrom } : {}),
             ...affilFieldsOf(g), ...(g.akaRel ? { akaRel: g.akaRel } : {}), ...(g.latin ? { latin: g.latin } : {}) }; // ([Z-WPR] 3.84.0, review; [F-BILINGUAL] 3.287.0; [F-AKAPERSON] 3.307.0; [F-AFFILKIND] 3.349.0)
@@ -44581,6 +44618,8 @@
       },
       isRoleExact: (x) => isKnownRole(x, true), // ([F-NAMEINSTAND] 3.294.0, S758, S759) an instrument known by itself, not by its last word
       plResolve, // [Z-PLDECL] (3.259.0, S689, S690)
+      townKnown, // [F-BRACKETONE] (3.367.0, S262)
+      townResolve,
       // [Z-EXC] (3.49.0) how many tracks ("All … by X except:" – the others)
       trackCount: tracks.length,
       settings: { bandcampTracks: S.bcTracks, wikiProse: ruleOn('S936') && S.wikiProse !== false }, // ([F-WIKIPROSE] 3.334.0, S936)
@@ -45794,7 +45833,32 @@
     const akaOff = kind0 !== 'artist' && !!g.affilPlain;
     return { ...(g.aka && !akaOff ? { aka: g.aka } : {}), affil: g.affil, ...(g.affilPlain ? { affilPlain: true } : {}), affilKind0: kind0, ...(akaOff && g.aka ? { affilAka: g.aka } : {}) };
   }
-  const affilKindOf = (a) => a.affilKind || a.affilKind0 || (a.affilPlain ? 'artist' : 'label');
+  const affilKindOf = (a) => a.affilKind || a.affilMatch || a.affilKind0 || (a.affilPlain ? 'artist' : 'label');
+  /**
+   * [F-BRACKETONE] (3.367.0, decided 2026-12-31, S262) What this release has under the name in brackets: its artist or another one that plays, sings or writes
+   * on it – an artist; its label or a label of the credits – a label; a place of the credits – a place; '' none. That decides instead of the person's role
+   * (a click still changes it).
+   */
+  /** (3.367.0) The people whose bracket (dash, "for") gives this row of a company, or null: the source names it itself. */
+  function affilRowOf(c, r) {
+    if (!c.affilOf) return null;
+    if (!c.affilBy) return [c.affilOf];
+    const k = norm(r.raw || r.base);
+    return (c.affilOwn || []).includes(k) ? null : c.affilBy[k] || null;
+  }
+  function affilMatchOf(a) {
+    const same = (n) => !!n && nameFit(n, a.affil) === 'same';
+    if ((S.releaseCredit || []).some((p) => same(p.name) || same(p.artistName))) return 'artist';
+    if ((S.releaseLabelList || []).some((x) => same(x.name))) return 'label';
+    for (const b of S.artists.values()) {
+      if (b === a || b.other || (b.affilOf && !S.rows.some((r) => r.artistKey === b.key && !affilRowOf(b, r))) || !(same(b.name) || same(b.rawName))) continue;
+      if (b.company) {
+        const t = groupKindOf(b).type;
+        if (t === 'place' || t === 'label') return t;
+      } else if (affilKindDefault(S.rows.filter((r) => r.artistKey === b.key).map((r) => r.raw || r.base), false, b.name) === 'artist') return 'artist';
+    }
+    return '';
+  }
   /** The line at the entry: what the name in brackets is, its kind a button (Label → Place → Artist). */
   function affilNoteHtml(a) {
     const kind = affilKindOf(a);
@@ -45802,7 +45866,7 @@
     const text = tr(`entity.${kind}`);
     const label = text.charAt(0).toUpperCase() + text.slice(1);
     const title = tr('affil.kindTitle', { kind: tr(`entity.${kind}`), next: tr(`entity.${next}`), list: AFFIL_KINDS.map((k) => tr(`entity.${k}`)).join(' → ') });
-    return `<p class="dci-sub dci-affil-note" data-el="affil-note"><button type="button" class="dci-kind-tag dci-kind-cycle dci-kind-${kind === 'artist' ? 'artist' : kind}" data-act="affil-kind" data-el="affil-kind" title="${esc(title)}" aria-label="${esc(title)}">${esc(label)}</button> ${esc(tr(`affil.is.${kind}`, { name: a.rawName || a.name, org: a.affil }))}</p>`;
+    return `<p class="dci-sub dci-affil-note" data-el="affil-note"><button type="button" class="dci-kind-tag dci-kind-cycle dci-kind-${kind === 'artist' ? 'artist' : kind}" data-act="affil-kind" data-el="affil-kind" title="${esc(title)}" aria-label="${esc(title)}">${esc(label)}</button> ${esc(tr(`affil.is.${kind}`, { name: a.rawName || a.name, org: a.affil }))}${a.affilMatch && !a.affilKind ? ` ${esc(tr('affil.match'))}` : ''}</p>`;
   }
   /** The kind clicked: the next one – "Artist" searches MusicBrainz by the name in brackets too (S127), the others not. */
   /**
@@ -45886,17 +45950,39 @@
       restored.filter((a) => a.affilKind === 'artist' && !a.mbid).forEach((a) => suggestByName([a]).then(() => { rerenderGroup(a); refresh(); }).catch(showError));
     }
     const persons = [...S.artists.values()].filter((a) => a.affil && !a.company && !a.other);
+    // ([F-BRACKETONE] 3.367.0) as this release has it, while no kind was chosen by hand
+    for (const a of persons) {
+      const m = a.affilPlain && !a.affilKind ? affilMatchOf(a) : '';
+      if (m === (a.affilMatch || '')) continue;
+      const was = affilKindOf(a);
+      a.affilMatch = m;
+      const now = affilKindOf(a);
+      if (now === was) continue;
+      changed = true;
+      if (now === 'artist') {
+        a.aka = a.affilAka || a.affil;
+        delete a.akaOk;
+      } else if (a.aka && norm(a.aka) === norm(a.affilAka || a.affil)) {
+        a.affilAka = a.aka;
+        delete a.aka;
+        delete a.akaOk;
+      }
+      log('info', 'affilMatch', { name: a.rawName || a.name, org: a.affil, kind: tr(`entity.${now}`) });
+    }
     const personOf = (nm) => persons.find((x) => [x.rawName, x.name].some((n) => n && norm(n) === norm(nm)));
     const actOf = (r) => norm(rowTypeName(r) || '');
-    const named = (c, act) => [...S.artists.values()].find((b) => b !== c && !b.affilOf && S.rows.some((r) => r.artistKey === b.key && r.level !== 'skip' && actOf(r) === act));
+    const named = (c, act) => [...S.artists.values()].find((b) => b !== c && S.rows.some((r) => r.artistKey === b.key && r.level !== 'skip' && actOf(r) === act && !affilRowOf(b, r)));
     const back = (r, lv) => { levelOf(r, lv || r.defaultLevel || 'recording'); changed = true; };
     for (const c of [...S.artists.values()]) {
       if (!c.company || !c.affilOf) continue;
-      const p = personOf(c.affilOf);
-      const kind = p ? affilKindOf(p) : 'place';
       for (const r of S.rows.filter((x) => x.artistKey === c.key && !x.manual && !x.coAsk)) {
         const act = actOf(r);
         if (!/ at$/.test(act)) continue;
+        // ([F-BRACKETONE] 3.367.0) the row's own people (until 3.366.0 the first person's kind decided all rows of that name)
+        const by = affilRowOf(c, r);
+        if (!by) continue;
+        const kinds = by.map((n) => { const p = personOf(n); return p ? affilKindOf(p) : 'place'; });
+        const kind = kinds.includes('place') ? 'place' : kinds[0];
         if (kind !== 'place') {
           if (!r.apKind && r.level !== 'skip') {
             Object.assign(r, { apKind: kind, apLevel: r.level });
@@ -45917,7 +46003,7 @@
         }
         const other = named(c, act);
         if (other && !r.apAsk && r.level !== 'skip') {
-          Object.assign(r, { uncrOff: true, uncrLevel: r.level, level: 'skip', apAsk: { name: c.affilOf, place: other.mbName || other.name, act } });
+          Object.assign(r, { uncrOff: true, uncrLevel: r.level, level: 'skip', apAsk: { name: by[0], place: other.mbName || other.name, act } });
           changed = true;
         } else if (!other && r.apAsk) {
           const lv = r.uncrLevel;
@@ -46780,7 +46866,7 @@
       ...(g.cityTail ? { cityTail: g.cityTail } : {}), // [F-STUDIOCITYWORD] (3.319.0, S879)
       ...(g.renamedOf ? { renamedOf: g.renamedOf } : {}), // [Z-NOTESPLACETRACKS] (3.218.0, S459)
       ...(g.latin ? { latin: g.latin } : {}), // [F-BILINGUAL] (3.287.0, S750)
-      ...(g.affilOf ? { affilOf: g.affilOf } : {}), // [F-AFFILPLACE] (3.349.0, S262)
+      ...(g.affilOf ? { affilOf: g.affilOf, affilBy: g.affilBy, affilOwn: g.affilOwn || [] } : {}), // [F-AFFILPLACE] (3.349.0, S262)
       ...(ruleOn('S199') && g.roles.some(commissioned) ? { commissionFor: true } : {}), // [Z-EXCEPTC] (3.125.0)
     };
     S.artists.set(company.key, company);
@@ -46940,7 +47026,10 @@
       // [Z-RI] (3.40.17, review) "↻ Repeat import" afresh: the choices of the works matrix go too (once the source was read)
       if (repeat && repeat.fresh) dropWorkChoices();
       // [3.30.8] places named in the Discogs notes, unless Discogs lists them already (S042)
-      if (source === DISCOGS) addNotesCompanies(rel);
+      if (source === DISCOGS) {
+        await townResolve(rel.notes); // [F-BRACKETONE] (3.367.0, S262)
+        addNotesCompanies(rel);
+      }
       releaseTitleInfo(rel); // [Z-RELTITLEINFO] (3.218.0, S455)
       partOnlyInfo(rel); // [F-OREGON] (3.304.0, S785)
       applyMediaChoice(choice);
@@ -47517,6 +47606,40 @@
     return name;
   }
 
+  /**
+   * [F-BRACKETONE] (3.367.0, decided 2026-12-31; S262, S849) Before a text is read: the names in brackets after a person in a line of studio work ("Mixed by Ann
+   * Lee (Leeds)", "Mastering: Bo Ek (Waterflower)") looked up as areas of MusicBrainz – `townKnown` says which are one (a city, a district, a county … of exactly
+   * that name or alias). One request a name, six a text at most, kept for this release. Not what the script knows otherwise: regions, roles, words of a place
+   * or a company, names of the release. Not answered (MusicBrainz busy): no town.
+   */
+  const BR_STUDIO = /master|mix|m[ie]zcl|misch|missat|miks|record|engineer|produ|\bedit|arran|aufgenomm|aufnahm|grab|enregistr|registr|grava|opgenom|opname|inspel|innspil|indspil|mastr/i;
+  const BR_NAME = /(?<![\p{L}])\p{Lu}[\p{L}'’.-]*(?:\s+\p{L}[\p{L}'’.-]*){1,4}\s*\(\s*(\p{Lu}[\p{L}'’-]+(?:[\s-]\p{Lu}[\p{L}'’-]+){0,2})\s*\)/gu;
+  const BR_AREA = /^(?:city|town|municipality|village|district|subdivision|county|island|country|indigenous territory \/ reserve|military base)$/i;
+  const townKnown = (x) => !!(S.townsKnown && S.townsKnown.get(norm(x)));
+  async function townResolve(text) {
+    if (!ruleOn('S262')) return;
+    if (!S.townsKnown) S.townsKnown = new Map();
+    const mine = [...(S.releaseCredit || []).flatMap((p) => [p.name, p.artistName]), ...(S.releaseLabelList || []).map((x) => x.name)].filter(Boolean).map(norm);
+    let budget = 6;
+    for (const l of String(text || '').split(/\r?\n/)) {
+      if (budget <= 0) return;
+      if (!BR_STUDIO.test(l)) continue;
+      for (const m of l.matchAll(BR_NAME)) {
+        const x = m[1].trim();
+        const k = norm(x);
+        if (budget <= 0 || S.townsKnown.has(k) || mine.includes(k) || regionOf(x) || AFFIL_ORG.test(x) || TEXT_PLACE_WORDS.test(x) || AKA_NOT.test(x) || /^\p{Lu}{2,}$/u.test(x) || isKnownRole(x)) continue;
+        budget--;
+        try {
+          const d = await mbWs(`area?query=${encodeURIComponent(`area:${lucenePhrase(x)} OR alias:${lucenePhrase(x)}`)}&limit=10`, { as: 'townResolve' });
+          const hit = ((d && d.areas) || []).some((a) => (!a.type || BR_AREA.test(a.type)) && [a.name, ...(a.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(x)));
+          S.townsKnown.set(k, hit);
+          log('info', hit ? 'brTown' : 'brNoTown', { name: x });
+        } catch (e) {
+          console.warn('[Credits-Importer] town in brackets', x, e);
+        }
+      }
+    }
+  }
   /**
    * [Z-PLDECL] (3.259.0, S689, S690) Before a Polish text is read (S688): the declined names the import does not know looked up in MusicBrainz
    * (S690) – taken when exactly one artist has one of their forms as its name or alias –, the towns after "w" not in the table (S689) – taken

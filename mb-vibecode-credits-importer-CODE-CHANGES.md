@@ -22,6 +22,13 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.367.0 · 2026-12-31
+
+- `townResolve(text)` before a text is read (Bandcamp, YouTube, pasted texts through `ctx.townResolve`; Discogs notes in the import and in added sources): `S.townsKnown` (name → is an area of MusicBrainz), `townKnown` in the context of the reader. A reader without it (older callers, Node) reads as until 3.366.0.
+- `TEXT.parse`: `P.townOf` (name → town in brackets) beside `P.affilOf`; `freeTextFacts316` takes a bracket as a town only when `townKnown`; the person of a head with a participle keeps the bracket (`colonFacts`, the list of names).
+- `affilMatchOf`, `a.affilMatch` (before `affilKind0`, after a click); `groupCompanies`: `affilBy` (role → people), `affilOwn`; `affilRowOf` – `affilPass` row by row.
+- Texts: `affil.match`, `log.affilMatch`, `log.brTown`, `log.brNoTown`.
+
 ## Import 3.366.0 · 2026-12-31
 
 - `SUBJ` (subjects, auxiliaries, participles by language), `subjectSaid`, `subjectTool` (one a text: `parse`, `say`), `subjectLines` before `exceptByLines318`; in `readUnit` a clause that gave nothing is read once more by its subject (`P.subjAgain`). What is read is English ("Written and recorded by X", "“Title” written by X"), the line shown as written (`P.rawOf`).
