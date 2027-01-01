@@ -10607,4 +10607,64 @@ def case_tabpace3365():
     return all(results)
 
 
+def case_whoagain3370():
+    """Credits Importer 3.370.0 (collected item F-WHOAGAIN; rule S977) – who is it, MusicBrainz too busy at first (own test data):
+    A) ⓘ beside Bass Man while MusicBrainz does not answer: the pop-up says so, and that it asks once more when opened again; drawn again or opened at once, no request more.
+    B) Opened again a few seconds later: asked again, what MusicBrainz says of him (until 3.369.0 the error stayed until the page was loaded again).
+    C) Opened once more: nothing asked, the answer kept."""
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    main0 = H.MAIN
+    BASS = H.ARTISTS[3001][0]
+    H.ARTIST_INFO[BASS] = {'name': 'Bass Man', 'type': 'Person', 'life-span': {'begin': '1960'}, 'area': {'name': 'Norway'}}
+    BTN = "[...document.querySelectorAll('section.dci-group')].find(s => s.querySelector('.dci-gname strong').textContent.trim() === 'Bass Man').querySelector('[data-tip-from=who]')"
+    TIP = "(() => { const t = document.getElementById('dci-infotip'); return t && !t.hidden ? t.textContent.replace(/\\s+/g, ' ').trim() : ''; })()"
+    out = {}
+    try:
+        H.MAIN = main0.replace('const MB_BUSY_WAITS = [2, 4, 8, 16, 30, 30, 30];', 'const MB_BUSY_WAITS = [1];', 1)
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            pg, errs = H.open_mb_edit(H.new_context(b), companion=False)
+            asked = []
+            pg.on('request', lambda r: asked.append(r.url) if f'/ws/2/artist/{BASS}?' in r.url and 'url-rels' in r.url else None)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            H.open_dashboard(pg)
+            H.wait_for(pg, "[...document.querySelectorAll('#dci-log li')].some(li => /Import complete/.test(li.textContent))", 60)
+            H.wait_still(pg, "document.body.innerHTML", 10, 500)
+            H.WS_BUSY[:] = [[r'^/ws/2/artist/' + BASS, 999, 503, 0, 'global']]
+            n0 = len(asked)
+            pg.evaluate(f"{BTN}.click()")
+            H.wait_for(pg, f"/did not answer/.test({TIP})", 60)
+            out['error'] = pg.evaluate(TIP)
+            out['n1'] = len(asked) - n0
+            H.WS_BUSY[:] = []
+            pg.keyboard.press('Escape')
+            pg.evaluate(f"{BTN}.click()")
+            H.settle(pg, 300)
+            out['atOnce'] = [pg.evaluate(TIP) == out['error'], len(asked) - n0 - out['n1']]
+            pg.keyboard.press('Escape')
+            pg.wait_for_timeout(3300)
+            pg.evaluate(f"{BTN}.click()")
+            H.wait_for(pg, f"/Norway/.test({TIP})", 20)
+            out['again'] = pg.evaluate(TIP)
+            out['n2'] = len(asked) - n0 - out['n1']
+            pg.keyboard.press('Escape')
+            pg.wait_for_timeout(3300)
+            pg.evaluate(f"{BTN}.click()")
+            H.settle(pg, 500)
+            out['n3'] = len(asked) - n0 - out['n1'] - out['n2']
+            out['kept'] = pg.evaluate(TIP) == out['again']
+            out['errs'] = errs
+            b.close()
+    finally:
+        H.MAIN = main0
+        H.WS_BUSY[:] = []
+        H.ARTIST_INFO.pop(BASS, None)
+    for k, v in out.items():
+        print(k, v)
+    results = ['open this again to ask once more' in out['error'] and out['n1'] >= 1 and out['atOnce'] == [True, 0], 'Norway' in out['again'] and '1960' in out['again'] and out['n2'] == 1, out['n3'] == 0 and out['kept'], not out['errs']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

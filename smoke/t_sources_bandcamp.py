@@ -9180,4 +9180,60 @@ At the end of it stood a pond in Kakadu National Park, Northern Territory, full 
     return all(results)
 
 
+def case_regionby3370():
+    """Credits Importer 3.370.0 (F-REGIONCOMMA, F-TITLEBY, F-ASSISTTRACKS, F-CONCEIVED) – a Bandcamp page in the dashboard; MusicBrainz has the town Bergen and the county Vestland, no "Selje":
+    A) "Mixed by Ann Lee, Bergen, Vestland, Norway": the town and the region asked once each, mixed in Bergen; no person "Bergen". "…, Selje, Nordland, Norway": the town asked only, read as until 3.369.0.
+    B) "Beta by Bo Ek" beside a player of that name: the question of the names beside the titles; "Composers" makes him the composer of that track – "Alpha by <the artist>" says nothing.
+    C) An assistant with tracks of his own; "Conceived by": the creative direction on the release group, credited "concept".
+    D) MusicBrainz too busy for the town: read as before, the import goes on."""
+    s0 = {k: list(v) for k, v in H.MB_SEARCH.items()}
+    lts0 = dict(H.LTS)
+    H.MB_SEARCH['area'] = [{'id': H.uid('a7a7a7a7', 3701), 'name': 'Bergen', 'type': 'City', 'disambiguation': '', 'score': 100}, {'id': H.uid('a7a7a7a7', 3702), 'name': 'Vestland', 'type': 'County', 'disambiguation': '', 'score': 100}]
+    SEE = """() => { const S = window.__S; const nm = (r) => (S.artists.get(r.artistKey) || {}).name; return {
+      rows: S.rows.map(r => [nm(r), (r.types || [])[0] || '', r.level, [...r.tracks].sort((a, b) => a - b).map(x => x + 1).join(','), [...(r.flags || [])].join('/'), r.roleCredit || r.credit || '']),
+      hint: [...document.querySelectorAll('.dci-tcomp-hint')].map(h => h.textContent.replace(/\\s+/g, ' ').trim()), un: S.release.unrecognized || [],
+      log: [...document.querySelectorAll('#dci-log li')].map(l => l.textContent.slice(9)).filter(t => /before a region and a country/.test(t)) }; }"""
+
+    def see(sel=''):
+        def act(pg):
+            H.settle(pg, 500)
+            out = {'a': pg.evaluate(SEE)}
+            if sel:
+                pg.evaluate("(s) => { const b = document.querySelector(s); if (b) b.click(); }", sel)
+                pg.wait_for_timeout(4000)
+                H.wait_still(pg, 'document.body.innerHTML', 10, 400)
+                out['b'] = pg.evaluate(SEE)
+            return out
+        return act
+    main0 = H.MAIN
+    url = 'https://testband.bandcamp.com/album/testalbum'
+    T4 = ['Alpha', 'Beta', 'Gamma', 'Delta']
+    try:
+        with sync_playwright() as p:
+            a = bc3222(p, url, 'Mixed by Ann Lee, Bergen, Vestland, Norway\nMastered by Bo Ek, Selje, Nordland, Norway', titles=T4, act=see())
+            b = bc3222(p, url, 'Alpha by Test Band\nBeta by Bo Ek\nBo Ek: bass', titles=T4, act=see('[data-act=tcomp-answer][data-role=composer]'))
+            c = bc3222(p, url, 'Recorded by Ann Lee, assisted by Bo Ek (tracks 2, 3)\nConceived by Cam Fox', titles=T4, act=see())
+            H.MAIN = main0.replace('const MB_BUSY_WAITS = [2, 4, 8, 16, 30, 30, 30];', 'const MB_BUSY_WAITS = [1, 1, 1, 1, 1, 1, 1];', 1)
+            H.WS_BUSY[:] = [[r'^/ws/2/area\?query', 999, 503, 0, 'search-shed']]
+            d = bc3222(p, url, 'Mixed by Ann Lee, Bergen, Vestland, Norway', titles=T4, act=see())
+    finally:
+        H.WS_BUSY[:] = []
+        H.MAIN = main0
+        H.MB_SEARCH.clear()
+        H.MB_SEARCH.update(s0)
+        H.LTS.clear()
+        H.LTS.update(lts0)
+    for n, x in zip('abcd', (a, b, c, d)):
+        print(n, x['act'], x['errs'])
+    has = lambda o, *r: any(x[:len(r)] == list(r) for x in o['rows'])  # noqa: E731
+    names = lambda o: {x[0] for x in o['rows']}  # noqa: E731
+    A, B0, B1, C, D = a['act']['a'], b['act']['a'], b['act']['b'], c['act']['a'], d['act']['a']
+    results = [has(A, 'Bergen', 'mixed in', 'recording') and has(A, 'Ann Lee', 'mix') and not any(x[0] == 'Bergen' and x[1] == 'mix' for x in A['rows']) and has(A, 'Selje', 'mastering') and len(A['log']) == 3 and not A['un'],
+               any('?' in h and 'Bo Ek' in h for h in B0['hint']) and not any(x[1] == 'composer' for x in B0['rows']) and [x[:4] for x in B1['rows'] if x[1] == 'composer'] == [['Bo Ek', 'composer', 'work', '2']] and not B0['un'],
+               has(C, 'Ann Lee', 'recording', 'recording', '1,2,3,4', '') and has(C, 'Bo Ek', 'recording', 'recording', '2,3', 'assistant') and has(C, 'Cam Fox', 'creative direction', 'release_group') and not C['un'],
+               has(D, 'Ann Lee', 'mix') and 'Bergen' in names(D), not any(x['errs'] for x in (a, b, c, d))]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

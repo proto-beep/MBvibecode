@@ -22,6 +22,15 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.370.0 · 2027-01-01
+
+- `trackFormLines`: `numTitle` before `titleBr` – number and title as the number (`numSpec`: as many titles as numbers, the title decides; `trackSign`).
+- `stagePrefilter`, after the track forms: `assistLines` (`ASSIST_BY`, `ASSIST_NOUN`, `assistWork`), `regionCommaLines` (`REGION_COMMA`), `lineupCommaLines`; `keepRaw`.
+- `townResolve`: `TR_COMMA`, `regionKnown` (`S.regionsKnown`); `TEXT.countryNamed`.
+- `readLine`: `blankOk` of a group's heading (`playsLine`); `groupsOut`: the release's artist without players. `readLine0`: `titleByLine` before the composers in brackets; an ignored line has `as` (`tcompList`).
+- `SUBJ`: "conceived". `whoLoad(kind, mbid, opened)`, `whoErrAt`, `WHO_AGAIN_MS`.
+- Mapping: R131; `ROLE_TERMS` "Concept", "Conceived By". Texts: `who.error`, `who.dgError`, `tcomp.*`, `log.rcArea`, `log.rcNone`.
+
 ## Import 3.369.0 · 2027-01-01
 
 - `tailOfNames`: `stateFull`, `STATE_ALSO`, a pass over the parts before country, state and town are taken from the end (`full`, `stateArea`).
