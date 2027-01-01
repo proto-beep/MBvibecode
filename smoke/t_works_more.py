@@ -3741,4 +3741,150 @@ def case_workfail3358():
     return all(results)
 
 
+def case_voicelang3368():
+    """Credits Importer 3.368.0 (F-VOCALSLANG, reported 2027-01-01; S081 extended; S153, S099): the works of the release artist are songs without lyrics (own test data, as case wts) – and
+    the credits name vocals. Tracks without works: 2, 3 and 4.
+    A) "Drums, Vocals" without tracks: "Song" is suggested, no language; taken: no new work has one; the ones staged neither.
+    B) Vocals on track 3 only: "Song · [No lyrics]" – said that it is not for 3; taken: 2 and 4 [No lyrics], 3 none (marked S081). The entry on Skip: 3 has it too, drawn at once.
+    C) No vocals: as before, all three.
+    D) "Lyrics By" on track 2, and a voice MusicBrainz has for track 4: neither of them.
+    E) [No lyrics] chosen by hand in the defaults: for all, vocals or not.
+    F) A title that says "instrumental" with a voice for the whole release: [No lyrics] (S153), the others none.
+    H) "All Songs By" says nothing of words (R098): as C. "Music And Lyrics By" does: no language.
+    G) Taken, the page loaded again with the changes remembered: as B, 3 without a language."""
+    TB = H.uid('dddddddd', 60)
+    keep = (list(H.RELEASE_AC), dict(H.ARTIST_WORKS), H.discogs_release, H.MAIN, list(H.TITLES), dict(H.LTS), H.MB_EXTRA.copy())
+    H.RELEASE_AC[:] = [(TB, 'Test Band', 'Test Band', '')]
+    H.ARTIST_WORKS.update({TB: [{'id': H.uid('cccccccc', 120 + k), 'title': f'Elsewhere {k}', 'type': 'Song', 'languages': ['zxx'], 'aliases': []} for k in range(4)]})
+    if 'window.__S = {' not in H.MAIN:
+        H.MAIN = H.MAIN.replace('  const S = {', '  const S = window.__S = {', 1)
+    H.ARTISTS[3311] = (H.uid('dddddddd', 3311), 'Jane Roe')
+    orig = H.discogs_release
+    LOGS = "[...document.querySelectorAll('#dci-log li')].map(li => li.textContent.slice(9))"
+    LINE = "(() => { const x = document.querySelector('[data-el=works] [data-el=works-suggest]'); return x ? [x.querySelector('strong').textContent, x.textContent.replace(/\\s+/g, ' ').trim()] : null; })()"
+    LABELS = """Object.fromEntries([...document.querySelectorAll('.dci-matrix tr[data-work]')].filter(tr => tr.querySelector('.dci-mx-wlabel:not(.dci-mx-wlabel-ro)')).map(tr => [Number(tr.dataset.work) + 1,
+      tr.querySelector('.dci-mx-wlabel:not(.dci-mx-wlabel-ro)').textContent.trim() + ((tr.querySelector('.dci-ruleref') || {}).textContent || '').replace(/^/, ' ').trimEnd()]))"""
+    STAGED = """(() => MB.relationshipEditor.state.added.filter(r => r.linkTypeID === 278 && !r.entity1.gid).map(r => [r.entity1.name, (r.entity1.languages || []).map(l => l.language.id)]).sort())()"""
+
+    def credits(*roles):
+        def rel():
+            d = orig()
+            d['notes'] = ''
+            d['companies'] = []
+            d['extraartists'] = [{'name': 'Jane Roe', 'anv': '', 'role': r, 'tracks': t, 'id': 3311, 'join': ''} for r, t in roles]
+            for t in d['tracklist']:
+                t['extraartists'] = []
+            return d
+        H.discogs_release = rel
+
+    def start(ctx, titles=None):
+        pg, errs = H.open_mb_edit(ctx, companion=False)
+        pg.on('dialog', lambda d: d.accept())
+        pg.wait_for_selector('#dci-open', timeout=20000)
+        H.open_dashboard(pg)
+        H.wait_for(pg, f"{LOGS}.some(x => /Works of the artists compared/.test(x))", 90)
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return pg, errs
+
+    def accept(pg):
+        pg.locator('[data-el=works] [data-act=mx-wts-accept]').evaluate('b => b.click()')
+        H.settle(pg, 400)
+        return pg.evaluate(LABELS)
+
+    def stage(pg):
+        pg.locator('[data-el=works] [data-act=works-pending-all]').evaluate('b => b.click()')
+        H.settle(pg, 400)
+        H.stage_click(pg, least=3500)
+        pg.evaluate("document.querySelectorAll('.dci-subdlg button').forEach(b => { if (/^no$|nein|not now/i.test(b.textContent.trim())) b.click(); })")
+        H.settle(pg, 300)
+        return pg.evaluate(STAGED)
+    SONG, NOL, VOI = '[Song]', '[Song · [No lyrics]]', '[Song] S081'
+    results, errs_all = [], []
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+
+            def page():
+                ctx = H.new_context(b)
+                pg, errs = start(ctx)
+                errs_all.append(errs)
+                return ctx, pg
+            credits(('Drums, Vocals', ''))
+            ctx, pg = page()
+            a = [pg.evaluate(LINE), accept(pg), stage(pg)]
+            print('A)', a)
+            results.append(a[0][0] == 'Song' and 'No lyrics' not in a[0][1] and set(a[1].values()) == {SONG} and len(a[2]) == 3 and all(x[1] == [] for x in a[2]))
+            ctx.close()
+            credits(('Drums', ''), ('Vocals', '3'))
+            ctx, pg = page()
+            b0 = [pg.evaluate(LINE), accept(pg)]
+            pg.wait_for_timeout(1500)
+            pg2, errs2 = start(ctx)
+            errs_all.append(errs2)
+            g0 = pg2.evaluate(LABELS)
+            pg2.close()
+            pg.bring_to_front()
+            pg.locator('section.dci-group [data-act=entry-skip]').first.evaluate('b => b.click()')
+            H.settle(pg, 800)
+            b1 = pg.evaluate(LABELS)
+            print('B)', b0, '→', b1)
+            results.append(b0[0][0] == 'Song · [No lyrics]' and '[No lyrics] not for 3' in b0[0][1] and b0[1] == {'2': NOL, '3': VOI, '4': NOL} and b1 == {'2': NOL, '3': NOL, '4': NOL})
+            print('G)', g0)
+            results.append(g0 == {'2': NOL, '3': VOI, '4': NOL})
+            ctx.close()
+            credits(('Drums', ''))
+            ctx, pg = page()
+            c = [pg.evaluate(LINE), accept(pg)]
+            print('C)', c)
+            results.append(c[0][0] == 'Song · [No lyrics]' and 'not for' not in c[0][1] and set(c[1].values()) == {NOL})
+            ctx.close()
+            credits(('Drums', ''), ('Lyrics By', '2'))
+            H.MB_EXTRA[H.REC[3]] = [{'type': 'vocal', 'type-id': H.uid('1aaa0000', 149), 'target-type': 'artist', 'direction': 'backward', 'attributes': [], 'attribute-ids': {},
+                                     'artist': {'id': H.uid('dddddddd', 3312), 'name': 'Ada Brook'}}]
+            ctx, pg = page()
+            d = [pg.evaluate(LINE), accept(pg)]
+            H.MB_EXTRA.clear(); H.MB_EXTRA.update(keep[6])
+            print('D)', d)
+            results.append('[No lyrics] not for 2, 4' in d[0][1] and d[1] == {'2': VOI, '3': NOL, '4': VOI})
+            ctx.close()
+            credits(('Drums', ''), ('All Songs By', ''))
+            ctx, pg = page()
+            h1 = pg.evaluate(LINE)
+            ctx.close()
+            credits(('Drums', ''), ('Music And Lyrics By', ''))
+            ctx, pg = page()
+            h2 = [pg.evaluate(LINE), pg.evaluate(LABELS)]
+            ctx.close()
+            print('H)', h1, h2)
+            results.append('[No lyrics]' in h1[0] and 'not for' not in h1[1] and not (h2[0] and 'No lyrics' in h2[0][1]) and not any('No lyrics' in x for x in h2[1].values()))
+            credits(('Drums, Vocals', ''))
+            ctx, pg = page()
+            pg.locator('[data-el=works] [data-act=mx-defaults]').first.evaluate('b => b.click()')
+            H.settle(pg, 300)
+            pg.locator('[data-el=works] [data-el=works-defaults] select[data-f=work-lang-add]').select_option('486')
+            H.settle(pg, 400)
+            e = pg.evaluate(LABELS)
+            print('E)', e)
+            results.append(len(e) == 3 and all('[No lyrics]' in x and 'S081' not in x for x in e.values()))
+            ctx.close()
+            H.TITLES[2] = 'Gamma (Instrumental)'
+            ctx, pg = page()
+            f = [pg.evaluate(LINE), accept(pg)]
+            H.TITLES[:] = keep[4]
+            print('F)', f)
+            results.append(f[0][0] == 'Song' and f[1]['3'] == '[Song · [No lyrics]] S153' and f[1]['2'] == SONG and f[1]['4'] == SONG)
+            ctx.close()
+            print('Fehler:', errs_all)
+            results.append(not any(errs_all))
+            b.close()
+    finally:
+        H.RELEASE_AC[:] = keep[0]
+        H.ARTIST_WORKS.clear(); H.ARTIST_WORKS.update(keep[1])
+        H.discogs_release, H.MAIN = keep[2], keep[3]
+        H.TITLES[:] = keep[4]
+        H.MB_EXTRA.clear(); H.MB_EXTRA.update(keep[6])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

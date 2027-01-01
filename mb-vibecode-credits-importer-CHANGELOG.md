@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2027-01-01 | 3.368.0 | – |
 | 2026-12-31 | 3.365.0 – 3.367.0 | – |
 | 2026-12-23 | 3.359.0 – 3.364.0 | – |
 | 2026-12-22 | 3.358.0 | – |
@@ -201,6 +202,17 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2027-01-01
+
+### Import 3.368.0
+
+Two suggestions that made no sense, reported 2027-01-01 on a release with one track. Extensions of existing rules – none of their own.
+
+- **No question about the release level with one track** (F-ONETRACKREL; S382): "Put the instruments on the release level?" is not asked on a release with a single track – everyone plays on it. The switch "Instruments: as given | ⑃ …" is not drawn there, and the quick switch "Instruments → release level" (S339) moves nothing. Not where a medium with one track is chosen of a release with more: what the source says of the whole release stays open then.
+- **No "[No lyrics]" where somebody sings** (F-VOCALSLANG; S081): the lyrics language suggested from the artist's other works was "[No lyrics]" also for a track with vocals in its credits, and "Accept" filled it in. Now it is neither suggested nor filled in for a track whose credits name a voice, a lyricist, a librettist, a translator of the lyrics or "music and lyrics" in one credit, or for which MusicBrainz has a voice; a voice on the release level counts for every track. Only some tracks: the suggestion names them. A language chosen by hand counts, also [No lyrics], and so does a title that says "instrumental" (S153).
+- "1 relationship to stage", "1 track" instead of "1 relationships to stage", "all 1 tracks".
+- Tests: `onetrackrel3368` (t_sources_bandcamp), `voicelang3368` (t_works_more) – both fail on 3.367.0.
 
 ## 2026-12-31
 
