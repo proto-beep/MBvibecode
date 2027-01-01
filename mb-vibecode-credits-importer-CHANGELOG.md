@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2027-01-01 | 3.368.0 – 3.369.0 | – |
+| 2027-01-01 | 3.368.0 – 3.370.0 | – |
 | 2026-12-31 | 3.365.0 – 3.367.0 | – |
 | 2026-12-23 | 3.359.0 – 3.364.0 | – |
 | 2026-12-22 | 3.358.0 | – |
@@ -204,6 +204,20 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2027-01-01
+
+### Import 3.370.0
+
+Seven small forms collected on 2026-12-31 and 2027-01-01 (decided 2027-01-01). Extensions of existing rules – none of their own.
+
+- **A track by its number and its title** (F-TRACKTITLEBR; S027, S074): "Track 3 (Gamma) written by X", "Mixed by X, track 3 (Gamma)", "X: drums on track 3 (Gamma)", "(track 3, Gamma)", "Tracks 1 (Alpha) and 3 (Gamma) mixed by X" – that track; until 3.369.0 not recognized, or the tracks lost. Where the two differ the title decides.
+- **The tracks of an assistant** (F-ASSISTTRACKS; S259, S232, S481): "Engineered by X, assisted by Y (tracks 2, 3)" – Y on 2 and 3, X on all; until 3.369.0 the tracks were lost, or given to both. Without tracks of their own the assistants have those of the credit. In every language of the word lists (until 3.369.0 a person "assistiert von Y"), behind a colon or a dash, in brackets, and "assistant: Y" (until 3.369.0 X was lost).
+- **Town, region and country after commas** (F-REGIONCOMMA; S637, S262): "Mixed by X, Bergen, Vestland, Norway" – in Bergen, where MusicBrainz has the town and the region: two requests before the text is read, kept. Until 3.369.0 Bergen was a person. In brackets and behind a colon too. Not known or not answered: as before.
+- **"Otto Lind, synthesizer"** (F-LINEUPCOMMA; S758): a lineup with commas – two such lines together, below "Personnel:" or "<band>:", or behind a track; until 3.369.0 not recognized. One line alone stays so.
+- **An empty line below the band's name** (F-HEADBLANK; S087, S068): "<band>:", "", the players – its heading; the release's artist with a colon is left out as a title line (until 3.369.0 not recognized).
+- **A title and "by"** (F-TITLEBY; S068, S181, S869): "Night Songs by <the release's artist>" and "Gamma by <the release's artist>" say nothing new – left out. "Gamma by Otto Lind" does not say whether he wrote or plays it: as "Gamma (Otto Lind)", one question for the names beside the titles where something speaks for it. The release's title and somebody else stay not recognized.
+- **"Conceived by X"** (F-CONCEIVED; R131, S572, S121, T039): creative direction, as "Concept by"; the concept in the languages of the word lists, joined with other verbs too ("Konzipiert und produziert von X").
+- **"Who is it" asks again** (F-WHOAGAIN; S977): after an error of MusicBrainz or Discogs the pop-up asks once more when it is opened again; until 3.369.0 the error stayed until the page was loaded again.
+- Tests: `smallforms3370` (t_text_languages), `regionby3370` (t_sources_bandcamp), `whoagain3370` (t_entries) – all fail on 3.369.0.
 
 ### Import 3.369.0
 

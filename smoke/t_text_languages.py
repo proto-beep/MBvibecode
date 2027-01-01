@@ -1194,7 +1194,7 @@ def case_subject3366():
     D = [(many, 'The lyrics were written by Ann Lee', ['Ann Lee|lyrics']), (many, 'Text wurde von Ann Lee geschrieben', ['Ann Lee|lyrics']), (many, 'The music was composed by Ann Lee', ['Ann Lee|music']), (many, 'Sung by Ann Lee', ['Ann Lee|vocals']),
          (many, 'Gesungen von Ann Lee', ['Ann Lee|vocals']), (many, 'The album was written by Ann Lee for Bob Doe', W)]
     E = [(many, 'All songs were written and performed by Ann Lee, except “Rapture” by Bob Doe', ['Ann Lee|written(1,3,4)', 'Bob Doe|written(2)', 'Ann Lee|performed(1,3,4)', 'Bob Doe|performed(2)'])]
-    F = [(many, x, []) for x in ('The third song is an old tune. It was written by Bob Dolan in 1962.', 'This song was written by Bob Dolan', 'The album was written by hand', 'The album was written by my father and me', 'Zmasterowane przez Petera Kowalda', 'Rapture by Ann Lee')]
+    F = [(many, x, []) for x in ('The third song is an old tune. It was written by Bob Dolan in 1962.', 'This song was written by Bob Dolan', 'The album was written by hand', 'The album was written by my father and me', 'Zmasterowane przez Petera Kowalda')]
     F2 = [(many, 'The album was performed by Ann Lee (guitar) and Bob Doe (drums)', ['Ann Lee|guitar', 'Bob Doe|drums']), (many, 'All songs written by Ann Lee', ['Ann Lee|all songs written'])]
     groups = [A, B, Cc, D, E, F, F2]
     cases = [dict(c, t=t) for g in groups for c, t, _ in g]
@@ -1377,6 +1377,95 @@ def case_rulecheck3369():
         results.append(ok)
     print('   Berlin:', berlin[0])
     results.append(berlin[0]['c'] == ['Otto Lind|mixed'] and berlin[0]['k'] == ['Berlin|Mixed At'])
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
+def case_smallforms3370():
+    """Credits Importer 3.370.0 (F-TRACKTITLEBR, F-ASSISTTRACKS, F-REGIONCOMMA, F-LINEUPCOMMA, F-HEADBLANK, F-TITLEBY, F-CONCEIVED; collected 2026-12-31 and 2027-01-01) – in Node, forms of a line the
+    reader did not know (own test data; "Night Songs" by "Dead Harbour", tracks "Alpha One", "Beta Two", "Gamma"; MusicBrainz has the towns Bergen and Leeds, the regions Vestland and West Yorkshire):
+    A) F-TRACKTITLEBR (S027, S074): a track by its number and its title – before a credit, behind a name, a role, a place, in brackets, several; the title decides where the two differ.
+    B) F-ASSISTTRACKS (S259, S232, S481): the tracks behind an assistant are the assistant's, else those of the credit; in every language, behind a colon and a dash, in brackets, "assistant: X", a line below.
+    C) F-REGIONCOMMA (S637): town, region and country after commas – only where MusicBrainz has both; in brackets, behind a dash always; behind a colon too.
+    D) F-LINEUPCOMMA (S758): "Name, instrument" – two lines together, below a heading, behind a track, between ";".
+    E) F-HEADBLANK (S087, S068): an empty line between the band and its players; the release's artist with a colon alone.
+    F) F-TITLEBY (S068, S181, S869): the release's title or a track's by its own artist; a track's title by somebody else as names behind the titles.
+    G) F-CONCEIVED (R131, S572, T039, S121): "Conceived by", the concept in the languages of the word lists, joined with other verbs.
+    H) Neighbours as before: a list of tracks with their titles, a town and a region MusicBrainz has not, "X, Moby, Oslo, Norway", one line "Name, instrument" alone, a title "by" nobody of the release's tracks,
+       "with the help of friends", "Cover concept", "Music by X" beside a track called "Music"."""
+    O = lambda *r: [f'Otto Lind|{x}' for x in r]  # noqa: E731
+    G3 = O('written(3)')
+    A = [(t, G3, []) for t in ('Track 3 (Gamma) written by Otto Lind', 'Track 3 (Gamma): written by Otto Lind', 'Track 3 “Gamma” written by Otto Lind', 'Track 3 - Gamma - written by Otto Lind', 'Written by Otto Lind (track 3, Gamma)',
+                               'Written by Otto Lind, track 3 (Gamma)', 'Track 2 (Gamma) written by Otto Lind')] + [('Titel 3 (Gamma) geschrieben von Otto Lind', O('geschrieben von(3)'), [])]
+    A += [('Otto Lind: drums on track 3 (Gamma)', O('drums(3)'), []), ('Otto Lind - drums (#3 Gamma)', O('drums(3)'), []), ('Otto Lind - drums (3. Gamma)', O('drums(3)'), []), ('3 (Gamma): Otto Lind - guitar', O('guitar(3)'), []),
+          ('Track 3 (Gamma) - Otto Lind: guitar', O('guitar(3)'), []), ('Guitar on track 3 (Gamma): Otto Lind', O('guitar(3)'), []), ('Tracks 1 (Alpha One) and 3 (Gamma) mixed by Otto Lind', O('mixed(1,3)'), []),
+          ('Tracks 1 & 3 (Alpha One, Gamma) mixed by Otto Lind', O('mixed(1,3)'), []), ('Otto Lind: drums (tracks 1 Alpha One, 3 Gamma)', O('drums(1,3)'), []), ('Gitarre: Otto Lind (Titel 3, „Gamma“)', O('gitarre(3)'), []),
+          ('Track 2 (Gamma) is a composition by Otto Lind.', O('composed(3)'), []), ('Track 3 (Gamma) recorded at Studio Nord', [], ['Studio Nord|Recorded At(3)']), ('Recorded at Studio Nord, track 3 (Gamma)', [], ['Studio Nord|Recorded At(3)'])]
+    rec = lambda a='', b='': O('recorded' + a) + ['Ann Lee|assistant recording' + b]  # noqa: E731
+    B = [('Recorded by Otto Lind, assisted by Ann Lee (tracks 2, 3)', rec('', '(2,3)'), []), ('Recorded by Otto Lind (tracks 2, 3), assisted by Ann Lee', rec('(2,3)', '(2,3)'), []), ('Recorded by Otto Lind (1), assisted by Ann Lee (2, 3)', rec('(1)', '(2,3)'), []),
+         ('Tracks 2, 3 recorded by Otto Lind, assisted by Ann Lee', rec('(2,3)', '(2,3)'), []), ('Recorded by Otto Lind, with the help of Ann Lee (tracks 2, 3)', rec('', '(2,3)'), []), ('Recorded by Otto Lind, assisted by Ann Lee (Gamma)', rec('', '(3)'), []),
+         ('Recorded by Otto Lind, assisted by Ann Lee and Bo Ek (1, 3)', rec('', '(1,3)') + ['Bo Ek|assistant recording(1,3)'], []), ('Recorded by Otto Lind, assisted by Ann Lee, mixed by Bo Ek', rec() + ['Bo Ek|mixed'], []),
+         ('Recorded by Otto Lind (assisted by Ann Lee)', rec(), []), ('Recorded by Otto Lind, assistant: Ann Lee', rec(), []), ('Recorded by Otto Lind, assistant engineer Ann Lee', O('recorded') + ['Ann Lee|assistant engineer'], []),
+         ('Recorded by Otto Lind, Ann Lee (assistant)', rec(), []), ('Engineer: Bo Ek. Assistant: Ann Lee', ['Bo Ek|engineer', 'Ann Lee|assistant engineering'], []), ('Produced by Bo Ek, recorded by Otto Lind, assisted by Ann Lee', ['Bo Ek|produced'] + rec(), []),
+         ('Recorded by Otto Lind, assisted by Ann Lee, Studio Nord, Leeds', rec(), ['Studio Nord (Leeds)|Recorded At']), ('Recorded by Otto Lind, assisted by Ann Lee, Leeds, England', rec(), ['Leeds (England)|Recorded In']),
+         ('Mixing: Otto Lind, assisted by Ann Lee', O('mixing') + ['Ann Lee|assistant mixing'], []), ('Otto Lind - mixing, assisted by Ann Lee', O('mixing') + ['Ann Lee|assistant mixing'], []),
+         ('Aufnahme: Otto Lind, Assistenz: Ann Lee', O('aufnahme') + ['Ann Lee|assistant recording'], []), ('Aufgenommen von Otto Lind\nAssistiert von Ann Lee', O('recorded') + ['Ann Lee|assistant engineer'], []),
+         ('Mixed by Otto Lind (tracks 2, 3)\nAssisted by Ann Lee', O('mixed(2,3)') + ['Ann Lee|assistant mixing engineer(2,3)'], [])]
+    B += [(t, rec('', '(2)'), []) for t in ('Aufgenommen von Otto Lind, assistiert von Ann Lee (Track 2)', 'Grabado por Otto Lind, asistido por Ann Lee (tema 2)', 'Enregistré par Otto Lind, assisté par Ann Lee (piste 2)',
+                                            'Registrato da Otto Lind, assistito da Ann Lee (traccia 2)', 'Gravado por Otto Lind, assistido por Ann Lee (faixa 2)', 'Opgenomen door Otto Lind, geassisteerd door Ann Lee (nummer 2)',
+                                            'Inspelad av Otto Lind, assisterad av Ann Lee (spår 2)')]
+    BG = 'Bergen (Vestland, Norway)'
+    C = [('Mixed by Otto Lind, Bergen, Vestland, Norway', O('mixed'), [BG + '|Mixed In']), ('Mixing: Otto Lind, Bergen, Vestland, Norway', O('mixed'), [BG + '|Mixed In']), ('Recorded by Otto Lind, Bergen, Vestland, Norway, 2019', O('recorded'), [BG + '|Recorded In']),
+         ('Mixed by Otto Lind, Ann Lee, Bergen, Vestland, Norway', O('mixed') + ['Ann Lee|mixed'], [BG + '|Mixed In']), ('Mixed by Otto Lind (Bergen, Vestland, Norway)', O('mixed'), [BG + '|Mixed In']),
+         ('Mastered by Otto Lind, Leeds, West Yorkshire, England', O('mastered'), ['Leeds (West Yorkshire, England)|Mastered In']), ('Aufgenommen von Otto Lind, Bergen, Vestland, Norwegen', O('recorded'), ['Bergen (Vestland, Norwegen)|Recorded In'])]
+    DU = ['Otto Lind|synthesizer', 'Rena Falk|drums']
+    TWO = 'Otto Lind, synthesizer\nRena Falk, drums'
+    D = [(TWO, DU, []), (f'Dead Harbour:\n{TWO}', DU, []), (f'Personnel:\n\n{TWO}', DU, []), ('Otto Lind, synthesizer; Rena Falk, drums', DU, []), ('Otto Lind, guitar and vocals (1, 3)\nRena Falk, drums', O('guitar(1,3)', 'vocals(1,3)') + ['Rena Falk|drums'], []),
+         ('Personnel:\nOtto Lind, guitar', O('guitar'), []), ('Besetzung:\nOtto Lind, Gitarre\nRena Falk, Schlagzeug', ['Otto Lind|gitarre', 'Rena Falk|schlagzeug'], []), ('Track 3 (Gamma): Otto Lind, guitar', O('guitar(3)'), [])]
+    LN = 'Otto Lind - synthesizer\nRena Falk - drums'
+    E = [(f'Dead Harbour:\n\n{LN}', DU, [], ['groupHeading']), (f'The Foo Trio:\n\n{LN}', DU, [], ['groupHeading']), ('The Foo Trio:\n\nOtto Lind: synthesizer\nRena Falk: drums', DU, [], ['groupHeading']),
+         (f'Dead Harbour:\n\n{TWO}', DU, [], ['groupHeading']), ('Dead Harbour:\n\nMixed by Otto Lind', O('mixed'), [], ['releaseArtist']), ('Dead Harbour:\nMixed by Otto Lind', O('mixed'), [], ['releaseArtist'])]
+    TC = ['trackTitleComposer']
+    Fq = [('Night Songs by Dead Harbour', [], [], ['releaseTitle']), ('Gamma by Dead Harbour', [], [], ['releaseArtist']), ('Gamma by Otto Lind', [], [], TC), ('“Gamma” by Otto Lind', [], [], TC), ('3. Gamma von Otto Lind', [], [], TC),
+          ('Gamma is by Otto Lind and Ann Lee', [], [], TC), ('Gamma by Otto Lind, Beta Two by Ann Lee', [], [], TC), ('1. Alpha One by Otto Lind\n2. Beta Two by Ann Lee\n3. Gamma by Bo Ek', [], [], TC * 3)]
+    Gq = [('Conceived by Otto Lind', O('conceived'), []), ('Conceived and produced by Otto Lind', O('conceived', 'produced'), []), ('The album was conceived by Otto Lind', O('conceived'), []), ('Original concept by Otto Lind', O('original concept'), []),
+          ('Konzept: Otto Lind', O('konzept'), []), ('Konzipiert und produziert von Otto Lind', O('conceived', 'produced'), []), ('Concebido y producido por Otto Lind', O('conceived', 'produced'), []), ('Conçu et produit par Otto Lind', O('conceived', 'produced'), []),
+          ('Conception : Otto Lind', O('conception'), []), ('Ideato da Otto Lind', O('ideato'), [])]
+    groups = [A, B, C, D, E, Fq, Gq]
+    mk = lambda t: dict(rt='Night Songs', tt=['Alpha One', 'Beta Two', 'Gamma'], an=['Dead Harbour'], towns=r"/^(?:bergen|leeds)$/i.test(x)", t=t)  # noqa: E731
+    keep = globals()['NODE3366']
+    try:
+        globals()['NODE3366'] = keep.replace('...(towns ?', '...(towns ? { regionKnown: (x) => /^(?:vestland|west yorkshire)$/i.test(x) } : {}), ...(towns ?', 1)
+        res = read3366([mk(x[0]) for g in groups for x in g])
+        H1 = ['Track 3 (Gamma)', '3. Gamma (Otto Lind) 3:45', 'Track 1 - Alpha One (Otto Lind)', 'Mixed by Otto Lind, Selje, Nordland, Norway', 'Mixed by Otto Lind, Moby, Oslo, Norway', 'Otto Lind, guitar', 'Delta by Otto Lind', 'Night Songs by Otto Lind',
+              'Recorded by Otto Lind with the help of friends', 'Cover concept: Otto Lind', 'Photography by Otto Lind\nAssistant: Ann Lee', 'Silent Harbour, piano\nGamma, drums']
+        near = read3366([mk(t) for t in H1])
+        role = read3366([{**mk('Music by Otto Lind'), 'tt': ['Music', 'Beta Two']}])
+        off = read3366([mk(t) for t in (A[0][0], B[0][0], C[0][0], D[0][0])], ['S074', 'S259', 'S637', 'S758'])
+    finally:
+        globals()['NODE3366'] = keep
+    if res is None or near is None or off is None or role is None:
+        print('Ergebnis: FEHLER (Node)')
+        return False
+    results, k = [], 0
+    for g in groups:
+        ok = True
+        for x in g:
+            r = res[k]
+            k += 1
+            good = sorted(y.split(' rc=')[0] for y in r.get('c', ['?'])) == sorted(x[1]) and sorted(r.get('k', ['?'])) == sorted(x[2]) and not r.get('u') and (len(x) < 4 or [y.split(':')[0] for y in r.get('i', []) if not y.startswith('web')] == x[3])
+            ok = ok and good
+            if not good:
+                print('  !', repr(x[0]), '→', r)
+        results.append(ok)
+    n = dict(zip(H1, near))
+    for t, r in n.items():
+        print('   H)', repr(t), {a: b for a, b in r.items() if b})
+    c = lambda t: sorted(n[t]['c'])  # noqa: E731
+    results.append(not any(c(t) for t in H1[:3]) and c(H1[3]) == ['Otto Lind|mixed', 'Selje|mixed'] and c(H1[4]) == ['Moby|mixed', 'Otto Lind|mixed'] and n[H1[4]]['k'] == ['Oslo (Norway)|Mixed In'] and all(n[t]['u'] == [t] and not c(t) for t in H1[5:8])
+                   and c(H1[8]) == O('recorded') and c(H1[9]) == O('cover concept') and c(H1[10]) == O('photography') and n[H1[10]]['u'] == ['Assistant: Ann Lee'] and not c(H1[11]) and role[0]['c'] == ['Otto Lind|music'])
+    print('   aus:', [(r['c'], r['k'], r['u']) for r in off])
+    results.append(bool(off[0]['u']) and sorted(off[1]['c']) == ['Ann Lee|recorded by [assisted by](2,3)', 'Otto Lind|recorded(2,3)'] and 'Bergen|mixed' in off[2]['c'] and len(off[3]['u']) == 2)
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
     return all(results)
 
