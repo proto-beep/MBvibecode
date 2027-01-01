@@ -13,6 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
+| 2026-12-31 | 3.365.0 | – |
 | 2026-12-23 | 3.359.0 – 3.364.0 | – |
 | 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
@@ -200,6 +201,18 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-29 | Import 0.4.0 | Dashboard in English, German, Spanish and French |
 | 2026-09-29 | Import 0.3.0 | Works: linked works checked, existing works found, new works created |
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
+
+## 2026-12-31
+
+### Import 3.365.0
+
+MusicBrainz's limit for everyone ([MetaBrainz's blog, 2026-12-29](https://blog.metabrainz.org/2026/12/29/overloaded-apis-503-responses-and-the-global-rate-limit/)): its servers let a number of requests a second through, fewer searches, and refuse the others, whoever asks. Decided 2026-12-31. An extension of S976 – no rule of its own.
+
+- **Whose limit it is** (F-BUSYWHO; S976): refused by the limit for everyone, the pace of one request a second stays – slower requests do not help there –, and the footer says that MusicBrainz is overloaded and it is nothing you did. Only for the limit of the own address (or without a reason) one request every 2 s, as before. The log counts the refused requests by reason; the server's own words are never shown or kept, they could name the address.
+- **Trying longer** (F-BUSYPATIENCE; S976): refused by the limit for everyone, a request is asked again up to eight times at the normal pace, then after 2, 4, 8, 16, 30, 30, 30 s. MusicBrainz's "try again in 1 s" is now the least time to wait; until 3.364.0 it replaced these pauses, and all tries were used up in about 14 s.
+- **Nothing fails without a word** (F-BUSYQUIET; S976): a search for events, for the area of a town or the place of a studio that MusicBrainz was too busy for was "nothing found". Now a message names it, with "Look up again", and it is asked once more by itself; any other look-up without an answer is named with "Repeat import". The line of the release page (until now three tries) and the tracks and entries read from the relationship editor's data (one try) are asked again the same way.
+- **One pace for all tabs** (F-TABPACE; S976): MusicBrainz counts by address, so all tabs of the browser share the one request a second; until 3.364.0 each tab had its own. Two requests started at the same moment in one tab no longer go out together.
+- Tests: `limitall3365`, `busyquiet3365`, `tabpace3365` (t_entries), `gapbusy3365` (t_start) – all fail on 3.364.0.
 
 ## 2026-12-23
 

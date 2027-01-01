@@ -420,6 +420,7 @@ RELEASE_AC = []
 WS_FAIL = {}
 # [3.355.0] (F-MBBUSY) MusicBrainz busy: [[pattern, n, status, retry_after]] – the next n requests to /ws/2/ whose path and query match the pattern
 # answer that status (503, 429) with "Retry-After" (None: without); requests made: WS_BUSY_HITS
+# [3.365.0] (F-BUSYWHO) a fifth value: "X-RateLimit-Who" of that answer ("global", "search-shed", an address …); patterns of /ws/js/ too
 WS_BUSY = []
 WS_BUSY_HITS = []
 # [3.355.0] (F-AMBIGHELP) more entries of MusicBrainz with a link of Discogs: ('artist' | 'label', Discogs id) → [relations of the url]
@@ -1283,13 +1284,13 @@ def install_routes(ctx):
         if p == '/release/add':
             return route.fulfill(body=mb_release_editor_page('add'), content_type='text/html')
         # [3.355.0] (F-MBBUSY) MusicBrainz busy for some requests
-        if p.startswith('/ws/2/') and WS_BUSY:
+        if p.startswith(('/ws/2/', '/ws/js/')) and WS_BUSY:
             full = p + ('?' + u.query if u.query else '')
             for b in WS_BUSY:
                 if b[1] > 0 and re.search(b[0], full):
                     b[1] -= 1
                     WS_BUSY_HITS.append((full, b[2]))
-                    return route.fulfill(status=b[2], body='{}', content_type='application/json', headers={'Retry-After': str(b[3])} if b[3] is not None else {})
+                    return route.fulfill(status=b[2], body='{}', content_type='application/json', headers={**({'Retry-After': str(b[3])} if b[3] is not None else {}), **({'X-RateLimit-Who': b[4]} if len(b) > 4 else {})})
         # [3.107.0, Z-ITREE] an instrument's "type of" relationships (when the tree of the workflow is not there)
         m = re.match(r'/ws/2/instrument/([0-9a-f-]{36})$', p)
         if m:

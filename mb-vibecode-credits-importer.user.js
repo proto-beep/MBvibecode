@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.364.0
+// @version      3.365.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.364.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.364.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.365.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.365.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.364.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.365.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -72,7 +72,7 @@
    * pages), discogs (Discogs's API), web (other sites: Bandcamp …), ocr (text from images, in the browser).
    */
   const TIMING = { at: 0, ready: 0, by: new Map(), n: 0, logged: 0 };
-  const TIMING_SKIP = /^(?:timingCaller|timingAdd|timed|mbWs|mbWsNet|mbWsIdle|mbFetch|httpGet|getJson|run|Promise|new|then|next|step|async|fetch|sleep|anonymous|eval|Generator|process)$/;
+  const TIMING_SKIP = /^(?:timingCaller|timingAdd|timed|mbWs|mbWsNet|mbOffer|mbWsIdle|mbFetch|httpGet|getJson|run|Promise|new|then|next|step|async|fetch|sleep|anonymous|eval|Generator|process)$/;
   function timingCaller() {
     const lines = String(new Error().stack || '').split('\n');
     for (const l of lines) {
@@ -103,11 +103,33 @@
     Promise.resolve(p).then(end, end);
     return p;
   }
+  // ((3.365.0) the state of the requests to MusicBrainz stands here: the line of the release page asks too, its page never gets to the dashboard's part)
+  let lastMbRequest = 0;
+  const MB_BUSY_WAITS = [2, 4, 8, 16, 30, 30, 30];
+  /**
+   * [F-BUSYWHO] [F-BUSYPATIENCE] (3.365.0, S976; MetaBrainz's blog, 2026-12-29) Most answers 503 are not about this browser: MusicBrainz lets a number of
+   * requests a second through for everyone, fewer searches, and refuses the others ("X-RateLimit-Who: global", "search-shed"), each by itself, with
+   * "Retry-After" 0 or 1. Then slower requests do not help and long pauses waste time: the pace of one a second stays, the request is asked again up to
+   * MB_BUSY_TRIES times at that pace, then after the pauses of MB_BUSY_WAITS. "Retry-After" is the least time to wait, no longer the only one (until
+   * 3.364.0 "1" used up all eight tries in 14 s). A 503 of the own address (or without that header) and 429: the pauses from the start, one request every 2 s.
+   * Only the two known words are read; the header itself is never shown, logged or kept (it could name the address of this browser).
+   */
+  const MB_BUSY_TRIES = 8;
+  const mbBusyZero = () => ({ all: 0, search: 0, own: 0 });
+  const MBB = { dash: false, slow: false, skip: false, waits: new Set(), over: false, n: mbBusyZero(), lost: new Map() };
+  const mbBusyErr = (skipped) => Object.assign(new Error(tr(skipped ? 'err.mbSkipped' : 'err.mbBusy')), { mbBusy: true, skipped: !!skipped });
+  const MB_PACE_KEY = 'dci-mb-pace';
   let mbJsAt = 0;
   let mbJsQueue = Promise.resolve();
-  function mbFetch(url, init = {}, { pace = 0 } = {}) {
+  function mbFetch(url, init = {}, { pace = 0, busy = 0 } = {}) {
+    // ([F-BUSYQUIET] 3.365.0, S976) `busy`: refused (503, 429) it is asked again as every look-up, so many tries at most
+    let refused = 0;
     const run = async () => {
       for (let attempt = 0; ; attempt++) {
+        if (busy && !pace && ruleOn('S976')) {
+          const at = await mbSlot();
+          if (at > Date.now()) await sleep(at - Date.now());
+        }
         if (pace) {
           const wait = mbJsAt + pace - Date.now();
           if (wait > 0) await sleep(wait);
@@ -115,7 +137,10 @@
         }
         try {
           const AS = typeof window !== 'undefined' && window.AbortSignal;
-          return await fetch(url, AS && AS.timeout ? { ...init, signal: AS.timeout(MB_FETCH_MS) } : init);
+          const res = await fetch(url, AS && AS.timeout ? { ...init, signal: AS.timeout(MB_FETCH_MS) } : init);
+          if (!busy || (res.status !== 503 && res.status !== 429) || !ruleOn('S976')) return res;
+          if (refused + 1 >= busy || !(await mbBusyPause(res, refused++, false))) return res;
+          attempt = -1;
         } catch (e) {
           if (attempt >= 1) throw new Error(tr('err.mbNet'));
           await sleep(1500);
@@ -1679,10 +1704,24 @@
       "msg.pendingWorks.other": "{n} works created here earlier are not linked to their recordings in MusicBrainz yet. Their links are staged in the dashboard again.",
       "msg.notLooked.one": "{n} entry not looked up yet – MusicBrainz was busy.",
       "msg.notLooked.other": "{n} entries not looked up yet – MusicBrainz was busy.",
+      "msg.mbLeft": "Not looked up yet – MusicBrainz was busy: {list}.",
+      "msg.mbLost": "MusicBrainz was busy, some look-ups got no answer: {list}. “Repeat import” keeps your changes and asks only for what is missing.",
+      "mbLeft.event": "events",
+      "mbLeft.area": "areas",
+      "mbLeft.place": "places",
+      "mbLeft.artist": "artists",
+      "mbLeft.label": "labels",
+      "mbLeft.work": "works",
+      "mbLeft.series": "series",
+      "mbLeft.release": "releases",
+      "mbLeft.other": "others",
       "mbBusy.wait": "MusicBrainz is busy – next try in {n} s",
       "mbBusy.skip": "Skip",
       "mbBusy.skipTitle": "Stop waiting: the look-ups of other entries are left for later (“Look up again”)",
       "mbBusy.retry": "Try again",
+      "mbBusy.all": "MusicBrainz is overloaded – nothing you did; what it refuses is asked again",
+      "mbBusy.allWait": "MusicBrainz is overloaded – nothing you did; next try in {n} s",
+      "mbBusy.repeat": "Repeat import",
       "msg.toEditor": "To the editor",
       "err.mbHttp": "The MusicBrainz API responded with HTTP {status}.",
       "err.mbBusy": "The MusicBrainz API is busy (HTTP 503). Please try again shortly.",
@@ -3230,6 +3269,9 @@
       "log.lcFreshOffer": "{name}: linked to {mb} before ({date}) – offered, not linked: the stored import was deleted (S964)",
       "log.lcHandOffer": "{name}: {mb} was chosen by hand on {date}, MusicBrainz has {other} in this release ({where}) – both offered (S964, S242)",
       "log.mbBusySlow": "MusicBrainz is busy (HTTP {status}) – asked again after a pause; one request every 2 s for now (S976)",
+      "log.mbBusyAll": "MusicBrainz is overloaded (HTTP {status}, its limit for everyone) – nothing you did: what it refuses is asked again at the same pace (S976)",
+      "log.mbBusyCount": "Requests refused by MusicBrainz: {n} – {all} by its limit for everyone, {search} by the one for searches, {own} by the one for this address or without a reason (S976)",
+      "log.mbLeftDone": "Looked up again: {n} of {of} steps answered (S976)",
       "log.mbSkipped": "Waiting for MusicBrainz skipped – the look-ups of other entries are left for later (S976)",
       "log.notLooked": "{name}: not looked up yet – MusicBrainz was busy (S976)",
       "log.relookAuto": "{n} entries not looked up: asked once more (S976)",
@@ -7944,7 +7986,7 @@
     { id: 'S973', where: 'LY_ORIGIN, LY_GET, LY_SET, LY_CMP, lyOwnOf (compareSupplement), lyKeyOf, lyStart, lyEnd, lyWait, lyLinkDone, lyValue, lyBirthRow, lyOffOf, lyApply, lyApplyRow, lyApplyEntry, lyRebase, lyOffHas; applySupplement (differ, precise, name), dropPerformerTracks, suppLinkEntry, rowOrigins, entryOrigins, srcBadgeHtml (off), rowOriginsHtml, entrySrcApply, entrySrcToggle, esrcOffHtml (lyoff), suppNoteLines, entryReset; ROW_OWN_FIELDS, ENTRY_RESET_KEEP', note: 'Sources (3.346.0; collected item F-SRCLAYERS, decided 2026-12-18; S962, S960, S148, S576, S604, S932; milestone with 3.347.0): what each added source changes is kept apart, as a layer of the row or entry – the source, the field, its value before and after, and what the source says itself: the tracks of a row (more, fewer, others; "all tracks" of the source imported, S932; the tracks a performer gives up to an instrument of the added source, S576), the more precise instrument or voice, the fuller name of an entry and the link it finds (S604, also the link of the same name at the added source). A source switched off at the entry (S962): each field it changed goes back to its value before – only while the field still has the source\'s value (a change of yours wins; "↶ Import" sets everything back); the row says "As before Bandcamp: its switch is off at the entry"; a row only that source gives on Skip (S962); its logo at the rows it confirms greyed; nothing of it in the edit note. On again: its values back (unless changed since). The source imported switched off at a row an added source changed: what the added source says applies (else Skip). Two sources on one field: the later on top. "↶ Import" (S960): the layers on the rows and entries as they came. The layers of a row are remembered with the release (⚙ "Remember changes"); a release remembered before 3.346.0 has none: the switches as before until it is imported again. Off: as until 3.345.0 – the switch holds rows only; since 3.347.0 (S975) also a source switched off at a row' },
     { id: 'S974', where: 'ER_VIEW, erTouch (the click, change and drop of the overlay), erMoved, entryChanged, erRemembered (finishRemember), entryResetHtml, applySupplement, suppLinkEntry, rowSrcToggle, srcSwitchEvent', note: 'Entries (3.347.0; collected item F-RESETWHEN, decided 2026-12-18; S960): "↶ Import" only at an entry that changed – a click or a change in it (not one that only shows, opens or folds), a row moved to or from it, what an added source changed or added at it, a source switched there (S975), changes remembered for the release; the quick switches of "Mapping rules" and the date matrix do not count. Gone after "↶ Import", back with "↷ Restore". Off: at every entry after an import, as until 3.346.0' },
     { id: 'S975', where: 'esrcOffsOf, rowOffsOf, srcBadgeHtml (data-sw), entryOriginsHtml, rowOriginsHtml, rowSrcToggle, srcSwitchEvent (Ctrl/⌘ + click, Ctrl/⌘ + Enter), entrySrcToggle, entrySrcApply, lyOffOf, lyApplyEntry, esrcOffHtml (noteRow, lyNoteRow), entryReset, restoreRemembered, MILESTONES 3.347.0', note: 'Sources (3.347.0; collected item F-SRCTOGGLE, decided 2026-12-18; S962, S973, S960; milestone "Sources on and off per entry and per row"): the logos in the head of an entry are links to the source again (as until 3.340.0); Ctrl/⌘ + click (Ctrl/⌘ + Enter) switches a source off or on at the entry – greyed, struck through – with what S962 and S973 do. The logos of a row the same for the row (a line of the entry matrix: its rows): off – what that source changed at it back as before it, the row on Skip when only it gives it; a source off at the entry can be on at a row. One source of an entry and of a row stays on – a switch remembered for a source not added this time holds nothing back. "↶ Import" (S960): the switches of the rows go; the sources added after the import ("＋ Add a source") are switched off at the entry, those of the import stay on – Ctrl/⌘ + click on a logo brings its rows and what it changed back. The switches of the rows are remembered with the release. Off: the logos of the head are switches of their own (S962), the rows\' links only' },
-    { id: 'S976', where: 'mbWsNet (MB_BUSY_WAITS, MBB, retryAfterSec, mbBusyWait, drawBusy, mbBusySkip), mbRunEnd (renderRun), resolveArtists, suggestByName, relookEntries, notLookedMsg, showError (mb-busy-retry), the footer (foot-busy), autoSearchWorks, runWorkSearch, workSearchWhy, failedWorkSearches, searchFailedHtml, scheduleWorkRecheck (3.358.0)', note: 'Import (3.355.0; collected item F-MBBUSY, decided 2026-12-21; S356, S557, S963, S242, S964): MusicBrainz busy – HTTP 503, or 429 – is asked again after the time it says ("Retry-After"), else after 2, 4, 8, 16, 30, 30, 30 seconds (about two minutes); the footer counts down "MusicBrainz is busy – next try in n s" with "Skip"; after a 503 one request every 2 s for the rest of the run. Skip ends the waiting: the look-ups of other entries of this run are left. The import does not stop for a look-up of an entry: an entry whose link or name could not be looked up is "not looked up yet" – not "not found", not searched by its name instead (S242), not linked by its name in this release – with "Look up again" at it and in a message for all; once the requests are done they are looked up once more by themselves (not after Skip). An import that stops all the same (the release itself not answered) says so with "Try again" (Repeat import, keep my changes). Off: four tries in about 10 s, then the import stops, as until 3.354.0. Since 3.358.0 (collected item F-WORKFAIL, reported 2026-12-22) the work searches too: one MusicBrainz answered with an error (HTTP 500, 502 …) or not at all is asked once more by itself after the others, once per import (not one whose waiting was skipped); still failed, the works matrix says "The work search failed for n tracks (…)" with "Search again", and "✨ Answer all" asks again when it opens. A track without a work that was not looked for (its planned work taken back) is looked for as well. Switched off: a failed search stays failed until "Search MusicBrainz …" in its row' },
+    { id: 'S976', where: 'mbWsNet (MB_BUSY_WAITS, MBB, retryAfterSec, mbBusyWait, drawBusy, mbBusySkip), mbRunEnd (renderRun), resolveArtists, suggestByName, relookEntries, notLookedMsg, showError (mb-busy-retry), the footer (foot-busy), autoSearchWorks, runWorkSearch, workSearchWhy, failedWorkSearches, searchFailedHtml, scheduleWorkRecheck (3.358.0), mbBusyWho, mbBusySec, mbBusyPause, mbSlot (dci-mb-pace), mbOffer, mbLeftAgain, mbLeftMsg, mbFetch (busy), gapRead (3.365.0)', note: 'Import (3.355.0; collected item F-MBBUSY, decided 2026-12-21; S356, S557, S963, S242, S964): MusicBrainz busy – HTTP 503, or 429 – is asked again after the time it says ("Retry-After"), else after 2, 4, 8, 16, 30, 30, 30 seconds (about two minutes); the footer counts down "MusicBrainz is busy – next try in n s" with "Skip"; after a 503 one request every 2 s for the rest of the run. Skip ends the waiting: the look-ups of other entries of this run are left. The import does not stop for a look-up of an entry: an entry whose link or name could not be looked up is "not looked up yet" – not "not found", not searched by its name instead (S242), not linked by its name in this release – with "Look up again" at it and in a message for all; once the requests are done they are looked up once more by themselves (not after Skip). An import that stops all the same (the release itself not answered) says so with "Try again" (Repeat import, keep my changes). Off: four tries in about 10 s, then the import stops, as until 3.354.0. Since 3.358.0 (collected item F-WORKFAIL, reported 2026-12-22) the work searches too: one MusicBrainz answered with an error (HTTP 500, 502 …) or not at all is asked once more by itself after the others, once per import (not one whose waiting was skipped); still failed, the works matrix says "The work search failed for n tracks (…)" with "Search again", and "✨ Answer all" asks again when it opens. A track without a work that was not looked for (its planned work taken back) is looked for as well. Switched off: a failed search stays failed until "Search MusicBrainz …" in its row. Since 3.365.0 (collected items F-BUSYWHO, F-BUSYPATIENCE, F-BUSYQUIET, F-TABPACE, decided 2026-12-31; MetaBrainz\'s blog of 2026-12-29: its limit for everyone) it is read whose limit a 503 is of ("X-RateLimit-Who", "global" and "search-shed" only – the header is never shown or kept): everyone\'s – the footer says that it is nothing the user did, the pace of one a second stays, a refused request is asked again up to eight times at that pace, then after 2 – 30 seconds as above; "Retry-After" is the least time to wait, no longer the only one (until 3.364.0 "1" used up all tries in about 14 s). The own address\'s, or not said: as above. The log counts the refused requests by reason. A search for something to offer (events, the area or the place of a name) that MusicBrainz was too busy for is no longer "nothing found": said with "Look up again", asked once more by itself; any other look-up without an answer is said with "Repeat import". The line of the release page and the data of the relationship editor are asked again the same way. The pace holds for all tabs of this browser together (Web Locks; only a time is kept)' },
     { id: 'S977', where: 'WHO, whoLoad, whoTipHtml, whoBtnHtml, infoTipShow (data-tip-from "who"), linkDoubtCheck, linkDoubtHtml, scriptOf, recYearOf (resolveArtists), whoKind, whoDgOf, whoDgLoad, whoDgToggle, whoDgHtml (3.363.0)', note: 'Entries (3.356.0; collected item F-LINKDOUBT, decided 2026-12-21; E5a, S793, S541, S963): who is it – ⓘ beside a linked artist opens the dashboard\'s pop-up with what MusicBrainz says of it: "performs as" / "performance name of" first (the relationship "is person"), then "member of" (a group: its members), the area and the dates of its life, its aliases folded at the end (often only other spellings); asked when it opens (one request, about a second), kept as the look-ups (S963). An artist found by its link of Discogs without a comment in MusicBrainz says "Check the link" where something does not fit – died more than a year before the recording or younger than ten at it (who plays or sings on the recordings: the date of its rows, else the release\'s year), or its name in MusicBrainz in another script with no alias as read (a name read in Latin letters, its entry in Hebrew letters); the link stays. Asked together after the import: a search by their MBIDs, 25 a search, three at most (about 3 s). Off: neither. Since 3.363.0 (collected item F-WHOLABEL, decided 2026-12-23) ⓘ beside linked labels – type, parent label, area, founded and dissolved, aliases – and places – type, address, area, opened and closed, aliases – too; for artists and labels with a page on Discogs (of the credit, else the one MusicBrainz links) "Discogs profile" folded below, read when it is opened, once (S926); the access to Discogs only in the header of that request' },
     { id: 'S863', where: 'worksInImportHtml (WII_KINDS), settings (works-inimport)', note: 'Works matrix (3.317.0; collected item F-WORKSINIMPORT, decided 2026-12-10): above the matrix which writing credits the import has – only the kinds it has, with their tracks ("In the import: composition 4/4 tracks · arrangement 1/4"); none at all: "The import has no writing credits – the matrix shows only what MusicBrainz has already". ⚙ Settings → Works, on by default' },
     { id: 'S840', where: 'dgLineupFind (perInst), dgLineupApply, dgLineupHtml, BANDCAMP.toRelease (bcPerTrackPeople)', note: 'Bandcamp (3.313.0; collected items F-BCPERINSTR, F-BCHINTNAMES, decided 2026-12-09; S217, S465, S468): a track page gives its track\'s credits whole – where a page names a person, only the instruments it names there are played on that track: "Drone Orchestra. Muriel - Harmonium, Shaker, Tambura" on the page of track 2 beside "… Bowed Bass, Harmonium, Tibetian Bells, Percussion, Tambura" of the album – no bowed bass, bells or percussion on track 2 (until 3.312.0 every instrument of the lineup on every track the person is named on). The question "Who plays on which tracks?" lists each instrument with its tracks ("bowed bass: tracks 1, 5 · percussion: track 1"), also when the person is on every track. Tracks whose page names nobody stay with the lineup; a lineup in the title of a track is no track page (S476); Discogs\'s track credits and lines of a text add to the lineup as before. The hint of the instruments per track names only people whose instruments or voices differ by track (not "Produced by" of a page that repeats the album\'s credits). Off: as until 3.312.0' },
@@ -29117,16 +29159,18 @@
     }
     gapSweep();
     // ([Z-GAPL] 3.105.0) MusicBrainz's "too many requests" (503, 429 – the page and other scripts ask too): asked again, twice
+    // ([F-BUSYQUIET] 3.365.0, S976) as every look-up: up to ten tries (with the rule off two more, as until 3.364.0)
     let res = null;
-    for (let k = 0; k < 3; k++) {
+    const own = ruleOn('S976');
+    for (let k = 0; k < (own ? 1 : 3); k++) {
       // ([F-WSJS] 3.152.0) with a time limit: no answer (or no connection) ends the line's work, said in its reason
       try {
         res = await mbFetch(`${location.origin}/ws/2/release/${mbid}?inc=url-rels+artist-rels+label-rels+place-rels+recordings+recording-level-rels+work-rels+work-level-rels`
-          + '+release-groups+release-group-level-rels+artist-credits&fmt=json', { credentials: 'same-origin' });
+          + '+release-groups+release-group-level-rels+artist-credits&fmt=json', { credentials: 'same-origin' }, { busy: own ? 10 : 0 });
       } catch (e) {
         return gapWhy('ws', { status: e.message || 'network' });
       }
-      if (res.ok || (res.status !== 503 && res.status !== 429)) break;
+      if (own || res.ok || (res.status !== 503 && res.status !== 429)) break;
       await new Promise((r) => setTimeout(r, 1500 * (k + 1)));
     }
     if (!res.ok) return gapWhy('ws', { status: res.status });
@@ -30938,7 +30982,7 @@
 
   // MB allows one request per second on average.
   let mbQueue = Promise.resolve();
-  let lastMbRequest = 0;
+  MBB.dash = true;
   // [3.15.0] requests of the dashboard waiting or running; background requests (works of artists) wait for them
   let mbForeground = 0;
   // [Z-FOOT] (3.97.0) the requests to MusicBrainz since the dashboard was last idle: started and done (the progress in the footer)
@@ -30954,9 +30998,72 @@
    * the request waiting fails, the look-ups of other entries of this run are left (their entries "not looked up yet", S976 in resolveArtists).
    * Until 3.354.0 four tries in about 10 s, then the import stopped. MBB.slow and MBB.skip end when the requests are done (renderRun).
    */
-  const MB_BUSY_WAITS = [2, 4, 8, 16, 30, 30, 30];
-  const MBB = { slow: false, skip: false, waits: new Set() };
-  const mbBusyErr = (skipped) => Object.assign(new Error(tr(skipped ? 'err.mbSkipped' : 'err.mbBusy')), { mbBusy: true, skipped: !!skipped });
+  /** [F-BUSYWHO] (3.365.0) Whose limit an answer 503 is of: 'all' (everyone's), 'search' (everyone's searches), 'own' (this address, or not said). */
+  function mbBusyWho(res) {
+    if (res.status !== 503) return 'own';
+    const h = (k) => String((res.headers && res.headers.get && res.headers.get(k)) || '').trim().toLowerCase();
+    const v = h('X-RateLimit-Who') || h('X-RateLimit-Zone');
+    return v === 'global' ? 'all' : /^search(?:-shed)?$/.test(v) ? 'search' : 'own';
+  }
+  /** [F-BUSYPATIENCE] (3.365.0) The seconds before a request refused k + 1 times is asked again; null: no more. */
+  function mbBusySec(k, who, ra) {
+    const i = who === 'own' ? k : k - (MB_BUSY_TRIES - 1);
+    if (i >= MB_BUSY_WAITS.length) return null;
+    return Math.min(60, Math.max(ra, i < 0 ? 0 : MB_BUSY_WAITS[i]));
+  }
+  /** (3.365.0) A request refused: said once in the log, counted, waited for – false: no more tries, or skipped. */
+  async function mbBusyPause(res, k, other = true) {
+    const who = mbBusyWho(res);
+    MBB.n[who]++;
+    if (who === 'own') {
+      if (!MBB.slow) {
+        MBB.slow = true;
+        if (MBB.dash) log('warn', 'mbBusySlow', { status: res.status });
+      }
+    } else if (!MBB.over) {
+      MBB.over = true;
+      if (MBB.dash) log('warn', 'mbBusyAll', { status: res.status });
+    }
+    const sec = mbBusySec(k, who, retryAfterSec(res));
+    if (sec == null) return false;
+    await mbBusyWait(sec);
+    // (skipped: what the import itself needs – the release – is still asked again at the pace, without the long pauses)
+    return !MBB.skip || (!other && who !== 'own' && k < MB_BUSY_TRIES - 1);
+  }
+  /**
+   * [F-TABPACE] (3.365.0, S976) The time of the next request: one a second (1.1 s) for all tabs of this browser together – MusicBrainz counts by address –,
+   * booked under a lock (Web Locks) and kept in localStorage (`dci-mb-pace`: a time, nothing else). Booked, not waited for, under the lock: the timers of a
+   * tab in the background are slow, it would hold the others up. Two requests of this tab started together get two times as well (until 3.364.0 the same one).
+   * Without Web Locks (or storage) each tab for itself.
+   */
+  function mbSlot() {
+    const on = ruleOn('S976');
+    const book = () => {
+      const now = Date.now();
+      if (on) {
+        try {
+          const v = Number(window.localStorage.getItem(MB_PACE_KEY));
+          if (v > lastMbRequest && v < now + 30000) lastMbRequest = v; // (a time far ahead: another clock)
+        } catch { /* storage blocked */ }
+      }
+      // ([F-MBBUSY] 3.355.0, S976) slowed down about 2 s between requests: the gap of one a second and 0.82 of it again
+      const next = lastMbRequest + 1100;
+      const at = Math.max(now, next + (on && MBB.slow ? Math.round((next - lastMbRequest) * 0.82) : 0));
+      lastMbRequest = at;
+      if (on) { try { window.localStorage.setItem(MB_PACE_KEY, String(at)); } catch { /* storage blocked */ } }
+      return at;
+    };
+    const locks = on && window.navigator && window.navigator.locks;
+    if (!locks || !locks.request) return Promise.resolve(book());
+    let at = 0;
+    const once = () => at || (at = book());
+    // (no lock within three seconds, or refused: this tab for itself – nothing waits for good)
+    try {
+      return Promise.race([locks.request(MB_PACE_KEY, once), sleep(3000).then(once)]).catch(once);
+    } catch {
+      return Promise.resolve(once());
+    }
+  }
   function retryAfterSec(res) {
     const v = res && res.headers && res.headers.get ? res.headers.get('Retry-After') : '';
     if (!v) return 0;
@@ -30966,6 +31073,7 @@
     return Number.isFinite(t) ? Math.max(0, Math.round((t - Date.now()) / 1000)) : 0;
   }
   function mbBusyWait(sec) {
+    if (!sec) { drawBusy(); return Promise.resolve(); }
     const w = { until: Date.now() + sec * 1000 };
     MBB.waits.add(w);
     drawBusy();
@@ -30980,14 +31088,16 @@
     });
   }
   function drawBusy() {
-    const box = S.overlay && S.overlay.querySelector('[data-el="foot-busy"]');
+    const box = MBB.dash && S.overlay && S.overlay.querySelector('[data-el="foot-busy"]');
     if (!box) return;
-    const on = MBB.waits.size > 0 && !MBB.skip;
+    // ([F-BUSYWHO] 3.365.0) everyone's limit: one steady line until the requests are done (each refused one is asked again at once); a long pause counts down
+    const on = (MBB.waits.size > 0 || MBB.over) && !MBB.skip;
     if (box.hidden === on) box.hidden = !on;
     if (!on) return;
     const left = Math.max(0, ...[...MBB.waits].map((w) => w.until - Date.now()));
     const t = box.querySelector('[data-el="foot-busy-t"]');
-    const text = tr('mbBusy.wait', { n: Math.max(1, Math.ceil(left / 1000)) });
+    const n = Math.max(1, Math.ceil(left / 1000));
+    const text = !MBB.over ? tr('mbBusy.wait', { n }) : left > 1500 ? tr('mbBusy.allWait', { n }) : tr('mbBusy.all');
     if (t && t.textContent !== text) t.textContent = text;
   }
   /** [F-MBBUSY] (3.355.0, S976) "Skip" at the countdown: the waiting ends; the look-ups of other entries of this run are left for later. */
@@ -30996,6 +31106,60 @@
     MBB.skip = true;
     log('warn', 'mbSkipped');
     drawBusy();
+  }
+  /** [F-BUSYQUIET] (3.365.0, S976) A look-up MusicBrainz was too busy for, said where it was asked for ("not looked up yet", the works matrix …). */
+  function mbTaken(e) {
+    if (e) MBB.lost.delete(e);
+  }
+  /**
+   * [F-BUSYQUIET] (3.365.0, S976) A look-up that gives something to offer (events, the area of a town): null when it fails – MusicBrainz busy: noted
+   * (`kind`: event, area, place; `key`: one note each; `again`: does the step once more), said above the entries with "Look up again", asked once more by
+   * itself when the requests are done (until 3.364.0 as if nothing had been found).
+   */
+  async function mbOffer(path, { kind, key, again, ...opts }) {
+    const as = opts.as || timingCaller();
+    try {
+      return await mbWs(path, { ...opts, as });
+    } catch (e) {
+      if (!(e && e.mbBusy && ruleOn('S976'))) return null;
+      mbTaken(e);
+      S.mbLeft = S.mbLeft || new Map();
+      S.mbLeft.set(key, { kind, again, skipped: !!e.skipped, seq: importSeq });
+      return null;
+    }
+  }
+  const mbLeftNow = () => [...(S.mbLeft || new Map())].filter(([, x]) => x.seq === importSeq);
+  /** (3.365.0) "Look up again" for the steps noted: each once more, one after the other. */
+  async function mbLeftAgain() {
+    const list = mbLeftNow();
+    S.mbLeft = new Map();
+    mbLeftMsg();
+    for (const [, x] of list) {
+      if (x.seq !== importSeq) return;
+      try {
+        await x.again();
+      } catch (e) {
+        console.warn('[Credits-Importer] look up again', e);
+      }
+    }
+    if (list.length) log('info', 'mbLeftDone', { n: list.length - mbLeftNow().length, of: list.length });
+    mbLeftMsg();
+  }
+  /** (3.365.0) What MusicBrainz was too busy for: the steps noted ("Look up again"), and the others ("Repeat import": it asks for what is missing only). */
+  function mbLeftMsg() {
+    if (!ruleOn('S976')) return;
+    const text = (kinds) => {
+      const by = new Map();
+      kinds.forEach((k) => { const w = /^(?:event|area|place|artist|label|work|series|release)$/.test(k) ? k : 'other'; by.set(w, (by.get(w) || 0) + 1); });
+      return [...by].map(([k, n]) => `${tr(`mbLeft.${k}`)}${n > 1 ? ` (${n})` : ''}`).join(', ');
+    };
+    const left = mbLeftNow().map(([, x]) => x.kind);
+    const lost = [...MBB.lost.values()];
+    const had = (S.messages || []).some((m) => m.key === 'msg.mbLeft' || m.key === 'msg.mbLost');
+    S.messages = (S.messages || []).filter((m) => m.key !== 'msg.mbLeft' && m.key !== 'msg.mbLost');
+    if (left.length) showMessage('warn', 'msg.mbLeft', { list: text(left) }, { action: { act: 'relook-left', label: 'match.relookAll' } });
+    if (lost.length) showMessage('warn', 'msg.mbLost', { list: text(lost) }, { action: { act: 'mb-busy-retry', label: 'mbBusy.repeat' } });
+    if (had && !left.length && !lost.length) renderMessages();
   }
   // [F-LOOKUPCACHE] (3.342.0, S963) the answers about other entries from the store, the rest from MusicBrainz
   function mbWs(path, opts = {}) {
@@ -31031,14 +31195,20 @@
     const run1 = async () => {
       const busyOn = ruleOn('S976');
       let netFail = 0;
+      const lost = (skipped) => {
+        const e = mbBusyErr(skipped);
+        MBB.lost.set(e, String(path).split(/[/?]/)[0]); // ([F-BUSYQUIET] 3.365.0) until its caller says so (mbTaken)
+        return e;
+      };
       for (let attempt = 0; ; attempt++) {
-        if (busyOn && MBB.skip && other) throw mbBusyErr(true);
-        // ([F-MBBUSY] 3.355.0, S976) after a 503 about 2 s between requests: the gap of one a second and 0.82 of it again
-        const next = lastMbRequest + 1100;
-        const wait = next + (busyOn && MBB.slow ? Math.round((next - lastMbRequest) * 0.82) : 0) - Date.now();
-        if (wait > 0) await sleep(wait);
-        if (busyOn && MBB.skip && other) throw mbBusyErr(true);
-        lastMbRequest = Date.now();
+        if (busyOn && MBB.skip && other) throw lost(true);
+        // ([F-TABPACE] 3.365.0) its time – the one after the last request of this tab and the others; a tab in the background that woke late: once anew
+        for (let late = 0; late < 2; late++) {
+          const at = await mbSlot();
+          if (at > Date.now()) await sleep(at - Date.now());
+          if (Date.now() - at < 1500) break;
+        }
+        if (busyOn && MBB.skip && other) throw lost(true);
         const url = `/ws/2/${path}${path.includes('?') ? '&' : '?'}fmt=json`;
         // ((Fable review, 3.151.0) no answer in 30 s or the network down: once more, then said in words – a request that never
         // ends held every later one back (they wait in one queue)
@@ -31054,15 +31224,8 @@
           throw new Error(tr('err.mbNet'));
         }
         if (busyOn && (res.status === 503 || res.status === 429)) {
-          if (!MBB.slow) {
-            MBB.slow = true;
-            log('warn', 'mbBusySlow', { status: res.status });
-          }
-          if (attempt >= MB_BUSY_WAITS.length) throw mbBusyErr(false);
-          const ra = retryAfterSec(res);
-          await mbBusyWait(Math.min(60, Math.max(1, ra || MB_BUSY_WAITS[attempt])));
-          if (MBB.skip) throw mbBusyErr(true);
-          continue;
+          if (await mbBusyPause(res, attempt - netFail, other)) continue;
+          throw lost(MBB.skip);
         }
         if (res.status === 503) {
           await sleep(1500 * (attempt + 1));
@@ -31395,7 +31558,7 @@
   const entityCache = new Map();
   function fetchJsEntity(mbid) {
     if (!entityCache.has(mbid)) {
-      const p = mbFetch(`/ws/js/entity/${mbid}`, {}, { pace: MB_JS_PACE }).then((res) => {
+      const p = mbFetch(`/ws/js/entity/${mbid}`, {}, { pace: MB_JS_PACE, busy: 99 }).then((res) => {
         if (!res.ok) throw new Error(tr('err.entity', { mbid, status: res.status }));
         return res.json();
       });
@@ -34436,17 +34599,21 @@
    */
   function mbRunEnd() {
     const skipped = MBB.skip;
-    Object.assign(MBB, { slow: false, skip: false });
+    const n = MBB.n;
+    Object.assign(MBB, { slow: false, skip: false, over: false, n: mbBusyZero() });
     drawBusy();
+    // ([F-BUSYWHO] 3.365.0) how often it refused, by whose limit
+    if (ruleOn('S976') && n.all + n.search + n.own) log('info', 'mbBusyCount', { n: n.all + n.search + n.own, all: n.all, search: n.search, own: n.own });
+    if (ruleOn('S976')) mbLeftMsg(); // [F-BUSYQUIET] (3.365.0)
     if (!ruleOn('S976') || skipped || S.mbRetried) return;
     const list = [...S.artists.values()].filter((a) => a.notLooked && !a.notLookedSkip);
-    if (!list.length) return;
+    const left = mbLeftNow().filter(([, x]) => !x.skipped);
+    if (!list.length && !left.length) return;
     S.mbRetried = true;
     setTimeout(() => {
       const still = list.filter((a) => a.notLooked);
-      if (!still.length) return;
-      log('info', 'relookAuto', { n: still.length });
-      relookEntries(still).catch(showError);
+      if (still.length) log('info', 'relookAuto', { n: still.length });
+      (still.length ? relookEntries(still) : Promise.resolve()).then(() => (left.length ? mbLeftAgain() : null)).catch(showError);
     }, 3000);
   }
 
@@ -40328,6 +40495,7 @@
     const dgAcc = e && (e.dgReason === 'need' || e.dgReason === 'rejected') && ruleOn('S695');
     // [F-MBBUSY] (3.355.0, S976) MusicBrainz busy: "Try again" – the import repeated, what was changed kept
     const busy = e && e.mbBusy && ruleOn('S976');
+    mbTaken(e);
     showMessage('error', 'raw', { text: e.message }, dgAcc ? { action: { act: 'dg-acc-go', label: 'conn.dgGo' } } : busy ? { action: { act: 'mb-busy-retry', label: 'mbBusy.retry' } } : {});
     log('error', 'error', { text: e.message });
     console.error('[Discogs-Credits]', e);
@@ -40940,7 +41108,7 @@
     const linked = { link_type: {}, link_attribute_type: {} };
     let page = 1;
     for (let n = 0; page && n < 100; n++) {
-      const res = await mbFetch(`/ws/js/tracks/${id}?page=${page}`, { headers: { Accept: 'application/json' } }, { pace: MB_JS_PACE });
+      const res = await mbFetch(`/ws/js/tracks/${id}?page=${page}`, { headers: { Accept: 'application/json' } }, { pace: MB_JS_PACE, busy: 99 });
       if (!res.ok) throw new Error(tr('err.mbHttp', { status: res.status }));
       const data = await res.json();
       tracks.push(...(data.tracks || []));
@@ -46490,7 +46658,9 @@
     }
     // [Z-TIMING] (3.230.0, S557) the times of this import from here
     Object.assign(TIMING, { at: Date.now(), ready: 0, by: new Map(), n: 0, logged: 0 });
-    Object.assign(MBB, { slow: false, skip: false }); // [F-MBBUSY] (3.355.0, S976) a new import: the normal pace, nothing skipped
+    // [F-MBBUSY] (3.355.0, S976) a new import: the normal pace, nothing skipped
+    Object.assign(MBB, { slow: false, skip: false, over: false, n: mbBusyZero(), lost: new Map() });
+    S.mbLeft = new Map(); // [F-BUSYQUIET] (3.365.0)
     S.mbRetried = false;
     S.workRetried = new Set(); // [F-WORKFAIL] (3.358.0, S976)
     // [S058] (3.38.7) "⇅" holds for the text (or release) it was chosen for
@@ -47400,8 +47570,8 @@
           a.slashChecked = true;
           const sm = String(a.name || '').match(/^([^/]{2,60}?)\s*\/\s*(\p{Lu}[\p{L}'’.-]+(?:[ -]\p{Lu}[\p{L}'’.-]+){0,2})$/u);
           if (sm && !TEXT_PLACE_WORDS.test(sm[2])) {
-            let ad = null;
-            try { ad = await mbWs(`area?query=${encodeURIComponent(`area:${lucenePhrase(sm[2])} OR alias:${lucenePhrase(sm[2])}`)}&limit=10`); } catch (e) { ad = null; }
+            const ad = await mbOffer(`area?query=${encodeURIComponent(`area:${lucenePhrase(sm[2])} OR alias:${lucenePhrase(sm[2])}`)}&limit=10`,
+              { kind: 'area', key: `slash:${a.key}`, again: () => { a.slashChecked = false; a.nameHits = null; return a.mbid ? null : suggestByName([a]); } });
             const city = ((ad && ad.areas) || []).find((x) => /^city$/i.test(x.type || '') && [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(sm[2])));
             if (city) Object.assign(a, { slashName: a.name, name: sm[1].trim(), area: sm[2] });
           }
@@ -47686,6 +47856,7 @@
       } catch (e) {
         console.warn('[Credits-Importer] name search', a.name, e);
         if (e && e.mbBusy && ruleOn('S976')) {
+          mbTaken(e);
           // [F-MBBUSY] (3.355.0, S976) MusicBrainz busy (or skipped): not looked up yet
           Object.assign(a, { notLooked: true, notLookedSkip: !!e.skipped, nameHits: null });
           log('warn', 'notLooked', { name: a.name });
@@ -47748,7 +47919,7 @@
               (await lookupUrls([u], kind, source.urlKey)).forEach((v, k) => found[kind].set(k, v));
             } catch (e2) {
               console.warn('[Discogs-Credits]', u, e2);
-              if (e2 && e2.mbBusy && ruleOn('S976')) unlooked.set(u, !!e2.skipped); // [F-MBBUSY] (3.355.0)
+              if (e2 && e2.mbBusy && ruleOn('S976')) { mbTaken(e2); unlooked.set(u, !!e2.skipped); } // [F-MBBUSY] (3.355.0)
             }
           }
         }
@@ -47884,7 +48055,7 @@
     if (!mbid || !WHO_INC[kind] || WHO.has(k)) return;
     WHO.set(k, 'loading');
     mbWs(`${kind}/${mbid}?inc=${WHO_INC[kind]}`, { prio: true, as: 'whoIs' })
-      .then((d) => { WHO.set(k, d || 'error'); whoRedraw(k); }, () => { WHO.set(k, 'error'); whoRedraw(k); });
+      .then((d) => { WHO.set(k, d || 'error'); whoRedraw(k); }, (e) => { mbTaken(e); WHO.set(k, 'error'); whoRedraw(k); });
   }
   function whoRedraw(k) {
     if (infoTipCur && infoTipCur.isConnected && infoTipCur.dataset.tipFrom === 'who' && `${infoTipCur.dataset.who}/${infoTipCur.dataset.mbid}` === k) infoTipShow(infoTipCur);
@@ -48087,13 +48258,17 @@
       const k = norm(t.city);
       // first the whole name as a place of MusicBrainz ("Clouds Studio Verona"): there it stays whole, whatever the town
       let whole = false;
-      try {
-        const pd = await mbWs(`place?query=${encodeURIComponent(`place:${lucenePhrase(t.full)} OR alias:${lucenePhrase(t.full)}`)}&limit=10`, { background: true });
+      // ([F-BUSYQUIET] 3.365.0) MusicBrainz busy at one of the three searches: the name as read for now, looked up again later
+      const later = { key: `studio:${a.key}`, again: () => studioCityCheck([a]), background: true };
+      const busyNow = () => mbLeftNow().some(([k]) => k === later.key);
+      {
+        const pd = await mbOffer(`place?query=${encodeURIComponent(`place:${lucenePhrase(t.full)} OR alias:${lucenePhrase(t.full)}`)}&limit=10`, { ...later, kind: 'place' });
         whole = ((pd && pd.places) || []).some((x) => [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(t.full)));
-      } catch (e) { whole = false; }
+      }
+      if (busyNow()) continue;
       if (!whole && !seen.has(k)) {
-        let data = null;
-        try { data = await mbWs(`area?query=${encodeURIComponent(`area:${lucenePhrase(t.city)} OR alias:${lucenePhrase(t.city)}`)}&limit=10`, { background: true }); } catch (e) { data = null; }
+        const data = await mbOffer(`area?query=${encodeURIComponent(`area:${lucenePhrase(t.city)} OR alias:${lucenePhrase(t.city)}`)}&limit=10`, { ...later, kind: 'area' });
+        if (busyNow()) continue;
         // ((review) no answer: as before (the town kept)
         seen.set(k, !data || ((data && data.areas) || []).some((x) => [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(t.city))));
       }
@@ -48101,11 +48276,12 @@
       // Brooklyn) – else the whole name as written ("Studio G Brooklyn"), the town its area (written without a comma, the town belongs to the name)
       let shortHere = !ruleOn('S921') || !t.short;
       if (!whole && seen.get(k) && !shortHere) {
-        try {
-          const pd2 = await mbWs(`place?query=${encodeURIComponent(`place:${lucenePhrase(t.short)} OR alias:${lucenePhrase(t.short)}`)}&limit=25`, { background: true });
-          shortHere = ((pd2 && pd2.places) || []).some((x) => [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(t.short))
+        {
+          const pd2 = await mbOffer(`place?query=${encodeURIComponent(`place:${lucenePhrase(t.short)} OR alias:${lucenePhrase(t.short)}`)}&limit=25`, { ...later, kind: 'place' });
+          if (busyNow()) continue;
+          shortHere = !pd2 || (pd2.places || []).some((x) => [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(t.short))
             && [x.area && x.area.name, x.address].some((v) => v && new RegExp(`(?<![\\p{L}])${escRe(t.city)}(?![\\p{L}])`, 'iu').test(String(v))));
-        } catch (e) { shortHere = true; }
+        }
       }
       if (!whole && seen.get(k) && shortHere) continue;
       const townKept = !whole && seen.get(k);
@@ -48326,13 +48502,15 @@
     if (recDate) S.festivals.filter((f) => f.mention && !(f.date && f.date.begin && f.date.begin.year)).forEach((f) => Object.assign(f, { date: recDate, byRecDate: true }));
     renderSource();
     if (S.festivals.some((f) => f.mention)) renderDates(); // ((3.132.0, review) the chip "Mentioned dates" counts them
-    for (const f of S.festivals) {
-      if (f.concert) continue; // [Z-RAMMSTEIN] (3.215.0) looked up by its place and days
+    const look = async (f) => {
+      if (f.concert) return; // [Z-RAMMSTEIN] (3.215.0) looked up by its place and days
       if (f.date && f.date.begin && f.date.begin.year) {
         const words = f.name.split(' ').filter((w) => !/^\d{4}$/.test(w) && !FEST_PARTICLE.test(w)).join(' ');
         const q = luceneWords(words);
-        const data = q ? await mbWs(`event?query=${encodeURIComponent(`event:(${q})`)}&limit=25`, { background: true }).catch(() => null) : null;
+        const key = `fest:${norm(f.name)}`;
+        const data = q ? await mbOffer(`event?query=${encodeURIComponent(`event:(${q})`)}&limit=25`, { kind: 'event', key, as: 'findFestivals', again: () => look(f).then(() => { if (seq === importSeq) renderSource(); }), background: true }) : null;
         if (seq !== importSeq) return;
+        if (!data && mbLeftNow().some(([k]) => k === key)) { f.offers = f.offers || []; return; } // ([F-BUSYQUIET] 3.365.0)
         const from = dayKey(f.date.begin, false);
         const to = dayKey(f.date.end && f.date.end.year ? f.date.end : f.date.begin, true);
         f.offers = ((data && data.events) || []).filter((e) => {
@@ -48353,6 +48531,10 @@
       log('info', 'festivalFound', { name: f.name, n: f.offers.length });
       if (f.byRecDate) log('info', 'festivalByRecDate', { name: f.name, date: formatDateValue(f.date) }); // [Z-LJTEXT] (3.140.0, S235)
       if (f.line) log('info', 'festivalFrom', { line: f.line.length > 160 ? `${f.line.slice(0, 160)} …` : f.line }); // [Z-LOGMORE] (3.128.0)
+    };
+    for (const f of S.festivals) {
+      await look(f);
+      if (seq !== importSeq) return;
     }
     renderSource();
   }
@@ -48375,8 +48557,14 @@
       const q = luceneWords(place);
       if (!q || !days.length) continue;
       const offers = [];
-      for (const day of days) {
-        const data = await mbWs(`event?query=${encodeURIComponent(`place:(${q}) AND begin:${iso(day)}`)}&limit=25`, { background: true }).catch(() => null);
+      const box = { name: place, date: d.value, offers, line: sent.trim(), concert: true };
+      const lookDay = async (day) => {
+        const data = await mbOffer(`event?query=${encodeURIComponent(`place:(${q}) AND begin:${iso(day)}`)}&limit=25`,
+          { kind: 'event', key: `concert:${q}:${iso(day)}`, as: 'findConcertEvents', background: true, again: () => lookDay(day).then(() => {
+            if (seq !== importSeq || !offers.length) return;
+            if (!S.festivals.includes(box)) S.festivals.push(box);
+            renderSource();
+          }) });
         if (seq !== importSeq) return;
         for (const e of (data && data.events) || []) {
           const ls = e['life-span'] || {};
@@ -48386,8 +48574,12 @@
           if (!atPlace) continue;
           offers.push({ mbid: e.id, name: e.name, period: ls.begin, comment: [e.disambiguation, e.type].filter(Boolean).join(', ') });
         }
+      };
+      for (const day of days) {
+        await lookDay(day);
+        if (seq !== importSeq) return;
       }
-      if (offers.length) S.festivals.push({ name: place, date: d.value, offers, line: sent.trim(), concert: true });
+      if (offers.length) S.festivals.push(box);
       log('info', 'concertEvents', { place, n: offers.length });
     }
   }
@@ -48575,7 +48767,8 @@
     const seq = importSeq;
     const words = String(a.name || '').split(/\s+/).filter((w) => !/^\d{4}$/.test(w) && !FEST_PARTICLE.test(w)).join(' ');
     const q = luceneWords(words);
-    const data = q ? await mbWs(`event?query=${encodeURIComponent(`event:(${q})`)}&limit=25`, { background: true }).catch(() => null) : null;
+    const data = q ? await mbOffer(`event?query=${encodeURIComponent(`event:(${q})`)}&limit=25`,
+      { kind: 'event', key: `festCredit:${a.key}`, background: true, again: () => (a.festLook === look ? festCreditLook(a, look) : null) }) : null;
     if (seq !== importSeq || a.festLook !== look) return;
     const spans = look.dates.map((d) => [dayKey(d.begin, false), dayKey(d.end && d.end.year ? d.end : d.begin, true)]);
     look.offers = ((data && data.events) || []).filter((e) => {
@@ -48839,10 +49032,11 @@
     S.liveHeads = ruleOn('S264') ? ((S.release && S.release.liveHeads) || []).map((h, k) => ({ ...h, id: `live${k}`, offers: [], done: false })) : [];
     if (!S.liveHeads.length) return;
     renderSource();
-    for (const h of S.liveHeads) {
+    const look = async (h) => {
       const words = String(h.event || h.venue || '').split(/\s+/).filter((w) => !/^\d{4}$/.test(w) && !FEST_PARTICLE.test(w)).join(' ');
       const q = luceneWords(words);
-      const data = q && h.date && h.date.begin ? await mbWs(`event?query=${encodeURIComponent(`event:(${q})`)}&limit=25`, { background: true }).catch(() => null) : null;
+      const data = q && h.date && h.date.begin ? await mbOffer(`event?query=${encodeURIComponent(`event:(${q})`)}&limit=25`,
+        { kind: 'event', key: `live:${h.id}`, as: 'findLiveHeads', background: true, again: () => look(h).then(() => { if (seq === importSeq) renderSource(); }) }) : null;
       if (seq !== importSeq) return;
       const day = h.date && h.date.begin ? dayKey(h.date.begin, false) : '';
       h.offers = ((data && data.events) || []).filter((e) => {
@@ -48853,6 +49047,10 @@
       }).slice(0, 5).map((e) => ({ mbid: e.id, name: e.name, period: [e['life-span'] && e['life-span'].begin, e['life-span'] && e['life-span'].end].filter(Boolean).join(' – '),
         comment: [e.disambiguation, e.type].filter(Boolean).join(', ') }));
       log('info', 'liveHeadFound', { event: h.event || '–', venue: h.venue || '–', date: h.date ? formatDateValue(h.date) : '–', n: data ? h.offers.length : '?' });
+    };
+    for (const h of S.liveHeads) {
+      await look(h);
+      if (seq !== importSeq) return;
     }
     renderSource();
   }
@@ -49016,9 +49214,10 @@
     if (ruleOn('S870')) {
       const keep = [];
       for (const c of tc.cities) {
-        let data = null;
-        try { data = await mbWs(`area?query=${encodeURIComponent(`area:${lucenePhrase(c.city)} OR alias:${lucenePhrase(c.city)}`)}&limit=10`, { background: true }); } catch (e) { data = null; }
+        const data = await mbOffer(`area?query=${encodeURIComponent(`area:${lucenePhrase(c.city)} OR alias:${lucenePhrase(c.city)}`)}&limit=10`,
+          { kind: 'area', key: 'titleCities', background: true, again: () => findTitleCities(seq) });
         if (seq !== importSeq) return;
+        if (!data && mbLeftNow().some(([k]) => k === 'titleCities')) return; // ([F-BUSYQUIET] 3.365.0) all of them later – a city not looked up is not "none"
         if (((data && data.areas) || []).some((x) => [x.name, ...(x.aliases || []).map((al) => al.name)].some((n) => nameKey(n) === nameKey(c.city)))) keep.push(c);
         else log('info', 'titleCityNone', { name: c.city });
       }
@@ -49065,14 +49264,15 @@
     if (ry) [Number(ry), Number(ry) - 1].forEach((y) => years.add(y));
     let n = 0;
     for (const p of (S.releaseCredit || []).filter((x) => x.mbid)) {
-      const data = await mbWs(`event?query=${encodeURIComponent(`arid:${p.mbid}`)}&limit=100`, { background: true }).catch(() => null);
+      const again = { key: `titleCityEvents:${p.mbid}`, background: true, again: () => titleCityEvents(seq) };
+      const data = await mbOffer(`event?query=${encodeURIComponent(`arid:${p.mbid}`)}&limit=100`, { ...again, kind: 'event' });
       if (seq !== importSeq) return;
       const evs = ((data && data.events) || []).filter((e) => { const b = String((e['life-span'] || {}).begin || ''); return b && (!years.size || years.has(Number(b.slice(0, 4)))); });
       for (const e of evs) {
         if (tc.cities.every((c) => c.offers.length)) break;
-        const full = await mbWs(`event/${e.id}?inc=place-rels`, { background: true }).catch(() => null);
+        const full = await mbOffer(`event/${e.id}?inc=place-rels`, { ...again, kind: 'event' });
         const pl = ((full && full.relations) || []).find((r) => r['target-type'] === 'place' && r.place);
-        const place = pl ? await mbWs(`place/${pl.place.id}`, { background: true }).catch(() => null) : null;
+        const place = pl ? await mbOffer(`place/${pl.place.id}`, { ...again, kind: 'place' }) : null;
         if (seq !== importSeq) return;
         const area = place && place.area ? place.area.name : '';
         const c = area && tc.cities.find((x) => nameKey(x.city) === nameKey(area));
@@ -51580,6 +51780,7 @@
         info: [x.type, (x.area && x.area.name) || x.country || '', x.disambiguation].filter(Boolean).join(', ') }));
       if (a.mbs === m) log('info', 'mbsSearch', { name: a.name, q, kind: tr(`entity.${kind}`), n: m.hits.length });
     } catch (e) {
+      mbTaken(e);
       m.error = tr('mbs.failed', { error: e.message || String(e) });
     }
     m.busy = false;
@@ -52391,7 +52592,7 @@
         const have = new Set(((ws && ws.relations) || []).map((r) => missKey(r.url && r.url.resource)).filter(Boolean));
         S.missLinks.set(a.mbid, { state: 'done', have });
         renderMissLinks();
-      }).catch(() => S.missLinks && S.missLinks.set(a.mbid, { state: 'failed' }));
+      }).catch((e) => { mbTaken(e); if (S.missLinks) S.missLinks.set(a.mbid, { state: 'failed' }); });
     }
     renderMissLinks();
   }
@@ -63317,6 +63518,7 @@
       log('info', 'workSearch', { track: trackLabel(track), n: results.length });
     } catch (e) {
       // ([F-WORKFAIL] 3.358.0, S976) skipped (its waiting) or MusicBrainz busy; the track named in the log
+      mbTaken(e);
       S.workSearch.set(i, { state: 'error', results: [], writers, error: e.message, sig, skipped: !!e.skipped, busy: !!e.mbBusy });
       log('error', 'workSearchError', { track: trackLabel(track), text: e.message });
     }
@@ -64304,6 +64506,7 @@
     try {
       data = await mbWs(`artist?query=${encodeURIComponent(q)}&limit=${mbHits()}`, { prio: true });
     } catch (e) {
+      mbTaken(e);
       S.dedBusy = false;
       S.dedErr = e.message;
       renderDedBox();
@@ -79059,6 +79262,9 @@
         if (a) relookEntries([a]).catch(showError);
         break;
       }
+      case 'relook-left': // [F-BUSYQUIET] (3.365.0, S976)
+        mbLeftAgain().catch(showError);
+        break;
       case 'relook-all':
         relookEntries([...S.artists.values()].filter((a) => a.notLooked)).catch(showError);
         break;

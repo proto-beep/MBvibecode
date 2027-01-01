@@ -1972,4 +1972,50 @@ def case_gapnocount3301():
     print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
 
 
+def case_gapbusy3365():
+    """Credits Importer 3.365.0 (collected item F-BUSYQUIET, decided 2026-12-31; rule S976) – the line of the release page and the data of the relationship editor while MusicBrainz refuses
+    requests by its limit for everyone:
+    A) The release refused five times: the line comes (until 3.364.0 given up after three tries).
+    B) /ws/js/entity refused three times: answered at the fourth (until 3.364.0 an error at once).
+    C) Neighbours: refused for good – no line, after ten tries at most (short pauses here); an error 500 is not asked again."""
+    REL = H.REL
+    main0 = H.MAIN
+    H.MAIN = H.MAIN.replace('const MB_BUSY_WAITS = [2, 4, 8, 16, 30, 30, 30];', 'const MB_BUSY_WAITS = [1, 1, 1, 1, 1, 1, 1];', 1).replace(
+        '  const S = {', '  window.__ent = (id) => fetchJsEntity(id).then((d) => !!d, (e) => String(e.message));\n  const S = window.__S = {', 1)
+    PAT = rf'^/ws/2/release/{REL}\?inc=url-rels'
+    out = {}
+    try:
+        with sync_playwright() as p:
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            H.WS_BUSY[:] = [[PAT, 5, 503, 0, 'global']]
+            del H.WS_BUSY_HITS[:]
+            pr, errs = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}')
+            H.wait_for(pr, "!!document.querySelector('.dci-gapline')", 30)
+            out['a'] = len(H.WS_BUSY_HITS)
+            gid = H.ARTISTS[3001][0]
+            H.WS_BUSY[:] = [[r'^/ws/js/entity/', 3, 503, 0, 'global']]
+            pg, errs3 = H.open_mb_edit(ctx, companion=False)
+            pg.wait_for_selector('#dci-open', timeout=20000)
+            out['b'] = pg.evaluate("(g) => window.__ent(g)", gid)
+            H.WS_BUSY[:] = [[r'^/ws/js/entity/', 1, 500, None]]
+            out['b2'] = pg.evaluate("(g) => window.__ent(g)", H.ARTISTS[3002][0])
+            b.close()
+            b = p.chromium.launch(args=H.LAUNCH_ARGS)
+            ctx = H.new_context(b)
+            H.WS_BUSY[:] = [[PAT, 999, 503, 0, 'global']]
+            del H.WS_BUSY_HITS[:]
+            pr, errs2 = H.open_mb_any(ctx, f'https://musicbrainz.org/release/{REL}')
+            pr.wait_for_timeout(9000)
+            out['c'] = [len(H.WS_BUSY_HITS), pr.locator('.dci-gapline').count()]
+            b.close()
+    finally:
+        H.WS_BUSY[:] = []
+        H.MAIN = main0
+    print(out, errs, errs2)
+    results = [out['a'] == 5, out['b'] is True, out['c'][0] == 10 and out['c'][1] == 0 and '500' in str(out['b2']), not (errs or errs2 or errs3)]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
