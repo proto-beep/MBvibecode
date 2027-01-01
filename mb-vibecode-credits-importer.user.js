@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         MB x Vibecode: Credits Importer
 // @namespace    https://github.com/proto-beep/MBvibecode
-// @version      3.367.0
+// @version      3.368.0
 // @date         2026-10-23
 // @description  Import dashboard for the release relationship editor: review the credits of the linked Discogs release or Bandcamp album or track (or of a pasted text), match artists via their links or names, map roles, choose level and tracks, and stage them as relationships. Submitting ("Enter edit") is always left to you.
 // @description:de Import-Dashboard im Release-Beziehungseditor: Credits des verknüpften Discogs-Releases oder Bandcamp-Albums (oder eines eingefügten Textes) prüfen, Artists über Links oder Namen zuordnen, Rollen, Ebene und Tracks wählen und als Beziehungen vormerken. Abschicken („Enter edit“) machst du selbst.
@@ -33,8 +33,8 @@
 // @connect      coverartarchive.org
 // @connect      archive.org
 // @connect      *
-// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.367.0
-// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.367.0
+// @resource     mapping https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-mapping.json?v=3.368.0
+// @resource     languages https://raw.githubusercontent.com/proto-beep/MBvibecode/main/mb-vibecode-credits-importer-languages.json?v=3.368.0
 // @sandbox      raw
 // @run-at       document-idle
 // ==/UserScript==
@@ -47,7 +47,7 @@
   // 1. Basics
   // ===========================================================================
 
-  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.367.0';
+  const VERSION = (typeof GM_info !== 'undefined' && GM_info.script && GM_info.script.version) || '3.368.0';
   const EDIT_NOTE_SCRIPT_NAME = 'MB x Vibecode: Credits Importer';
   const SCRIPT_URL = 'https://github.com/proto-beep/MBvibecode';
   const MBID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
@@ -2602,7 +2602,8 @@
       "cl.dateSugg": "date suggested",
       "cl.removeTitle": "Remove this row from the dashboard (the next import brings it back)",
       "cl.noTracks": "no tracks",
-      "cl.allTracks": "all {n} tracks",
+      "cl.allTracks.one": "{n} track",
+      "cl.allTracks.other": "all {n} tracks",
       "cl.track": "track {list}",
       "cl.tracks": "tracks {list}",
       "cl.mediaRun": "media {from}–{to}",
@@ -4347,6 +4348,8 @@
       "matrix.suggestRowTitle2": "Suggested from the works of the artists: {what}",
       "matrix.labelRoTitle": "Work type and lyrics languages of this work in MusicBrainz",
       "matrix.instrumentalAuto": "[No lyrics] because the title says “instrumental” (rule S153); a language you choose replaces it",
+      "matrix.voicedAuto": "No language: the credits name vocals or lyrics, so “[No lyrics]” is not filled in (rule S081)",
+      "matrix.suggestNotVoiced": "[No lyrics] not for {list}: vocals or lyrics in the credits",
       "matrix.creditsAll": "All artists credited as:",
       "matrix.workDates": "⌚ Performance dates onto linked works",
       "matrix.workDatesTitle": "With “Apply”, the recording date of a track also goes onto its links with works MusicBrainz has",
@@ -5663,7 +5666,8 @@
       "em.addEv": "＋ Event ▾",
       "em.fold": "Fold this block",
       "em.unfold": "Show this block",
-      "em.count": "{n} relationships to stage",
+      "em.count.one": "{n} relationship to stage",
+      "em.count.other": "{n} relationships to stage",
       "em.countShort": "{n} to stage",
       "em.evDateLabel": "Date of event {n}",
       "em.evDateOpenTitle": "The date of this event: a click opens its fields as in MusicBrainz (begin, end, ended)",
@@ -7421,7 +7425,7 @@
     { id: 'S379', where: 'TEXT.parse (bookletMore)', note: 'Texts (3.199.0; collected item Z-TOURCREW): the crew of a tour below its heading ("Tangerine Dream Crew on the European Tour 1997") is left out with its reason, until an empty line – stage monitoring, technicians, light, catering, drivers, booking, agents, promoters, merchandising, PR; "Recording engineer and FOH Mix: Dave Dixon" – the recording engineer, "FOH Mix" (the sound for the audience) left out with its reason' },
     { id: 'S380', where: 'TEXT.parse (bookletMore)', note: 'Texts (3.199.0; collected item Z-LOGOTEXT): what a booklet prints besides credits is left out with its reason – a logo\'s lettering (a label of the release in capitals, "CARDINAL FUZZ"; "TDI International Production" of the company of ℗/©), the release\'s title alone ("REPAIR"), a heading of a lineup or performance ("The concert music performance:", "Tangerine Dream\'s lineup on this live recording:", "… LIVE Recording "Tournado""), "Please visit the official … homepage: …", "This Live set runs without breaks or pauses.", what software was used' },
     { id: 'S381', where: 'applyTrackArtistTracks, bandTrackFor', note: 'Track artists (3.200.0; collected item Z-TARRECORDING): S078 reads the artists of each recording too, not only of the track – classical crediting gives the track to the composer and the recording to who plays ("Passacaglia in G minor" by H. I. F. Biber, recorded by Maya Homburger): her violin, credited for the whole release, goes onto the tracks whose track or recording names her (1-2, 2-4, 3-7) and those of the band (CD 5), not onto all 37. Off: the track\'s artists only, as until 3.199.0' },
-    { id: 'S382', where: 'instsOneTrack, instsSet, instsSegHtml, instsBarHtml', note: 'Instruments (3.200.0; collected item Z-INSTSONETRACK): a person credited for one track only – the source gives no tracks, a title names the person as a guest (S322) or the track\'s artists name the person on just that one (S078) – keeps all the instruments on that track: "⑃ on the release …" is greyed (its tooltip says why), the suggestion is not shown, the quick switch S339 leaves the person out. Off: as until 3.199.0' },
+    { id: 'S382', where: 'instsOneTrack, instsSet, instsSegHtml, instsBarHtml, instsOneRec, instsAvail (3.368.0)', note: 'Instruments (3.200.0; collected item Z-INSTSONETRACK): a person credited for one track only – the source gives no tracks, a title names the person as a guest (S322) or the track\'s artists name the person on just that one (S078) – keeps all the instruments on that track: "⑃ on the release …" is greyed (its tooltip says why), the suggestion is not shown, the quick switch S339 leaves the person out. Off: as until 3.199.0. Since 3.368.0 (collected item F-ONETRACKREL, reported 2027-01-01; S169, S339, S762, S828) also where the release has one track only: everyone plays on that track, so "Put the instruments on the release level?" is not asked, the switch "Instruments: as given | ⑃ …" is not drawn and the quick switch S339 puts nothing on the release level. Not where a medium with one track is chosen of a release with more. What was put on the release level before (remembered changes) stays and can be taken back' },
     { id: 'S383', where: 'guestDupMerge', note: 'Guests (3.200.0; collected item Z-GUESTDUP): one person, one instrument or voice, one target – one relationship. Two lines naming the same ("Makigami Koichi -harmonic overtone singing, jaw harp" and "… with guests Makigami Koichi vocal and jaw harp") are one row, "guest" if one of them says so; a bare "vocal" of a guest beside another voice of the person ("harmonic overtone singing") is that voice – unless one line names both ("vocals & harmonic overtone singing"). Off: a row each, as until 3.199.0' },
     { id: 'S384', where: 'dateInRangeOf, dateSpanOf, computePlan, dsupDateOf, dsupInside, dsupHolds', note: 'Dates (3.200.0; collected item Z-DATEINRANGE): a date lying wholly within another of the same relationship (the same entry, type, attributes and target) is not a relationship of its own – on the release the period stays ("from 2016-11-27 until 2016-11-30", not also "on 2016-11-30"), on a recording the more exact date. Periods that only overlap stay both (two sessions). Against MusicBrainz: no date there – added (as before); its date holds the source\'s – nothing new; another date – "＋ Add beside it" (chosen) or "⇄ Replace MusicBrainz\'s" in the box "Compared with MusicBrainz". Off: every date a relationship, other dates as their common part (as until 3.199.0)' },
     { id: 'S385', where: 'cjkSignals, cjkCaseStart, cjkCaseApply, setCaseUp', note: 'Names (3.202.0; collected item Z-CAPSJP): a Japanese, Chinese or Korean release keeps the names of its persons and groups as the source writes them – MusicBrainz keeps capitals and own spellings there ("SUPER ULTRA HYPER ULTIMATE-HAKO-", "SHelley"): no normal case (S059, S060), also as their "credited as"; "↺ normal case" at each entry. Two signs or more, each from a place of its own: the source\'s text in that script, its country (Discogs) or a place in its tags (Bandcamp), MusicBrainz\'s script or language of the release, a country of its release events, its titles or its labels in that script. One sign only: the release\'s artist asked once (its area or the start of it in Japan, China, Taiwan, Hong Kong or Korea, an alias in that script) – a second sign there counts. Labels, works (MusicBrainz\'s titles, S360) and series keep their spelling anyway. Off: normal case as before' },
@@ -8129,7 +8133,7 @@
     { id: 'S156', where: 'wnewOn, wnewOff, removeReplacedLinks (applyPlan), arrangementSuggest', note: 'Works matrix (3.98.0; collected item Z-WNEW): a work linked in MusicBrainz has a greyed "＋ New" – a new work of the same title instead (an arrangement of a traditional tune is a work of its own): it gets the attributes of the old link, "arrangement of" the old work is suggested (yellow, staged only once confirmed with ✓), and the old link is removed in the relationship editor once the new one is staged; "↺" keeps the linked work' },
     { id: 'S155', where: 'msynMerge, msynCreditsOf, msynApply (planImport)', note: 'Instruments (3.97.0; collected item Z-MSYN): off – several models of one instrument of an entry on a recording ("Synthesizer (Juno 6)", "Synthesizer (Multipoly)") are one instrument with their role credits joined by commas ("Juno 6, Multipoly"), per recording, for every instrument and also with "One row each". On: each role credit a relationship of its own – MusicBrainz does not allow it (an instrument once per relationship, no second relationship that differs only in its role credit), so it cannot be switched on yet' },
     { id: 'S153', where: 'rowOpts (INSTRUMENTAL_RE)', note: 'New works (3.97.0; collected item Z-WTS2): a track whose title says "instrumental" ("(Instrumental)", "Instrumental Version") – its new work gets the lyrics language [No lyrics] while its languages are not chosen by hand' },
-    { id: 'S081', where: 'workSuggestion, workSuggestHtml, mx-defaults (data-from="wts") (3.352.0)', note: 'New works (3.52.0): a work type and a lyrics language suggested from the works of the artists in MusicBrainz that the works matrix reads (from 3 works on) – each the one of more than half of them, "no work type" and "no lyrics language" too (the languages of a work together); a value without such a majority is not suggested. Yellow in the head of the matrix and at the rows: "Accept" fills it in for all new works (each can still be changed); not accepted, neither type nor language of it is filled in; since 3.352.0 (collected item F-WTSCHANGE, decided 2026-12-19) "Change …" answers the suggestion: it goes (with its marks at the rows), the defaults open – what is chosen there, or nothing, is filled into every new work (until 3.351.0 it stayed while nothing was changed there). The role codes are a setting only (⚙ Settings → Works matrix), no longer beside the defaults of new works' },
+    { id: 'S081', where: 'workSuggestion, workSuggestHtml, mx-defaults (data-from="wts") (3.352.0), voicedTracks, voicedPass, rowOpts (3.368.0)', note: 'New works (3.52.0): a work type and a lyrics language suggested from the works of the artists in MusicBrainz that the works matrix reads (from 3 works on) – each the one of more than half of them, "no work type" and "no lyrics language" too (the languages of a work together); a value without such a majority is not suggested. Yellow in the head of the matrix and at the rows: "Accept" fills it in for all new works (each can still be changed); not accepted, neither type nor language of it is filled in; since 3.352.0 (collected item F-WTSCHANGE, decided 2026-12-19) "Change …" answers the suggestion: it goes (with its marks at the rows), the defaults open – what is chosen there, or nothing, is filled into every new work (until 3.351.0 it stayed while nothing was changed there). The role codes are a setting only (⚙ Settings → Works matrix), no longer beside the defaults of new works. Since 3.368.0 (collected item F-VOCALSLANG, reported 2027-01-01; S153, S099) "[No lyrics]" is neither suggested nor filled in by "Accept" for a track whose credits name vocals or lyrics – a voice, a lyricist, librettist or translator of the lyrics, music and lyrics in one credit (R098; not "All songs by", which says nothing of words); a voice on the release level, for all tracks; a voice MusicBrainz has on the recording. Every new work such a one: no language is suggested; some: the suggestion names them. A language chosen by hand counts, also [No lyrics]; a title that says "instrumental" (S153) too' },
     // [3.51.0] collected item Z-PCR
     { id: 'S080', where: 'sourceCreditFor, withoutAreaTail', note: 'Places and labels (3.51.0): the town or country after a comma in the name at the source – "Sound Development Studio, Zürich" – is no "credited as" when the rest is MusicBrainz\'s name ("Sound Development Studio": none) or the end is the area the source gives (the name without it); kept when it is part of MusicBrainz\'s name ("Studio, Zürich" for "Studio Zürich")' },
     // [3.50.0] collected items Z-PRO, Z-TAR
@@ -32579,7 +32583,7 @@
     'medleySeps', 'medleySepsOpen', 'mxAddCol', 'mxAddColOpen', 'mxAddColShow', 'mxColDate', 'mxColMenu', 'mxCollapsed', 'mxCornerMore',
     'mxCreditSkip', 'mxDefaultsOpen', 'mxDoneOpen', 'mxDupAsk', 'mxHeads', 'mxHelpOpen', 'mxMenu', 'mxMoreOpen', 'mxNewMenu', 'mxOneOpen',
     'mxOptsOpen', 'mxRemoved', 'mxSameOpen', 'mxScrollObs', 'mxSkipRows', 'mxWorksOpen', 'oneWork', 'oneWorkUndo', 'suiteAdd', 'suiteAnswers', 'suiteManual',
-    'suiteNaming', 'suiteSeq', 'suiteWorks', 'workDateOff', 'workDateOwn', 'workDates', 'workDefaults', 'workGroupsOff', 'workGroupsOn',
+    'suiteNaming', 'suiteSeq', 'suiteWorks', 'voicedSig', 'workDateOff', 'workDateOwn', 'workDates', 'workDefaults', 'workGroupsOff', 'workGroupsOn',
     'workGroupsStash', 'workNotesRel', 'workOptions', 'workParts', 'workPlan', 'workQueue', 'workRels', 'workReplace', 'workRowOpts', 'workRun',
     'workSearch', 'workSuggest', 'workSuggestDone', 'workSuggestRaw', 'workSuggestShown', 'worksFolded', 'worksLookups', 'worksRenderAfterDrag',
     'worksRenderOnBlur', 'worksSkip',
@@ -41550,6 +41554,7 @@
           // [Z-TARRECORDING] (3.200.0, S381) the recording's own artists – who plays, where the track is credited to the composer
           recArtists: ((track.recording && track.recording['artist-credit']) || []).map((c) => c.artist && c.artist.id).filter(Boolean),
           recArtistNames: uniq(((track.recording && track.recording['artist-credit']) || []).flatMap((c) => [c.name, c.artist && c.artist.name]).filter(Boolean).map(nameKey)),
+          mbVoiced: rels.some((r) => r['target-type'] === 'artist' && norm(r.type) === 'vocal'), // [F-VOCALSLANG] (3.368.0, S081) MusicBrainz has somebody singing on it
           mbPerformers: rels.filter((r) => r['target-type'] === 'artist' && r.artist && PERFORMING_TYPES.includes(norm(r.type))).map((r) => r.artist.id),
           works: rels.filter((r) => r['target-type'] === 'work' && r.work).map((r) => ({
             gid: r.work.id,
@@ -41602,6 +41607,7 @@
       // [Z-WTS] (3.52.0) a suggestion of the release before is no answer for this one
       S.workSuggestDone = null;
       S.workSuggestRaw = '';
+      S.voicedSig = null; // [F-VOCALSLANG] (3.368.0)
       // [Z-TCP] (3.60.0) the switch and the works found by the names after the titles: of this release
       S.tcpRole = null;
       S.tcpDefault = null;
@@ -45491,6 +45497,8 @@
     });
     if (w.defaults && !d.typeId && !(d.languageIds || []).length) {
       S.workDefaults = { typeId: w.defaults.typeId || '', languageIds: [...(w.defaults.languageIds || [])] };
+      // [F-VOCALSLANG] (3.368.0, S081) from the suggestion, or chosen ("" – stored since 3.368.0; before: [No lyrics] alone came from the suggestion as a rule)
+      S.workDefaults.langFrom = w.defaults.langFrom != null ? w.defaults.langFrom : onlyNoLyrics(S.workDefaults.languageIds) ? 'S081' : '';
       count();
     }
     return n;
@@ -62722,6 +62730,7 @@
     memberRecheck(); // [Z-MEMBERINST] (3.141.0, S239)
     plateNone(); // [Z-PLT] (3.89.0, S141)
     if (videoPlacePass()) renderGroups(); // [Z-VIDEOPLACE] (3.213.0, S430)
+    if (voicedPass()) renderWorksBackground(); // [F-VOCALSLANG] (3.368.0, S081)
     // [Z-WEBDOM] (3.124.0, S198) the linked entries whose site the text names: MusicBrainz's addresses of each looked up once
     if (ruleOn('S198')) S.artists.forEach((a) => siteHintRun(a));
     // [Z-DATEORDER] ((3.121.0, review) S190) a date changed elsewhere asks or answers a row of another entry: the entries drawn again
@@ -67960,8 +67969,14 @@
     return S.rows.filter((r) => base.includes(r) || (r.artistKey === a.key && !r.instsAuto && !r.instsCopy && !r.instsCommon && !r.manual && r.level === 'recording'
       && (r.tracks || new Set()).size > 0 && instsKind(r)));
   }
-  const instsAvail = (a) => a.insts === 'release' || (ruleOn('S169') && uniq(instsRows(a).map(lineKeyOf)).length >= 2)
-    || (ruleOn('S169') && ruleOn('S609') && uniq(instsRowsAll(a).map(lineKeyOf)).length >= 2); // [Z-INSTSALWAYS] (3.242.0)
+  /**
+   * [F-ONETRACKREL] (3.368.0, S382) The release has one track: everyone plays on it – release level or track is no question there (nor a switch,
+   * nor the quick switch S339). Not when a medium with one track is chosen of a release with several: what the
+   * source says of the whole release stays open then.
+   */
+  const instsOneRec = () => ruleOn('S382') && S.mbTracks.length === 1;
+  const instsAvail = (a) => a.insts === 'release' || (!instsOneRec() && ((ruleOn('S169') && uniq(instsRows(a).map(lineKeyOf)).length >= 2)
+    || (ruleOn('S169') && ruleOn('S609') && uniq(instsRowsAll(a).map(lineKeyOf)).length >= 2))); // [Z-INSTSALWAYS] (3.242.0)
   /**
    * [Z-INSTSONETRACK] (3.200.0, S382) a person credited for one track only – the source gives no tracks, but a title names the
    * person as a guest (S322) or the track's artists name the person (S078) on just that one: all the instruments stay on that track,
@@ -67999,7 +68014,9 @@
     return ruleOn('S490') && own.every((x) => pairs.some((p) => p.includes(x) && p.some((y) => y !== x && own.includes(y))));
   }
   function instsOneTrack(a) {
-    if (!ruleOn('S382') || a.insts === 'release' || selIdx().length < 2) return false;
+    if (!ruleOn('S382') || a.insts === 'release') return false;
+    if (instsOneRec()) return true; // [F-ONETRACKREL] (3.368.0)
+    if (selIdx().length < 2) return false;
     const rows = instsRows(a);
     if (!rows.length) return false;
     const on = new Set();
@@ -72501,7 +72518,34 @@
       const title = part ? ((planOf(i, `pending:${key}`) || {}).title || '') : ((S.mbTracks[i] || {}).title || '');
       if (INSTRUMENTAL_RE.test(title)) o = { ...o, languageIds: [NO_LYRICS_ID], langAuto: 'S153' };
     }
+    // [F-VOCALSLANG] (3.368.0, S081) [No lyrics] of the suggestion: not where the credits name vocals or lyrics (chosen by hand it counts)
+    if (!o.langTouched && !o.langAuto && onlyNoLyrics(o.languageIds) && S.workDefaults.langFrom === 'S081' && voicedTracks().has(i)) o = { ...o, languageIds: [], langAuto: 'S081' };
     return o;
+  }
+
+  const onlyNoLyrics = (ids) => (ids || []).length === 1 && String(ids[0]) === NO_LYRICS_ID;
+  /**
+   * [F-VOCALSLANG] (3.368.0, S081) The tracks with words, as the credits say: a voice, a lyricist, librettist or translator of the lyrics, music and
+   * lyrics in one credit (R098, not "All songs by") – on the track; a voice on the release level (which tracks is not said) counts for all; and the recordings MusicBrainz
+   * has a voice for.
+   */
+  function voicedTracks() {
+    const out = new Set(S.mbTracks.filter((t) => t.mbVoiced).map((t) => t.idx));
+    for (const r of S.rows) {
+      const types = r.types || [];
+      if (r.level === 'skip' || !(types.some((t) => /^(?:vocal|lyricist|librettist)$/.test(norm(t))) || (r.level === 'work' && ((r.ruleId === 'R098' && /\b(?:lyrics?|words)\b/i.test(`${r.base || ''} ${r.raw || ''}`)) || types.some((t) => norm(t) === 'translator'))))) continue;
+      const on = r.level !== 'release' ? r.tracks : r.instsPrev ? r.instsPrev.tracks : S.mbTracks.map((t) => t.idx);
+      (on || []).forEach((i) => out.add(i));
+    }
+    return out;
+  }
+  /** [F-VOCALSLANG] (3.368.0) The tracks with words changed (an entry, a level, a chip) while [No lyrics] is suggested or filled in: the matrix is drawn again. */
+  function voicedPass() {
+    const on = onlyNoLyrics((S.workDefaults || {}).languageIds) || ruleOn('S081') && !!(S.artistWorkTargets && S.artistWorks && S.artistWorks.size);
+    const sig = on ? [...voicedTracks()].sort((x, y) => x - y).join(',') : '';
+    const was = S.voicedSig;
+    S.voicedSig = sig;
+    return was != null && was !== sig;
   }
 
   /** [Z-WTS2] (3.97.0, review) Options to store: the languages S153 gave are no choice (stored as the defaults, S153 decides again). */
@@ -72546,7 +72590,7 @@
     const ownChoice = S.workRowOpts.has(key) || (part && S.workRowOpts.has(Number(key.split('.')[0])));
     const sg = !ownChoice && S.workSuggest ? suggestionText(S.workSuggest) : '';
     const hint = sg ? `<span class="dci-mx-wtsrow" title="${esc(tr('matrix.suggestRowTitle2', { what: sg }))}">?</span>` : '';
-    const autoMark = opts.langAuto ? ` <span class="dci-sub dci-ruleref" title="${esc(tr('matrix.instrumentalAuto'))}">${esc(opts.langAuto)}</span>` : '';
+    const autoMark = opts.langAuto ? ` <span class="dci-sub dci-ruleref" title="${esc(tr(opts.langAuto === 'S081' ? 'matrix.voicedAuto' : 'matrix.instrumentalAuto'))}">${esc(opts.langAuto)}</span>` : '';
     const btn = ` <button type="button" class="dci-textbtn dci-mx-wlabel" data-act="mx-opts" data-wkey="${esc(String(key))}" aria-expanded="${open}" title="${esc(tr('matrix.optsTitle'))}">${esc(workLabelText(typeName, opts.languageIds.map(langName)))}</button>${hint}${typeAutoHtml(opts)}${autoMark}`;
     const panel = open ? `<div class="dci-row-opts" data-wkey="${esc(String(key))}"><label>${esc(tr('matrix.rowType'))} <select data-f="mx-type">${workOptionsHtml(S.workOptions.types, opts.typeId)}</select></label>
       <label>${esc(tr('matrix.rowLangs'))} ${languagesHtml(opts.languageIds, `row:${key}`)}</label></div>` : '';
@@ -74409,6 +74453,16 @@
     const codes = {};
     Object.values((getMB().linkedEntities || {}).language || {}).forEach((x) => { if (x && x.iso_code_3) codes[x.iso_code_3] = x.id; });
     const sg = suggestFromWorks([...works.values()], S.workOptions.types, S.workOptions.languages, codes);
+    // [F-VOCALSLANG] (3.368.0) "[No lyrics]" not for the tracks whose credits name vocals or lyrics: none of the new works left – not suggested
+    if (sg && onlyNoLyrics(sg.langIds)) {
+      const voiced = voicedTracks();
+      const fresh = S.mbTracks.filter((t) => matrixTrack(t) && !INSTRUMENTAL_RE.test(t.title || '') && !worksForTrack(t.idx).some((w) => !isPending(w.gid))).map((t) => t.idx);
+      const not = fresh.filter((i) => voiced.has(i));
+      if (not.length && not.length === fresh.length) {
+        if (sg.typeId === undefined) return null;
+        Object.assign(sg, { langIds: undefined, nLang: 0 });
+      } else if (not.length) sg.notOn = not;
+    }
     return sg && { ...sg, names: uniq(names.filter(Boolean)) };
   }
   /** [Z-WTS] The key of a suggestion (what "Accept" took, what was drawn). */
@@ -74456,7 +74510,7 @@
     const from = [sg.typeId !== undefined ? tr('matrix.suggestPartType', { n: sg.nType, of: sg.of }) : '', sg.langIds !== undefined ? tr('matrix.suggestPartLang', { n: sg.nLang, of: sg.ofLang }) : ''].filter(Boolean).join(' · ');
     return `<div class="dci-mx-wts" data-el="works-suggest" role="group" aria-label="${esc(tr('matrix.suggestNew', { what: text }))}">
       <span>${esc(tr('matrix.suggestNewLabel'))} <strong>${esc(text)}</strong></span>
-      <span class="dci-sub">${esc(tr('matrix.suggestFrom', { names: sg.names.slice(0, 3).join(', '), parts: from }))}</span>
+      <span class="dci-sub">${esc(tr('matrix.suggestFrom', { names: sg.names.slice(0, 3).join(', '), parts: from }))}${sg.notOn ? esc(` · ${tr('matrix.suggestNotVoiced', { list: trackListLabel(sg.notOn) })}`) : ''}</span>
       <button type="button" class="dci-small dci-wts-ok" data-act="mx-wts-accept">${esc(tr('matrix.suggestAccept'))}</button>
       <button type="button" class="dci-small" data-act="mx-defaults" data-from="wts" aria-expanded="${!!S.mxDefaultsOpen}">${esc(tr('matrix.suggestChange'))}</button>
       <span class="dci-sub">${esc(own ? tr('matrix.suggestIfNotOwn', { what: defaultsSummary() }) : tr('matrix.suggestIfNot'))}</span></div>`;
@@ -76224,7 +76278,7 @@
         const sg = S.workSuggest;
         if (!sg) return true;
         if (sg.typeId !== undefined) Object.assign(S.workDefaults, { typeId: sg.typeId || '', typeAuto: '', typeAccepted: true });
-        if (sg.langIds !== undefined) S.workDefaults.languageIds = [...sg.langIds];
+        if (sg.langIds !== undefined) Object.assign(S.workDefaults, { languageIds: [...sg.langIds], langFrom: 'S081' });
         // (review) tracks whose type only S020 set ("Song" from "Music and lyrics by"): the languages too (their type stays)
         if (sg.langIds !== undefined) S.workRowOpts.forEach((o) => { if (o.typeAuto === 'S020' && !o.langTouched) o.languageIds = [...sg.langIds]; });
         S.workSuggestDone = suggestionKey(sg);
@@ -76604,6 +76658,7 @@
         const scope = el.dataset.scope;
         if (scope === 'default') {
           if (!S.workDefaults.languageIds.includes(el.value)) S.workDefaults.languageIds.push(el.value);
+          S.workDefaults.langFrom = ''; // [F-VOCALSLANG] (3.368.0) by hand
           defaultsByHand();
         } else {
           const i = optsKeyOf(scope.split(':')[1]);
@@ -83053,6 +83108,7 @@
         const scope = btn.dataset.scope;
         if (scope === 'default') {
           S.workDefaults.languageIds = S.workDefaults.languageIds.filter((x) => x !== btn.dataset.id);
+          S.workDefaults.langFrom = ''; // [F-VOCALSLANG] (3.368.0) by hand
           defaultsByHand();
         } else {
           const i = optsKeyOf(scope.split(':')[1]);

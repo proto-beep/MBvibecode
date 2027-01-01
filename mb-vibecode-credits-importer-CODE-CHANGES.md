@@ -22,6 +22,12 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.368.0 · 2027-01-01
+
+- `instsOneRec()` (S382): `instsAvail`, `instsOneTrack` (with it `instsSet`, `instsAutoFits`, `instsSuggOpen`, `instsBarHtml`, `instsSegHtml`).
+- `voicedTracks()` (S081) – in `workSuggestion` (`sg.notOn`, or no language), `rowOpts` (`langAuto: 'S081'`, as S153's) and `voicedPass` in `refresh` (the matrix drawn again). `S.workDefaults.langFrom`: "S081" from "Accept", "" by hand, stored with the import; an import stored before 3.368.0 with [No lyrics] alone counts as accepted. `mbVoiced` of a track: MusicBrainz's voices on its recording.
+- Texts: `em.count`, `cl.allTracks` with .one and .other; `matrix.voicedAuto`, `matrix.suggestNotVoiced`.
+
 ## Import 3.367.0 · 2026-12-31
 
 - `townResolve(text)` before a text is read (Bandcamp, YouTube, pasted texts through `ctx.townResolve`; Discogs notes in the import and in added sources): `S.townsKnown` (name → is an area of MusicBrainz), `townKnown` in the context of the reader. A reader without it (older callers, Node) reads as until 3.366.0.

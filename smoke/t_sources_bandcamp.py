@@ -9065,4 +9065,80 @@ def case_bracketone3367():
     return all(results)
 
 
+def case_onetrackrel3368():
+    """Credits Importer 3.368.0 (F-ONETRACKREL, reported 2027-01-01; S382 extended; S169, S339, S762, S828) – instruments on a release with one track:
+    A) One track – "drums and vocals", "guitar, bass, organ": no question "Put the instruments on the release level?", no switch "Instruments: …", nothing counted as open; every
+       instrument on the track; the texts in the singular ("1 relationship to stage", "1 track").
+    B) … with the quick switch S339 on: nothing on the release level either.
+    C) Two tracks: the question as before, for both; S339 puts the three instruments on the release level (drums and vocals stay, S537).
+    D) Three tracks on two media, only the medium with one track chosen for the import: the question stays (the source speaks of the whole release).
+    E) S382 off, one track: asked as until 3.367.0."""
+    TEXT = 'Dead Harbour:\nOtto Lind - synthesizer\nRena Falk - drums and vocals\nAda Brook - guitar, bass, organ\n\nProduced by Dead Harbour'
+    URL = 'https://testband.bandcamp.com/album/testalbum'
+    STATE = """(() => { const g = (n) => [...document.querySelectorAll('section.dci-group')].find(x => x.querySelector('.dci-gname strong').textContent.trim() === n);
+      const one = (n) => { const x = g(n); return x ? { ask: !!x.querySelector('.dci-insts-sugg'), sw: !!x.querySelector('.dci-insts-seg [data-act=insts-set]'), task: !!x.querySelector('[data-task=insts]'),
+        text: x.textContent.replace(/\\s+/g, ' ') } : null; };
+      return { rena: one('Rena Falk'), ada: one('Ada Brook'), otto: one('Otto Lind'), band: one('Dead Harbour') }; })()"""
+
+    ws0 = H.ws_release
+
+    def bare(full=False):  # (the recordings of the test release without relationships: a new release)
+        d = ws0(full)
+        for m in d['media']:
+            for t in m['tracks']:
+                t['recording']['relations'] = []
+        return d
+
+    def medium1(pg):
+        pg.evaluate("window.__S.mediaSel = { media: new Set([1]), release: true }")
+        pg.evaluate("[...document.querySelectorAll('section.dci-group [data-act=em-by]')].filter(b => b.getAttribute('aria-pressed') !== 'true').forEach(b => b.click())")
+        H.wait_still(pg, "document.body.innerHTML", 10, 400)
+        return pg.evaluate(STATE)
+
+    def compact(pg):  # (the compact view too: the count beside the lines)
+        x = pg.evaluate(STATE)
+        pg.click('.dci-head [data-act=view-toggle]')
+        H.settle(pg, 800)
+        x['band']['text'] += ' | ' + pg.evaluate(STATE)['band']['text']
+        return x
+
+    def run(p, titles, off=(), act=None, media=None):
+        o = bc3222(p, URL, TEXT, titles=titles, band='Dead Harbour', off=off, media=media, act=act or compact)
+        lv = {n: sorted({r[3] for r in o['rows'] if r[0] == n and r[2] in ('instrument', 'vocal')}) for n in ('Otto Lind', 'Rena Falk', 'Ada Brook')}
+        x = o['act']
+        brief = {n: (x[n]['ask'], x[n]['sw'], x[n]['task']) for n in ('rena', 'ada', 'otto')}
+        print('  ', titles, list(off), lv, brief, o['errs'])
+        return o, lv, x, brief
+    on_tracks = {'Otto Lind': ['recording'], 'Rena Falk': ['recording'], 'Ada Brook': ['recording']}
+    none = {'rena': (False, False, False), 'ada': (False, False, False), 'otto': (False, False, False)}
+    results = []
+    H.ws_release = bare
+    ac0, view0 = list(H.RELEASE_AC), H.ENTRIES_VIEW
+    H.RELEASE_AC[:] = [(H.uid('a5a5a5a5', 1), 'Dead Harbour', 'Dead Harbour', '', 'Group')]
+    H.ENTRIES_VIEW = 'matrix'
+    try:
+        with sync_playwright() as p:
+            o, lv, x, brief = run(p, ['Rapture'])
+            t = x['band']['text']
+            print('A)', t[-200:])
+            results.append(lv == on_tracks and brief == none and not o['errs'] and '1 relationship to stage' in t and '1 track' in t and 'all 1 track' not in t)
+            o, lv, x, brief = run(p, ['Rapture'], off=['+S339'])
+            results.append(lv == on_tracks and brief == none and not o['errs'])
+            o, lv, x, brief = run(p, ['Rapture', 'Beta Two'])
+            o2, lv2, x2, brief2 = run(p, ['Rapture', 'Beta Two'], off=['+S339'])
+            t = x['band']['text']
+            results.append('all 2 tracks' in t and 'relationships to stage' in t)
+            results.append(lv == on_tracks and brief['rena'][0] and brief['ada'][0] and not brief['otto'][0] and lv2['Ada Brook'] == ['recording', 'release'] and lv2['Rena Falk'] == ['recording'] and not o['errs'] + o2['errs'])
+            o, lv, x, brief = run(p, ['Rapture', 'Beta Two', 'Gamma'], act=medium1, media=[1, 2])
+            results.append(brief['rena'][0] and brief['ada'][0] and not o['errs'])
+            o, lv, x, brief = run(p, ['Rapture'], off=['S382'])
+            results.append(brief['rena'][0] and brief['ada'][0] and not o['errs'])
+    finally:
+        H.ENTRIES_VIEW = view0
+        H.RELEASE_AC[:] = ac0
+        H.ws_release = ws0
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())
