@@ -13,7 +13,7 @@ The names changed on 2026-10-13 (Import 3.1.0, COMPANION 1.6.0), because the mai
 
 | Date | Import | COMPANION |
 |---|---|---|
-| 2026-12-31 | 3.365.0 | – |
+| 2026-12-31 | 3.365.0 – 3.366.0 | – |
 | 2026-12-23 | 3.359.0 – 3.364.0 | – |
 | 2026-12-22 | 3.358.0 | – |
 | 2026-12-21 | 3.354.0 – 3.357.0 | – |
@@ -203,6 +203,16 @@ A milestone is a new ability you notice without reading the docs – a new sourc
 | 2026-09-28 | Import 0.1.0 | First version: the credits of the linked Discogs release in the release relationship editor |
 
 ## 2026-12-31
+
+### Import 3.366.0
+
+Reported 2026-12-31 (a Bandcamp page: "written by" not recognized), with two faults found on the same page. All free texts. Extensions of existing rules – none of their own.
+
+- **"Rapture was written by X"** (F-SUBJECTWRITTEN; S121, S270, S365): sentences that say what was written are read – with the release's title, "the album", "all songs" as the subject, for written, composed, arranged, performed, played and sung, in nine languages ("Alle Songs wurden von X geschrieben", "L'album a été composé par X"). Until 3.365.0 only the verbs of the studio were known there, in English. A track's title as the subject: that track; "the lyrics", "the music": lyrics, music. Not read: "It was written by …" in the middle of a text, "This song was …" on a release of several tracks – nobody can tell which song.
+- **A lineup below the band's name** (F-LINEUPDASH; S627, S058): "Dead Harbour:" with "Otto Lind - synthesizer" below it gave the band the role "otto lind - synthesizer", and the members were lost. Now they are the members with their instruments, the band's name the heading.
+- **An account behind a name** (F-HANDLE; S765): "Cover art by Celia Krone / @celia_krone" is one person; until 3.365.0 a second entry "@celia_krone", or a line not recognized.
+- No text of the tests (8448) is read otherwise than by 3.365.0.
+- Tests: `subject3366`, `lineupdash3366` (t_text_languages), `bandpage3366` (t_sources_bandcamp) – all fail on 3.365.0.
 
 ### Import 3.365.0
 

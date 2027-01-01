@@ -8964,4 +8964,39 @@ def case_leftoutnames3364():
     return all(results)
 
 
+def case_bandpage3366():
+    """Credits Importer 3.366.0 (F-SUBJECTWRITTEN, F-LINEUPDASH, F-HANDLE, reported 2026-12-31) – a Bandcamp page as reported (own names; the release's title a track's too) in the dashboard:
+    the members of the band with what they play, the band as writer (work), recording; mix and mastering with their studio; the cover's artist once – nothing not recognized, no entry "@…"."""
+    TEXT = """Dead Harbour:
+Otto Lind - synthesizer
+Rena Falk - drums and vocals
+
+Rapture was written by Dead Harbour
+
+Recorded by Dead Harbour
+Mixed, and mastered by Marlo Winter at Pale Noise Studio
+
+Cover art by Celia Krone / @celia_krone"""
+    title0, ac0 = H.REL_TITLE, list(H.RELEASE_AC)
+    H.REL_TITLE = 'Rapture'
+    H.RELEASE_AC[:] = [(H.uid('a5a5a5a5', 1), 'Dead Harbour', 'Dead Harbour', '', 'Group')]
+    try:
+        with sync_playwright() as p:
+            o = bc3222(p, 'https://testband.bandcamp.com/album/testalbum', TEXT, titles=['Rapture', 'Beta Two'], band='Dead Harbour')
+    finally:
+        H.REL_TITLE = title0
+        H.RELEASE_AC[:] = ac0
+    rows = [(r[0], r[2], r[3], r[5]) for r in o['rows']]
+    for r in rows:
+        print('  ', r)
+    print(o['unrec'], o['ign'], o['errs'])
+    has = lambda n, t, l: any(r[0] == n and t in r[1].split('/') and r[2] == l for r in rows)  # noqa: E731
+    results = [('Otto Lind', 'instrument', 'recording', 'synthesizer') in rows and has('Rena Falk', 'instrument', 'recording') and has('Rena Falk', 'vocal', 'recording'),
+               has('Dead Harbour', 'writer', 'work') and has('Dead Harbour', 'recording', 'recording') and not any(r[0] == 'Dead Harbour' and r[1] in ('instrument', 'vocal') for r in rows),
+               has('Marlo Winter', 'mix', 'recording') and has('Pale Noise Studio', 'mixed at', 'recording') and sum(r[0] == 'Celia Krone' for r in rows) == 1,
+               not o['unrec'] and not any('@' in str(k) for k in o['insts']) and not o['errs']]
+    print('Ergebnis:', 'OK' if all(results) else 'FEHLER', results)
+    return all(results)
+
+
 run_cases(globals())

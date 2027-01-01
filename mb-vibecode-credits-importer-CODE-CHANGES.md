@@ -22,6 +22,14 @@ How far back the entries go:
 
 The comparisons were made with a small script: functions and constants of the main level of the script are compared by their text (a "changed" function may have changed only in a comment), texts by their English keys, storage keys where the code reads, writes or lists them, rule ids where the register defines them.
 
+## Import 3.366.0 · 2026-12-31
+
+- `SUBJ` (subjects, auxiliaries, participles by language), `subjectSaid`, `subjectTool` (one a text: `parse`, `say`), `subjectLines` before `exceptByLines318`; in `readUnit` a clause that gave nothing is read once more by its subject (`P.subjAgain`). What is read is English ("Written and recorded by X", "“Title” written by X"), the line shown as written (`P.rawOf`).
+- `personPlays` in `roleLine` (S627) and `stackInstr` (S058).
+- `handleLines` (S765): the account in brackets behind the name.
+- Test `suppfold3221`, part D (rules off): it expected the old misreading of a name alone above "Carl Dee – piano"; now the name is not recognized there and Carl Dee is kept. `cover3236`, part C (S581 off): 16 people too many on tracks until 3.365.0, none now, for the same reason.
+- Tests: `NODE3366`, `read3366` – texts read with the release's titles, and with instruments known by their last word as on MusicBrainz (the older helpers knew them as whole words only: they did not see the fault of the lineup).
+
 ## Import 3.365.0 · 2026-12-31
 
 - The state of the requests (`lastMbRequest`, `MBB`, `MB_BUSY_WAITS`, `MB_BUSY_TRIES`) stands above `mbFetch`: the release page asks too, and its part ends the script before the dashboard's (`MBB.dash` is true from there on: log and footer).
